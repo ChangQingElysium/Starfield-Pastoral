@@ -4,15 +4,19 @@ import com.stardew.craft.block.FertilizerType;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.SprinklerBlock;
 import com.stardew.craft.blockentity.EnricherBlockEntity;
+import com.stardew.craft.fishpond.service.FishPondQualifiedItemService;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.manager.FertilizerManager;
 import com.stardew.craft.manager.SprinklerManager;
 import com.stardew.craft.util.StardewDeterministicRandom;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -68,6 +72,19 @@ public final class EnricherGameTests {
             if (index < 6) helper.assertTrue(result.is(index < 0 ? ModItems.AUTO_PETTER.get() : slots.get(index).get()), "Wrong slot " + index);
         }
         helper.assertTrue(seen.size() == 8, "Incomplete source branches");
+        var expected = Map.of("235", "autumn_s_bounty", "240", "farmer_s_lunch", "243", "miner_s_treat",
+                "437", "red_slime_egg", "439", "purple_slime_egg", "473", "green_bean_seeds", "482", "hot_pepper_seeds");
+        expected.forEach((object, path) -> {
+            var stack = FishPondQualifiedItemService.createItemStack("(O)" + object, 1);
+            helper.assertTrue(!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("stardewcraft:" + path),
+                    "Wrong treasure item for source object " + object);
+        });
+        for (int slot = 0; slot < 26; slot++) {
+            for (int seed = 0; seed < 32; seed++) {
+                var reward = SkullCavernTreasurePool.rollSlot(slot, RandomSource.create(seed), null);
+                helper.assertTrue(!reward.isEmpty(), "Empty skull treasure slot " + slot + " at seed " + seed);
+            }
+        }
         helper.succeed();
     }
 }

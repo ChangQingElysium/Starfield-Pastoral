@@ -1,4 +1,4 @@
-// Upstream-SHA256: b2618ef955ebf807e887fa3576713ea080137b78aac61829341575e17e216ed9
+// Upstream-SHA256: ad47cc0721e542228a6c9eebd82775614c707baee83c3c0ad0faef77694b02ca
 package com.stardew.craft;
 
 import com.stardew.craft.block.mine.MineObjectTint;
@@ -727,6 +727,8 @@ public class StardewCraftClient {
 
     @SubscribeEvent
     static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> layer == 0 ? 0xFFF66A72 : -1, ModItems.VANILLA_CATEGORY_ITEMS.get("red_slime_egg").get());
+        event.register((stack, layer) -> layer == 0 ? 0xFFC88CFF : -1, ModItems.VANILLA_CATEGORY_ITEMS.get("purple_slime_egg").get());
         event.register((stack, layer) -> {
             int color = BedDecorBlock.itemColorIndex(stack);
             return layer == 0 && color >= 0 ? 0xFF000000 | WoodenChestColorPalette.tintRgbAt(
