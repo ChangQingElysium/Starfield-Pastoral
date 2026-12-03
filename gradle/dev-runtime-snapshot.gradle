@@ -13,9 +13,15 @@ class DevRuntimeSnapshot {
 
     static Map<String, String> stamp(java.nio.file.Path root) {
         def result = new TreeMap<String, String>()
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        def buffer = new byte[65536]
         java.nio.file.Files.walk(root).withCloseable { paths ->
             paths.filter { java.nio.file.Files.isRegularFile(it) }.forEach { path ->
-                result[root.relativize(path).toString()] = "${java.nio.file.Files.size(path)}:${java.nio.file.Files.getLastModifiedTime(path)}".toString()
+                java.nio.file.Files.newInputStream(path).withCloseable { input ->
+                    int count
+                    while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count)
+                }
+                result[root.relativize(path).toString()] = HexFormat.of().formatHex(digest.digest())
             }
         }
         result
@@ -48,13 +54,15 @@ class DevRuntimeSnapshot {
         run.jvmArgumentProviders.removeAll(folderProviders)
         run.systemProperty('fml.modFolders', frozenFolders)
         run.environmentProperty.put('MOD_CLASSES', frozenFolders)
+        def resourceSources = run.project.sourceSets.collect { [it.output.resourcesDir, it.resources.asFileTree] }
+        def logger = run.logger
         return {
             try {
                 def initial = remap.keySet().collectEntries { source ->
                     def dir = new File(source)
                     // Java-only probe source sets have a resource output path but no processResources output.
-                    def emptyResources = run.project.sourceSets.any { it.output.resourcesDir == dir && it.resources.isEmpty() }
-                    [(source): !dir.exists() && emptyResources ? null : stamp(dir.toPath())]
+                    def emptyResources = !dir.exists() && resourceSources.any { output, inputs -> output == dir && inputs.isEmpty() }
+                    [(source): emptyResources ? null : stamp(dir.toPath())]
                 }
                 remap.each { source, target ->
                     def to = new File(target).toPath()
@@ -70,10 +78,11 @@ class DevRuntimeSnapshot {
                         throw new GradleException("Compiler output changed while preparing the game: ${source}")
                 }
                 new File(destination, 'mod-folders.txt').text = frozenFolders + '\n'
-                run.logger.lifecycle("Development runtime snapshot: ${destination}")
+                logger.lifecycle("Development runtime snapshot: ${destination}")
                 destination
             } catch (Exception failure) {
-                run.project.delete(destination)
+                if (destination.exists() && !destination.deleteDir())
+                    failure.addSuppressed(new IOException("Could not remove failed snapshot: ${destination}"))
                 throw failure
             }
         }
@@ -121,9 +130,18 @@ tasks.register('checkDevRuntimeSnapshot') {
         try {
             def source = java.nio.file.Files.createDirectories(fixture.resolve('source'))
             java.nio.file.Files.writeString(source.resolve('late-loaded-class'), 'original')
-            DevRuntimeSnapshot.copyTree(source, fixture.resolve('snapshot'))
-            java.nio.file.Files.writeString(source.resolve('late-loaded-class'), 'recompiled')
-            assert java.nio.file.Files.readString(fixture.resolve('snapshot/late-loaded-class')) == 'original'
+            def frozen = fixture.resolve('snapshot')
+            DevRuntimeSnapshot.copyTree(source, frozen)
+            def copiedFile = frozen.resolve('late-loaded-class')
+            def originalStamp = DevRuntimeSnapshot.stamp(source)
+            // A copy may round timestamps. A byte change can preserve both size and timestamp.
+            def timestamp = java.nio.file.Files.getLastModifiedTime(source.resolve('late-loaded-class'))
+            java.nio.file.Files.setLastModifiedTime(copiedFile, java.nio.file.attribute.FileTime.fromMillis(1000))
+            assert DevRuntimeSnapshot.stamp(frozen) == originalStamp
+            java.nio.file.Files.writeString(source.resolve('late-loaded-class'), 'modified')
+            java.nio.file.Files.setLastModifiedTime(source.resolve('late-loaded-class'), timestamp)
+            assert DevRuntimeSnapshot.stamp(source) != originalStamp
+            assert java.nio.file.Files.readString(copiedFile) == 'original'
         } finally { delete fixture.toFile() }
         delete snapshot
         logger.lifecycle('Client snapshot isolation verified; no client was launched.')
