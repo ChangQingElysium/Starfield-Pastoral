@@ -14,6 +14,10 @@ The NeoForge GameTest launcher constructs its dimensions from the vanilla flat p
 
 Three registered character variants used different widths across an authored sleeve or trouser joint. The compiler now joins the explicitly paired sections at the same cut plane and retains the existing strict width tolerance for all other garments. The joint sweep covered 1,665 joints across 290 models and the compiler suite covered rigid and skinned output.
 
+Two portal fixtures inspected only currently loaded chunks after the placement queue had already released its temporary tickets. The checks now wait for the placement request to finish, read the persisted blocks and compare ticket membership for the affected chunks. The remote cabin streaming fixture reads each player's latest center packet. The Joja navigation fixture now assembles one three-cell shelf through its production upgrade path and exercises both a player and a schedule-isolated NPC across all three cells. All 1,011 required NeoForge GameTests passed together.
+
+The Fabric resource checks identified 204 perspective-dependent item models and 146 nested GUI icons using loader-specific model declarations. The Fabric model bridge resolves separate display transforms and preserves the tint layers when baking those icons. Verification covered 413 files containing array transforms, 814 platform tests and real Mixin application on 215 installed targets. Thirty optional targets were absent from that audit environment.
+
 ## 0.6.3fix2 candidate — retired palm fixtures and Fabric model enumeration (2026-10-23)
 
 The shared Ginger Island fixtures still required the retired whole-tree palm to be placeable and counted it as a live model owner. Forge's full default suite had already established the intended retirement contract. Port only those fixture changes back to 1.21.1: reject new placement, migrate legacy MAIN/EXT cells, preserve neighbors and later player replacements, and retain the remaining ground-variant tests. Do not reinstate the withdrawn model to satisfy old assertions.
