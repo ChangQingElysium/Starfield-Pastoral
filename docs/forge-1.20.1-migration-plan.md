@@ -33,7 +33,8 @@ Forge 因 Minecraft API、Java 和资源格式不同保留独立维护线，不�
 
 候选提交必须在干净检出中执行各自 `.github/workflows/build.yml` 的全部命令，
 推送后等待对应 Actions 完成。维护文档和文件收录整理独立提交，不夹带未验收功能。
-玩家安装文件放 Releases，CI 日志和报告放 Actions artifacts；两者都不提交进源码树。
+普通 push 和 PR 运行回归检查。版本标签构建上传候选安装包，也可在 Actions 的 Build 页面手动勾选 `upload_packages`。Fabric 检查失败时保留 7 天诊断报告。
+正式安装文件和 SHA256 发布到 Releases。回归用例与测试夹具保留在源码仓库供开发和 CI 复跑，玩家安装包剥离测试专用内容。
 
 ## 公开文件边界
 
