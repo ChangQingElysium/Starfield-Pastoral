@@ -1178,12 +1178,18 @@ public final class NpcTraversalGameTests {
         npc.setNpcId("pierre");
         npc.setPos(Vec3.atBottomCenterOf(base.offset(2, 0, 3)));
         npc.setOnGround(true);
-        var counter = com.stardew.craft.block.ModBlocks.SUPERMARKET_SHELF_2.get()
-                .defaultBlockState()
-                .setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING,
-                        net.minecraft.core.Direction.EAST);
+        // The test supplies Pierre's route. His ambient schedule must not issue a competing navigation command.
+        npc.addTag(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG);
+        var shelf = (com.stardew.craft.block.decor.JojaShelfBlock) com.stardew.craft.block.ModBlocks.SUPERMARKET_SHELF_2.get();
+        var counter = base.offset(5, 0, 3);
+        level.setBlockAndUpdate(counter, shelf.defaultBlockState());
+        h.assertTrue(shelf.upgradeLegacy(level, counter), "Could not assemble the three-bay shelf");
         for (int z = 2; z <= 4; z++) {
-            level.setBlockAndUpdate(base.offset(5, 0, z), counter);
+            var cell = base.offset(5, 0, z);
+            var state = level.getBlockState(cell);
+            h.assertTrue(state.is(shelf) && !state.getCollisionShape(level, cell).isEmpty()
+                            && state.getCollisionShape(level, cell, net.minecraft.world.phys.shapes.CollisionContext.of(npc)).isEmpty(),
+                    "Shelf lost its player collision or NPC passage at " + cell);
         }
         Vec3 target = Vec3.atBottomCenterOf(base.offset(6, 0, 3));
         Object plan = plan(npc, new String[]{"walk"}, target);
