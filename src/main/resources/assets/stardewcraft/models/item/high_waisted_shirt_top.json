@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/high_waisted_shirt_top",
+    "layer1": "stardewcraft:item/high_waisted_shirt_top_dye"
+  }
+}

@@ -1,5 +1,7 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.block.ModBlocks;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.dimension.StardewValleyPrebuiltRegionInstaller;
@@ -161,6 +163,11 @@ public final class InteriorSubspaceManager {
         PORTAL_REGISTRY.clear();
         PENDING_PORTALS.clear();
         InteriorPortalTickets.clear();
+    }
+
+    public static boolean isPortalPlacementPending(ServerLevel level, BlockPos pos) {
+        var pending = PENDING_PORTALS.get(level);
+        return pending != null && pending.containsKey(portalKey(level.dimension(), pos));
     }
 
     /** Retry only during a real level tick. TickTask timestamps do not delay event-loop execution. */
@@ -377,14 +384,17 @@ public final class InteriorSubspaceManager {
     private static final String TAG_PORTAL_MARKER_TRAILER_INSIDE = "sdv_portal_marker:trailer_inside";
 
     // ---- 社区中心 ----
-    static final String CC_RUINS_PATH = "data/stardewcraft/structures/interior/community_center_ruins.schem";
+    public static final String CC_RUINS_PATH = "data/stardewcraft/structures/interior/community_center_ruins.schem";
     @SuppressWarnings("unused")
-    static final String CC_REFURBISHED_PATH = "data/stardewcraft/structures/interior/community_center_refurbished.schem";
+    public static final String CC_REFURBISHED_PATH = "data/stardewcraft/structures/interior/community_center_refurbished.schem";
     public static final BlockPos CC_ORIGIN = new BlockPos(18816, 69, 18816);
     /** schem 的 pos1（建造世界绝对坐标），用于偏移换算：relative = absolute - SCHEM_POS1 */
     public static final BlockPos CC_SCHEM_POS1 = new BlockPos(-146, 101, -1333);
-    public static final BlockPos CC_INDOOR_SPAWN_OFFSET = new BlockPos(16, 1, 37);   // 玩家室内出生点 → 18832,70,18853
-    public static final BlockPos CC_INDOOR_EXIT_PORTAL_OFFSET = new BlockPos(17, 1, 37); // 室内出口交互实体基点 → (18833,70,18853)~(18833,71,18854)
+    /** 室内按原版 CommunityCenter 地图 1 格 = 1 方块（2026-11-30 重搭）：结构内 x = 原版格 x，z = 原版格 y，地面 y = 0。 */
+    public static final int CC_WIDTH = 70, CC_HEIGHT = 8, CC_LENGTH = 30;   // 大厅 6 格高 + 顶棚
+    /** 原版进门落在 (32,23)；出口触发在最后一级楼梯，出生点再往里一格，面朝北（大厅）。 */
+    public static final BlockPos CC_INDOOR_SPAWN_OFFSET = new BlockPos(32, 1, 22);
+    public static final BlockPos CC_INDOOR_EXIT_PORTAL_OFFSET = new BlockPos(32, 1, 23); // 原版出门格 (32..33, 24) 前的一级，两格宽
     /** CC 出门后传送目标（全体共享） */
     public static final BlockPos CC_OUTDOOR_EXIT_POS = new BlockPos(54, 66, -48);
     private static final BlockPos CC_OUTDOOR_INTERACTION_BASE = new BlockPos(54, 67, -49); // 室外入口交互实体基点
@@ -1028,6 +1038,10 @@ public final class InteriorSubspaceManager {
             )
         );
 
+        InteriorPortalRegistry.register(PamHouse.RETIRED_EXIT, new InteriorPortalRegistry.PortalTarget(
+                PamHouse.STREET_EXIT.getX() + .5, PamHouse.STREET_EXIT.getY(), PamHouse.STREET_EXIT.getZ() + .5,
+                0, 0, InteriorPortalRegistry.PortalMode.EXIT));
+
         StardewCraft.LOGGER.info("[INTERIOR] trailer indoor exit interaction anchor = {}", trailerIndoorExitPortal);
 
         // CC 和温室门户不再静态注册 — 由 InteriorPortalInteractionEvents 动态解析
@@ -1140,6 +1154,7 @@ public final class InteriorSubspaceManager {
             restoreMuseumExhibitStands(level);
 
             InteriorSubspaceSavedData data = InteriorSubspaceSavedData.get(level);
+            installLeahTelephone(level, data);
             migrateGreenhouseSoil(level, data);
             data.layoutVersion = LAYOUT_VERSION;
             data.portalTriggerVersion = PORTAL_TRIGGER_VERSION;
@@ -1241,6 +1256,18 @@ public final class InteriorSubspaceManager {
         chunkWaitTicks = 0;
     }
 
+    private static void installLeahTelephone(ServerLevel level, InteriorSubspaceSavedData data) {
+        if (data.leahTelephoneChecked) return;
+        var pos = new BlockPos(-75, 39, 50);
+        if (level.getBlockState(pos).is(ModBlocks.TV_1.get())
+                && level.getBlockState(pos.below()).is(ModBlocks.DRESSER_1.get())
+                && level.getBlockEntity(pos) == null) {
+            level.setBlockAndUpdate(pos, ModBlocks.LEAH_TELEPHONE.get().defaultBlockState());
+        }
+        data.leahTelephoneChecked = true;
+        data.setDirty();
+    }
+
     /** A separate soil upgrade must never trigger a layout/schematic replay in an old save. */
     private static void migrateGreenhouseSoil(ServerLevel level, InteriorSubspaceSavedData data) {
         if (data.greenhouseSoilVersion >= 2) return;
@@ -1266,7 +1293,13 @@ public final class InteriorSubspaceManager {
         }
 
         InteriorSubspaceSavedData data = InteriorSubspaceSavedData.get(level);
+        if (!data.willyDockInstalled) {
+            com.stardew.craft.gingerisland.WillyDockRooms.installInitialDock(level);
+            data.willyDockInstalled = true;
+            data.setDirty();
+        }
         if (data.layoutVersion == LAYOUT_VERSION && data.initialized) {
+            installLeahTelephone(level, data);
             migrateGreenhouseSoil(level, data);
             if (data.portalTriggerVersion < PORTAL_TRIGGER_VERSION) {
                 ensurePortalInteractions(level);
@@ -1282,6 +1315,7 @@ public final class InteriorSubspaceManager {
             ensurePortalInteractions(level);
             migrateFarmAndGreenhousePortals(level);
             restoreMuseumExhibitStands(level);
+            installLeahTelephone(level, data);
             migrateGreenhouseSoil(level, data);
             data.layoutVersion = LAYOUT_VERSION;
             data.portalTriggerVersion = PORTAL_TRIGGER_VERSION;
@@ -1435,6 +1469,7 @@ public final class InteriorSubspaceManager {
         // 酒馆室内出口：2 高 x 1 宽。
         placePortalTriggerArea(level, saloonIndoorExitPortal, 3, 3, 1,
             TAG_PORTAL_MARKER_SALOON_INSIDE, "sdv_portal_target:saloon_exit");
+        com.stardew.craft.minigame.rail.RailArcade.install(level);
 
         // 市长家室外入口：2 高 x 2 宽。
         placePortalTriggerArea(level, MAYOR_HOUSE_OUTDOOR_ENTRY_POS, 2, 2, 1,
@@ -1642,11 +1677,12 @@ public final class InteriorSubspaceManager {
 
             var building = com.stardew.craft.greenhouse.GreenhouseBuildings
                     .findForFarm(level, farm.getInstanceId());
-            BlockPos portalPos = building == null
-                    ? farm.getGreenhousePos().offset(8, 0, 0)
-                    : com.stardew.craft.greenhouse.GreenhouseBuildings.portal(building);
-            spawnGreenhouseOutdoorPortalAt(level, portalPos);
-            ghPortals++;
+            if (building != null) {
+                com.stardew.craft.greenhouse.GreenhouseBuildings.ensurePortal(level, building);
+            } else {
+                spawnGreenhouseOutdoorPortalAt(level, farm.getGreenhousePos().offset(8, 0, 0));
+                ghPortals++;
+            }
         }
 
         StardewCraft.LOGGER.info("[PORTAL_MIGRATION] Migrated portals: {} farm exit sets, {} greenhouse outdoor portals",
@@ -1715,8 +1751,8 @@ public final class InteriorSubspaceManager {
                 level,
                 ccOrigin.offset(CC_INDOOR_EXIT_PORTAL_OFFSET),
                 2,
-                1,
                 2,
+                1,
                 "sdv_portal_marker:cc_inside",
                 "sdv_portal_target:community_center_exit");
     }
@@ -1886,6 +1922,8 @@ public final class InteriorSubspaceManager {
         private int layoutVersion = 0;
         private int portalTriggerVersion = 0;
         private int greenhouseSoilVersion = 0;
+        private boolean leahTelephoneChecked;
+        private boolean willyDockInstalled;
         private boolean initialized = false;
 
         static InteriorSubspaceSavedData get(ServerLevel level) {
@@ -1905,6 +1943,8 @@ public final class InteriorSubspaceManager {
             InteriorSubspaceSavedData data = new InteriorSubspaceSavedData();
             data.layoutVersion = tag.getInt("layoutVersion");
             data.portalTriggerVersion = tag.getInt("portalTriggerVersion");
+            data.leahTelephoneChecked = tag.getBoolean("leahTelephoneChecked");
+            data.willyDockInstalled = tag.getBoolean("willyDockInstalled");
             data.greenhouseSoilVersion = tag.getInt("greenhouseSoilVersion");
             data.initialized = tag.getBoolean("initialized");
             return data;
@@ -1914,6 +1954,8 @@ public final class InteriorSubspaceManager {
         public @Nonnull net.minecraft.nbt.CompoundTag save(@Nonnull net.minecraft.nbt.CompoundTag tag) { net.minecraft.core.HolderLookup.Provider provider = com.stardew.craft.port.PortRegistries.lookup();
             tag.putInt("layoutVersion", layoutVersion);
             tag.putInt("portalTriggerVersion", portalTriggerVersion);
+            tag.putBoolean("leahTelephoneChecked", leahTelephoneChecked);
+            tag.putBoolean("willyDockInstalled", willyDockInstalled);
             tag.putInt("greenhouseSoilVersion", greenhouseSoilVersion);
             tag.putBoolean("initialized", initialized);
             return tag;

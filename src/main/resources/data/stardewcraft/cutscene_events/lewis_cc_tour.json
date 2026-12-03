@@ -1,325 +1,1071 @@
 {
   "id": "lewis_cc_tour",
-  "legacy_ids": ["611439"],
+  "legacy_ids": [
+    "611439"
+  ],
   "skippable": true,
   "trigger": {
     "type": "enter_area",
     "location": "town",
-    "area_min": [-31, 62, -73],
-    "area_max": [74, 83, -7]
+    "area_min": [
+      -31,
+      62,
+      -73
+    ],
+    "area_max": [
+      74,
+      83,
+      -7
+    ]
   },
   "preconditions": [
-    { "type": "not_saw_event", "id": "lewis_cc_tour" },
-    { "type": "days_played", "min": 5 },
-    { "type": "time", "min": 800, "max": 1300 },
-    { "type": "weather", "weather": "sunny" },
-    { "type": "not_mail", "id": "JojaMember" }
+    {
+      "type": "not_saw_event",
+      "id": "lewis_cc_tour"
+    },
+    {
+      "type": "days_played",
+      "min": 5
+    },
+    {
+      "type": "time",
+      "min": 800,
+      "max": 1300
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    },
+    {
+      "type": "not_mail",
+      "id": "JojaMember"
+    }
   ],
   "commands": [
-    { "cmd": "comment", "text": "=== SDV Event 611439: Lewis CC Tour — Part A (Town exterior) ===" },
-
-    { "cmd": "lock_player" },
-    { "cmd": "fade", "mode": "out", "ticks": 10 },
-
-    { "cmd": "comment", "text": "--- Setup: Lewis at CC door facing toward CC ---" },
-    { "cmd": "hide_npc", "npc_id": "lewis" },
-    { "cmd": "spawn_actor", "actor": "lewis", "npc_id": "lewis",
-      "x": 54.5, "y": 66, "z": -47.5, "relative": false, "facing": 180 },
-
-    { "cmd": "comment", "text": "=== T1: Establishing shot — Lewis alone gazing at CC (sccam T1) ===" },
-    { "cmd": "camera", "x": 54.001, "y": 71.723, "z": -37.864,
-      "yaw": -179.8, "pitch": 24.0, "relative": false },
-
-    { "cmd": "music", "track": "MUSIC_SPRINGTOWN" },
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "add_mail", "id": "ccDoorUnlock" },
-    { "cmd": "add_quest", "quest_id": "26" },
-    { "cmd": "skippable" },
-
-    { "cmd": "comment", "text": "=== T2: Player appears, walks toward Lewis (sccam T2) ===" },
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 54.5, "y": 66, "z": -34.5, "relative": false, "facing": 180 },
-
-    { "cmd": "camera", "x": 59.5, "y": 68.728, "z": -46.989,
-      "yaw": 43.7, "pitch": 14.2, "relative": false },
-
-    { "cmd": "comment", "text": "Player walks first half toward Lewis" },
-    { "cmd": "move_actor", "actor": "fake_player",
-      "x": 54.5, "y": 66, "z": -44.5, "ticks": 45, "relative": false },
-
-    { "cmd": "comment", "text": "Player halfway — Lewis notices and turns to face player" },
-    { "cmd": "simultaneous", "commands": [
-      { "cmd": "emote", "actor": "lewis", "emote": "sad" },
-      { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-      { "cmd": "move_actor", "actor": "fake_player",
-        "x": 55.5, "y": 66, "z": -46.5, "ticks": 45, "relative": false }
-    ]},
-
-    { "cmd": "pause", "ticks": 6 },
-
-    { "cmd": "comment", "text": "=== T3: Brief close-up then T4 for dialogue (sccam T3 → T4) ===" },
-    { "cmd": "camera", "x": 51.141, "y": 65.733, "z": -43.879,
-      "yaw": -122.1, "pitch": -14.3, "relative": false },
-
-    { "cmd": "comment", "text": "Lewis faces player and greets" },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.oh_hi" },
-
-    { "cmd": "comment", "text": "Switch to T4 for the rest of dialogue (shows both characters)" },
-    { "cmd": "camera", "x": 58.141, "y": 64.421, "z": -40.389,
-      "yaw": 147.3, "pitch": -27.9, "relative": false },
-
-    { "cmd": "comment", "text": "Player walks up beside Lewis" },
-    { "cmd": "move_actor", "actor": "fake_player",
-      "x": 55.5, "y": 66, "z": -47.5, "ticks": 15, "relative": false },
-    { "cmd": "move_actor", "actor": "fake_player",
-      "x": 55.5, "y": 66, "z": -47.5, "ticks": 30, "relative": false },
-
-    { "cmd": "comment", "text": "Both face toward CC" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 180 },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 180 },
-    { "cmd": "pause", "ticks": 12 },
-
-    { "cmd": "emote", "actor": "lewis", "emote": "pause" },
-    { "cmd": "pause", "ticks": 8 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.eyesore" },
-    { "cmd": "pause", "ticks": 12 },
-
-    { "cmd": "comment", "text": "Lewis turns toward player" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-    { "cmd": "pause", "ticks": 6 },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 180 },
-    { "cmd": "pause", "ticks": 4 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.this_is_cc" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "Both face toward CC" },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 180 },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 180 },
-    { "cmd": "pause", "ticks": 8 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.pride_and_joy" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "Lewis turns toward player" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-    { "cmd": "pause", "ticks": 6 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.shameful" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.old_fool" },
-
-    { "cmd": "comment", "text": "Lewis turns south and walks 1 block toward CC" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 180 },
-    { "cmd": "move_actor", "actor": "lewis",
-      "x": 54.5, "y": 67, "z": -48.5, "ticks": 15, "relative": false },
-
-    { "cmd": "comment", "text": "Lewis turns back to face player for Joja speech" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.joja" },
-    { "cmd": "pause", "ticks": 14 },
-
-    { "cmd": "comment", "text": "Lewis faces toward CC door" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 180 },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.lets_go_inside" },
-
-    { "cmd": "comment", "text": "=== Walk to CC entrance — move_actor auto-snaps to ground ===" },
-
-    { "cmd": "comment", "text": "Lewis walks to door (ground-snapped, handles stairs)" },
-    { "cmd": "move_actor", "actor": "lewis",
-      "x": 54.5, "y": 67, "z": -49.5, "ticks": 30, "relative": false },
-
-    { "cmd": "pause", "ticks": 6 },
-    { "cmd": "play_sound", "sound": "stardewcraft:open_box" },
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "play_sound", "sound": "stardewcraft:door_close" },
-
-    { "cmd": "remove_actor", "actor": "lewis" },
-
-    { "cmd": "comment", "text": "Player walks to door (ground-snapped)" },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 180 },
-    { "cmd": "move_actor", "actor": "fake_player",
-      "x": 54.5, "y": 67, "z": -49.5, "ticks": 50, "relative": false },
-
-    { "cmd": "play_sound", "sound": "stardewcraft:door_close" },
-    { "cmd": "remove_actor", "actor": "fake_player" },
-
-    { "cmd": "comment", "text": "--- Part A ends, transition to Part B (CC Interior) ---" },
-    { "cmd": "stop_music" },
-    { "cmd": "fade", "mode": "out", "ticks": 20 },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "=== Teleport real player to CC interior & wait for chunks ===" },
-    { "cmd": "teleport_cc" },
-    { "cmd": "pause", "ticks": 20 },
-
-    { "cmd": "comment", "text": "=== Part B: CC Interior (anchor=cc_interior; coords are offsets from per-player CC origin) ===" },
-
-    { "cmd": "comment", "text": "=== C1: Establishing pan — no actors, camera C1_1 → C1_2 ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 17.522, "y": 3.666, "z": 28.637,
-      "yaw": 55.9, "pitch": 7.0, "relative": false },
-    { "cmd": "music", "track": "MUSIC_COMMUNITYROOM" },
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 10.317, "y": 3.666, "z": 34.531,
-      "yaw": 12.5, "pitch": 11.5, "relative": false, "ticks": 80 },
-    { "cmd": "pause", "ticks": 20 },
-
-    { "cmd": "comment", "text": "=== C2: Lewis & player appear at entrance, walk into CC ===" },
-    { "cmd": "spawn_actor", "actor": "lewis", "npc_id": "lewis", "anchor": "cc_interior",
-      "x": 12.5, "y": 3, "z": 38.5, "relative": false, "facing": 90 },
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "anchor": "cc_interior",
-      "x": 13.5, "y": 3, "z": 37.5, "relative": false, "facing": 90 },
-
-    { "cmd": "camera", "anchor": "cc_interior", "x": 7.125, "y": 3.293, "z": 34.877,
-      "yaw": -48.4, "pitch": 3.7, "relative": false },
-
-    { "cmd": "comment", "text": "Both walk west" },
-    { "cmd": "simultaneous", "commands": [
-      { "cmd": "move_actor", "actor": "lewis", "anchor": "cc_interior",
-        "x": 7.5, "y": 3, "z": 38.5, "ticks": 60, "relative": false },
-      { "cmd": "move_actor", "actor": "fake_player", "anchor": "cc_interior",
-        "x": 8.5, "y": 3, "z": 37.5, "ticks": 60, "relative": false }
-    ]},
-
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "Lewis looks around, spots something on the floor" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": -90 },
-    { "cmd": "pause", "ticks": 8 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.whats_this" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "=== C3: Lewis close-up — surveys the ruin ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 8.159, "y": 3.293, "z": 40.967,
-      "yaw": 140.3, "pitch": 10.5, "relative": false },
-
-    { "cmd": "emote", "actor": "lewis", "emote": "question" },
-    { "cmd": "pause", "ticks": 8 },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.dilapidated" },
-    { "cmd": "pause", "ticks": 16 },
-
-    { "cmd": "comment", "text": "=== C4: First Junimo (green) appears at spot 1 ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 9.889, "y": 2.167, "z": 47.426,
-      "yaw": 120.5, "pitch": 9.6, "relative": false },
-
-    { "cmd": "simultaneous", "commands": [
-      { "cmd": "spawn_entity", "entity_type": "junimo", "tag": "junimo1", "anchor": "cc_interior",
-        "x": 8.5, "y": 3, "z": 46.5, "color": 3329330 },
-      { "cmd": "play_sound", "sound": "stardewcraft:coin" },
-      { "cmd": "particle", "type": "enchant", "anchor": "cc_interior",
-        "x": 8.5, "y": 3.5, "z": 46.5, "count": 8, "ticks": 30 },
-      { "cmd": "screen_flash", "ticks": 3 }
-    ]},
-
-    { "cmd": "pause", "ticks": 20 },
-
-    { "cmd": "comment", "text": "Player turns toward junimo1 briefly (yaw 0 = +Z)" },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 0 },
-    { "cmd": "pause", "ticks": 15 },
-
-    { "cmd": "comment", "text": "=== C5: Player jumps in shock ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 9.862, "y": 3.656, "z": 36.431,
-      "yaw": 14.0, "pitch": 15.1, "relative": false },
-
-    { "cmd": "jump", "actor": "fake_player", "strength": 0.5 },
-    { "cmd": "pause", "ticks": 12 },
-
-    { "cmd": "comment", "text": "Lewis turns to face player, question emote (SDV emote 8)" },
-    { "cmd": "emote", "actor": "lewis", "emote": "question" },
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": -90 },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.what" },
-    { "cmd": "pause", "ticks": 6 },
-
-    { "cmd": "comment", "text": "Junimo1 vanishes" },
-    { "cmd": "play_sound", "sound": "stardewcraft:dwop" },
-    { "cmd": "remove_actor", "actor": "junimo1" },
-    { "cmd": "pause", "ticks": 14 },
-
-    { "cmd": "comment", "text": "Lewis looks around confused, doesn't see anything" },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
-    { "cmd": "pause", "ticks": 8 },
-    { "cmd": "face_actor", "actor": "lewis", "yaw": -90 },
-    { "cmd": "pause", "ticks": 6 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.are_you_ill" },
-    { "cmd": "pause", "ticks": 8 },
-
-    { "cmd": "comment", "text": "Player gestures toward where the junimo was" },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 0 },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.rats" },
-    { "cmd": "pause", "ticks": 16 },
-
-    { "cmd": "comment", "text": "=== C6: Second Junimo (blue) appears at spot 2 ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 8.776, "y": 2.543, "z": 33.424,
-      "yaw": 50.3, "pitch": 9.9, "relative": false },
-
-    { "cmd": "simultaneous", "commands": [
-      { "cmd": "spawn_entity", "entity_type": "junimo", "tag": "junimo2", "anchor": "cc_interior",
-        "x": 5.5, "y": 3, "z": 33.5, "color": 4286945 },
-      { "cmd": "play_sound", "sound": "stardewcraft:coin" },
-      { "cmd": "particle", "type": "enchant", "anchor": "cc_interior",
-        "x": 5.5, "y": 3.5, "z": 33.5, "count": 8, "ticks": 30 },
-      { "cmd": "screen_flash", "ticks": 3 }
-    ]},
-
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "Player turns toward junimo2 (southwest ~143°)" },
-    { "cmd": "face_actor", "actor": "fake_player", "yaw": 143 },
-    { "cmd": "jump", "actor": "fake_player", "strength": 0.5 },
-    { "cmd": "pause", "ticks": 15 },
-
-    { "cmd": "comment", "text": "Junimo2 vanishes" },
-    { "cmd": "play_sound", "sound": "stardewcraft:dwop" },
-    { "cmd": "remove_actor", "actor": "junimo2" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "Lewis worried about player — pause/thinking emote (SDV emote 40)" },
-    { "cmd": "face_actor", "actor": "lewis", "face_actor": "fake_player" },
-    { "cmd": "emote", "actor": "lewis", "emote": "pause" },
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.worrying" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.head_home" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "speak", "npc_id": "lewis", "text": "event.lewis_cc_tour.unlocked" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "comment", "text": "=== C7: Lewis walks to exit ===" },
-    { "cmd": "camera", "anchor": "cc_interior", "x": 5.119, "y": 5.156, "z": 39.245,
-      "yaw": -100.4, "pitch": 22.0, "relative": false },
-
-    { "cmd": "face_actor", "actor": "lewis", "yaw": -90 },
-    { "cmd": "move_actor", "actor": "lewis", "anchor": "cc_interior",
-      "x": 16.5, "y": 1, "z": 38.5, "ticks": 80, "relative": false },
-
-    { "cmd": "remove_actor", "actor": "lewis" },
-    { "cmd": "pause", "ticks": 20 },
-
-    { "cmd": "comment", "text": "Player alone in CC — inner monologue" },
-    { "cmd": "message", "text": "event.lewis_cc_tour.strange" },
-    { "cmd": "message", "text": "event.lewis_cc_tour.come_back" },
-
-    { "cmd": "pause", "ticks": 10 },
-    { "cmd": "remove_actor", "actor": "fake_player" },
-
-    { "cmd": "fade", "mode": "out", "ticks": 20 },
-    { "cmd": "pause", "ticks": 20 },
-    { "cmd": "show_npc", "npc_id": "lewis" },
-    { "cmd": "camera", "action": "reset" },
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "end" }
+    {
+      "cmd": "comment",
+      "text": "=== 611439 · 镇上：刘易斯在社区中心门口，农夫从南边走来 ==="
+    },
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "lewis"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "lewis",
+      "npc_id": "lewis",
+      "relative": false,
+      "facing": 180,
+      "x": 55.5,
+      "y": 66,
+      "z": -46.5
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "relative": false,
+      "facing": 180,
+      "x": 55.5,
+      "y": 66,
+      "z": -38.5
+    },
+    {
+      "cmd": "camera",
+      "x": 59.5,
+      "y": 70.5,
+      "z": -38.5,
+      "yaw": 150.6,
+      "pitch": 20.9,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_DISTANT_BANJO"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "add_mail",
+      "id": "ccDoorUnlock"
+    },
+    {
+      "cmd": "add_quest",
+      "quest_id": "26"
+    },
+    {
+      "cmd": "skippable"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 42,
+      "relative": false,
+      "x": 55.5,
+      "y": 66,
+      "z": -41.5
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "sad"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 42,
+      "relative": false,
+      "x": 55.5,
+      "y": 66,
+      "z": -44.5
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 58.5,
+      "y": 68.0,
+      "z": -42.5,
+      "yaw": 138.8,
+      "pitch": 10.7,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.oh_hi"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "comment",
+      "text": "农夫绕到刘易斯左边，并肩看着社区中心"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 14,
+      "relative": false,
+      "x": 54.5,
+      "y": 66,
+      "z": -44.5
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 28,
+      "relative": false,
+      "x": 54.5,
+      "y": 66,
+      "z": -46.5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 180
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "pause"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "comment",
+      "text": "镜头慢慢上移看社区中心（原版 viewport move 0 -1 5000）"
+    },
+    {
+      "cmd": "camera",
+      "x": 54.8,
+      "y": 68.6,
+      "z": -38.5,
+      "yaw": 179.0,
+      "pitch": -12.6,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": 54.8,
+      "y": 69.6,
+      "z": -41.5,
+      "yaw": 178.8,
+      "pitch": -13.2,
+      "relative": false,
+      "ticks": 100
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.eyesore"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "camera",
+      "x": 58.5,
+      "y": 68.0,
+      "z": -42.5,
+      "yaw": 138.8,
+      "pitch": 10.7,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.this_is_cc"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.pride_and_joy"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.shameful"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.old_fool"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "x": 55.5,
+      "y": 66,
+      "z": -47.5
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.joja"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.lets_go_inside"
+    },
+    {
+      "cmd": "comment",
+      "text": "刘易斯进门（门只有 x54 一格：先往门前那列挪一步，再上台阶）"
+    },
+    {
+      "cmd": "camera",
+      "x": 58.5,
+      "y": 68.5,
+      "z": -44.5,
+      "yaw": 141.3,
+      "pitch": 8.9,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "x": 54.5,
+      "y": 66,
+      "z": -48.5
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "x": 54.5,
+      "y": 67,
+      "z": -49.5
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:openbox"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:door_close"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "lewis"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 180
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 42,
+      "relative": false,
+      "x": 54.5,
+      "y": 67,
+      "z": -49.5
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:door_close"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "fake_player"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "comment",
+      "text": "=== 611439 · 大厅（新室内 1:1，原版格坐标） ==="
+    },
+    {
+      "cmd": "teleport_cc"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "lewis",
+      "npc_id": "lewis",
+      "relative": false,
+      "facing": 180,
+      "anchor": "cc_interior",
+      "x": 32.5,
+      "y": 1,
+      "z": 15.5
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "relative": false,
+      "facing": 180,
+      "anchor": "cc_interior",
+      "x": 32.5,
+      "y": 1,
+      "z": 22.5
+    },
+    {
+      "cmd": "camera",
+      "x": 32.5,
+      "y": 4.2,
+      "z": 23.0,
+      "yaw": -180.0,
+      "pitch": 13.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_COMMUNITY_CENTER"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "comment",
+      "text": "一起往北走，刘易斯慢；镜头上移"
+    },
+    {
+      "cmd": "camera",
+      "x": 32.5,
+      "y": 4.8,
+      "z": 19.0,
+      "yaw": -180.0,
+      "pitch": 16.7,
+      "relative": false,
+      "anchor": "cc_interior",
+      "ticks": 100
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "move_actor",
+          "actor": "fake_player",
+          "ticks": 140,
+          "relative": false,
+          "anchor": "cc_interior",
+          "x": 32.5,
+          "y": 1,
+          "z": 12.5
+        },
+        {
+          "cmd": "move_actor",
+          "actor": "lewis",
+          "ticks": 110,
+          "relative": false,
+          "anchor": "cc_interior",
+          "x": 32.5,
+          "y": 1,
+          "z": 11.5
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 35.5,
+      "y": 3.2,
+      "z": 14.5,
+      "yaw": 135.0,
+      "pitch": 13.3,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.whats_this"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.dilapidated"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "comment",
+      "text": "第一次一闪：祝尼魔在 29,8"
+    },
+    {
+      "cmd": "camera",
+      "x": 35.5,
+      "y": 3.8,
+      "z": 15.5,
+      "yaw": 140.2,
+      "pitch": 14.4,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "spawn_entity",
+          "entity_type": "junimo",
+          "tag": "junimo1",
+          "color": 3329330,
+          "anchor": "cc_interior",
+          "x": 29.5,
+          "y": 1,
+          "z": 8.5
+        },
+        {
+          "cmd": "play_sound",
+          "sound": "stardewcraft:coin"
+        },
+        {
+          "cmd": "particle",
+          "type": "cloud",
+          "anchor": "cc_interior",
+          "x": 29.5,
+          "y": 1.4,
+          "z": 8.5,
+          "count": 8,
+          "ticks": 8,
+          "spread": 0.4
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "jump",
+      "actor": "fake_player",
+      "strength": 0.5
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.what"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "remove_actor",
+          "actor": "junimo1"
+        },
+        {
+          "cmd": "play_sound",
+          "sound": "stardewcraft:dwop"
+        },
+        {
+          "cmd": "particle",
+          "type": "cloud",
+          "anchor": "cc_interior",
+          "x": 29.5,
+          "y": 1.4,
+          "z": 8.5,
+          "count": 8,
+          "ticks": 8,
+          "spread": 0.4
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.are_you_ill"
+    },
+    {
+      "cmd": "comment",
+      "text": "农夫快步到 30,11（经 30,12）"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 14,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 30.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 7,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 30.5,
+      "y": 1,
+      "z": 11.5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 22
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 32.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 28,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 30.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.rats"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "comment",
+      "text": "第二次一闪：祝尼魔在 31,14"
+    },
+    {
+      "cmd": "camera",
+      "x": 27.5,
+      "y": 3.8,
+      "z": 17.5,
+      "yaw": -145.0,
+      "pitch": 18.1,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "spawn_entity",
+          "entity_type": "junimo",
+          "tag": "junimo2",
+          "color": 4286945,
+          "anchor": "cc_interior",
+          "x": 31.5,
+          "y": 1,
+          "z": 14.5
+        },
+        {
+          "cmd": "play_sound",
+          "sound": "stardewcraft:coin"
+        },
+        {
+          "cmd": "particle",
+          "type": "cloud",
+          "anchor": "cc_interior",
+          "x": 31.5,
+          "y": 1.4,
+          "z": 14.5,
+          "count": 8,
+          "ticks": 8,
+          "spread": 0.4
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "ticks": 7,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 31.5,
+      "y": 1,
+      "z": 11.5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "jump",
+      "actor": "fake_player",
+      "strength": 0.5
+    },
+    {
+      "cmd": "shake_actor",
+      "actor": "fake_player",
+      "ticks": 32,
+      "amplitude": 0.06
+    },
+    {
+      "cmd": "pause",
+      "ticks": 32
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "remove_actor",
+          "actor": "junimo2"
+        },
+        {
+          "cmd": "play_sound",
+          "sound": "stardewcraft:dwop"
+        },
+        {
+          "cmd": "particle",
+          "type": "cloud",
+          "anchor": "cc_interior",
+          "x": 31.5,
+          "y": 1.4,
+          "z": 14.5,
+          "count": 8,
+          "ticks": 8,
+          "spread": 0.4
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "pause"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 31.5,
+      "y": 1,
+      "z": 12.5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.worrying"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.head_home"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 42,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 31.5,
+      "y": 1,
+      "z": 15.5
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.lewis_cc_tour.unlocked"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "comment",
+      "text": "刘易斯经 32,15 往南出门"
+    },
+    {
+      "cmd": "camera",
+      "x": 35.5,
+      "y": 4.5,
+      "z": 18.5,
+      "yaw": 108.4,
+      "pitch": 40.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 14,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 32.5,
+      "y": 1,
+      "z": 15.5
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "ticks": 70,
+      "relative": false,
+      "anchor": "cc_interior",
+      "x": 32.5,
+      "y": 1,
+      "z": 20.5
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "lewis"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "message",
+      "text": "event.lewis_cc_tour.strange"
+    },
+    {
+      "cmd": "message",
+      "text": "event.lewis_cc_tour.come_back"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "fake_player"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "lewis"
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "end"
+    }
   ]
 }

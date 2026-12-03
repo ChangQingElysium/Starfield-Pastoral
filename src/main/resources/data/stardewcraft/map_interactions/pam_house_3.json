@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "priority": 100,
+  "source": {
+    "vanilla_version": "1.6",
+    "map": "Trailer_Big",
+    "tile_action": "Message \"Trailer.3\"",
+    "code": "StardewValley.GameLocation.performAction:Message"
+  },
+  "trigger": {
+    "dimension": "stardewcraft:stardew_valley",
+    "location": "stardewcraft:pam_house",
+    "hand": "main_hand",
+    "positions": [
+      [
+        73,
+        23,
+        -4
+      ]
+    ],
+    "blocks": [
+      "stardewcraft:bookshelf"
+    ]
+  },
+  "branches": [
+    {
+      "id": "default",
+      "messages": [
+        {
+          "translate": "stardewcraft.strings_from_maps.trailer.3",
+          "fallback": "'The Solarion Chronicles'"
+        }
+      ]
+    }
+  ]
+}

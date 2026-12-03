@@ -45,6 +45,11 @@ public class DecorBlockEntity extends net.minecraft.world.level.block.entity.Blo
         }
     }
 
+    public void setFloorPattern(int style, int part) {
+        segmentOverride = part;
+        setStyleId(Integer.toString(style));
+    }
+
     public int getSegmentOverride() {
         return segmentOverride;
     }
@@ -139,7 +144,7 @@ public class DecorBlockEntity extends net.minecraft.world.level.block.entity.Blo
             if (updated.hasProperty(FlooringBlock.PART)) {
                 int px = Math.floorMod(getBlockPos().getX(), 2);
                 int pz = Math.floorMod(getBlockPos().getZ(), 2);
-                int part = pz * 2 + px;
+                int part = segmentOverride >= 0 && segmentOverride < 4 ? segmentOverride : pz * 2 + px;
                 if (updated.getValue(FlooringBlock.PART) != part) {
                     updated = updated.setValue(FlooringBlock.PART, part);
                 }

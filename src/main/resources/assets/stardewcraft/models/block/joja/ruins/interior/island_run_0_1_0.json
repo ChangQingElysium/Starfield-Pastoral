@@ -1,0 +1,91 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/island_run",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            4.125,
+            14.5,
+            4.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            8.375,
+            4.125,
+            10.375,
+            4.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            10.5,
+            4.125,
+            12.375,
+            4.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            0.0,
+            6.125,
+            1.875,
+            6.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            2.0,
+            6.125,
+            4.0,
+            8.0
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            4.125,
+            6.125,
+            6.125,
+            8.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

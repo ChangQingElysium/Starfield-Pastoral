@@ -3,6 +3,11 @@ package com.stardew.craft.menu;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.forge.ForgeRuleService;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.sound.ModSounds;
+import com.stardew.craft.time.ServerRealTickTaskScheduler;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,6 +52,7 @@ public class MiniForgeMenu extends AbstractContainerMenu {
     private final Inventory playerInventory;
     private final Container forgeContainer;
     private final Container resultContainer;
+    private final net.minecraft.world.ContainerListener ingredientChanges = this::slotsChanged;
     private int craftState = ForgeRuleService.CraftState.MISSING_INGREDIENTS.id();
     private int forgeCost;
     private int cinderShardCount;
@@ -146,6 +152,8 @@ public class MiniForgeMenu extends AbstractContainerMenu {
             }
         });
 
+        if (!playerInventory.player.level().isClientSide && forgeContainer instanceof SimpleContainer ingredients)
+            ingredients.addListener(ingredientChanges);
         updatePreview();
     }
 
@@ -238,6 +246,7 @@ public class MiniForgeMenu extends AbstractContainerMenu {
 
     @Override
     public void removed(Player player) {
+        if (forgeContainer instanceof SimpleContainer ingredients) ingredients.removeListener(ingredientChanges);
         super.removed(player);
         if (!player.level().isClientSide) {
             this.clearContainer(player, this.forgeContainer);
@@ -288,14 +297,35 @@ public class MiniForgeMenu extends AbstractContainerMenu {
             return;
         }
 
-        forgeContainer.setItem(0, result);
-        right.shrink(1);
-        if (right.isEmpty()) {
-            forgeContainer.setItem(1, ItemStack.EMPTY);
+        boolean madeInfinityWeapon = right.is(ModItems.GALAXY_SOUL.get()) && result.getItem() != left.getItem();
+        forgeContainer.removeItem(0, 1);
+        forgeContainer.removeItem(1, 1);
+        giveToCursor(player, result);
+        if (madeInfinityWeapon) {
+            announceInfinityWeapon(player, result);
         }
-        forgeContainer.setChanged();
         player.getInventory().setChanged();
         updatePreview();
+    }
+
+    private static void announceInfinityWeapon(ServerPlayer player, ItemStack weapon) {
+        com.stardew.craft.player.HatShopAchievements.forgedInfinityWeapon(player);
+        var server = player.server;
+        var advancement = server.getAdvancements().getAdvancement(new ResourceLocation(
+                StardewCraft.MODID, "adventure/infinite_power"));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, "forge");
+        }
+        if (server.isDedicatedServer() || server.isPublished()) {
+            server.getPlayerList().broadcastSystemMessage(Component.translatable(
+                    "forge.stardewcraft.infinity_announcement", player.getDisplayName(),
+                    Component.translatable(weapon.getDescriptionId())), false);
+        }
+        ServerRealTickTaskScheduler.schedule(server, 8, () -> {
+            if (server.getPlayerList().getPlayer(player.getUUID()) == player) {
+                player.playNotifySound(ModSounds.DISCOVER_MINERAL.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            }
+        });
     }
 
     private void logForgeFailure(ServerPlayer player, String stage, ForgeRuleService.CraftState state,
@@ -330,11 +360,7 @@ public class MiniForgeMenu extends AbstractContainerMenu {
             return;
         }
 
-        ItemStack refund = unforge.cinderShardRefund() > 0
-                ? new ItemStack(ModItems.CINDER_SHARD.get(), unforge.cinderShardRefund())
-                : ItemStack.EMPTY;
-        List<ItemStack> returns = new ArrayList<>(unforge.returnedItems());
-        returns.add(refund);
+        List<ItemStack> returns = unforgeReturns(unforge);
         if (!canInventoryAcceptAll(player.getInventory(), returns)) {
             logUnforgeFailure(player, "inventory_no_room", left, right, carried);
             updatePreview();
@@ -342,8 +368,7 @@ public class MiniForgeMenu extends AbstractContainerMenu {
         }
 
         if (!unforge.result().isEmpty()) {
-            setCarried(unforge.result());
-            player.connection.send(new ClientboundContainerSetSlotPacket(-1, getStateId(), -1, unforge.result()));
+            giveToCursor(player, unforge.result());
         }
         forgeContainer.setItem(0, ItemStack.EMPTY);
         forgeContainer.setChanged();
@@ -360,10 +385,28 @@ public class MiniForgeMenu extends AbstractContainerMenu {
                 ForgeRuleService.isValidUnforgeTarget(left), ForgeRuleService.unforgeForReal(left, ItemStack.EMPTY).cinderShardRefund());
     }
 
+    private void giveToCursor(ServerPlayer player, ItemStack stack) {
+        setCarried(stack);
+        player.connection.send(new ClientboundContainerSetSlotPacket(-1, getStateId(), -1, stack));
+    }
+
     private static void addReturn(ServerPlayer player, ItemStack stack) {
         if (!stack.isEmpty()) {
             player.getInventory().add(stack);
         }
+    }
+
+    private static List<ItemStack> unforgeReturns(ForgeRuleService.UnforgeResult unforge) {
+        List<ItemStack> returns = new ArrayList<>(unforge.returnedItems());
+        if (unforge.cinderShardRefund() > 0) {
+            returns.add(new ItemStack(ModItems.CINDER_SHARD.get(), unforge.cinderShardRefund()));
+        }
+        return returns;
+    }
+
+    public boolean hasRoomForUnforge() {
+        var result = ForgeRuleService.unforgeForReal(getSlot(LEFT_SLOT).getItem(), getSlot(RIGHT_SLOT).getItem());
+        return canInventoryAcceptAll(playerInventory, unforgeReturns(result));
     }
 
     private static boolean canInventoryAcceptAll(Inventory inventory, List<ItemStack> stacks) {

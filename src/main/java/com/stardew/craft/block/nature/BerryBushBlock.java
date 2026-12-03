@@ -1,5 +1,6 @@
 package com.stardew.craft.block.nature;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.BushBlockEntity;
 import com.stardew.craft.item.ModItems;
@@ -252,7 +253,7 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
             return InteractionResult.SUCCESS;
         }
         StardewTimeManager time = StardewTimeManager.get();
-        BerryKind berry = getBloomBerry(time.getCurrentSeason(), time.getCurrentDay());
+        BerryKind berry = getBloomBerry(IslandClimate.seasonAt(level, mainPos, time.getCurrentSeason()), time.getCurrentDay());
         if (berry == BerryKind.NONE) {
             return InteractionResult.PASS;
         }

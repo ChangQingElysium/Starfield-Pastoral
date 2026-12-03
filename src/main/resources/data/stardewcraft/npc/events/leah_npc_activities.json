@@ -1,0 +1,48 @@
+{
+  "event_id": "leah:npc_activities",
+  "activities": {
+    "sculpt": {
+      "actors": [
+        "leah"
+      ],
+      "aliases": [
+        "leah_sculpt"
+      ],
+      "asset": "leah_carving",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.leah.sculpt_daily",
+      "enter_ticks": 5,
+      "exit_ticks": 5
+    },
+    "draw": {
+      "actors": [
+        "leah"
+      ],
+      "aliases": [
+        "leah_draw"
+      ],
+      "asset": "leah_drawing",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.leah.draw_daily",
+      "enter_ticks": 8,
+      "exit_ticks": 7
+    },
+    "sleep": {
+      "actors": [
+        "leah"
+      ],
+      "aliases": [
+        "leah_sleep"
+      ],
+      "asset": "leah",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.leah.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

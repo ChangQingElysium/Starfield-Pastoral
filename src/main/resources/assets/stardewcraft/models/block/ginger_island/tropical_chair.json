@@ -3,7 +3,8 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/ginger_island/tropical_chair",
-    "particle": "stardewcraft:block/ginger_island/tropical_chair_particle"
+    "particle": "stardewcraft:block/ginger_island/tropical_chair_particle",
+    "cushion": "stardewcraft:block/ginger_island/tropical_chair"
   },
   "elements": [
     {
@@ -279,7 +280,8 @@
             3.375,
             4.625
           ],
-          "texture": "#0"
+          "texture": "#cushion",
+          "tintindex": 1
         },
         "east": {
           "uv": [
@@ -288,7 +290,8 @@
             7.875,
             5.0
           ],
-          "texture": "#0"
+          "texture": "#cushion",
+          "tintindex": 1
         },
         "south": {
           "uv": [
@@ -297,7 +300,8 @@
             5.0,
             4.625
           ],
-          "texture": "#0"
+          "texture": "#cushion",
+          "tintindex": 1
         },
         "west": {
           "uv": [
@@ -306,7 +310,8 @@
             9.375,
             5.0
           ],
-          "texture": "#0"
+          "texture": "#cushion",
+          "tintindex": 1
         },
         "up": {
           "uv": [
@@ -315,7 +320,8 @@
             12.0,
             1.375
           ],
-          "texture": "#0"
+          "texture": "#cushion",
+          "tintindex": 1
         }
       }
     },

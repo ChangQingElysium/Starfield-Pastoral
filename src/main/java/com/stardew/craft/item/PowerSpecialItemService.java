@@ -28,6 +28,7 @@ public final class PowerSpecialItemService {
     public static final String CLUB_CARD_FLAG = "HasClubCard";
     public static final String DARK_TALISMAN_FLAG = "HasDarkTalisman";
     public static final String MAGIC_INK_FLAG = "HasMagicInk";
+    public static final String SPRING_ONION_EVENT = "3910979";
     public static final String SPRING_ONION_MASTERY_FLAG = "HasSpringOnionMastery";
     public static final String KEY_TO_THE_TOWN_FLAG = "HasTownKey";
 
@@ -53,6 +54,16 @@ public final class PowerSpecialItemService {
             changed = true;
         }
         if (changed) {
+            saveAndSync(player, data);
+        }
+    }
+
+    public static void restoreSpringOnionMastery(ServerPlayer player) {
+        var data = PlayerDataManager.getPlayerData(player);
+        if (!data.hasMailFlag(SPRING_ONION_MASTERY_FLAG)
+                && com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
+                        .hasSeen(player.getUUID(), SPRING_ONION_EVENT)) {
+            data.addMailFlag(SPRING_ONION_MASTERY_FLAG);
             saveAndSync(player, data);
         }
     }

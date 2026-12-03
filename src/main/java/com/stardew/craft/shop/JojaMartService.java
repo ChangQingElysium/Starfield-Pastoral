@@ -13,17 +13,23 @@ import java.util.List;
 /**
  * Joja 超市商店 — 右键女收银员（joja_cashier）打开 SDV Shops.json "Joja" 商店界面。
  * 1.25x 非会员溢价在 {@link ShopRegistry#getFilteredItemsForPlayer} 内应用。
- *
- * <p>右键收银员任意位置都能打开（SDV 也是直接点柜台即开，不做额外柜台 AABB）。
+
  */
 @SuppressWarnings("null")
 public final class JojaMartService {
 
+    // The register occupies x=105, z=-23..-21. The checkout aisle runs along its east face.
+    private static final ShopCounterFront CUSTOMERS = new ShopCounterFront(106, 44, -23, 108, 46, -21);
+
     private JojaMartService() {}
 
     public static InteractionResult handleJojaInteraction(ServerPlayer player, StardewNpcEntity cashier) {
-        cashier.setYRot(0f);
-        cashier.setYHeadRot(0f);
+        if (com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return InteractionResult.PASS;
+        if (!CUSTOMERS.contains(player)) {
+            com.stardew.craft.network.ObjectDialogueService.show(player, "stardewcraft.shop.jojamart.dialogue");
+            return InteractionResult.SUCCESS;
+        }
+        cashier.facePlayerTemporarily(player, 20, null);
 
         ShopRegistry.ShopDefinition shop = ShopRegistry.get("JojaMart");
         if (shop == null) return InteractionResult.PASS;

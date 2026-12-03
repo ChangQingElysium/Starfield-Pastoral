@@ -1,13 +1,19 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.festival.trout.TroutDerbyNotice;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.condition.StardewConditionContext;
 import com.stardew.craft.api.v1.condition.StardewConditions;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.event.DimensionEventHandler;
+import com.stardew.craft.network.TimeSyncPacket;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,8 +31,6 @@ import java.util.stream.Stream;
 public final class FestivalService {
     private static String debugActiveFestivalId;
     private static String debugPassiveFestivalId;
-    private static String lastActiveFestivalStartMessageKey;
-    private static final Set<String> lastPassiveFestivalStartMessageKeys = new HashSet<>();
 
     private FestivalService() {
     }
@@ -37,6 +41,34 @@ public final class FestivalService {
 
     public static boolean isFestivalDay(int day, int season) {
         return getActiveFestivalForDate(day, season).isPresent();
+    }
+
+    /** Object.placementAction checks tomorrow's calendar in the campsite's location context. */
+    public static boolean preventsCamping(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        if (com.stardew.craft.gingerisland.IslandClimate.contains(level.dimension(),pos)) return false;
+        StardewTimeManager clock = StardewTimeManager.get();
+        int today = clock.getCurrentDay();
+        int next = today % 28 + 1;
+        int season = (clock.getCurrentSeason() + (today == 28 ? 1 : 0)) % 4;
+        var locations = com.stardew.craft.api.v1.world.StardewLocations.hierarchy(level.dimension().location(),pos);
+        Set<String> names = new java.util.TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (var loc : locations) {
+            names.add(loc.ledgerId());
+            names.add(loc.id().getPath());
+            names.addAll(loc.aliases());
+        }
+        if (level.getBiome(pos).is(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
+                new ResourceLocation("stardewcraft","is_desert")))) names.add("Desert");
+        if (!names.contains("Desert") && isFestivalDay(next,season)) return true;
+        for (var festival : availableFestivalsForDate(FestivalRegistry.passiveFestivals(),next,season,FestivalService::conditionsPass)) {
+            var replaced = new HashSet<>(festival.mapReplacements().keySet());
+            if (next == festival.startDay()) {
+                if ("TroutDerby".equals(festival.id())) replaced.add("Forest");
+                if ("SquidFest".equals(festival.id())) replaced.add("Beach");
+            }
+            if (replaced.stream().anyMatch(names::contains)) return true;
+        }
+        return false;
     }
 
     public static Optional<FestivalDefinition> getActiveFestivalToday() {
@@ -52,6 +84,7 @@ public final class FestivalService {
     }
 
     public static void setDebugActiveFestival(String festivalId) {
+        ActiveFestivalShop.closeSession(null);
         debugActiveFestivalId = festivalId == null || festivalId.isBlank() ? null : festivalId.trim();
         if (debugActiveFestivalId != null) {
             debugPassiveFestivalId = null;
@@ -61,16 +94,19 @@ public final class FestivalService {
     public static void setDebugPassiveFestival(String festivalId) {
         debugPassiveFestivalId = festivalId == null || festivalId.isBlank() ? null : festivalId.trim();
         if (debugPassiveFestivalId != null) {
+            ActiveFestivalShop.closeSession(null);
             debugActiveFestivalId = null;
         }
     }
 
     public static void clearDebugActiveFestival(String festivalId) {
         if (festivalId == null || festivalId.isBlank()) {
+            ActiveFestivalShop.closeSession(null);
             debugActiveFestivalId = null;
             return;
         }
         if (debugActiveFestivalId != null && debugActiveFestivalId.equalsIgnoreCase(festivalId.trim())) {
+            ActiveFestivalShop.closeSession(null);
             debugActiveFestivalId = null;
         }
     }
@@ -135,9 +171,8 @@ public final class FestivalService {
         FestivalWorldData data = FestivalWorldData.get(level);
         cleanupStalePassiveFestivalSessions(level, data, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay());
         restoreStaleOverlays(level, data, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay());
+        TroutDerbyNotice.prepare(level, time);
         data.closeStaleSessions(time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay());
-        lastActiveFestivalStartMessageKey = null;
-        lastPassiveFestivalStartMessageKeys.clear();
 
         getActiveFestivalToday().ifPresent(definition -> {
             FestivalSessionState session = data.getOrCreateSession(definition, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay());
@@ -161,6 +196,7 @@ public final class FestivalService {
         for (FestivalDefinition definition : passiveToday) {
             FestivalSessionState session = data.getOrCreateSession(definition, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay());
             PassiveFestivalHandlers.onNewDay(level, definition, session);
+            if (definition.hasAllDayVenue()) openPassiveFestivalIfDue(level, data, definition, session, time);
         }
     }
 
@@ -174,61 +210,34 @@ public final class FestivalService {
         }
         FestivalWorldData data = FestivalWorldData.get(stardewLevel);
         StardewTimeManager time = StardewTimeManager.get();
-        broadcastActiveFestivalStartIfDue(server, stardewLevel, data, time);
+        int now = currentTimeOfDay();
+        getActiveFestivalToday().filter(definition -> !isDebugActiveFestival(definition.id())).ifPresent(definition -> {
+            announceFestivalStart(server, data, time, definition, now);
+            if (now >= definition.startTime() && now < definition.endTime()) {
+                ensureActiveFestivalPrepared(stardewLevel, data, definition, time);
+            }
+        });
+        for (FestivalDefinition definition : getActivePassiveFestivalsToday()) {
+            if (!isDebugPassiveFestival(definition.id())) {
+                announceFestivalStart(server, data, time, definition, now);
+            }
+        }
         advancePassiveFestivalLifecycle(stardewLevel, data, time);
     }
 
-    private static void broadcastActiveFestivalStartIfDue(MinecraftServer server, ServerLevel level, FestivalWorldData data, StardewTimeManager time) {
-        Optional<FestivalDefinition> definitionOpt = getActiveFestivalToday();
-        if (definitionOpt.isEmpty()) {
+    private static void announceFestivalStart(MinecraftServer server, FestivalWorldData data, StardewTimeManager time,
+                                              FestivalDefinition definition, int now) {
+        if (!definition.shouldAnnounceStart(time.getCurrentSeason(), time.getCurrentDay(), now)) {
             return;
         }
-        FestivalDefinition definition = definitionOpt.get();
-        if (isDebugActiveFestival(definition.id())) {
-            return;
-        }
-        String translationKey = definition.startMessageKey();
-        if (translationKey.isBlank()) {
-            return;
-        }
-        int now = currentTimeOfDay();
-        if (now < definition.startTime() || now >= definition.endTime()) {
-            return;
-        }
-        FestivalSessionState session = ensureActiveFestivalPrepared(level, data, definition, time).orElse(null);
-        if (session == null || session.phase() != FestivalSessionPhase.OPEN) {
-            return;
-        }
-        String messageKey = time.getCurrentYear() + ":" + time.getCurrentSeason() + ":" + time.getCurrentDay() + ":" + definition.id();
-        if (messageKey.equals(lastActiveFestivalStartMessageKey)) {
-            return;
-        }
-        lastActiveFestivalStartMessageKey = messageKey;
-        Component message = Component.translatable(translationKey);
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, message);
-        }
-    }
-
-    private static void broadcastPassiveFestivalStartIfDue(MinecraftServer server, FestivalDefinition definition, FestivalSessionState session) {
-        if (server == null || definition == null || session == null || definition.type() != FestivalType.PASSIVE) {
-            return;
-        }
-        if (definition.onlyShowStartMessageOnFirstDay()
-            && definition.dayOfFestival(session.season(), session.day()) != 1) {
-            return;
-        }
-        String translationKey = definition.startMessageKey();
-        if (translationKey.isBlank()) {
-            return;
-        }
-        String messageKey = session.year() + ":" + session.season() + ":" + session.day() + ":" + definition.id();
-        if (!lastPassiveFestivalStartMessageKeys.add(messageKey)) {
-            return;
-        }
-        Component message = Component.translatable(translationKey);
-        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, message);
+        FestivalSessionState session = data.getOrCreateSession(definition, time.getCurrentYear(),
+            time.getCurrentSeason(), time.getCurrentDay());
+        if (session.markStartAnnounced()) {
+            data.setDirty();
+            Component message = Component.translatable(definition.startMessageKey());
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, message);
+            }
         }
     }
 
@@ -237,7 +246,7 @@ public final class FestivalService {
         if (mailId.isBlank()) {
             return List.of();
         }
-        return FestivalRegistry.activeFestivals().stream()
+        return FestivalRegistry.all().stream()
             .filter(FestivalService::conditionsPass)
             .map(FestivalDefinition::announcementMailId)
             .filter(id -> !id.isBlank() && id.equals(mailId))
@@ -348,6 +357,9 @@ public final class FestivalService {
             session.setPhase(overlayStarted ? FestivalSessionPhase.PREPARING_MAP : FestivalSessionPhase.OPEN);
         }
         session.addParticipant(player.getUUID());
+        if (!isDebugActiveFestival(festivalId) && ActiveFestivalHandlers.get(definition).isPresent()) {
+            data.rememberVisit(player.getUUID(), session);
+        }
         data.setDirty();
         return Optional.of(session);
     }
@@ -429,16 +441,15 @@ public final class FestivalService {
         FestivalWorldData data = FestivalWorldData.get(level);
         for (FestivalDefinition definition : FestivalRegistry.all()) {
             data.getSession(definition.id()).ifPresent(session -> {
-                if (session.phase() != FestivalSessionPhase.PREPARING_MAP) {
-                    return;
-                }
-                if (definition.mapOverlayId().isBlank() || FestivalMapOverlayManager.isApplied(level, definition.mapOverlayId())) {
-                    session.setPhase(FestivalSessionPhase.OPEN);
-                    if (definition.type() == FestivalType.PASSIVE) {
+                if (session.phase() != FestivalSessionPhase.PREPARING_MAP || !isCurrentSession(session)) return;
+                if (definition.mapOverlayId().isBlank() || data.getOverlayState(definition.mapOverlayId())
+                    .filter(state -> state.phase() == FestivalMapOverlayPhase.APPLIED
+                        && state.coversDate(definition, session.year(), session.season(), session.day())).isPresent()) {
+                    boolean waitForOpening = definition.type() == FestivalType.PASSIVE && !isPassiveFestivalTimeOpen(definition);
+                    if (!definition.mapOverlayId().isBlank()) session.setMapOverlayPhase(FestivalMapOverlayPhase.APPLIED);
+                    session.setPhase(waitForOpening ? FestivalSessionPhase.SCHEDULED : FestivalSessionPhase.OPEN);
+                    if (!waitForOpening && definition.type() == FestivalType.PASSIVE) {
                         PassiveFestivalHandlers.onOpen(level, definition, session);
-                        broadcastPassiveFestivalStartIfDue(level.getServer(), definition, session);
-                    } else if (definition.type() == FestivalType.ACTIVE) {
-                        broadcastActiveFestivalStartIfDue(level.getServer(), level, data, StardewTimeManager.get());
                     }
                     data.setDirty();
                 }
@@ -460,6 +471,7 @@ public final class FestivalService {
             return;
         }
         FestivalWorldData data = FestivalWorldData.get(level);
+        if (!data.pierRopesChecked() && level.getGameTime() % 20 == 0) BeachPierRopes.install(level, data);
         advancePassiveFestivalLifecycle(level, data, StardewTimeManager.get());
         for (FestivalDefinition definition : getActivePassiveFestivalsToday()) {
             if (!isPassiveFestivalTimeOpen(definition)) {
@@ -485,7 +497,7 @@ public final class FestivalService {
             if (!isCurrentSession(session)) {
                 continue;
             }
-            if (isPassiveFestivalTimeOpen(definition)) {
+            if (isPassiveFestivalTimeOpen(definition) || definition.hasAllDayVenue()) {
                 openPassiveFestivalIfDue(level, data, definition, session, time);
             } else {
                 closePassiveFestivalIfExpired(level, data, definition, session);
@@ -495,28 +507,24 @@ public final class FestivalService {
 
     private static void openPassiveFestivalIfDue(ServerLevel level, FestivalWorldData data, FestivalDefinition definition,
                                                 FestivalSessionState session, StardewTimeManager time) {
-        if (session.phase() == FestivalSessionPhase.SCHEDULED) {
-            if (requiresUnregisteredOverlay(definition)) {
+        if (session.phase() != FestivalSessionPhase.SCHEDULED || requiresUnregisteredOverlay(definition)) return;
+        if ("TroutDerby".equals(definition.id()) && !FestivalMapOverlayManager.isRestored(level, TroutDerbyNotice.OVERLAY)) return;
+        if (!definition.mapOverlayId().isBlank()) {
+            boolean ready = session.mapOverlayPhase() == FestivalMapOverlayPhase.APPLIED
+                && data.getOverlayState(definition.mapOverlayId()).filter(state -> state.phase() == FestivalMapOverlayPhase.APPLIED
+                    && state.coversDate(definition, session.year(), session.season(), session.day())).isPresent();
+            if (!ready) {
+                if (FestivalMapOverlayManager.beginApply(level, definition, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay())) {
+                    session.setPhase(FestivalSessionPhase.PREPARING_MAP);
+                    data.setDirty();
+                }
                 return;
             }
-            boolean overlayStarted = FestivalMapOverlayManager.beginApply(
-                level,
-                definition,
-                time.getCurrentYear(),
-                time.getCurrentSeason(),
-                time.getCurrentDay()
-            );
-            if (!overlayStarted && !definition.mapOverlayId().isBlank()) {
-                return;
-            }
-            session.setPhase(overlayStarted ? FestivalSessionPhase.PREPARING_MAP : FestivalSessionPhase.OPEN);
+        }
+        if (isPassiveFestivalTimeOpen(definition)) {
+            session.setPhase(FestivalSessionPhase.OPEN);
             data.setDirty();
-            if (session.phase() == FestivalSessionPhase.OPEN) {
-                PassiveFestivalHandlers.onOpen(level, definition, session);
-                broadcastPassiveFestivalStartIfDue(level.getServer(), definition, session);
-            }
-        } else if (session.phase() == FestivalSessionPhase.OPEN || session.phase() == FestivalSessionPhase.MAIN_EVENT) {
-            broadcastPassiveFestivalStartIfDue(level.getServer(), definition, session);
+            PassiveFestivalHandlers.onOpen(level, definition, session);
         }
     }
 
@@ -551,6 +559,17 @@ public final class FestivalService {
             .filter(definition -> definition.type() == FestivalType.PASSIVE)
             .filter(definition -> definition.isDate(time.getCurrentSeason(), time.getCurrentDay()))
             .filter(FestivalService::conditionsPass);
+    }
+
+    public static boolean isPassiveVenuePresent(ServerLevel level, String festivalId) {
+        if (level == null || level.dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) return false;
+        var definition = getPassiveFestivalToday(festivalId).filter(FestivalDefinition::hasAllDayVenue).orElse(null);
+        if (definition == null) return false;
+        var time = StardewTimeManager.get();
+        return FestivalWorldData.get(level).getOverlayState(definition.mapOverlayId())
+            .filter(state -> state.phase() == FestivalMapOverlayPhase.APPLIED
+                && state.coversDate(definition, time.getCurrentYear(), time.getCurrentSeason(), time.getCurrentDay()))
+            .isPresent();
     }
 
     public static boolean isPassiveFestivalOpen(String festivalId) {
@@ -594,6 +613,67 @@ public final class FestivalService {
         return getPassiveFestivalToday(festivalId)
             .map(definition -> definition.dayOfFestival(time.getCurrentSeason(), time.getCurrentDay()))
             .orElse(-1);
+    }
+
+    static boolean isVenueParticipant(ServerPlayer player, String festivalId, String debugParticipantTag) {
+        if (player == null || player.level().dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
+            return false;
+        }
+        if (isDebugActiveFestival(festivalId)) {
+            return player.getPersistentData().getBoolean(debugParticipantTag);
+        }
+        return FestivalWorldData.get(player.serverLevel()).getSession(festivalId)
+            .filter(FestivalService::isCurrentSession)
+            .map(session -> session.hasActiveParticipant(player.getUUID()))
+            .orElse(false);
+    }
+
+    static boolean isVenueClockPaused(String festivalId) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        ServerLevel venue = server == null ? null : server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        if (venue == null) {
+            return false;
+        }
+        if (isDebugActiveFestival(festivalId)) {
+            return !venue.players().isEmpty();
+        }
+        return FestivalWorldData.get(venue).getSession(festivalId)
+            .filter(FestivalService::isCurrentSession)
+            .map(session -> session.shouldFreezeClock(id -> {
+                ServerPlayer player = server.getPlayerList().getPlayer(id);
+                return player != null && !player.hasDisconnected() && player.serverLevel() == venue;
+            })).orElse(false);
+    }
+
+    static int exitMinute(String festivalId) {
+        return ("summer28".equals(festivalId) || "fall27".equals(festivalId) ? 24 : 22) * 60;
+    }
+
+    static void applyExitTime(ServerLevel level, String festivalId) {
+        if (level == null) {
+            return;
+        }
+        StardewTimeManager clock = StardewTimeManager.get();
+        int minute = exitMinute(festivalId);
+        long dayBase = Math.floorDiv(clock.getVirtualDayTime(), 24000L) * 24000L;
+        long target = dayBase + DimensionEventHandler.stardewMinutesToMcTime(minute);
+        if (!isDebugActiveFestival(festivalId)) {
+            com.stardew.craft.animal.runtime.LivestockOutdoors.onFestivalExit(level.getServer(), minute);
+        }
+        clock.setVirtualDayTime(target);
+        clock.setFestivalExitTime(minute);
+        level.setDayTime(target);
+        if (!isDebugActiveFestival(festivalId)) {
+            com.stardew.craft.npc.runtime.NpcSpawnManager.finishFestivalEvening(level);
+        }
+        ServerLevel mine = level.getServer().getLevel(ModMiningDimensions.STARDEW_MINING);
+        if (mine != null) {
+            mine.setDayTime(target);
+        }
+    }
+
+    static void syncExitClock() {
+        PacketDistributor.sendToAllPlayers(TimeSyncPacket.fromTimeManager(StardewTimeManager.get()));
     }
 
     public static int currentTimeOfDay() {
@@ -671,6 +751,11 @@ public final class FestivalService {
             || phase == FestivalSessionPhase.CLOSED;
     }
 
+    public static boolean isSessionOpenToday(FestivalSessionState session) {
+        return isCurrentSession(session) && (session.phase() == FestivalSessionPhase.OPEN
+            || session.phase() == FestivalSessionPhase.MAIN_EVENT);
+    }
+
     private static boolean isCurrentSession(FestivalSessionState session) {
         if (session == null) {
             return false;
@@ -697,13 +782,20 @@ public final class FestivalService {
 
     private static void restoreStaleOverlays(ServerLevel level, FestivalWorldData data, int year, int season, int day) {
         for (FestivalMapOverlayState state : data.overlayStates()) {
-            if (state.phase() != FestivalMapOverlayPhase.APPLIED) {
+            if (state.phase() != FestivalMapOverlayPhase.APPLIED && state.phase() != FestivalMapOverlayPhase.APPLYING) {
                 continue;
             }
             if (state.year() == year && state.season() == season && state.day() == day) {
                 continue;
             }
-            FestivalMapOverlayManager.beginRestore(level, state.overlayId());
+            if (TroutDerbyNotice.OVERLAY.equals(state.overlayId()) && state.year() == year
+                    && TroutDerbyNotice.scheduled(StardewTimeManager.get())) continue;
+            var continuing = FestivalRegistry.get(state.festivalId())
+                .filter(FestivalService::conditionsPass)
+                .filter(definition -> state.coversDate(definition, year, season, day));
+            if (continuing.isEmpty()) {
+                FestivalMapOverlayManager.beginRestore(level, state.overlayId());
+            }
         }
     }
 

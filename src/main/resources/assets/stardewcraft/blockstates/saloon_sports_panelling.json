@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "panel=0": {
+      "model": "stardewcraft:block/saloon/panelling_base"
+    },
+    "panel=1": {
+      "model": "stardewcraft:block/saloon/panelling_middle"
+    },
+    "panel=2": {
+      "model": "stardewcraft:block/saloon/panelling_middle"
+    },
+    "panel=3": {
+      "model": "stardewcraft:block/saloon/panelling_top"
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+  },
+  "children": {
+    "fittings_67_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          -0.382683432365,
+          0.923879532511
+        ],
+        "translation": [
+          -0.1392561988,
+          0.3785328941,
+          -0.25
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            8.0,
+            4.0,
+            3.0
+          ],
+          "to": [
+            8.0,
+            12.0,
+            13.0
+          ],
+          "faces": {
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                3.421875,
+                1.296875,
+                3.578125,
+                1.421875
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "fittings_77_0": {
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "shell": "minecraft:block/blue_stained_glass",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          -0.382683432365,
+          0.923879532511
+        ],
+        "translation": [
+          -0.2433757848,
+          0.4384583063,
+          -0.4925
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            8.0,
+            4.5,
+            7.0
+          ],
+          "to": [
+            8.0,
+            11.5,
+            9.0
+          ],
+          "faces": {
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "east_head_139_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          -0.689504002261,
+          -0.376683142662,
+          0.598422768646,
+          0.156793593191
+        ],
+        "translation": [
+          -0.125,
+          -0.4765454213,
+          0.1380515019
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            2.315620194,
+            8.0,
+            0.579658387
+          ],
+          "to": [
+            13.684379806,
+            8.0,
+            15.420341613
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                9.484375,
+                2.046875,
+                9.65625,
+                2.28125
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "east_head_140_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          -0.649950686602,
+          -0.493897526131,
+          0.506028886212,
+          0.278503330295
+        ],
+        "translation": [
+          -0.125,
+          -0.0538047127,
+          -0.155268339
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            4.083013942,
+            8.0,
+            0.496450734
+          ],
+          "to": [
+            11.916986058,
+            8.0,
+            15.503549266
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                9.671875,
+                2.046875,
+                9.796875,
+                2.28125
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

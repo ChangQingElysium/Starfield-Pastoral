@@ -1,0 +1,24 @@
+{
+  "event_id": "shane:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["shane"], "aliases": ["shane_sleep"],
+      "asset": "shane", "bind_asset_name": false, "support": "bed",
+      "clip_prefix": "animation.spouse.sleep",
+      "enter_clip": "animation.spouse.sleep_enter_full", "exit_clip": "animation.spouse.sleep_exit_full",
+      "enter_ticks": 104, "exit_ticks": 108
+    },
+    "patio_charlie": {
+      "actors": ["shane"],
+      "aliases": ["shane_patio_charlie"],
+      "asset": "shane",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.shane.hen_lift",
+      "play_clip": "animation.shane.hen_cradle",
+      "exit_clip": "animation.shane.hen_lower",
+      "enter_ticks": 22,
+      "exit_ticks": 22
+    }
+  }
+}

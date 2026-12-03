@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class EggFestivalEggBlock extends Block implements EntityBlock {
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 1, 4);
-    private static final VoxelShape OUTLINE_SHAPE = Block.box(7.0D, 0.0D, 7.0D, 9.0D, 3.0D, 9.0D);
+    private static final VoxelShape OUTLINE_SHAPE = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 8.125D, 11.0D);
 
     public EggFestivalEggBlock(Properties properties) {
         super(properties);

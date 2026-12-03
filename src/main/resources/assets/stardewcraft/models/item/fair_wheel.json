@@ -1,6 +1,6 @@
 {
   "parent": "stardewcraft:decor/festival/fair_wheel",
   "textures": {
-    "particle": "stardewcraft:block/festival/fair_wheel"
+    "particle": "stardewcraft:block/wood/oak_planks"
   }
 }

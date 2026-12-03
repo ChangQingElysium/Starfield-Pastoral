@@ -1,0 +1,49 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_fireplace/fire",
+    "particle": "stardewcraft:block/festival/iridium_fireplace/particle"
+  },
+  "elements": [
+    {
+      "name": "前焰",
+      "from": [
+        0,
+        -3,
+        5.625
+      ],
+      "to": [
+        9,
+        3,
+        5.875
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            8.0,
+            12.5,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            12.5,
+            8.0,
+            8.0,
+            11.0
+          ]
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

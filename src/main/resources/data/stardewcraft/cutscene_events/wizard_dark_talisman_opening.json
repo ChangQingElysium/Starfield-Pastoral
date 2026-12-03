@@ -1,5 +1,6 @@
 {
   "id": "wizard_dark_talisman_opening",
+  "legacy_ids": ["529952"],
   "skippable": true,
   "trigger": {
     "type": "enter_area",
@@ -9,7 +10,7 @@
   },
   "preconditions": [
     { "type": "not_saw_event", "id": "wizard_dark_talisman_opening" },
-    { "type": "flag", "id": "ccIsComplete" }
+    { "type": "farm_community_center_or_warehouse_done" }
   ],
   "commands": [
     { "cmd": "comment", "text": "=== SDV Railroad event 529952: Dark Talisman opening ===" },

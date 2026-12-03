@@ -1,6 +1,11 @@
 package com.stardew.craft.building.runtime;
 
+import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.farm.CabinRoom;
+import com.stardew.craft.farm.FarmInstance;
+import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.farm.FarmInstanceRegistry;
+import com.stardew.craft.farm.FarmhouseUpgrades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -26,7 +31,103 @@ public final class BuildingWorldData extends SavedData {
     private static final Map<MinecraftServer, BuildingWorldData> LIVE = new java.util.WeakHashMap<>();
     public static BuildingWorldData peek(MinecraftServer server) { return LIVE.get(server); }
     public static void unload(MinecraftServer server) { LIVE.remove(server); }
+    private FarmhouseUpgrades farmhouses;
+    private final Map<UUID, MainFarmhouse> mainHouses = new HashMap<>();
+
     private final Map<UUID, BuildingRecord> buildings = new LinkedHashMap<>();
+    private final Map<UUID, java.util.LinkedHashSet<UUID>> cabinsByFarm = new HashMap<>();
+    public List<BuildingRecord> cabins(UUID farmId) {
+        var ids = cabinsByFarm.get(farmId);
+        return ids == null ? List.of() : ids.stream().map(buildings::get).toList();
+    }
+    private final Map<UUID, CabinRoom> cabinRooms = new LinkedHashMap<>();
+    private final Set<UUID> unfinishedCabins = new java.util.HashSet<>();
+    private int nextCabinSlot;
+    public boolean cabinUnfinished(UUID id) { return unfinishedCabins.contains(id); }
+    public void finishCabinRoom(UUID id) { if (unfinishedCabins.remove(id)) setDirty(); }
+    private final Set<UUID> oldNurseryBeds = new java.util.HashSet<>();
+    public boolean cabinNeedsNurseryBeds(UUID id) { return oldNurseryBeds.contains(id); }
+    public void finishNurseryBeds(UUID id) { if (oldNurseryBeds.remove(id)) setDirty(); }
+    private final Set<UUID> oldDiningFixtures = new java.util.HashSet<>();
+    public boolean cabinNeedsDiningRepair(UUID id) { return oldDiningFixtures.contains(id); }
+    public void finishDiningRepair(UUID id) { if (oldDiningFixtures.remove(id)) setDirty(); }
+    public CabinRoom cabinRoom(UUID id) { return cabinRooms.get(id); }
+    public record CabinUpgrade(UUID buyer, int day, int nights) {}
+    private final Map<UUID, CabinUpgrade> cabinUpgrades = new LinkedHashMap<>();
+    public Map<UUID, CabinUpgrade> cabinUpgrades() { return Map.copyOf(cabinUpgrades); }
+    public int cabinNightsLeft(UUID id) {
+        var order = cabinUpgrades.get(id);
+        return order == null ? -1 : order.nights();
+    }
+    public boolean upgradingCabin(UUID id) { return cabinUpgrades.containsKey(id); }
+    public void startCabinUpgrade(UUID id, UUID buyer, int day) {
+        var room = cabinRooms.get(id);
+        if (room == null || room.tier() >= 3 || !buyer.equals(cabinResident(id)) || upgradingCabin(id))
+            throw new IllegalStateException("Invalid cabin upgrade " + id);
+        cabinUpgrades.put(id, new CabinUpgrade(buyer,day,3));
+        setDirty();
+    }
+    public void countCabinNight(UUID id, int day, boolean present) {
+        var order = cabinUpgrades.get(id);
+        if (order == null || day <= order.day() || order.nights() == 0) return;
+        // This project allows leaving a farm without deleting the player. Finish a paid job on the
+        // original building if its resident leaves, even if the former resident never logs in again.
+        boolean worked = present || !order.buyer().equals(cabinResident(id));
+        cabinUpgrades.put(id,new CabinUpgrade(order.buyer(),day,order.nights() - (worked ? 1 : 0)));
+        setDirty();
+    }
+    public void finishCabinUpgrade(UUID id, int tier) {
+        cabinUpgrades.remove(id);
+        var previous = java.util.Objects.requireNonNull(cabinRooms.get(id));
+        cabinRooms.put(id, previous.withTier(tier));
+        setDirty();
+    }
+    public void finishCabinRenovation(UUID id, int flags, int paid) {
+        cabinRooms.put(id,java.util.Objects.requireNonNull(cabinRooms.get(id)).renovated(flags,paid));
+        setDirty();
+    }
+
+    // Room slots are permanent even when the house or its resident moves.
+    private final Map<Integer,CompoundTag> cabinDecor = new HashMap<>();
+    public String cabinDecoration(CabinRoom room, String key) {
+        var decor = cabinDecor.get(room.slot());
+        return decor == null ? "" : decor.getString(key);
+    }
+    public void rememberCabinDecoration(CabinRoom room, String key, String value) {
+        cabinDecor.computeIfAbsent(room.slot(), ignored -> new CompoundTag()).putString(key,value);
+        setDirty();
+    }
+
+    public void setCabinSpouseRoom(UUID id,String spouse,boolean open) {
+        var room = java.util.Objects.requireNonNull(cabinRooms.get(id));
+        cabinRooms.put(id,new CabinRoom(room.slot(),room.origin(),room.tier(),room.flags(),room.paid(),spouse,open));
+        setDirty();
+    }
+
+    public long[] takenCabinFurniture(CabinRoom room,String spouse) {
+        var decor = cabinDecor.get(room.slot());
+        return decor == null ? new long[0] : decor.getLongArray("SpouseFurniture_"+spouse);
+    }
+    public void rememberCabinFurniture(CabinRoom room,String spouse,long[] removed) {
+        cabinDecor.computeIfAbsent(room.slot(),unused -> new CompoundTag()).putLongArray("SpouseFurniture_"+spouse,removed);
+        setDirty();
+    }
+
+    public int nextCabinSlot() { return nextCabinSlot; }
+    public void registerCabinRoom(UUID id, CabinRoom room) {
+        if (room.slot() != nextCabinSlot || cabinRooms.containsKey(id)) throw new IllegalStateException("Duplicate cabin room");
+        cabinRooms.put(id, room);
+        unfinishedCabins.add(id);
+        nextCabinSlot++;
+        setDirty();
+    }
+    public CabinRoom cabinRoomAt(BlockPos pos) {
+        if (pos.getY() < -57 || pos.getY() > -13) return null;
+        for (var room : cabinRooms.values()) if (room.bounds().contains(pos)) return room;
+        return null;
+    }
+
+    private final Map<UUID, UUID> cabinResidents = new HashMap<>();
     // Kept after demolition/farm deletion, so an archived legacy residence cannot return.
     private final Map<String, UUID> legacyImports = new LinkedHashMap<>();
     public synchronized UUID legacyImport(String sourceId) { return legacyImports.get(sourceId); }
@@ -92,10 +193,24 @@ public final class BuildingWorldData extends SavedData {
         if (!server.isSameThread()) throw new IllegalStateException("Building access requires the server thread");
         BuildingWorldData data = server.overworld().getDataStorage().computeIfAbsent(
                 com.stardew.craft.port.PortSavedData.loader(new com.stardew.craft.port.PortSavedData.Factory<>(BuildingWorldData::new, BuildingWorldData::load)), com.stardew.craft.port.PortSavedData.constructor(new com.stardew.craft.port.PortSavedData.Factory<>(BuildingWorldData::new, BuildingWorldData::load)), DATA_NAME);
+        data.farmhouses = FarmhouseUpgrades.get(server);
         // Reconcile deletion even if a shutdown saved farms before the building file.
         Set<UUID> liveFarms = FarmInstanceRegistry.get(server).getAllFarms().stream()
                 .map(farm -> farm.getInstanceId()).collect(Collectors.toSet());
         data.removeMissingFarms(liveFarms);
+        for (var farm : FarmInstanceRegistry.get(server).getAllFarms()) {
+            var house = data.mainHouses.get(farm.getInstanceId());
+            if (house == null) {
+                var valley=server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+                if (valley!=null) farm.identifyLegacyHouse(valley);
+                var door = farm.farmhouseFrontDoor();
+                if (door == null) continue;
+                house = farm.mainHouse()!=null ? farm.mainHouse() : new MainFarmhouse(farm.getInstanceId(), door, com.stardew.craft.farm.FarmhouseInterior.origin(farm));
+                data.mainHouses.put(farm.getInstanceId(), house);
+                data.setDirty();
+            }
+            farm.bindMainHouse(house);
+        }
         LIVE.put(server, data);
         return data;
     }
@@ -119,8 +234,29 @@ public final class BuildingWorldData extends SavedData {
 
     public synchronized UUID conflicting(ResourceLocation dimension, BuildingBounds bounds) { return conflicting(dimension, bounds, null); }
     public synchronized UUID conflicting(ResourceLocation dimension, BuildingBounds bounds, UUID ignored) {
+        return conflicting(dimension,bounds,ignored,true);
+    }
+
+    public synchronized UUID conflictingCabinUpgrade(ResourceLocation dimension, BuildingBounds bounds, UUID cabin) {
+        return conflicting(dimension,bounds,cabin,false);
+    }
+
+    private UUID conflicting(ResourceLocation dimension, BuildingBounds bounds, UUID ignored, boolean reserveWings) {
         for (var transfer : transfers.values()) if (!transfer.after().id().equals(ignored) && transfer.after().dimension().equals(dimension)
                 && transfer.after().claim().intersects(bounds)) return transfer.after().id();
+        if (dimension.equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.location())) {
+            for (var entry : cabinRooms.entrySet()) {
+                if (entry.getKey().equals(ignored)) continue;
+                var room = entry.getValue();
+                var occupied = reserveWings ? room.reservation() : room.bounds();
+                if (!reserveWings && upgradingCabin(entry.getKey()))
+                    occupied = room.withTier(room.tier()+1).bounds();
+                if (occupied.intersects(bounds)) return entry.getKey();
+            }
+            for (var house : mainHouses.values()) {
+                if (house.overlaps(bounds)) return house.farmId();
+            }
+        }
         Set<UUID> checked = new java.util.HashSet<>();
         var chunks = claimChunks.getOrDefault(dimension, Map.of());
         for (int x = bounds.min().getX() >> 4; x <= bounds.maxInclusive().getX() >> 4; x++) {
@@ -144,6 +280,105 @@ public final class BuildingWorldData extends SavedData {
         setDirty();
     }
 
+    /** Farmhands share the household slot count in the MC farm registry. */
+    public synchronized boolean hasStableSlot(com.stardew.craft.farm.FarmInstance farm, UUID placingPermit) {
+        return occupiedSlots(farm, UtilityBuildings.STABLE, placingPermit) < farm.getFarmerCount();
+    }
+
+    public synchronized boolean canOrderCabin(com.stardew.craft.farm.FarmInstance farm, UUID actor, int playerLimit, UUID placingPermit) {
+        return farm != null && farm.getOwnerUUID().equals(actor)
+                && occupiedSlots(farm, UtilityBuildings.CABIN, placingPermit) < playerLimit - 1;
+    }
+
+    public synchronized UUID cabinResident(UUID cabinId) {
+        return cabinResidents.get(cabinId);
+    }
+
+    public synchronized BuildingRecord cabinFor(UUID farmId, UUID resident) {
+        for (var entry : cabinResidents.entrySet()) {
+            if (!entry.getValue().equals(resident)) continue;
+            var cabin = buildings.get(entry.getKey());
+            if (cabin != null && cabin.farmId().equals(farmId)) return cabin;
+        }
+        return null;
+    }
+
+    /** Keep existing residents. Assign unclaimed rooms by current location, last sleep, then delivery order. */
+    public synchronized void assignCabins(FarmInstance farm, MinecraftServer server) {
+        var waiting = new java.util.LinkedHashSet<>(farm.getMembers());
+        var vacant = new java.util.ArrayList<BuildingRecord>();
+        for (var cabin : cabins(farm.getInstanceId())) {
+            UUID resident = cabinResidents.get(cabin.id());
+            if (resident != null && waiting.remove(resident)) continue;
+            if (cabinResidents.remove(cabin.id()) != null) setDirty();
+            if (cabin.phase() == BuildingRecord.Phase.READY && transfer(cabin.id()) == null && moveLift(cabin.id()) == null)
+                vacant.add(cabin);
+        }
+        if (waiting.isEmpty() || vacant.isEmpty()) return;
+
+        var valley = server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (valley != null) assignMatchingRooms(waiting,vacant,member -> {
+            var player = valley.getPlayerByUUID(member);
+            return player == null ? null : player.blockPosition();
+        });
+        if (!waiting.isEmpty() && !vacant.isEmpty()) {
+            var players = PlayerDataManager.get();
+            assignMatchingRooms(waiting,vacant,member -> {
+                var known = players.getData(member);
+                return known == null ? null : known.getLastSleepPointIn(ModDimensions.STARDEW_VALLEY).orElse(null);
+            });
+        }
+        var members = waiting.iterator();
+        for (var cabin : vacant) {
+            if (!members.hasNext()) break;
+            cabinResidents.put(cabin.id(), members.next());
+            setDirty();
+        }
+    }
+
+    private void assignMatchingRooms(Set<UUID> waiting, List<BuildingRecord> vacant,
+                                     java.util.function.Function<UUID, BlockPos> position) {
+        for (var members = waiting.iterator(); members.hasNext() && !vacant.isEmpty();) {
+            UUID member = members.next();
+            BlockPos at = position.apply(member);
+            if (at == null) continue;
+            for (var candidates = vacant.iterator(); candidates.hasNext();) {
+                var cabin = candidates.next();
+                var room = cabinRoom(cabin.id());
+                if (room == null || cabinUnfinished(cabin.id()) || !room.bounds().contains(at)) continue;
+                cabinResidents.put(cabin.id(),member);
+                setDirty();
+                candidates.remove();
+                members.remove();
+                break;
+            }
+        }
+    }
+
+    private long occupiedSlots(com.stardew.craft.farm.FarmInstance farm, ResourceLocation family, UUID placingPermit) {
+        long built = buildings.values().stream().filter(record -> record.farmId().equals(farm.getInstanceId())
+                && sameSlotFamily(family,record.family())).count();
+        long reserved = permits.entrySet().stream().filter(entry -> entry.getValue().equals(farm.getInstanceId())
+                && !entry.getKey().equals(placingPermit) && sameSlotFamily(family,permitFamilies.get(entry.getKey()))).count();
+        return built + reserved;
+    }
+
+    private static boolean sameSlotFamily(ResourceLocation family, ResourceLocation candidate) {
+        return family.equals(candidate) || UtilityBuildings.isCabin(family) && UtilityBuildings.isCabin(candidate);
+    }
+
+    public synchronized boolean redeemLegacyCabin(UUID permit, UUID owner, FarmInstanceRegistry farms) {
+        var source = permits.get(permit);
+        var farm = source == null ? null : farms.getFarmByInstanceId(source);
+        if (farm == null || !owner.equals(farm.getOwnerUUID()) || permitTiers.containsKey(permit)) return false;
+        var stone = UtilityBuildings.STONE_CABIN;
+        if (stone.equals(permitFamilies.get(permit))) return true;
+        if (!UtilityBuildings.CABIN.equals(permitFamilies.get(permit))) return false;
+        permitFamilies.put(permit, stone);
+        setDirty();
+        return true;
+    }
+
     public synchronized boolean permits(UUID permit, UUID farmId, ResourceLocation family) {
         return farmId.equals(permits.get(permit)) && family.equals(permitFamilies.get(permit)) && permitTiers.getOrDefault(permit, 0) == 0;
     }
@@ -159,6 +394,10 @@ public final class BuildingWorldData extends SavedData {
         if (permit == null || targetFarmId == null || actor == null
                 || !family.equals(permitFamilies.get(permit)) || permitTiers.getOrDefault(permit, 0) != 0) return false;
         UUID sourceFarmId = permits.get(permit);
+        if (UtilityBuildings.isCabin(family)) {
+            var target = registry.getFarmByInstanceId(targetFarmId);
+            return targetFarmId.equals(sourceFarmId) && target != null && target.getOwnerUUID().equals(actor);
+        }
         if (targetFarmId.equals(sourceFarmId)) return true;
         var source = registry.getFarmByInstanceId(sourceFarmId);
         var target = registry.getFarmByInstanceId(targetFarmId);
@@ -189,6 +428,7 @@ public final class BuildingWorldData extends SavedData {
     /** Returns whether Robin already has unfinished work on this farm. */
     public synchronized boolean hasActiveConstruction(UUID farmId) {
         if (farmId == null) return false;
+        if (farmhouses != null && farmhouses.hasOrder(farmId)) return true;
         return buildings.values().stream().anyMatch(record ->
                 farmId.equals(record.farmId())
                         && orders.containsKey(record.id())
@@ -210,7 +450,8 @@ public final class BuildingWorldData extends SavedData {
 
     private Result beginPrefabValidated(BuildingRecord record, UUID permit, int absoluteDay) {
         if (hasActiveConstruction(record.farmId())) return Result.INVALID_STATE;
-        ConstructionOrder order = new ConstructionOrder(newConstructionDays(record.family()), absoluteDay, false);
+        int days = newConstructionDays(record.family());
+        ConstructionOrder order = new ConstructionOrder(days, absoluteDay, days == 0);
         Result result = register(record);
         if (result != Result.SUCCESS) return result;
         buildings.put(record.id(), record.advance(BuildingRecord.Action.START_CONSTRUCTION));
@@ -222,15 +463,16 @@ public final class BuildingWorldData extends SavedData {
 
     /** Original Buildings.json BuildDays: Coop/Barn 3 days, Silo and Fish Pond 2 days. */
     private static int newConstructionDays(net.minecraft.resources.ResourceLocation family) {
+        if (UtilityBuildings.isCabin(family)) return 0;
         return UtilityBuildings.SILO.equals(family)
-                || FishPondPrefabs.FAMILY.equals(family) ? 2 : 3;
+                || UtilityBuildings.prefabOnly(family) ? 2 : 3;
     }
 
     public synchronized Result beginUpgrade(UUID id, long revision, int absoluteDay) {
         var record = buildings.get(id);
         if (record == null || transfers.containsKey(id) || moveLifts.containsKey(id) || orders.containsKey(id)) return Result.INVALID_STATE;
         if (hasActiveConstruction(record.farmId())) return Result.INVALID_STATE;
-        if (record.tier() >= PrefabDefinitions.maxTier(record.family())) return Result.INVALID_STATE;
+        if (UtilityBuildings.isCabin(record.family()) || record.tier() >= PrefabDefinitions.maxTier(record.family())) return Result.INVALID_STATE;
         var order = new ConstructionOrder(PrefabDefinitions.get(record.family()).tier(record.tier() + 1).upgrade().days(), absoluteDay, false);
         Result result = advance(id, revision, BuildingRecord.Action.START_UPGRADE);
         if (result == Result.SUCCESS) {
@@ -377,7 +619,7 @@ public final class BuildingWorldData extends SavedData {
                 old.residence() == BuildingRecord.Residence.UNCHECKED || UtilityBuildings.supported(old.family()) ? BuildingRecord.Phase.WAITING : BuildingRecord.Phase.READY, old.tier(), BuildingRecord.Residence.INVALID, old.revision() + 1, old.displayName());
         remove(old.id()); insert(restored); setDirty(); return Result.SUCCESS;
     }
-    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { remove(id); setDirty(); } }
+    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { unfinishedCabins.remove(id); oldNurseryBeds.remove(id); oldDiningFixtures.remove(id); cabinUpgrades.remove(id); var room=cabinRooms.remove(id); if (room!=null) cabinDecor.remove(room.slot()); cabinResidents.remove(id); remove(id); setDirty(); } }
 
     private Result update(UUID id, long expectedRevision, UnaryOperator<BuildingRecord> update) {
         BuildingRecord before = buildings.get(id);
@@ -396,18 +638,20 @@ public final class BuildingWorldData extends SavedData {
 
     /** Authoritative farm deletion; player demolition will use its own checked service. */
     public synchronized void removeFarm(UUID farmId) {
+        if (mainHouses.remove(farmId) != null) setDirty();
         List<UUID> removed = buildings.values().stream().filter(record -> record.farmId().equals(farmId))
                 .map(BuildingRecord::id).toList();
-        removed.forEach(this::remove);
+        removed.forEach(this::demolish);
         boolean removedPermits = permits.values().removeIf(farmId::equals);
         permitFamilies.keySet().retainAll(permits.keySet()); permitTiers.keySet().retainAll(permits.keySet());
         if (!removed.isEmpty() || removedPermits) setDirty();
     }
 
     private synchronized void removeMissingFarms(Set<UUID> liveFarms) {
+        if (mainHouses.keySet().removeIf(id -> !liveFarms.contains(id))) setDirty();
         List<UUID> removed = buildings.values().stream().filter(record -> !liveFarms.contains(record.farmId()))
                 .map(BuildingRecord::id).toList();
-        removed.forEach(this::remove);
+        removed.forEach(this::demolish);
         boolean removedPermits = permits.values().removeIf(farmId -> !liveFarms.contains(farmId));
         permitFamilies.keySet().retainAll(permits.keySet()); permitTiers.keySet().retainAll(permits.keySet());
         if (!removed.isEmpty() || removedPermits) setDirty();
@@ -415,6 +659,11 @@ public final class BuildingWorldData extends SavedData {
 
     private void remove(UUID id) {
         BuildingRecord record = buildings.remove(id);
+        if (UtilityBuildings.isCabin(record.family())) {
+            var cabins = cabinsByFarm.get(record.farmId());
+            cabins.remove(id);
+            if (cabins.isEmpty()) cabinsByFarm.remove(record.farmId());
+        }
         orders.remove(id); transfers.remove(id); moveLifts.remove(id);
         if (record.phase() == BuildingRecord.Phase.MISSING) return;
         Map<UUID, BuildingBounds> bucket = claims.get(record.dimension());
@@ -430,6 +679,7 @@ public final class BuildingWorldData extends SavedData {
     }
 
     private void insert(BuildingRecord record) {
+        if (UtilityBuildings.isCabin(record.family())) cabinsByFarm.computeIfAbsent(record.farmId(), ignored -> new java.util.LinkedHashSet<>()).add(record.id());
         buildings.put(record.id(), record);
         if (record.phase() == BuildingRecord.Phase.MISSING) return;
         claims.computeIfAbsent(record.dimension(), ignored -> new LinkedHashMap<>())
@@ -449,9 +699,37 @@ public final class BuildingWorldData extends SavedData {
     @Override
     public synchronized CompoundTag save(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         tag.putInt("Format", FORMAT);
+        tag.putInt("NextCabinSlot", nextCabinSlot);
         var imported = new CompoundTag(); legacyImports.forEach(imported::putUUID); tag.put("LegacyImports", imported);
         ListTag list = new ListTag();
-        buildings.values().forEach(record -> list.add(record.save()));
+        buildings.values().forEach(record -> {
+            var row = record.save();
+            var room = cabinRooms.get(record.id());
+            if (room != null) {
+                if (unfinishedCabins.contains(record.id())) row.putBoolean("CabinUnfinished", true);
+                row.putInt("CabinSlot", room.slot());
+                row.putLong("CabinOrigin", room.origin().asLong());
+                row.putInt("CabinTier",room.tier());
+                if (!room.spouseRoom().isEmpty()) {
+                    row.putString("CabinSpouseRoom",room.spouseRoom());
+                    row.putBoolean("CabinSpouseDoor",room.open());
+                }
+                row.putInt("CabinRenovations",room.flags());
+                if (!oldNurseryBeds.contains(record.id())) row.putBoolean("CabinChildBeds",true);
+                if (!oldDiningFixtures.contains(record.id())) row.putBoolean("CabinDiningFixtures",true);
+                row.putInt("CabinPaidRenovations",room.paid());
+                if (cabinDecor.containsKey(room.slot())) row.put("CabinDecor",cabinDecor.get(room.slot()).copy());
+                var order = cabinUpgrades.get(record.id());
+                if (order != null) {
+                    row.putUUID("CabinUpgradeBuyer",order.buyer());
+                    row.putInt("CabinUpgradeDay",order.day());
+                    row.putInt("CabinUpgradeNights",order.nights());
+                }
+            }
+            UUID resident = cabinResidents.get(record.id());
+            if (resident != null) row.putUUID("CabinResident", resident);
+            list.add(row);
+        });
         tag.put("Buildings", list);
         ListTag orderTags = new ListTag();
         orders.forEach((id, order) -> { CompoundTag value = order.save(); value.putUUID("Id", id); orderTags.add(value); });
@@ -466,6 +744,9 @@ public final class BuildingWorldData extends SavedData {
         ListTag purchaseTags = new ListTag();
         purchases.forEach(id -> { CompoundTag value = new CompoundTag(); value.putUUID("Id", id); purchaseTags.add(value); });
         tag.put("Purchases", purchaseTags);
+        var homes = new ListTag();
+        mainHouses.values().forEach(house -> homes.add(house.save()));
+        tag.put("MainHouses", homes);
         tag.putIntArray("PausedDays", pausedDays.stream().mapToInt(Integer::intValue).toArray());
         return tag;
     }
@@ -488,6 +769,29 @@ public final class BuildingWorldData extends SavedData {
                 throw new IllegalArgumentException("Duplicate or overlapping saved building: " + record.id());
             }
             data.insert(record);
+            if (UtilityBuildings.isCabin(record.family()) && list.getCompound(i).hasUUID("CabinResident"))
+                data.cabinResidents.put(record.id(), list.getCompound(i).getUUID("CabinResident"));
+        }
+        data.nextCabinSlot = tag.getInt("NextCabinSlot");
+        var slots = new java.util.HashSet<Integer>();
+        for (int i = 0; i < list.size(); i++) {
+            var row = list.getCompound(i);
+            if (!row.contains("CabinOrigin", Tag.TAG_LONG)) continue;
+            var id = row.getUUID("Id");
+            var room = new CabinRoom(row.getInt("CabinSlot"), BlockPos.of(row.getLong("CabinOrigin")),row.getInt("CabinTier"),
+                    row.getInt("CabinRenovations"),row.getInt("CabinPaidRenovations"),row.getString("CabinSpouseRoom"),row.getBoolean("CabinSpouseDoor"));
+            if (row.contains("CabinDecor",Tag.TAG_COMPOUND)) data.cabinDecor.put(room.slot(),row.getCompound("CabinDecor").copy());
+            if (!UtilityBuildings.isCabin(data.find(id).family()) || room.slot() < 0 || !slots.add(room.slot()))
+                throw new IllegalArgumentException("Invalid cabin room: " + id);
+            data.cabinRooms.put(id, room);
+            if (room.tier() >= 2 && !row.getBoolean("CabinChildBeds")) data.oldNurseryBeds.add(id);
+            if (com.stardew.craft.farm.FarmhouseRenovation.DINING.installed(room.flags()) && !row.getBoolean("CabinDiningFixtures"))
+                data.oldDiningFixtures.add(id);
+            if (row.hasUUID("CabinUpgradeBuyer") && room.tier() < 3)
+                data.cabinUpgrades.put(id,new CabinUpgrade(row.getUUID("CabinUpgradeBuyer"),
+                        row.getInt("CabinUpgradeDay"),com.stardew.craft.port.PortJava.clamp(row.getInt("CabinUpgradeNights"),0,3)));
+            if (row.getBoolean("CabinUnfinished")) data.unfinishedCabins.add(id);
+            data.nextCabinSlot = Math.max(data.nextCabinSlot, room.slot() + 1);
         }
         for (var entry : tag.getList("Orders", Tag.TAG_COMPOUND)) {
             CompoundTag value = (CompoundTag) entry;
@@ -516,6 +820,12 @@ public final class BuildingWorldData extends SavedData {
             data.permitTiers.put(value.getUUID("Id"), value.getInt("TargetTier"));
             data.permits.put(value.getUUID("Id"), value.getUUID("Farm"));
             data.permitFamilies.put(value.getUUID("Id"), new ResourceLocation(value.getString("Family")));
+        }
+        // Previously valid saved buildings can predate reservation of the main house.
+        // Finish loading those claims before enabling the reservation for future construction.
+        for (var entry : tag.getList("MainHouses", Tag.TAG_COMPOUND)) {
+            var house = MainFarmhouse.load((CompoundTag) entry);
+            data.mainHouses.put(house.farmId(), house);
         }
         for (var entry : tag.getList("Purchases", Tag.TAG_COMPOUND)) data.purchases.add(((CompoundTag) entry).getUUID("Id"));
         return data;

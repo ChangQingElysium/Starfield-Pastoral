@@ -63,11 +63,11 @@ public class StoneChestMenu extends AbstractContainerMenu {
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, layout.playerX() + col * 18, layout.playerY() + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, layout.playerSlotX(row * 9 + col), layout.playerSlotY(row * 9 + col)));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, layout.playerX() + col * 18, layout.hotbarY()));
+            this.addSlot(new Slot(playerInventory, col, layout.playerSlotX(27 + col), layout.playerSlotY(27 + col)));
         }
     }
 

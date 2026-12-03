@@ -5,7 +5,6 @@ import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf;
-import com.stardew.craft.port.net.minecraft.network.codec.ByteBufCodecs;
 import com.stardew.craft.port.net.minecraft.network.codec.StreamCodec;
 import com.stardew.craft.port.net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
@@ -17,17 +16,22 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 public record PlayerProfileSubmitPayload(
         String preferredName,
         String favoriteThing,
-        boolean male
+        boolean male,
+        int skinTone
 ) implements CustomPacketPayload {
+    public PlayerProfileSubmitPayload(String preferredName, String favoriteThing, boolean male) {
+        this(preferredName, favoriteThing, male, 0);
+    }
+
     public static final Type<PlayerProfileSubmitPayload> TYPE = new Type<>(
             new ResourceLocation(StardewCraft.MODID, "player_profile_submit"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerProfileSubmitPayload> STREAM_CODEC =
-            StreamCodec.composite(
-                    ByteBufCodecs.STRING_UTF8, PlayerProfileSubmitPayload::preferredName,
-                    ByteBufCodecs.STRING_UTF8, PlayerProfileSubmitPayload::favoriteThing,
-                    ByteBufCodecs.BOOL, PlayerProfileSubmitPayload::male,
-                    PlayerProfileSubmitPayload::new);
+            StreamCodec.of((buf, p) -> {
+                buf.writeUtf(p.preferredName()); buf.writeUtf(p.favoriteThing()); buf.writeBoolean(p.male());
+                buf.writeVarInt(p.skinTone());
+            }, buf -> new PlayerProfileSubmitPayload(buf.readUtf(), buf.readUtf(), buf.readBoolean(),
+                    buf.isReadable() ? buf.readVarInt() : 0));
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -45,6 +49,7 @@ public record PlayerProfileSubmitPayload(
                 return;
             }
             PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+            if (data.isProfileComplete()) return;
             data.setProfile(name, favorite, payload.male() ? 0 : 1);
             PlayerDataManager.get().setDirty();
             com.stardew.craft.farm.FarmInstanceRegistry.get().updateOwnerName(player.getUUID(), name);

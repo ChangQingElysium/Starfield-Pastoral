@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:block/decor/hardwood_fence"
+  "parent": "stardewcraft:block/decor/hardwood_fence",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/hardwood_fence"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/hardwood_fence"
+      }
+    }
+  },
+  "gui_light": "front"
 }

@@ -5,11 +5,14 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.entity.npc.NpcPathNavigation;
+import com.stardew.craft.festival.desert.DesertFestivalNpcVisitService;
+import com.stardew.craft.festival.nightmarket.NightMarketNpcVisitService;
 import com.stardew.craft.interior.InteriorRegionRegistry;
 import com.stardew.craft.interior.InteriorSubspaceManager;
 import com.stardew.craft.interior.door.TownDoorRuntime;
 import com.stardew.craft.npc.data.NpcCapabilityProfile;
 import com.stardew.craft.npc.data.NpcDataRegistry;
+import com.stardew.craft.farm.FarmhouseInterior;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
@@ -172,6 +175,7 @@ public final class NpcCentralMovementService {
         }
 
         executePlanTick(level, npc, plan);
+        updateAuthoredDebugSnapshot(key, npc, plan, now);
         return plan.currentStepIndex >= plan.steps.size();
     }
 
@@ -313,6 +317,7 @@ public final class NpcCentralMovementService {
         Map<String, NpcRuntimeState> runtimeStates = NpcRuntimeDataManager.get(level).states();
         Set<String> activeNpcIds = new HashSet<>();
 
+        int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         for (NpcMovementEntry movementEntry : movementEntries()) {
             String npcId = movementEntry.npcId();
             NpcCapabilityProfile profile = movementEntry.profile();
@@ -337,6 +342,13 @@ public final class NpcCentralMovementService {
                 activeNpcIds.add(npcId);
                 ACTIVE_PLANS.remove(npcId);
                 LAST_NODE_SIGNATURE.remove(npcId);
+                continue;
+            }
+
+            NpcRuntimeState state = runtimeStates.get(npcId);
+            if (state != null && state.restsAfterFestival(today)) {
+                NpcSpawnManager.returnFestivalResident(level, npc, today);
+                activeNpcIds.add(npcId);
                 continue;
             }
 
@@ -366,7 +378,6 @@ public final class NpcCentralMovementService {
                         NpcExecutionCoordinator.owner(npc),0,"<none>",null,null);
                 continue;
             }
-            NpcRuntimeState state = runtimeStates.get(npcId);
             boolean pathingSuppressed = !profile.canRunPathing() || (state != null && state.pathingSuppressed());
             if (pathingSuppressed) {
                 activeNpcIds.add(npcId);
@@ -382,6 +393,11 @@ public final class NpcCentralMovementService {
                 continue;
             }
 
+            if (state != null && FarmhouseCommute.headingHome(state)
+                    && tickFarmhouse(level, npc, state)) {
+                activeNpcIds.add(npcId);
+                continue;
+            }
             NpcRoutePlanner.NpcRouteContext route = NpcRoutePlanner.resolveRoute(level, npcId, state, npc.blockPosition());
             if (route == null || !route.ready()) {
                 activeNpcIds.add(npcId);
@@ -441,6 +457,30 @@ public final class NpcCentralMovementService {
                 if (plan != null) {closeOpenedDoors(level,npc,plan,true);if(plan.squareLeg!=null)closeOpenedDoors(level,npc,plan.squareLeg,true);}
                 npc.getNavigation().stop();
                 plan = buildPlan(level, npc, route, signature, level.getGameTime());
+                // The return from the desert crosses the town bus stop and Willow Lane before 02:00.
+                if ("fall_15".equals(state.activeScheduleKey()) && "emily_haleyhouse_sleep".equals(state.namedPointId())) {
+                    plan.travelSpeedMultiplier = Math.max(plan.travelSpeedMultiplier, 1.15);
+                }
+                // The long beach return must leave time at the shelf before the 22:00 table stop.
+                if (state.scheduleCheckpoint() == 1900 && "leah_cottage_shelf".equals(state.namedPointId())
+                        && ("summer".equalsIgnoreCase(state.activeScheduleKey()) || "summer_noBridge".equalsIgnoreCase(state.activeScheduleKey()))) {
+                    plan.travelSpeedMultiplier = Math.max(plan.travelSpeedMultiplier, 1.65);
+                }
+                // At the normal pace Leah reaches her cottage door just before 02:00
+                // and the day resets while she is still crossing the room to bed.
+                if (state.scheduleCheckpoint() == 2340 && "leah_house_sleep".equals(state.namedPointId())
+                        && !"winter_15".equals(state.activeScheduleKey())) {
+                    plan.travelSpeedMultiplier = Math.max(plan.travelSpeedMultiplier, 1.2);
+                }
+                // From the museum the ordinary walk runs past the 16:30 appointment.
+                if ("saturday".equals(state.activeScheduleKey()) && state.scheduleCheckpoint() == 1500
+                        && "harvey_kitchen_fridge".equals(state.namedPointId())) {
+                    plan.travelSpeedMultiplier = Math.max(plan.travelSpeedMultiplier, 1.5);
+                }
+                // The school walk crosses the river before the 17:50 departure from Willow Lane.
+                if ("jas_class_pavement".equals(state.namedPointId()) && state.scheduleCheckpoint() == 1620) {
+                    plan.travelSpeedMultiplier = Math.max(plan.travelSpeedMultiplier, 1.8);
+                }
                 ACTIVE_PLANS.put(npcId, plan);
             }
 
@@ -462,7 +502,7 @@ public final class NpcCentralMovementService {
             if (plan.currentStepIndex >= plan.steps.size() && plan.arrivalPosition == null)
                 plan.arrivalPosition = npc.position();
             if(plan.currentStepIndex>=plan.steps.size()&&!tickSquare(level,npc,state,plan))executePlanTick(level,npc,plan);
-            if ("done".equals(plan.debugStage)) {
+            if ("done".equals(plan.debugStage) || "done_nearest_reachable".equals(plan.debugStage)) {
                 applyFacing(npc, state);
             }
             {
@@ -518,7 +558,7 @@ public final class NpcCentralMovementService {
     private static boolean tickSquare(ServerLevel level,StardewNpcEntity npc,NpcRuntimeState state,NpcRoutePlan plan) {
         var behavior=NpcSquareMovement.parse(state.routeBehaviorToken());if(behavior==null)return false;
         if(!plan.squareAttempted) {
-            plan.squareAttempted=true;var area=NpcSquareArea.forPoint(state.namedPointId());
+            plan.squareAttempted=true;var area=NpcSquareArea.resolve(level,state.namedPointId());
             var anchor=com.stardew.craft.port.PortJava.getLast(plan.steps).target;
             if(area!=null&&area.contains(anchor,npc.getBbWidth()/2.))plan.square=new NpcSquareMovement(area,behavior,BlockPos.containing(anchor));
         }
@@ -620,6 +660,63 @@ public final class NpcCentralMovementService {
         NpcPathfinder.resetState();
     }
 
+    private static boolean startsWithInteriorExit(List<NpcRoutePlanner.NpcRouteStep> steps, String interior) {
+        int index = 0;
+        while (index < steps.size() && walksWithinInterior(steps.get(index), interior)) index++;
+        if (index == 0 || index == steps.size()) return false;
+        var exit = steps.get(index);
+        return exit.mode == NpcRoutePlanner.RouteStepMode.WARP
+                && !interior.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(exit.target)));
+    }
+
+    private static boolean walksWithinInterior(NpcRoutePlanner.NpcRouteStep step, String interior) {
+        return step.mode == NpcRoutePlanner.RouteStepMode.WALK
+                && interior.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(step.target)));
+    }
+
+    private static void addSouthBridgeCrossing(ServerLevel level, Vec3 origin,
+            NpcRoutePlanner.NpcRouteContext route, List<NpcRoutePlanner.NpcRouteStep> steps) {
+        // From the beach and the south riverbank, the front door is across the
+        // river. Route through the bridge before the local entrance approach.
+        boolean willowLaneHome = "samhouse".equals(route.canonicalLocation) || "haleyhouse".equals(route.canonicalLocation);
+        boolean beachToRanch = "animalshop".equals(route.canonicalLocation) && origin.z >= 90 && origin.x >= 35;
+        boolean wheelchairLeavingPier = "george_schedule_03".equals(com.stardew.craft.port.PortJava.getLast(route.destinationSteps).pointId)
+                && origin.x >= 33 && origin.x <= 39 && origin.z >= 126 && origin.z <= 162;
+        if ((!willowLaneHome && !beachToRanch && !wheelchairLeavingPier) || origin.z < 60 || origin.z > 175
+                || origin.x < -50 || origin.x > 142 || origin.y < 58 || origin.y > 76) return;
+        String south = "town_south_bridge_landing";
+        String north = "town_south_bridge_approach_north";
+        Vec3 southLanding = NpcRoutePlanner.pointFromConfig(level, south, null);
+        Vec3 northLanding = NpcRoutePlanner.pointFromConfig(level, north, null);
+        if (southLanding == null || northLanding == null) return;
+        if (wheelchairLeavingPier) {
+            // Three existing half-slab crossings climb from sand to town without a full-block step.
+            steps.add(NpcRoutePlanner.NpcRouteStep.via("west_pier_shore", new Vec3(37.5, 60, 103.5)));
+            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_lower_slab_entry", new Vec3(63.5, 61, 80.5)));
+            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_lower_slab_exit", new Vec3(62.5, 62, 79.5)));
+            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_middle_slab_exit", new Vec3(55.5, 63, 77.5)));
+            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_upper_slab_exit", new Vec3(47.5, 64, 74.5)));
+        }
+        if (origin.z >= 63 || Math.abs(origin.x - southLanding.x) > 1.5) {
+            steps.add(NpcRoutePlanner.NpcRouteStep.via(south, southLanding));
+        }
+        steps.add(NpcRoutePlanner.NpcRouteStep.via(north, northLanding));
+    }
+
+    private static void addLeahBeachWalk(Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
+        EastBeachBridge.routeSketchWalk(origin, steps);
+        if (steps.isEmpty() || !"leah_house_sleep".equals(com.stardew.craft.port.PortJava.getLast(steps).pointId)
+                || origin.y < 59 || origin.y > 61.5 || origin.x < 45 || origin.x > 90
+                || origin.z < 94 || origin.z > 157) return;
+        // The painting stall is on the east arm of the pier. Its shore exit is on the west arm.
+        int index = 0;
+        if (origin.z > 140) steps.add(index++, NpcRoutePlanner.NpcRouteStep.via(
+                "beach_west_pier", new Vec3(56.5, 60, 140.5)));
+        if (origin.z > 128) steps.add(index++, NpcRoutePlanner.NpcRouteStep.via(
+                "beach_pier_shore", new Vec3(56.5, 60, 127.5)));
+        steps.add(index, EastBeachBridge.BEACH_PATH);
+    }
+
     private static NpcRoutePlan buildPlan(ServerLevel level,
                                             StardewNpcEntity npc,
                                             NpcRoutePlanner.NpcRouteContext route,
@@ -630,27 +727,48 @@ public final class NpcCentralMovementService {
         String npcFixedInterior = InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition());
         String npcInteriorLocation = NpcRoutePlanner.fixedInteriorLocationAt(npc.blockPosition());
         boolean npcInFixedInterior = !npcFixedInterior.isBlank();
-        boolean npcIndoors = npcInFixedInterior;
+        var interiors = com.stardew.craft.interior.PlayerInteriorAllocator.get(level);
+        var sourceCenterOwner = interiors.findCCOwner(npc.blockPosition());
+        if (sourceCenterOwner != null) npcInteriorLocation = "communitycenter_restored";
+        boolean npcIndoors = npcInFixedInterior || sourceCenterOwner != null;
         Vec3 finalTarget = route.destinationSteps.get(route.destinationSteps.size() - 1).target;
         String destFixedInterior = InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(finalTarget));
         boolean destInFixedInterior = !destFixedInterior.isBlank();
-        boolean destIndoors = destInFixedInterior;
+        var targetCenterOwner = interiors.findCCOwner(BlockPos.containing(finalTarget));
+        boolean destIndoors = destInFixedInterior || targetCenterOwner != null;
 
         String routeStatus = route.status.name();
         String routeDiagnosticReason = route.diagnosticReason;
         String missingPointId = route.missingPointId;
         String missingPortalLinkId = route.missingPortalLinkId;
 
-        if (npcIndoors && destIndoors) {
+        // Some routes start at the actor's actual interior and already include its exit.
+        // Prepending another exit strands the next WALK on the floor the actor just left.
+        String exitInterior = "sunroom".equals(npcFixedInterior) ? "pierre_house" : npcFixedInterior;
+        boolean exitsCurrentRoom = npcInFixedInterior && startsWithInteriorExit(route.destinationSteps, exitInterior);
+        // The kitchen and sunroom have separate location IDs for schedules and music,
+        // but their floors meet at a normal, walkable friendship door.
+        boolean crossesSunroomDoor = "pierre_house".equals(npcFixedInterior) && "sunroom".equals(destFixedInterior)
+                || "sunroom".equals(npcFixedInterior) && "pierre_house".equals(destFixedInterior);
+        if (crossesSunroomDoor) {
+            expanded.add(NpcRoutePlanner.NpcRouteStep.walk(com.stardew.craft.port.PortJava.getLast(route.destinationSteps).pointId, finalTarget));
+        } else if (NpcRoutePlanner.ROBIN_HOME_TRANSFER.equals(com.stardew.craft.port.PortJava.getFirst(route.destinationSteps).pointId)
+                || exitsCurrentRoom) {
+            expanded.addAll(route.destinationSteps);
+        } else if (npcIndoors && destIndoors) {
             boolean sameFixedInterior = npcInFixedInterior && destInFixedInterior && npcFixedInterior.equals(destFixedInterior);
-            if (sameFixedInterior) {
+            if (sameFixedInterior && route.destinationSteps.stream().anyMatch(step -> step.passThrough)
+                    && route.destinationSteps.stream().allMatch(step -> walksWithinInterior(step, npcFixedInterior))) {
+                expanded.addAll(route.destinationSteps);
+            } else if (sameFixedInterior || sourceCenterOwner != null && sourceCenterOwner.equals(targetCenterOwner)) {
                 expanded.add(NpcRoutePlanner.NpcRouteStep.walk(com.stardew.craft.port.PortJava.getLast(route.destinationSteps).pointId, finalTarget));
             } else {
-                Vec3 exitIndoor = NpcRoutePlanner.indoorExitForLocation(level,npcInteriorLocation);
+                Vec3 exitIndoor = interiorExit(level,npcInteriorLocation,sourceCenterOwner);
                 Vec3 exitOutdoor = NpcRoutePlanner.outdoorExitForLocation(level,npcInteriorLocation);
                 if (exitIndoor != null && exitOutdoor != null) {
                     expanded.add(NpcRoutePlanner.NpcRouteStep.walk(npcInteriorLocation + "_indoor_exit", exitIndoor));
                     expanded.add(NpcRoutePlanner.NpcRouteStep.warp(npcInteriorLocation + "_outdoor_door", exitOutdoor));
+                    addSouthBridgeCrossing(level, exitOutdoor, route, expanded);
                     // Keep every authored destination, including jobs immediately beside the exit.
                     for (NpcRoutePlanner.NpcRouteStep ds : route.destinationSteps) {
                         expanded.add(ds);
@@ -662,7 +780,7 @@ public final class NpcCentralMovementService {
                 }
             }
         } else if (npcIndoors) {
-            Vec3 exitIndoor = NpcRoutePlanner.indoorExitForLocation(level,npcInteriorLocation);
+            Vec3 exitIndoor = interiorExit(level,npcInteriorLocation,sourceCenterOwner);
             Vec3 exitOutdoor = NpcRoutePlanner.outdoorExitForLocation(level,npcInteriorLocation);
             if (exitIndoor != null && exitOutdoor != null) {
                 expanded.add(NpcRoutePlanner.NpcRouteStep.walk(npcInteriorLocation + "_indoor_exit", exitIndoor));
@@ -676,12 +794,18 @@ public final class NpcCentralMovementService {
                 missingPortalLinkId = npcInteriorLocation.isBlank() ? npcFixedInterior : npcInteriorLocation;
             }
         } else {
+            addSouthBridgeCrossing(level, npc.position(), route, expanded);
             expanded.addAll(route.destinationSteps);
         }
+        if ("leah".equals(npc.getNpcId())) addLeahBeachWalk(npc.position(), expanded);
+        addFestivalStallEntrance(npc.position(), expanded);
+        if ("caroline".equals(npc.getNpcId()) || "pam".equals(npc.getNpcId())) addDesertMarketAisle(level, npc.position(), expanded);
         NpcRoutePlan plan = new NpcRoutePlan(signature, npc.getUUID(), expanded, gameTime);
         // Schedule completion has one contract, shared by routing, activities and
         // the cursor. Authored scenes keep their stricter exact-walk semantics.
         plan.allowNearestReachableFinal = true;
+        plan.travelSpeedMultiplier = Math.max(NightMarketNpcVisitService.returnWalkSpeed(npc.getNpcId(), route.canonicalLocation),
+                DesertFestivalNpcVisitService.returnWalkSpeed(npc.getNpcId()));
         var finalPoint = expanded.isEmpty() ? null : NpcSupportTarget.point(com.stardew.craft.port.PortJava.getLast(expanded).pointId);
         plan.exactWorkpoint = finalPoint != null && finalPoint.has("arrival")
                 && "exact_work".equals(finalPoint.get("arrival").getAsString());
@@ -724,8 +848,58 @@ public final class NpcCentralMovementService {
         return plan;
     }
 
+    /** Both stalls have solid side panels and a level opening behind the counter. */
+    private static void addFestivalStallEntrance(Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            var step = steps.get(i);
+            if (!step.pointId.startsWith("desert_festival_stall_") && !"graph_outdoor_warp_depart_busstop".equals(step.pointId)) continue;
+            for (int slot = 0; slot < 2; slot++) {
+                var point = com.stardew.craft.festival.desert.DesertFestivalVendorService.stallPointForSlot(slot);
+                var stand = Vec3.atBottomCenterOf(com.stardew.craft.festival.desert.DesertFestivalMap.tile(slot == 0 ? 15 : 26, 40));
+                boolean entry = point.equals(step.pointId);
+                boolean exit = "graph_outdoor_warp_depart_busstop".equals(step.pointId)
+                        && Math.abs(origin.x - stand.x) < 3 && Math.abs(origin.z - stand.z) < 3;
+                if (!entry && !exit) continue;
+                Vec3 rear = stand.add(0, 0, -5);
+                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_stall_rear", rear));
+                if (entry) steps.set(i + 1, NpcRoutePlanner.NpcRouteStep.walk(point, stand.add(0, 1.0 / 16, 0)));
+                return;
+            }
+        }
+    }
+
+    /** The east stall has walkable wooden counters. Follow the market aisle on both legs. */
+    private static void addDesertMarketAisle(ServerLevel level, Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
+        for (int i = 0; i < steps.size(); i++) {
+            var step = steps.get(i);
+            boolean visiting = "desert_festival_visit_caroline".equals(step.pointId) || "desert_festival_visit_pam".equals(step.pointId);
+            boolean leaving = "graph_outdoor_warp_depart_busstop".equals(step.pointId)
+                    && com.stardew.craft.festival.desert.DesertFestivalService.isFestivalDay();
+            if (!visiting && !leaving) continue;
+            Vec3 from = i == 0 ? origin : steps.get(i - 1).target;
+            var gate = NpcRoutePlanner.pointFromConfig(level, "desert_festival_market_gate", null);
+            var aisle = NpcRoutePlanner.pointFromConfig(level, "desert_festival_market_aisle", null);
+            if (gate == null || aisle == null) return;
+            if (visiting && from.z < aisle.z - 1 && (from.z < gate.z + 1 || from.x < aisle.x + 3)) {
+                if (from.z < gate.z - 1) steps.add(i++, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_gate", gate));
+                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_aisle", aisle));
+            } else if (leaving && from.z > gate.z + 1) {
+                if (from.x > aisle.x + 1)
+                    steps.add(i++, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_aisle", aisle));
+                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_gate", gate));
+            }
+            return;
+        }
+    }
+
     private static String fmt(Vec3 v) {
         return v == null ? "null" : String.format(java.util.Locale.ROOT, "(%.1f,%.1f,%.1f)", v.x, v.y, v.z);
+    }
+
+    private static Vec3 interiorExit(ServerLevel level, String location, java.util.UUID centerOwner) {
+        if (centerOwner == null) return NpcRoutePlanner.indoorExitForLocation(level,location);
+        var origin = com.stardew.craft.interior.PlayerInteriorAllocator.get(level).getCCOrigin(centerOwner);
+        return Vec3.atBottomCenterOf(origin.offset(com.stardew.craft.interior.InteriorSubspaceManager.CC_INDOOR_EXIT_PORTAL_OFFSET));
     }
 
     // ──── Plan execution helpers ────
@@ -760,7 +934,12 @@ public final class NpcCentralMovementService {
         if (plan.currentStepIndex >= plan.steps.size()) {
             if (plan.exactWorkpoint && !plan.steps.isEmpty()) {
                 npc.setPos(com.stardew.craft.port.PortJava.getLast(plan.steps).target);
-                npc.setDeltaMovement(Vec3.ZERO);
+                // A grounded activity needs downward contact during the entity's next physics tick.
+                // Floating workpoints still hold their authored elevation.
+                var feet = npc.getBoundingBox().deflate(1.0E-6D);
+                boolean supported = PortLevels.noBlockCollision(level, npc,feet)
+                        && !PortLevels.noBlockCollision(level, npc,feet.move(0,-.002,0));
+                npc.setDeltaMovement(0,supported ? Math.min(-.01,npc.getDeltaMovement().y) : 0,0);
             }
             closeOpenedDoors(level, npc, plan, true);
             npc.getNavigation().stop();
@@ -782,7 +961,16 @@ public final class NpcCentralMovementService {
 
         // ── WARP steps: instant teleport ──
         if (step.mode == NpcRoutePlanner.RouteStepMode.WARP) {
+            if (LeoIslandRoute.BOAT_CROSSING.equals(step.pointId) && !LeoIslandRoute.quayReady(level)) {
+                plan.debugStage = "wait_for_quay";
+                return false;
+            }
             NpcChunkForceManager.ensureRouteTargetChunkForced(level, npc.getNpcId(), target);
+            if (FarmhouseCommute.ENTER.equals(step.pointId)) {
+                var home = com.stardew.craft.farm.SpouseResidence.of(level, npc.getNpcId());
+                if (home == null || !level.isPositionEntityTicking(BlockPos.containing(target))
+                        || !home.position(9,1,8).equals(BlockPos.containing(target)) || !home.prepare(level)) return false;
+            }
             plan.debugStage = "warp";
             if (movementDebugEnabled()) {
                 StardewCraft.LOGGER.info("[NPC_MOVE] {} warp step={}/{} point={} from={} to={}",
@@ -792,7 +980,9 @@ public final class NpcCentralMovementService {
             Vec3 entrance = plan.currentStepIndex > 0
                     ? plan.steps.get(plan.currentStepIndex - 1).target : npc.position();
             advanceStepByTeleport(level, npc, plan, target, now);
-            playPortalDoorSound(level, entrance, target);
+            if (!NpcRoutePlanner.ROBIN_HOME_TRANSFER.equals(step.pointId)) {
+                playPortalDoorSound(level, entrance, target);
+            }
             closeOpenedDoors(level, npc, plan, true);
             return false;
         }
@@ -852,6 +1042,13 @@ public final class NpcCentralMovementService {
         boolean tightStep = finalStep || plan.tightStepArrival;
         var policy=NpcNavigationPolicy.current();
         double radius=portalApproach ? PORTAL_APPROACH_RADIUS : policy.arrivalRadius();
+        // A bend in a road is crossed upon entering its cell. Endpoints and portals
+        // still use their own arrival and alignment rules.
+        if (step.passThrough && !finalStep && !portalApproach
+                && npc.getBlockX() == net.minecraft.util.Mth.floor(target.x)
+                && npc.getBlockZ() == net.minecraft.util.Mth.floor(target.z)) {
+            radius = Math.max(radius, Math.sqrt(0.5D));
+        }
         boolean sameRegion=InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition())
                 .equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(target)));
         // Portal markers describe an interaction area and may be above the floor. Reaching
@@ -1063,7 +1260,7 @@ public final class NpcCentralMovementService {
         if (!preciseApproach && !recoveryPending && !hasActivePath && repathDue && NpcNavigationBudget.acquire(level.getServer(),level.dimension().location()+"/"+npc.getNpcId())) {
             issuedSearch = true;
             // moveTo() returns true if a path was successfully created
-            double speed = movementSpeedForStep(tightStep, distSqr);
+            double speed = movementSpeedForStep(tightStep, distSqr) * step.speedMultiplier * plan.travelSpeedMultiplier;
             boolean pathFound = moveTo(npc,plan,target,speed,portalApproach);
             boolean shouldLogMove = movementDebugEnabled()
                 && (plan.lastMoveCommandLoggedStep != plan.currentStepIndex
@@ -1160,7 +1357,7 @@ public final class NpcCentralMovementService {
             if (npc.getNavigation() instanceof NpcPathNavigation navigation) navigation.prepareRecovery();
             else npc.getNavigation().stop();
             stopHorizontalMotionPreserveGravity(npc);
-            double speed = movementSpeedForStep(tightStep, distSqr);
+            double speed = movementSpeedForStep(tightStep, distSqr) * step.speedMultiplier * plan.travelSpeedMultiplier;
             boolean pathFound = moveTo(npc,plan,target,speed,portalApproach);
             plan.debugStage = "stuck_repath";
             boolean stagedPathPending = plan.stagedPath != null;
@@ -1202,6 +1399,44 @@ public final class NpcCentralMovementService {
         }
 
         return false;
+    }
+
+    private static boolean tickFarmhouse(ServerLevel level, StardewNpcEntity npc, NpcRuntimeState state) {
+        var farm = com.stardew.craft.farm.SpouseResidence.of(level, npc.getNpcId());
+        if (farm == null || !farm.contains(npc.blockPosition()) || FarmhouseCommute.PORCH.equals(state.namedPointId())) return false;
+        NpcChunkForceManager.releaseRouteCorridor(level,npc.getNpcId());
+        if (state.bedRouteDeferred()) {
+            npc.getNavigation().stop();
+            return true;
+        }
+        var dest = FamilyMorning.targetAt(level, farm, state.npcId(), state.namedPointId());
+        if (dest == null) { npc.getNavigation().stop(); return true; }
+        NpcChunkForceManager.ensureRouteTargetChunkForced(level, npc.getNpcId(), dest);
+        boolean bedtime = FarmhouseInterior.BED.equals(state.namedPointId());
+        if (bedtime && level.hasChunkAt(BlockPos.containing(dest))
+                && !PortLevels.noBlockCollision(level, npc,npc.getBoundingBox().move(dest.subtract(npc.position())).deflate(1e-5))) {
+            npc.getNavigation().stop();
+            state.deferBedRoute();
+            return true;
+        }
+        if (canAlignActivity(npc, dest)) {
+            npc.getNavigation().stop();
+            if (npc.position().distanceToSqr(dest) > .0001) alignActivity(level,npc,dest);
+            else {
+                if (FarmhouseInterior.KITCHEN.equals(state.namedPointId()))
+                    npc.getPersistentData().putInt("FarmhouseKitchenDay", com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+                if (!FarmhouseInterior.BED.equals(state.namedPointId())) applyFacing(npc, state);
+            }
+        } else if (level.getGameTime() % 10 == 0 && npc.getNavigation() instanceof NpcPathNavigation navigation
+                && (navigation.isDone() || !BlockPos.containing(dest).equals(navigation.getTargetPos()))) {
+            boolean started = navigation.moveToAuthoredTarget(dest, .8, 0);
+            if (bedtime && level.hasChunkAt(BlockPos.containing(dest))
+                    && (!started || navigation.getPath() == null || !navigation.getPath().canReach())) {
+                navigation.stop();
+                state.deferBedRoute();
+            }
+        }
+        return true;
     }
 
     private static void stopHorizontalMotionPreserveGravity(StardewNpcEntity npc) {
@@ -1302,20 +1537,44 @@ public final class NpcCentralMovementService {
         String expected = InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(target));
         if (!expected.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(endpoint)))
                 || !expected.equals(InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition()))) return false;
+        // A stair landing must be reached on its own floor. A partial path to
+        // the floor above or below cannot stand in for an authored indoor bend.
+        var step = plan.steps.get(plan.currentStepIndex);
+        if (!expected.isBlank() && step.passThrough && !BlockPos.containing(target).equals(BlockPos.containing(endpoint))) {
+            npc.getNavigation().stop();
+            return false;
+        }
         // Preserve the actual floor height (slabs/stairs), rather than rounding it up.
         var support = level.getBlockState(BlockPos.containing(endpoint).below())
                 .getCollisionShape(level, BlockPos.containing(endpoint).below());
         if (!support.isEmpty()) endpoint = new Vec3(endpoint.x,
                 BlockPos.containing(endpoint).getY() - 1 + support.max(net.minecraft.core.Direction.Axis.Y), endpoint.z);
+        int next = plan.currentStepIndex + 1;
+        boolean portalApproach = next < plan.steps.size()
+                && plan.steps.get(next).mode == NpcRoutePlanner.RouteStepMode.WARP;
+        boolean reachesPortal = endpoint.subtract(target).horizontalDistanceSqr()
+                <= PORTAL_APPROACH_RADIUS * PORTAL_APPROACH_RADIUS && Math.abs(target.y - endpoint.y) <= 2.0D;
+        boolean mustReachStep = portalApproach || step.passThrough;
+        boolean reachedStepArea = portalApproach ? reachesPortal
+                : BlockPos.containing(target).equals(BlockPos.containing(endpoint));
+        if (mustReachStep && !reachedStepArea && !usefulPartialSegment(npc.position(), endpoint, target, expected)) {
+            npc.getNavigation().stop();
+            return false;
+        }
         if (!hasUsableStandingCellAt(level, npc, endpoint)) return false;
-        plan.fallbackEndpoint = endpoint;
-        plan.fallbackStep = plan.currentStepIndex;
         npc.getNavigation().stop();
         List<net.minecraft.world.level.pathfinder.Node> endpointNodes = new ArrayList<>();
         appendPathNodes(endpointNodes, path);
         boolean started = npc.getNavigation().moveTo(new net.minecraft.world.level.pathfinder.Path(
                 endpointNodes, BlockPos.containing(endpoint), true), speed);
-        plan.debugRepathReason = "verified_nearest_endpoint";
+        if (started) {
+            if (!mustReachStep) {
+                plan.fallbackEndpoint = endpoint;
+                plan.fallbackStep = plan.currentStepIndex;
+            }
+            // An entrance or approach waypoint advances only after the actor reaches it.
+            plan.debugRepathReason = mustReachStep ? "verified_approach_segment" : "verified_nearest_endpoint";
+        }
         return started;
     }
 
@@ -1627,7 +1886,9 @@ public final class NpcCentralMovementService {
                 var pos = BlockPos.containing(point.x,y,point.z);
                 if (!level.hasChunkAt(pos)) return false;
                 var block = level.getBlockState(pos);
-                if (!block.getFluidState().isEmpty()) return false;
+                var fluid = block.getFluidState();
+                if (!fluid.isEmpty() && y <= point.y && y + fluid.getHeight(level, pos) > point.y + 1e-6)
+                    return false;
                 for (var shape:block.getCollisionShape(level,pos,net.minecraft.world.phys.shapes.CollisionContext.of(npc)).toAabbs()) {
                     double top = y+shape.maxY;
                     if (top>=minY && top<=maxY && point.x-pos.getX()>=shape.minX && point.x-pos.getX()<=shape.maxX
@@ -1950,6 +2211,7 @@ public final class NpcCentralMovementService {
         private UUID destinationBlockerUuid;
         private long destinationWaitStartTick = Long.MIN_VALUE;
         private boolean allowNearestReachableFinal;
+        private double travelSpeedMultiplier = 1.0;
         private boolean settledAtNearestReachable;
         private StagedPath stagedPath;
         private final Set<BlockPos> openedDoors = new HashSet<>();
@@ -2097,7 +2359,15 @@ public final class NpcCentralMovementService {
         if (npc.isPassenger() || npc.isInWaterOrBubble()) {
             return false;
         }
-        return snapToNearbySupport(level, npc);
+        double previousY = npc.getY();
+        Vec3 velocity = npc.getDeltaMovement();
+        boolean supported = snapToNearbySupport(level, npc);
+        // When only the flag was stale, let the next physics tick observe downward
+        // contact. Zeroing gravity here forever makes a stationary NPC airborne
+        // during its own tick, even when its feet are exactly on the mat.
+        if (supported && velocity.y < 0 && Math.abs(npc.getY() - previousY) < 1.0e-7)
+            npc.setDeltaMovement(velocity);
+        return supported;
     }
 
     private static boolean snapToNearbySupport(ServerLevel level, net.minecraft.world.entity.Mob npc) {

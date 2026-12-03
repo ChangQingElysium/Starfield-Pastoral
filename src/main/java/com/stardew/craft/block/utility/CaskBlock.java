@@ -131,6 +131,9 @@ public class CaskBlock extends Block implements EntityBlock, PortBlockInteractio
     @SuppressWarnings("null")
     @Override
     public ItemInteractionResult useItemOn(@SuppressWarnings("null") ItemStack stack, @SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") Player player, @SuppressWarnings("null") InteractionHand hand, @SuppressWarnings("null") BlockHitResult hit) {
+        if (stack.getItem() instanceof FairyDustItem) {
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
         if (level.isClientSide) {
             return ItemInteractionResult.sidedSuccess(true);
         }
@@ -138,10 +141,6 @@ public class CaskBlock extends Block implements EntityBlock, PortBlockInteractio
         BlockEntity be = level.getBlockEntity(pos);
         if (!(be instanceof CaskBlockEntity cask)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-
-        if (stack.getItem() instanceof FairyDustItem) {
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
 
         if (UtilityDropHelper.tryHarvest(level, pos, player, cask::isReady, cask::harvestOne,

@@ -1,0 +1,27 @@
+{
+  "parent": "stardewcraft:block/decor/mahogany_bench/held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/mahogany_bench/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/mahogany_bench"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/mahogany_bench_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/mahogany_bench_dyed"
+    }
+  ]
+}

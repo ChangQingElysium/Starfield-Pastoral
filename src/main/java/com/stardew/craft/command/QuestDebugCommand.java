@@ -327,6 +327,7 @@ public final class QuestDebugCommand {
         QuestManager mgr = QuestManager.of(target);
         if (mgr == null) return fail(context, "stardewcraft.command.quest.no_data");
 
+        com.stardew.craft.cutscene.server.QuestItemDelivery.CARROT.clear(target);
         mgr.removeQuest("21", target);
         mgr.debugForgetCompletedQuest("21", target);
         forgetEvent(target, MARNIE_REQUEST_EVENT);
@@ -345,10 +346,12 @@ public final class QuestDebugCommand {
         QuestManager mgr = QuestManager.of(target);
         if (mgr == null) return fail(context, "stardewcraft.command.quest.no_data");
 
+        com.stardew.craft.cutscene.server.JodiDinner.clearDelivery(target);
         mgr.removeQuest("22", target);
         mgr.debugForgetCompletedQuest("22", target);
         forgetEvent(target, JODI_INVITE_EVENT);
         forgetEvent(target, JODI_COMPLETE_EVENT);
+        forgetEvent(target, "jodi_fish_casserole_dinner_year_two");
         ensureFriendship(target, "jodi", 1000);
         giveItem(target, "stardewcraft:largemouth_bass", 1);
 
@@ -460,7 +463,7 @@ public final class QuestDebugCommand {
         var state = manager.getOrCreate(target.getUUID(), npcId);
         int current = Math.max(0, state.points());
         if (current < minPoints) {
-            state.addPoints(minPoints - current, NpcInteractionService.getMaxFriendshipPointsFor(npcId));
+            state.addPoints(minPoints - current, NpcInteractionService.getMaxFriendshipPointsFor(npcId, state));
             manager.setDirty();
         }
         syncFriendship(target, npcId, state);
@@ -475,7 +478,8 @@ public final class QuestDebugCommand {
             hearts,
             Math.max(0, Math.min(2, state.giftsThisWeek())),
             false,
-            false
+            false, state.isDating(), state.weddingDay(), state.isMarried(),
+                NpcFriendshipDataManager.get(target.serverLevel()).socialRelationship(target.getUUID(), npcId, state)
         ));
     }
 

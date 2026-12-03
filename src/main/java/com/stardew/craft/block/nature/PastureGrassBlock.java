@@ -1,5 +1,6 @@
 package com.stardew.craft.block.nature;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.animal.service.AnimalGrassTargetService;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.block.ModBlocks;
@@ -123,7 +124,7 @@ public class PastureGrassBlock extends BushBlock {
 
         level.removeBlock(pos, false);
 
-        int hayCount = rollHayCount(level, scythe, level.getRandom());
+        int hayCount = rollHayCount(level, pos, scythe, level.getRandom());
         if (blueGrass && hayCount > 0) {
             hayCount = 2;
         }
@@ -139,14 +140,14 @@ public class PastureGrassBlock extends BushBlock {
         return true;
     }
 
-    private static int rollHayCount(ServerLevel level, ScytheItem scythe, RandomSource random) {
+    private static int rollHayCount(ServerLevel level, BlockPos pos, ScytheItem scythe, RandomSource random) {
         double chance = switch (scythe.getTier()) {
             case NORMAL -> 0.50;
             case GOLD -> 0.75;
             case IRIDIUM -> 1.00;
         };
 
-        if (level.dimension() == ModDimensions.STARDEW_VALLEY && StardewTimeManager.get().getCurrentSeason() == 3) {
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY && IslandClimate.seasonAt(level, pos, StardewTimeManager.get().getCurrentSeason()) == 3) {
             chance *= 0.33;
         }
 

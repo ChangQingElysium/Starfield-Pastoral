@@ -28,6 +28,11 @@ final class FestivalBoundaryReturn {
         return safe != null && !bounds.contains(safe) ? safe : outside;
     }
 
+    static Vec3 findDryOutside(ServerPlayer player, AABB bounds, Vec3 last, Vec3 entrance) {
+        if (isSafeOutside(player, bounds, last, DEFAULT_MARGIN)) return last;
+        return findSafeOutside(player, bounds, entrance, DEFAULT_MARGIN);
+    }
+
     static Vec3 pushInside(AABB bounds, Vec3 current) {
         return pushInside(bounds, current, DEFAULT_MARGIN);
     }

@@ -3,37 +3,177 @@
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
   "GreenRain": {
-    "800": "saloon @saloon_indoor_entry 1"
+    "610": "samhouse @jodi_green_rain_lounge 1"
   },
   "rain": {
-    "830": "samhouse @jodi_samhouse_kitchen 0",
-    "1100": "samhouse @jodi_samhouse_living 2",
-    "1500": "samhouse @jodi_samhouse_kitchen 0",
-    "1900": "samhouse @jodi_samhouse_living 2",
-    "2200": "samhouse @jodi_samhouse_sleep 2 jodi_sleep"
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1130": "samhouse @jodi_living_chair 2 jodi_sit_down",
+    "1600": "samhouse @jodi_counter_w 0",
+    "1900": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1930": "samhouse @jodi_living_hall 1",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
   },
   "spring": {
-    "830": "samhouse @jodi_samhouse_kitchen 0",
-    "1100": "seedshop @jodi_seedshop_browse 3",
-    "1400": "samhouse @jodi_samhouse_living 2",
-    "1700": "samhouse @jodi_samhouse_kitchen 0",
-    "2200": "samhouse @jodi_samhouse_sleep 2 jodi_sleep"
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1130": "samhouse @jodi_living_chair 2 jodi_sit_down",
+    "1330": "town @jodi_town_walk 1",
+    "1600": "samhouse @jodi_counter_w 0",
+    "1900": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1930": "samhouse @jodi_living_hall 1",
+    "2100": "samhouse @jodi_vincent_bedside 3 dialogue:stardewcraft.npc.schedule.jodi.spring.000",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
   },
   "summer": {
-    "830": "samhouse @jodi_samhouse_kitchen 0",
-    "1000": "town @jodi_town_walk 0",
-    "1300": "samhouse @jodi_samhouse_living 2",
-    "1700": "samhouse @jodi_samhouse_kitchen 0",
-    "2200": "samhouse @jodi_samhouse_sleep 2 jodi_sleep"
+    "_goto": "spring"
   },
   "fall": {
     "_goto": "spring"
   },
   "winter": {
-    "830": "samhouse @jodi_samhouse_kitchen 0",
-    "1100": "samhouse @jodi_samhouse_living 2",
-    "1400": "samhouse @jodi_samhouse_bedroom 2",
-    "1700": "samhouse @jodi_samhouse_kitchen 0",
-    "2200": "samhouse @jodi_samhouse_sleep 2 jodi_sleep"
+    "_goto": "spring"
+  },
+  "tuesday": {
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "seedshop @jodi_exercise_wait 1",
+    "1300": "seedshop @jodi_exercise_mat 2 jodi_exercise",
+    "1600": "seedshop @jodi_exercise_chat 2 dialogue:stardewcraft.npc.schedule.jodi.tue.000",
+    "1800": "samhouse @jodi_entry_table 3",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "DesertFestival_3": {
+    "700": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "900": "desert @desert_festival_visit_jodi 1 dialogue:stardewcraft.npc.schedule.jodi.desertfestival_jodi",
+    "2400": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "spring_11": {
+    "900": "samhouse @jodi_kitchen_west 2 dialogue:stardewcraft.npc.schedule.jodi.spring_11.000",
+    "1130": "hospital @jodi_clinic_beside_vincent 3 dialogue:stardewcraft.npc.schedule.jodi.spring_11.001",
+    "1330": "hospital @jodi_clinic_consult 1 dialogue:stardewcraft.npc.schedule.jodi.spring_11.002",
+    "1600": "samhouse @jodi_vincent_room_east 3 dialogue:stardewcraft.npc.schedule.jodi.spring_11.003",
+    "2000": "samhouse @jodi_living_chair 2 jodi_sit_down",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "spring_18": {
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1130": "hospital @jodi_clinic_wait 0",
+    "1330": "hospital @sam_schedule_27 1 dialogue:stardewcraft.npc.schedule.jodi.spring_18.000",
+    "1600": "samhouse @jodi_counter_w 0",
+    "1900": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1930": "samhouse @jodi_living_hall 1",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "wednesday": {
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1100": "jojamart @jodi_joja_south 1",
+    "1330": "jojamart @jodi_joja_west_aisle 3",
+    "1400": "jojamart @jodi_joja_produce 1",
+    "1440": "jojamart @jodi_joja_freezer 0",
+    "1530": "jojamart @jodi_joja_east_aisle 1",
+    "1600": "jojamart @jodi_joja_checkout 3",
+    "1700": "samhouse @jodi_counter_e 0",
+    "1930": "samhouse @jodi_kitchen_table 3",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "winter_17": {
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1130": "samhouse @jodi_living_chair 2 jodi_sit_down",
+    "1330": "town @jodi_town_walk 1",
+    "1630": "beach @night_market_day3_jodi 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_17.jodi",
+    "2330": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "sunday": {
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "900": "samhouse @jodi_counter_w 0",
+    "1000": "seedshop @jodi_yoba_shrine 0",
+    "1400": "seedshop @jodi_sunday_shop 3",
+    "1600": "samhouse @jodi_living_chair 2 jodi_sit_down",
+    "1900": "samhouse @jodi_entry_table 3",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
+  },
+  "friday": {
+    "_goto": "wednesday"
+  },
+  "_point_replacements": [
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_south"
+    },
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_west_aisle"
+    },
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_produce"
+    },
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_freezer"
+    },
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_east_aisle"
+    },
+    {
+      "event_seen": "191393",
+      "to": "jodi_joja_replacement",
+      "location": "seedshop",
+      "facing": 3,
+      "from": "jodi_joja_checkout"
+    }
+  ],
+  "saturday": {
+    "_condition": "EVENT_SEEN 191393",
+    "800": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "940": "samhouse @jodi_counter_w 0",
+    "1000": "samhouse @jodi_counter_e 0",
+    "1020": "samhouse @jodi_counter_far 0",
+    "1040": "samhouse @jodi_wash_dishes 0 jodi_dishes",
+    "1100": "communitycenter_restored @jodi_center_sofa 2 jodi_sit_down",
+    "1700": "samhouse @sam_schedule_07 0",
+    "2100": "samhouse @jodi_vincent_bedside 3",
+    "2200": "samhouse @jodi_bed 1 jodi_sleep"
   }
 }

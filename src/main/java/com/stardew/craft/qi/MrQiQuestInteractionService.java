@@ -7,8 +7,6 @@ import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.mail.MailService;
 import com.stardew.craft.network.payload.OpenObjectDialoguePayload;
-import com.stardew.craft.player.PlayerDataManager;
-import com.stardew.craft.quest.QuestManager;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewSimulationTaskScheduler;
 import net.minecraft.core.BlockPos;
@@ -61,15 +59,7 @@ public final class MrQiQuestInteractionService {
     }
 
     public static void interactSandDragon(ServerPlayer player) {
-        if (!hasActiveSandDragonQuest(player)) {
-            return;
-        }
         interact(player, MrQiQuestAnchor.SAND_DRAGON);
-    }
-
-    public static boolean hasActiveSandDragonQuest(ServerPlayer player) {
-        QuestManager quests = PlayerDataManager.getPlayerData(player).getQuestManager();
-        return quests.hasQuest(MrQiQuestRules.QUEST_SAND_DRAGON);
     }
 
     public static void install(ServerLevel level) {

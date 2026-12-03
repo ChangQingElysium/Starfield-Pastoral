@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/farmhouse/empty_training_ball"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/farmhouse/training_ball"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/farmhouse/training_ball",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/farmhouse/training_ball",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/farmhouse/training_ball",
+      "y": 270
+    }
+  }
+}

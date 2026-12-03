@@ -23,11 +23,22 @@
         }
       },
       {
+        "type": "stardewcraft:remember_special_item",
+        "data": {
+          "item": "stardewcraft:club_card"
+        }
+      },
+      {
         "type": "stardewcraft:remove_quest",
         "data": {
           "quest": "5"
         }
       }
     ]
+  },
+  {
+    "id": "FizzIntro",
+    "text": "ginger.perfection.fizz_letter",
+    "background": 0
   }
 ]

@@ -1,0 +1,69 @@
+{
+  "event_id": "jas:npc_activities",
+  "activities": {
+    "read": {
+      "actors": [
+        "jas"
+      ],
+      "asset": "jas_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "jas_read"
+      ],
+      "play_clip": "animation.jas.read",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "transition": "blend"
+    },
+    "museum_read": {
+      "actors": [
+        "jas"
+      ],
+      "asset": "jas_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "jas_read_on_cushion"
+      ],
+      "play_clip": "animation.jas.read",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "transition": "clips",
+      "enter_clip": "animation.jas.read",
+      "exit_clip": "animation.jas.read",
+      "support": "cushion"
+    },
+    "jumprope": {
+      "actors": [
+        "jas"
+      ],
+      "asset": "jas_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "jas_jumprope"
+      ],
+      "play_clip": "animation.jas.jumprope",
+      "enter_ticks": 2,
+      "exit_ticks": 2,
+      "transition": "clips",
+      "enter_clip": "animation.jas.idle",
+      "exit_clip": "animation.jas.idle"
+    },
+    "sleep": {
+      "actors": [
+        "jas"
+      ],
+      "asset": "jas_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "jas_sleep"
+      ],
+      "play_clip": "animation.jas.sleep",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "transition": "clips",
+      "enter_clip": "animation.jas.sleep",
+      "exit_clip": "animation.jas.sleep",
+      "support": "bed"
+    }
+  }
+}

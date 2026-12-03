@@ -168,7 +168,7 @@ public final class MineRockClumpMining {
             if (anchor != null && meteoriteHasShard(event.getLevel().getSeed(), anchor))
                 Block.popResource(event.getLevel(), event.getPos(), new ItemStack(ModItems.PRISMATIC_SHARD.get()));
         }
-        ItemStack note = SecretNoteService.tryCreateFromSource(player, event.getLevel().getRandom(), 0.05F);
+        ItemStack note = SecretNoteService.tryCreateFromSource(player, event.getLevel().getRandom(), 0.05F, event.getPos());
         if (!note.isEmpty()) Block.popResource(event.getLevel(), event.getPos(), note);
         // The source gives no mining XP, ordinary-stone bonus roll, or ladder roll for these clumps.
     }

@@ -1,5 +1,65 @@
 [
   {
+    "id": "hatter",
+    "text": "stardewcraft.mail.hatter",
+    "background": 0
+  },
+  {
+    "id": "SeaAmulet",
+    "text": "stardewcraft.mail.sea_amulet",
+    "background": 0
+  },
+  {
+    "id": "Bouquet",
+    "text": "stardewcraft.mail.bouquet",
+    "background": 0
+  },
+  {
+    "id": "EmilyClothingTherapy",
+    "text": "stardewcraft.mail.emily_clothing_therapy",
+    "background": 0
+  },
+  {
+    "id": "EmilyCamping",
+    "text": "stardewcraft.mail.emily_camping",
+    "background": 0
+  },
+  {
+    "id": "EmilyDoneCamping",
+    "text": "stardewcraft.mail.emily_done_camping",
+    "background": 0
+  },
+  {
+    "id": "pennySpa",
+    "text": "stardewcraft.mail.penny_spa",
+    "background": 0
+  },
+  {
+    "id": "elliottReading",
+    "text": "stardewcraft.mail.elliott_reading",
+    "background": 0
+  },
+  {
+    "id": "elliottBoat",
+    "text": "stardewcraft.mail.elliott_boat",
+    "background": 0
+  },
+  {
+    "id": "harveyBalloon",
+    "text": "stardewcraft.mail.harvey_balloon",
+    "background": 0
+  },
+  {
+    "id": "joshMessage",
+    "text": "stardewcraft.mail.josh_message",
+    "background": 0
+  },
+  {
+    "id": "samMessage",
+    "text": "stardewcraft.mail.sam_message",
+    "background": 0
+  },
+  {
     "id": "wizardJunimoNote",
     "text": "stardewcraft.mail.wizardJunimoNote",
     "background": 2,
@@ -40,6 +100,12 @@
     "text": "stardewcraft.mail.demetriusCave",
     "background": 0
   },
+  {"id": "elliottLetter1", "text": "stardewcraft.mail.elliottLetter1", "background": 0},
+  {"id": "elliottLetter2", "text": "stardewcraft.mail.elliottLetter2", "background": 0},
+  {"id": "elliottLetter3", "text": "stardewcraft.mail.elliottLetter3", "background": 0},
+  {"id": "elliottLetter4", "text": "stardewcraft.mail.elliottLetter4", "background": 0},
+  {"id": "elliottLetter5", "text": "stardewcraft.mail.elliottLetter5", "background": 0},
+  {"id": "elliottLetter6", "text": "stardewcraft.mail.elliottLetter6", "background": 0},
   {
     "id": "elliottBook",
     "text": "stardewcraft.mail.elliottBook",
@@ -53,6 +119,11 @@
   {
     "id": "marnieAnimal",
     "text": "stardewcraft.mail.marnieAnimal",
+    "background": 0
+  },
+  {
+    "id": "marnieAutoGrabber",
+    "text": "stardewcraft.mail.marnieAutoGrabber",
     "background": 0
   },
   {
@@ -103,6 +174,13 @@
     "background": 0,
     "learnedRecipe": "vegetable_medley",
     "recipeIsCooking": true
+  },
+  {
+    "id": "carolineSO",
+    "text": "stardewcraft.mail.carolineSO",
+    "background": 0,
+    "learnedRecipe": "solar_panel",
+    "recipeIsCooking": false
   },
   {
     "id": "CarolineTea",
@@ -402,6 +480,11 @@
     "background": 0
   },
   {
+    "id": "Kent",
+    "text": "stardewcraft.mail.friendship_gift.kent",
+    "background": 0
+  },
+  {
     "id": "Linus",
     "text": "stardewcraft.mail.friendship_gift.linus",
     "background": 0
@@ -439,6 +522,31 @@
   {
     "id": "Sandy",
     "text": "stardewcraft.mail.friendship_gift.sandy",
+    "background": 0
+  },
+  {
+    "id": "haleyGarden",
+    "text": "stardewcraft.mail.haleyGarden",
+    "background": 0
+  },
+  {
+    "id": "afterArtShow",
+    "text": "stardewcraft.mail.afterArtShow",
+    "background": 0
+  },
+  {
+    "id": "afterSamShow",
+    "text": "stardewcraft.mail.afterSamShow",
+    "background": 0
+  },
+  {
+    "id": "abbySpiritBoard",
+    "text": "stardewcraft.mail.abby_spirit_board",
+    "background": 0
+  },
+  {
+    "id": "PennyCleanTrailer",
+    "text": "stardewcraft.mail.PennyCleanTrailer",
     "background": 0
   }
 ]

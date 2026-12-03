@@ -35,7 +35,9 @@ public final class MineDuggyEntity extends StardewMonsterEntity {
     public static AttributeSupplier.Builder createAttributes(){return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,40).add(Attributes.ATTACK_DAMAGE,0)
             .add(Attributes.MOVEMENT_SPEED,0).add(Attributes.FOLLOW_RANGE,64).add(Attributes.KNOCKBACK_RESISTANCE,1);}
     @Override protected void registerGoals(){}
-    @Override protected ResourceLocation definitionId(){return new ResourceLocation("stardewcraft:duggy");}
+    public boolean magma() { return getType() == com.stardew.craft.entity.ModEntities.MAGMA_DUGGY.get(); }
+    public String variantId() { return magma() ? "magma_duggy" : "duggy"; }
+    @Override protected ResourceLocation definitionId(){return new ResourceLocation("stardewcraft",variantId());}
     @Override protected void configureSpawn(MonsterDefinition d,MonsterSpawnContext c){var r=MonsterStatResolver.base(d,c,random);setInitialHealth(r.initialHealth());replaceCombatStats(r.combat());syncDamage();}
     @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(CURSOR,0F);this.entityData.define(HIT,-100L);}
     public double cursor(float p){double c=entityData.get(CURSOR),edge=c<2?2:c<4?4:c<8?8:10;return Math.min(edge-.00001,c+p*.05/(c<4?.1:.22));}
@@ -43,13 +45,14 @@ public final class MineDuggyEntity extends StardewMonsterEntity {
     public DuggyLifecycle lifecycle(){return lifecycle;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
     private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())
-            &&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+            && sharesVolcanoRoom(p)
+            &&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     private boolean diggable(Player p){
         BlockPos floor=p.blockPosition().below();var state=level().getBlockState(floor);boolean soil=state.is(Blocks.DIRT)||state.is(Blocks.COARSE_DIRT)||state.is(Blocks.ROOTED_DIRT);
         for(var theme:MineBuildingTheme.values())if(state.is(theme.soil())||state.is(theme.looseSoil())){soil=true;break;}
         if(!soil||Math.abs(p.getY()-getY())>1.1)return false;
         if(monsterState().context().generation()==null)return true;
-        int f=monsterState().context().floor();var layout=OrdinaryMineLayout.load((ServerLevel)level(),f);var o=layout.origin(f);
+        var f=monsterState().context().address();var layout=OrdinaryMineLayout.load((ServerLevel)level(),f);var o=layout.origin(f);
         var cell=layout.cell(floor.getX()-o.getX()-layout.tileX,floor.getZ()-o.getZ()-layout.tileZ);
         // Reachable floor metadata excludes the original map's blocked/NPC barrier cells.
         return cell!=null&&cell.reachable()&&(cell.diggable()||cell.back()==0);
@@ -76,6 +79,12 @@ public final class MineDuggyEntity extends StardewMonsterEntity {
         }
     }
     private void clearSourceTile(){
+        if (magma() && getPersistentData().contains("VolcanoSpawnDay")) {
+            var floor = blockPosition().below();
+            if (level().getBlockState(floor).is(com.stardew.craft.block.ModBlocks.MINE_LAVA_SOIL.get()))
+                level().setBlock(floor,com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_volcano_floor").defaultBlockState(),3);
+            return;
+        }
         if(monsterState().context().generation()==null)return;
         var server=(ServerLevel)level();var standing=blockPosition();var floor=standing.below();var state=level().getBlockState(floor);
         for(var theme:MineBuildingTheme.values())if(state.is(theme.soil())||state.is(theme.looseSoil())){level().setBlock(floor,theme.soil().defaultBlockState(),3);break;}

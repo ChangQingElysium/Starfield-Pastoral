@@ -1,0 +1,124 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "minecraft:block/block",
+    "loader": "forge:composite",
+    "render_type": "minecraft:cutout",
+    "textures": {
+      "particle": "stardewcraft:block/night_market/stone_owl_decorative_particle"
+    },
+    "children": {
+      "0": {
+        "parent": "stardewcraft:block/cinema/serpent_statue/purple_0",
+        "transform": {
+          "translation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "1": {
+        "parent": "stardewcraft:block/cinema/serpent_statue/purple_1",
+        "transform": {
+          "translation": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "2": {
+        "parent": "stardewcraft:block/cinema/serpent_statue/purple_2",
+        "transform": {
+          "translation": [
+            0,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    "display": {
+      "gui": {
+        "rotation": [
+          24,
+          35,
+          0
+        ],
+        "translation": [
+          0,
+          -5,
+          0
+        ],
+        "scale": [
+          0.37,
+          0.37,
+          0.37
+        ]
+      },
+      "ground": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "firstperson_righthand": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "thirdperson_righthand": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "fixed": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "head": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "firstperson_lefthand": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "thirdperson_lefthand": {
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/serpent_statue_purple"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/night_market/stone_owl_decorative_particle"
+  },
+  "gui_light": "front"
+}

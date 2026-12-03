@@ -1,0 +1,32 @@
+{
+  "intent": "\u5bbd\u539a\u6210\u5e74\u5973\u6027\uff1b\u7a33\u91cd\u843d\u811a\u3001\u8f83\u957f\u627f\u91cd\uff0c\u80a9\u81c2\u677e\u5f1b\uff0c\u6a2a\u5411\u79fb\u91cd\u660e\u786e\u4f46\u4e0d\u6447\u6446\u4f5c\u6001\u3002",
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.5546741875,
+  "attentionRig": {
+    "hipHeight": 9,
+    "soleY": 0,
+    "toeDepth": 2,
+    "halfStance": 2.55,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 28,
+    "pitch": 10
+  },
+  "requiredClips": [
+    "animation.pam.idle",
+    "animation.pam.blink",
+    "animation.pam.walk"
+  ]
+}

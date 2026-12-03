@@ -24,6 +24,27 @@ public final class CombatCollapsePose {
     private static Rotation r(float x,float y,float z) { return new Rotation(x,y,z); }
     private static final Rotation ZERO=r(0,0,0);
     public static final Frame STANDING=new Frame(0,0,0,ZERO,ZERO,ZERO,ZERO,ZERO,0,0,0,0);
+    static Frame toss(float t) {
+        float reach = (float)Math.sin(Math.PI*t);
+        return new Frame(0,0,0,r(-12*reach,0,0),r(-44-86*reach,-8,7),
+                r(-44-86*reach,8,-7),ZERO,ZERO,-25+12*reach,-25+12*reach,0,0);
+    }
+
+    /** Upright in the pool, palms sweeping out, knees folded clear of the pool floor. */
+    public static Frame treadWater(float age, float kiss) {
+        float stroke = (float)Math.sin(age * Math.PI / 17);
+        float reach = (1 - kiss) * stroke;
+        return new Frame(0, reach, 0, r(3 + 2 * kiss, -4 * kiss, 5 * kiss),
+                r(-19 - 6 * reach, -9, -16 - 6 * reach), r(-16 + 6 * reach, 10, 15 + 5 * reach),
+                r(-44 + 8 * reach, 0, -3), r(-40 - 9 * reach, 0, 4),
+                -34 + 9 * reach, -31 - 7 * reach, 102 - 12 * reach, 95 + 13 * reach);
+    }
+
+    // Mountain/8, farmer frame 35. Bend at the hips and knees, one arm bracing the thigh.
+    private static final Frame TELESCOPE = new Frame(-55,0,.50f,r(-58,-4,-3),r(-35,8,-5),r(-42,-9,7),
+            r(-112,0,-3),r(-100,0,4),-51,-42,110,115);
+    public static Frame telescope(float weight) { return STANDING.mix(TELESCOPE,weight); }
+
     // Lose balance, reach for support, settle on the back with relaxed asymmetric limbs.
     private static final Frame SLUMP=new Frame(8,-4,-.08f,r(22,0,4),r(-20,0,-12),r(-28,0,12),r(-26,0,-4),r(-18,0,3),-20,-28,38,28);
     private static final Frame FALLING=new Frame(58,-6,-.38f,r(10,8,2),r(-15,0,-30),r(-22,0,25),r(-35,0,-7),r(-20,0,5),-28,-18,40,25);

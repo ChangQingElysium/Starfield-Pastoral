@@ -1,0 +1,125 @@
+{
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "stardewcraft:block/aquarium/walnut_particle"
+  },
+  "base": {
+    "parent": "builtin/entity",
+    "textures": {
+      "particle": "stardewcraft:block/aquarium/walnut_particle"
+    },
+    "display": {
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.1441,
+          0.1441,
+          0.1441
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.1919,
+          0.1919,
+          0.1919
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          70,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.16,
+          0.16,
+          0.16
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          70,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.16,
+          0.16,
+          0.16
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          10,
+          150,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.16,
+          0.16,
+          0.16
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          10,
+          210,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.16,
+          0.16,
+          0.16
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/deluxe_fish_tank"
+      }
+    }
+  }
+}

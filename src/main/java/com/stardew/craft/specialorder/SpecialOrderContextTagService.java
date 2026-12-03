@@ -5,7 +5,9 @@ import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.data.VanillaObjectCatalog;
 import com.stardew.craft.item.artisan.FlavoredArtisanDrinkItem;
 import com.stardew.craft.item.artisan.PreserveType;
+import com.stardew.craft.item.artisan.PreservesItem;
 import com.stardew.craft.item.quality.QualityHelper;
+import com.stardew.craft.npc.runtime.VanillaGiftTasteResolver;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -28,6 +30,10 @@ public final class SpecialOrderContextTagService {
             return false;
         }
         Set<String> tags = tagsFor(stack);
+        if (resolved.contains("color_")) {
+            VanillaGiftTasteResolver.contextTags(colorSource(stack)).stream()
+                    .filter(tag -> tag.startsWith("color_")).forEach(tags::add);
+        }
         for (String andPart : resolved.split(",")) {
             String part = andPart.trim();
             if (part.isEmpty()) {
@@ -59,6 +65,7 @@ public final class SpecialOrderContextTagService {
         boolean negated = tag.startsWith("!");
         String normalized = (negated ? tag.substring(1) : tag).trim();
         boolean result = switch (normalized) {
+            case "island" -> mailFlags.contains("island");
             case "season_spring" -> season == 0;
             case "season_summer" -> season == 1;
             case "season_fall" -> season == 2;
@@ -89,23 +96,19 @@ public final class SpecialOrderContextTagService {
         String path = key.getPath();
         tags.add("item_" + path);
         tags.add(namespace + ":" + path);
+        if (QiChallengeCooking.isFresh(stack)) tags.add("quality_qi");
         if (StardewCraft.MODID.equals(namespace)) {
             tags.add(path);
         }
-        int quality = QualityHelper.getQuality(stack);
-        if (quality >= QualityHelper.GOLD) {
-            tags.add("quality_gold");
-        }
-        if (quality >= QualityHelper.SILVER) {
-            tags.add("quality_silver");
-        }
-        if (quality >= QualityHelper.IRIDIUM) {
-            tags.add("quality_iridium");
-        }
+        tags.add(switch (QualityHelper.getQuality(stack)) {
+            case QualityHelper.SILVER -> "quality_silver";
+            case QualityHelper.GOLD -> "quality_gold";
+            case QualityHelper.IRIDIUM -> "quality_iridium";
+            default -> "quality_none";
+        });
         String type = StardewItemDataApi.getTypeKey(stack);
         if (!type.isBlank()) {
             tags.add(type);
-            if (type.endsWith(".crop")) tags.add("category_vegetable");
             if (type.contains("fish")) tags.add("fish_item");
         }
         if (item instanceof FlavoredArtisanDrinkItem drink) {
@@ -124,8 +127,22 @@ public final class SpecialOrderContextTagService {
                 }
             }
         }
+        for (String tag : VanillaGiftTasteResolver.contextTags(stack)) {
+            if (tag.equals("fish_river") || tag.equals("fish_lake") || tag.equals("fish_ocean")
+                    || tag.equals("category_vegetable") || tag.equals("forage_item")) {
+                tags.add(tag);
+            }
+        }
         addAliases(path, tags);
         return tags;
+    }
+
+    public static ItemStack colorSource(ItemStack stack) {
+        ResourceLocation source = null;
+        if (stack.getItem() instanceof PreservesItem) source = PreservesItem.getSourceItemId(stack);
+        if (stack.getItem() instanceof FlavoredArtisanDrinkItem) source = FlavoredArtisanDrinkItem.getSourceItemId(stack);
+        return source != null && BuiltInRegistries.ITEM.containsKey(source)
+                ? new ItemStack(BuiltInRegistries.ITEM.get(source)) : stack;
     }
 
     private static void addAliases(String path, Set<String> tags) {
@@ -145,9 +162,6 @@ public final class SpecialOrderContextTagService {
             case "egg_white", "egg_brown", "large_egg_white", "large_egg_brown", "duck_egg", "void_egg", "golden_egg", "ostrich_egg" -> tags.add("egg_item");
             case "trash", "driftwood", "broken_glasses", "broken_cd", "soggy_newspaper", "joja_cola" -> tags.add("trash_item");
             case "bone_fragment", "prehistoric_scapula", "prehistoric_tibia", "prehistoric_skull", "skeletal_hand", "skeletal_tail", "nautilus_fossil", "amphibian_fossil", "palm_fossil", "trilobite", "dinosaur_egg", "bone_flute" -> tags.add("bone_item");
-            case "sunfish", "catfish", "shad", "tiger_trout", "salmon", "smallmouth_bass" -> tags.add("fish_river");
-            case "sardine", "flounder", "halibut", "tilapia", "tuna", "red_mullet", "albacore", "squid" -> tags.add("fish_ocean");
-            case "largemouth_bass", "rainbow_trout", "dorado", "midnight_carp", "perch", "lingcod" -> tags.add("fish_lake");
             default -> {
             }
         }

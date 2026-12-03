@@ -22,13 +22,23 @@ public class ItemPickupEventHandler {
 
     private static final int EXPENSIVE_THRESHOLD = 500; // SDV: sellToStorePrice > 500
 
+    private static final String PLAYER_TOSSED = "StardewDesertPlayerTossed";
+
+    @SubscribeEvent
+    public static void onToss(net.minecraftforge.event.entity.item.ItemTossEvent event) {
+        var item = event.getEntity().getItem();
+        if (item.is(com.stardew.craft.item.ModItems.IRIDIUM_ORE.get()) || item.is(com.stardew.craft.item.ModItems.OMNI_GEODE.get()))
+            event.getEntity().getPersistentData().putBoolean(PLAYER_TOSSED, true);
+    }
+
     @SubscribeEvent
     public static void onItemPickup(ItemEntityPickupEvent.Post event) {
         if (!(event.getPlayer() instanceof ServerPlayer player)) return;
 
         // Only in stardew dimensions
         var dim = player.level().dimension();
-        if (!ModDimensions.STARDEW_VALLEY.equals(dim) && !ModMiningDimensions.STARDEW_MINING.equals(dim)) {
+        if (!ModDimensions.STARDEW_VALLEY.equals(dim) && !ModMiningDimensions.STARDEW_MINING.equals(dim)
+                && dim != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION && !ModDimensions.isCaldera(dim)) {
             return;
         }
 
@@ -39,7 +49,8 @@ public class ItemPickupEventHandler {
         // produce a duplicate generic pickup message.
         if (original.is(com.stardew.craft.item.ModItems.LOST_BOOK.get())) return;
 
-        int count = original.getCount();
+        int count = original.getCount() - event.getCurrentStack().getCount();
+        if (count <= 0) return;
         boolean expensive = StardewItemDataApi.getSellPrice(original) > EXPENSIVE_THRESHOLD;
 
         ItemPickupHudPacket.sendTo(player, original, count, expensive);
@@ -48,7 +59,8 @@ public class ItemPickupEventHandler {
         String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(original.getItem()).toString();
         com.stardew.craft.quest.StardewQuestEvents.fireItemReceived(player, itemId, count);
         com.stardew.craft.specialorder.SpecialOrderManager.recordItemReceived(player, original, count);
-        com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService.recordItemReceived(player, itemId, count);
+        if (!event.getItemEntity().getPersistentData().getBoolean(PLAYER_TOSSED))
+            com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService.recordItemReceived(player, itemId, count);
 
         if ("stardewcraft:ectoplasm".equals(itemId)
             && com.stardew.craft.specialorder.SpecialOrderManager.hasActiveIncompleteOrder(player, "Wizard")) {
@@ -66,8 +78,11 @@ public class ItemPickupEventHandler {
 
     /** Sets {ore}Found flag once when the player first obtains that ore. */
     private static void setOreFoundFlag(ServerPlayer player, String itemId) {
+        if ("stardewcraft:copper_ore".equals(itemId)) {
+            com.stardew.craft.item.CopperOreItem.recordDiscovery(player);
+            return;
+        }
         String flag = switch (itemId) {
-            case "stardewcraft:copper_ore"   -> "copperFound";
             case "stardewcraft:iron_ore"     -> "ironFound";
             case "stardewcraft:gold_ore"     -> "goldFound";
             case "stardewcraft:iridium_ore"  -> "iridiumFound";

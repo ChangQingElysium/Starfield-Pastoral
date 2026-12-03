@@ -1,0 +1,41 @@
+{
+  "npc_id": "leo",
+  "entries": {
+    "Mon": "stardewcraft.npc.leo.mon",
+    "AcceptGift_(O)StardropTea": "stardewcraft.npc.leo.acceptgift_(o)stardroptea",
+    "AcceptGift_(TR)ParrotEgg": "stardewcraft.npc.leo.acceptgift_(tr)parrotegg",
+    "Mon4": "stardewcraft.npc.leo.mon4",
+    "Tue": "stardewcraft.npc.leo.tue",
+    "Wed": "stardewcraft.npc.leo.wed",
+    "Wed2": "stardewcraft.npc.leo.wed2",
+    "Thu": "stardewcraft.npc.leo.thu",
+    "Fri": "stardewcraft.npc.leo.fri",
+    "Fri4": "stardewcraft.npc.leo.fri4",
+    "Sat": "stardewcraft.npc.leo.sat",
+    "Sun": "stardewcraft.npc.leo.sun"
+  },
+  "mainland": {
+    "entries": {
+      "LeoDeparture": "stardewcraft.npc.leo.mainland.leodeparture",
+      "AcceptGift_(O)StardropTea": "stardewcraft.npc.leo.mainland.acceptgift_(o)stardroptea",
+      "GreenRain": "stardewcraft.npc.leo.mainland.greenrain",
+      "Thu8": "stardewcraft.npc.leo.mainland.thu8",
+      "Thu10": "stardewcraft.npc.leo.mainland.thu10",
+      "Tue": "stardewcraft.npc.leo.mainland.tue",
+      "Tue10": "stardewcraft.npc.leo.mainland.tue10",
+      "18": "stardewcraft.npc.leo.mainland.18",
+      "Wed": "stardewcraft.npc.leo.mainland.wed",
+      "Thu": "stardewcraft.npc.leo.mainland.thu",
+      "winter_Thu": "stardewcraft.npc.leo.mainland.winter_thu",
+      "4": "stardewcraft.npc.leo.mainland.4",
+      "Fri": "stardewcraft.npc.leo.mainland.fri",
+      "winter_Fri": "stardewcraft.npc.leo.mainland.winter_fri",
+      "Fri8": "stardewcraft.npc.leo.mainland.fri8",
+      "Mon": "stardewcraft.npc.leo.mainland.mon",
+      "Sun": "stardewcraft.npc.leo.mainland.sun",
+      "Sat": "stardewcraft.npc.leo.mainland.sat",
+      "Sun10": "stardewcraft.npc.leo.mainland.sun10",
+      "Sat10": "stardewcraft.npc.leo.mainland.sat10"
+    }
+  }
+}

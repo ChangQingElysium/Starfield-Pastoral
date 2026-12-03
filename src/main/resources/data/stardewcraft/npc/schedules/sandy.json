@@ -2,8 +2,32 @@
   "npc_id": "sandy",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
-  "_note": "Sandy stays at her Oasis counter all day and does not path.",
+  "_note": "The normal day starts at the Oasis counter. On Fall 15 the repaired bus lets Emily visit.",
+  "spring": {
+    "630": "oasis @sandy_oasis_counter 2"
+  },
   "default": {
-    "600": "oasis @sandy_oasis_counter 2"
+    "_goto": "spring"
+  },
+  "DesertFestival": {
+    "630": "oasis @sandy_oasis_counter 2",
+    "830": "desert @desert_festival_visit_sandy 2 dialogue:stardewcraft.npc.schedule.sandy.desert_festival",
+    "2400": "oasis @sandy_oasis_counter 2"
+  },
+  "fall_15": {
+    "_condition": "MAIL ccVault",
+    "_fallback": "spring",
+    "_note": "The original a1200 Oasis meeting and a2330 bus farewell are arrival times. Departures below allow for the Minecraft walking distances.",
+    "630": "oasis @sandy_oasis_counter 2",
+    "1159": "oasis @sandy_sandy_birthday_greeting 1 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_greeting",
+    "1300": "desert @sandy_sandy_birthday_storefront 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_hangout",
+    "1500": "desert @sandy_sandy_birthday_lake 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_lake",
+    "1700": "desert @sandy_sandy_birthday_bones 2 dialogue:stardewcraft.npc.schedule.sandy.sandy_birthday_bones",
+    "1800": "desert @sandy_sandy_birthday_road 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_hangout",
+    "1900": "desert @sandy_sandy_birthday_camel 1 dialogue:stardewcraft.npc.schedule.sandy.sandy_birthday_camel",
+    "2000": "desert @sandy_sandy_birthday_evening 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_hangout",
+    "2246": "desert @sandy_sandy_birthday_farewell 3 dialogue:conversation:0/2:stardewcraft.npc.schedule.sandy.sandy_birthday_bye",
+    "2400": "desert @sandy_sandy_birthday_farewell 3 sandy_wave",
+    "2410": "oasis @sandy_oasis_counter 2"
   }
 }

@@ -1,0 +1,239 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_post"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_end",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_end",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_end"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_straight"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_corner"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "false",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_tee"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_end",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "false",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_straight",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "false",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_tee",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_corner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_tee",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_tee",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "0|1",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_cross"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "condition": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_broken"
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/stone_fence_extension"
+      }
+    }
+  ]
+}

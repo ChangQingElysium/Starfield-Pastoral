@@ -1,0 +1,19 @@
+{
+  "legacy_id": "QiChallenge5",
+  "requester": "qi",
+  "qi_challenge": true,
+  "repeatable": true,
+  "duration": "week",
+  "special_rules": ["SC_NO_FOOD"],
+  "title": "ginger.qi.endurance.title",
+  "text": "ginger.qi.endurance.description",
+  "objectives": [
+    {
+      "type": "reach_mine_floor",
+      "target": "skull_cavern",
+      "required_count": 100,
+      "text": "ginger.qi.endurance.objective"
+    }
+  ],
+  "rewards": [{"type": "gems", "amount": 25}]
+}

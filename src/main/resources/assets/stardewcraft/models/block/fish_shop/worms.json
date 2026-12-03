@@ -1,0 +1,2482 @@
+{
+  "textures": {
+    "tray": "stardewcraft:block/fish_shop/worms",
+    "particle": "stardewcraft:block/fish_shop/enamel_particle",
+    "stock": "stardewcraft:entity/fishing_native/baits/deluxe_bait"
+  },
+  "elements": [
+    {
+      "name": "front lip",
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        16,
+        3,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            0.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.0,
+            4.75,
+            0.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            0.0,
+            9.0,
+            0.75
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            0.0,
+            9.75,
+            0.75
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            0.0,
+            14.0,
+            0.5
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "back lip",
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            1.0,
+            4.75,
+            2.0
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            9.0,
+            2.0
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            9.25,
+            1.0,
+            9.75,
+            2.0
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            1.5
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "left lip",
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        2,
+        3,
+        13
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            2.5,
+            3.0
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            2.75,
+            2.25,
+            5.25,
+            3.0
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            2.25,
+            6.0,
+            4.75
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "right lip",
+      "from": [
+        14,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        3,
+        13
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.25,
+            2.25,
+            8.75,
+            3.0
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            9.0,
+            2.25,
+            11.5,
+            3.0
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            2.25,
+            12.25,
+            4.75
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "basin contents",
+      "from": [
+        2,
+        1,
+        3
+      ],
+      "to": [
+        14,
+        2,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            2.25,
+            15.5,
+            4.75
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "body_deluxe_curl_0",
+      "from": [
+        3.616,
+        1.69,
+        5.02
+      ],
+      "to": [
+        3.644,
+        2.53,
+        6.98
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.35,
+            0.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_1",
+      "from": [
+        4.82,
+        2.53,
+        4.824
+      ],
+      "to": [
+        4.848,
+        5.47,
+        7.176
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.0,
+            0.0,
+            1.42,
+            0.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_2",
+      "from": [
+        6.5,
+        1.13,
+        5.16
+      ],
+      "to": [
+        6.528,
+        2.53,
+        6.84
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2.0,
+            0.0,
+            2.3,
+            0.25
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_3",
+      "from": [
+        5.632,
+        1.69,
+        5.02
+      ],
+      "to": [
+        5.66,
+        2.53,
+        6.98
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            3.0,
+            0.0,
+            3.35,
+            0.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_4",
+      "from": [
+        6.892,
+        2.53,
+        4.824
+      ],
+      "to": [
+        6.92,
+        5.47,
+        5.104
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.05,
+            0.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_5",
+      "from": [
+        6.892,
+        2.53,
+        5.104
+      ],
+      "to": [
+        6.92,
+        2.95,
+        5.16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            5.01,
+            0.075
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_6",
+      "from": [
+        6.892,
+        2.53,
+        6.84
+      ],
+      "to": [
+        6.92,
+        2.95,
+        7.176
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            6.06,
+            0.075
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_7",
+      "from": [
+        6.892,
+        2.95,
+        6.896
+      ],
+      "to": [
+        6.92,
+        5.47,
+        7.176
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            7.05,
+            0.45
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_8",
+      "from": [
+        6.892,
+        4.546,
+        5.104
+      ],
+      "to": [
+        6.92,
+        5.47,
+        6.896
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.32,
+            0.165
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_9",
+      "from": [
+        7.732,
+        1.13,
+        5.16
+      ],
+      "to": [
+        7.76,
+        2.95,
+        6.84
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9.0,
+            0.0,
+            9.3,
+            0.325
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_10",
+      "from": [
+        8.432,
+        2.95,
+        5.104
+      ],
+      "to": [
+        8.46,
+        4.546,
+        6.896
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            10.32,
+            0.285
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_11",
+      "from": [
+        6.5,
+        1.13,
+        5.16
+      ],
+      "to": [
+        7.76,
+        1.158,
+        6.84
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            11.0,
+            0.0,
+            11.225,
+            0.3
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_12",
+      "from": [
+        3.616,
+        1.69,
+        5.02
+      ],
+      "to": [
+        5.66,
+        1.718,
+        6.98
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            12.365,
+            0.35
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_13",
+      "from": [
+        4.82,
+        2.53,
+        4.824
+      ],
+      "to": [
+        6.92,
+        2.558,
+        5.02
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            13.0,
+            0.0,
+            13.375,
+            0.035
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_14",
+      "from": [
+        4.82,
+        2.53,
+        6.98
+      ],
+      "to": [
+        6.92,
+        2.558,
+        7.176
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            14.0,
+            0.0,
+            14.375,
+            0.035
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_15",
+      "from": [
+        5.66,
+        2.53,
+        5.02
+      ],
+      "to": [
+        6.92,
+        2.558,
+        5.16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.225,
+            0.025
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_16",
+      "from": [
+        5.66,
+        2.53,
+        5.16
+      ],
+      "to": [
+        6.5,
+        2.558,
+        6.98
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            1.5,
+            0.15,
+            1.825
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_17",
+      "from": [
+        6.5,
+        2.53,
+        6.84
+      ],
+      "to": [
+        6.92,
+        2.558,
+        6.98
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1.0,
+            1.5,
+            1.075,
+            1.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_18",
+      "from": [
+        6.92,
+        2.95,
+        5.104
+      ],
+      "to": [
+        8.46,
+        2.978,
+        5.16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2.0,
+            1.5,
+            2.275,
+            1.51
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_19",
+      "from": [
+        6.92,
+        2.95,
+        6.84
+      ],
+      "to": [
+        8.46,
+        2.978,
+        6.896
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            1.5,
+            3.275,
+            1.51
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_20",
+      "from": [
+        7.76,
+        2.95,
+        5.16
+      ],
+      "to": [
+        8.46,
+        2.978,
+        6.84
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4.0,
+            1.5,
+            4.125,
+            1.8
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_21",
+      "from": [
+        3.616,
+        2.502,
+        5.02
+      ],
+      "to": [
+        4.82,
+        2.53,
+        6.98
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0,
+            1.5,
+            5.215,
+            1.85
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_22",
+      "from": [
+        6.92,
+        4.518,
+        5.104
+      ],
+      "to": [
+        8.46,
+        4.546,
+        6.896
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.0,
+            1.5,
+            6.275,
+            1.82
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_23",
+      "from": [
+        4.82,
+        5.442,
+        4.824
+      ],
+      "to": [
+        6.92,
+        5.47,
+        7.176
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.0,
+            1.5,
+            7.375,
+            1.92
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_24",
+      "from": [
+        4.82,
+        2.53,
+        4.824
+      ],
+      "to": [
+        6.92,
+        5.47,
+        4.852
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            1.5,
+            8.375,
+            2.025
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_25",
+      "from": [
+        3.616,
+        1.69,
+        5.02
+      ],
+      "to": [
+        5.66,
+        2.53,
+        5.048
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            1.5,
+            9.365,
+            1.65
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_26",
+      "from": [
+        6.92,
+        2.95,
+        5.104
+      ],
+      "to": [
+        8.46,
+        4.546,
+        5.132
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.5,
+            10.275,
+            1.785
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_27",
+      "from": [
+        6.5,
+        1.13,
+        5.16
+      ],
+      "to": [
+        7.76,
+        2.53,
+        5.188
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            1.5,
+            11.225,
+            1.75
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_28",
+      "from": [
+        6.92,
+        2.53,
+        5.16
+      ],
+      "to": [
+        7.76,
+        2.95,
+        5.188
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            1.5,
+            12.15,
+            1.575
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_29",
+      "from": [
+        6.5,
+        1.13,
+        6.812
+      ],
+      "to": [
+        7.76,
+        2.53,
+        6.84
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.0,
+            1.5,
+            13.225,
+            1.75
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_30",
+      "from": [
+        6.92,
+        2.53,
+        6.812
+      ],
+      "to": [
+        7.76,
+        2.95,
+        6.84
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.0,
+            1.5,
+            14.15,
+            1.575
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_31",
+      "from": [
+        6.92,
+        2.95,
+        6.868
+      ],
+      "to": [
+        8.46,
+        4.546,
+        6.896
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.0,
+            1.5,
+            15.275,
+            1.785
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_32",
+      "from": [
+        3.616,
+        1.69,
+        6.952
+      ],
+      "to": [
+        5.66,
+        2.53,
+        6.98
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            3.0,
+            0.365,
+            3.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_33",
+      "from": [
+        4.82,
+        2.53,
+        7.148
+      ],
+      "to": [
+        6.92,
+        5.47,
+        7.176
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.0,
+            3.0,
+            1.375,
+            3.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          5.8,
+          4.35,
+          6
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_0",
+      "from": [
+        8.362,
+        1.805,
+        8.765
+      ],
+      "to": [
+        8.383,
+        2.435,
+        10.235
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            0.35,
+            0.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_1",
+      "from": [
+        9.265,
+        2.435,
+        8.618
+      ],
+      "to": [
+        9.286,
+        4.64,
+        10.382
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.0,
+            0.0,
+            1.42,
+            0.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_2",
+      "from": [
+        10.525,
+        1.385,
+        8.87
+      ],
+      "to": [
+        10.546,
+        2.435,
+        10.13
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2.0,
+            0.0,
+            2.3,
+            0.25
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_3",
+      "from": [
+        9.874,
+        1.805,
+        8.765
+      ],
+      "to": [
+        9.895,
+        2.435,
+        10.235
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            3.0,
+            0.0,
+            3.35,
+            0.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_4",
+      "from": [
+        10.819,
+        2.435,
+        8.618
+      ],
+      "to": [
+        10.84,
+        4.64,
+        8.828
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            4.05,
+            0.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_5",
+      "from": [
+        10.819,
+        2.435,
+        8.828
+      ],
+      "to": [
+        10.84,
+        2.75,
+        8.87
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            5.01,
+            0.075
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_6",
+      "from": [
+        10.819,
+        2.435,
+        10.13
+      ],
+      "to": [
+        10.84,
+        2.75,
+        10.382
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            6.06,
+            0.075
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_7",
+      "from": [
+        10.819,
+        2.75,
+        10.172
+      ],
+      "to": [
+        10.84,
+        4.64,
+        10.382
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.0,
+            0.0,
+            7.05,
+            0.45
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_8",
+      "from": [
+        10.819,
+        3.947,
+        8.828
+      ],
+      "to": [
+        10.84,
+        4.64,
+        10.172
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            8.32,
+            0.165
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_9",
+      "from": [
+        11.449,
+        1.385,
+        8.87
+      ],
+      "to": [
+        11.47,
+        2.75,
+        10.13
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9.0,
+            0.0,
+            9.3,
+            0.325
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_10",
+      "from": [
+        11.974,
+        2.75,
+        8.828
+      ],
+      "to": [
+        11.995,
+        3.947,
+        10.172
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            10.32,
+            0.285
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_11",
+      "from": [
+        10.525,
+        1.385,
+        8.87
+      ],
+      "to": [
+        11.47,
+        1.406,
+        10.13
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            11.0,
+            0.0,
+            11.225,
+            0.3
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_12",
+      "from": [
+        8.362,
+        1.805,
+        8.765
+      ],
+      "to": [
+        9.895,
+        1.826,
+        10.235
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            12.0,
+            0.0,
+            12.365,
+            0.35
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_13",
+      "from": [
+        9.265,
+        2.435,
+        8.618
+      ],
+      "to": [
+        10.84,
+        2.456,
+        8.765
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            13.0,
+            0.0,
+            13.375,
+            0.035
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_14",
+      "from": [
+        9.265,
+        2.435,
+        10.235
+      ],
+      "to": [
+        10.84,
+        2.456,
+        10.382
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            14.0,
+            0.0,
+            14.375,
+            0.035
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_15",
+      "from": [
+        9.895,
+        2.435,
+        8.765
+      ],
+      "to": [
+        10.84,
+        2.456,
+        8.87
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.225,
+            0.025
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_16",
+      "from": [
+        9.895,
+        2.435,
+        8.87
+      ],
+      "to": [
+        10.525,
+        2.456,
+        10.235
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            1.5,
+            0.15,
+            1.825
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_17",
+      "from": [
+        10.525,
+        2.435,
+        10.13
+      ],
+      "to": [
+        10.84,
+        2.456,
+        10.235
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1.0,
+            1.5,
+            1.075,
+            1.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_18",
+      "from": [
+        10.84,
+        2.75,
+        8.828
+      ],
+      "to": [
+        11.995,
+        2.771,
+        8.87
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2.0,
+            1.5,
+            2.275,
+            1.51
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_19",
+      "from": [
+        10.84,
+        2.75,
+        10.13
+      ],
+      "to": [
+        11.995,
+        2.771,
+        10.172
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.0,
+            1.5,
+            3.275,
+            1.51
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_20",
+      "from": [
+        11.47,
+        2.75,
+        8.87
+      ],
+      "to": [
+        11.995,
+        2.771,
+        10.13
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4.0,
+            1.5,
+            4.125,
+            1.8
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_21",
+      "from": [
+        8.362,
+        2.414,
+        8.765
+      ],
+      "to": [
+        9.265,
+        2.435,
+        10.235
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0,
+            1.5,
+            5.215,
+            1.85
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_22",
+      "from": [
+        10.84,
+        3.926,
+        8.828
+      ],
+      "to": [
+        11.995,
+        3.947,
+        10.172
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.0,
+            1.5,
+            6.275,
+            1.82
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_23",
+      "from": [
+        9.265,
+        4.619,
+        8.618
+      ],
+      "to": [
+        10.84,
+        4.64,
+        10.382
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.0,
+            1.5,
+            7.375,
+            1.92
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_24",
+      "from": [
+        9.265,
+        2.435,
+        8.618
+      ],
+      "to": [
+        10.84,
+        4.64,
+        8.639
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            1.5,
+            8.375,
+            2.025
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_25",
+      "from": [
+        8.362,
+        1.805,
+        8.765
+      ],
+      "to": [
+        9.895,
+        2.435,
+        8.786
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.0,
+            1.5,
+            9.365,
+            1.65
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_26",
+      "from": [
+        10.84,
+        2.75,
+        8.828
+      ],
+      "to": [
+        11.995,
+        3.947,
+        8.849
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.5,
+            10.275,
+            1.785
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_27",
+      "from": [
+        10.525,
+        1.385,
+        8.87
+      ],
+      "to": [
+        11.47,
+        2.435,
+        8.891
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            1.5,
+            11.225,
+            1.75
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_28",
+      "from": [
+        10.84,
+        2.435,
+        8.87
+      ],
+      "to": [
+        11.47,
+        2.75,
+        8.891
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            1.5,
+            12.15,
+            1.575
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_29",
+      "from": [
+        10.525,
+        1.385,
+        10.109
+      ],
+      "to": [
+        11.47,
+        2.435,
+        10.13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.0,
+            1.5,
+            13.225,
+            1.75
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_tip_30",
+      "from": [
+        10.84,
+        2.435,
+        10.109
+      ],
+      "to": [
+        11.47,
+        2.75,
+        10.13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.0,
+            1.5,
+            14.15,
+            1.575
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_green_31",
+      "from": [
+        10.84,
+        2.75,
+        10.151
+      ],
+      "to": [
+        11.995,
+        3.947,
+        10.172
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.0,
+            1.5,
+            15.275,
+            1.785
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_curl_32",
+      "from": [
+        8.362,
+        1.805,
+        10.214
+      ],
+      "to": [
+        9.895,
+        2.435,
+        10.235
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            3.0,
+            0.365,
+            3.15
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    },
+    {
+      "name": "body_deluxe_grub_33",
+      "from": [
+        9.265,
+        2.435,
+        10.361
+      ],
+      "to": [
+        10.84,
+        4.64,
+        10.382
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.0,
+            3.0,
+            1.375,
+            3.525
+          ],
+          "texture": "#stock"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          10,
+          3.8,
+          9.5
+        ]
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

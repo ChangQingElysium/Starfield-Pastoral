@@ -35,6 +35,7 @@ public class DeferredRegister<T> {
     private final net.minecraftforge.registries.DeferredRegister<T> forge;
     private final Map<DeferredHolder<T, ? extends T>, Supplier<? extends T>> entries = new LinkedHashMap<>();
     private final Collection<DeferredHolder<T, ? extends T>> entriesView = Collections.unmodifiableSet(entries.keySet());
+    private final Map<ResourceLocation, ResourceLocation> aliases = new LinkedHashMap<>();
     private boolean registeredToBus;
 
     public static <T> DeferredRegister<T> create(Registry<T> registry, String namespace) {
@@ -101,11 +102,22 @@ public class DeferredRegister<T> {
         return TagKey.create(registryKey, location);
     }
 
+    public void addAlias(ResourceLocation oldName, ResourceLocation currentName) {
+        if (registeredToBus) throw new IllegalStateException("Cannot add aliases after registration");
+        aliases.put(oldName, currentName);
+    }
+
+    private void registerAliases(net.minecraftforge.registries.RegisterEvent event) {
+        if (registryKey.equals(event.getRegistryKey()) && event.getForgeRegistry() instanceof net.minecraftforge.registries.ForgeRegistry<?> registry)
+            aliases.forEach(registry::addAlias);
+    }
+
     public void register(IEventBus bus) {
         if (registeredToBus) throw new IllegalStateException("Cannot register DeferredRegister to more than one event bus.");
         registeredToBus = true;
         PortBootstrap.install(bus);
         if (forge != null) forge.register(bus);
+        if (!aliases.isEmpty()) bus.addListener(this::registerAliases);
     }
 
     public Collection<DeferredHolder<T, ? extends T>> getEntries() {

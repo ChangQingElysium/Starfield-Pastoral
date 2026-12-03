@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wizard_tables/wizard_end_table/0_dyed",
+  "display": {
+    "gui": {
+      "rotation": [
+        32,
+        140,
+        0
+      ],
+      "scale": [
+        0.96,
+        0.96,
+        0.96
+      ]
+    }
+  }
+}

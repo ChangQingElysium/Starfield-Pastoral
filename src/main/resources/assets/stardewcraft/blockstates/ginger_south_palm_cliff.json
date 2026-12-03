@@ -1,0 +1,32 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_mount",
+      "y": 0
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_mount",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_mount",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_mount",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_extension"
+    }
+  }
+}

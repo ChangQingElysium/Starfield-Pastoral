@@ -7,6 +7,19 @@ public final class WeatherTypeNormalizer {
     private WeatherTypeNormalizer() {
     }
 
+    public static boolean isRain(String type) {
+        return switch (normalize(type)) {
+            case "Rain", "Storm", "GreenRain" -> true;
+            default -> false;
+        };
+    }
+
+    public static boolean matchesEventWeather(String expected, String current) {
+        if ("raining".equals(expected)) return isRain(current);
+        if ("not_raining".equals(expected)) return !isRain(current);
+        return normalize(expected).equalsIgnoreCase(normalize(current));
+    }
+
     public static String normalize(String weather) {
         if (weather == null) {
             return "";
@@ -15,6 +28,7 @@ public final class WeatherTypeNormalizer {
             case "sunny", "sun" -> "Sun";
             case "rainy", "rain" -> "Rain";
             case "stormy", "storm", "lightning" -> "Storm";
+            case "greenrain", "green_rain" -> "GreenRain";
             case "snowy", "snow" -> "Snow";
             case "windy", "wind", "windspring" -> "WindSpring";
             case "windfall" -> "WindFall";

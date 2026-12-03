@@ -1,0 +1,67 @@
+{
+  "event_id": "sebastian:npc_activities",
+  "activities": {
+    "patio_repair": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_patio_repair"],
+      "asset": "sebastian",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.sebastian.patio_repair",
+      "enter_ticks": 14,
+      "exit_ticks": 14
+    },
+    "keyboard": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_keyboard_up"],
+      "asset": "sebastian",
+      "bind_asset_name": false,
+      "enter_clip": "animation.sebastian.keyboard_at_home_enter",
+      "play_clip": "animation.sebastian.keyboard_at_home_play",
+      "exit_clip": "animation.sebastian.keyboard_rehearsal_release",
+      "enter_ticks": 18,
+      "exit_ticks": 18
+    },
+    "smoking": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_smoking"],
+      "asset": "sebastian_smoking",
+      "clip_prefix": "animation.sebastian.smoke",
+      "enter_ticks": 20,
+      "exit_ticks": 20
+    },
+    "sleep": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_sleep"],
+      "asset": "sebastian",
+      "bind_asset_name": false,
+      "support": "bed",
+      "clip_prefix": "animation.sebastian.sleep",
+      "enter_ticks": 80,
+      "exit_ticks": 80
+    },
+    "clinic_wait": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_cardsLeft"],
+      "asset": "sebastian",
+      "bind_asset_name": false,
+      "support": "chair",
+      "clip_prefix": "animation.sebastian.clinic_sit",
+      "enter_ticks": 24,
+      "exit_ticks": 24
+    },
+    "computer": {
+      "actors": ["sebastian"],
+      "aliases": ["sebastian_computer"],
+      "asset": "sebastian",
+      "bind_asset_name": false,
+      "support": "chair",
+      "transition": "clips",
+      "enter_clip": "animation.sebastian.desk_work",
+      "exit_clip": "animation.sebastian.desk_work",
+      "enter_ticks": 18,
+      "exit_ticks": 16,
+      "play_clip": "animation.sebastian.desk_work"
+    }
+  }
+}

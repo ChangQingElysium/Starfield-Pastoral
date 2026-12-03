@@ -1,5 +1,52 @@
 {
-  "variants": {
-    "": { "model": "stardewcraft:block/utility/iridium_sprinkler" }
-  }
+  "multipart": [
+    {
+      "apply": {
+        "model": "stardewcraft:block/utility/iridium_sprinkler"
+      }
+    },
+    {
+      "when": {
+        "pressure_nozzle": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/pressure_nozzle"
+      }
+    },
+    {
+      "when": {
+        "pressure_nozzle": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/pressure_nozzle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "pressure_nozzle": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/pressure_nozzle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "pressure_nozzle": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/pressure_nozzle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "enricher": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/enricher"
+      }
+    }
+  ]
 }

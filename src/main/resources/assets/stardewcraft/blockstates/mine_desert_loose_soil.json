@@ -1,7 +1,23 @@
 {
   "variants": {
-    "": {
+    "dug=false": {
       "model": "stardewcraft:block/mine_desert_loose_soil"
-    }
+    },
+    "dug=true,light=false": [
+      {
+        "model": "stardewcraft:block/mine_dug_dark"
+      },
+      {
+        "model": "stardewcraft:block/mine_dug_dark_clods"
+      }
+    ],
+    "dug=true,light=true": [
+      {
+        "model": "stardewcraft:block/mine_dug_light"
+      },
+      {
+        "model": "stardewcraft:block/mine_dug_light_clods"
+      }
+    ]
   }
 }

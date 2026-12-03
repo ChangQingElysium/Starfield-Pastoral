@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:decor/common/upright_piano"
+  "parent": "stardewcraft:decor/common/upright_piano",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/upright_piano"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/upright_piano"
+      }
+    }
+  },
+  "gui_light": "front"
 }

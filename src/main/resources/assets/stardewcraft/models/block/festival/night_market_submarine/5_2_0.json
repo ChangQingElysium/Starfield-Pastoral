@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+  },
+  "children": {
+    "east_head_161_1": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          -0.181825969074,
+          -0.683329581513,
+          -0.181825969074,
+          0.683329581513
+        ],
+        "translation": [
+          -0.34375,
+          -0.253125,
+          -0.15625
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            0.0,
+            8.0,
+            1.661822028
+          ],
+          "to": [
+            16.0,
+            8.0,
+            14.338177972
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                14.202908485,
+                2.046875,
+                14.453238413,
+                2.25
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

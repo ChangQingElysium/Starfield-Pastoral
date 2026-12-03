@@ -15,6 +15,14 @@ public final class EggFestivalEggInteractionEvents {
     }
 
     @SubscribeEvent
+    public static void onEggLoaded(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getLevel() instanceof net.minecraft.server.level.ServerLevel level
+            && EggFestivalService.isRetiredEgg(level, event.getEntity())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND) {
             return;

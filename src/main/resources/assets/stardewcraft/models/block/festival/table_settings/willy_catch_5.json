@@ -1,0 +1,45 @@
+{
+  "loader": "forge:composite",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/wood/oak_planks"
+  },
+  "children": {
+    "shell0": {
+      "parent": "stardewcraft:block/forage/mussel",
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          126,
+          0
+        ],
+        "translation": [
+          -0.0625,
+          0,
+          -0.11250000000000004
+        ]
+      }
+    },
+    "shell1": {
+      "parent": "stardewcraft:block/forage/mussel",
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          131,
+          0
+        ],
+        "translation": [
+          -0.04999999999999982,
+          0,
+          0.45625000000000004
+        ]
+      }
+    }
+  }
+}

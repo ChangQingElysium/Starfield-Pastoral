@@ -1,4 +1,9 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "stardewcraft:witch_spellbook",
+    "stardewcraft:witch_memory_shrine",
+    "stardewcraft:witch_selfishness_shrine",
+    "stardewcraft:witch_night_terrors_shrine"
+  ]
 }

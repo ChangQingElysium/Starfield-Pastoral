@@ -16,8 +16,12 @@ public class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES = 
         DeferredRegister.create(Registries.PARTICLE_TYPE, StardewCraft.MODID);
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> JUNIMO_PLAQUE_STAR =
+        PARTICLES.register("junimo_plaque_star", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOMB_FUSE =
         PARTICLES.register("bomb_fuse", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> GREEN_RAIN_SPLASH =
+        PARTICLES.register("green_rain_splash", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOMB_BURST =
         PARTICLES.register("bomb_burst", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOMB_DUST =
@@ -39,8 +43,12 @@ public class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> REX_BREATH_FRAGMENT = PARTICLES.register("rex_breath_fragment", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MUMMY_DISSOLVE = PARTICLES.register("mummy_dissolve", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MONSTER_HEAL = PARTICLES.register("monster_heal", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> KROBUS_UNSEAL = PARTICLES.register("krobus_unseal", () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> KROBUS_MAGIC_SEAL = PARTICLES.register("krobus_magic_seal", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SHAMAN_CURSE_IMPACT = PARTICLES.register("shaman_curse_impact", () -> new SimpleParticleType(false));
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> MAGMA_EMBER =
+            PARTICLES.register("magma_ember", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SQUID_DEATH_SPARK = PARTICLES.register("squid_death_spark", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SQUID_FIREBALL_IMPACT = PARTICLES.register("squid_fireball_impact", () -> new SimpleParticleType(false));
     // 橙色秋叶粒子
@@ -58,6 +66,31 @@ public class ModParticles {
     // 暗黄色油泡粒子
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> OIL_BUBBLE =
         PARTICLES.register("oil_bubble", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCH_RITUAL_FLAME =
+            PARTICLES.register("witch_ritual_flame", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCH_RITUAL_SMOKE =
+            PARTICLES.register("witch_ritual_smoke", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCH_MEMORY_SPARK =
+            PARTICLES.register("witch_memory_spark", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCH_RITUAL_DOVE =
+            PARTICLES.register("witch_ritual_dove", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> WITCH_RITUAL_BAT =
+            PARTICLES.register("witch_ritual_bat", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> COVE_SMOKE_PUFF =
+            PARTICLES.register("cove_smoke_puff", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CALDERA_SPLASH =
+        PARTICLES.register("caldera_splash", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOLCANO_SPOUT_DROP =
+        PARTICLES.register("volcano_spout_drop", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOLCANO_SPOUT_STEAM =
+        PARTICLES.register("volcano_spout_steam", () -> new SimpleParticleType(false));
+
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> VOLCANO_COOLING_STEAM =
+        PARTICLES.register("volcano_cooling_steam", () -> new SimpleParticleType(false));
 
     // 温泉蒸汽（白色、半透明、缓慢上漂）
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HOT_SPRING_STEAM =

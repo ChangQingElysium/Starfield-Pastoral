@@ -110,6 +110,14 @@ public record ApplyDecorationStylePayload(
                 return;
             }
 
+            {
+                var changed = com.stardew.craft.farm.FarmhouseWalls.redecorate(player, payload.targetPos(), payload.styleId(), type == DecorationType.FLOORING);
+                if (changed != null) {
+                    if (changed == 0) HudHintPayload.send(player, "stardewcraft.decoration.error.nothing_found");
+                    return;
+                }
+            }
+
             int changed;
             if (payload.regionMode() && payload.cornerA() != null && payload.cornerB() != null) {
                 // Validate region size (max 50x50x50 = 125000 blocks)

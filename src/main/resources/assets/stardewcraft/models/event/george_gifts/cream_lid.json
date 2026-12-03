@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/ginger_island/east_tent_parcel_lid",
+  "textures": {
+    "paper": "stardewcraft:block/event/george_gifts/cream",
+    "particle": "stardewcraft:block/event/george_gifts/cream_particle"
+  }
+}

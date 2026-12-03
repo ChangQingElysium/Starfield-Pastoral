@@ -1,6 +1,7 @@
 package com.stardew.craft.client.fishing;
 
 import com.stardew.craft.port.PortItemData;
+import com.stardew.craft.fishing.FishingSurface;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.client.fishpond.ClientFishPondFishRenderer;
@@ -72,7 +73,7 @@ public final class FishingPresentationRenderer {
     }
     private static boolean inWater(FishingPresentationClient.State s,net.minecraft.world.entity.Entity hook) {
         return s.phase==FishingPresentationPhase.BITE||s.phase==FishingPresentationPhase.HOOK||s.phase==FishingPresentationPhase.MINIGAME
-                ||s.phase==FishingPresentationPhase.CAST&&hook!=null&&hook.isInWater();
+                ||s.phase==FishingPresentationPhase.CAST&&hook!=null&&FishingSurface.isAfloat(hook);
     }
     /** Capture the equipped hook's actual depth before starting the existing fish-to-hand arc. */
     static Vec3 equippedHookOffset(AbstractClientPlayer player,FishingPresentationClient.State s,Matrix4f actor) {
@@ -185,13 +186,7 @@ public final class FishingPresentationRenderer {
                 s.phase==FishingPresentationPhase.BITE||s.phase==FishingPresentationPhase.HOOK||s.phase==FishingPresentationPhase.MINIGAME);
         Vec3 tip=FishingPresentationClient.world(actor,pose.anchor("rod_anchor_line_exit"));
         double distance=tip.distanceTo(mainLine),sag=Math.min(.65,.045+distance*.025)*(s.phase==FishingPresentationPhase.MINIGAME?(s.velocity>0?1.4:.3):1);
-        Vec3 previous=tip;for(int i=1;i<=24;i++){double q=i/24.0;Vec3 p=tip.lerp(mainLine,q).add(0,-4*sag*q*(1-q),0);line(stack,buffers,light,previous,p,.0022f,lineColor);previous=p;}
-        String[] route={"rod_shaft_root","rod_shaft_middle","rod_shaft_upper","rod_shaft_tip","rod_anchor_line_exit"};
-        for(int i=0;i<route.length-1;i++) {
-            Vector3f a=pose.anchor(route[i]);a=pose.world[pose.index(route[i])].transformPosition(new Vector3f(0,route[i].equals("rod_shaft_root")?2:0,-2.1f));
-            Vector3f b=i==route.length-2?pose.anchor(route[i+1]):pose.world[pose.index(route[i+1])].transformPosition(new Vector3f(0,0,-2.1f));
-            line(stack,buffers,light,FishingPresentationClient.world(actor,a),FishingPresentationClient.world(actor,b),.0018f,lineColor);
-        }
+        renderRodLine(pose,actor,stack,buffers,light,mainLine,sag,lineColor);
         Vec3 hook=FishingPresentationClient.world(actor,pose.anchor("rod_hook"));
         if(!mounted.isEmpty()){var exit=FishingTackleModels.outlet(com.stardew.craft.port.PortJava.getLast(mounted),bobberMatrix,tackleRotation,tackleTime);leader=new Vec3(exit.x,exit.y,exit.z);}
         line(stack,buffers,light,leader,hook,.0018f,lineColor);
@@ -208,7 +203,9 @@ public final class FishingPresentationRenderer {
             else {
                 boolean block=s.stack.getItem() instanceof BlockItem;float size=(block?4.5f:6f)/16;
                 stack.scale(size*fade,size*fade,size*fade);stack.translate(block?-2.1/4.5:-1.65/6,block?-.5:-2.375/6,0);
-                Minecraft.getInstance().getItemRenderer().renderStatic(s.stack,ItemDisplayContext.NONE,light,OverlayTexture.NO_OVERLAY,stack,buffers,player.level(),player.getId());
+                boolean walnut = s.stack.is(com.stardew.craft.item.ModItems.GOLDEN_WALNUT.get());
+                if (walnut) stack.scale(.78F, .78F, .78F);
+                Minecraft.getInstance().getItemRenderer().renderStatic(s.stack,walnut ? ItemDisplayContext.FIXED : ItemDisplayContext.NONE,light,OverlayTexture.NO_OVERLAY,stack,buffers,player.level(),player.getId());
             }
             stack.popPose();
         }
@@ -230,6 +227,18 @@ public final class FishingPresentationRenderer {
         return (x+((right!=mirror)?40:32))/64;
     }
     private static float skinV(float v,boolean right,boolean mirror){return mirror?v+(right?.5f:-.5f):v;}
+    static void renderRodLine(FishingRigPose pose, Matrix4f actor, PoseStack stack, MultiBufferSource buffers,
+                              int light, Vec3 mainLine, double sag, int lineColor) {
+        Vec3 tip=FishingPresentationClient.world(actor,pose.anchor("rod_anchor_line_exit"));
+        Vec3 previous=tip;for(int i=1;i<=24;i++){double q=i/24.0;Vec3 p=tip.lerp(mainLine,q).add(0,-4*sag*q*(1-q),0);line(stack,buffers,light,previous,p,.0022f,lineColor);previous=p;}
+        String[] route={"rod_shaft_root","rod_shaft_middle","rod_shaft_upper","rod_shaft_tip","rod_anchor_line_exit"};
+        for(int i=0;i<route.length-1;i++) {
+            Vector3f a=pose.anchor(route[i]);a=pose.world[pose.index(route[i])].transformPosition(new Vector3f(0,route[i].equals("rod_shaft_root")?2:0,-2.1f));
+            Vector3f b=i==route.length-2?pose.anchor(route[i+1]):pose.world[pose.index(route[i+1])].transformPosition(new Vector3f(0,0,-2.1f));
+            line(stack,buffers,light,FishingPresentationClient.world(actor,a),FishingPresentationClient.world(actor,b),.0018f,lineColor);
+        }
+    }
+
     static void line(PoseStack stack,MultiBufferSource buffers,int light,Vec3 a,Vec3 b,float radius,int color) {
         Vec3 axis=b.subtract(a);if(axis.lengthSqr()<1e-10)return;Vec3 side=axis.cross(new Vec3(0,1,0));if(side.lengthSqr()<1e-8)side=axis.cross(new Vec3(1,0,0));side=side.normalize().scale(radius);Vec3 cross=axis.normalize().cross(side);
         var consumer=buffers.getBuffer(RenderType.entityCutoutNoCull(FishingRigAssets.resource("textures/entity/fishing_native/2.png")));

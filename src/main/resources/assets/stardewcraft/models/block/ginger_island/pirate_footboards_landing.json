@@ -1,0 +1,358 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "stardewcraft:block/ginger_island/pirate_footboards",
+    "particle": "stardewcraft:block/decor/blacksmith_tools/planks_particle"
+  },
+  "elements": [
+    {
+      "name": "板面 3",
+      "from": [
+        1,
+        1,
+        2.5
+      ],
+      "to": [
+        29,
+        2,
+        5.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            6.0,
+            7.0,
+            6.75
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            6.0,
+            15.0,
+            6.75
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            7.25
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            7.0,
+            15.0,
+            7.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.75,
+            0.75,
+            8.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            7.75,
+            2.0,
+            8.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "板面 1",
+      "from": [
+        2,
+        1,
+        6.5
+      ],
+      "to": [
+        30,
+        2,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            7.0,
+            0.75
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.0,
+            15.0,
+            0.75
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.0,
+            7.0,
+            1.25
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            1.0,
+            15.0,
+            1.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            1.75,
+            0.75,
+            2.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            1.75,
+            2.0,
+            2.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "板面 2",
+      "from": [
+        3,
+        1,
+        10.5
+      ],
+      "to": [
+        30,
+        2,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            6.75,
+            3.75
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            3.0,
+            14.75,
+            3.75
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            6.75,
+            4.25
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            4.0,
+            14.75,
+            4.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.75,
+            0.75,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            4.75,
+            2.0,
+            5.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "底托 1",
+      "from": [
+        7,
+        0,
+        2.0
+      ],
+      "to": [
+        9,
+        1,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            12.25,
+            3.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.25,
+            3.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            13.0,
+            3.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            13.0,
+            3.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "底托 2",
+      "from": [
+        24,
+        0,
+        2.0
+      ],
+      "to": [
+        26,
+        1,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            12.25,
+            3.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.25,
+            3.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            13.0,
+            3.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            13.0,
+            3.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

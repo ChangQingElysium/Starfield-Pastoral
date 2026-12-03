@@ -1,8 +1,11 @@
 package com.stardew.craft.gametest;
 
 import com.stardew.craft.port.PortGameTests;
+import com.stardew.craft.combat.skill.runtime.SkillTargeting;
 import com.stardew.craft.entity.ModEntities;
+import com.stardew.craft.entity.bomb.StardewBombEntity;
 import com.stardew.craft.entity.monster.MineSerpentEntity;
+import com.stardew.craft.entity.monster.RoyalSerpentEntity;
 import com.stardew.craft.event.MineMonsterSpawnHandler;
 import com.stardew.craft.monster.*;
 import net.minecraft.core.BlockPos;
@@ -25,6 +28,131 @@ public final class MonsterSpaceGameTests {
         return (MineSerpentEntity) MineMonsterSpawnHandler.spawnConfiguredMonster(h.getLevel(),"serpent",
                 Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(x,y,z))),0,
                 new MonsterSpawnContext(MonsterSpawnContext.Source.COMMAND,135,false,null),m->m.setPersistenceRequired());
+    }
+
+    private static RoyalSerpentEntity royalSerpent(GameTestHelper h, BlockPos pos, int difficulty) {
+        var mob = ModEntities.ROYAL_SERPENT.get().create(h.getLevel());
+        mob.setPos(Vec3.atBottomCenterOf(h.absolutePos(pos)));
+        mob.initialize(new MonsterSpawnContext(MonsterSpawnContext.Source.COMMAND, 135, false, null, 0, difficulty));
+        mob.setPersistenceRequired();
+        h.getLevel().addFreshEntity(mob);
+        return mob;
+    }
+
+    @GameTest(template="flight_room",timeoutTicks=30)
+    public static void royalSerpentLinksAreWorldTargetsWithOneLife(GameTestHelper h) {
+        room(h);
+        var mob = royalSerpent(h, new BlockPos(4, 3, 6), 1);
+        Vec3 start = mob.position();
+        mob.setNoAi(true);
+        int count = mob.segmentCount();
+        int scaledMax = (int)((150 + 50 * count) * 1.5);
+        if (scaledMax < 500) scaledMax += (500 - scaledMax) / 2;
+        h.assertTrue(count >= 3 && count <= 18 && mob.getHealth() == scaledMax, "Wrong birth length or dangerous health");
+        h.assertTrue(mob.monsterState().stats().isDangerous() && mob.monsterState().stats().getDamage() == 28,
+                "Wrong dangerous damage");
+        h.assertTrue(!mob.getParts()[0].isPickable(), "A coiled link had its own hitbox");
+        for (int i = 1; i <= 5; i++) {
+            int step = i;
+            h.runAtTickTime(i, () -> mob.setPos(start.add(step, 0, 0)));
+        }
+        h.runAtTickTime(7, () -> {
+            var link = mob.getParts()[2];
+            var bounds = link.getBoundingBox();
+            h.assertTrue(link.isPickable() && !mob.getBoundingBox().intersects(bounds) && mob.intersectsBody(bounds),
+                    "An extended link is missing its own contact volume");
+            h.assertTrue(h.getLevel().getEntityOrPart(link.getId()) == link && link.getId() == mob.getId() + 3,
+                    "The client-visible part id is not addressable on the server");
+            Vec3 blastOrigin = link.position().add(-1, 1, 1);
+            BlockPos blastFloor = BlockPos.containing(blastOrigin).below();
+            h.getLevel().setBlockAndUpdate(blastFloor, Blocks.STONE.defaultBlockState());
+            float beforeBlast = mob.getHealth();
+            StardewBombEntity.explodeSlingshotAmmo(h.getLevel(), blastOrigin, null);
+            float blastDamage = beforeBlast - mob.getHealth();
+            h.assertTrue(blastDamage >= 12 && blastDamage <= 16,
+                    "A blast that reached only the tail should hurt exactly once, took " + blastDamage);
+            var attacker = PortGameTests.makeMockPlayer(h, GameType.SURVIVAL);
+            attacker.setPos(bounds.getCenter().add(0, -attacker.getEyeHeight(), 2));
+            attacker.setYRot(180);
+            h.assertTrue(SkillTargeting.findTargetEntity(attacker, 3) == mob
+                    && SkillTargeting.findNearestTargetInFront(attacker, 3) == mob,
+                    "Skills could not select the parent by aiming at an extended part");
+            h.assertTrue(SkillTargeting.findTargetsInArc(attacker, 6, .2).stream().filter(target -> target == mob).count() == 1,
+                    "An arc attack targeted the same parent multiple times");
+            float health = mob.getHealth();
+            attacker.attack(link);
+            h.assertTrue(mob.getHealth() < health && mob.segmentCount() == count, "Attacking the link didn't hurt the parent");
+
+            var tag = new net.minecraft.nbt.CompoundTag();
+            mob.saveWithoutId(tag);
+            var copy = ModEntities.ROYAL_SERPENT.get().create(h.getLevel());
+            copy.load(tag);
+            h.assertTrue(copy.segmentCount() == count && copy.getMaxHealth() == mob.getMaxHealth()
+                    && copy.getHealth() == mob.getHealth() && copy.monsterState().context().difficulty() == 1,
+                    "Loading changed birth length, damage, or difficulty");
+            h.assertTrue(copy.getParts()[2].isPickable() && copy.getParts()[2].position().distanceTo(link.position()) < .02,
+                    "Loading did not place the extended links back on the trail");
+            copy.discard();
+            attacker.discard();
+        });
+        h.runAtTickTime(9, () -> mob.setPos(start.add(0, 0, 6)));
+        h.runAtTickTime(12, () -> {
+            h.assertTrue(!mob.getParts()[0].isPickable() && mob.segmentCount() == count,
+                    "Repositioning left a body trail through the room");
+            int lastPart = mob.getParts()[0].getId();
+            mob.discard();
+            h.assertTrue(h.getLevel().getEntityOrPart(lastPart) == null, "Removing the parent left a stale part id");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template="flight_room",timeoutTicks=15)
+    public static void royalSerpentRareLengthKeepsHealthAboveVanillaCap(GameTestHelper h) {
+        room(h);
+        var mob = ModEntities.ROYAL_SERPENT.get().create(h.getLevel());
+        mob.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(4, 3, 6))));
+        mob.getRandom().setSeed(82L); // Birth rolls select the rare 18-link variant.
+        mob.initialize(new MonsterSpawnContext(MonsterSpawnContext.Source.COMMAND, 135, false, null, 0, 2));
+        h.assertTrue(mob.segmentCount() == 18, "The rare length fixture did not roll 18 links");
+        h.assertTrue(mob.getHealth() == 2100 && mob.getMaxHealth() == 2100, "Vanilla capped the 18-link variant's health");
+        var save = new net.minecraft.nbt.CompoundTag();
+        mob.saveWithoutId(save);
+        var restored = ModEntities.ROYAL_SERPENT.get().create(h.getLevel());
+        restored.load(save);
+        h.assertTrue(restored.getHealth() == 2100 && restored.getMaxHealth() == 2100,
+                "Large health did not survive save and reload");
+        mob.discard();
+        restored.discard();
+        h.succeed();
+    }
+
+    @GameTest(template="flight_room",timeoutTicks=325)
+    public static void royalSerpentFollowsPhysicalFlightAroundTheWall(GameTestHelper h) {
+        room(h);
+        for (int y = 1; y <= 10; y++) for (int z = 1; z <= 10; z++) h.setBlock(new BlockPos(8, y, z), Blocks.STONE);
+        var mob = royalSerpent(h, new BlockPos(4, 2, 4), 2);
+        var target = PortGameTests.makeMockPlayer(h, GameType.SURVIVAL);
+        target.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(12, 6, 4))));
+        mob.setTarget(target);
+        int[] maxExtended = {0};
+        h.onEachTick(() -> {
+            int extended = 0;
+            for (var part : mob.getParts()) {
+                if (!part.isPickable()) continue;
+                h.assertTrue(!h.getLevel().getBlockCollisions(mob, part.getBoundingBox()).iterator().hasNext(),
+                        "A body link clipped the stone wall");
+                extended++;
+            }
+            maxExtended[0] = Math.max(maxExtended[0], extended);
+        });
+        h.runAtTickTime(310, () -> {
+            h.assertTrue(maxExtended[0] >= 3, "The body never extended during natural flight");
+            h.assertTrue(mob.getX() > h.absolutePos(new BlockPos(9, 0, 0)).getX()
+                    && mob.position().distanceTo(target.position()) < 3, "The head did not follow the elevated route around the wall");
+            mob.discard();
+            target.discard();
+            h.succeed();
+        });
     }
     private static void wingedRoute(GameTestHelper h,String id) {
         room(h);
@@ -141,7 +269,7 @@ public final class MonsterSpaceGameTests {
         h.assertTrue(MineMonsterSight.sees(mob,player,13),"Clear same-level sight failed");
         var shot=ModEntities.SQUID_FIREBALL.get().create(h.getLevel());shot.setPos(mob.position());
         Vec3 velocity=new Vec3(.1,5,.15);
-        var hit=MonsterProjectileMovement.step(shot,velocity,false,false,0,p->false);
+        var hit=MonsterProjectileMovement.step(shot,velocity,false,null,p->false);
         h.assertTrue(hit!=null&&hit.normal().y<0,"Swept projectile missed overhead wall");
         h.assertTrue(shot.getBoundingBox().maxY<=h.absolutePos(new BlockPos(0,5,0)).getY()+1e-6,"Projectile tunnelled through ceiling");
         Vec3 reflected=MonsterSpace.reflect(velocity,hit.normal());

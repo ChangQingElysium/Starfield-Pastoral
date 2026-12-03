@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+  },
+  "children": {
+    "tower_118_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          0.382683432365,
+          0.923879532511
+        ],
+        "translation": [
+          0.3421796084,
+          -0.2203203916,
+          0.25
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            3.5,
+            6.0,
+            6.25
+          ],
+          "to": [
+            12.5,
+            10.0,
+            9.75
+          ],
+          "faces": {
+            "north": {
+              "texture": "#shell",
+              "uv": [
+                2.46875,
+                2.046875,
+                2.609375,
+                2.109375
+              ]
+            },
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                2.625,
+                2.046875,
+                2.6875,
+                2.109375
+              ]
+            },
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                2.703125,
+                2.046875,
+                2.84375,
+                2.109375
+              ]
+            },
+            "west": {
+              "texture": "#shell",
+              "uv": [
+                2.859375,
+                2.046875,
+                2.921875,
+                2.109375
+              ]
+            },
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                2.9375,
+                2.046875,
+                3.078125,
+                2.109375
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                3.09375,
+                2.046875,
+                3.234375,
+                2.109375
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

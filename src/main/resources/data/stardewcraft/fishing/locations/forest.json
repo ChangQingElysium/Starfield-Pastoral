@@ -222,11 +222,11 @@
       "motionType": 0,
       "minFishSize": 27,
       "maxFishSize": 27,
-      "minFishingLevel": 7,
+      "minFishingLevel": 6,
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 5,
@@ -235,15 +235,20 @@
         "#stardewcraft:is_forest_waterfall"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
-      "weather": "sunny",
+      "catchLimit": -1,
+      "isBossFish": false,
+      "weather": "any",
       "spawnRate": 0.0,
       "curiosityLureBuff": 0.0,
       "canBeInherited": false,
       "seasons": [
+        "spring",
+        "summer",
+        "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 3,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "salmon",
@@ -506,6 +511,7 @@
         "#stardewcraft:is_freshwater"
       ],
       "fishAreaId": "River",
+      "ignoreFishDataRequirements": true,
       "condition": "IS_PASSIVE_FESTIVAL_OPEN TroutDerby"
     },
     {

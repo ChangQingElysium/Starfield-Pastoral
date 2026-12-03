@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/birch_double_bed",
+  "textures": {
+    "fabric_default": "stardewcraft:block/decor/birch_double_bed_quilt"
+  }
+}

@@ -124,6 +124,8 @@ public final class ScytheHarvestEvents {
 		Block block = state.getBlock();
 		return block instanceof com.stardew.craft.block.mine.MineIceDebrisBlock
 				|| block instanceof com.stardew.craft.block.mine.MineGroundWeedsBlock
+				|| block instanceof com.stardew.craft.weather.ecology.GreenRainClumpBlock
+				|| block instanceof com.stardew.craft.weather.ecology.GreenRainWeedsBlock
 				|| block instanceof WildWeedsBlock
 				|| block instanceof PastureGrassBlock
 				|| block == Blocks.GRASS
@@ -210,6 +212,11 @@ public final class ScytheHarvestEvents {
 			return false;
 		}
 
+        if (state.hasProperty(com.stardew.craft.block.tree.TreeMoss.MOSSY)
+                && state.getValue(com.stardew.craft.block.tree.TreeMoss.MOSSY) && (canModify || isPublicArea)) {
+            return com.stardew.craft.weather.GreenRainTrees.harvest(level, pos, player);
+        }
+
 		if (state.getBlock() instanceof StardewCropBlock crop) {
 			if (scythe == null) return false;
 			if (!canModify) return false; // 公共区域不允许收割作物
@@ -230,12 +237,31 @@ public final class ScytheHarvestEvents {
 			return canModify && com.stardew.craft.block.mine.MineIceDebrisBlock.breakBy(level, pos, player);
 		}
 
+		if (state.getBlock() instanceof com.stardew.craft.gingerisland.CaveCosmeticPlantBlock) {
+			if (!canModify || scythe == null) return false;
+			var hit = level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), Vec3.atCenterOf(pos),
+					net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+			return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS
+					&& com.stardew.craft.gingerisland.CaveCosmeticPlantBlock.cut(level,pos,player);
+		}
+
 		if (state.getBlock() instanceof com.stardew.craft.block.mine.MineGroundWeedsBlock) {
 			return canModify && com.stardew.craft.block.mine.MineGroundWeedsBlock.breakBy(level, pos, player, true);
 		}
 
+        if (state.getBlock() instanceof com.stardew.craft.weather.ecology.GreenRainClumpBlock) {
+            return (canModify || isPublicArea) && com.stardew.craft.weather.ecology.GreenRainClumpBlock.hit(level, pos, player);
+        }
+
+        if (state.getBlock() instanceof com.stardew.craft.weather.ecology.GreenRainWeedsBlock) {
+            return (canModify || isPublicArea) && com.stardew.craft.weather.ecology.GreenRainWeedsBlock.cut(level, pos, player, scythe);
+        }
+
 		if (state.getBlock() instanceof WildWeedsBlock) {
-			if (isPublicArea) {
+            boolean islandSpawn = com.stardew.craft.gingerisland.EastJungleWeeds.wild(level,pos)
+                    || com.stardew.craft.gingerisland.NorthExcavation.resource(level,pos,state);
+            if (islandSpawn && !canModify) return false;
+            if (isPublicArea && !islandSpawn) {
 				com.stardew.craft.farm.PublicAreaBlockTracker.get().recordRemoval(pos, state);
 			}
 			boolean cut = WildWeedsBlock.cutWithScythe(level, pos, player);

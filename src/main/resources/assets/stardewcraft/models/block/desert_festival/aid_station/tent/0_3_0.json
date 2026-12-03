@@ -1,0 +1,112 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "门帐幅13",
+      "from": [
+        0.0,
+        -8.63141688,
+        12.94438729
+      ],
+      "to": [
+        31.25,
+        22.17240049,
+        13.82438729
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.8125,
+            2.65625,
+            14.78125,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            0.96875,
+            4.8125,
+            1.9375,
+            5.78125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.9375,
+            4.8125,
+            3.90625,
+            4.84375
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          15.625,
+          6.7704918,
+          13.38438729
+        ]
+      }
+    },
+    {
+      "name": "右帐幅13",
+      "from": [
+        13.25809579,
+        -8.63141688,
+        0.0
+      ],
+      "to": [
+        14.13809579,
+        22.17240049,
+        30.9362915
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.78125,
+            4.8125,
+            14.75,
+            5.78125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.96875,
+            6.75,
+            1.9375,
+            7.71875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            1.96875,
+            7.71875,
+            2.0,
+            8.6875
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          13.69809579,
+          6.7704918,
+          15.46814575
+        ]
+      }
+    }
+  ]
+}

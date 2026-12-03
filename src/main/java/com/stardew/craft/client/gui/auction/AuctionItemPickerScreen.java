@@ -20,7 +20,7 @@ public class AuctionItemPickerScreen extends AuctionScreen {
     @Override protected void layout() {
         empty = java.util.stream.IntStream.range(0, 36).allMatch(slot -> inventory(slot).isEmpty());
         if (empty) {
-            contentHeight = 80 + wrappedHeight(tr("picker.empty"), contentW)
+            contentHeight = 4 + wrappedHeight(tr("picker.empty"), contentW)
                     + 8 + wrappedHeight(tr("picker.empty_hint"), contentW);
             footer(tr("picker.cancel"), false, false, this::onClose);
             return;
@@ -47,8 +47,7 @@ public class AuctionItemPickerScreen extends AuctionScreen {
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
         if (empty) {
-            AuctionUi.illustration(g, "empty_crate", (contentW - 64) / 2, 2);
-            int end = paragraph(g, tr("picker.empty"), 0, 80, contentW, AuctionUi.INK);
+            int end = paragraph(g, tr("picker.empty"), 0, 4, contentW, AuctionUi.INK);
             paragraph(g, tr("picker.empty_hint"), 0, end + 8, contentW, AuctionUi.MUTED);
             return;
         }

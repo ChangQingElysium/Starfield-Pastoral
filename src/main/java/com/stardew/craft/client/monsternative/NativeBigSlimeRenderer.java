@@ -109,12 +109,14 @@ public final class NativeBigSlimeRenderer extends EntityRenderer<MineBigSlimeEnt
         float lift=NativeMonsterPresentation.groundLift(model,matrices,new org.joml.Matrix4f(),scale);
         // Render the swallowed item at a rigid socket, before the translucent front skin.
         // Its normal item transform survives; gel squash never deforms the object itself.
-        if(!entity.heldItem().isEmpty()&&deathTime==0){
+        var held = entity.recoveryCandidate() && com.stardew.craft.client.gui.specialorder.ClientSpecialOrderBoardData.hasSkullEndurance()
+                ? com.stardew.craft.item.ModItems.SKULL_RECOVERY_HEART.get().getDefaultInstance() : entity.heldItem();
+        if(!held.isEmpty()&&deathTime==0){
             int socket=0;for(int i=0;i<model.bones().size();i++)if(model.bones().get(i).name().equals("held_item"))socket=i;
             matrices[socket].transformPosition(vertex.set(0,8,0));
             stack.pushPose();stack.translate(0,lift+vertex.y*scale,0);
             stack.mulPose(PortCamera.cameraOrientation(entityRenderDispatcher));stack.scale(.9F,.9F,.9F);
-            net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(entity.heldItem(),net.minecraft.world.item.ItemDisplayContext.FIXED,light,OverlayTexture.NO_OVERLAY,stack,buffers,entity.level(),entity.getId());
+            net.minecraft.client.Minecraft.getInstance().getItemRenderer().renderStatic(held,net.minecraft.world.item.ItemDisplayContext.FIXED,light,OverlayTexture.NO_OVERLAY,stack,buffers,entity.level(),entity.getId());
             stack.popPose();
         }
         stack.pushPose();

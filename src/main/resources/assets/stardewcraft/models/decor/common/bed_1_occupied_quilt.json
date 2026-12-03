@@ -1,0 +1,336 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "fabric_default": "stardewcraft:block/decor/common/bed_1",
+    "particle": "stardewcraft:block/decor/common/occupied_quilt_particle"
+  },
+  "elements": [
+    {
+      "name": "quilt_across_chest",
+      "from": [
+        2.5,
+        7.95,
+        2
+      ],
+      "to": [
+        13.5,
+        13.4,
+        19.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.4488,
+            7.1174,
+            1.8012,
+            6.4361
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            3.3826,
+            4.75,
+            5.5831,
+            5.3939
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            1.8012,
+            4.9169,
+            0.4488,
+            5.5982
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            5.7576,
+            3.5,
+            7.9581,
+            4.1439
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            1.8012,
+            7.1174,
+            0.4488,
+            4.9169
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            1.8012,
+            4.9169,
+            0.4488,
+            7.1174
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "fold_at_mattress_edge",
+      "from": [
+        -1.15,
+        7.95,
+        2
+      ],
+      "to": [
+        2.5,
+        13.4,
+        19.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.8012,
+            7.1174,
+            2.25,
+            6.4361
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            3.3826,
+            4.75,
+            5.5831,
+            5.3939
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            2.25,
+            4.9169,
+            1.8012,
+            5.5982
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            5.7576,
+            3.5,
+            7.9581,
+            4.1439
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            2.25,
+            7.1174,
+            1.8012,
+            4.9169
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            2.25,
+            4.9169,
+            1.8012,
+            7.1174
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          13.4,
+          2
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fold_at_mattress_edge",
+      "from": [
+        13.5,
+        7.95,
+        2
+      ],
+      "to": [
+        17.15,
+        13.4,
+        19.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            7.1174,
+            0.4488,
+            6.4361
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            3.3826,
+            4.75,
+            5.5831,
+            5.3939
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0.4488,
+            4.9169,
+            0.0,
+            5.5982
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            5.7576,
+            3.5,
+            7.9581,
+            4.1439
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            0.4488,
+            7.1174,
+            0.0,
+            4.9169
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.4488,
+            4.9169,
+            0.0,
+            7.1174
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          13.4,
+          2
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "quilt_over_feet",
+      "from": [
+        -0.7,
+        7.95,
+        -6.1
+      ],
+      "to": [
+        16.7,
+        13.4,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0553,
+            8.1188,
+            2.1947,
+            7.4375
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            2.3812,
+            4.75,
+            3.3826,
+            5.3939
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            2.1947,
+            7.1174,
+            0.0553,
+            7.7987
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.7562,
+            3.5,
+            5.7576,
+            4.1439
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            2.1947,
+            8.1188,
+            0.0553,
+            7.1174
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            2.1947,
+            7.1174,
+            0.0553,
+            8.1188
+          ],
+          "texture": "#fabric_default",
+          "tintindex": 0
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          13.4,
+          2
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ]
+}

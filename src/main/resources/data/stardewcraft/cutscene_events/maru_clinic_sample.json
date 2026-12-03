@@ -1,0 +1,587 @@
+{
+  "id": "maru_clinic_sample",
+  "legacy_ids": [
+    "7"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "hospital",
+    "on_entry": true,
+    "entry_order": -1,
+    "area_min": [
+      -3,
+      42,
+      -28
+    ],
+    "area_max": [
+      16,
+      46,
+      -9
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "maru_clinic_sample"
+    },
+    {
+      "type": "friendship",
+      "npc": "maru",
+      "min": 1000
+    },
+    {
+      "type": "npc_present",
+      "npc": "maru",
+      "area_min": [
+        -3,
+        42,
+        -28
+      ],
+      "area_max": [
+        16,
+        46,
+        -9
+      ]
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": 8.5, "y": 43, "z": -14.5, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 6.5, "y": 43, "z": -19.53, "facing": 180},
+    {"cmd": "set_actor_outfit", "actor": "maru", "outfit": "hospital"},
+    {"cmd": "animate", "actor": "maru", "anim": "inspect_sample", "loop": true},
+    {"cmd": "set_actor_hand", "actor": "maru", "item": "stardewcraft:beaker"},
+    {"cmd": "camera", "x": 8.32, "y": 43.65, "z": -11.04, "yaw": -178.22, "pitch": 21.98, "relative": false},
+    {"cmd": "music", "track": "music_hospital_ambient"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 80},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.sample.sigh"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 9.5, "y": 43, "z": -10.6, "facing": 180},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "play_sound", "sound": "stardewcraft:gridball_throw"},
+    {"cmd": "maru_drop_sample"},
+    {"cmd": "set_actor_hand", "actor": "maru", "item": "minecraft:air"},
+    {"cmd": "animate", "actor": "maru", "anim": "lose_sample", "loop": false},
+    {"cmd": "jump", "actor": "maru", "sound": false, "visual_height": 0.22},
+    {"cmd": "shake_actor", "actor": "maru", "ticks": 40, "amplitude": 0.032, "background": true},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 9.5, "y": 43, "z": -11.62},
+    {"cmd": "pause", "ticks": 25},
+    {"cmd": "animate", "actor": "maru", "anim": "idle", "loop": false},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.sample.oops"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "animate", "actor": "maru", "anim": "ruined_sample", "loop": false},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.sample.ruined"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "animate", "actor": "maru", "anim": "idle", "loop": false},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "pause", "ticks": 8},
+    {
+      "cmd": "question",
+      "npc_id": "maru",
+      "text": "event.maru.sample.question",
+      "choices": [
+        {
+          "text": "event.maru.sample.scoop",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "38"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "maru",
+              "points": -50
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.reply1"
+            },
+            {
+              "cmd": "camera",
+              "x": 12.05,
+              "y": 43.56,
+              "z": -11.32,
+              "yaw": 133.0,
+              "pitch": 14.5,
+              "relative": false
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -19.53
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "yaw": 0
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -17.55
+            },
+            {
+              "cmd": "door",
+              "x": 9,
+              "y": 43,
+              "z": -17,
+              "open": true,
+              "local": true
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -16.26
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "maru",
+              "face_actor": "harvey"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.heard"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.truth"
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -14.52
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "face_actor": "maru"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.thanks"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "harvey",
+              "emote": "happy"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.patient"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.help"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "maru",
+              "emote": "happy"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "face_actor": "farmer"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "harvey",
+              "emote": "question"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.pale"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "emote",
+              "actor": "farmer",
+              "emote": "sad"
+            }
+          ]
+        },
+        {
+          "text": "event.maru.sample.myfault",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "39"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "maru",
+              "points": -20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.reply2"
+            },
+            {
+              "cmd": "camera",
+              "x": 12.05,
+              "y": 43.56,
+              "z": -11.32,
+              "yaw": 133.0,
+              "pitch": 14.5,
+              "relative": false
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -19.53
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "yaw": 0
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -17.55
+            },
+            {
+              "cmd": "door",
+              "x": 9,
+              "y": 43,
+              "z": -17,
+              "open": true,
+              "local": true
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -16.26
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "maru",
+              "face_actor": "harvey"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.heard"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.excuse"
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -14.52
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "face_actor": "maru"
+            },
+            {
+              "cmd": "emote",
+              "actor": "harvey",
+              "emote": "pause"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.blame"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "yaw": -90
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.loss"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 12
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "maru",
+              "yaw": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "maru",
+              "anim": "ruined_sample",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "farmer",
+              "emote": "sad"
+            }
+          ]
+        },
+        {
+          "text": "event.maru.sample.accident",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "38"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "maru",
+              "points": 50
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.reply3"
+            },
+            {
+              "cmd": "camera",
+              "x": 12.05,
+              "y": 43.56,
+              "z": -11.32,
+              "yaw": 133.0,
+              "pitch": 14.5,
+              "relative": false
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -19.53
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "yaw": 0
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -17.55
+            },
+            {
+              "cmd": "door",
+              "x": 9,
+              "y": 43,
+              "z": -17,
+              "open": true,
+              "local": true
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -16.26
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "maru",
+              "face_actor": "harvey"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.heard"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.truth"
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "harvey",
+              "x": 9.5,
+              "y": 43,
+              "z": -14.52
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "face_actor": "maru"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.thanks"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "harvey",
+              "emote": "happy"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "maru",
+              "text": "event.maru.sample.patient"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.help"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "maru",
+              "emote": "happy"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "harvey",
+              "face_actor": "farmer"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "emote",
+              "actor": "harvey",
+              "emote": "question"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "harvey",
+              "text": "event.maru.sample.pale"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "emote",
+              "actor": "farmer",
+              "emote": "sad"
+            }
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

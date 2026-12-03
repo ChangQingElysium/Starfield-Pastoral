@@ -3,6 +3,7 @@ package com.stardew.craft.client.model.terrain;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.mine.MineBuildingTheme;
+import com.stardew.craft.block.mine.MineGroundMaterial;
 import com.stardew.craft.block.mine.MinePlankConnections;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,9 @@ public final class MinePlankTransitionModels {
         List<Block> soils = new ArrayList<>();
         soils.add(ModBlocks.DIRT.get());
         for (MineBuildingTheme theme : MineBuildingTheme.values()) soils.add(theme.soil());
+        soils.add(MineGroundMaterial.DANGEROUS_COAST.soil());
+        soils.add(MineGroundMaterial.DANGEROUS_SHALE.soil());
+        soils.add(MineGroundMaterial.PREHISTORIC.soil());
         for (Block block : soils) {
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 ModelResourceLocation id = BlockModelShaper.stateToModelLocation(state);

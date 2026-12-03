@@ -115,6 +115,7 @@ public final class VanillaObjectCatalog {
             String name,
             String type,
             int category,
+            int basePrice,
             String textureName,
             int spriteIndex,
             boolean excludeFromFishingCollection,
@@ -158,6 +159,7 @@ public final class VanillaObjectCatalog {
                         readString(object, "Name", raw.getKey()),
                         readString(object, "Type", ""),
                         readInt(object, "Category", 0),
+                        readInt(object, "Price", 0),
                         texture == null ? "Maps\\springobjects" : texture,
                         readInt(object, "SpriteIndex", 0),
                         readBoolean(object, "ExcludeFromFishingCollection"),
@@ -246,18 +248,24 @@ public final class VanillaObjectCatalog {
 
     private static Map<String, String> aliases() {
         Map<String, String> aliases = new LinkedHashMap<>();
+        aliases.put("casino_firework_red", "893");
+        aliases.put("casino_firework_purple", "894");
+        aliases.put("casino_firework_green", "895");
         aliases.put("bomb_item", "287");
         aliases.put("autumn_s_bounty", "235");
         aliases.put("wine", "348");
         aliases.put("juice", "350");
         aliases.put("strange_doll_green", "126");
+        aliases.put("warp_totem_mountain", "689");
         aliases.put("strange_doll_yellow", "127");
         aliases.put("dried_fruit", "DriedFruit");
         aliases.put("dried_mushrooms", "DriedMushrooms");
         aliases.put("powder_melon", "Powdermelon");
         aliases.put("smoked_chub", "SmokedFish");
         aliases.put("tea_set", "341");
+        aliases.put("spirit_eve_jack_o_lantern", "746");
         aliases.put("pina_colada", "873");
+        aliases.put("pierres_missing_stocklist", "897");
         aliases.put("large_goat_milk", "438");
         aliases.put("rabbits_foot", "446");
         aliases.put("tea_leaves", "815");
@@ -266,6 +274,7 @@ public final class VanillaObjectCatalog {
         aliases.put("hardwood", "709");
         aliases.put("stone", "390");
         aliases.put("fiber", "771");
+        aliases.put("limestone_mineral", "571");
         aliases.put("magic_rock_candy", "279");
         aliases.put("golden_pumpkin", "373");
         aliases.put("egg_white", "176");

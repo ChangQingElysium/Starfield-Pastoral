@@ -1,0 +1,25 @@
+{
+  "event_id": "pam:npc_activities",
+  "activities": {
+    "sit": {
+      "actors": ["pam"],
+      "asset": "pam",
+      "bind_asset_name": false,
+      "aliases": ["pam_sit_down"],
+      "support": "chair",
+      "clip_prefix": "animation.pam.sofa",
+      "enter_ticks": 44,
+      "exit_ticks": 44
+    },
+    "sleep": {
+      "actors": ["pam"],
+      "asset": "pam",
+      "bind_asset_name": false,
+      "aliases": ["pam_sleep"],
+      "support": "chair",
+      "clip_prefix": "animation.pam.nap",
+      "enter_ticks": 65,
+      "exit_ticks": 57
+    }
+  }
+}

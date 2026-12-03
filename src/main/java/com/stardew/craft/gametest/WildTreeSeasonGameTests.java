@@ -70,7 +70,7 @@ public final class WildTreeSeasonGameTests {
         try {
             dimension.set(level, ModDimensions.STARDEW_VALLEY);
             int x = 2;
-            for (var tree : WildTrees.ALL) {
+            for (var tree : WildTrees.TIMBER_TREES) {
                 var pos = h.absolutePos(new BlockPos(x++, 3, 3));
                 var state = tree.modernLeaves().get().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
                 level.setBlock(pos, state, 2);
@@ -197,7 +197,7 @@ public final class WildTreeSeasonGameTests {
         int oldSeason = clock.getCurrentSeason();
         try {
             clock.setCurrentSeason(3);
-            for (var tree : WildTrees.ALL) {
+            for (var tree : WildTrees.TIMBER_TREES) {
                 var state = tree.modernLeaves().get().defaultBlockState();
                 h.assertTrue(!state.getCollisionShape(h.getLevel(), h.absolutePos(new BlockPos(3, 3, 3))).isEmpty(),
                         "Winter dormancy leaked outside the valley: " + tree.id());

@@ -2,6 +2,9 @@ package com.stardew.craft.npc.runtime;
 
 import com.stardew.craft.StardewCraft;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.BlockPos;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -39,8 +42,15 @@ public final class NpcChunkForceManager {
         Map<String,Lease> leases=LEVELS.remove(level);
         if (leases!=null) leases.forEach((id,lease)->apply(level,id,lease,Set.of()));
     }
+    // Island residents rely on player streaming. Once Leo moves in, his mainland
+    // journey must keep the same actor loaded from the treehouse to the desert bus.
+    static boolean playerStreamsLeo(ServerLevel level, String id, Vec3 position) {
+        return "leo".equals(id) && (IslandClimate.contains(level.dimension(), BlockPos.containing(position))
+                || !LeoMainlandArrival.hasMovedIn(level));
+    }
+
     public static void ensureRouteTargetChunkForced(ServerLevel level,String npcId,Vec3 target) {
-        if (level==null || npcId==null || npcId.isBlank() || target==null) return;
+        if (level==null || npcId==null || npcId.isBlank() || target==null || playerStreamsLeo(level,npcId,target)) return;
         Lease lease=lease(level,npcId);
         long key=chunk(target);
         if (lease.target!=null && lease.target==key) return;
@@ -49,6 +59,10 @@ public final class NpcChunkForceManager {
     }
     public static void ensureResidentChunkForced(ServerLevel level,String npcId,Vec3 position) {
         if (level==null || npcId==null || npcId.isBlank() || position==null) return;
+        if (playerStreamsLeo(level,npcId,position)) {
+            releaseNpcForcedChunks(level,npcId);
+            return;
+        }
         Lease lease=lease(level,npcId);
         long key=chunk(position);
         if (lease.resident!=null && lease.resident==key) return;
@@ -61,7 +75,7 @@ public final class NpcChunkForceManager {
         return lease==null || lease.target==null ? "<none>" : (int)(lease.target>>32)+","+(int)(long)lease.target;
     }
     public static void ensureRouteCorridorChunksForced(ServerLevel level,String npcId,Vec3 from,Vec3 to) {
-        if (level==null || npcId==null || from==null || to==null) return;
+        if (level==null || npcId==null || from==null || to==null || playerStreamsLeo(level,npcId,from) || playerStreamsLeo(level,npcId,to)) return;
         Lease lease=lease(level,npcId);
         long start=chunk(from),end=chunk(to);
         int radius=NpcNavigationPolicy.current().corridorRadius();

@@ -163,9 +163,7 @@ public class TomatoCropBlock extends StardewCropBlock {
             return below.getBlock() == this && below.getValue(HALF) == DoubleBlockHalf.LOWER;
         }
 
-        BlockState below = level.getBlockState(pos.below());
-        boolean farmland = com.stardew.craft.block.terrain.TerrainSoils.cropSupport(below);
-        if (!farmland) {
+        if (!super.canSurvive(state, level, pos)) {
             return false;
         }
 

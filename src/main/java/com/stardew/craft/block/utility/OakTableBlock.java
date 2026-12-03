@@ -1,8 +1,10 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
+import com.stardew.craft.event.FarmAreaProtectionEvents;
+import net.minecraft.server.level.ServerPlayer;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
-import com.stardew.craft.festival.FairFestivalService;
 import com.stardew.craft.item.furniture.FloralTableclothItem;
 import com.stardew.craft.item.furniture.PinkTableclothItem;
 import com.stardew.craft.item.furniture.SkyBlueTableclothItem;
@@ -200,11 +202,6 @@ public class OakTableBlock extends Block implements EntityBlock, PortBlockIntera
 
     @Override
     public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        ItemInteractionResult fairResult = FairFestivalService.handleFairSpruceTableUseItem(stack, state, level, pos, player);
-        if (fairResult != ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-            return fairResult;
-        }
-
         // Let dedicated tablecloth items handle right-click first.
         if (isTableclothItem(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
@@ -244,11 +241,6 @@ public class OakTableBlock extends Block implements EntityBlock, PortBlockIntera
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        InteractionResult fairResult = FairFestivalService.handleFairSpruceTableUse(state, level, pos, player);
-        if (fairResult != InteractionResult.PASS) {
-            return fairResult;
-        }
-
         if (player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
@@ -335,6 +327,34 @@ public class OakTableBlock extends Block implements EntityBlock, PortBlockIntera
 
     private static boolean isSameTable(BlockState state, Block tableBlock) {
         return state.getBlock() == tableBlock;
+    }
+
+    /** Refinish the bare, joined wooden top. Each module keeps its own display item and yaw. */
+    public InteractionResult brushWood(Level level, BlockPos pos, BlockState clicked, Player player) {
+        if (clicked.getValue(HAS_CLOTH)) return InteractionResult.PASS;
+        Block next;
+        if (this == ModBlocks.OAK_TABLE.get()) next = ModBlocks.SPRUCE_TABLE.get();
+        else if (this == ModBlocks.SPRUCE_TABLE.get()) next = ModBlocks.BIRCH_TABLE.get();
+        else if (this == ModBlocks.BIRCH_TABLE.get()) next = ModBlocks.OAK_TABLE.get();
+        else return InteractionResult.PASS;
+        if (!(player instanceof ServerPlayer painter)) return InteractionResult.sidedSuccess(level.isClientSide);
+
+        var cells = collectConnectedTables(level, pos, this);
+        for (var cell : cells) {
+            if (!painter.mayBuild() || !FarmAreaProtectionEvents.canModifyDecorationAt(painter, painter.serverLevel(), cell)
+                    || level.getBlockState(cell).getValue(HAS_CLOTH)
+                    || !(level.getBlockEntity(cell) instanceof TableDisplayBlockEntity table)
+                    || table.getFestivalSetting() != null) return InteractionResult.FAIL;
+        }
+        for (var cell : cells) {
+            var table = (TableDisplayBlockEntity) level.getBlockEntity(cell);
+            float yaw = table.getDisplayYawDegrees();
+            var shown = table.removeDisplayItem();
+            level.setBlockAndUpdate(cell, next.withPropertiesOf(level.getBlockState(cell)));
+            if (!shown.isEmpty() && level.getBlockEntity(cell) instanceof TableDisplayBlockEntity placed)
+                placed.setDisplayItem(shown, yaw);
+        }
+        return InteractionResult.CONSUME;
     }
 
     public static boolean applyClothToConnectedTables(Level level, BlockPos startPos) {

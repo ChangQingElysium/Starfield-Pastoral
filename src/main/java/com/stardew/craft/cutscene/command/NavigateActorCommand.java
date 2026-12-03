@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.ArrayList;
@@ -132,6 +133,13 @@ public class NavigateActorCommand implements EventCommand {
             if (distance > 1.0E-5) walkSpeed = distance / authoredTicks;
         }
         setWalking(false);
+    }
+
+    /** Preserve the remaining walk after a source event shifts its advancing actor. */
+    public void shiftDestination(Vec3 delta) {
+        if (done) return;
+        destination = destination.add(delta);
+        planRoute();
     }
 
     private void planRoute() {
@@ -398,13 +406,14 @@ public class NavigateActorCommand implements EventCommand {
     private static Vec3 supportedPosition(ClientLevel level, Mob actor, double x, double y, double z,
                                           double rise, double drop) {
         AABB feet = actor.getBoundingBox().move(x - actor.getX(), y - actor.getY(), z - actor.getZ());
+        var collision = CollisionContext.of(actor);
         List<Double> heights = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(feet.minX), Mth.floor(y - drop - 1), Mth.floor(feet.minZ),
                 Mth.floor(feet.maxX), Mth.floor(y + rise), Mth.floor(feet.maxZ))) {
             if (!level.hasChunkAt(pos)) return null;
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof DoorBlock) continue;
-            for (AABB local : state.getCollisionShape(level, pos).toAabbs()) {
+            for (AABB local : state.getCollisionShape(level, pos, collision).toAabbs()) {
                 AABB shape = local.move(pos);
                 if (shape.maxX <= feet.minX + 1.0E-6 || shape.minX >= feet.maxX - 1.0E-6
                         || shape.maxZ <= feet.minZ + 1.0E-6 || shape.minZ >= feet.maxZ - 1.0E-6) continue;
@@ -436,7 +445,7 @@ public class NavigateActorCommand implements EventCommand {
                 Mth.floor(moved.minX), Mth.floor(moved.minY), Mth.floor(moved.minZ),
                 Mth.floor(moved.maxX), Mth.floor(moved.maxY), Mth.floor(moved.maxZ))) {
             BlockState state = level.getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(level, pos);
+            VoxelShape shape = state.getCollisionShape(level, pos, CollisionContext.of(actor));
             if (shape.isEmpty() || !intersects(moved, shape, pos)) {
                 continue;
             }

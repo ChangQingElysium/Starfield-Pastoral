@@ -1,11 +1,9 @@
 package com.stardew.craft.block.crop;
 
-import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.manager.CropGrowthManager;
+import com.stardew.craft.item.crop.FlowerColorPalette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -13,7 +11,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import com.stardew.craft.port.net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -21,8 +18,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.level.block.state.properties.Property;
 
 import java.util.function.Supplier;
 
@@ -111,42 +106,11 @@ public final class FlowerPlacement {
     }
 
     private static BlockState applyFlowerColor(BlockState state, ItemStack stack, Block flowerBlock) {
-        Integer color = readFlowerColor(stack);
-        if (color == null) {
-            return state;
-        }
-        int blockColor = flowerBlock instanceof FairyRoseCropBlock
-            ? FairyRoseCropBlock.itemColorToBlockColor(color)
-            : color;
-        for (Property<?> prop : state.getProperties()) {
-            if ("color".equals(prop.getName()) && prop instanceof IntegerProperty ip) {
-                int clamped = clampToProperty(ip, blockColor);
-                return state.setValue(ip, clamped);
-            }
-        }
-        return state;
-    }
-
-    private static int clampToProperty(IntegerProperty ip, int value) {
-        int min = Integer.MAX_VALUE;
-        int max = Integer.MIN_VALUE;
-        for (Integer v : ip.getPossibleValues()) {
-            if (v < min) min = v;
-            if (v > max) max = v;
-        }
-        if (min == Integer.MAX_VALUE) return value;
-        return Math.max(min, Math.min(max, value));
-    }
-
-    private static Integer readFlowerColor(ItemStack stack) {
-        CustomData data = PortItemData.get(stack, DataComponents.CUSTOM_DATA);
-        if (data == null) {
-            return null;
-        }
-        CompoundTag tag = data.copyTag();
-        if (!tag.contains("FlowerColor")) {
-            return null;
-        }
-        return tag.getInt("FlowerColor");
+        var palette = FlowerColorPalette.forItem(stack.getItem());
+        if (palette == null || !(flowerBlock instanceof StardewCropBlock crop)) return state;
+        var property = crop.getColorVariantProperty();
+        if (property == null) return state;
+        Integer color = palette.storedColor(stack);
+        return state.setValue(property, palette.blockColor(color == null ? 0 : color));
     }
 }

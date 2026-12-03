@@ -1,0 +1,20 @@
+{
+  "output": "stardewcraft:ginger_hopper",
+  "output_count": 1,
+  "ingredients": [
+    {
+      "item": "stardewcraft:wood_hard",
+      "count": 10
+    },
+    {
+      "item": "stardewcraft:iridium_bar",
+      "count": 1
+    },
+    {
+      "item": "stardewcraft:radioactive_bar",
+      "count": 1
+    }
+  ],
+  "legacy_unlock_condition": "null",
+  "big_craftable": true
+}

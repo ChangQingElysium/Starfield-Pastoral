@@ -150,12 +150,72 @@ public final class JojaMembershipGameTests {
     }
 
     @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void cinemaOfferAndNextDayOrderAreSharedOncePerFarm(GameTestHelper helper) {
+        try (var buyer = new Reader(helper, 499_999); var mate = new Reader(helper, 500_000);
+             var outsider = new Reader(helper, 500_000)) {
+            var farms = com.stardew.craft.farm.FarmInstanceRegistry.get();
+            var owner = buyer.player.getUUID();
+            farms.createFarm(owner, "Buyer", "Cinema", com.stardew.craft.farm.FarmType.STANDARD);
+            var seen = com.stardew.craft.cutscene.server.EventSeenData.get(helper.getLevel());
+            try {
+                helper.assertTrue(farms.addMember(owner, mate.player.getUUID()), "Farmhand setup failed");
+                CCStoryFlags.addFarmFlag(buyer.player, CCStoryFlags.JOJA_MEMBER);
+                for (int index = 0; index < 5; index++)
+                    CCStoryFlags.addFarmFlag(buyer.player, CCStoryFlags.jojaButtonToCcFlag(index));
+                seen.markSeen(mate.player.getUUID(), "502261");
+                buyer.interact();
+                helper.assertTrue(buyer.dialogue().translateKey().equals(PREFIX + "cd_form_offer"), "Another farmer's ceremony unlocked the quote");
+                buyer.send("morris", MorrisService.NODE_THEATER_YES, -1, "-1");
+                helper.assertTrue(buyer.money() == 499_999, "Unsolicited cinema purchase accepted");
+                seen.markSeen(owner, "502261");
+                buyer.interact();
+                buyer.answer(MorrisService.NODE_DISMISS);
+                helper.assertTrue(!CCStoryFlags.farmHasOrWillHave(buyer.player, CCStoryFlags.CC_MOVIE_THEATER), "Decline queued construction");
+                buyer.interact();
+                buyer.answer(MorrisService.NODE_THEATER_YES);
+                helper.assertTrue(buyer.money() == 499_999 && buyer.last(OpenObjectDialoguePayload.class) != null
+                        && !CCStoryFlags.farmHasOrWillHave(buyer.player, CCStoryFlags.CC_MOVIE_THEATER), "Insufficient funds failed");
+                SharedMoneyService.setMoney(buyer.player, 500_000);
+                buyer.interact();
+                mate.interact();
+                buyer.answer(MorrisService.NODE_THEATER_YES);
+                helper.assertTrue(buyer.money() == 0 && buyer.dialogue().translateKey().endsWith("theater_bought"), "Exact-price purchase failed");
+                mate.answer(MorrisService.NODE_THEATER_YES);
+                helper.assertTrue(mate.money() == 500_000 && mate.dialogue().translateKey().endsWith("no_more_cd"), "Stale offer charged twice");
+                var progress = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get();
+                int today = StardewTimeManager.get().getAbsoluteDay();
+                var record = progress.getAddonData(mate.player.getUUID(), CCStoryFlags.CINEMA_RECORD);
+                helper.assertTrue(record != null && record.getInt("BuildDay") == today + 1 && !record.hasUUID("Donor"), "Wrong farm build record");
+                for (var reader : List.of(buyer, mate)) {
+                    var restored = PlayerStardewData.fromNBT(reader.data().toNBT(helper.getLevel().registryAccess()),
+                            reader.player.getUUID(), helper.getLevel().registryAccess());
+                    PlayerDataManager.get().savePlayerData(reader.player.getUUID(), restored);
+                    restored.deliverTomorrowMail(today);
+                    for (var flag : List.of(CCStoryFlags.CC_MOVIE_THEATER, CCStoryFlags.CC_MOVIE_THEATER_JOJA))
+                        helper.assertTrue(!restored.hasMailFlag(flag) && restored.hasMailFlagForTomorrow(flag), "Order lost or delivered early: " + flag);
+                    restored.deliverTomorrowMail(today + 1);
+                    helper.assertTrue(restored.hasMailFlag(CCStoryFlags.CC_MOVIE_THEATER) && restored.hasMailFlag(CCStoryFlags.CC_MOVIE_THEATER_JOJA), "Cinema did not open next day");
+                }
+                mate.interact();
+                helper.assertTrue(mate.dialogue().translateKey().endsWith("no_more_cd"), "Morris offered completed cinema again");
+                helper.assertTrue(!CCStoryFlags.farmHasOrWillHave(outsider.player, CCStoryFlags.CC_MOVIE_THEATER)
+                        && progress.getAddonData(outsider.player.getUUID(), CCStoryFlags.CINEMA_RECORD) == null, "Cinema leaked to another farm");
+            } finally {
+                seen.clearSeen(owner);
+                seen.clearSeen(mate.player.getUUID());
+                farms.deleteFarm(owner);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
     public static void allShippedMorrisChoicesMatchServerAuthority(GameTestHelper helper) {
         try (var reader = new Reader(helper, 5000)) {
             for (String language : List.of("de_de", "en_us", "es_es", "fr_fr", "hu_hu", "it_it",
                     "ja_jp", "ko_kr", "pt_br", "ru_ru", "tr_tr", "zh_cn")) {
                 var translations = translations(language);
-                for (String page : List.of("first_membership", "weekend_membership", "signup_confirm", "cd_form_offer")) {
+                for (String page : List.of("first_membership", "weekend_membership", "signup_confirm", "cd_form_offer", "theater_offer")) {
                     String key = PREFIX + page;
                     var choices = NpcQuestionAuthority.parse(translations.get(key).getAsString());
                     helper.assertTrue(choices.size() == 2, language + " / " + page + " must contain Yes/No");
@@ -178,6 +238,48 @@ public final class JojaMembershipGameTests {
         } catch (java.io.IOException failure) {
             throw new IllegalStateException(failure);
         }
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void cinemaGuestCanOnlyAcceptOneTicketWithinEachFarm(GameTestHelper helper) {
+        var clock = com.stardew.craft.time.StardewTimeManager.get();
+        int day = clock.getCurrentDay(), time = clock.getCurrentTime();
+        var level = helper.getLevel();
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        var data = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(level);
+        var ticket = com.stardew.craft.item.ModItems.MOVIE_TICKET.get();
+        var hand = net.minecraft.world.InteractionHand.OFF_HAND;
+        try (var owner = new Reader(helper, 0); var mate = new Reader(helper, 0); var other = new Reader(helper, 0)) {
+            farms.createFarm(owner.player.getUUID(), "Host", "Tickets", com.stardew.craft.farm.FarmType.STANDARD);
+            farms.createFarm(other.player.getUUID(), "Guest", "Other farm", com.stardew.craft.farm.FarmType.STANDARD);
+            try {
+                helper.assertTrue(farms.addMember(owner.player.getUUID(), mate.player.getUUID()), "Farmhand must share the invitation ledger");
+                clock.setCurrentDay(4);
+                clock.setCurrentTime(720);
+                var opening = new net.minecraft.nbt.CompoundTag();
+                opening.putInt("BuildDay", clock.getAbsoluteDay());
+                for (var p : List.of(owner.player, other.player)) data.putAddonData(p.getUUID(), CCStoryFlags.CINEMA_RECORD, opening);
+                owner.morris.setNpcId("alex");
+                for (var p : List.of(owner.player, mate.player, other.player)) {
+                    com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(level).getOrCreate(p.getUUID(), "alex");
+                    p.setItemInHand(hand, new net.minecraft.world.item.ItemStack(ticket, 2));
+                    com.stardew.craft.communitycenter.CinemaInvitations.offer(p, owner.morris, "alex", hand);
+                }
+                helper.assertTrue(owner.player.getItemInHand(hand).getCount() == 1 && mate.player.getItemInHand(hand).getCount() == 2,
+                        "Only the first member pays for a shared guest");
+                helper.assertTrue(other.player.getItemInHand(hand).getCount() == 1, "A different farm can invite the same guest");
+                clock.setCurrentDay(5);
+                com.stardew.craft.communitycenter.CinemaInvitations.offer(mate.player, owner.morris, "alex", hand);
+                helper.assertTrue(mate.player.getItemInHand(hand).getCount() == 1, "Yesterday's reservation must expire");
+            } finally {
+                farms.deleteFarm(owner.player.getUUID());
+                farms.deleteFarm(other.player.getUUID());
+            }
+        } finally {
+            clock.setCurrentDay(day);
+            clock.setCurrentTime(time);
+        }
+        helper.succeed();
     }
 
     private static final class Reader implements AutoCloseable {

@@ -7,15 +7,26 @@ import com.stardew.craft.entity.monster.RockCrabEntity;
 /** Per-observer presentation. Action clips never delay authoritative movement or immunity. */
 public final class NativeRockCrabPlayback {
     private final NativeNpcModel model;
+    private final String disguiseVariant;
     private final NativeNpcPose pose, outgoing;
     private int phase=-1;
     private boolean moving;
     private double entered, movementChanged, transition, lastClock=Double.NaN;
     private String clip="disguise";
     private double time;
-    public NativeRockCrabPlayback(NativeNpcModel model) { this.model=model;pose=new NativeNpcPose(model);outgoing=new NativeNpcPose(model); }
+    public NativeRockCrabPlayback(NativeNpcModel model) { this(model,null); }
+    NativeRockCrabPlayback(NativeNpcModel model, String disguiseVariant) {
+        this.disguiseVariant=disguiseVariant;this.model=model;pose=new NativeNpcPose(model);outgoing=new NativeNpcPose(model);
+    }
     public NativeNpcPose pose() { return pose; }
-    public boolean visible(String part) { return NativeRockCrabMotion.visible(part,clip,time); }
+    public boolean visible(String part) {
+        if (disguiseVariant == null) return NativeRockCrabMotion.visible(part,clip,time);
+        if (!clip.equals("disguise")) return true;
+        if ("stick_bug".equals(disguiseVariant)) {
+            return part.equals("shaft") || part.endsWith("_wood") || part.equals("fork") || part.equals("spur");
+        }
+        return !(part.startsWith("foot_") || part.startsWith("leg_"));
+    }
     public void sample(int next, boolean moves, double actionTime, double clock, double hitTime, double deathTime) {
         if(clock==lastClock)return;
         boolean reset=!Double.isFinite(lastClock)||clock<lastClock||clock-lastClock>.5;
@@ -23,6 +34,26 @@ public final class NativeRockCrabPlayback {
         if(next!=phase) { outgoing.copyFrom(pose);phase=next;entered=clock;transition=clock; }
         if(moves!=moving) { outgoing.copyFrom(pose);moving=moves;movementChanged=clock;transition=clock; }
         double age=clock-entered, moveAge=clock-movementChanged;
+        if (disguiseVariant != null) {
+            if (deathTime > 0) { clip = "death"; time = deathTime; }
+            else if (phase == RockCrabEntity.DISGUISE) {
+                if (reset) entered = clock - 1;
+                clip = clock - entered < .18 ? "retract" : "disguise";
+                time = clock - entered;
+            } else if (phase == RockCrabEntity.ACTIVE && age < .18) { clip = "emerge"; time = age; }
+            else {
+                clip = moves ? (phase == RockCrabEntity.BARE ? "flee" : "walk") : "idle";
+                time = age;
+            }
+            pose.reset();
+            String prefix = "animation." + disguiseVariant + ".";
+            pose.apply(prefix + clip, time);
+            if (deathTime <= 0 && hitTime >= 0 && hitTime < .5) pose.apply(prefix + "hit",hitTime);
+            double fraction = com.stardew.craft.port.PortJava.clamp((clock-transition)/.08,0,1);
+            if (!reset && fraction < 1) pose.blendFrom(outgoing,1-fraction*fraction*(3-2*fraction));
+            lastClock = clock;
+            return;
+        }
         if(deathTime>0) {clip=next==RockCrabEntity.BARE?"death_bare":"death_shell";time=deathTime;}
         else if(next==RockCrabEntity.DISGUISE) {clip=age<.45?"retract":"disguise";time=age;}
         else if(next==RockCrabEntity.ACTIVE&&age<.5) {clip="emerge";time=age;}

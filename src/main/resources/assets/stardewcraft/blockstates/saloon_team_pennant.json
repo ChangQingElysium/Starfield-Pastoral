@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/saloon/team_pennant"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/saloon/team_pennant",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/saloon/team_pennant",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/saloon/team_pennant",
+      "y": 270
+    }
+  }
+}

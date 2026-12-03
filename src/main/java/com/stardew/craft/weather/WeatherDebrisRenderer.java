@@ -1,6 +1,7 @@
 package com.stardew.craft.weather;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.gingerisland.IslandClimate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,7 +31,7 @@ public class WeatherDebrisRenderer {
         }
 
         ClientLevel level = player.clientLevel;
-        if (level == null) {
+        if (level == null || IslandClimate.contains(level.dimension(), player.blockPosition())) {
             return;
         }
         

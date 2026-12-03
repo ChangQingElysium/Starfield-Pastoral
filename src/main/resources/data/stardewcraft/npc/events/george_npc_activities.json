@@ -1,0 +1,14 @@
+{
+  "event_id": "george:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["george"],
+      "aliases": ["george_sleep"],
+      "asset": "george",
+      "clip_prefix": "animation.george.sleep",
+      "enter_ticks": 24,
+      "exit_ticks": 17,
+      "transition": "clips"
+    }
+  }
+}

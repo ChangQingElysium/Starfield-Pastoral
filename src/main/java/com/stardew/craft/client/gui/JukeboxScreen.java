@@ -10,6 +10,8 @@ import com.stardew.craft.network.payload.JukeboxSelectPayload;
 import com.stardew.craft.sound.JukeboxTrackRegistry;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -53,7 +55,7 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
     // ── 状态 ──
     private final BlockPos jukeboxPos;
     private int currentIndex;
-    private final int optionCount;
+    private final java.util.List<String> options;
 
     // ── 布局（GUI 像素）──
     private StardewRenderMapping mapping;
@@ -68,27 +70,15 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
     // ── 最大曲名宽度（用于居中 textBox）──
     private static final String MAX_WIDTH_STRING = "Summer (The Sun Can Bend An Orange Sky)";
 
-    public JukeboxScreen(BlockPos jukeboxPos, String currentTrack) {
+    public JukeboxScreen(BlockPos jukeboxPos, String currentTrack, java.util.List<String> tracks) {
         super(Component.empty());
         this.jukeboxPos = jukeboxPos;
-        this.optionCount = JukeboxTrackRegistry.optionCount();
-
-        // 找到当前曲目的 index
-        if (currentTrack == null || currentTrack.isEmpty()) {
-            this.currentIndex = 0; // turn_off
-        } else {
-            this.currentIndex = findIndexForTrack(currentTrack);
-        }
-    }
-
-    private int findIndexForTrack(String trackId) {
-        var tracks = JukeboxTrackRegistry.getAllTracks();
-        for (int i = 0; i < tracks.size(); i++) {
-            if (tracks.get(i).id().equals(trackId)) {
-                return i + 1; // offset by 1 for turn_off
-            }
-        }
-        return 0;
+        var entries = new java.util.ArrayList<String>(tracks.size() + 2);
+        entries.add(JukeboxTrackRegistry.TURN_OFF);
+        entries.addAll(tracks);
+        entries.add(JukeboxTrackRegistry.RANDOM);
+        this.options = java.util.List.copyOf(entries);
+        this.currentIndex = currentTrack == null ? 0 : Math.max(0, options.indexOf(currentTrack));
     }
 
     // ─── Layout ───
@@ -208,7 +198,8 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
      */
     private void drawSongPanel(GuiGraphics graphics) {
         // 使用最大宽度字符串计算面板宽度（和 SDV 一样固定宽度）
-        int maxTextWidth = font.width(MAX_WIDTH_STRING);
+        // SDV ChooseFromListMenu.cs:154 measures the widest title with Game1.dialogueFont.
+        int maxTextWidth = StardewFonts.dialogue().width(MAX_WIDTH_STRING);
         int panelW = Math.min(maxTextWidth + px(32), Math.max(px(96), menuW - px(32)));
         int panelH = px(80);
         int panelX = menuX + menuW / 2 - panelW / 2;
@@ -222,15 +213,19 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
      * 位置: menuX + menuW/2, menuY + menuH/2 - 16
      */
     private void drawSongName(GuiGraphics graphics) {
-        String optionId = JukeboxTrackRegistry.getOptionId(currentIndex);
+        String optionId = options.get(currentIndex);
         Component songName = getSongDisplayName(optionId);
 
         int centerX = menuX + menuW / 2;
         int textY = menuY + menuH / 2 - px(16);
-        int maxWidth = Math.min(font.width(MAX_WIDTH_STRING), Math.max(1, menuW - px(64)));
+        Font dialogueFont = StardewFonts.dialogue();
+        int maxWidth = Math.min(dialogueFont.width(MAX_WIDTH_STRING), Math.max(1, menuW - px(64)));
 
-        // SDV: drawTextWithShadow — Game1.textColor (0xFF5B5045)
-        GuiText.drawCenteredClamped(graphics, font, songName, centerX, textY, maxWidth, 0xFF5B5045, false);
+        // SDV ChooseFromListMenu.cs:158: Utility.drawTextWithShadow(..., Game1.dialogueFont, ...)
+        // — Game1.textColor (0xFF5B5045), native font size; long titles are ellipsized, never scaled.
+        Component shown = GuiText.ellipsize(dialogueFont, songName, maxWidth);
+        SdvUi.shadowed(graphics, dialogueFont, shown, centerX - dialogueFont.width(shown) / 2, textY,
+                0xFF5B5045);
     }
 
     /**
@@ -290,7 +285,7 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
 
         // OK button
         if (isHovering(mx, my, okX, okY, okW, okH)) {
-            String selected = JukeboxTrackRegistry.getOptionId(currentIndex);
+            String selected = options.get(currentIndex);
             PacketDistributor.sendToServer(new JukeboxSelectPayload(jukeboxPos, selected));
             playSound(ModSounds.SELECT);
             onClose();
@@ -306,7 +301,7 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
         // Back button ←
         if (isHovering(mx, my, backX, backY, backW, backH)) {
             currentIndex--;
-            if (currentIndex < 0) currentIndex = optionCount - 1;
+            if (currentIndex < 0) currentIndex = options.size() - 1;
             playSound(ModSounds.SHWIP);
             return true;
         }
@@ -314,7 +309,7 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
         // Forward button →
         if (isHovering(mx, my, fwdX, fwdY, fwdW, fwdH)) {
             currentIndex++;
-            currentIndex %= optionCount;
+            currentIndex %= options.size();
             playSound(ModSounds.SHWIP);
             return true;
         }

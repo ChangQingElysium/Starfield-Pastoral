@@ -1,0 +1,6 @@
+{
+  "intervalMin": 3.2, "intervalMax": 6.2,
+  "durationMin": 0.14, "durationMax": 0.19,
+  "doubleChance": 0.06, "groundOffset": 0, "walkStride": 0.65,
+  "requiredClips": ["animation.submarine_captain.idle", "animation.submarine_captain.operate", "animation.submarine_captain.blink"]
+}

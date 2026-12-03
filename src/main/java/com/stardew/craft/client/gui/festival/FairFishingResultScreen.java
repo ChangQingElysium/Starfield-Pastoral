@@ -7,6 +7,7 @@ import com.stardew.craft.network.payload.FairFishingResultAdvancePayload;
 import com.stardew.craft.network.payload.OpenFairFishingResultPayload;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
+import com.stardew.craft.client.font.StardewFonts;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
@@ -96,11 +97,11 @@ public class FairFishingResultScreen extends Screen implements com.stardew.craft
                 resultTimerMs <= 7000 && perfectionBonus > 0 ? 0xFF00FF00 : 0xFFFFFFFF);
         }
         if (resultTimerMs <= 9000) {
-            y += ui(48);
+            y += resultStep(48);
             drawBordered(graphics, I18n.get("stardewcraft.fair.fishing.fish_caught", payload.fishCaught()), x, y, 0xFFFFFFFF);
         }
         if (resultTimerMs <= 7000) {
-            y += ui(48);
+            y += resultStep(48);
             if (perfectionBonus > 1) {
                 drawBordered(graphics, I18n.get("stardewcraft.fair.fishing.perfection_bonus", perfectionBonus), x, y, 0xFFFFFF00);
             } else {
@@ -108,7 +109,7 @@ public class FairFishingResultScreen extends Screen implements com.stardew.craft
             }
         }
         if (resultTimerMs <= 5000) {
-            y += ui(64);
+            y += resultStep(64);
             if (starTokensWon > 0) {
                 String reward = I18n.get("stardewcraft.fair.fishing.reward", starTokensWon);
                 float fade = Math.max(0.0F, Math.min(1.0F, (resultTimerMs - 2000) / 4000.0F));
@@ -132,11 +133,13 @@ public class FairFishingResultScreen extends Screen implements com.stardew.craft
     }
 
     private void drawTokenBox(GuiGraphics graphics, int x, int y) {
-        int w = ui(128 + (totalStarTokens > 999 ? 16 : 0));
+        int w = Math.max(ui(128 + (totalStarTokens > 999 ? 16 : 0)),
+            ui(56) + borderFont().width(String.valueOf(totalStarTokens)) + 4);
         int h = ui(64);
         graphics.fill(x, y, x + w, y + h, 0xBF000000);
         CommonGuiTextures.drawFairStarToken(graphics, x + ui(16), y + ui(16), 4.0F / guiScale);
-        drawBordered(graphics, String.valueOf(totalStarTokens), x + ui(56), y + ui(13), 0xFFFFFFFF);
+        drawBordered(graphics, String.valueOf(totalStarTokens), x + ui(56),
+            y + (h - StardewFonts.lineHeight(borderFont())) / 2, 0xFFFFFFFF);
     }
 
     @Override
@@ -186,6 +189,15 @@ public class FairFishingResultScreen extends Screen implements com.stardew.craft
         }
     }
 
+    @Override
+    public void removed() {
+        if (!rewardClaimed && Minecraft.getInstance().getConnection()!=null) {
+            PacketDistributor.sendToServer(new FairFishingResultAdvancePayload());
+            rewardClaimed=true;
+        }
+        super.removed();
+    }
+
     private void applyReward() {
         if (rewardClaimed) {
             return;
@@ -204,11 +216,22 @@ public class FairFishingResultScreen extends Screen implements com.stardew.craft
     }
 
     private void drawBordered(GuiGraphics graphics, String text, int x, int y, int borderColor, int color) {
+        // Game1.drawWithBorder draws with Game1.dialogueFont (native size here).
+        net.minecraft.client.gui.Font font = borderFont();
         graphics.drawString(font, text, x + 1, y, borderColor, false);
         graphics.drawString(font, text, x - 1, y, borderColor, false);
         graphics.drawString(font, text, x, y + 1, borderColor, false);
         graphics.drawString(font, text, x, y - 1, borderColor, false);
         graphics.drawString(font, text, x, y, color, false);
+    }
+
+    private static net.minecraft.client.gui.Font borderFont() {
+        return StardewFonts.dialogue();
+    }
+
+    /** Source line advance, or one native-size dialogueFont line plus its border if that is taller. */
+    private int resultStep(int sdvPixels) {
+        return Math.max(ui(sdvPixels), StardewFonts.lineHeight(borderFont()) + 2);
     }
 
     private void play(SoundEvent sound) {

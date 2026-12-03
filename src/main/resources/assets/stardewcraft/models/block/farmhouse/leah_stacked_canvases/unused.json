@@ -1,0 +1,9 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/leah_stacked_canvases",
+    "particle": "stardewcraft:block/festival/short_bookcase_wood"
+  },
+  "elements": []
+}

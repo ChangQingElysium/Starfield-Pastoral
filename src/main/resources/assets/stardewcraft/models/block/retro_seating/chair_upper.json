@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/decor/breakfast_chair_upper_dyed",
+  "textures": {
+    "fabric": "stardewcraft:block/retro_seating/chair_cushion",
+    "0": "stardewcraft:block/retro_seating/chair_wood",
+    "particle": "stardewcraft:block/decor/carved_dining_chair_particle"
+  }
+}

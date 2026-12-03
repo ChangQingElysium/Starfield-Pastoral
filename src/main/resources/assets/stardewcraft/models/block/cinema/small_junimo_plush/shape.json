@@ -1,0 +1,566 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "cloth": "stardewcraft:block/cinema/small_junimo_plush/green",
+    "particle": "stardewcraft:block/cinema/small_junimo_plush/green_cloth"
+  },
+  "elements": [
+    {
+      "name": "body",
+      "from": [
+        3.5,
+        0,
+        4.75
+      ],
+      "to": [
+        12.5,
+        9,
+        13.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            0.0,
+            2.25,
+            2.25
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            2.5,
+            0.0,
+            4.75,
+            2.25
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            0.0,
+            7.25,
+            2.25
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            7.5,
+            0.0,
+            9.75,
+            2.25
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            10.0,
+            0.0,
+            12.25,
+            2.25
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            12.5,
+            0.0,
+            14.75,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "stem",
+      "from": [
+        7.5,
+        8.75,
+        8.75
+      ],
+      "to": [
+        8.5,
+        10.75,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            15.0,
+            0.0,
+            15.25,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            15.5,
+            0.0,
+            15.75,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            2.5,
+            0.25,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.5,
+            2.5,
+            0.75,
+            3.0
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            2.5,
+            1.25,
+            2.75
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            2.5,
+            1.75,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "leaf",
+      "from": [
+        5.05,
+        10.25,
+        9.25
+      ],
+      "to": [
+        8.05,
+        12.25,
+        9.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            2.0,
+            2.5,
+            2.75,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            3.0,
+            2.5,
+            3.75,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "Larm",
+      "from": [
+        3.0,
+        2.65,
+        8.8
+      ],
+      "to": [
+        4.0,
+        6.65,
+        9.8
+      ],
+      "rotation": {
+        "origin": [
+          3.5,
+          6.2,
+          9.3
+        ],
+        "angle": -45,
+        "axis": "z"
+      },
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            4.0,
+            2.5,
+            4.25,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            4.5,
+            2.5,
+            4.75,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            2.5,
+            5.25,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            5.5,
+            2.5,
+            5.75,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            2.5,
+            6.25,
+            2.75
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            6.5,
+            2.5,
+            6.75,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rarm",
+      "from": [
+        12.0,
+        2.65,
+        8.8
+      ],
+      "to": [
+        13.0,
+        6.65,
+        9.8
+      ],
+      "rotation": {
+        "origin": [
+          12.5,
+          6.2,
+          9.3
+        ],
+        "angle": 45,
+        "axis": "z"
+      },
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            7.0,
+            2.5,
+            7.25,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            7.5,
+            2.5,
+            7.75,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            8.0,
+            2.5,
+            8.25,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            8.5,
+            2.5,
+            8.75,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            9.0,
+            2.5,
+            9.25,
+            2.75
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            9.5,
+            2.5,
+            9.75,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lfoot",
+      "from": [
+        4.65,
+        0,
+        2
+      ],
+      "to": [
+        5.65,
+        1,
+        5
+      ],
+      "rotation": {
+        "origin": [
+          5.15,
+          0.5,
+          5
+        ],
+        "angle": 22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            10.0,
+            2.5,
+            10.25,
+            2.75
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            10.5,
+            2.5,
+            11.25,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            11.5,
+            2.5,
+            11.75,
+            2.75
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            12.0,
+            2.5,
+            12.75,
+            2.75
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            13.0,
+            2.5,
+            13.25,
+            3.25
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            13.5,
+            2.5,
+            13.75,
+            3.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Rfoot",
+      "from": [
+        10.35,
+        0,
+        2
+      ],
+      "to": [
+        11.35,
+        1,
+        5
+      ],
+      "rotation": {
+        "origin": [
+          10.85,
+          0.5,
+          5
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            14.0,
+            2.5,
+            14.25,
+            2.75
+          ]
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            14.5,
+            2.5,
+            15.25,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            15.5,
+            2.5,
+            15.75,
+            2.75
+          ]
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            3.75,
+            0.75,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            3.75,
+            1.25,
+            4.5
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            3.75,
+            1.75,
+            4.5
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        156,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        10,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ]
+    }
+  }
+}

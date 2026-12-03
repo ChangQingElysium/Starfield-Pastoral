@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "stardewcraft:infinity_blade"
+    },
+    "title": {
+      "translate": "advancement.stardewcraft.infinite_power"
+    },
+    "description": {
+      "translate": "advancement.stardewcraft.infinite_power.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "forge": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

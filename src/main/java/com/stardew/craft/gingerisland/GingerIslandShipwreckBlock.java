@@ -16,9 +16,19 @@ import net.minecraft.world.level.material.Fluids;
 
 /** Static compound hull with an open entrance; submerged cells preserve the sea. */
 public final class GingerIslandShipwreckBlock extends MapDecorStaticBlock implements SimpleWaterloggedBlock {
+    private final String collisionModel;
+    private final BoatCellCollision collision = new BoatCellCollision();
     public GingerIslandShipwreckBlock(Properties properties, String model) {
         super(properties, model);
+        collisionModel = model;
         registerDefaultState(defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, false));
+    }
+
+    @Override public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState state,
+            net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.phys.shapes.CollisionContext context) {
+        return collision.shape(this, state, level, pos, unused -> collisionModel,
+                () -> super.getCollisionShape(state, level, pos, context));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

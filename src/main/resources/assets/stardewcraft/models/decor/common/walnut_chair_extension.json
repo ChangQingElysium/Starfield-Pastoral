@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/extensions/furniture_extension_empty",
+  "textures": {
+    "particle": "stardewcraft:block/decor/penny/walnut_chair_particle"
+  }
+}

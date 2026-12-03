@@ -136,7 +136,7 @@ public class StardewQualityItem extends Item implements IStardewItem {
 				&& livingEntity instanceof net.minecraft.server.level.ServerPlayer serverPlayer
 				&& safeLevel instanceof net.minecraft.server.level.ServerLevel serverLevel
 				&& com.stardew.craft.festival.desert.DesertFestivalMineService.isInFestivalSkullCavern(serverPlayer)
-				&& com.stardew.craft.festival.desert.DesertFestivalMineService.meagerMealsActive(serverLevel)) {
+				&& com.stardew.craft.festival.desert.DesertFestivalMineService.meagerMealsActive(serverPlayer)) {
 			if (health > 0) {
 				health = Math.max(1, health / 2);
 			}

@@ -1,17 +1,42 @@
 package com.stardew.craft.item.cosmetic;
 
-public enum StardewCosmeticSlot {
-    HAT("stardewcraft.type.hat"),
-    SHIRT("stardewcraft.type.shirt"),
-    PANTS("stardewcraft.type.pants");
+import com.stardew.craft.player.PlayerStardewData;
+import net.minecraft.world.item.ItemStack;
 
+public enum StardewCosmeticSlot {
+    HAT("(H)", "stardewcraft.type.hat"),
+    SHIRT("(S)", "stardewcraft.type.shirt"),
+    PANTS("(P)", "stardewcraft.type.pants");
+
+    private final String prefix;
     private final String typeKey;
 
-    StardewCosmeticSlot(String typeKey) {
+    StardewCosmeticSlot(String prefix, String typeKey) {
+        this.prefix = prefix;
         this.typeKey = typeKey;
     }
 
     public String typeKey() {
         return typeKey;
+    }
+
+    public String prefix() {
+        return prefix;
+    }
+
+    public ItemStack equipped(PlayerStardewData data) {
+        return switch (this) {
+            case HAT -> data.getEquippedHatStack();
+            case SHIRT -> data.getEquippedShirtStack();
+            case PANTS -> data.getEquippedPantsStack();
+        };
+    }
+
+    public void equip(PlayerStardewData data, ItemStack stack) {
+        switch (this) {
+            case HAT -> data.setEquippedHatStack(stack);
+            case SHIRT -> data.setEquippedShirtStack(stack);
+            case PANTS -> data.setEquippedPantsStack(stack);
+        }
     }
 }

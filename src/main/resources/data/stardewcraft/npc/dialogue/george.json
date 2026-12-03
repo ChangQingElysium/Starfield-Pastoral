@@ -1,5 +1,21 @@
 {
   "npc_id": "george",
+  "no_turn": ["stardewcraft.npc.george.greenrain"],
+  "interactions": {
+    "pamHouseUpgrade": {"count": 2},
+    "Wed": {"count": 2},
+    "Thu": {"count": 2},
+    "Sat": {"count": 2},
+    "Sun": {"count": 2},
+    "Fri4": {"count": 2},
+    "Wed8": {"count": 2},
+    "Fri8": {"count": 2},
+    "Fri10": {"count": 2},
+    "Wed10": {"count": 2},
+    "Tue10": {"count": 2},
+    "Thu10": {"count": 3},
+    "winter_1": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.george.introduction",
     "AcceptGift_(O)StardropTea": "stardewcraft.npc.george.acceptgift_(o)stardroptea",

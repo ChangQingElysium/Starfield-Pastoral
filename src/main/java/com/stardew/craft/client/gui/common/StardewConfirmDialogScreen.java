@@ -26,6 +26,8 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
     private StardewRenderMapping mapping;
 
     private int selected = -1;
+    private int lastMouseX = Integer.MIN_VALUE;
+    private int lastMouseY = Integer.MIN_VALUE;
     private boolean resolved;
     private int boxX;
     private int boxDrawY;
@@ -35,7 +37,39 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
     private final List<WrappedResponse> wrappedResponses = new ArrayList<>();
     private boolean transitioning = true;
     private boolean transitioningBigger = true;
-    private boolean transitionInitialized;
+    private long transitionElapsedMs;
+    private net.minecraft.resources.ResourceLocation illustration;
+    private int illustrationWidth, illustrationHeight;
+    private java.util.function.BiPredicate<Integer,Integer> illustrationChoice;
+    public void confirmOnIllustration(java.util.function.BiPredicate<Integer,Integer> hit) {
+        illustrationChoice = hit;
+    }
+
+    public void withIllustration(net.minecraft.resources.ResourceLocation texture, int width, int height) {
+        illustration=texture;
+        illustrationWidth=width;
+        illustrationHeight=height;
+    }
+
+    private boolean typeQuestion;
+    private long questionMs;
+    private int visibleChars;
+
+    public StardewConfirmDialogScreen withTypedQuestion() {
+        typeQuestion = true;
+        return this;
+    }
+
+    private boolean revealingQuestion() {
+        return typeQuestion && visibleChars < getCurrentString().length();
+    }
+
+    private boolean finishQuestion() {
+        if (!revealingQuestion()) return false;
+        visibleChars = getCurrentString().length();
+        playUiSound(ModSounds.DIALOGUE_CHARACTER_CLOSE.get(), 1.0f, 1.0f);
+        return true;
+    }
     private int transitionX;
     private int transitionY;
     private int transitionWidth;
@@ -65,10 +99,10 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
         return new StardewConfirmDialogScreen(spec, true);
     }
 
-    public static StardewConfirmDialogScreen createSleepConfirm(int currentMinute) {
+    public static StardewConfirmDialogScreen createSleepConfirm(int currentMinute, boolean tent) {
         return createQuestionDialog(
             StardewQuestionDialogSpec.of(
-                Component.translatable("stardewcraft.sleep.confirm.message"),
+                Component.translatable(tent ? "stardewcraft.tent.sleep" : "stardewcraft.sleep.confirm.message"),
                 List.of(
                     Component.translatable("stardewcraft.sleep.confirm.yes"),
                     Component.translatable("stardewcraft.sleep.confirm.no")
@@ -160,7 +194,7 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
     }
 
     @Override public int minimumCanvasWidth() { return boxWidth + px(128); }
-    @Override public int minimumCanvasHeight() { return boxHeight + px(spec.dialogBottomMargin() + 80); }
+    @Override public int minimumCanvasHeight() { return boxHeight + px(spec.dialogBottomMargin() + 80 + (illustrationChoice == null ? 0 : illustrationHeight * 4)); }
 
     private int optionStartY() {
         if (isQuestionBlank()) {
@@ -220,7 +254,6 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
         lastRenderMs = Util.getMillis();
         if (dialogueContinuation) {
             transitioning = false;
-            transitionInitialized = true;
             openingSoundPlayed = true;
             safetyTimer = 0;
         } else {
@@ -233,61 +266,25 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
             return;
         }
 
-        if (!transitionInitialized) {
-            transitionInitialized = true;
-            transitionX = boxX + boxWidth / 2;
-            transitionY = boxDrawY + boxHeight / 2;
-            transitionWidth = 0;
-            transitionHeight = 0;
+        transitionElapsedMs += elapsedMs;
+        // DialogueBox.update grows by six source pixels of total width per millisecond.
+        double openFraction = Math.min(1, transitionElapsedMs * 6.0 / (Math.max(1, boxWidth) * guiScale()));
+        double size = transitioningBigger ? openFraction : 1 - openFraction;
+        transitionWidth = (int) Math.round(boxWidth * size);
+        transitionHeight = (int) Math.round(boxHeight * size);
+        transitionX = boxX + (boxWidth - transitionWidth) / 2;
+        transitionY = boxDrawY + (boxHeight - transitionHeight) / 2;
+        if (transitioningBigger && !openingSoundPlayed && transitionWidth > 0) {
+            openingSoundPlayed = true;
+            playOpeningSound();
         }
-
-        float ratio = (boxWidth <= 0) ? 1.0f : ((float) boxHeight / (float) boxWidth);
-        int speed = (int) (elapsedMs * 3L);
-        int speedY = (int) (elapsedMs * 3L * ratio);
-
-        if (transitioningBigger) {
-            int oldWidth = transitionWidth;
-            transitionX -= speed;
-            transitionY -= speedY;
-            transitionX = Math.max(boxX, transitionX);
-            transitionY = Math.max(boxDrawY, transitionY);
-            transitionWidth += speed * 2;
-            transitionHeight += speedY * 2;
-            transitionWidth = Math.min(boxWidth, transitionWidth);
-            transitionHeight = Math.min(boxHeight, transitionHeight);
-
-            if (!openingSoundPlayed && oldWidth == 0 && transitionWidth > 0) {
-                openingSoundPlayed = true;
-                playOpeningSound();
-            }
-
-            if (transitionX == boxX && transitionY == boxDrawY) {
-                transitioning = false;
-                transitionX = boxX;
-                transitionY = boxDrawY;
-                transitionWidth = boxWidth;
-                transitionHeight = boxHeight;
-            }
-        } else {
-            transitionX += speed;
-            transitionY += speedY;
-            transitionX = Math.min(boxX + boxWidth / 2, transitionX);
-            transitionY = Math.min(boxDrawY + boxHeight / 2, transitionY);
-            transitionWidth -= speed * 2;
-            transitionHeight -= speedY * 2;
-            transitionWidth = Math.max(0, transitionWidth);
-            transitionHeight = Math.max(0, transitionHeight);
-
-            if (transitionWidth == 0 && transitionHeight == 0) {
-                transitioning = false;
-                int answerIndex = pendingAnswerIndex;
-                if (this.minecraft != null && this.minecraft.screen == this) {
-                    this.minecraft.setScreen(null);
-                }
-                if (!resolved && pendingAnswerIndex >= 0) {
-                    resolved = true;
-                    spec.onAnswer().accept(answerIndex);
-                }
+        if (openFraction < 1) return;
+        transitioning = false;
+        if (!transitioningBigger) {
+            if (this.minecraft != null && this.minecraft.screen == this) this.minecraft.setScreen(null);
+            if (!resolved && pendingAnswerIndex >= 0) {
+                resolved = true;
+                spec.onAnswer().accept(pendingAnswerIndex);
             }
         }
     }
@@ -311,6 +308,15 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
         long now = Util.getMillis();
         long renderElapsed = Math.max(0L, now - lastRenderMs);
         lastRenderMs = now;
+        if (!transitioning && revealingQuestion()) {
+            questionMs += renderElapsed;
+            int count = Math.min(getCurrentString().length(), (int)(Math.max(0, questionMs - 60) / 30));
+            if (count > visibleChars) {
+                visibleChars = count;
+                playUiSound(revealingQuestion() ? ModSounds.DIALOGUE_CHARACTER.get()
+                        : ModSounds.DIALOGUE_CHARACTER_CLOSE.get(), 1.0f, 1.0f);
+            }
+        }
         updateTransition(renderElapsed);
 
         if (transitioning) {
@@ -320,12 +326,14 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
             return;
         }
 
-        int hoverIndex = optionAt(mouseX, mouseY);
-        if (hoverIndex >= 0) {
-            if (hoverIndex != selected) {
+        if (!revealingQuestion() && (mouseX != lastMouseX || mouseY != lastMouseY)) {
+            lastMouseX = mouseX;
+            lastMouseY = mouseY;
+            int hoverIndex = optionAt(mouseX, mouseY);
+            if (hoverIndex >= 0 && hoverIndex != selected) {
                 playHoverSound();
+                selected = hoverIndex;
             }
-            selected = hoverIndex;
         }
 
         drawQuestionBoxFrame(graphics, boxX, boxDrawY, boxWidth, boxHeight);
@@ -334,12 +342,18 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
         int arrowFrame = (int) ((System.currentTimeMillis() % 900L) / 150L);
         CommonGuiTextures.drawQuestionArrow16(graphics, boxX + boxWidth - px(52), boxDrawY - px(72), arrowFrame, s4);
 
+        if (illustration != null) {
+            int w=px(illustrationWidth*4), h=px(illustrationHeight*4);
+            graphics.blit(illustration,boxX+(boxWidth-w)/2,boxDrawY-h-px(28),w,h,
+                    0,0,illustrationWidth,illustrationHeight,illustrationWidth,illustrationHeight);
+        }
         int textX = boxX + px(8);
         if (!isQuestionBlank()) {
-            List<net.minecraft.util.FormattedCharSequence> questionLines = wrap(spec.question(), getQuestionWrapWidth());
+            List<net.minecraft.util.FormattedCharSequence> questionLines = wrap(revealingQuestion() ? Component.literal(getCurrentString().substring(0, visibleChars)) : spec.question(), getQuestionWrapWidth());
             drawWrappedLeftAligned(graphics, questionLines, textX, boxDrawY + px(12), 0xFFFFFFFF);
         }
 
+        if (revealingQuestion()) return;
         int responseY = optionStartY();
         for (int i = 0; i < wrappedResponses.size(); i++) {
             WrappedResponse response = wrappedResponses.get(i);
@@ -371,13 +385,16 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
                 : this.minecraft.getLanguageManager().getSelected();
     }
 
+    /**
+     * DialogueBox draws with SpriteText. Integer-scale policy: the authored SpriteText is drawn at its native
+     * size (pose scale 1, 4/3 of the source size); wrapping, pagination and box sizes all follow from this.
+     */
     private float textScale() {
-        return SdvFontAdapter.scale(
-                dialogueTextFont(), languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return 1.0F;
     }
 
     private int scaledLineHeight() {
-        return SdvFontAdapter.lineStep(languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return SdvFontAdapter.nativeLineStep(SdvFontAdapter.Style.SPRITE_TEXT);
     }
 
     private void submitDecision(int index) {
@@ -388,7 +405,7 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
         playDecisionSound();
         transitioning = true;
         transitioningBigger = false;
-        transitionInitialized = false;
+        transitionElapsedMs = 0;
     }
 
     @Override
@@ -397,8 +414,18 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
             return true;
         }
         if (button == 0) {
+            if (finishQuestion()) return true;
             if (safetyTimer > 0) {
                 return true;
+            }
+            if (illustrationChoice != null) {
+                int w = px(illustrationWidth * 4), h = px(illustrationHeight * 4);
+                double x = mouseX - (boxX + (boxWidth - w) / 2), y = mouseY - (boxDrawY - h - px(28));
+                if (x >= 0 && x < w && y >= 0 && y < h
+                        && illustrationChoice.test((int)(x * illustrationWidth / w), (int)(y * illustrationHeight / h))) {
+                    submitDecision(0);
+                    return true;
+                }
             }
             int hit = optionAt(mouseX, mouseY);
             if (hit >= 0) {
@@ -412,6 +439,10 @@ public class StardewConfirmDialogScreen extends Screen implements StardewCollect
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (transitioning || pendingAnswerIndex >= 0) {
+            return true;
+        }
+        if (revealingQuestion()) {
+            if (keyCode == 257 || keyCode == 32 || keyCode == 335 || keyCode == 89 || keyCode == 78 || keyCode == 256) finishQuestion();
             return true;
         }
         if (safetyTimer > 0) {

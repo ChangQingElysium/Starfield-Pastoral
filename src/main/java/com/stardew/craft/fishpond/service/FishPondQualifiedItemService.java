@@ -170,6 +170,9 @@ public final class FishPondQualifiedItemService {
 
     private static Map<String, String> createItemIdOverrides() {
         Map<String, String> overrides = new HashMap<>();
+        overrides.put("174", "stardewcraft:large_egg_white");
+        overrides.put("287", "stardewcraft:bomb_item");
+        overrides.put("325", "minecraft:oak_fence_gate");
         overrides.put("388", "stardewcraft:wood_normal");
         overrides.put("571", "stardewcraft:limestone_mineral");
         overrides.put("689", "stardewcraft:warp_totem_mountain");

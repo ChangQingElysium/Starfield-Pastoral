@@ -78,9 +78,9 @@ public final class BuildingLifecycleService {
         CompoundTag tag = new CompoundTag(); tag.putString("Family", family.toString()); tag.putLong("Catalog", catalog);
         ListTag entries = new ListTag(); var data = BuildingWorldData.get(player.serverLevel().getServer());
         for (var record : data.all()) if (PrefabDefinitions.available(record) && record.family().equals(family) && record.mode() == BuildingRecord.Mode.PREFAB && BuildingService.canManage(player, record)) {
-            CompoundTag row = record.save(); row.putBoolean("CanUpgrade",record.tier()<PrefabDefinitions.maxTier(record.family()) && record.phase()==BuildingRecord.Phase.READY);
+            CompoundTag row = record.save(); row.putBoolean("CanUpgrade",!UtilityBuildings.isCabin(family) && record.tier()<PrefabDefinitions.maxTier(record.family()) && record.phase()==BuildingRecord.Phase.READY);
             var order = data.order(record.id()); row.putInt("Days", order == null ? 0 : order.remainingDays());
-            if (record.tier() < PrefabDefinitions.maxTier(record.family())) {
+            if (!UtilityBuildings.isCabin(family) && record.tier() < PrefabDefinitions.maxTier(record.family())) {
                 var price = PrefabDefinitions.get(family).tier(record.tier() + 1).upgrade();
                 row.putInt("Money", price.money()); row.putInt("Wood", price.wood()); row.putInt("Stone", price.stone()); row.putInt("WorkDays", price.days());
             }
@@ -154,11 +154,15 @@ public final class BuildingLifecycleService {
             BuildingPlacementService.message(player, probe.issue());
             return false;
         }
-        if (!level.hasChunksAt(record.claim().min(), record.claim().maxInclusive())) { BuildingPlacementService.message(player, "unloaded"); return false; }
         if (anchor.equals(record.anchor()) && facing == record.facing()) return false;
         var lift=data.moveLift(record.id());
         if(lift!=null && !lift.owner().equals(player.getUUID()))return false;
-        if(lift!=null)BuildingMoveSession.restoreForAttempt(level,lift);
+        if (lift != null) {
+            BuildingMoveSession.restoreForAttempt(level, lift);
+        } else if (!level.hasChunksAt(record.claim().min(), record.claim().maxInclusive())) {
+            BuildingPlacementService.message(player, "unloaded");
+            return false;
+        }
         BuildingTransfer transfer;
         try {transfer=BuildingTransfer.move(level,record,anchor,facing);}
         catch(BuildingTransfer.Collision collision){if(lift!=null)BuildingMoveSession.hideAfterFailedAttempt(level,lift);com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,net.minecraft.network.chat.Component.translatable("building.stardewcraft.work_collision",collision.pos.getX(),collision.pos.getY(),collision.pos.getZ()));return false;}

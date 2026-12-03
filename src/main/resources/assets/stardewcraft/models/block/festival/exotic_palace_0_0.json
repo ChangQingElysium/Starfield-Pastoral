@@ -1,0 +1,172 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/festival/exotic_palace",
+  "particle": "stardewcraft:block/festival/exotic_palace_glaze"
+ },
+ "elements": [
+  {
+   "name": "右塔楼0",
+   "from": [
+    9.0,
+    7.0,
+    12.0
+   ],
+   "to": [
+    16.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      10.625,
+      11.375,
+      11.75
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      11.5,
+      10.625,
+      12.0,
+      11.75
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      12.125,
+      10.625,
+      13.0,
+      11.75
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      13.125,
+      10.625,
+      13.625,
+      11.75
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      14.75,
+      8.75,
+      15.625,
+      9.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "东翼0",
+   "from": [
+    0.0,
+    11.0,
+    14.0
+   ],
+   "to": [
+    9.0,
+    16.0,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.75,
+      14.125,
+      10.875,
+      14.75
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      11.375,
+      14.125,
+      12.5,
+      14.75
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      12.625,
+      14.125,
+      12.875,
+      14.75
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      14.25,
+      12.875,
+      15.375,
+      13.125
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "东翼2",
+   "from": [
+    1.0,
+    10.0,
+    14.0
+   ],
+   "to": [
+    9.0,
+    11.0,
+    16.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.625,
+      14.875,
+      3.625,
+      15.0
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      4.125,
+      14.875,
+      5.125,
+      15.0
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      5.25,
+      14.875,
+      5.5,
+      15.0
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      6.75,
+      14.875,
+      7.75,
+      15.125
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

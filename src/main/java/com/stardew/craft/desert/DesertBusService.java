@@ -6,6 +6,9 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.festival.desert.DesertFestivalService;
+import com.stardew.craft.festival.desert.DesertFestivalVendorService;
+import com.stardew.craft.gingerisland.ResortVisitors;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.DesertBusFadePayload;
 import com.stardew.craft.network.payload.OpenDesertBusConfirmPayload;
@@ -14,7 +17,6 @@ import com.stardew.craft.npc.runtime.NpcRuntimeDataManager;
 import com.stardew.craft.npc.runtime.NpcRuntimeState;
 import com.stardew.craft.npc.runtime.NpcScheduleRuntimeService;
 import com.stardew.craft.npc.runtime.NpcSpawnManager;
-import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -39,14 +41,8 @@ import java.util.Set;
  * {@code trashcanlid} → {@code stoneStep} → {@code globalFadeToBlack} → {@code batFlap} +
  * {@code busDriveOff} → warp → {@code globalFadeToClear}）。
  *
- * <p>本模组因为没有公交精灵与寻路资产，用如下精简节奏（tick 数，20 tps）：
- * <ul>
- *   <li>t=0   扣钱 + {@code TRASHCANLID}（关车门）+ 开始 fade to black（20 tick）</li>
- *   <li>t=15  {@code STONE_STEP}（踏入车厢）</li>
- *   <li>t=35  {@code DOOR_CREAK}（车辆起步的替代音，我们没有 batFlap/busDriveOff）</li>
- *   <li>t=55  warp 到沙漠到达点</li>
- *   <li>t=60  开始 fade from black（20 tick）+ 发送到达消息</li>
- * </ul>
+ * <p>出发时先播放公交门和车轮动作，然后黑屏切换到沙漠。返程沿用免费乘车转场。
+ * 比较时钟、扣款与抵达均由服务端负责。
  */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class DesertBusService {
@@ -77,9 +73,7 @@ public final class DesertBusService {
     public static void beginBusRide(ServerPlayer player) {
         if (isRiding(player)) return;
 
-        PlayerStardewData data = PlayerStardewDataAPI.getData(player);
-
-        if (!data.hasMailFlag(CCStoryFlags.CC_VAULT)) {
+        if (!DesertBusRepair.operational(player)) {
             ObjectDialogueService.show(player, "message.stardewcraft.desert_bus.locked");
             return;
         }
@@ -113,8 +107,7 @@ public final class DesertBusService {
 
         int direction = detectDirection(player);
         if (direction == DIR_TO_DESERT) {
-            PlayerStardewData data = PlayerStardewDataAPI.getData(player);
-            if (!data.hasMailFlag(CCStoryFlags.CC_VAULT)) {
+            if (!DesertBusRepair.operational(player)) {
                 ObjectDialogueService.show(player, "message.stardewcraft.desert_bus.locked");
                 return;
             }
@@ -135,9 +128,12 @@ public final class DesertBusService {
         player.getPersistentData().putLong(TAG_RIDE_START, now);
         player.getPersistentData().putInt(TAG_RIDE_DIR, direction);
 
-        // t=0：门关音效 + 开始淡入黑屏
-        playPlayerSound(player, ModSounds.TRASHCANLID.get(), 1.0F, 1.0F);
-        PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte) 0, FADE_OUT_TICKS));
+        if (direction == DIR_TO_DESERT) {
+            PacketDistributor.sendToPlayer(player, new DesertBusFadePayload(DesertBusFadePayload.DEPART_TOWN, WARP_AT));
+        } else {
+            playPlayerSound(player, ModSounds.TRASHCANLID.get(), 1.0F, 1.0F);
+            PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte) 0, FADE_OUT_TICKS));
+        }
     }
 
     /** 根据玩家当前位置是否落在沙漠包围盒内判断方向。 */
@@ -178,14 +174,25 @@ public final class DesertBusService {
         if (!CCStoryFlags.anyPlayerHasFlag(CCStoryFlags.CC_VAULT)) {
             return false;
         }
+        boolean greenRain = "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(level));
+        if (greenRain && com.stardew.craft.time.StardewTimeManager.get().getCurrentYear() == 1) {
+            return false; // Pam shelters in the saloon even if the resort picked her for today.
+        }
+        // The roster is already fixed for the day before Pam's early travel node takes over.
+        if (ResortVisitors.visitingToday(level, "pam")) {
+            return true;
+        }
         NpcRuntimeState pam = NpcRuntimeDataManager.get(level).states().get("pam");
-        if (pam == null || "greenrain".equalsIgnoreCase(pam.activeScheduleKey())) {
+        if (pam == null) {
             return false;
+        }
+        if (DesertFestivalVendorService.PAM_VENDOR_SCHEDULE_KEY.equals(pam.activeScheduleKey())) {
+            return true;
         }
 
         JsonObject root = NpcDataRegistry.schedules().get("pam");
         JsonObject schedule = findSchedule(root, pam.activeScheduleKey());
-        return schedule != null && !scheduleVisitsBusStop(root, schedule, new java.util.HashSet<>());
+        return !greenRain && schedule != null && !scheduleVisitsBusStop(root, schedule, new java.util.HashSet<>());
     }
 
     private static boolean scheduleVisitsBusStop(JsonObject root,
@@ -234,10 +241,15 @@ public final class DesertBusService {
 
         long elapsed = player.serverLevel().getGameTime() - start;
 
-        if (elapsed == STEP_SOUND_AT) {
+        boolean outbound = player.getPersistentData().getInt(TAG_RIDE_DIR) == DIR_TO_DESERT;
+        if (outbound && elapsed == 25) {
+            playPlayerSound(player, ModSounds.TRASHCANLID.get(), .8F, 1);
+        } else if (outbound && elapsed == 37) {
+            PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte) 0, 16));
+        } else if (elapsed == STEP_SOUND_AT) {
             playPlayerSound(player, ModSounds.STONE_STEP.get(), 1.0F, 1.0F);
         } else if (elapsed == BUS_SOUND_AT) {
-            playPlayerSound(player, ModSounds.DOOR_CREAK.get(), 0.9F, 0.7F);
+            playPlayerSound(player, (outbound ? ModSounds.STADIUM_BUS_DRIVE_OFF : ModSounds.DOOR_CREAK).get(), .9F, .9F);
         } else if (elapsed == WARP_AT) {
             ServerLevel stardew = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
             if (stardew == null) {
@@ -254,7 +266,7 @@ public final class DesertBusService {
                 BlockPos arrival = DesertConstants.worldPos(DesertConstants.ARRIVAL_OFFSET);
                 player.teleportTo(stardew,
                     arrival.getX() + 0.5D, arrival.getY(), arrival.getZ() + 0.5D,
-                    Set.of(), 180.0F, 0.0F);
+                    Set.of(), DesertFestivalService.isFestivalDay() ? 0.0F : 180.0F, 0.0F);
             }
         } else if (elapsed == FADE_IN_AT) {
             PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte) 1, FADE_IN_TICKS));

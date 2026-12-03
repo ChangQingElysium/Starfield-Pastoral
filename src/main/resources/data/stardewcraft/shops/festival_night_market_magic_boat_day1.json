@@ -7,37 +7,49 @@
       "price": 200
     },
     {
+      "item": "stardewcraft:stone_frog",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:cone_hat",
+      "price": 5000
+    },
+    {
       "item": "stardewcraft:parsnip_seeds",
-      "price": 10
+      "price": 20
     },
     {
       "item": "stardewcraft:green_bean_seeds",
-      "price": 30
+      "price": 60
     },
     {
       "item": "stardewcraft:cauliflower_seeds",
-      "price": 40
+      "price": 80
     },
     {
       "item": "stardewcraft:potato_seeds",
-      "price": 25
+      "price": 50
     },
     {
       "item": "stardewcraft:tulip_seeds",
-      "price": 10
+      "price": 20
     },
     {
       "item": "stardewcraft:kale_seeds",
-      "price": 35
+      "price": 70
     },
     {
       "item": "stardewcraft:blue_jazz_seeds",
-      "price": 15
+      "price": 30
     },
     {
       "item": "stardewcraft:garlic_seeds",
-      "price": 20,
+      "price": 40,
       "min_year": 2
+    },
+    {
+      "item": "stardewcraft:iridium_fireplace",
+      "price": 15000
     },
     {
       "item": "stardewcraft:scarecrow_7",
@@ -46,6 +58,10 @@
     {
       "item": "stardewcraft:scarecrow_8",
       "price": 5000
+    },
+    {
+      "item": "stardewcraft:crystal_chair",
+      "price": 2500
     },
     {
       "item": "stardewcraft:upright_piano",

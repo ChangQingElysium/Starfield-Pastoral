@@ -1,0 +1,58 @@
+{
+  "event_id": "robin:npc_activities",
+  "activities": {
+    "exercise": {
+      "actors": ["robin"],
+      "aliases": ["robin_exercise"],
+      "asset": "robin",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "enter_ticks": 3,
+      "exit_ticks": 3,
+      "play_clip": "animation.robin.exercise",
+      "dialogue": "stardewcraft.npc.activity.robin_exercise"
+    },
+    "dance": {
+      "actors": [
+        "robin"
+      ],
+      "aliases": [
+        "robin_dance"
+      ],
+      "asset": "robin",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.robin.saloon_dance",
+      "enter_ticks": 10,
+      "exit_ticks": 9,
+      "dialogue": "stardewcraft.npc.activity.robin_dance"
+    },
+    "sleep": {
+      "actors": [
+        "robin"
+      ],
+      "aliases": [
+        "robin_sleep"
+      ],
+      "asset": "robin",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.robin.sleep_enter",
+      "play_clip": "animation.robin.sleep_play",
+      "exit_clip": "animation.robin.sleep_exit",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    },
+    "farmhouse_hammer": {
+      "actors": ["robin"],
+      "aliases": ["robin_farmhouse_hammer"],
+      "bind_asset_name": false,
+      "asset": "robin_construction",
+      "play_clip": "animation.robin.construction_low",
+      "enter_ticks": 8,
+      "exit_ticks": 8,
+      "support": "",
+      "transition": "blend"
+    }
+  }
+}

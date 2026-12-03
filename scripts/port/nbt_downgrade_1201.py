@@ -204,6 +204,8 @@ def convert_components(components: Tag, out_tag: dict) -> None:
                 out_tag[ck] = cv
         elif k == "minecraft:custom_model_data":
             out_tag[b"CustomModelData"] = Tag(INT, value.value)
+        elif k == "minecraft:enchantment_glint_override":
+            out_tag[b"StardewGlintOverride"] = value
         elif k == "minecraft:block_state" and value.type == COMPOUND:
             out_tag[b"BlockStateTag"] = value
         elif k == "minecraft:block_entity_data" and value.type == COMPOUND:

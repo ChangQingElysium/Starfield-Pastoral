@@ -1,0 +1,5 @@
+{
+  "providers": [
+    { "type": "bitmap", "file": "stardewcraft:font/stardew/speech_heart.png", "ascent": 7, "height": 16, "chars": ["♥"] }
+  ]
+}

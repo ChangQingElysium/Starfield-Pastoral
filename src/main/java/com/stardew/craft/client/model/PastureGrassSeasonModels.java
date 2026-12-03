@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.nature.PastureGrassBlock;
@@ -24,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -69,7 +69,7 @@ public final class PastureGrassSeasonModels {
         }
     }
 
-    private static final class SeasonalModel extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class SeasonalModel extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[][] seasons;
 
         SeasonalModel(BakedModel original, BakedModel[][] seasons) {
@@ -77,31 +77,31 @@ public final class PastureGrassSeasonModels {
             this.seasons = seasons;
         }
 
-        private BakedModel current(@Nullable BlockState state) {
+        private BakedModel current(@Nullable BlockState state, ModelData data) {
             var level = Minecraft.getInstance().level;
             if (level == null || !level.dimension().equals(ModDimensions.STARDEW_VALLEY) || !StardewTimeHud.isTimeSynced())
                 return originalModel;
-            int season = com.stardew.craft.port.PortJava.clamp(TerrainSeasonTextures.currentTextureSet(), 0, 3);
+            int season = season(data);
             int variant = state != null && state.hasProperty(PastureGrassBlock.VARIANT)
                     ? com.stardew.craft.port.PortJava.clamp(state.getValue(PastureGrassBlock.VARIANT), 0, 3) : 0;
             return seasons[season][variant];
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-            return current(state).getQuads(state, side, random);
+            return current(state,ModelData.EMPTY).getQuads(state, side, random);
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                                                    RandomSource random, ModelData data, @Nullable RenderType renderType) {
-            return current(state).getQuads(state, side, random, data, renderType);
+            return current(state,data).getQuads(state, side, random, data, renderType);
         }
 
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
             return ChunkRenderTypeSet.of(RenderType.cutoutMipped());
         }
 
-        @Override public TextureAtlasSprite getParticleIcon() { return current(null).getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current(null).getParticleIcon(data); }
+        @Override public TextureAtlasSprite getParticleIcon() { return current(null,ModelData.EMPTY).getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current(null,data).getParticleIcon(data); }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
     }
 }

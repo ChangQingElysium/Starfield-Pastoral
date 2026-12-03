@@ -1,6 +1,9 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.StardewCraft;
 import com.stardew.craft.player.PlayerDataManager;
+import com.stardew.craft.time.StardewTimeManager;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -9,8 +12,15 @@ import java.util.Locale;
 /** Source-backed entry points for non-cutscene active NPC dialogue topics. */
 public final class NpcDialogueTopicService {
     private static final int WORLD_CHANGE_DURATION = 7;
+    private static final ResourceLocation RAILROAD = new ResourceLocation(StardewCraft.MODID, "railroad");
 
     private NpcDialogueTopicService() {
+    }
+
+    public static void onLocationEntered(ServerPlayer player, ResourceLocation location) {
+        if (RAILROAD.equals(location) && !player.isSpectator() && StardewTimeManager.get().getAbsoluteDay() > 31) {
+            NpcDialogueEventData.get(player.server).activate(player.getUUID(), "firstVisit_Railroad");
+        }
     }
 
     public static void onNewDay(
@@ -25,6 +35,10 @@ public final class NpcDialogueTopicService {
         for (var playerId : PlayerDataManager.get().getAllPlayerData().keySet()) {
             events.activate(playerId, "GreenRainFinished", 1);
         }
+    }
+
+    public static void onQuarryBridgeRepaired(ServerPlayer player) {
+        activate(player, "cc_Bridge", 7);
     }
 
     public static void onCommunityBoulderRemoved(ServerPlayer player) {

@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/haley_board",
+    "particle": "stardewcraft:block/farmhouse/haley_board_particle"
+  },
+  "elements": []
+}

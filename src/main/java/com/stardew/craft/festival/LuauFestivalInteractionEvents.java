@@ -23,9 +23,6 @@ public final class LuauFestivalInteractionEvents {
             cancelInteraction(event);
             return;
         }
-        if (LuauFestivalService.tryOpenPierreFestivalShop(player)) {
-            cancelInteraction(event);
-        }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
@@ -37,10 +34,6 @@ public final class LuauFestivalInteractionEvents {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             return;
-        }
-        if (LuauFestivalService.tryOpenPierreFestivalShop(player)) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
         }
     }
 

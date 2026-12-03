@@ -31,17 +31,16 @@ public final class ParkFountainAmbientSound {
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
-        if (level != mc.level || mc.player == null || !ParkFountainSeasons.flows(TerrainSeasonTextures.currentTextureSet())) {
+        if (level != mc.level || mc.player == null) {
             ACTIVE.values().forEach(mc.getSoundManager()::stop);
             ACTIVE.clear();
             level = mc.level;
             ticks = 0;
         }
-        if (level == null || mc.player == null || mc.isPaused()
-                || !ParkFountainSeasons.flows(TerrainSeasonTextures.currentTextureSet())) return;
+        if (level == null || mc.player == null || mc.isPaused()) return;
         ACTIVE.entrySet().removeIf(entry -> {
             var loop = entry.getValue();
-            if (loop.entity.isRemoved() || level.getBlockEntity(entry.getKey()) != loop.entity
+            if (!ParkFountainSeasons.flows(TerrainSeasonTextures.at(loop.entity)) || loop.entity.isRemoved() || level.getBlockEntity(entry.getKey()) != loop.entity
                     || mc.player.distanceToSqr(loop.x(), loop.y(), loop.z()) > 16*16) {
                 mc.getSoundManager().stop(loop);
                 return true;
@@ -56,7 +55,7 @@ public final class ParkFountainAmbientSound {
                 var chunk = level.getChunkSource().getChunk(x, z, false);
                 if (chunk == null) continue;
                 for (var be : chunk.getBlockEntities().values())
-                    if (be instanceof ParkFountainBlockEntity fountain && !be.isRemoved()
+                    if (be instanceof ParkFountainBlockEntity fountain && !be.isRemoved() && ParkFountainSeasons.flows(TerrainSeasonTextures.at(fountain))
                             && be.getBlockPos().distToCenterSqr(mc.player.position()) < 14*14) candidates.add(fountain);
             }
         candidates.sort(Comparator.comparingDouble(be -> be.getBlockPos().distToCenterSqr(mc.player.position())));
@@ -96,7 +95,7 @@ public final class ParkFountainAmbientSound {
         double z() { return z; }
         @Override public void tick() {
             if (entity.isRemoved() || entity.getLevel() != Minecraft.getInstance().level
-                    || !ParkFountainSeasons.flows(TerrainSeasonTextures.currentTextureSet())) { stop(); return; }
+                    || !ParkFountainSeasons.flows(TerrainSeasonTextures.at(entity))) { stop(); return; }
             float target = .45F / (float) Math.sqrt(Math.max(1, ACTIVE.size()));
             volume += (target-volume)*.12F;
         }

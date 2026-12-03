@@ -1,50 +1,9 @@
 {
   "npc_id": "emily",
-  "_vanilla_ref": "Loved: 60=emerald 62=aquamarine 64=ruby 66=amethyst 68=topaz 70=jade 241=survival_burger 428=cloth 440=wool ParrotEgg. Liked: 18=daffodil 82=fire_quartz 84=frozen_tear 86=earth_crystal 196=salad 200=vegetable_medley 207=bean_hotpot 230=red_plate 235=autumn_bounty 402=sweet_pea 418=crocus. Disliked: 78=cave_carrot 232=rice_pudding 233=ice_cream 225=fried_eel 226=spicy_eel. Hated: 212=salmon_dinner 213=fish_taco 227=sashimi 228=maki_roll.",
-  "loved": [
-    "stardewcraft:emerald",
-    "stardewcraft:aquamarine",
-    "stardewcraft:ruby",
-    "stardewcraft:amethyst",
-    "stardewcraft:topaz",
-    "stardewcraft:jade",
-    "stardewcraft:survival_burger",
-    "stardewcraft:cloth",
-    "stardewcraft:wool",
-    "stardewcraft:parrot_egg"
-  ],
-  "liked": [
-    "stardewcraft:daffodil",
-    "stardewcraft:fire_quartz",
-    "stardewcraft:frozen_tear",
-    "stardewcraft:earth_crystal",
-    "stardewcraft:salad",
-    "stardewcraft:vegetable_medley",
-    "stardewcraft:bean_hotpot",
-    "stardewcraft:red_plate",
-    "stardewcraft:sweet_pea",
-    "stardewcraft:crocus"
-  ],
-  "_liked_not_yet_in_mod": [
-    "autumn_bounty(235)"
-  ],
-  "neutral": [],
-  "disliked": [
-    "stardewcraft:cave_carrot",
-    "stardewcraft:rice_pudding",
-    "stardewcraft:ice_cream",
-    "stardewcraft:fried_eel",
-    "stardewcraft:spicy_eel"
-  ],
-  "hated": [
-    "stardewcraft:salmon_dinner",
-    "stardewcraft:fish_taco",
-    "stardewcraft:sashimi",
-    "stardewcraft:maki_roll"
-  ],
-  "loved_msg": "Oh my gosh! I love this! Thank you, @!$h",
-  "liked_msg": "Hey, that's really nice of you! Thanks.$h",
-  "neutral_msg": "Thanks! That's nice of you.",
-  "disliked_msg": "Oh... that's not really my thing. But thanks anyway.",
-  "hated_msg": "Eww... no offense, but I really don't want that.$s"
+  "use_vanilla_tastes": true,
+  "loved_msg": "This gift is fabulous! Thank you so much!",
+  "liked_msg": "Thank you! I'm feeling a positive energy from this gift.",
+  "disliked_msg": "Sorry, @. I don't like this.",
+  "hated_msg": "This gift has a strong negative energy. I can't stand it.",
+  "neutral_msg": "Thanks!"
 }

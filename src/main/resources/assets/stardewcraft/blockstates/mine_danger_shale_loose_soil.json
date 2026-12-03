@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "dug=false": {
+      "model": "stardewcraft:block/mine_danger_shale_loose"
+    },
+    "dug=true": [
+      {
+        "model": "stardewcraft:block/mine_danger_coast_dug"
+      },
+      {
+        "model": "stardewcraft:block/mine_danger_coast_dug_clods"
+      }
+    ]
+  }
+}

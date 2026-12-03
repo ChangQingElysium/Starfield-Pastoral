@@ -49,7 +49,7 @@ public final class EquipmentResolver {
     private static void resolveBoots(ItemStack stack, EquipmentStats.Builder builder) {
         if (stack == null || stack.isEmpty()) return;
         if (stack.getItem() instanceof StardewBootsItem boots) {
-            builder.merge(boots.getEquipmentStats());
+            builder.merge(boots.getEquipmentStats(stack));
         } else {
             mergeApiData(stack, builder);
         }

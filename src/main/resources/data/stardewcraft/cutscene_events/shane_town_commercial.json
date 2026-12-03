@@ -1,0 +1,199 @@
+{
+  "id": "shane_town_commercial",
+  "legacy_ids": [
+    "831125"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "shane_town_commercial"
+    },
+    {
+      "type": "friendship",
+      "npc": "shane",
+      "min": 1750
+    },
+    {
+      "type": "friendship",
+      "npc": "clint",
+      "min": 500
+    },
+    {
+      "type": "friendship",
+      "npc": "emily",
+      "min": 500
+    },
+    {
+      "type": "time",
+      "min": 1000,
+      "max": 1600
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": 6.5, "y": 64, "z": 27.5, "visible_blocks": [[3, 63, 27], [10, 63, 23], [7, 63, 27]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "x": 3.5, "y": 64, "z": 27.5, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": 8.72, "y": 64, "z": 27.5, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "clint", "npc_id": "clint", "x": 7.35, "y": 64, "z": 27.5, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 3.5, "y": 64, "z": 33.5, "facing": 180},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_film", "loop": true},
+    {"cmd": "actor_async", "motion": {"cmd": "move_actor", "actor": "farmer", "x": 3.5, "y": 64, "z": 28.55, "ticks": 49, "relative": false}},
+    {"cmd": "camera", "x": 6.1, "y": 65.45, "z": 34.8, "yaw": -180.0, "pitch": 15.92, "relative": false},
+    {"cmd": "music", "track": "spring_day_ambient"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.remember"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 90},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.shane.commercial.ready"},
+    {"cmd": "emote", "actor": "clint", "emote": "sad"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": -90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.action"},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "camera", "x": 5.4, "y": 64.95, "z": 31.55, "yaw": -148.73, "pitch": 15.57, "relative": false},
+    {"cmd": "animate", "actor": "emily", "anim": "commercial_act"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.shane.commercial.first_take"},
+    {"cmd": "animate", "actor": "clint", "anim": "commercial_stumble"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.stumble"},
+    {"cmd": "emote", "actor": "shane", "emote": "angry"},
+    {"cmd": "music", "track": "MUSIC_PLAYFUL"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.cut"},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.sorry"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 90},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.forgot"},
+    {"cmd": "emote", "actor": "emily", "emote": "question"},
+    {"cmd": "emote", "actor": "shane", "emote": "question"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 6.18, "y": 64.67, "z": 30.18, "yaw": 135.78, "pitch": 10.5, "relative": false},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_address"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "jump", "actor": "shane", "visual_height": 0.15},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.hello"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "shane"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.prize"},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "emily"},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_film", "loop": true, "blend_seconds": 0.22},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "shane", "emote": "exclamation"},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_address"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.background"},
+    {"cmd": "jump", "actor": "farmer", "visual_height": 0.18},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "camera", "x": 6.1, "y": 65.45, "z": 34.8, "yaw": -180.0, "pitch": 15.92, "relative": false},
+    {"cmd": "move_actor", "actor": "farmer", "x": 3.5, "y": 64, "z": 30.5, "ticks": 20, "relative": false},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "emily"},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_film", "loop": true},
+    {"cmd": "move_actor", "actor": "farmer", "x": 10.5, "y": 64, "z": 30.5, "ticks": 68, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 180},
+    {"cmd": "face_actor", "actor": "clint", "yaw": -90},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.second_action"},
+    {"cmd": "music", "track": "MUSIC_SADPIANO"},
+    {"cmd": "animate", "actor": "emily", "anim": "commercial_act"},
+    {"cmd": "camera", "x": 1.35, "y": 65.08, "z": 29.5, "yaw": -106.5, "pitch": 10.62, "relative": false},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.shane.commercial.second_take"},
+    {"cmd": "actor_async", "motion": {"cmd": "move_actor", "actor": "farmer", "x": 10.5, "y": 64, "z": 22.5, "ticks": 75, "relative": false}},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "clint", "anim": "commercial_pitch"},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.important"},
+    {"cmd": "stop_music"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 0},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "music", "track": "MUSIC_RAGTIME"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": -90},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.cola"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "animate", "actor": "emily", "anim": "commercial_concern"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.shane.commercial.unhealthy"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "clint", "text": "event.shane.commercial.science"},
+    {"cmd": "music", "track": "spring_day_ambient"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.wrap"},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 90},
+    {"cmd": "animate", "actor": "shane", "anim": "commercial_carry"},
+    {"cmd": "camera", "x": 6.1, "y": 65.45, "z": 34.8, "yaw": -180.0, "pitch": 15.92, "relative": false},
+    {"cmd": "move_actor", "actor": "shane", "x": 6.5, "y": 64, "z": 27.5, "ticks": 30, "relative": false},
+    {"cmd": "face_actor", "actor": "shane", "yaw": -90},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.perfect"},
+    {"cmd": "move_actor", "actor": "shane", "x": 6.5, "y": 64, "z": 26.47, "ticks": 11, "relative": false},
+    {"cmd": "move_actor", "actor": "shane", "x": 10.35, "y": 64, "z": 26.47, "ticks": 38, "relative": false},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 0},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.commercial.thanks"},
+    {"cmd": "move_actor", "actor": "farmer", "x": 10.5, "y": 64, "z": 24.5, "ticks": 20, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "face_actor", "actor": "clint", "yaw": 0},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "camera", "x": 7.8, "y": 64.68, "z": 31.17, "yaw": -179.22, "pitch": 14.51, "relative": false},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.shane.commercial.clint"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "clint"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "clint"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:coin"},
+    {"cmd": "animate", "actor": "clint", "anim": "commercial_blue"},
+    {"cmd": "shake_actor", "actor": "clint", "ticks": 60, "amplitude": 0.026, "background": true},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "queue_npc_dialogue", "npc": "shane", "text": "event.shane.commercial.after"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

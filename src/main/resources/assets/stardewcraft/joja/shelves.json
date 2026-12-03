@@ -1,0 +1,32 @@
+{
+  "display_1": [
+    {
+      "model": "stardewcraft:block/joja/shelves/display_1",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "display_2": [
+    {
+      "model": "stardewcraft:block/joja/shelves/display_2",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "empty": [
+    {
+      "model": "stardewcraft:block/joja/shelves/empty",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

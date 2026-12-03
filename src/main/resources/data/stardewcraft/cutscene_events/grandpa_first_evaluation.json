@@ -1,0 +1,32 @@
+{
+  "id": "558291",
+  "skippable": false,
+  "trigger": { "type": "wake_up" },
+  "preconditions": [
+    { "type": "year", "min": 3 },
+    { "type": "is_host" }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "grandpa_dream", "phase": "spirit"},
+    {"cmd": "music", "track": "grandpas_theme"},
+    {"cmd": "pause", "ticks": 200},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.greeting"},
+    {"cmd": "grandpa_dream", "phase": "night"},
+    {"cmd": "pause", "ticks": 80},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.two_years"},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.score_1", "requires_flag": "grandpa_candles_1"},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.score_2", "requires_flag": "grandpa_candles_2"},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.score_3", "requires_flag": "grandpa_candles_3"},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.score_4", "requires_flag": "grandpa_candles_4"},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "speak", "npc_id": "grandpa", "text": "event.grandpa.first.farewell"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "grandpa_dream", "phase": "fade"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "stop_music"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

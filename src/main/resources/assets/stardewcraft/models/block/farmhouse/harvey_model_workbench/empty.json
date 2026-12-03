@@ -1,0 +1,8 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/harvey_model_workbench",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": []
+}

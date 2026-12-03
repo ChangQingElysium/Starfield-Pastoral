@@ -75,8 +75,10 @@ public final class SaveGameMenuScreen extends Screen implements com.stardew.craf
         if (ticksOpen < SAVING_TICKS) {
             Component text = Component.translatable("stardewcraft.overnight.saving")
                 .copy().append(".".repeat(ellipsisCount));
-            Component shown = GuiText.ellipsize(font, text, Math.max(1, width - px(128)));
-            graphics.drawString(font, shown, px(64), height - px(64), 0xFFFFFFFF, false);
+            // SaveGameMenu.cs:191-213: b.DrawString(Game1.dialogueFont, ..., Color.White).
+            net.minecraft.client.gui.Font dialogueFont = com.stardew.craft.client.font.StardewFonts.dialogue();
+            Component shown = GuiText.ellipsize(dialogueFont, text, Math.max(1, width - px(128)));
+            graphics.drawString(dialogueFont, shown, px(64), height - px(64), 0xFFFFFFFF, false);
         } else {
             drawSavedText(graphics, partialTick);
         }
@@ -87,7 +89,8 @@ public final class SaveGameMenuScreen extends Screen implements com.stardew.craf
         float elapsedMs = Math.max(0.0F, (ticksOpen - SAVING_TICKS + partialTick) * 50.0F);
         float remainingMs = Math.max(0.0F, COMPLETE_PAUSE_TICKS * 50.0F - elapsedMs);
         drawSparklingSavedText(
-            graphics, font, text, px(64), height - px(64),
+            // SaveGameMenu.cs:34: SparklingText(Game1.dialogueFont, ...).
+            graphics, com.stardew.craft.client.font.StardewFonts.dialogue(), text, px(64), height - px(64),
             sparklingAmplitude, remainingMs, px(2), Math.max(1, width - px(128))
         );
     }

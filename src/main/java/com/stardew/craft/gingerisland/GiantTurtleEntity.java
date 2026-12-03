@@ -44,7 +44,10 @@ public final class GiantTurtleEntity extends Entity implements AnimatedModel {
     }
 
     public String gateKey() { return gateKey; }
-    public void setGateKey(String key) { gateKey = key == null ? "" : key; }
+    public void setGateKey(String key) {
+        gateKey = key == null ? "" : key;
+        blocksBuilding = NorthTurtlePassage.KEY.equals(gateKey) || WestTurtlePassage.KEY.equals(gateKey);
+    }
 
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         entityData.set(WALKING, tag.getBoolean("Walking"));
@@ -69,7 +72,7 @@ public final class GiantTurtleEntity extends Entity implements AnimatedModel {
     @Override public int modelTransitionTicks() { return 6; }
     @Override public boolean isPickable() { return true; }
     @Override public boolean isPushable() { return false; }
-    @Override public boolean canBeCollidedWith() { return isAlive(); }
+    @Override public boolean canBeCollidedWith() { return isAlive() && !(isWalking() && WestTurtlePassage.KEY.equals(gateKey)); }
     @Override public boolean hurt(DamageSource source, float amount) { return false; }
     @Override public void push(double x, double y, double z) { }
     @Override public void push(Entity other) { }
@@ -77,6 +80,13 @@ public final class GiantTurtleEntity extends Entity implements AnimatedModel {
 
     @Override public void tick() {
         super.tick();
+        if (!level().isClientSide && isWalking() && WestTurtlePassage.KEY.equals(gateKey)) {
+            long elapsed = level().getGameTime() - entityData.get(ANIMATION_EPOCH);
+            if (elapsed >= WestTurtlePassage.WALK_TICKS) { discard(); return; }
+            // Source motion is two game pixels per frame at 60 Hz; one tile is 64 pixels.
+            setPos(WestTurtlePassage.FEET.getX()+.5 - elapsed*0.09375,
+                    WestTurtlePassage.FEET.getY(), WestTurtlePassage.FEET.getZ()+.5);
+        }
         setDeltaMovement(Vec3.ZERO);
         setBoundingBox(makeBoundingBox());
     }

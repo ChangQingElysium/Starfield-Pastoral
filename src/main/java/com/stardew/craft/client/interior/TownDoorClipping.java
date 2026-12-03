@@ -26,7 +26,8 @@ public final class TownDoorClipping {
     private TownDoorClipping() {}
 
     static void enable(Vec3 planePoint, Vec3 normal, Vec3 camera, Matrix4f modelView, Matrix4f projection) {
-        Vec3 relativePoint = planePoint.add(normal.scale(.01)).subtract(camera);
+        // The two halves share a geometric plane. Insetting both cuts leaves a visible slit.
+        Vec3 relativePoint = planePoint.subtract(camera);
         Vector4f before = new Vector4f((float) normal.x, (float) normal.y, (float) normal.z,
                 (float) -normal.dot(relativePoint));
         Vector4f after = new Matrix4f(modelView).invert().transpose().transform(new Vector4f(before));

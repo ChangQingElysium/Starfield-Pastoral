@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "facing=north,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout"},
+    "facing=north,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
+    "facing=east,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 90},
+    "facing=east,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
+    "facing=south,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 180},
+    "facing=south,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
+    "facing=west,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 270},
+    "facing=west,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"}
+  }
+}

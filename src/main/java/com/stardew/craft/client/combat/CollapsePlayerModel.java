@@ -11,7 +11,7 @@ import net.minecraft.core.Direction;
 import java.util.*;
 
 /** Rigid upper/lower limbs, using the player's existing skin UVs and skin layers. */
-public final class CollapsePlayerModel<T extends LivingEntity> extends PlayerModel<T> {
+public class CollapsePlayerModel<T extends LivingEntity> extends PlayerModel<T> {
     private CollapseArmorModel innerSupport, outerSupport;
     public CollapseArmorModel armorSupport(boolean inner) {
         if(innerSupport==null) {innerSupport=new CollapseArmorModel(true);outerSupport=new CollapseArmorModel(false);}
@@ -42,14 +42,17 @@ public final class CollapsePlayerModel<T extends LivingEntity> extends PlayerMod
     }
     /** Side UVs retain their original rows; terminal caps retain the original hand/sole pixels. */
     public static ModelPart limb(int u,int v,float x,float y,int width,float grow,boolean mirror,float px,float py,int textureHeight) {
+        // Model Y points toward the feet. Cube.DOWN is the minimum-Y cap (the shoulder),
+        // and Cube.UP is the maximum-Y cap (the palm or sole).
+        var upperFaces=EnumSet.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST,Direction.DOWN);
         var sides=EnumSet.of(Direction.NORTH,Direction.SOUTH,Direction.EAST,Direction.WEST);
         List<ModelPart.Cube> upper=new ArrayList<>(),lower=new ArrayList<>();
-        upper.add(cube(u,v,x,y,width,6,grow,mirror,textureHeight,sides));
-        upper.add(cube(u,v,x,y,width,12,grow,mirror,textureHeight,EnumSet.of(Direction.UP)));
-        upper.add(cube(u,v,x,y,width,6,grow,mirror,textureHeight,EnumSet.of(Direction.DOWN)));
+        upper.add(cube(u,v,x,y,width,6,grow,mirror,textureHeight,upperFaces));
         lower.add(cube(u,v+6,x,0,width,6,grow,mirror,textureHeight,sides));
-        lower.add(cube(u,v,x,-6,width,12,grow,mirror,textureHeight,EnumSet.of(Direction.DOWN)));
-        lower.add(cube(u,v+6,x,0,width,6,grow,mirror,textureHeight,EnumSet.of(Direction.UP)));
+        lower.add(cube(u,v,x,0,width,6,grow,mirror,textureHeight,EnumSet.of(Direction.UP)));
+        // The newly exposed hinge faces borrow the four front-skin rows around the joint.
+        upper.add(cube(u-width,v+8,x,y,width,6,grow,mirror,textureHeight,EnumSet.of(Direction.UP)));
+        lower.add(cube(u,v+8,x,0,width,6,grow,mirror,textureHeight,EnumSet.of(Direction.DOWN)));
         ModelPart end=new ModelPart(lower,Map.of());end.setPos(0,y+6,0);end.setInitialPose(PartPose.offset(0,y+6,0));
         ModelPart start=new ModelPart(upper,Map.of("bend",end));start.setPos(px,py,0);start.setInitialPose(PartPose.offset(px,py,0));return start;
     }
@@ -57,10 +60,10 @@ public final class CollapsePlayerModel<T extends LivingEntity> extends PlayerMod
         return new ModelPart.Cube(u,v,x,y,-2,width,height,4,grow,grow,grow,mirror,64,textureHeight,faces);
     }
     public void bend(CombatCollapsePose.Frame pose) {
-        bend(leftArm,pose.leftElbow());bend(leftSleeve,pose.leftElbow());
-        bend(rightArm,pose.rightElbow());bend(rightSleeve,pose.rightElbow());
-        bend(leftLeg,pose.leftKnee());bend(leftPants,pose.leftKnee());
-        bend(rightLeg,pose.rightKnee());bend(rightPants,pose.rightKnee());
+        bend(leftArm,pose.leftElbow());
+        bend(rightArm,pose.rightElbow());
+        bend(leftLeg,pose.leftKnee());
+        bend(rightLeg,pose.rightKnee());
     }
     public static void bend(ModelPart part,float degrees) {
         part.getChild("bend").xRot=(float)Math.toRadians(degrees);

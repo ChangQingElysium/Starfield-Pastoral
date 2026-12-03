@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/fence_post",
+  "textures": {
+    "texture": "stardewcraft:block/wood/palm_planks",
+    "particle": "stardewcraft:block/wood/palm_planks"
+  }
+}

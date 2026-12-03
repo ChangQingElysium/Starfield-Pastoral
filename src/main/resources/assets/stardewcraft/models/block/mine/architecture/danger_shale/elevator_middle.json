@@ -1,0 +1,263 @@
+{
+  "textures": {
+    "all": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+    "particle": "stardewcraft:block/mine/architecture/danger_shale/elevator_particle"
+  },
+  "elements": [
+    {
+      "name": "shaft_back",
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.0,
+            2.0,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            2.125,
+            2.0,
+            4.125,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            2.0,
+            4.625,
+            4.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            4.75,
+            2.0,
+            5.125,
+            4.0
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "left_jamb",
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        2,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.75,
+            0.875,
+            9.0,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            9.125,
+            0.875,
+            9.375,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            0.875,
+            6.0,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            6.125,
+            0.875,
+            6.875,
+            2.875
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "right_jamb",
+      "from": [
+        14,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            0.875,
+            9.75,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            9.875,
+            0.875,
+            10.125,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.875,
+            7.75,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.875,
+            0.875,
+            8.625,
+            2.875
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "left_leaf",
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        7,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.875,
+            12.625,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            12.75,
+            0.875,
+            13.375,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.875,
+            13.875,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            14.0,
+            0.875,
+            14.375,
+            2.875
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "name": "right_leaf",
+      "from": [
+        8,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            0.875,
+            11.0,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            11.125,
+            0.875,
+            11.875,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            14.5,
+            0.875,
+            14.875,
+            2.875
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            15.0,
+            0.875,
+            15.375,
+            2.875
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

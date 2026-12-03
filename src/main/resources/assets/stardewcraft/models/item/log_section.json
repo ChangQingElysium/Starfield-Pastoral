@@ -1,0 +1,94 @@
+{
+  "parent": "stardewcraft:decor/night_market/log_section",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/night_market/log_section",
+    "display": {
+      "gui": {
+        "rotation": [
+          52,
+          177,
+          0
+        ],
+        "translation": [
+          0,
+          2.5,
+          0
+        ],
+        "scale": [
+          0.83,
+          0.83,
+          0.83
+        ]
+      },
+      "ground": {
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.32,
+          0.32,
+          0.32
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          85,
+          0,
+          0
+        ],
+        "scale": [
+          0.68,
+          0.68,
+          0.68
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          15,
+          145,
+          0
+        ],
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          65,
+          145,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/log_section"
+      }
+    }
+  },
+  "gui_light": "front"
+}

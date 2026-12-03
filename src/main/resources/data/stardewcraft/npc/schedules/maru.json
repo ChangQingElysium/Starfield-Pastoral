@@ -1,73 +1,113 @@
 {
+  "DesertFestival_2": {
+    "610": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1000": "desert @desert_festival_visit_maru 1 square_1_5_1 dialogue:source:Strings/1_6_Strings:DesertFestival_Maru",
+    "2350": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+  },
+  "marriage_DesertFestival_2": {
+    "_spouse_arrival_walk_ticks": {"1000": 854},
+    "1000": "desert @desert_festival_visit_maru 1 square_1_5_1 dialogue:conversation:0/2:stardewcraft.npc.schedule.maru.desertfestival_maru_marriage",
+    "2340": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "800": "sciencehouse @sebastian_sciencehouse_hall 0 dialogue:stardewcraft.npc.schedule.maru.marriage_mon.000",
+    "1200": "sciencehouse @maru_shop_table 0 dialogue:stardewcraft.npc.schedule.maru.marriage_mon.001",
+    "1400": "town @maru_square_bench 2 maru_sit_down dialogue:stardewcraft.npc.schedule.maru.marriage_mon.002",
+    "1800": "farmhouse 0 0 0"
+  },
+  "marriageJob": {
+    "730": "hospital @harvey_reception_service 2 dialogue:stardewcraft.npc.schedule.maru.marriagejob.000",
+    "1400": "hospital @harvey_reception_aisle 3 dialogue:stardewcraft.npc.schedule.maru.marriagejob.001",
+    "1600": "hospital @maru_clinic_lobby 1 dialogue:stardewcraft.npc.schedule.maru.marriagejob.002",
+    "1640": "farmhouse 0 0 0"
+  },
   "npc_id": "maru",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
 
   "GreenRain": {
-    "610": "sciencehouse @maru_sciencehouse_tinker 0"
+    "610": "sebastianroom @maru_green_rain_basement 2"
   },
 
   "rain": {
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "hospital @maru_clinic_work 2",
-    "1600": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2200": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+    "800":  "sciencehouse @maru_bedroom_north 0",
+    "1000": "sciencehouse @maru_bedroom_dresser 1",
+    "1230": "sciencehouse @maru_shop_table 1",
+    "1430": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1630": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1800": "sciencehouse @maru_bedside_evening 3",
+    "2000": "sciencehouse @maru_bedroom_dresser 1",
+    "2300": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
   "spring": {
-    "_note": "Default spring: tinker -> walk -> clinic -> home",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "town @maru_town_walk 0",
-    "1400": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2000": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1000": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1400": "town @penny_town_center_bench 2 maru_sit_down",
+    "1800": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "2200": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
   "summer": {
-    "_note": "Default summer: tinker -> town -> telescope",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "town @maru_town_walk 0",
-    "1400": "sciencehouse @maru_sciencehouse_telescope 2",
-    "2000": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1000": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1400": "mountain @maru_lake_south_bridge 0",
+    "1900": "mountain @maru_outdoor_telescope 3 dialogue:stardewcraft.npc.schedule.maru.summer.000",
+    "2400": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
-  "fall": {
-    "_note": "Default fall: similar to spring",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "town @maru_town_walk 0",
-    "1400": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2000": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
-  },
+  "fall": {"_goto": "spring"},
 
   "winter": {
-    "_note": "Default winter: stays indoors more, tinker heavy",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1200": "sciencehouse @maru_sciencehouse_telescope 2",
-    "1500": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2000": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+    "_condition": "EVENT_SEEN 191393",
+    "_fallback": "spring",
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "900":  "sciencehouse @maru_sciencehouse_tinker 0",
+    "1100": "communitycenter_restored @maru_center_crafts_table 0",
+    "1600": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "2200": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
-  "tuesday": {
-    "_note": "Tuesday: works at clinic (Harvey's)",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "hospital @maru_clinic_work 2",
-    "1600": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2200": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+  "winter_16": {
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "900":  "sciencehouse @maru_sciencehouse_tinker 0",
+    "1100": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1540": "beach @night_market_day2_maru 3 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.maru",
+    "2330": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
-  "thursday": {
-    "_note": "Thursday: works at clinic (Harvey's)",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1000": "hospital @maru_clinic_work 2",
-    "1600": "sciencehouse @maru_sciencehouse_tinker 0",
-    "2200": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+  "Tue": {
+    "730": "hospital @harvey_reception_service 2",
+    "1400": "hospital @harvey_reception_aisle 3",
+    "1600": "hospital @maru_clinic_lobby 1",
+    "1640": "sciencehouse @maru_dining_table 1",
+    "2200": "sciencehouse @maru_bedroom_dresser 1",
+    "2400": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
+  "Thu": { "_goto": "Tue" },
 
-  "sunday": {
-    "_note": "Sunday: relaxed day, town walk",
-    "600":  "sciencehouse @maru_sciencehouse_tinker 0",
-    "1100": "town @maru_town_walk 0",
-    "1500": "saloon @maru_saloon_visit 0",
-    "2000": "sciencehouse @maru_sciencehouse_sleep 2 maru_sleep"
+  "Mon": {
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1000": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1330": "town @maru_square_bench 2 maru_sit_down",
+    "1830": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "2300": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
+  },
+  "Sun": {"_goto": "Mon"},
+
+  "summer_Mon": {
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1000": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1310": "town @maru_center_bench_path 3",
+    "1830": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "2300": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
+  },
+  "summer_Sun": {
+    "800":  "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "1000": "sciencehouse @maru_sciencehouse_tinker 0",
+    "1230": "sciencehouse @maru_bedroom_stool_side 1",
+    "1810": "sciencehouse @maru_bedroom_repair 1 maru_tinker",
+    "2300": "sciencehouse @maru_sciencehouse_sleep 3 maru_sleep"
   },
 
   "default": { "_goto": "spring" }

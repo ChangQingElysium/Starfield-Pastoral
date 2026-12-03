@@ -1,0 +1,705 @@
+{
+  "id": "sam_town_six_hearts",
+  "legacy_ids": [
+    "45"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sam_town_six_hearts"
+    },
+    {
+      "type": "friendship",
+      "npc": "sam",
+      "min": 1500
+    },
+    {
+      "type": "time",
+      "min": 1200,
+      "max": 1600
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "scene_location",
+      "x": -10.5,
+      "y": 64,
+      "z": 44.5,
+      "visible_blocks": [
+        [
+          -29,
+          63,
+          42
+        ],
+        [
+          -6,
+          64,
+          40
+        ],
+        [
+          0,
+          63,
+          29
+        ]
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "hide_npc",
+          "npc_id": "sam"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "lewis"
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "sam",
+          "npc_id": "sam",
+          "x": -28.5,
+          "y": 64,
+          "z": 42.5,
+          "facing": 0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "farmer",
+          "npc_id": "player",
+          "x": -11.5,
+          "y": 64,
+          "z": 45.5,
+          "facing": 90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "lewis",
+          "npc_id": "lewis",
+          "x": 0.5,
+          "y": 64,
+          "z": 29.5,
+          "facing": -90
+        }
+      ]
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "animation.sam.skateboard_hold"
+    },
+    {
+      "cmd": "music",
+      "track": "breezy"
+    },
+    {
+      "cmd": "camera",
+      "x": -26,
+      "y": 64.88,
+      "z": 48.8,
+      "yaw": 158.36,
+      "pitch": 10.86
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "sam_street_skate",
+          "route": [
+            [
+              0,
+              -28.5,
+              64,
+              42.5
+            ],
+            [
+              58,
+              -9.5,
+              64,
+              41.0
+            ],
+            [
+              69,
+              -7.6,
+              64,
+              40.65
+            ],
+            [
+              80,
+              -6,
+              64.94,
+              40.09375
+            ],
+            [
+              111,
+              -3.04,
+              64.94,
+              40.09375
+            ],
+            [
+              119,
+              -1.45,
+              64,
+              41.5
+            ]
+          ]
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 58
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 180
+            }
+          ]
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "move_actor",
+              "actor": "lewis",
+              "x": 0.5,
+              "y": 64,
+              "z": 41.5,
+              "relative": false,
+              "ticks": 104
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 90
+            }
+          ]
+        },
+        {
+          "cmd": "camera_follow",
+          "actor": "sam",
+          "dx": 2.5,
+          "dy": 2.58,
+          "dz": 6.3,
+          "yaw": 158.4,
+          "pitch": 11.4,
+          "ticks": 119
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 1.8,
+      "y": 64.97999999999999,
+      "z": 46.9,
+      "yaw": 152.1,
+      "pitch": 11.75
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "shake_actor",
+        "actor": "lewis",
+        "ticks": 160,
+        "amplitude": 0.045
+      }
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "animate",
+              "actor": "lewis",
+              "anim": "street_reprimand"
+            },
+            {
+              "cmd": "jump",
+              "actor": "lewis",
+              "strength": 0.36
+            }
+          ]
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "loose_board",
+          "npc_id": "sam",
+          "x": -1.45,
+          "y": 64,
+          "z": 41.5,
+          "facing": 0
+        },
+        {
+          "cmd": "sam_street_skate",
+          "loose": true,
+          "route": [
+            [
+              0,
+              -1.45,
+              64,
+              41.5
+            ],
+            [
+              31,
+              -11.45,
+              64,
+              42.5
+            ]
+          ]
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "animate",
+              "actor": "sam",
+              "anim": "street_startled"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "sam",
+              "yaw": -90
+            },
+            {
+              "cmd": "jump",
+              "actor": "sam",
+              "strength": 0.35
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.trespass"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "lewis",
+      "text": "event.sam.street.call",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.street.apology"
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "idle"
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "angry"
+    },
+    {
+      "cmd": "animate",
+      "actor": "lewis",
+      "anim": "idle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.sam.street.sigh"
+    },
+    {
+      "cmd": "camera",
+      "x": 0.8,
+      "y": 65.38,
+      "z": 48.2,
+      "yaw": 132.42,
+      "pitch": 12.21
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -11.5,
+      "y": 64,
+      "z": 43.5,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -5.5,
+      "y": 64,
+      "z": 43.5,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "lewis",
+      "x": 0.5,
+      "y": 64,
+      "z": 42.5,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.sam.street.ask"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "question",
+      "text": "",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.sam.street.choice.0",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.street.answer.0"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 0
+            },
+            {
+              "cmd": "emote",
+              "actor": "lewis",
+              "emote": "angry"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.response.0"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 90
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.understood.0"
+            }
+          ]
+        },
+        {
+          "text": "event.sam.street.choice.1",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.street.answer.1"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 0
+            },
+            {
+              "cmd": "emote",
+              "actor": "lewis",
+              "emote": "angry"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.response.1"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 90
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.understood.1"
+            }
+          ]
+        },
+        {
+          "text": "event.sam.street.choice.2",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.street.answer.2"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 0
+            },
+            {
+              "cmd": "emote",
+              "actor": "lewis",
+              "emote": "angry"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.response.2"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "lewis",
+              "yaw": 90
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "lewis",
+              "text": "event.sam.street.understood.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 180
+    },
+    {
+      "cmd": "emote",
+      "actor": "sam",
+      "emote": "sad"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.street.yes"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "camera",
+      "x": -4.9,
+      "y": 64.67999999999999,
+      "z": 45.3,
+      "yaw": -145.56,
+      "pitch": 11.97
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "lewis",
+        "x": 0.5,
+        "y": 64,
+        "z": 26.5,
+        "relative": false,
+        "ticks": 0
+      }
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.street.trick"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "loose_board"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "lewis"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "lewis"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

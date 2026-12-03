@@ -101,6 +101,7 @@ public final class NpcRuntimeManager {
         // pause Stardew time, otherwise a newly entered area can remain NPC-free.
         long stageStarted=System.nanoTime();
         NpcScheduleRuntimeService.tick(level);
+        SpouseChores.afterFarmSettlement(level);
         snapshot.scheduleNanos=System.nanoTime()-stageStarted;
         stageStarted=System.nanoTime();
         com.stardew.craft.festival.ActiveFestivalHandlers.tickNpcActors(level);

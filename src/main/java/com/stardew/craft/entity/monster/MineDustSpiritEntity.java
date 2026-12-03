@@ -45,7 +45,7 @@ public final class MineDustSpiritEntity extends StardewMonsterEntity {
     public DustSpiritMotion motion(){return motion;}
     public void sourceChargingConstructor(boolean charging){motion.voice(0);if(charging){motion.see();motion.charge();}}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
         if(!anchored){groundY=getY();anchored=true;}

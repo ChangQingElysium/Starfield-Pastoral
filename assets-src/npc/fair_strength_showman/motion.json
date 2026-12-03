@@ -1,0 +1,13 @@
+{
+  "intervalMin": 3.8,
+  "intervalMax": 6.4,
+  "durationMin": 0.82,
+  "durationMax": 1.03,
+  "doubleChance": 0.06,
+  "groundOffset": 0,
+  "walkStride": 0.65,
+  "requiredClips": [
+    "animation.fair_strength_showman.idle",
+    "animation.fair_strength_showman.blink"
+  ]
+}

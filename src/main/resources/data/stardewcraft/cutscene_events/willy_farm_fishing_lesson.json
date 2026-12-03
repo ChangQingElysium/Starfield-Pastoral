@@ -1,0 +1,83 @@
+{
+  "id": "willy_farm_fishing_lesson",
+  "legacy_ids": [
+    "980559"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:farm_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "willy_farm_fishing_lesson"
+    },
+    {
+      "type": "saw_event",
+      "id": "739330"
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 1130
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    },
+    {
+      "type": "days_played",
+      "min": 28
+    },
+    {
+      "type": "skill",
+      "skill": "fishing",
+      "max": 0
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "music", "track": "MUSIC_SPRING_DAY_AMBIENT"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
+    {"cmd": "spawn_actor", "actor": "willy", "npc_id": "willy", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},
+    {"cmd": "camera", "anchor": "farm_door_camera", "target_anchor": "farm_door_focus"},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.greeting"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.noticed"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "emote", "actor": "farmer", "emote": "sad"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.beginner"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.pointers"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "music", "track": "MUSIC_DISTANT_BANJO"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.grip"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "object_dialogue", "text": "event.willy.farm_lesson.lesson"},
+    {"cmd": "learn_fishing_basics"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "object_dialogue", "text": "event.willy.farm_lesson.confidence"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.training_rod"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "simultaneous", "commands": [{"cmd": "hold_item", "actor": "farmer", "item": "stardewcraft:training_rod", "ticks": 60, "offset_y": -0.55}, {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item", "delay": 15}]},
+    {"cmd": "object_dialogue", "text": "event.willy.farm_lesson.received"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "add_item", "item": "stardewcraft:training_rod", "count": 1, "if_missing_on_skip": true},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.farm_lesson.farewell"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "remove_actor", "actor": "willy"},
+    {"cmd": "remove_actor", "actor": "farmer"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

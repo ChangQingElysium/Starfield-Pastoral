@@ -22,8 +22,25 @@ public class ModMenuTypes {
             () -> new MenuType<>(StardewGameMenu::new, FeatureFlags.DEFAULT_FLAGS));
     
 
+    public static final DeferredHolder<MenuType<?>, MenuType<DyePotsMenu>> DYE_POTS =
+        MENU_TYPES.register("dye_pots", () -> new MenuType<>(DyePotsMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ClothingDyeMenu>> CLOTHING_DYE =
+        MENU_TYPES.register("clothing_dye", () -> new MenuType<>(ClothingDyeMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<TailoringMenu>> TAILORING =
+        MENU_TYPES.register("tailoring", () -> new MenuType<>(TailoringMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
     public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> AQUARIUM =
         MENU_TYPES.register("aquarium", () -> new MenuType<>(AquariumMenu::new, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> COMMUNITY_AQUARIUM =
+        MENU_TYPES.register("community_aquarium", () -> new MenuType<>(AquariumMenu::community, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> AQUATIC_SANCTUARY =
+        MENU_TYPES.register("aquatic_sanctuary", () -> new MenuType<>(AquariumMenu::sanctuary, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> DELUXE_FISH_TANK =
+        MENU_TYPES.register("deluxe_fish_tank", () -> new MenuType<>(AquariumMenu::deluxe, FeatureFlags.DEFAULT_FLAGS));
 
     // 矿井电梯菜单
     @SuppressWarnings("null")
@@ -76,6 +93,9 @@ public class ModMenuTypes {
             () -> new MenuType<>(MiniForgeMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     @SuppressWarnings("null")
+    public static final DeferredHolder<MenuType<?>, MenuType<WoodenChestMenu>> ENRICHER =
+            MENU_TYPES.register("enricher", () -> new MenuType<>(WoodenChestMenu::enricherClient, FeatureFlags.DEFAULT_FLAGS));
+
     public static final DeferredHolder<MenuType<?>, MenuType<WoodenChestMenu>> WOODEN_CHEST =
         MENU_TYPES.register("wooden_chest",
             () -> new MenuType<>(WoodenChestMenu::new, FeatureFlags.DEFAULT_FLAGS));
@@ -135,6 +155,20 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.communitycenter.menu.BundleRewardMenu>> BUNDLE_REWARD =
         MENU_TYPES.register("bundle_reward",
             () -> new MenuType<>(com.stardew.craft.communitycenter.menu.BundleRewardMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.communitycenter.menu.BundleRewardMenu>> MISSED_BUNDLE_REWARDS =
+        MENU_TYPES.register("missed_bundle_rewards", () -> new MenuType<>((id, inv) -> new com.stardew.craft.communitycenter.menu.BundleRewardMenu(id, inv, -1), FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.communitycenter.menu.VaultSafeMenu>> VAULT_SAFE =
+        MENU_TYPES.register("vault_safe", () -> new MenuType<>(com.stardew.craft.communitycenter.menu.VaultSafeMenu::new,FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.communitycenter.menu.YarnCabinetMenu>> YARN_CABINET =
+        MENU_TYPES.register("yarn_cabinet", () -> new MenuType<>(com.stardew.craft.communitycenter.menu.YarnCabinetMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.gingerisland.ParcelOverflowMenu>> PARCEL_OVERFLOW =
+        MENU_TYPES.register("parcel_overflow",
+            () -> new MenuType<>(com.stardew.craft.gingerisland.ParcelOverflowMenu::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.festival.squid.SquidFestRewards>> SQUID_FEST_REWARDS =
+        MENU_TYPES.register("squid_fest_rewards", () -> new MenuType<>(com.stardew.craft.festival.squid.SquidFestRewards::new, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<SpiritEveRewardMenu>> SPIRIT_EVE_REWARD =
+        MENU_TYPES.register("spirit_eve_reward", () -> new MenuType<>(SpiritEveRewardMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.shop.GilRewardMenu>> GIL_REWARD =
         MENU_TYPES.register("gil_reward",
             () -> new MenuType<>(com.stardew.craft.shop.GilRewardMenu::new, FeatureFlags.DEFAULT_FLAGS));

@@ -283,7 +283,7 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
 
             // SDV: SpriteText.drawString at (bounds.X+132, bounds.Y+20)
             Font spriteFont = StardewFonts.spriteTextColored();
-            float textScale = mapping.textScale();
+            float textScale = textScale();
             Component visibleTitle = GuiText.ellipsize(spriteFont, q.getTitleComponent(),
                     Math.max(1, Math.round((entryW - mapping.ui(164)) / textScale)));
             drawSourceText(g, spriteFont, visibleTitle,
@@ -308,7 +308,13 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
         if (shownQuest.isTimedQuest() && shownQuest.getDaysLeft() > 0) {
             int titleWidth = sourceWidth(StardewFonts.spriteTextColored(), questTitleComp);
             int xOffset = 0;
-            if (titleWidth > winW / 2) {
+            String daysLabel = Component.translatable("gui.stardewcraft.quest_log.days_left",
+                    shownQuest.getDaysLeft()).getString();
+            int daysRight = winX + mapping.ui(80) + sourceWidth(StardewFonts.dialogue(), Component.literal(daysLabel));
+            int titleLeft = winX + winW / 2 - Math.min(titleWidth, winW - mapping.ui(128)) / 2;
+            // Native-size fonts are 4/3 of the source: also drop the clock row when the centred title would
+            // reach the "days left" text, not only when it is wider than half the window (QuestLog.cs:491).
+            if (titleWidth > winW / 2 || titleLeft < daysRight + mapping.ui(16)) {
                 xOffset = mapping.ui(28);
                 extraYOffset = mapping.ui(48);
             }
@@ -507,32 +513,37 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
         return yPos + Math.round((12 + 4) * s4);
     }
 
+    /**
+     * Integer-scale policy: QuestLog's SpriteText and dialogueFont are drawn at their native size (pose scale 1,
+     * 4/3 of the source size) instead of the fractional source size; the detail page scrolls.
+     */
+    private static float textScale() {
+        return 1.0F;
+    }
+
     private int sourceWrapWidth(int guiWidth) {
-        return Math.max(1, Math.round(guiWidth / mapping.textScale()));
+        return Math.max(1, Math.round(guiWidth / textScale()));
     }
 
     private int sourceLineStep(StardewFonts.Role role) {
-        return Math.max(1, Math.round(StardewFonts.lineHeight(role) * mapping.textScale()));
+        return Math.max(1, Math.round(StardewFonts.lineHeight(role) * textScale()));
     }
 
     private int sourceWidth(Font drawFont, Component text) {
-        return Math.round(drawFont.width(text) * mapping.textScale());
+        return Math.round(drawFont.width(text) * textScale());
     }
 
+    /** Centred native-size text; too-long text is ellipsized rather than shrunk. */
     private void drawCenteredSourceText(GuiGraphics graphics, Font drawFont, Component text,
                                         int centerX, int y, int maxWidth, int color) {
-        float scale = mapping.textScale();
-        int rawWidth = drawFont.width(text);
-        float effectiveScale = rawWidth * scale > maxWidth && rawWidth > 0
-                ? maxWidth / (float) rawWidth
-                : scale;
-        int x = centerX - Math.round(rawWidth * effectiveScale) / 2;
-        drawSourceText(graphics, drawFont, text, x, y, effectiveScale, color);
+        Component shown = GuiText.ellipsize(drawFont, text, Math.max(1, maxWidth));
+        int x = centerX - drawFont.width(shown) / 2;
+        drawSourceText(graphics, drawFont, shown, x, y, textScale(), color);
     }
 
     private void drawSourceText(GuiGraphics graphics, Font drawFont, Component text,
                                 int x, int y, int color) {
-        drawSourceText(graphics, drawFont, text, x, y, mapping.textScale(), color);
+        drawSourceText(graphics, drawFont, text, x, y, textScale(), color);
     }
 
     private static void drawSourceText(GuiGraphics graphics, Font drawFont, Component text,
@@ -548,7 +559,7 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
                                 int x, int y, int color) {
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(mapping.textScale(), mapping.textScale(), 1.0F);
+        graphics.pose().scale(textScale(), textScale(), 1.0F);
         graphics.drawString(drawFont, text, 0, 0, color, false);
         graphics.pose().popPose();
     }

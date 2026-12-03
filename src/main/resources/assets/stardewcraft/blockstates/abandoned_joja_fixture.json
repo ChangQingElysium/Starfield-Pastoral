@@ -1,0 +1,324 @@
+{
+  "variants": {
+    "piece=0": {
+      "model": "stardewcraft:block/joja/ruins/tile_106"
+    },
+    "piece=1": {
+      "model": "stardewcraft:block/joja/ruins/extension_shelf"
+    },
+    "piece=2": {
+      "model": "stardewcraft:block/joja/shelves/empty"
+    },
+    "piece=3": {
+      "model": "stardewcraft:block/joja/ruins/extension_shelf"
+    },
+    "piece=4": {
+      "model": "stardewcraft:block/joja/shelves/empty",
+      "y": 90
+    },
+    "piece=5": {
+      "model": "stardewcraft:block/joja/warehouse_scene/entrance_empty_basket"
+    },
+    "piece=6": {
+      "model": "stardewcraft:block/joja/ruins/extension_basket"
+    },
+    "piece=7": {
+      "model": "stardewcraft:block/joja/ruins/extension_basket"
+    },
+    "piece=8": {
+      "model": "stardewcraft:block/joja/ruins/extension_basket"
+    },
+    "piece=9": {
+      "model": "stardewcraft:block/joja/warehouse_scene/warehouse_shipping_small",
+      "y": 180
+    },
+    "piece=10": {
+      "model": "stardewcraft:block/joja/ruins/extension_fridge"
+    },
+    "piece=11": {
+      "model": "stardewcraft:block/joja/warehouse_scene/cold_case_0",
+      "y": 180
+    },
+    "piece=12": {
+      "model": "stardewcraft:block/joja/ruins/extension_open_case"
+    },
+    "piece=13": {
+      "model": "stardewcraft:block/joja/ruins/extension_open_case"
+    },
+    "piece=14": {
+      "model": "stardewcraft:block/joja/ruins/open_case",
+      "y": 180
+    },
+    "piece=15": {
+      "model": "stardewcraft:block/joja/warehouse_scene/stock_silver_can",
+      "y": 180
+    },
+    "piece=16": {
+      "model": "stardewcraft:block/joja/warehouse_scene/stock_red_bag",
+      "y": 180
+    },
+    "piece=17": {
+      "model": "stardewcraft:block/joja/warehouse_scene/stock_green_bottle",
+      "y": 180
+    },
+    "piece=18": {
+      "model": "stardewcraft:block/joja/ruins/tile_13"
+    },
+    "piece=19": {
+      "model": "stardewcraft:block/joja/ruins/tile_90"
+    },
+    "piece=20": {
+      "model": "stardewcraft:block/joja/ruins/tile_119"
+    },
+    "piece=21": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_0_0"
+    },
+    "piece=22": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_0_0"
+    },
+    "piece=23": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_0_1"
+    },
+    "piece=24": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_0_1"
+    },
+    "piece=25": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_1_0"
+    },
+    "piece=26": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_2_0"
+    },
+    "piece=27": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_1_0"
+    },
+    "piece=28": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_2_0"
+    },
+    "piece=29": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_2_1"
+    },
+    "piece=30": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_2_1"
+    },
+    "piece=31": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_0_0"
+    },
+    "piece=32": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_0_0"
+    },
+    "piece=33": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_0_1"
+    },
+    "piece=34": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_0_1"
+    },
+    "piece=35": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_1_0"
+    },
+    "piece=36": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_2_0"
+    },
+    "piece=37": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_1_0"
+    },
+    "piece=38": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_2_0"
+    },
+    "piece=39": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_2_1"
+    },
+    "piece=40": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_2_1"
+    },
+    "piece=41": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_0_1_1"
+    },
+    "piece=42": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_1_1_1"
+    },
+    "piece=43": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_3_1_1"
+    },
+    "piece=44": {
+      "model": "stardewcraft:block/joja/ruins/interior/frost_case_2_1_1"
+    },
+    "piece=45": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_0_0"
+    },
+    "piece=46": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_0_0"
+    },
+    "piece=47": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_0_0"
+    },
+    "piece=48": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_1_0"
+    },
+    "piece=49": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_1_0"
+    },
+    "piece=50": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_1_0"
+    },
+    "piece=51": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_0_1"
+    },
+    "piece=52": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_1_1"
+    },
+    "piece=53": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_0_1"
+    },
+    "piece=54": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_1_1"
+    },
+    "piece=55": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_0_1"
+    },
+    "piece=56": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_1_1"
+    },
+    "piece=57": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_2_0"
+    },
+    "piece=58": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_0_2_1"
+    },
+    "piece=59": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_2_0"
+    },
+    "piece=60": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_1_2_1"
+    },
+    "piece=61": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_2_0"
+    },
+    "piece=62": {
+      "model": "stardewcraft:block/joja/ruins/interior/listing_rack_2_2_1"
+    },
+    "piece=63": {
+      "model": "stardewcraft:block/joja/ruins/interior/end_tub_0_0_0"
+    },
+    "piece=64": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_0_0"
+    },
+    "piece=65": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_1_0"
+    },
+    "piece=66": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_0_0",
+      "y": 90
+    },
+    "piece=67": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_1_0",
+      "y": 90
+    },
+    "piece=68": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_0_0",
+      "y": 270
+    },
+    "piece=69": {
+      "model": "stardewcraft:block/joja/ruins/interior/island_run_0_1_0",
+      "y": 270
+    },
+    "piece=70": {
+      "model": "stardewcraft:block/joja/ruins/interior/stock_tray_0_0_0"
+    },
+    "piece=71": {
+      "model": "stardewcraft:block/joja/ruins/interior/broken_courses_0_0_0"
+    },
+    "piece=72": {
+      "model": "stardewcraft:block/joja/ruins/interior/packed_debris_0_0_0",
+      "y": 90
+    },
+    "piece=73": {
+      "model": "stardewcraft:block/joja/ruins/interior/fallen_stock_0_0_0",
+      "y": 90
+    },
+    "piece=74": {
+      "model": "stardewcraft:block/joja/ruins/interior/broken_courses_0_0_0",
+      "y": 180
+    },
+    "piece=75": {
+      "model": "stardewcraft:block/joja/ruins/interior/crushed_cans_0_0_0",
+      "y": 180
+    },
+    "piece=76": {
+      "model": "stardewcraft:block/joja/ruins/interior/broken_courses_0_0_0",
+      "y": 270
+    },
+    "piece=77": {
+      "model": "stardewcraft:block/joja/ruins/interior/brick_spill_0_0_0",
+      "y": 180
+    },
+    "piece=78": {
+      "model": "stardewcraft:block/joja/ruins/interior/fallen_stock_0_0_0",
+      "y": 270
+    },
+    "piece=79": {
+      "model": "stardewcraft:block/joja/ruins/interior/crushed_cans_0_0_0",
+      "y": 270
+    },
+    "piece=80": {
+      "model": "stardewcraft:block/joja/ruins/interior/packed_debris_0_0_0"
+    },
+    "piece=81": {
+      "model": "stardewcraft:block/joja/ruins/interior/brick_spill_0_0_0"
+    },
+    "piece=82": {
+      "model": "stardewcraft:block/joja/ruins/interior/crushed_cans_0_0_0"
+    },
+    "piece=83": {
+      "model": "stardewcraft:block/joja/ruins/interior/brick_spill_0_0_0",
+      "y": 270
+    },
+    "piece=84": {
+      "model": "stardewcraft:block/joja/ruins/interior/packed_debris_0_0_0",
+      "y": 180
+    },
+    "piece=85": {
+      "model": "stardewcraft:block/joja/ruins/interior/brick_spill_0_0_0",
+      "y": 90
+    },
+    "piece=86": {
+      "model": "stardewcraft:block/joja/ruins/interior/fallen_stock_0_0_0"
+    },
+    "piece=87": {
+      "model": "stardewcraft:block/joja/ruins/interior/broken_courses_0_0_0",
+      "y": 90
+    },
+    "piece=88": {
+      "model": "stardewcraft:block/joja/ruins/interior/packed_debris_0_0_0",
+      "y": 270
+    },
+    "piece=89": {
+      "model": "stardewcraft:block/joja/ruins/interior/crushed_cans_0_0_0",
+      "y": 90
+    },
+    "piece=90": {
+      "model": "stardewcraft:block/joja/ruins/interior/fallen_stock_0_0_0",
+      "y": 180
+    },
+    "piece=91": {
+      "model": "stardewcraft:block/joja/ruins/interior/wall_return_0_0_0"
+    },
+    "piece=92": {
+      "model": "stardewcraft:block/joja/ruins/interior/wall_return_0_0_0",
+      "y": 180
+    },
+    "piece=93": {
+      "model": "stardewcraft:block/joja/ruins/interior/wall_return_0_0_0",
+      "y": 270
+    },
+    "piece=94": {
+      "model": "stardewcraft:block/joja/ruins/interior/wall_return_0_0_0",
+      "y": 90
+    },
+    "piece=95": {
+      "model": "stardewcraft:block/joja/ruins/interior/roof_panel_0_0_0"
+    },
+    "piece=96": {
+      "model": "stardewcraft:block/joja/ruins/interior/refitted_corner"
+    }
+  }
+}

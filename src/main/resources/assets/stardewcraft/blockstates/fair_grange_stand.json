@@ -1,0 +1,139 @@
+{
+ "variants": {
+  "cell=0,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_0"
+  },
+  "cell=0,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_0",
+   "y": 90
+  },
+  "cell=0,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_0",
+   "y": 180
+  },
+  "cell=0,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_0",
+   "y": 270
+  },
+  "cell=1,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_1"
+  },
+  "cell=1,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_1",
+   "y": 90
+  },
+  "cell=1,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_1",
+   "y": 180
+  },
+  "cell=1,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_1",
+   "y": 270
+  },
+  "cell=2,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_2"
+  },
+  "cell=2,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_2",
+   "y": 90
+  },
+  "cell=2,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_2",
+   "y": 180
+  },
+  "cell=2,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_2",
+   "y": 270
+  },
+  "cell=3,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_3"
+  },
+  "cell=3,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_3",
+   "y": 90
+  },
+  "cell=3,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_3",
+   "y": 180
+  },
+  "cell=3,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_3",
+   "y": 270
+  },
+  "cell=4,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_4"
+  },
+  "cell=4,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_4",
+   "y": 90
+  },
+  "cell=4,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_4",
+   "y": 180
+  },
+  "cell=4,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_4",
+   "y": 270
+  },
+  "cell=5,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_5"
+  },
+  "cell=5,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_5",
+   "y": 90
+  },
+  "cell=5,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_5",
+   "y": 180
+  },
+  "cell=5,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_5",
+   "y": 270
+  },
+  "cell=6,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_6"
+  },
+  "cell=6,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_6",
+   "y": 90
+  },
+  "cell=6,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_6",
+   "y": 180
+  },
+  "cell=6,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_6",
+   "y": 270
+  },
+  "cell=7,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_7"
+  },
+  "cell=7,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_7",
+   "y": 90
+  },
+  "cell=7,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_7",
+   "y": 180
+  },
+  "cell=7,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_7",
+   "y": 270
+  },
+  "cell=8,facing=north": {
+   "model": "stardewcraft:block/festival/grange/stand_8"
+  },
+  "cell=8,facing=east": {
+   "model": "stardewcraft:block/festival/grange/stand_8",
+   "y": 90
+  },
+  "cell=8,facing=south": {
+   "model": "stardewcraft:block/festival/grange/stand_8",
+   "y": 180
+  },
+  "cell=8,facing=west": {
+   "model": "stardewcraft:block/festival/grange/stand_8",
+   "y": 270
+  }
+ }
+}

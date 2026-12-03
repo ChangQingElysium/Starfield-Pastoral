@@ -1,0 +1,19 @@
+{
+  "output": "stardewcraft:blue_grass_starter",
+  "output_count": 1,
+  "ingredients": [
+    {
+      "item": "stardewcraft:fiber",
+      "count": 25
+    },
+    {
+      "item": "stardewcraft:moss",
+      "count": 10
+    },
+    {
+      "item": "stardewcraft:mystic_syrup",
+      "count": 1
+    }
+  ],
+  "legacy_unlock_condition": "null"
+}

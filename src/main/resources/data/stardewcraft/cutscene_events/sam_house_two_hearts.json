@@ -1,0 +1,126 @@
+{
+  "id": "sam_house_two_hearts",
+  "legacy_ids": ["44"],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "samhouse",
+    "area_min": [-32, 38, 18],
+    "area_max": [-6, 42, 44]
+  },
+  "preconditions": [
+    { "type": "not_saw_event", "id": "sam_house_two_hearts" },
+    { "type": "friendship", "npc": "sam", "min": 500 },
+    { "type": "npc_present", "npc": "sam", "area_min": [-32, 38, 18], "area_max": [-6, 42, 44] }
+  ],
+  "commands": [
+    { "cmd": "lock_player" },
+    { "cmd": "fade", "mode": "out", "ticks": 10 },
+    { "cmd": "hide_npc", "npc_id": "sam" },
+    { "cmd": "hide_npc", "npc_id": "sebastian" },
+    { "cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -29.5, "y": 38, "z": 42.5, "facing": 180, "relative": false },
+    { "cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "x": -12.4, "y": 39, "z": 28.13, "facing": 90, "relative": false },
+    { "cmd": "spawn_actor", "actor": "sebastian", "npc_id": "sebastian", "x": -11.0, "y": 39, "z": 29.66, "facing": 0, "relative": false },
+    { "cmd": "skippable" },
+    { "cmd": "animate", "actor": "sam", "anim": "sam_guitar", "loop": true },
+    { "cmd": "animate", "actor": "sebastian", "anim": "keyboard_rehearsal", "loop": false },
+    { "cmd": "camera", "x": -27.1, "y": 39.8, "z": 41.4, "yaw": 154, "pitch": 19, "relative": false },
+    { "cmd": "music", "track": "MUSIC_SAM_PRACTICE", "loop": false },
+    { "cmd": "fade", "mode": "in", "ticks": 16 },
+
+    { "cmd": "move_actor", "actor": "farmer", "x": -29.5, "y": 38, "z": 34.5, "ticks": 42, "relative": false },
+    { "cmd": "camera", "x": -26.0, "y": 40.15, "z": 36.6, "yaw": -72, "pitch": 19, "relative": false },
+    { "cmd": "move_actor", "actor": "farmer", "x": -23.32, "y": 38, "z": 34.5, "ticks": 32, "relative": false },
+    { "cmd": "move_actor", "actor": "farmer", "x": -22.84, "y": 38.5, "z": 34.5, "ticks": 4, "relative": false },
+    { "cmd": "move_actor", "actor": "farmer", "x": -22.35, "y": 39, "z": 34.5, "ticks": 4, "relative": false },
+    { "cmd": "move_actor", "actor": "farmer", "x": -18.5, "y": 39, "z": 34.5, "ticks": 21, "relative": false },
+    { "cmd": "pause", "ticks": 10 },
+    { "cmd": "door", "x": -19, "y": 39, "z": 32, "open": true },
+    { "cmd": "move_actor", "actor": "farmer", "x": -18.5, "y": 39, "z": 28.5, "ticks": 31, "relative": false },
+    { "cmd": "door", "x": -19, "y": 39, "z": 32, "open": false },
+    { "cmd": "camera", "x": -15.2, "y": 40.85, "z": 27.6, "yaw": -58, "pitch": 24, "relative": false },
+    { "cmd": "move_actor", "actor": "farmer", "x": -15.45, "y": 39, "z": 28.5, "ticks": 16, "relative": false },
+    { "cmd": "face_actor", "actor": "farmer", "yaw": -83 },
+    { "cmd": "pause", "ticks": 180 },
+
+    { "cmd": "animate", "actor": "sam", "anim": "idle" },
+    { "cmd": "animate", "actor": "sebastian", "anim": "keyboard_rehearsal_release" },
+    { "cmd": "pause", "ticks": 20 },
+    { "cmd": "animate", "actor": "sebastian", "anim": "idle" },
+    { "cmd": "face_actor", "actor": "sam", "yaw": 57 },
+    { "cmd": "pause", "ticks": 16 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.two_hearts.greeting" },
+    { "cmd": "move_actor", "actor": "farmer", "x": -13.9, "y": 39, "z": 28.5, "ticks": 20, "relative": false },
+    { "cmd": "face_actor", "actor": "farmer", "yaw": -80 },
+    { "cmd": "face_actor", "actor": "sebastian", "yaw": 90 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.two_hearts.band" },
+    { "cmd": "pause", "ticks": 10 },
+    { "cmd": "emote", "actor": "sebastian", "emote": "sad" },
+    { "cmd": "face_actor", "actor": "sam", "yaw": 0 },
+    { "cmd": "pause", "ticks": 10 },
+    { "cmd": "emote", "actor": "sam", "emote": "exclamation" },
+    { "cmd": "face_actor", "actor": "sam", "yaw": 57 },
+    {
+      "cmd": "question",
+      "text": "event.sam.two_hearts.question",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.sam.two_hearts.pop",
+          "commands": [
+            { "cmd": "record_dialogue_answer", "id": "76" },
+            { "cmd": "add_friendship", "npc": "sam", "points": 50 },
+            { "cmd": "speak", "npc_id": "sam", "text": "stardewcraft.npc.sam.event_band1" }
+          ]
+        },
+        {
+          "text": "event.sam.two_hearts.rock",
+          "commands": [
+            { "cmd": "record_dialogue_answer", "id": "77" },
+            { "cmd": "add_friendship", "npc": "sam", "points": 50 },
+            { "cmd": "speak", "npc_id": "sam", "text": "stardewcraft.npc.sam.event_band2" }
+          ]
+        },
+        {
+          "text": "event.sam.two_hearts.dance",
+          "commands": [
+            { "cmd": "record_dialogue_answer", "id": "78" },
+            { "cmd": "add_friendship", "npc": "sam", "points": 50 },
+            { "cmd": "speak", "npc_id": "sam", "text": "stardewcraft.npc.sam.event_band3" }
+          ]
+        },
+        {
+          "text": "event.sam.two_hearts.country",
+          "commands": [
+            { "cmd": "record_dialogue_answer", "id": "79" },
+            { "cmd": "add_friendship", "npc": "sam", "points": 50 },
+            { "cmd": "speak", "npc_id": "sam", "text": "stardewcraft.npc.sam.event_band4" }
+          ]
+        }
+      ]
+    },
+    { "cmd": "move_actor", "actor": "sam", "x": -12.25, "y": 39, "z": 29.6, "ticks": 25, "relative": false },
+    { "cmd": "face_actor", "actor": "sam", "yaw": -87 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.two_hearts.ask_sebastian" },
+    { "cmd": "pause", "ticks": 6 },
+    { "cmd": "face_actor", "actor": "sebastian", "yaw": 0 },
+    { "cmd": "pause", "ticks": 6 },
+    { "cmd": "face_actor", "actor": "sebastian", "yaw": 95 },
+    { "cmd": "speak", "npc_id": "sebastian", "text": "event.sam.two_hearts.agree" },
+    { "cmd": "pause", "ticks": 10 },
+    { "cmd": "move_actor", "actor": "sam", "x": -12.4, "y": 39, "z": 28.13, "ticks": 25, "relative": false },
+    { "cmd": "face_actor", "actor": "sam", "yaw": 57 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.two_hearts.thanks" },
+    { "cmd": "face_actor", "actor": "sam", "yaw": 0 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.two_hearts.drums" },
+    { "cmd": "pause", "ticks": 10 },
+    { "cmd": "fade", "mode": "out", "ticks": 8 },
+    { "cmd": "remove_actor", "actor": "farmer" },
+    { "cmd": "remove_actor", "actor": "sam" },
+    { "cmd": "remove_actor", "actor": "sebastian" },
+    { "cmd": "show_npc", "npc_id": "sam" },
+    { "cmd": "show_npc", "npc_id": "sebastian" },
+    { "cmd": "unlock_player" },
+    { "cmd": "end" }
+  ]
+}

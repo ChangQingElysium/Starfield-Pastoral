@@ -1,0 +1,380 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base_dye"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left_dye"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right_dye"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid_dye"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base_dye",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left_dye",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right_dye",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid_dye",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base_dye",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left_dye",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right_dye",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid_dye",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_base_dye",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "false",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_left_dye",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_right_dye",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "true",
+        "color": "!21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/lawn_seating/worn_mid_dye",
+        "y": 270
+      }
+    }
+  ]
+}

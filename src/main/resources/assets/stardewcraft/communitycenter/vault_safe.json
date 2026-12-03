@@ -1,0 +1,164 @@
+{
+  "safe_box": [
+    {
+      "model": "stardewcraft:block/communitycenter/vault_legacy_safe_box",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "broken_safe_box": [
+    {
+      "model": "stardewcraft:block/communitycenter/vault_legacy_broken_safe_box",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "closed": [
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_closed_0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_closed_1",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_closed_2",
+      "offset": [
+        23,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_closed_3",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_closed_4",
+      "offset": [
+        32,
+        16,
+        0
+      ]
+    }
+  ],
+  "open": [
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_1",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_2",
+      "offset": [
+        16,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_3",
+      "offset": [
+        23,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_4",
+      "offset": [
+        23,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_5",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_open_6",
+      "offset": [
+        32,
+        16,
+        0
+      ]
+    }
+  ],
+  "broken": [
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_broken_0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_broken_1",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_broken_2",
+      "offset": [
+        21,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_broken_3",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/vault_safe_broken_4",
+      "offset": [
+        32,
+        16,
+        0
+      ]
+    }
+  ]
+}

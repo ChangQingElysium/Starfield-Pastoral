@@ -1,0 +1,55 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+  },
+  "children": {
+    "fittings_57_0": {
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "shell": "minecraft:block/blue_stained_glass",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          -0.382683432365,
+          0.923879532511
+        ],
+        "translation": [
+          -0.3683757848,
+          0.4384583063,
+          0.445
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            8.0,
+            4.5,
+            7.0
+          ],
+          "to": [
+            8.0,
+            11.5,
+            9.0
+          ],
+          "faces": {
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

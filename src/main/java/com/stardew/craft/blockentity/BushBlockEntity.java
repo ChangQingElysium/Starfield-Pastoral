@@ -16,6 +16,18 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class BushBlockEntity extends BlockEntity implements AnimatedModel {
+    private long shakeStarted = Long.MIN_VALUE;
+
+    public void startPresentationShake(long gameTime) {
+        shakeStarted = gameTime;
+    }
+
+    public float presentationTilt(long gameTime, float partialTick) {
+        if (shakeStarted == Long.MIN_VALUE || gameTime - shakeStarted >= 12) return 0;
+        double t = gameTime - shakeStarted + partialTick;
+        return (float)(8 * Math.sin(t * 1.15) * Math.pow(1 - t / 12, 2));
+    }
+
     private static final String TAG_LAST_HARVEST_ABSOLUTE_DAY = "lastHarvestAbsoluteDay";
 
     private int lastHarvestAbsoluteDay = Integer.MIN_VALUE;

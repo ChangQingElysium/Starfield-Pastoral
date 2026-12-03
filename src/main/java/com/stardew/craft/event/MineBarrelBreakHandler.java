@@ -3,8 +3,10 @@ package com.stardew.craft.event;
 import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.mine.MineBarrelBlock;
+import com.stardew.craft.gingerisland.VolcanoCanisterBlock;
 import com.stardew.craft.block.mine.MineIceDebrisBlock;
 import com.stardew.craft.block.mine.MineGroundWeedsBlock;
+import com.stardew.craft.gingerisland.CaveCosmeticPlantBlock;
 import com.stardew.craft.combat.StardewWeaponAreaAttack;
 import com.stardew.craft.combat.WeaponStats;
 import com.stardew.craft.combat.WeaponType;
@@ -43,7 +45,9 @@ public final class MineBarrelBreakHandler {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !canSwing(player)
-                || !(player.level().getBlockState(event.getPos()).getBlock() instanceof MineBarrelBlock
+                || !(VolcanoCanisterBlock.managed(player.serverLevel(),event.getPos(),player.level().getBlockState(event.getPos()))
+                || player.level().getBlockState(event.getPos()).getBlock() instanceof CaveCosmeticPlantBlock
+                || player.level().getBlockState(event.getPos()).getBlock() instanceof MineBarrelBlock
                 || player.level().getBlockState(event.getPos()).getBlock() instanceof MineIceDebrisBlock
                 || player.level().getBlockState(event.getPos()).getBlock() instanceof MineGroundWeedsBlock)) return;
         if (event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START)
@@ -122,23 +126,29 @@ public final class MineBarrelBreakHandler {
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS)
                     bone.breakByWeapon();
             }
+            for (var spell : level.getEntitiesOfClass(com.stardew.craft.entity.projectile.SkeletonSpellEntity.class, bounds)) {
+                Vec3 center = spell.getBoundingBox().getCenter();
+                if (contains.test(center) && level.clip(new ClipContext(origin, center,
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS)
+                    spell.breakByWeapon();
+            }
         }
         var mains = new LinkedHashSet<BlockPos>();
         for (BlockPos cell : BlockPos.betweenClosed(BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ),
                 BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ))) {
             var state = level.getBlockState(cell);
-            if (!(state.getBlock() instanceof MineBarrelBlock) && !(state.getBlock() instanceof MineIceDebrisBlock)
-                    && !(state.getBlock() instanceof MineGroundWeedsBlock)) continue;
+            if (!VolcanoCanisterBlock.managed(level,cell,state) && !(state.getBlock() instanceof MineBarrelBlock) && !(state.getBlock() instanceof MineIceDebrisBlock)
+                    && !(state.getBlock() instanceof MineGroundWeedsBlock) && !(state.getBlock() instanceof CaveCosmeticPlantBlock)) continue;
             Vec3 center = Vec3.atCenterOf(cell);
             if (!contains.test(center)) continue;
-            BlockPos main = state.getBlock() instanceof MineBarrelBlock block ? block.findMainPos(level, cell, state) : cell;
+            BlockPos main = state.getBlock() instanceof com.stardew.craft.block.decor.MapDecorStaticBlock block ? block.findMainPos(level, cell, state) : cell;
             if (main == null) continue;
             if (!player.isCreative() && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
                     && !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(player, main)) continue;
             var hit = level.clip(new ClipContext(origin, center, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
             if (hit.getType() != HitResult.Type.MISS) {
                 var hitState = level.getBlockState(hit.getBlockPos());
-                BlockPos hitMain = hitState.getBlock() instanceof MineBarrelBlock hitBlock
+                BlockPos hitMain = hitState.getBlock() instanceof com.stardew.craft.block.decor.MapDecorStaticBlock hitBlock
                         ? hitBlock.findMainPos(level, hit.getBlockPos(), hitState)
                         : (hitState.getBlock() instanceof MineIceDebrisBlock || hitState.getBlock() instanceof MineGroundWeedsBlock) ? hit.getBlockPos() : null;
                 if (!main.equals(hitMain)) continue;
@@ -146,9 +156,16 @@ public final class MineBarrelBreakHandler {
             mains.add(main.immutable());
         }
         for (BlockPos main : mains) {
-            if (level.getBlockState(main).getBlock() instanceof MineIceDebrisBlock) MineIceDebrisBlock.breakBy(level, main, player);
+            if (VolcanoCanisterBlock.managed(level,main,level.getBlockState(main))) VolcanoCanisterBlock.strike(level,main,player,false);
+            else if (level.getBlockState(main).getBlock() instanceof MineIceDebrisBlock) MineIceDebrisBlock.breakBy(level, main, player);
             else if (level.getBlockState(main).getBlock() instanceof MineGroundWeedsBlock) MineGroundWeedsBlock.breakBy(level, main, player, true);
-            else MineBarrelBlock.breakBy(level, main, player);
+            else if (level.getBlockState(main).getBlock() instanceof CaveCosmeticPlantBlock) {
+                var stack = player.getMainHandItem();
+                if (stack.getItem() instanceof IStardewWeapon) {
+                    var type = WeaponStats.fromItemStack(stack).getWeaponType();
+                    if (type == WeaponType.SWORD || type == WeaponType.DAGGER) CaveCosmeticPlantBlock.cut(level,main,player);
+                } else if (stack.getItem() instanceof SwordItem) CaveCosmeticPlantBlock.cut(level,main,player);
+            } else MineBarrelBlock.breakBy(level, main, player);
         }
     }
 

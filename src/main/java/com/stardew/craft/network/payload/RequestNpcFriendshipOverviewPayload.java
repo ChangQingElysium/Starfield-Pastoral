@@ -109,7 +109,8 @@ public record RequestNpcFriendshipOverviewPayload() implements CustomPacketPaylo
                 gifts,
                 giftedToday,
                 talkedToday,
-                metOrder
+                metOrder, state.isDating(), state.weddingDay(), state.isMarried(),
+                friendshipManager.socialRelationship(player.getUUID(), normalizedNpcId, state)
             ));
         }
 
@@ -121,6 +122,18 @@ public record RequestNpcFriendshipOverviewPayload() implements CustomPacketPaylo
             friendshipManager.setDirty();
         }
         PacketDistributor.sendToPlayer(player, new SyncNpcFriendshipOverviewPayload(rows));
+        com.stardew.craft.npc.runtime.FarmerSocialOverview.send(player);
+        com.stardew.craft.npc.runtime.ChildSocialOverview.send(player);
+    }
+
+    /** Viewers already reading the menu need the new public status without closing it. */
+    public static void refreshOpenMenus(net.minecraft.server.MinecraftServer server, java.util.UUID... alreadySent) {
+        var excluded = List.of(alreadySent);
+        for (var viewer : server.getPlayerList().getPlayers()) {
+            if (viewer.containerMenu instanceof com.stardew.craft.menu.StardewGameMenu && !excluded.contains(viewer.getUUID())) {
+                sendOverviewTo(viewer);
+            }
+        }
     }
 
     private static int currentDayKey() {

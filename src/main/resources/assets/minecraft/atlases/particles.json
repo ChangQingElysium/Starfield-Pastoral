@@ -1,0 +1,22 @@
+{
+  "sources": [{
+    "type": "minecraft:unstitch",
+    "resource": "stardewcraft:gui/cursors",
+    "divisor_x": 704,
+    "divisor_y": 2256,
+    "regions": [
+      {"sprite": "stardewcraft:krobus_magic_seal_0", "x": 666, "y": 1851, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:krobus_magic_seal_1", "x": 674, "y": 1851, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:krobus_magic_seal_2", "x": 682, "y": 1851, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:krobus_magic_seal_3", "x": 690, "y": 1851, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_0", "x": 276, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_1", "x": 284, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_2", "x": 292, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_3", "x": 300, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_4", "x": 308, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_5", "x": 316, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_flame_6", "x": 324, "y": 1965, "width": 8, "height": 8},
+      {"sprite": "stardewcraft:caldera_steam", "x": 372, "y": 1956, "width": 10, "height": 10}
+    ]
+  }]
+}

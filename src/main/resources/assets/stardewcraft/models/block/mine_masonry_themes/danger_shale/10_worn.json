@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/mine_masonry_themes/danger_shale/10",
+  "textures": {
+    "stone": "stardewcraft:block/mine/masonry_themes/danger_shale/slate_worn"
+  }
+}

@@ -21,6 +21,7 @@
     },
     {
       "type": "mail",
+      "farm_mail": true,
       "mail": "robinResource"
     }
   ],

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/festival/festival_egg_basket"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/festival/shopping_basket_particle_empty"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/festival/festival_egg_basket",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/festival/shopping_basket_particle_empty"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/festival/festival_egg_basket",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/festival/shopping_basket_particle_empty"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/festival/festival_egg_basket",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/festival/shopping_basket_particle_empty"
+    }
+  }
+}

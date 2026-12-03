@@ -90,10 +90,12 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         tipTextW = ui(TIP_WIDTH_SDV - TIP_BOX_PADDING_SDV);
         Component d1 = Component.translatable(descKey(icon1));
         Component d2 = Component.translatable(descKey(icon2));
-        tip1 = this.font.split(d1, tipTextW);
-        tip2 = this.font.split(d2, tipTextW);
+        // ChooseFromIconsMenu.cs:158: hover text parsed and drawn with Game1.smallFont.
+        net.minecraft.client.gui.Font smallFont = StardewFonts.small();
+        tip1 = smallFont.split(d1, tipTextW);
+        tip2 = smallFont.split(d2, tipTextW);
 
-        int textH = Math.max(tip1.size(), tip2.size()) * StardewFonts.lineHeight(this.font);
+        int textH = Math.max(tip1.size(), tip2.size()) * StardewFonts.lineHeight(smallFont);
         tipBoxH = textH + ui(TIP_BOX_PADDING_SDV);
 
         slotW = Math.max(ui(ICON_BACK_SDV), ui(TIP_WIDTH_SDV));
@@ -102,9 +104,9 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         int totalW = slotW * 2 + ui(ICON_SPACING_SDV);
         Component heading = StardewFonts.title(title);
         Component source = Component.translatable("stardewcraft.mastery.dwarf_statue.source");
-        panelW = Math.max(totalW + ui(80), Math.max(font.width(heading), font.width(source)) + ui(48));
+        panelW = Math.max(totalW + ui(80), Math.max(font.width(heading), smallFont.width(source)) + ui(48));
         int sourceOffset = ui(24) + (int) Math.ceil(StardewFonts.lineHeight(StardewFonts.Role.SPRITE_TEXT_COLORED)) + ui(12);
-        int headerHeight = sourceOffset + StardewFonts.lineHeight(font) + ui(24);
+        int headerHeight = sourceOffset + StardewFonts.lineHeight(smallFont) + ui(24);
         panelH = headerHeight + slotH + ui(40);
         panelX = this.width / 2 - panelW / 2;
         panelY = this.height / 2 - panelH / 2;
@@ -145,8 +147,9 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         Component source = Component.translatable("stardewcraft.mastery.dwarf_statue.source");
         int tw = this.font.width(title);
         g.drawString(this.font, title, panelX + panelW / 2 - tw / 2, panelY + ui(24), 0x000000, false);
-        int sw = this.font.width(source);
-        g.drawString(this.font, source, panelX + panelW / 2 - sw / 2, sourceY, 0x554433, false);
+        net.minecraft.client.gui.Font smallFont = StardewFonts.small();
+        int sw = smallFont.width(source);
+        g.drawString(smallFont, source, panelX + panelW / 2 - sw / 2, sourceY, 0x554433, false);
 
         // 计算 hover（基于背框 84×84 命中即可，不含描述）
         int backSz = ui(ICON_BACK_SDV);
@@ -202,8 +205,8 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         int textX = boxX + ui(TIP_BOX_PADDING_SDV / 2);
         int textY = boxY + ui(TIP_BOX_PADDING_SDV / 2);
         for (FormattedCharSequence line : tip) {
-            g.drawString(this.font, line, textX, textY, 0x1A1A2B, false); // SDV (26, 26, 43)
-            textY += StardewFonts.lineHeight(this.font);
+            g.drawString(StardewFonts.small(), line, textX, textY, 0x1A1A2B, false); // SDV (26, 26, 43)
+            textY += StardewFonts.lineHeight(StardewFonts.small());
         }
     }
 

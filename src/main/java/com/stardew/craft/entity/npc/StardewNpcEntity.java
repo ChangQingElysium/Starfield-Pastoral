@@ -32,6 +32,7 @@ import net.minecraft.util.Mth;
 @SuppressWarnings("null")
 public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     private static final int INVALID_ID_GRACE_TICKS = 40;
+    private static final EntityDataAccessor<Boolean> DATA_BEACH_ATTIRE = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_NPC_ID = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<CompoundTag> DATA_MOTION_PROFILE = SynchedEntityData.defineId(StardewNpcEntity.class,EntityDataSerializers.COMPOUND_TAG);
     private long motionRevision = -1;
@@ -40,6 +41,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     private static final EntityDataAccessor<CompoundTag> DATA_ATTENTION = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Long> DATA_GUITAR_START = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<String> DATA_NATIVE_ACTIVITY = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<CompoundTag> DATA_STAGED_ANIMATION = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> DATA_SCHEDULE_ACTIVITY = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private final com.stardew.craft.npc.animation.NpcScheduleActivity scheduleActivity = new com.stardew.craft.npc.animation.NpcScheduleActivity(this);
     private final SamAttentionController attention = new SamAttentionController(this);
@@ -78,7 +80,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         // Keep AI loop enabled so MC navigation/pathfinder can run.
         this.setNoAi(false);
         this.setPathfindingMalus(BlockPathTypes.WATER, -1.0F);
-        this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, -1.0F);
+        this.setPathfindingMalus(BlockPathTypes.WATER_BORDER, 16.0F);
         this.setPathfindingMalus(BlockPathTypes.LAVA, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
         this.setPathfindingMalus(BlockPathTypes.DANGER_FIRE, -1.0F);
@@ -131,12 +133,14 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_MOTION_PROFILE,new CompoundTag());
+        this.entityData.define(DATA_BEACH_ATTIRE, false);
         this.entityData.define(DATA_NPC_ID, "");
         this.entityData.define(DATA_IS_WALKING, false);
         this.entityData.define(DATA_HAS_WALK_ANIMATION, false);
         this.entityData.define(DATA_ATTENTION, new CompoundTag());
         this.entityData.define(DATA_GUITAR_START, -1L);
         this.entityData.define(DATA_NATIVE_ACTIVITY, "");
+        this.entityData.define(DATA_STAGED_ANIMATION, new CompoundTag());
         this.entityData.define(DATA_SCHEDULE_ACTIVITY, new CompoundTag());
     }
 
@@ -148,16 +152,22 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        tag.putBoolean("ResortBeachAttire", wearsBeachAttire());
         tag.putString("NpcId", getNpcId());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        setBeachAttire(tag.getBoolean("ResortBeachAttire"));
         if (tag.contains("NpcId")) {
             setNpcId(tag.getString("NpcId"));
         }
     }
+
+    public boolean wearsBeachAttire() { return entityData.get(DATA_BEACH_ATTIRE); }
+
+    public void setBeachAttire(boolean beach) { entityData.set(DATA_BEACH_ATTIRE, beach); }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
@@ -222,7 +232,19 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     }
 
     @Override
+    public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps, boolean teleport) {
+        // A client cannot advance interpolation while the old portal chunk is unloaded.
+        if (level().isClientSide && (distanceToSqr(x, y, z) >= 256 || !level().hasChunkAt(blockPosition()))) {
+            moveTo(x, y, z, yaw, pitch);
+            steps = 0;
+        }
+        super.lerpTo(x, y, z, yaw, pitch, steps, teleport);
+    }
+
+    @Override
     public void tick() {
+        if (level() instanceof net.minecraft.server.level.ServerLevel serverLevel && "robin".equals(getNpcId()))
+            com.stardew.craft.building.runtime.RobinHammer.tickFarmhouse(serverLevel,this);
         if (this.isNoGravity() && !this.getTags().contains(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG)) {
             this.setNoGravity(false);
         }
@@ -260,6 +282,9 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         }
         super.tick();
         if (!this.level().isClientSide) {
+            if (wearsBeachAttire() && !com.stardew.craft.gingerisland.IslandClimate.contains(level().dimension(),blockPosition()))
+                setBeachAttire(false);
+            com.stardew.craft.npc.runtime.WornShortsReaction.tick(this);
             // Refresh after data-pack reloads as well as when an observer first tracks this NPC.
             syncAnimationCapabilities();
             if (tickCount % 20 == 0) com.stardew.craft.npc.runtime.NpcActorPersistence.capture(this);
@@ -291,7 +316,8 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
             }
             // Festival staging stops the daily schedule, but an accepted conversation still
             // owns its turn/hold/return sequence. Higher-priority scene takeovers can revoke it.
-            boolean dialogue = (isFacingOverrideActive() || NpcInteractionService.isDialogueMovementLocked(getNpcId()))
+            boolean dialogue = (isFacingOverrideActive() || NpcInteractionService.isDialogueMovementLocked(getNpcId())
+                    && !continuesActivityDuringConversation())
                     && com.stardew.craft.npc.runtime.NpcExecutionCoordinator.claim(this,
                             com.stardew.craft.npc.runtime.NpcExecutionCoordinator.DIALOGUE,80,2) >= 0;
             if (autonomous || dialogue) {
@@ -314,6 +340,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     /** Cancel autonomous callbacks on ownership transfer without revoking the new owner's lease. */
     public void cancelAutonomousActions() {
         scheduleActivity.cancel();
+        com.stardew.craft.npc.runtime.WornShortsReaction.cancel(this);
         attention.cancel();
         if(!level().isClientSide) NpcInteractionService.cancelNpcSessions(getNpcId());
         facingOnComplete=null;
@@ -323,9 +350,34 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     public long getGuitarStartTick() { return entityData.get(DATA_GUITAR_START); }
     public long getNativeActivityStartTick() { return getGuitarStartTick(); }
     public SamActivity getNativeActivity() { return SamActivity.fromAnimation(entityData.get(DATA_NATIVE_ACTIVITY)); }
+    public static boolean isSaloonDance(String activity) {
+        return activity.equals("robin:dance") || activity.equals("demetrius:dance");
+    }
+    public boolean continuesActivityDuringConversation() {
+        String activity = getScheduleActivityEvent().getString("definition");
+        return com.stardew.craft.npc.runtime.SpousePatio.POINT.equals(getScheduleActivityEvent().getString("point"))
+                || activity.startsWith("resort:") || activity.equals("caroline:exercise")
+                || activity.equals("demetrius:hazmat") || isSaloonDance(activity);
+    }
     public boolean isPlayingNativeActivity() { return !getScheduleActivityEvent().isEmpty() || getNativeActivity() != null && getNativeActivityStartTick() >= 0; }
     public boolean isNativeActivityMovementLocked() { return isPlayingNativeActivity() || scheduleActivity.isSettling(); }
     public boolean isPlayingGuitar() { return isPlayingNativeActivity() && getNativeActivity() == SamActivity.GUITAR; }
+
+    public CompoundTag getStagedAnimation() { return entityData.get(DATA_STAGED_ANIMATION); }
+
+    public void setStagedAnimation(String asset, String clip, long start) {
+        CompoundTag event = new CompoundTag();
+        event.putString("asset", asset);
+        event.putString("clip", clip);
+        event.putLong("start", start);
+        entityData.set(DATA_STAGED_ANIMATION, event);
+    }
+
+    public void clearStagedAnimation(String clip) {
+        if (clip.equals(getStagedAnimation().getString("clip"))) {
+            entityData.set(DATA_STAGED_ANIMATION, new CompoundTag());
+        }
+    }
 
     public CompoundTag getScheduleActivityEvent() { return entityData.get(DATA_SCHEDULE_ACTIVITY); }
     public void setScheduleActivityEvent(CompoundTag event) {
@@ -735,9 +787,13 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         if ("gil".equals(npcId) || "henchman".equals(npcId) || "bouncer".equals(npcId)) {
             return;
         }
-        if (entity instanceof StardewNpcEntity other
-                && com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(this)
-                && com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(other)) return;
+        if (entity instanceof StardewNpcEntity other) {
+            // An activity with a furniture anchor plays and ends at a fixed approach.
+            // A neighboring actor passing that approach must leave it in place.
+            if (getScheduleActivityEvent().contains("block") || other.getScheduleActivityEvent().contains("block")) return;
+            if (com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(this)
+                    && com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(other)) return;
+        }
         super.doPush(entity);
     }
 

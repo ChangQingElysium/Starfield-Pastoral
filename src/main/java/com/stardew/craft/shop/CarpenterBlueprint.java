@@ -63,7 +63,7 @@ public record CarpenterBlueprint(
         }
         if (com.stardew.craft.building.runtime.UtilityBuildings.managed(id)) {
             tag.putInt("ManagerPrice", com.stardew.craft.building.runtime.PrefabDefinitions.get(id).managerPrice());
-            tag.putBoolean("ChooseRoute", !blueprint.definition().upgrade() && !com.stardew.craft.building.runtime.FishPondPrefabs.isPond(id));
+            tag.putBoolean("ChooseRoute", !blueprint.definition().upgrade() && !com.stardew.craft.building.runtime.UtilityBuildings.prefabOnly(id));
             var rules=com.stardew.craft.animal.model.AnimalBuildingTierDefinitions.find(id.getNamespace().equals("stardewcraft")?id.getPath():id.toString(),tier);
             tag.putInt("Capacity", rules==null?0:rules.capacity());
             tag.putInt("Tier", tier);tag.putString("ArtFamily",id.toString());
@@ -83,7 +83,8 @@ public record CarpenterBlueprint(
     }
 
     public Component description() {
-        return Component.translatable(descriptionKey);
+        return presentation.contains("AppearanceHouse") ? Component.translatable(descriptionKey,presentation.getString("Resident"))
+                : Component.translatable(descriptionKey);
     }
 
     public static CarpenterBlueprint from(StardewBuildingBlueprint blueprint) {

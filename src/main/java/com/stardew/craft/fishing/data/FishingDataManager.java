@@ -1,5 +1,11 @@
 package com.stardew.craft.fishing.data;
 
+import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
+import com.stardew.craft.util.StardewDeterministicRandom;
+import com.stardew.craft.gingerisland.NorthExcavation;
+import com.stardew.craft.gingerisland.GourmandIslandRoom;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.SoutheastBeachPassage;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -185,6 +191,11 @@ public final class FishingDataManager {
 		if (!isStardewFishingDimension(level)) {
 			return queryLocation != null ? Optional.empty() : Optional.of(new FishSelection(getRandomJunk(random), 0, 0, 0, 0, true));
 		}
+        if (queryLocation == null) {
+            boolean cabin = NightMarketSubmarineService.inOpenCabin(player);
+            boolean pool = NightMarketSubmarineService.atFishingPool(level, bobberPos);
+            if (cabin != pool || (pool && !NightMarketSubmarineService.fishingAllowed(level))) return Optional.empty();
+        }
 		Optional<ItemStack> secretNote25Catch = queryLocation != null ? Optional.empty() : com.stardew.craft.secretnote.SecretNote25Service
 				.tryCreateNecklaceCatch(player, level, bobberPos);
 		if (secretNote25Catch.isPresent()) {
@@ -205,7 +216,7 @@ public final class FishingDataManager {
 		boolean usingGoodBait = isUsingGoodBait(rodStack);
 		String baitTargetFishId = getTargetedBaitFishId(rodStack);
 		Holder<Biome> worldBiomeHolder = queryLocation == null
-				? level.getBiome(bobberPos)
+				? fishingBiome(level, level.getBiome(bobberPos), bobberPos)
 				: biomeForLocationPool(level, queryLocation);
 		Optional<FishSelection> mineCatch = queryLocation != null ? Optional.empty() : trySelectVanillaMineCatch(
 				worldBiomeHolder, isTrainingRod, fishingLevel, effectiveDepth,
@@ -216,14 +227,15 @@ public final class FishingDataManager {
 		boolean fairFishingGame = queryLocation == null && com.stardew.craft.festival.fair.FairFishingGameService.isFishingGameActive(player);
 		boolean iceFishingContest = queryLocation == null && com.stardew.craft.festival.FestivalOfIceService.isFishingContestActive(player);
 		boolean festivalFishingGame = fairFishingGame || iceFishingContest;
-		if (queryLocation == null && !festivalFishingGame
+		boolean useFarmPools = queryLocation == null && !festivalFishingGame && !com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, bobberPos);
+		if (useFarmPools
 				&& isFourCornersFishingRegion(level, bobberPos)
 				&& playerData.hasMailFlag("cursed_doll")
 				&& !playerData.hasMailFlag("eric's_prank_1")
 				&& random.nextDouble() < 0.50D) {
 			return createSelectionForItem("stardewcraft:ancient_doll", true);
 		}
-		Optional<ForestFarmFishingRoll> forestFarmRoll = queryLocation == null && !festivalFishingGame
+		Optional<ForestFarmFishingRoll> forestFarmRoll = useFarmPools
 				? resolveForestFarmFishingRoll(level, bobberPos, random)
 				: Optional.empty();
 		if (forestFarmRoll.orElse(null) == ForestFarmFishingRoll.WOODSKIP) {
@@ -232,7 +244,7 @@ public final class FishingDataManager {
 		if (forestFarmRoll.orElse(null) == ForestFarmFishingRoll.JUNK) {
 			return Optional.of(new FishSelection(getRandomJunk(random), 0, 0, 0, 0, true));
 		}
-		Optional<BeachFarmFishingRoll> beachFarmRoll = queryLocation == null && !festivalFishingGame
+		Optional<BeachFarmFishingRoll> beachFarmRoll = useFarmPools
 				&& forestFarmRoll.isEmpty() ? resolveBeachFarmFishingRoll(level, bobberPos, random) : Optional.empty();
 		if (beachFarmRoll.orElse(null) == BeachFarmFishingRoll.SEAWEED) {
 			return createSelectionForItem("stardewcraft:seaweed", true);
@@ -246,14 +258,13 @@ public final class FishingDataManager {
 		if (beachFarmRoll.orElse(null) == BeachFarmFishingRoll.JUNK) {
 			return Optional.of(new FishSelection(getRandomJunk(random), 0, 0, 0, 0, true));
 		}
-		Optional<SpecialFarmFishingRoll> specialFarmRoll = queryLocation == null
-				&& !festivalFishingGame && forestFarmRoll.isEmpty() && beachFarmRoll.isEmpty()
+		Optional<SpecialFarmFishingRoll> specialFarmRoll = useFarmPools && forestFarmRoll.isEmpty() && beachFarmRoll.isEmpty()
 				? resolveSpecialFarmFishingRoll(level, bobberPos, random)
 				: Optional.empty();
 		if (specialFarmRoll.orElse(null) == SpecialFarmFishingRoll.JUNK) {
 			return Optional.of(new FishSelection(getRandomJunk(random), 0, 0, 0, 0, true));
 		}
-		Optional<String> riverlandFarmPool = queryLocation == null && !festivalFishingGame
+		Optional<String> riverlandFarmPool = useFarmPools
 				&& forestFarmRoll.isEmpty() && beachFarmRoll.isEmpty() && specialFarmRoll.isEmpty()
 				? resolveRiverlandFarmFishingPool(level, bobberPos, random)
 				: Optional.empty();
@@ -280,17 +291,15 @@ public final class FishingDataManager {
 				fairFishingGame,
 				iceFishingContest,
 				regularLocationKeys);
-		boolean nightMarketFishing = com.stardew.craft.festival.nightmarket.NightMarketSubmarineService
-				.isInsideSubmarineBounds(bobberPos)
-				|| hasBiomeTag(worldBiomeHolder, "stardewcraft:is_night_market");
-		boolean poolOnly = queryLocation == null && (festivalFishingGame || nightMarketFishing || useDesertFestivalPoolOnly(worldBiomeHolder));
+		// The passive market and submarine use GetFishFromLocationData, including Default's conditional drops.
+		boolean poolOnly = queryLocation == null && (festivalFishingGame || useDesertFestivalPoolOnly(worldBiomeHolder));
 
 		// 获取当前环境条件
-		boolean isRaining = com.stardew.craft.weather.WeatherManager.isRaining(level);
+		boolean isRaining = com.stardew.craft.weather.WeatherManager.isRaining(level, bobberPos);
 		// 直接使用 StardewTimeManager 的时间（HHMM, 600~2600），避免 MC dayTime 与
 		// 星露谷虚拟时间在自定义维度下不一致，且 MC→SDV 转换无法表示 24:00 之后的时刻。
 		int stardewTime = currentStardewTime();
-		String currentSeason = getCurrentSeason(level);
+		String currentSeason = currentSeasonAt(level, queryLocation == null ? bobberPos : null);
 
 		String fishAreaId = festivalFishingGame ? null : resolveVanillaFishAreaId(biomeHolder);
 		boolean farmWideLocationPool = farmLocationPool.isPresent();
@@ -319,7 +328,7 @@ public final class FishingDataManager {
 		}
 		boolean isTutorialCatch = queryLocation == null && shouldApplyTutorialCatchGate(
 				festivalFishingGame,
-				hasTutorialFishHere,
+				hasTutorialFishHere || lookupKeys.contains("Caldera") || lookupKeys.contains("IslandFarmCave"),
 				playerData.getDistinctFishCaughtCount());
 
 		// SDV GameLocation.GetFishFromLocationData: OrderBy(Precedence), then shuffle ties.
@@ -399,10 +408,9 @@ public final class FishingDataManager {
 				// SDV first roll: optional seeded RNG keyed on PreciseFishCaught (e.g. extended family fish).
 				boolean rollPass;
 				if (rule.useFishCaughtSeededRandom()) {
-					long worldSeed = level.getSeed();
-					long key = ((long) playerData.getPreciseFishCaught()) * 859L;
-					java.util.Random seeded = new java.util.Random(worldSeed ^ key);
-					rollPass = seeded.nextFloat() < chance;
+					long countSeed = Integer.toUnsignedLong(playerData.getPreciseFishCaught() * 859);
+					var seeded = StardewDeterministicRandom.createFromDoubles(level.getSeed(), countSeed, 0, 0, 0);
+					rollPass = seeded.nextDouble() < chance;
 				} else {
 					rollPass = random.nextFloat() < chance;
 				}
@@ -412,8 +420,9 @@ public final class FishingDataManager {
 				// SDV Locations rule SECRET_NOTE_OR_ITEM: the 8% rule roll happens first,
 				// then tryToCreateUnseenSecretNote performs its own 80% -> 12% roll.
 				if (SECRET_NOTE_ITEM_ID.equals(rule.itemId())) {
+					if (isTutorialCatch) continue;
 					ItemStack secretNote = com.stardew.craft.secretnote.SecretNoteService
-							.tryCreateUnseenNote(player, random);
+							.tryCreateUnseenNote(player, random, bobberPos);
 					if (secretNote.isEmpty()) {
 						continue;
 					}
@@ -698,6 +707,7 @@ public final class FishingDataManager {
 			ServerLevel level,
 			Holder<Biome> biomeHolder,
 			BlockPos position) {
+		biomeHolder = fishingBiome(level, biomeHolder, position);
 		return com.stardew.craft.api.v1.internal.fishing.StardewFishingLocationKeyRegistry
 				.resolve(
 						level,
@@ -841,13 +851,49 @@ public final class FishingDataManager {
 						.builtinId(FarmType.FOUR_CORNERS));
 	}
 
+	/** Resolve water whose saved biome belongs to an adjacent shore or vertically overlapping location. */
+	private static Holder<Biome> fishingBiome(ServerLevel level, Holder<Biome> physical, BlockPos pos) {
+		if (pos == null || level.dimension() != ModDimensions.STARDEW_VALLEY
+                && level.dimension() != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return physical;
+        // The forest river runs around Arrowhead Island. Its bank biome extends into
+        // the same stretch of water as the Trout Derby float positions.
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY && hasBiomeTag(physical, "stardewcraft:is_arrowhead_island")
+                && (level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                    || level.getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER))) {
+            return biomeForLocationPool(level, "Forest");
+        }
+        var local = pos.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,pos));
+		if (SoutheastBeachPassage.insideCove(local)) {
+			return hasBiomeTag(physical, "stardewcraft:is_pirate_cove") ? physical : biomeForLocationPool(level, "IslandSouthEastCave");
+		}
+		if (SoutheastBeachPassage.onSoutheastShore(local) && !hasBiomeTag(physical, "stardewcraft:is_ginger_island_ocean")) {
+			return biomeForLocationPool(level, "IslandSouthEast");
+		}
+        String coast = IslandClimate.authoredCoast(level,pos);
+        if ("IslandNorth".equals(coast)) return biomeForLocationPool(level,coast);
+        if ("IslandWest".equals(coast)) {
+            // Island_W Freshwater starts at column 36 and ends before row 80.
+            // The pond and upstream river lie inland of the tide pools on the builder map.
+            return biomeForLocationPool(level, local.getX() >= 93 && local.getZ() < 1918 ? "IslandNorth" : "IslandSouth");
+        }
+        if ("IslandSouth".equals(coast)) return biomeForLocationPool(level,coast);
+		return physical;
+	}
+
 	private static List<String> resolveCoreLocationKeys(
 			ServerLevel level,
 			Holder<Biome> biomeHolder,
 			BlockPos position) {
-		if (com.stardew.craft.festival.nightmarket.NightMarketSubmarineService
-				.isInsideSubmarineBounds(position)) {
+		if (com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, position)) {
+			return position == null || com.stardew.craft.gingerisland.VolcanoPassages.floorAt(level, position) == 10
+					? List.of("Caldera") : List.of("Default");
+		}
+		if (NightMarketSubmarineService.atFishingPool(level, position) && NightMarketSubmarineService.fishingAllowed(level)) {
 			return List.of("Submarine");
+		}
+
+		if (GourmandIslandRoom.fishingPond(level, position)) {
+			return List.of("IslandFarmCave");
 		}
 
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_night_market")) {
@@ -857,10 +903,14 @@ public final class FishingDataManager {
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_pirate_cove")) {
 			return List.of("IslandSouthEastCave");
 		}
-		if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_ocean")) {
-			// South and SouthEast have identical fish rules. IslandWest adds Octopus
-			// to ocean water, so include it once for the project's shared island-ocean biome.
-			return List.of("IslandSouth", "IslandWest");
+		if (position != null && level.dimension() == ModDimensions.STARDEW_VALLEY && SoutheastBeachPassage.onSoutheastShore(position)) {
+			return List.of("IslandSouthEast");
+		}
+		String coast = IslandClimate.authoredCoast(level,position);
+        if (!coast.isEmpty()) return List.of(coast);
+        if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_ocean")) {
+            // An unbound ocean biome has no evidence of West-only catches.
+			return List.of("IslandSouth");
 		}
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_river")) {
 			// North and West freshwater have the same ordinary fish pool.
@@ -928,6 +978,9 @@ public final class FishingDataManager {
 		String biomePath = switch (locationKey) {
 			case "Beach" -> "beach_ocean";
 			case "Mountain" -> "mountain_lake";
+			case "IslandSouthEastCave" -> "pirate_cove";
+			case "IslandSouthEast", "IslandSouth" -> "ginger_island_ocean";
+            case "IslandNorth" -> "ginger_island_river";
 			case "Town" -> "pelican_town_river";
 			case "Forest" -> "forest_river";
 			default -> "stardew_default";
@@ -939,6 +992,9 @@ public final class FishingDataManager {
 	}
 
 	private String resolveVanillaFishAreaId(Holder<Biome> biomeHolder) {
+        if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_ocean")) return "Ocean";
+        if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_river")
+                || hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_pond")) return "Freshwater";
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_beach_pier")) {
 			return "Ocean";
 		}
@@ -953,12 +1009,6 @@ public final class FishingDataManager {
 		}
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_forest_pond")) {
 			return "Lake";
-		}
-		if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_pond")) {
-			return "Freshwater";
-		}
-		if (hasBiomeTag(biomeHolder, "stardewcraft:is_ginger_island_river")) {
-			return "Freshwater";
 		}
 		if (hasBiomeTag(biomeHolder, "stardewcraft:is_mutant_bug_lair")) {
 			return "Marsh";
@@ -987,7 +1037,9 @@ public final class FishingDataManager {
 
 	private static boolean isStardewFishingDimension(ServerLevel level) {
 		return level.dimension() == ModDimensions.STARDEW_VALLEY
-				|| level.dimension() == ModMiningDimensions.STARDEW_MINING;
+				|| level.dimension() == ModMiningDimensions.STARDEW_MINING
+				|| level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION
+				|| ModDimensions.isCaldera(level.dimension());
 	}
 
 	private static ItemStack getRodFromPlayer(ServerPlayer player) {
@@ -1101,7 +1153,7 @@ public final class FishingDataManager {
 			if (usingMagicBait && MAGIC_BAIT_IGNORE_KEYS.contains(head)) {
 				continue;
 			}
-			Boolean known = evalGsqClause(player, level, clause);
+			Boolean known = evalGsqClause(player, level, bobberPos, clause);
 			// SDV GameStateQuery: an unknown query is a parse error and fails the whole
 			// condition regardless of negation.
 			if (known == null) return false;
@@ -1113,7 +1165,7 @@ public final class FishingDataManager {
 	}
 
 	/** Returns {@code null} for queries this evaluator does not know (SDV treats those as errors). */
-	private static Boolean evalGsqClause(ServerPlayer player, ServerLevel level, String clause) {
+	private static Boolean evalGsqClause(ServerPlayer player, ServerLevel level, BlockPos bobberPos, String clause) {
 		String[] parts = clause.split("\\s+");
 		if (parts.length == 0) return true;
 		String op = parts[0];
@@ -1192,7 +1244,17 @@ public final class FishingDataManager {
 				if (parts.length < 3) return false;
 				return PlayerStardewDataAPI.isSpecialOrderRuleActive(player, parts[2]);
 			}
-			case "PLAYER_HAS_MAIL": {
+			case "ISLAND_NORTH_SOUTH_BANK": {
+                return player.blockPosition().subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,player.blockPosition())).getZ() >= 1852;
+            }
+            case "ISLAND_NORTH_NORTHWEST_WATER": {
+                var local = bobberPos.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,bobberPos));
+                return local.getX() >= 134 && local.getX() < 138 && local.getZ() >= 1780 && local.getZ() < 1815;
+            }
+            case "IS_ISLAND_NORTH_BRIDGE_FIXED": {
+                return NorthExcavation.bridgeFixed(level,bobberPos);
+            }
+            case "PLAYER_HAS_MAIL": {
 				// PLAYER_HAS_MAIL Host <mailId>
 				if (parts.length < 3) return false;
 				return PlayerStardewDataAPI.getData(player).hasMailFlag(parts[2]);
@@ -1216,7 +1278,7 @@ public final class FishingDataManager {
 			case "LOCATION_SEASON": {
 				// LOCATION_SEASON Here <season1> [<season2> ...]
 				if (parts.length < 3) return false;
-				String current = staticGetCurrentSeason(level);
+				String current = currentSeasonAt(level, parts[1].equalsIgnoreCase("Here") ? bobberPos : null);
 				for (int i = 2; i < parts.length; i++) {
 					if (parts[i].equalsIgnoreCase(current)) return true;
 				}
@@ -1225,7 +1287,7 @@ public final class FishingDataManager {
 			case "SEASON": {
 				// SEASON <season1> [<season2> ...]
 				if (parts.length < 2) return false;
-				String current = staticGetCurrentSeason(level);
+				String current = currentSeasonAt(level, null);
 				for (int i = 1; i < parts.length; i++) {
 					if (parts[i].equalsIgnoreCase(current)) return true;
 				}
@@ -1236,7 +1298,7 @@ public final class FishingDataManager {
 				if (parts.length < 3) return false;
 				com.stardew.craft.time.StardewTimeManager tm = com.stardew.craft.time.StardewTimeManager.get();
 				if (tm == null) return false;
-				String current = staticGetCurrentSeason(level);
+				String current = currentSeasonAt(level, null);
 				int day = tm.getCurrentDay();
 				for (int i = 1; i + 1 < parts.length; i += 2) {
 					if (parts[i].equalsIgnoreCase(current)) {
@@ -1292,9 +1354,10 @@ public final class FishingDataManager {
 			}
 			case "WEATHER": {
 				// WEATHER <location> <weather1> [<weather2> ...]
-				// 我们没有按地点细分天气，统一使用全局 WeatherManager。
 				if (parts.length < 3) return false;
-				boolean raining = com.stardew.craft.weather.WeatherManager.isRaining(level);
+				boolean raining = parts[1].equalsIgnoreCase("Here")
+						? com.stardew.craft.weather.WeatherManager.isRaining(level, bobberPos)
+						: com.stardew.craft.weather.WeatherManager.isRaining(level);
 				for (int i = 2; i < parts.length; i++) {
 					String w = parts[i].toLowerCase(java.util.Locale.ROOT);
 					switch (w) {
@@ -1359,10 +1422,10 @@ public final class FishingDataManager {
 		}
 	}
 
-	private static String staticGetCurrentSeason(ServerLevel level) {
+	private static String currentSeasonAt(ServerLevel level, BlockPos position) {
 		com.stardew.craft.time.StardewTimeManager tm = com.stardew.craft.time.StardewTimeManager.get();
 		int idx = tm != null ? tm.getCurrentSeason() : 0;
-		return switch (idx) {
+		return switch (position == null ? idx : IslandClimate.seasonAt(level, position, idx)) {
 			case 0 -> "spring";
 			case 1 -> "summer";
 			case 2 -> "fall";
@@ -1391,13 +1454,6 @@ public final class FishingDataManager {
 	public Optional<FishSelection> selectFish(ServerPlayer player, ServerLevel level, int waterDepth, RandomSource random) {
 		// 使用玩家位置作为浮漂位置（兼容旧代码）
 		return selectFish(player, level, player.blockPosition(), waterDepth, random);
-	}
-
-	/**
-	 * 获取当前季节
-	 */
-	private String getCurrentSeason(ServerLevel level) {
-		return staticGetCurrentSeason(level);
 	}
 
 	/**

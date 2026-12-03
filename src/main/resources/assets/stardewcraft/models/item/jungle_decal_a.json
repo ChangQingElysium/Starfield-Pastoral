@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/jungle_decal_a",
+    "particle": "stardewcraft:item/jungle_decal_a"
+  }
+}

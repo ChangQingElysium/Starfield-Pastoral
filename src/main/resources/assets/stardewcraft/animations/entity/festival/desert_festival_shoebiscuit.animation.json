@@ -1,0 +1,86 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "根": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "run": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "根": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "trip": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "靴": {
+          "rotation": [
+            0,
+            -72,
+            0
+          ]
+        },
+        "马头": {
+          "rotation": [
+            -3,
+            0,
+            -3
+          ]
+        },
+        "耳朵": {
+          "rotation": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "左常眼": {
+          "position": [
+            -0.62,
+            0,
+            0.72
+          ]
+        },
+        "左惊眼": {
+          "position": [
+            0.74,
+            0,
+            -1.08
+          ]
+        },
+        "右常眼": {
+          "position": [
+            0.62,
+            0,
+            0.72
+          ]
+        },
+        "右惊眼": {
+          "position": [
+            -0.74,
+            0,
+            -1.08
+          ]
+        }
+      }
+    }
+  }
+}

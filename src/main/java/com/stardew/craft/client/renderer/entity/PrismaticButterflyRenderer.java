@@ -59,7 +59,7 @@ public class PrismaticButterflyRenderer extends EntityRenderer<PrismaticButterfl
             return;
         }
 
-        int frame = entity.isVisualOnly()
+        int frame = entity.isFestivalVisual() ? entity.festivalFrame() : entity.isVisualOnly()
             ? entity.getBaseFrame() + ((entity.tickCount / 4) % 2)
             : PRISMATIC_FRAMES[((entity.tickCount / 3) % PRISMATIC_FRAMES.length + PRISMATIC_FRAMES.length) % PRISMATIC_FRAMES.length];
         int frameX = (frame % 20) * 16;

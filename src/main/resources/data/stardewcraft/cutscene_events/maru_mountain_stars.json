@@ -1,0 +1,145 @@
+{
+  "id": "maru_mountain_stars",
+  "legacy_ids": [
+    "8"
+  ],
+  "trigger": {
+    "type": "enter_area",
+    "location": "mountain",
+    "areas": [
+      {
+        "min": [
+          -123,
+          69,
+          -104
+        ],
+        "max": [
+          -43,
+          79,
+          -65
+        ]
+      },
+      {
+        "min": [
+          11,
+          81,
+          -151
+        ],
+        "max": [
+          121,
+          93,
+          -80
+        ]
+      },
+      {
+        "min": [
+          155,
+          80,
+          -140
+        ],
+        "max": [
+          194,
+          81,
+          -101
+        ]
+      }
+    ],
+    "on_entry": true
+  },
+  "skippable": true,
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "maru_mountain_stars"
+    },
+    {
+      "type": "friendship",
+      "npc": "maru",
+      "min": 1500
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    },
+    {
+      "type": "time",
+      "min": 2100,
+      "max": 2340
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "maru"},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": 20.42, "y": 81, "z": -122.5, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 23.5, "y": 81, "z": -116.5, "facing": 180},
+    {"cmd": "camera", "x": 19.3, "y": 81.57, "z": -116.82, "yaw": -150.81, "pitch": 16.31, "ticks": 0},
+    {"cmd": "music", "track": "MUSIC_NIGHT_TIME"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "play_sound", "sound": "stardewcraft:leafrustle"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "emote", "actor": "maru", "emote": "question"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 23.5, "y": 81, "z": -121.5},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "maru"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.late"},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 90},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.sky"},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.come"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 23.5, "y": 81, "z": -122.5},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 21.5, "y": 81, "z": -122.5},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "camera", "x": 21.82, "y": 81.28, "z": -125.63, "yaw": 26.22, "pitch": 14.5, "ticks": 0},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.peek"},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 20.42, "y": 81, "z": -121.5},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 20.90, "y": 81, "z": -122.44},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_look"},
+    {"cmd": "pause", "ticks": 24},
+    {"cmd": "music", "track": "MUSIC_SPACE_MUSIC"},
+    {"cmd": "question", "npc_id": "maru", "text": "event.maru.stars.question", "choices": [{"text": "event.maru.stars.planet", "commands": [{"cmd": "record_dialogue_answer", "id": "40"}, {"cmd": "add_friendship", "npc": "maru", "points": 30}, {"cmd": "speak", "npc_id": "maru", "text": "stardewcraft.npc.maru.event_space1"}]}, {"text": "event.maru.stars.abyss", "commands": [{"cmd": "record_dialogue_answer", "id": "40"}, {"cmd": "add_friendship", "npc": "maru", "points": -30}, {"cmd": "speak", "npc_id": "maru", "text": "stardewcraft.npc.maru.event_space2"}]}], "skip_default_branch": false},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_rise"},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.gone"},
+    {"cmd": "emote", "actor": "farmer", "emote": "sad"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.human"},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+    {"cmd": "pause", "ticks": 24},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "emote", "actor": "maru", "emote": "pause"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.um"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.nevermind"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.stars.binary"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_look"},
+    {"cmd": "camera", "x": 22.45, "y": 81.1, "z": -121.33, "yaw": 113.05, "pitch": 15.52, "ticks": 0},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "maru_stars"},
+    {"cmd": "camera", "x": 19.66, "y": 83.1, "z": -122.7, "yaw": 113.05, "pitch": -64, "ticks": 320},
+    {"cmd": "fade", "mode": "out", "ticks": 96},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "message", "text": "event.maru.stars.night"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_rise"},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

@@ -1,6 +1,5 @@
 package com.stardew.craft.block.crop;
 
-import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.quality.QualityHelper;
@@ -77,37 +76,8 @@ public class FairyRoseCropBlock extends StardewCropBlock {
         return stack;
     }
 
-    /**
-     * 方块颜色 ↔ 物品颜色映射表。
-     * block color 0→item 5, 1→4, 2→3, 3→1, 4→0, 5→2
-     */
-    private static final int[] BLOCK_TO_ITEM_COLOR = {5, 4, 3, 1, 0, 2};
-    private static final int[] ITEM_TO_BLOCK_COLOR = {4, 3, 5, 2, 1, 0};
-
-    public static int itemColorToBlockColor(int itemColor) {
-        if (itemColor < 0 || itemColor >= ITEM_TO_BLOCK_COLOR.length) {
-            return itemColor;
-        }
-        return ITEM_TO_BLOCK_COLOR[itemColor];
-    }
-
-    @SuppressWarnings("null")
-    @Override
-    protected ItemStack applyHarvestItemCustomization(ItemStack stack, BlockState state) {
-        if (state.hasProperty(COLOR)) {
-            @SuppressWarnings("null")
-            int blockColor = state.getValue(COLOR);
-            int itemColor = BLOCK_TO_ITEM_COLOR[blockColor];
-            @SuppressWarnings("null")
-            var customData = PortItemData.getOrDefault(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    com.stardew.craft.port.net.minecraft.world.item.component.CustomData.EMPTY);
-            var tag = customData.copyTag();
-            tag.putInt("FlowerColor", itemColor);
-            PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    com.stardew.craft.port.net.minecraft.world.item.component.CustomData.of(tag));
-            setFlowerVariantModelData(stack, itemColor);
-        }
-        return stack;
+    public static int itemColorToBlockColor(int color) {
+        return com.stardew.craft.item.crop.FlowerColorPalette.FAIRY_ROSE.blockColor(color);
     }
 
     @Override

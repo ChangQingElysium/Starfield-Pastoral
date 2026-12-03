@@ -10,6 +10,8 @@ public final class JojaConstants {
     /** JojaMart.cs:10 — 会员费 */
     public static final int JOJA_MEMBERSHIP_PRICE = 5000;
 
+    public static final int THEATER_PRICE = 500_000;
+
     // ── JojaCDMenu 几何（1:1 对应 SDV 源）──
     /** SDV JojaCDMenu width/height（逻辑像素） */
     public static final int CD_MENU_WIDTH  = 1280;

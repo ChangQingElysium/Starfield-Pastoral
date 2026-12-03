@@ -1,0 +1,21 @@
+{
+  "parent": "stardewcraft:block/decor/carved_dining_chair_dyed",
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/carved_dining_chair_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/carved_dining_chair_frame",
+        "layer1": "stardewcraft:item/carved_dining_chair_fabric"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carved_dining_chair_particle"
+  }
+}

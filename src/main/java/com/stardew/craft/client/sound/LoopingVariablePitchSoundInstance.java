@@ -13,7 +13,11 @@ public final class LoopingVariablePitchSoundInstance extends AbstractSoundInstan
 	private volatile boolean stopped;
 
 	public LoopingVariablePitchSoundInstance(SoundEvent sound, float volume, float pitch) {
-		super(sound, SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+		this(sound, SoundSource.PLAYERS, volume, pitch);
+	}
+
+	public LoopingVariablePitchSoundInstance(SoundEvent sound, SoundSource category, float volume, float pitch) {
+		super(sound, category, SoundInstance.createUnseededRandom());
 		this.looping = true;
 		this.delay = 0;
 		this.volume = volume;
@@ -26,6 +30,10 @@ public final class LoopingVariablePitchSoundInstance extends AbstractSoundInstan
 
 	public void setPitch(float pitch) {
 		this.pitch = pitch;
+	}
+
+	public void setVolume(float volume) {
+		this.volume = volume;
 	}
 
 	public void stopNow() {

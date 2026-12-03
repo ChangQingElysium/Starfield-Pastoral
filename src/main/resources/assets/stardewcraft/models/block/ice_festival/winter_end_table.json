@@ -1,0 +1,385 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/ice_festival/winter_end_table",
+    "particle": "stardewcraft:block/ice_festival/winter_end_table_particle"
+  },
+  "elements": [
+    {
+      "name": "方桌板",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            0.5
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.25,
+            0.0,
+            8.25,
+            0.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            0.0,
+            12.5,
+            0.5
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.75,
+            4.0,
+            1.25
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.25,
+            0.75,
+            8.25,
+            4.75
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            0.75,
+            12.5,
+            4.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "内收围板",
+      "from": [
+        1,
+        8,
+        1
+      ],
+      "to": [
+        15,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            5.0,
+            3.5,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            3.75,
+            5.0,
+            7.25,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.5,
+            5.0,
+            11.0,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.25,
+            5.0,
+            14.75,
+            6.5
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            6.75,
+            3.5,
+            10.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "左前短脚",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        5,
+        8,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.75,
+            6.75,
+            4.5,
+            8.75
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.75,
+            6.75,
+            5.5,
+            8.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.75,
+            6.75,
+            6.5,
+            8.75
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            6.75,
+            6.75,
+            7.5,
+            8.75
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.75,
+            6.75,
+            8.5,
+            7.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "左后短脚",
+      "from": [
+        2,
+        0,
+        11
+      ],
+      "to": [
+        5,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.75,
+            6.75,
+            9.5,
+            8.75
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            9.75,
+            6.75,
+            10.5,
+            8.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            10.75,
+            6.75,
+            11.5,
+            8.75
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.75,
+            6.75,
+            12.5,
+            8.75
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.75,
+            6.75,
+            13.5,
+            7.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "右前短脚",
+      "from": [
+        11,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        8,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.75,
+            6.75,
+            14.5,
+            8.75
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            14.75,
+            6.75,
+            15.5,
+            8.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            10.5,
+            0.75,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            10.5,
+            1.75,
+            12.5
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            10.5,
+            2.75,
+            11.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "右后短脚",
+      "from": [
+        11,
+        0,
+        11
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            10.5,
+            3.75,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            10.5,
+            4.75,
+            12.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.0,
+            10.5,
+            5.75,
+            12.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            10.5,
+            6.75,
+            12.5
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            10.5,
+            7.75,
+            11.25
+          ]
+        }
+      }
+    }
+  ]
+}

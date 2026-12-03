@@ -4,6 +4,11 @@
   "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
   "entries": [
     {
+      "item": "stardewcraft:sebs_lost_mace",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 70
+    },
+    {
       "item": "stardewcraft:frozen_geode",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
@@ -14,12 +19,6 @@
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 25
-    },
-    {
-      "item": "stardewcraft:sebs_lost_mace",
-      "stock": 1,
-      "trade_item": "stardewcraft:calico_egg",
-      "trade_item_count": 70
     }
   ],
   "accepted_sell_types": []

@@ -45,7 +45,12 @@ public record DamageAdjustment(String id, Operation operation, float value, Roun
         return new DamageAdjustment(id, Operation.REPLACE_WITH_BASE_MULTIPLIER, value, Rounding.NONE);
     }
 
+    public static DamageAdjustment atLeast(String id,float value) {
+        return new DamageAdjustment(id, Operation.AT_LEAST, value, Rounding.NONE);
+    }
+
     public enum Operation {
+        AT_LEAST,
         ADD,
         MULTIPLY,
         REPLACE_WITH_BASE_MULTIPLIER

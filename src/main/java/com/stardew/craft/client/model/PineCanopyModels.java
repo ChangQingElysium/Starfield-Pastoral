@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.client.hud.StardewTimeHud;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
@@ -61,7 +61,7 @@ public final class PineCanopyModels {
             event.getModels().put(BlockModelShaper.stateToModelLocation(state), model);
     }
 
-    private static final class Connected extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Connected extends SeasonalBlockModel implements IDynamicBakedModel {
         private final List<BakedQuad>[][] bare;
         private final List<BakedQuad>[][] snowySides;
         private final List<BakedQuad>[][] tops;
@@ -94,7 +94,7 @@ public final class PineCanopyModels {
         }
 
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return data.derive().with(CANOPY, PineCanopyConnections.inspect(level::getBlockState, pos)).build();
+            return super.getModelData(level,pos,state,data).derive().with(CANOPY, PineCanopyConnections.inspect(level::getBlockState, pos)).build();
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
@@ -107,7 +107,7 @@ public final class PineCanopyModels {
             if (side != null || (type != null && state != null && type != RenderType.cutoutMipped())) return List.of();
             Canopy canopy = data.get(CANOPY);
             if (canopy == null) canopy = new Canopy(0, 0, 0, true);
-            int season = TerrainSeasonTextures.currentTextureSet();
+            int season = season(data);
             boolean snow = season == 3 && canopy.snowExposed();
             var result = new ArrayList<BakedQuad>();
             for (Direction face : Direction.values()) {
@@ -123,7 +123,7 @@ public final class PineCanopyModels {
             return ChunkRenderTypeSet.of(RenderType.cutoutMipped());
         }
         @Override public TextureAtlasSprite getParticleIcon() { return valley() ? particles[TerrainSeasonTextures.currentTextureSet()] : originalModel.getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return valley() ? particles[season(data)] : originalModel.getParticleIcon(); }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
     }
 }

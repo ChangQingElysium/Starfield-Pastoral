@@ -1,5 +1,15 @@
 [
   {
+    "id": "willyHours",
+    "text": "stardewcraft.mail.willyHours",
+    "background": 0
+  },
+  {
+    "id": "willyBackRoomInvitation",
+    "text": "stardewcraft.mail.willyBackRoomInvitation",
+    "background": 0
+  },
+  {
     "id": "ccBulletinThankYou",
     "text": "stardewcraft.mail.ccBulletinThankYou",
     "background": 0

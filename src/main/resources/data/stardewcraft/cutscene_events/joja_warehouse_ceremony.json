@@ -1,0 +1,299 @@
+{
+  "id": "joja_warehouse_ceremony",
+  "legacy_ids": [
+    "502261"
+  ],
+  "skippable": false,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "area_min": [
+      -31,
+      62,
+      -73
+    ],
+    "area_max": [
+      74,
+      83,
+      -7
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "joja_warehouse_ceremony"
+    },
+    {
+      "type": "is_host"
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    },
+    {
+      "type": "finished_joja_route"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "morris"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SWEET"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "facing": 180,
+      "x": 55.5,
+      "y": 66,
+      "z": -35.5,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "morris",
+      "npc_id": "morris",
+      "facing": 0,
+      "x": 54.5,
+      "y": 66,
+      "z": -46.5,
+      "relative": false
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/0_0_0",
+      "x": 52.5,
+      "y": 66,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/0_1_0",
+      "x": 52.5,
+      "y": 67,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/0_2_0",
+      "x": 52.5,
+      "y": 68,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/0_3_0",
+      "x": 52.5,
+      "y": 69,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/1_2_0",
+      "x": 53.5,
+      "y": 68,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/2_2_0",
+      "x": 54.5,
+      "y": 68,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/3_2_0",
+      "x": 55.5,
+      "y": 68,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/4_0_0",
+      "x": 56.5,
+      "y": 66,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/4_1_0",
+      "x": 56.5,
+      "y": 67,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/4_2_0",
+      "x": 56.5,
+      "y": 68,
+      "z": -47.5
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:block/community_center/joja_completion_banner/4_3_0",
+      "x": 56.5,
+      "y": 69,
+      "z": -47.5
+    },
+    {
+      "cmd": "ceremony_staff"
+    },
+    {
+      "cmd": "ceremony_balloons",
+      "joja": true
+    },
+    {
+      "cmd": "camera",
+      "yaw": 169.73,
+      "pitch": 2.12,
+      "ticks": 0,
+      "x": 57,
+      "y": 67.5,
+      "z": -33,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 14
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.warehouse.arrival"
+    },
+    {
+      "cmd": "camera",
+      "yaw": 171.3,
+      "pitch": 0.12,
+      "ticks": 82,
+      "x": 56,
+      "y": 66.5,
+      "z": -37,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 23
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 55.5,
+      "y": 66,
+      "z": -44.5,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "morris",
+      "face_actor": "fake_player"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.warehouse.ahem"
+    },
+    {
+      "cmd": "camera",
+      "yaw": 155.7,
+      "pitch": 6.04,
+      "ticks": 0,
+      "x": 57.5,
+      "y": 66.55,
+      "z": -40,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.warehouse.pilot"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.warehouse.success"
+    },
+    {
+      "cmd": "set_actor_hand",
+      "actor": "morris",
+      "item": "stardewcraft:soda_machine"
+    },
+    {
+      "cmd": "animate",
+      "actor": "morris",
+      "anim": "ceremony_offer"
+    },
+    {
+      "cmd": "ceremony_staff",
+      "presenting": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 22
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.warehouse.gift"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "joja_soda_prize"
+    },
+    {
+      "cmd": "set_actor_hand",
+      "actor": "morris",
+      "item": "minecraft:air"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 28
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "morris"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "place_player",
+      "x": 54.5,
+      "y": 66,
+      "z": -42.5,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

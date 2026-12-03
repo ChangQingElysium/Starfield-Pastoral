@@ -127,6 +127,13 @@ public final class AnimalDayReducer {
         FarmAnimalDefinition definition = input.definition();
         State state = input.state();
         recordTrace(trace, TraceStage.FINISH_INPUT, state);
+        // FarmAnimal.dayUpdate captures the friendship speed bonus before missed-pet/hunger penalties.
+        int productionInterval = input.productionIntervalOverride() == null
+                ? AnimalParityRules.productionInterval(
+                        definition,
+                        state.friendship(),
+                        input.hasFasterProduceProfession())
+                : input.productionIntervalOverride();
 
         if (!state.wasPetToday() && !state.wasAutoPetToday()) {
             state = state
@@ -178,12 +185,6 @@ public final class AnimalDayReducer {
         }
         recordTrace(trace, TraceStage.FINISH_HUNGER, state);
 
-        int productionInterval = input.productionIntervalOverride() == null
-                ? AnimalParityRules.productionInterval(
-                        definition,
-                        state.friendship(),
-                        input.hasFasterProduceProfession())
-                : input.productionIntervalOverride();
         boolean produceToday = !input.skipDefaultProduction()
                 && state.daysSinceLastProduce() >= productionInterval
                 && random.nextDouble() < state.fullness() / 200.0D

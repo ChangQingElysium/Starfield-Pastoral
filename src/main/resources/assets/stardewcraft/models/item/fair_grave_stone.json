@@ -1,6 +1,23 @@
 {
   "parent": "stardewcraft:decor/festival/fair_grave_stone",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/fair_grave_stone",
+    "textures": {
+      "particle": "stardewcraft:block/festival/fair_grave_stone"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/fair_grave_stone"
+      }
+    }
+  },
   "textures": {
     "particle": "stardewcraft:block/festival/fair_grave_stone"
-  }
+  },
+  "gui_light": "front"
 }

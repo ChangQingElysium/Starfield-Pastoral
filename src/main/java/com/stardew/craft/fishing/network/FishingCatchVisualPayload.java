@@ -38,8 +38,10 @@ public record FishingCatchVisualPayload(UUID sessionId, ItemStack stack, boolean
 	@net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
 	private static void handleClient(FishingCatchVisualPayload payload) {
 		if (!com.stardew.craft.client.fishing.FishingInteractionState.accepts(payload.sessionId()) || payload.stack().isEmpty()) return;
-		com.stardew.craft.client.hud.StardewHudMessageManager.showGlobalMessage(
-				Component.translatable("stardewcraft.fishing.caught", payload.stack().getHoverName()));
+		if (!payload.stack().is(com.stardew.craft.item.ModItems.GOLDEN_WALNUT.get())) {
+			com.stardew.craft.client.hud.StardewHudMessageManager.showGlobalMessage(
+					Component.translatable("stardewcraft.fishing.caught", payload.stack().getHoverName()));
+		}
 		com.stardew.craft.client.fishing.FishingCatchVisuals.start(payload.stack(), payload.fish(), new Vec3(payload.x(), payload.y(), payload.z()));
 	}
 }

@@ -1,0 +1,60 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "main": "stardewcraft:block/festival/pierre_awning/main",
+    "particle": "stardewcraft:block/festival/pierre_awning/wood"
+  },
+  "elements": [
+    {
+      "name": "西立柱",
+      "from": [
+        4,
+        15,
+        4
+      ],
+      "to": [
+        9,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.25,
+            4.6875,
+            11.5625,
+            4.75
+          ],
+          "texture": "#main"
+        },
+        "east": {
+          "uv": [
+            11.625,
+            4.6875,
+            11.875,
+            4.75
+          ],
+          "texture": "#main"
+        },
+        "south": {
+          "uv": [
+            11.9375,
+            4.6875,
+            12.25,
+            4.75
+          ],
+          "texture": "#main"
+        },
+        "west": {
+          "uv": [
+            12.3125,
+            4.6875,
+            12.5625,
+            4.75
+          ],
+          "texture": "#main"
+        }
+      }
+    }
+  ]
+}

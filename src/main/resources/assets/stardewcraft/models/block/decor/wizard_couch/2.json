@@ -1,0 +1,214 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/wizard_couch",
+  "particle": "stardewcraft:block/decor/wizard_couch_particle",
+  "panel": "stardewcraft:block/decor/wizard_couch"
+ },
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "name": "rear shell",
+   "from": [
+    1.5,
+    0,
+    12.5
+   ],
+   "to": [
+    16,
+    1.5,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14.53125,
+      0.0,
+      15.4375,
+      0.0978261
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      0.9375,
+      0.90625,
+      1.0353261
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      1.875,
+      0.9375,
+      2.0625,
+      1.0353261
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      2.125,
+      0.9375,
+      3.03125,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "shoulder",
+   "from": [
+    2.5,
+    1.5,
+    12.5
+   ],
+   "to": [
+    16,
+    3.5,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.84375,
+      0.9375,
+      5.6875,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.0,
+      0.9375,
+      6.84375,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      7.75,
+      0.9375,
+      7.9375,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      8.0,
+      0.9375,
+      8.84375,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "crown welt",
+   "from": [
+    3.75,
+    3.5,
+    12.5
+   ],
+   "to": [
+    16,
+    5,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      0.9375,
+      11.25,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      11.5625,
+      0.9375,
+      12.3125,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      13.125,
+      0.9375,
+      13.3125,
+      1.0625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      13.375,
+      0.9375,
+      14.125,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "back bolster",
+   "from": [
+    5.5,
+    0,
+    11.25
+   ],
+   "to": [
+    16,
+    1,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.46875,
+      2.5625,
+      2.125,
+      2.6282895
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "west": {
+     "uv": [
+      2.3125,
+      2.5625,
+      2.375,
+      2.6282895
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "up": {
+     "uv": [
+      2.4375,
+      2.5625,
+      3.09375,
+      2.625
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  }
+ ]
+}

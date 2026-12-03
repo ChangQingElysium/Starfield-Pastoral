@@ -1,0 +1,28 @@
+{
+  "parent": "stardewcraft:block/decor/dark_throne",
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/dark_throne"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/dark_throne"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/dark_throne_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/dark_throne_dyed"
+    }
+  ]
+}

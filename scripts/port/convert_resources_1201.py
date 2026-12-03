@@ -70,7 +70,11 @@ INGREDIENT_TYPES = {"neoforge:difference": "forge:difference", "neoforge:interse
 
 # NeoForge 21.1.217 / Forge 47.4.10 CompositeModel.Loader use the same children
 # BlockModels and item_render_order schema. Do not guess mappings for other loaders.
-MODEL_LOADERS = {"neoforge:composite": "forge:composite"}
+MODEL_LOADERS = {
+    "neoforge:composite": "forge:composite",
+    "neoforge:separate_transforms": "forge:separate_transforms",
+    "neoforge:item_layers": "forge:item_layers",
+}
 
 
 def convert_ingredient_types(o):
@@ -138,6 +142,15 @@ def convert_item_predicate(p: dict) -> dict:
     return p
 
 
+def convert_advancement(data):
+    icon = data.get("display", {}).get("icon", {})
+    if "id" in icon:
+        if set(icon) != {"id"}:
+            raise ValueError(f"Unsupported advancement icon fields: {sorted(icon)}")
+        icon["item"] = icon.pop("id")
+    return data
+
+
 def walk_loot(o):
     if isinstance(o, dict):
         if o.get("condition") == "minecraft:match_tool" and isinstance(o.get("predicate"), dict):
@@ -187,6 +200,16 @@ def convert_model_metadata(model: dict) -> dict:
         if loader not in MODEL_LOADERS:
             raise ValueError(f"unmapped NeoForge model loader {loader}")
         model["loader"] = MODEL_LOADERS[loader]
+    if model.get("loader") == "forge:separate_transforms":
+        base = model.get("base")
+        perspectives = model.get("perspectives", {})
+        if not isinstance(base, dict) or not isinstance(perspectives, dict):
+            raise ValueError("separate_transforms requires a base model and a perspectives object")
+        for child in [base, *perspectives.values()]:
+            if not isinstance(child, dict):
+                raise ValueError("separate_transforms perspectives must contain BlockModels")
+            convert_model_metadata(child)
+        return model
     if model.get("loader") == "forge:composite":
         children = model.get("children")
         if not isinstance(children, dict) or not children or not all(isinstance(child, dict) for child in children.values()):
@@ -197,7 +220,7 @@ def convert_model_metadata(model: dict) -> dict:
         for child in children.values():
             convert_model_metadata(child)
         return model
-    if "loader" in model:
+    if "loader" in model and model["loader"] != "forge:item_layers":
         return model
 
     def walk(value):
@@ -263,7 +286,9 @@ def main() -> int:
     for line in drop_unavailable_recipes():
         print("dropped recipe (needs 1.21-only vanilla items):", line)
     loot = rewrite_json(sorted(DATA.glob("*/loot_tables/**/*.json")), walk_loot)
+    advancements = rewrite_json(sorted(DATA.glob("*/advancements/**/*.json")), convert_advancement)
     models = convert_models()
+    print(f"advancements converted: {advancements}")
     print(f"recipes converted: {recipes}, loot tables converted: {loot}, native models converted: {models}")
     return 0
 

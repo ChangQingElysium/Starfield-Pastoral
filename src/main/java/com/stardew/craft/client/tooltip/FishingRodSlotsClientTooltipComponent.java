@@ -1,32 +1,22 @@
 package com.stardew.craft.client.tooltip;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.stardew.craft.StardewCraft;
+import com.stardew.craft.client.font.StardewFonts;
+import com.stardew.craft.client.gui.common.sdv.SdvHoverText;
 import com.stardew.craft.tooltip.FishingRodSlotsTooltipComponent;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
+/** FishingRod.drawAttachments: bait slot row, then tackle slots, on original MenuTiles slots. */
 public final class FishingRodSlotsClientTooltipComponent implements ClientTooltipComponent {
-	private static final ResourceLocation BAIT_SLOT_TEX = new ResourceLocation(
-			StardewCraft.MODID, "textures/gui/bait_slot.png"
-	);
-	private static final ResourceLocation TACKLE_SLOT_TEX = new ResourceLocation(
-			StardewCraft.MODID, "textures/gui/tackle_slot.png"
-	);
-	private static final ResourceLocation SLOT_EMPTY_TEX = new ResourceLocation(
-			StardewCraft.MODID, "textures/gui/fishing/slot_empty.png"
-	);
-
-	private static final int SLOT_SIZE = 18;
-	private static final int SLOT_GAP = 3;
-	private static final int LABEL_GAP = 6;
-	private static final int ROW_GAP = 2;
+	/** FishingRod.drawAttachments: 64 px menu tiles (16 art units), rows and slots 68 px apart. */
+	private static final int SLOT_SIZE = 16;
+	private static final int SLOT_GAP = 1;
+	private static final int LABEL_GAP = 4;
+	private static final int ROW_GAP = 1;
 
 	private static final Component BAIT_LABEL = Component.translatable("tooltip.stardewcraft.fishing.bait");
 	private static final Component TACKLE_LABEL = Component.translatable("tooltip.stardewcraft.fishing.tackle");
@@ -88,56 +78,30 @@ public final class FishingRodSlotsClientTooltipComponent implements ClientToolti
 		if (tackleSlots > 0) labelWidth = Math.max(labelWidth, font.width(TACKLE_LABEL));
 		int slotsX = x + labelWidth + LABEL_GAP;
 
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-
 		int row = 0;
 		if (showBait) {
 			renderRow(font, graphics, x, y + row * (SLOT_SIZE + ROW_GAP), labelWidth, slotsX, BAIT_LABEL,
-					new ItemStack[]{bait}, BAIT_SLOT_TEX);
+					new ItemStack[]{bait}, 36);
 			row++;
 		}
 		if (tackleSlots > 0) {
 			ItemStack[] tackles = tackleSlots == 2 ? new ItemStack[]{tackle1, tackle2} : new ItemStack[]{tackle1};
-			renderRow(font, graphics, x, y + row * (SLOT_SIZE + ROW_GAP), labelWidth, slotsX, TACKLE_LABEL, tackles, TACKLE_SLOT_TEX);
+			renderRow(font, graphics, x, y + row * (SLOT_SIZE + ROW_GAP), labelWidth, slotsX, TACKLE_LABEL, tackles, 37);
 		}
-
-		RenderSystem.disableBlend();
 	}
 
-	@SuppressWarnings("null")
-	private void renderRow(Font font, GuiGraphics g, int x, int y, int labelWidth, int slotsX, Component label, ItemStack[] stacks, ResourceLocation slotTex) {
-		int labelY = y + (SLOT_SIZE - font.lineHeight) / 2;
-		g.drawString(font, label, x + (labelWidth - font.width(label)), labelY, 0xFFFFFF, false);
-
-		Minecraft mc = Minecraft.getInstance();
-		@SuppressWarnings("null")
-		boolean hasBaseTex = mc.getResourceManager().getResource(slotTex).isPresent();
-		@SuppressWarnings("null")
-		boolean hasFilledTex = mc.getResourceManager().getResource(SLOT_EMPTY_TEX).isPresent();
-
+	private void renderRow(Font font, GuiGraphics g, int x, int y, int labelWidth, int slotsX, Component label,
+						   ItemStack[] stacks, int emptyTile) {
+		int labelY = y + (SLOT_SIZE - StardewFonts.lineHeight(font)) / 2;
+		SdvHoverText.text(g, font, label.getVisualOrderText(), x + (labelWidth - font.width(label)), labelY, 1);
 		for (int i = 0; i < stacks.length; i++) {
 			int sx = slotsX + i * (SLOT_SIZE + SLOT_GAP);
 			ItemStack stack = stacks[i];
 			boolean occupied = stack != null && !stack.isEmpty();
-			ResourceLocation tex = occupied ? SLOT_EMPTY_TEX : slotTex;
-			boolean hasTex = occupied ? hasFilledTex : hasBaseTex;
-			if (hasTex) {
-				g.setColor(1f, 1f, 1f, 1f);
-				g.blit(tex, sx, y, 0, 0, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE, SLOT_SIZE);
-			} else {
-				// High-contrast fallback when slot textures are missing.
-				int outer = 0xFFB0B0B0;
-				int inner = 0xFF3A3A3A;
-				g.fill(sx, y, sx + SLOT_SIZE, y + SLOT_SIZE, outer);
-				g.fill(sx + 1, y + 1, sx + SLOT_SIZE - 1, y + SLOT_SIZE - 1, inner);
-			}
-
-			if (stack != null && !stack.isEmpty()) {
-				int ix = sx + 1;
-				int iy = y + 1;
-				g.renderItem(stack, ix, iy);
-				g.renderItemDecorations(font, stack, ix, iy);
+			SdvHoverText.menuTile(g, sx, y, occupied ? 10 : emptyTile, 1);
+			if (occupied) {
+				g.renderItem(stack, sx, y);
+				g.renderItemDecorations(font, stack, sx, y);
 			}
 		}
 	}

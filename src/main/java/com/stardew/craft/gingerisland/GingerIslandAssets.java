@@ -1,6 +1,7 @@
 package com.stardew.craft.gingerisland;
 
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
@@ -18,6 +19,25 @@ public final class GingerIslandAssets {
     }
     private record Catalog(int version, List<BlockAsset> blocks) {}
     private static final List<BlockAsset> BLOCKS = load();
+
+    private static final Map<String, String> INVENTORY_FORMS = loadInventoryForms();
+
+    private static Map<String, String> loadInventoryForms() {
+        try (var input = GingerIslandAssets.class.getResourceAsStream("/data/stardewcraft/ginger_island/inventory_forms.json")) {
+            if (input == null) throw new IllegalStateException("Missing island inventory forms");
+            var forms = new Gson().fromJson(new InputStreamReader(input, StandardCharsets.UTF_8),
+                    new TypeToken<Map<String, String>>() {});
+            var registered = BLOCKS.stream().map(BlockAsset::id).collect(java.util.stream.Collectors.toSet());
+            if (!registered.containsAll(forms.keySet())) throw new IllegalStateException("Inventory form has no owner block");
+            return Map.copyOf(forms);
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException("Cannot read island inventory forms", error);
+        }
+    }
+
+    public static boolean hasInventoryForm(String id) { return INVENTORY_FORMS.containsKey(id); }
+
+    public static String inventoryType(String id) { return INVENTORY_FORMS.get(id); }
 
     private GingerIslandAssets() {}
     public static List<BlockAsset> blocks() { return BLOCKS; }
@@ -39,7 +59,7 @@ public final class GingerIslandAssets {
                 if ((asset.kind().equals("volcano_floor") || asset.kind().equals("caldera_floor"))
                         && (asset.variant_count() < 1 || asset.variant_count() > 6))
                     throw new IllegalStateException("Invalid Ginger Island ground choices: " + asset.id());
-                if (asset.placement_mode() != null && !Set.of("floor", "wall", "cliff_palm").contains(asset.placement_mode()))
+                if (asset.placement_mode() != null && !Set.of("floor", "wall", "cliff_palm", "ceiling").contains(asset.placement_mode()))
                     throw new IllegalStateException("Invalid Ginger Island attachment: " + asset.id());
             }
             Map<String, BlockAsset> owners = catalog.blocks().stream().collect(

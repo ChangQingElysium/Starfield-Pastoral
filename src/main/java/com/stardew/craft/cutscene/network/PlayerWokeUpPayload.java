@@ -29,6 +29,7 @@ public record PlayerWokeUpPayload() implements CustomPacketPayload {
     public static void handle(PlayerWokeUpPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
+            if (com.stardew.craft.npc.runtime.FamilyNightWindow.precedesSettlement(player)) return;
             LOGGER.info("[WAKE_UP] Player {} ack'd wake-up; dispatching.",
                     player.getName().getString());
             com.stardew.craft.network.overnight.OvernightSettlementTracker

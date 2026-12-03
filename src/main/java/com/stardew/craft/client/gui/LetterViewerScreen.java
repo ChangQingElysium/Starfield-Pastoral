@@ -48,6 +48,9 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
     private static final int LETTER_BG_WIDTH = 1280;
     private static final int LETTER_BG_HEIGHT = 512;
     private static final Map<String, CustomLetterBackground> CUSTOM_LETTER_BACKGROUNDS = Map.of(
+            "LooseSprites/troutDerbyLetterBG", new CustomLetterBackground(
+                    new ResourceLocation(StardewCraft.MODID, "textures/gui/trout_derby_letter_bg.png"),
+                    320, 204),
             "LooseSprites/squidFestLetterBG", new CustomLetterBackground(
                     new ResourceLocation(StardewCraft.MODID, "textures/gui/squid_fest_letter_bg.png"),
                     320,
@@ -95,6 +98,9 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
 
     // ── 打开动画 ──
     private float scale;
+    private boolean questAccepted;
+    private int acceptX, acceptY, acceptWidth, acceptHeight;
+    private static final Component ACCEPT = Component.translatable("gui.stardewcraft.billboard.accept");
 
     private record CustomLetterBackground(ResourceLocation texture, int width, int height) {}
 
@@ -147,6 +153,12 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
         closeBtnX = letterX + letterW - closeBtnW + (int)(4 * btnScale);
         closeBtnY = letterY - (int)(8 * btnScale);
 
+        acceptWidth = spriteTextWidth(ACCEPT, 1f) + mapping.ui(32);
+        acceptHeight = letterLineStep(1f) + mapping.ui(24);
+        acceptX = letterX + (letterW - acceptWidth) / 2;
+        acceptY = letterY + letterH - Math.max(mapping.ui(128), acceptHeight + mapping.ui(24));
+        if (payload.offerQuest()) textH = Math.min(textH, acceptY - textY - mapping.ui(12));
+
         // 分页文本
         paginateText();
 
@@ -180,10 +192,8 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
                         minecraft.player.getName().getString());
                 text = text.replace("@", playerName);
             }
-            if (payload.secretSantaNameKey() != null && !payload.secretSantaNameKey().isBlank()) {
-                text = text.replace("%secretsanta",
-                        Component.translatable(payload.secretSantaNameKey()).getString());
-            }
+            text = text.replace("%secretsanta", payload.secretSantaNameKey() == null || payload.secretSantaNameKey().isBlank() ? "???"
+                    : Component.translatable(payload.secretSantaNameKey()).getString());
             text = text.replace("\\n", "\n")
                     .replace("^^", "\n\n")
                     .replace("^", "\n");
@@ -201,7 +211,7 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
 
             // 进一步按高度分割
             List<String> lines = wrapText(section, textW);
-            int linesPerPage = Math.max(1, textH / letterLineStep(0.75F));
+            int linesPerPage = Math.max(1, Math.min(textH, backBtnY - 2 - textY) / letterLineStep(0.75F));
             StringBuilder page = new StringBuilder();
             int count = 0;
             for (String line : lines) {
@@ -220,6 +230,25 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
 
         if (pages.isEmpty()) {
             pages.add("");
+        }
+        // The attachments sit above the paper's bottom edge on the last page; native-size text must stop
+        // above them, so overflowing last-page lines move to an extra page.
+        int step = letterLineStep(0.75F);
+        int lastPageLines = Math.max(0, (attachmentStartY() - 4 - textY) / step);
+        String last = pages.get(pages.size() - 1);
+        String[] lastLines = last.isEmpty() ? new String[0] : last.split("\n");
+        if (lastLines.length > lastPageLines) {
+            // Keep the signature or final paragraph with the enclosure if it fits.
+            // Filling the attachment page first can leave just the salutation on the preceding page.
+            int keep = lastLines.length;
+            for (int i = lastLines.length - 1; i > 0 && lastLines.length - i <= lastPageLines; i--) {
+                if (lastLines[i - 1].isBlank()) {
+                    keep = i;
+                    break;
+                }
+            }
+            pages.set(pages.size() - 1, String.join("\n", java.util.Arrays.copyOfRange(lastLines, 0, keep)).trim());
+            pages.add(String.join("\n", java.util.Arrays.copyOfRange(lastLines, keep, lastLines.length)).trim());
         }
         currentPage = 0;
     }
@@ -338,6 +367,12 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
             // 绘制附件区域（最后一页）
             if (currentPage == pages.size() - 1) {
                 drawAttachments(graphics);
+                if (payload.offerQuest() && !questAccepted) {
+                    CommonGuiTextures.drawBillboardAcceptBox(graphics, acceptX, acceptY, acceptWidth,
+                            acceptHeight, mapping.s4());
+                    drawCenteredNoShadow(graphics, ACCEPT, acceptX + acceptWidth / 2,
+                            acceptY + (acceptHeight - letterLineStep(1f)) / 2, 1f, 0xFF3C2618);
+                }
             }
 
             // 绘制翻页按钮
@@ -393,8 +428,13 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
         return StardewFonts.spriteTextColored();
     }
 
+    /**
+     * SpriteText is drawn at its native size (integer pose scale 1) for the body and every attachment line;
+     * the former source-size factors (0.65 / 0.75 / 0.9 of {@code mapping.textScale()}) were fractional. The
+     * argument is kept as the original's relative emphasis, but no longer scales the glyphs.
+     */
     private float spriteTextScale(float sourceScale) {
-        return mapping.textScale() * sourceScale;
+        return 1.0F;
     }
 
     private int letterLineStep(float sourceScale) {
@@ -424,7 +464,7 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
                 case 1 -> 0xFF808080;  // gray (lined paper)
                 case 2 -> 0xFF00FFFF;  // cyan (wizard)
                 case 3 -> 0xFFFFFFFF;  // white (Krobus)
-                case 4 -> 0xFF5B9BD5;  // Joja blue
+                case 4 -> 0xFF34327A;  // Joja blue
                 default -> 0xFF5C1700;  // dark brown (parchment default)
             };
         }
@@ -438,7 +478,7 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
             case "green" -> 0xFF00FF00;
             case "cyan" -> 0xFF00FFFF;
             case "gray" -> 0xFF808080;
-            case "jojablue" -> 0xFF5B9BD5;
+            case "jojablue" -> 0xFF34327A;
             default -> 0xFF5C1700;
         };
     }
@@ -632,6 +672,11 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (scale < 1f) return false;
+        if (button == 0 && payload.offerQuest() && !questAccepted && currentPage == pages.size() - 1
+                && isInBounds(mouseX, mouseY, acceptX, acceptY, acceptWidth, acceptHeight)) {
+            acceptLetterQuest();
+            return true;
+        }
 
         // 关闭按钮
         if (isInBounds(mouseX, mouseY, closeBtnX, closeBtnY, closeBtnW, closeBtnH)) {
@@ -698,6 +743,21 @@ public class LetterViewerScreen extends Screen implements com.stardew.craft.port
 
     private boolean isInBounds(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    private void acceptLetterQuest() {
+        if (!payload.offerQuest() || questAccepted) return;
+        questAccepted = true;
+        com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                new com.stardew.craft.network.payload.AcceptMailQuestPayload(payload.mailId()));
+        if (minecraft != null && minecraft.player != null)
+            minecraft.player.playSound(ModSounds.NEW_ARTIFACT.get(), 1f, 1f);
+    }
+
+    @Override
+    public void removed() {
+        acceptLetterQuest();
+        super.removed();
     }
 
     private void playPageSound() {

@@ -1,0 +1,148 @@
+{
+  "variants": {
+    "cell=0,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=1,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=2,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=3,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=4,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=5,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=6,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=7,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=8,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=9,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=10,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=11,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_repaired_particle"
+    },
+    "cell=12,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=13,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=14,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=15,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=16,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=17,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=18,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=19,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=20,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=21,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=22,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=23,repaired=true": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=0,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=1,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=2,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=3,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=4,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=5,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=6,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=7,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=8,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=9,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=10,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=11,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_ruined_particle"
+    },
+    "cell=12,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=13,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=14,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=15,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=16,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=17,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=18,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=19,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=20,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=21,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=22,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    },
+    "cell=23,repaired=false": {
+      "model": "stardewcraft:block/community_center/fish_tank_frame_particle"
+    }
+  }
+}

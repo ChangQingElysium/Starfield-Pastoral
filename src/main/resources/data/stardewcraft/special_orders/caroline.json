@@ -1,0 +1,64 @@
+{
+  "legacy_id": "Caroline",
+  "requester": "Caroline",
+  "duration": "month",
+  "repeatable": true,
+  "required_tags": [
+    "island"
+  ],
+  "title": "stardewcraft.special_orders.Caroline.name",
+  "text": "stardewcraft.special_orders.Caroline.text",
+  "objectives": [
+    {
+      "type": "collect",
+      "text": "stardewcraft.special_orders.Lewis_Objective_1_Text",
+      "required_count": 100,
+      "accepted_tags": "{Crop:Tags}"
+    },
+    {
+      "type": "ship",
+      "text": "stardewcraft.special_orders.Caroline_Objective_0_Text",
+      "required_count": 100,
+      "accepted_tags": "{Crop:Tags}"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "money",
+      "amount": -50,
+      "mail": "{Crop:Price}"
+    },
+    {
+      "type": "mail",
+      "mail": "carolineSO",
+      "farm_mail": true
+    }
+  ],
+  "random_elements": [
+    {
+      "name": "Crop",
+      "options": [
+        {
+          "values": {
+            "option.0.Text": "item.stardewcraft.pineapple",
+            "option.0.TextPlural": "stardewcraft.special_orders.random.pineapple.plural",
+            "option.0.Price": "300",
+            "option.0.Tags": "item_pineapple",
+            "option.0.ItemId": "stardewcraft:pineapple",
+            "option.1.Text": "item.stardewcraft.taro_root",
+            "option.1.TextPlural": "stardewcraft.special_orders.random.taro_root.plural",
+            "option.1.Price": "100",
+            "option.1.Tags": "item_taro_root",
+            "option.1.ItemId": "stardewcraft:taro_root",
+            "option.2.Text": "item.stardewcraft.ginger",
+            "option.2.TextPlural": "stardewcraft.special_orders.random.ginger.plural",
+            "option.2.Price": "60",
+            "option.2.Tags": "item_ginger",
+            "option.2.ItemId": "stardewcraft:ginger",
+            "OptionCount": "3"
+          }
+        }
+      ]
+    }
+  ]
+}

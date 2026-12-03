@@ -19,4 +19,20 @@ public final class MonsterStatResolver {
         return new Resolved(health, MonsterStats.builder().damage(damage).resilience(resilience)
                 .missChance(miss).experience(definition.experience()).build());
     }
+
+    /** Monster.BuffForAdditionalDifficulty, after a species applies its constructor modifiers. */
+    public static Resolved dangerous(int health, MonsterStats stats, int difficulty) {
+        if (difficulty <= 0) return new Resolved(health, stats);
+        int damage = towardMinimum((int)(stats.getDamage() * (1 + difficulty * .25F)), 20 * difficulty);
+        // Non-attacking monsters retain zero contact damage.
+        if (stats.getDamage() == 0) damage = 0;
+        int boostedHealth = towardMinimum((int)(health * (1 + difficulty * .5F)), 200 + 300 * difficulty);
+        return new Resolved(boostedHealth, MonsterStats.builder().damage(damage)
+                .resilience(stats.getResilience() * (1 + difficulty)).missChance(stats.getMissChance())
+                .experience(stats.getExperience()).isDangerous(true).build());
+    }
+
+    private static int towardMinimum(int value, int target) {
+        return value < target ? value + (target - value) / 2 : value;
+    }
 }

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/wizard_tower/loose_boards"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/wizard_tower/sealed_barrel_upper"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/wizard_tower/loose_boards",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/wizard_tower/sealed_barrel_upper"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/wizard_tower/loose_boards",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/wizard_tower/sealed_barrel_upper"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/wizard_tower/loose_boards",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/wizard_tower/sealed_barrel_upper"
+    }
+  }
+}

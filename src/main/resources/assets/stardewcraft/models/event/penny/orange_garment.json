@@ -1,0 +1,398 @@
+{
+  "textures": {
+    "material": "stardewcraft:block/event/penny/orange_garment",
+    "particle": "minecraft:block/orange_wool"
+  },
+  "elements": [
+    {
+      "name": "前襟",
+      "from": [
+        4,
+        0.66,
+        2
+      ],
+      "to": [
+        13,
+        1.66,
+        13
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          7
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            2.25,
+            2.75
+          ],
+          "texture": "#material"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            0.0,
+            4.75,
+            2.75
+          ],
+          "texture": "#material"
+        },
+        "north": {
+          "uv": [
+            5.0,
+            0.0,
+            7.25,
+            0.25
+          ],
+          "texture": "#material"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            0.0,
+            9.75,
+            0.25
+          ],
+          "texture": "#material"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            0.0,
+            12.75,
+            0.25
+          ],
+          "texture": "#material"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            0.0,
+            15.75,
+            0.25
+          ],
+          "texture": "#material"
+        }
+      }
+    },
+    {
+      "name": "里襟",
+      "from": [
+        4.6,
+        0,
+        1.6
+      ],
+      "to": [
+        12.6,
+        1,
+        10.6
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          7
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            2.0,
+            5.25
+          ],
+          "texture": "#material"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            3.0,
+            4.25,
+            5.25
+          ],
+          "texture": "#material"
+        },
+        "north": {
+          "uv": [
+            4.5,
+            3.0,
+            6.5,
+            3.25
+          ],
+          "texture": "#material"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            3.0,
+            8.75,
+            3.25
+          ],
+          "texture": "#material"
+        },
+        "east": {
+          "uv": [
+            9.0,
+            3.0,
+            11.25,
+            3.25
+          ],
+          "texture": "#material"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            3.0,
+            13.75,
+            3.25
+          ],
+          "texture": "#material"
+        }
+      }
+    },
+    {
+      "name": "近袖",
+      "from": [
+        11.4,
+        0.01,
+        7
+      ],
+      "to": [
+        15.4,
+        2.01,
+        14
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          0,
+          9
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            14.0,
+            3.0,
+            15.0,
+            4.75
+          ],
+          "texture": "#material"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            5.5,
+            1.0,
+            7.25
+          ],
+          "texture": "#material"
+        },
+        "north": {
+          "uv": [
+            1.25,
+            5.5,
+            2.25,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            5.5,
+            3.5,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "east": {
+          "uv": [
+            3.75,
+            5.5,
+            5.5,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            5.5,
+            7.5,
+            6.0
+          ],
+          "texture": "#material"
+        }
+      }
+    },
+    {
+      "name": "反折袖",
+      "from": [
+        5.1,
+        0.02,
+        11
+      ],
+      "to": [
+        10.1,
+        2.02,
+        19
+      ],
+      "rotation": {
+        "origin": [
+          7,
+          2,
+          11
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            7.75,
+            5.5,
+            9.0,
+            7.5
+          ],
+          "texture": "#material"
+        },
+        "down": {
+          "uv": [
+            9.25,
+            5.5,
+            10.5,
+            7.5
+          ],
+          "texture": "#material"
+        },
+        "north": {
+          "uv": [
+            10.75,
+            5.5,
+            12.0,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            5.5,
+            13.5,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            5.5,
+            15.75,
+            6.0
+          ],
+          "texture": "#material"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            7.75,
+            2.0,
+            8.25
+          ],
+          "texture": "#material"
+        }
+      }
+    },
+    {
+      "name": "袖口",
+      "from": [
+        3.35,
+        0.03,
+        17
+      ],
+      "to": [
+        8.35,
+        3.03,
+        21
+      ],
+      "rotation": {
+        "origin": [
+          6.0,
+          3,
+          17
+        ],
+        "angle": -22.5,
+        "axis": "y"
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            2.25,
+            7.75,
+            3.5,
+            8.75
+          ],
+          "texture": "#material"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            7.75,
+            5.0,
+            8.75
+          ],
+          "texture": "#material"
+        },
+        "north": {
+          "uv": [
+            5.25,
+            7.75,
+            6.5,
+            8.5
+          ],
+          "texture": "#material"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            7.75,
+            8.0,
+            8.5
+          ],
+          "texture": "#material"
+        },
+        "east": {
+          "uv": [
+            8.25,
+            7.75,
+            9.25,
+            8.5
+          ],
+          "texture": "#material"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            7.75,
+            10.5,
+            8.5
+          ],
+          "texture": "#material"
+        }
+      }
+    }
+  ]
+}

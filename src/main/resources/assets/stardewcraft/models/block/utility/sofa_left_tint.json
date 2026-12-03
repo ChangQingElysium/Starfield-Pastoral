@@ -7,7 +7,7 @@
 	],
 	"textures": {
 		"1": "stardewcraft:block/decor/common/sofa_left_tint",
-		"particle": "stardewcraft:block/decor/common/sofa_left_tint"
+		"particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
 	},
 	"elements": [
 		{
@@ -39,7 +39,7 @@
 						5.75
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				},
 				"east": {
 					"uv": [
@@ -49,7 +49,7 @@
 						6.5
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				},
 				"south": {
 					"uv": [
@@ -59,7 +59,7 @@
 						6.375
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				},
 				"west": {
 					"uv": [
@@ -69,7 +69,7 @@
 						6.375
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				},
 				"up": {
 					"uv": [
@@ -79,7 +79,7 @@
 						4
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				},
 				"down": {
 					"uv": [
@@ -89,7 +89,7 @@
 						1.875
 					],
 					"texture": "#1",
-					"tintindex": 0
+					"tintindex": 2
 				}
 			}
 		},

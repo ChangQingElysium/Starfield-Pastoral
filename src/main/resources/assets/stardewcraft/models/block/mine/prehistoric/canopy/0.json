@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/mine_canopy/0",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/mine/prehistoric/canopy",
+    "particle": "stardewcraft:block/mine/prehistoric/canopy_particle"
+  }
+}

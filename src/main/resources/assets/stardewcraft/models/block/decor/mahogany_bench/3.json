@@ -1,0 +1,162 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/mahogany_bench",
+  "particle": "stardewcraft:block/decor/mahogany_bench_particle",
+  "panel": "stardewcraft:block/decor/mahogany_bench"
+ },
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "name": "right rear post",
+   "from": [
+    12,
+    0,
+    12
+   ],
+   "to": [
+    15,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.625,
+      0.0,
+      5.8125,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      5.875,
+      0.0,
+      6.0625,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      6.125,
+      0.0,
+      6.3125,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      6.375,
+      0.0,
+      6.5625,
+      0.5
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      6.625,
+      0.0,
+      6.8125,
+      0.1875
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "solid carved panel",
+   "from": [
+    0,
+    0,
+    12
+   ],
+   "to": [
+    12,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.75,
+      1.5625,
+      8.5,
+      2.0625
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "south": {
+     "uv": [
+      10.0625,
+      1.5625,
+      10.8125,
+      2.0625
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "crown cap",
+   "from": [
+    0,
+    8,
+    12
+   ],
+   "to": [
+    14,
+    10,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.875,
+      1.5625,
+      11.75,
+      1.6875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.5625,
+      1.5625,
+      14.4375,
+      1.6875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.5,
+      1.5625,
+      14.6875,
+      1.6875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.875,
+      2.5625,
+      1.75,
+      2.75
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

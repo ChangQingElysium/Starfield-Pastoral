@@ -1,6 +1,12 @@
 package com.stardew.craft.client.sound;
 
-import com.stardew.craft.client.hud.MiningFloorHud;
+import net.minecraft.resources.ResourceLocation;
+
+import com.stardew.craft.client.mining.ClientMineFog;
+import com.stardew.craft.api.v1.festival.StardewFestivalClientSessions;
+import com.stardew.craft.api.v1.festival.StardewFestivalSessionSnapshot;
+import com.stardew.craft.mining.MineAtmosphere;
+import com.stardew.craft.mining.MineFloorAddress;
 import com.stardew.craft.client.hud.StardewTimeHud;
 import com.stardew.craft.block.utility.totem.TotemPoleBlock;
 import com.stardew.craft.core.ModDimensions;
@@ -16,6 +22,7 @@ import com.stardew.craft.weather.ClientWeatherCache;
 import com.stardew.craft.world.MutantBugLairArea;
 import com.stardew.craft.world.WitchArea;
 import com.stardew.craft.world.LocationMusicEnvironment;
+import com.stardew.craft.gingerisland.IslandMusicScene;
 import com.stardew.craft.api.v1.world.StardewLocations;
 import com.stardew.craft.api.v1.world.StardewLocationEnvironmentKeys;
 import net.minecraft.client.Minecraft;
@@ -26,6 +33,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import com.stardew.craft.port.net.neoforged.neoforge.registries.DeferredHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,7 +52,11 @@ import java.util.Map;
  * Suppresses vanilla MC MusicManager when in Stardew dimensions.
  */
 @SuppressWarnings("null")
+@EventBusSubscriber(modid = "stardewcraft", value = Dist.CLIENT)
 public final class StardewMusicManager {
+
+    private static final net.minecraft.resources.ResourceLocation DESERT_FESTIVAL =
+            new net.minecraft.resources.ResourceLocation("stardewcraft", "desert_festival");
 
     private static final Logger LOG = LoggerFactory.getLogger(StardewMusicManager.class);
 
@@ -60,9 +74,9 @@ public final class StardewMusicManager {
     private static final int SKULL_CAVERN_FIRST_FLOOR = 121;
 
     private static final int NO_TIME_LIMIT = -1;
-    private static final int COMMUNITY_CENTER_WIDTH = 23;
-    private static final int COMMUNITY_CENTER_HEIGHT = 8;
-    private static final int COMMUNITY_CENTER_LENGTH = 69;
+    private static final int COMMUNITY_CENTER_WIDTH = InteriorSubspaceManager.CC_WIDTH;
+    private static final int COMMUNITY_CENTER_HEIGHT = InteriorSubspaceManager.CC_HEIGHT;
+    private static final int COMMUNITY_CENTER_LENGTH = InteriorSubspaceManager.CC_LENGTH;
     private static final int COMMUNITY_CENTER_Z_STRIDE = 128;
     private static final int GREENHOUSE_SLOT_SIZE = 64;
 
@@ -110,6 +124,11 @@ public final class StardewMusicManager {
 
     private static int tickCounter = CHECK_INTERVAL - 1; // evaluate on first tick
     private static int sewerAmbientCooldown = 0;
+    private static MineFloorAddress mineRoom;
+    private static MineAtmosphere mineAtmosphere;
+    private static SoundEvent mineCue;
+    private static int ticksSinceMineCue = 4_000;
+    private static boolean mineCuePending;
 
     /** The currently-playing music instance, or null. */
     @Nullable
@@ -118,6 +137,40 @@ public final class StardewMusicManager {
     /** The SoundEvent key of the currently-playing track, for dedup. */
     @Nullable
     private static SoundEvent currentTrackEvent;
+    private static BlockPos samBoombox;
+    private static int samBoomboxTicks;
+    private static net.minecraft.client.multiplayer.ClientLevel samBoomboxLevel;
+    private static java.util.Optional<ResourceLocation> samBoomboxLocation;
+
+    public static void toggleSamBoombox(BlockPos pos) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        if (samBoombox != null) {
+            leaveSamBoombox();
+            return;
+        }
+        stopCurrentMusicInstances();
+        samBoombox = pos.immutable();
+        samBoomboxLevel = mc.level;
+        samBoomboxLocation = logicalLocation(mc);
+        samBoomboxTicks = 0;
+        currentTrackEvent = ModSounds.MUSIC_SAM_ACOUSTIC1.get();
+        currentMusic = new StardewMusicInstance(currentTrackEvent, false);
+        mc.getSoundManager().play(currentMusic);
+    }
+
+    private static java.util.Optional<ResourceLocation> logicalLocation(Minecraft mc) {
+        return StardewLocations.find(mc.level, mc.player.blockPosition()).map(location -> location.id());
+    }
+
+    public static void leaveSamBoombox() {
+        if (samBoombox == null) return;
+        samBoombox = null;
+        samBoomboxLevel = null;
+        samBoomboxLocation = null;
+        if (currentTrackEvent == ModSounds.MUSIC_SAM_ACOUSTIC1.get()) stopCurrentMusicInstances();
+    }
+
 
     /** Fade-out instance (old track being replaced). */
     @Nullable
@@ -153,11 +206,16 @@ public final class StardewMusicManager {
      * and sets cutsceneOverride to prevent evaluateAndPlay() from overriding it.
      */
     public static void playForCutscene(SoundEvent event) {
+        playForCutscene(event, true);
+    }
+
+    /** Keep event music ownership until the director releases it, including for finite tracks. */
+    public static void playForCutscene(SoundEvent event, boolean loop) {
         stopAll();
         cutsceneOverride = true;
         oneShotCutsceneMusic = false;
         Minecraft mc = Minecraft.getInstance();
-        StardewMusicInstance instance = new StardewMusicInstance(event);
+        StardewMusicInstance instance = new StardewMusicInstance(event, loop);
         currentMusic = instance;
         currentTrackEvent = event;
         mc.getSoundManager().play(instance);
@@ -204,6 +262,16 @@ public final class StardewMusicManager {
 
     private StardewMusicManager() {}
 
+    public static boolean ownsBackgroundMusic() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return false;
+        var dimension = mc.level.dimension();
+        return cutsceneOverride || islandScene != IslandMusicScene.NONE
+                || dimension == ModDimensions.STARDEW_VALLEY || dimension == ModMiningDimensions.STARDEW_MINING
+                || ModDimensions.isCaldera(dimension) || dimension == com.stardew.craft.cutscene.server.SamConcert.VENUE
+                || dimension == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION;
+    }
+
     // ────────────────────────── Public API ──────────────────────────
 
     /**
@@ -243,23 +311,56 @@ public final class StardewMusicManager {
     public static void onClientTick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) {
+            islandScene(IslandMusicScene.NONE,false,-1,false);
+            receivedLocationMusic = false;
+            clearMineRoom();
+            ticksSinceMineCue = 4_000;
             stopAll();
             return;
+        }
+
+        if (samBoombox != null) {
+            if (mc.level != samBoomboxLevel || !logicalLocation(mc).equals(samBoomboxLocation)
+                    || mc.level.hasChunkAt(samBoombox) && !mc.level.getBlockState(samBoombox).is(com.stardew.craft.block.ModBlocks.SAMS_BOOMBOX.get())
+                    || ++samBoomboxTicks > 2 && (currentMusic == null || !mc.getSoundManager().isActive(currentMusic))) {
+                leaveSamBoombox();
+            } else {
+                return;
+            }
+        }
+
+        if (musicDuckTicks > 0) {
+            musicDuckTicks--;
+        }
+
+        // Don't override cutscene music. A one-shot cue releases ownership as soon as
+        // Minecraft's sound engine reports that its channel has naturally ended.
+        if (cutsceneOverride) {
+            if (oneShotCutsceneMusic) {
+                oneShotCutsceneTicks++;
+                if (oneShotCutsceneTicks > 2
+                        && (currentMusic == null || !mc.getSoundManager().isActive(currentMusic))) {
+                    currentMusic = null;
+                    currentTrackEvent = null;
+                    releaseCutsceneOverride();
+                }
+            }
+            if (cutsceneOverride) {
+                return;
+            }
         }
 
         // Only manage music in Stardew dimensions
         boolean inStardew = mc.level.dimension() == ModDimensions.STARDEW_VALLEY;
         boolean inMine = mc.level.dimension() == ModMiningDimensions.STARDEW_MINING;
-        if (!inStardew && !inMine) {
+        tickMineAudio(mc, inMine);
+        if (mc.level.dimension() == com.stardew.craft.cutscene.server.SamConcert.VENUE) {
             stopAll();
             return;
         }
-
-        // Suppress vanilla MC music when in Stardew dimensions
-        mc.getMusicManager().stopPlaying();
-
-        if (musicDuckTicks > 0) {
-            musicDuckTicks--;
+        if (!inStardew && !inMine && islandScene == IslandMusicScene.NONE) {
+            stopAll();
+            return;
         }
 
         // 清除已停止的唱片机条目
@@ -285,23 +386,6 @@ public final class StardewMusicManager {
         tickFadeOut();
         tickFadeIn();
 
-        // Don't override cutscene music. A one-shot cue releases ownership as soon as
-        // Minecraft's sound engine reports that its channel has naturally ended.
-        if (cutsceneOverride) {
-            if (oneShotCutsceneMusic) {
-                oneShotCutsceneTicks++;
-                if (oneShotCutsceneTicks > 2
-                        && (currentMusic == null || !mc.getSoundManager().isActive(currentMusic))) {
-                    currentMusic = null;
-                    currentTrackEvent = null;
-                    releaseCutsceneOverride();
-                }
-            }
-            if (cutsceneOverride) {
-                return;
-            }
-        }
-
         tickSewerAmbient(mc);
         tickCasinoAmbient(mc);
 
@@ -317,6 +401,7 @@ public final class StardewMusicManager {
      * Force stop all music immediately (e.g. on dimension change).
      */
     public static void stopAll() {
+        leaveSamBoombox();
         cutsceneOverride = false;
         oneShotCutsceneMusic = false;
         oneShotCutsceneTicks = 0;
@@ -421,6 +506,77 @@ public final class StardewMusicManager {
         crossfadeTo(desired);
     }
 
+    private static IslandMusicScene islandScene = IslandMusicScene.NONE;
+    private static boolean islandParrotFed;
+    private static boolean islandRain;
+    private static boolean receivedLocationMusic;
+    private static int islandFloor = -1;
+    private static boolean islandThemePlayed;
+    private static SoundEvent islandCue;
+    private static boolean enteredIslandArea;
+
+    public static void islandScene(IslandMusicScene next, boolean parrotFed, int floor, boolean rain) {
+        receivedLocationMusic = true;
+        if (next != islandScene || parrotFed != islandParrotFed || floor != islandFloor || rain != islandRain) {
+            islandRain = rain;
+            islandFloor = floor;
+            islandScene = next;
+            islandParrotFed = parrotFed;
+            enteredIslandArea = true;
+            islandCue = null;
+            if (next == IslandMusicScene.NONE) islandThemePlayed = false;
+            tickCounter = CHECK_INTERVAL;
+        }
+    }
+
+    private static SoundEvent pickIslandTrack(Minecraft mc) {
+        if (islandScene == IslandMusicScene.EAST_JUNGLE) return ModSounds.MUSIC_JUNGLE_AMBIENCE.get();
+        if (islandScene == IslandMusicScene.FIELD_OFFICE) return ModSounds.MUSIC_FIELD_OFFICE.get();
+        if (islandScene == IslandMusicScene.EMPTY_OFFICE) return null;
+        if (islandScene == IslandMusicScene.FROG_CAVE) return ModSounds.MUSIC_FROG_CAVE.get();
+        if (islandScene == IslandMusicScene.WALNUT_ROOM) return ModSounds.MUSIC_CLUBLOOP.get();
+        if (islandScene == IslandMusicScene.NORTH_CAVE || islandScene == IslandMusicScene.CRYSTAL_CAVE) return ModSounds.MUSIC_UPPER_AMBIENT.get();
+        if (islandScene == IslandMusicScene.COVE) return ModSounds.MUSIC_FROST_AMBIENT.get();
+        if (islandScene == IslandMusicScene.PIRATE_PARTY) return ModSounds.MUSIC_PIRATE.get();
+        if (islandScene == IslandMusicScene.PIRATE_SHORE) return ModSounds.MUSIC_PIRATE_MUFFLED.get();
+        if (islandScene == IslandMusicScene.FARMHOUSE || islandScene == IslandMusicScene.CAPTAIN_ROOM) return null;
+        var ambient = ModSounds.MUSIC_VOLCANO_AMBIENT.get();
+        if (islandScene == IslandMusicScene.CALDERA) return ModSounds.MUSIC_CALDERA.get();
+        var mines = ModSounds.MUSIC_VOLCANO_MINES.get();
+        var island = ModSounds.MUSIC_ISLAND.get();
+        var time = StardewTimeHud.getClientTimeCache();
+        // Island twilight starts at 18:00. Game1.isDarkOut switches ambience at 20:00.
+        int minutes = time == null ? 0 : time.getCurrentTime();
+        boolean rain = islandRain;
+        if (enteredIslandArea) {
+            enteredIslandArea = false;
+            if (islandScene == IslandMusicScene.OUTDOORS) {
+                if (islandParrotFed && !islandThemePlayed && minutes < 18 * 60 && !rain) {
+                    islandCue = island;
+                    islandThemePlayed = true;
+                }
+            } else {
+                boolean continuing = currentTrackEvent == mines && currentMusic != null
+                        && mc.getSoundManager().isActive(currentMusic);
+                boolean quiet = currentTrackEvent == null || currentTrackEvent == ambient
+                        || currentTrackEvent.getLocation().getPath().contains("ambient") || currentMusic == null
+                        || !mc.getSoundManager().isActive(currentMusic);
+                if (islandScene == IslandMusicScene.SUPPLY_FLOOR) islandCue = null;
+                else if (continuing || islandScene == IslandMusicScene.FIRST_FLOOR
+                        || quiet && (islandFloor == 6 || mc.player.getRandom().nextFloat() < .25F)) islandCue = mines;
+            }
+        } else if (islandCue != null && currentTrackEvent == islandCue && currentMusic != null
+                && !mc.getSoundManager().isActive(currentMusic)) {
+            // Once the non-looping XACT music finishes, checkForMusic resumes ambience.
+            islandCue = null;
+        }
+        if (islandCue != null) return islandCue;
+        if (islandScene != IslandMusicScene.OUTDOORS) return ambient;
+        if (rain) return ModSounds.MUSIC_RAIN.get();
+        if (minutes >= 25 * 60 && currentTrackEvent != ModSounds.MUSIC_SPRING_NIGHT_AMBIENT.get()) return null;
+        return minutes >= 20 * 60 ? ModSounds.MUSIC_SPRING_NIGHT_AMBIENT.get() : ModSounds.MUSIC_TROPICAL_ISLAND_DAY.get();
+    }
+
     /**
      * Picks the appropriate music track based on current conditions.
      * Priority: Mine > Interior > Rain > Night ambient > Seasonal day music
@@ -429,15 +585,30 @@ public final class StardewMusicManager {
     private static SoundEvent pickTrack(Minecraft mc, boolean inMine) {
         // ── Mine music ──
         if (inMine) {
-            return pickMineTrack();
+            return pickMineTrack(mc);
         }
+        if (islandScene != IslandMusicScene.NONE) return pickIslandTrack(mc);
+        // The client can tick before the first per-player location packet arrives after login.
+        if (!receivedLocationMusic || mc.level.dimension() == ModDimensions.STARDEW_VALLEY
+                && IslandMusicScene.inIslandWaters(mc.player.blockPosition())) return null;
 
-        if (mc.player != null && NightMarketSubmarineService.isInsideSubmarineBounds(mc.player.blockPosition())) {
-            return ModSounds.MUSIC_SUBMARINE.get();
+        if (nightMarketFestivalOpen && mc.level.dimension() == ModDimensions.STARDEW_VALLEY
+                && NightMarketSubmarineService.isInsideSubmarineBounds(mc.player.blockPosition())) {
+            var voyage = com.stardew.craft.client.render.SubmarineHatchRenderer.voyage();
+            if (voyage.docked() || voyage.reachedSurface(mc.level.getGameTime())) return ModSounds.MUSIC_NIGHT_MARKET.get();
+            if (voyage.canFish(mc.level.getGameTime())) return ModSounds.MUSIC_SUBMARINE.get();
+            if (!voyage.returning() && voyage.depth(mc.level.getGameTime()) >= 1) return null;
+            return ModSounds.MUSIC_HOSPITAL_AMBIENT.get();
         }
 
         if (isPlayerInOpenNightMarket(mc)) {
             return ModSounds.MUSIC_NIGHT_MARKET.get();
+        }
+
+        if (com.stardew.craft.weather.GreenRainView.isActive(mc.level, mc.player.blockPosition())
+                && StardewLocations.find(mc.level.dimension().location(), mc.player.blockPosition())
+                        .map(location -> !location.indoor()).orElse(!isPlayerInSewerRegion(mc))) {
+            return ModSounds.MUSIC_RAIN.get();
         }
 
         if (mc.player != null && TotemPoleBlock.isInsideBeachBounds(mc.player.blockPosition())) {
@@ -478,12 +649,17 @@ public final class StardewMusicManager {
 
         // ── Desert outdoor music (Calico Desert uses "wavy") ──
         if (isPlayerInDesert(mc)) {
+            var festival = StardewFestivalClientSessions.find(DESERT_FESTIVAL);
+            if (festival.isPresent() && festival.get().mapPhase() == StardewFestivalSessionSnapshot.MapPhase.APPLIED) {
+                return festival.get().phase() == StardewFestivalSessionSnapshot.Phase.OPEN
+                        ? ModSounds.MUSIC_EVENT2.get() : ModSounds.MUSIC_SUMMER_DAY_AMBIENT.get();
+            }
             return ModSounds.MUSIC_DESERT.get();
         }
 
         // ── Weather: Rain ──
         String weather = ClientWeatherCache.getCurrentWeather(ModDimensions.STARDEW_VALLEY);
-        boolean isRaining = "Rain".equals(weather) || "Storm".equals(weather);
+        boolean isRaining = com.stardew.craft.weather.WeatherTypeNormalizer.isRain(weather);
         if (isRaining) {
             return ModSounds.MUSIC_RAIN.get();
         }
@@ -535,14 +711,70 @@ public final class StardewMusicManager {
         };
     }
 
-    /**
-     * Picks mine music based on current floor.
-     * SDV: EarthMine (1-39) randomly picks Crystal Bells / Cavern / Secret Gnomes.
-     *      FrostMine (40-79) randomly picks Cloth / Icicles / XOR.
-     */
-    private static SoundEvent pickMineTrack() {
-        int floor = MiningFloorHud.getCurrentFloor();
-        // MineShaft.getMineSong: <40 EarthMine, <80 FrostMine, skull caverns 75% LavaMine / 25% EarthMine, else LavaMine.
+    private static void clearMineRoom() {
+        mineRoom = null;
+        mineAtmosphere = null;
+        mineCue = null;
+        mineCuePending = false;
+    }
+
+    private static void tickMineAudio(Minecraft client, boolean inMine) {
+        if (!inMine) {
+            if (mineRoom != null) tickCounter = CHECK_INTERVAL;
+            clearMineRoom();
+            return;
+        }
+        var next = ClientMineFog.current(client);
+        if (next == null) return;
+        var room = MineFloorAddress.at(client.player.blockPosition());
+        if (!room.equals(mineRoom) || !next.equals(mineAtmosphere)) {
+            int floor = next.floor();
+            if (mineRoom == null || room.wing() != mineRoom.wing() || next.dark()
+                    || mineAmbient(next) != mineAmbient(mineAtmosphere) || floor == 11 || floor == 30) mineCue = null;
+            mineRoom = room;
+            mineAtmosphere = next;
+            mineCuePending = true;
+            tickCounter = CHECK_INTERVAL;
+        }
+        if (client.isPaused() || ClientMineFog.swarmActive(client) || next.floor() == 120) return;
+        if (next.floor() > 0) ticksSinceMineCue = Math.min(6_700, ticksSinceMineCue + 1);
+        if (next.floor() > 0 && mineCue == null && !cutsceneOverride && client.player.getRandom().nextDouble() < .00584) {
+            client.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forAmbientAddition(ModSounds.CAVEDRIP.get()));
+        }
+    }
+
+    @Nullable
+    private static SoundEvent pickMineTrack(Minecraft client) {
+        if (mineAtmosphere == null) return null;
+        if (ClientMineFog.current(client) == null) return currentTrackEvent;
+        if (mineCue != null && currentTrackEvent == mineCue && currentMusic != null
+                && !client.getSoundManager().isActive(currentMusic)) mineCue = null;
+        if (ClientMineFog.swarmActive(client)) {
+            return mineCue != null ? mineCue : currentTrackEvent == mineAmbient(mineAtmosphere) ? currentTrackEvent : null;
+        }
+        if (mineCuePending) {
+            mineCuePending = false;
+            if (mineCue == null && mineAtmosphere.offersMusic(ticksSinceMineCue)
+                    && (mineAtmosphere.floor() == 2 || client.player.getRandom().nextBoolean())) {
+                mineCue = pickMineCue(client, mineAtmosphere.floor());
+                ticksSinceMineCue = 0;
+            }
+        }
+        return mineCue != null ? mineCue : mineAmbient(mineAtmosphere);
+    }
+
+    @Nullable
+    private static SoundEvent mineAmbient(MineAtmosphere profile) {
+        int floor = profile.floor();
+        if (floor == 120) return null;
+        if (profile.jungleAmbience()) return ModSounds.MUSIC_JUNGLE_AMBIENCE.get();
+        if (floor < FROST_MINE_START || floor >= SKULL_CAVERN_FIRST_FLOOR) return ModSounds.MUSIC_UPPER_AMBIENT.get();
+        if (floor < LAVA_MINE_START) return ModSounds.MUSIC_FROST_AMBIENT.get();
+        return ModSounds.MUSIC_LAVA_AMBIENT.get();
+    }
+
+    private static SoundEvent pickMineCue(Minecraft client, int floor) {
+        // The source Skull Cavern chooses LavaMine three quarters of the time, once when a cue begins.
         if (floor < FROST_MINE_START) {
             return ModSounds.MUSIC_EARTH_MINE.get();
         }
@@ -550,8 +782,7 @@ public final class StardewMusicManager {
             return ModSounds.MUSIC_FROST_MINE.get();
         }
         if (floor > SKULL_CAVERN_FIRST_FLOOR - 1) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.level != null && mc.level.random.nextDouble() >= 0.75D) {
+            if (client.player.getRandom().nextDouble() >= 0.75D) {
                 return ModSounds.MUSIC_EARTH_MINE.get();
             }
         }
@@ -583,10 +814,7 @@ public final class StardewMusicManager {
             return false;
         }
         int time = timeCache.getCurrentTime();
-        boolean scheduledDate = timeCache.getCurrentSeason() == 3
-            && timeCache.getCurrentDay() >= 15
-            && timeCache.getCurrentDay() <= 17;
-        return (nightMarketFestivalOpen || scheduledDate)
+        return nightMarketFestivalOpen
             && time >= NIGHT_MARKET_START_TIME
             && time < NIGHT_MARKET_END_TIME;
     }
@@ -686,7 +914,7 @@ public final class StardewMusicManager {
                             .map(Boolean::parseBoolean)
                             .orElse(false)) {
                 String weather = ClientWeatherCache.getCurrentWeather(ModDimensions.STARDEW_VALLEY);
-                if ("Rain".equals(weather) || "Storm".equals(weather)) {
+                if (com.stardew.craft.weather.WeatherTypeNormalizer.isRain(weather)) {
                     return new InteriorTrackChoice(null);
                 }
             }
@@ -814,7 +1042,10 @@ public final class StardewMusicManager {
 
     private static void startPlaying(SoundEvent event, boolean fadeIn) {
         LOG.info("[StardewMusic] Playing: {}", event.getLocation());
-        StardewMusicInstance instance = new StardewMusicInstance(event);
+        boolean looping = event != ModSounds.MUSIC_VOLCANO_MINES.get() && event != ModSounds.MUSIC_ISLAND.get()
+                && event != ModSounds.MUSIC_EARTH_MINE.get() && event != ModSounds.MUSIC_FROST_MINE.get()
+                && event != ModSounds.MUSIC_LAVA_MINE.get();
+        StardewMusicInstance instance = new StardewMusicInstance(event,looping);
         if (fadeIn) {
             instance.setFadeVolume(FADE_IN_START_VOLUME);
             fadeInTicks = 0;

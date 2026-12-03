@@ -1,0 +1,97 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/fish_shop/empty"
+    },
+    "part=main,facing=north,stock=weed": {
+      "model": "stardewcraft:block/fish_shop/weed"
+    },
+    "part=main,facing=north,stock=shrimp": {
+      "model": "stardewcraft:block/fish_shop/shrimp"
+    },
+    "part=main,facing=north,stock=chum": {
+      "model": "stardewcraft:block/fish_shop/chum"
+    },
+    "part=main,facing=north,stock=grit": {
+      "model": "stardewcraft:block/fish_shop/grit"
+    },
+    "part=main,facing=north,stock=worms": {
+      "model": "stardewcraft:block/fish_shop/worms"
+    },
+    "part=main,facing=north,stock=roe": {
+      "model": "stardewcraft:block/fish_shop/roe"
+    },
+    "part=main,facing=east,stock=weed": {
+      "model": "stardewcraft:block/fish_shop/weed",
+      "y": 90
+    },
+    "part=main,facing=east,stock=shrimp": {
+      "model": "stardewcraft:block/fish_shop/shrimp",
+      "y": 90
+    },
+    "part=main,facing=east,stock=chum": {
+      "model": "stardewcraft:block/fish_shop/chum",
+      "y": 90
+    },
+    "part=main,facing=east,stock=grit": {
+      "model": "stardewcraft:block/fish_shop/grit",
+      "y": 90
+    },
+    "part=main,facing=east,stock=worms": {
+      "model": "stardewcraft:block/fish_shop/worms",
+      "y": 90
+    },
+    "part=main,facing=east,stock=roe": {
+      "model": "stardewcraft:block/fish_shop/roe",
+      "y": 90
+    },
+    "part=main,facing=south,stock=weed": {
+      "model": "stardewcraft:block/fish_shop/weed",
+      "y": 180
+    },
+    "part=main,facing=south,stock=shrimp": {
+      "model": "stardewcraft:block/fish_shop/shrimp",
+      "y": 180
+    },
+    "part=main,facing=south,stock=chum": {
+      "model": "stardewcraft:block/fish_shop/chum",
+      "y": 180
+    },
+    "part=main,facing=south,stock=grit": {
+      "model": "stardewcraft:block/fish_shop/grit",
+      "y": 180
+    },
+    "part=main,facing=south,stock=worms": {
+      "model": "stardewcraft:block/fish_shop/worms",
+      "y": 180
+    },
+    "part=main,facing=south,stock=roe": {
+      "model": "stardewcraft:block/fish_shop/roe",
+      "y": 180
+    },
+    "part=main,facing=west,stock=weed": {
+      "model": "stardewcraft:block/fish_shop/weed",
+      "y": 270
+    },
+    "part=main,facing=west,stock=shrimp": {
+      "model": "stardewcraft:block/fish_shop/shrimp",
+      "y": 270
+    },
+    "part=main,facing=west,stock=chum": {
+      "model": "stardewcraft:block/fish_shop/chum",
+      "y": 270
+    },
+    "part=main,facing=west,stock=grit": {
+      "model": "stardewcraft:block/fish_shop/grit",
+      "y": 270
+    },
+    "part=main,facing=west,stock=worms": {
+      "model": "stardewcraft:block/fish_shop/worms",
+      "y": 270
+    },
+    "part=main,facing=west,stock=roe": {
+      "model": "stardewcraft:block/fish_shop/roe",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "minecraft:block/block",
+    "loader": "forge:composite",
+    "render_type": "minecraft:cutout",
+    "textures": {
+      "particle": "stardewcraft:block/ginger_island/pirate_palm_planter_wine_particle"
+    },
+    "children": {
+      "0": {
+        "parent": "stardewcraft:block/cinema/long_palm/0",
+        "transform": {
+          "translation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "1": {
+        "parent": "stardewcraft:block/cinema/long_palm/1",
+        "transform": {
+          "translation": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "2": {
+        "parent": "stardewcraft:block/cinema/long_palm/2",
+        "transform": {
+          "translation": [
+            0,
+            2,
+            0
+          ]
+        }
+      },
+      "3": {
+        "parent": "stardewcraft:block/cinema/long_palm/3",
+        "transform": {
+          "translation": [
+            0,
+            3,
+            0
+          ]
+        }
+      }
+    },
+    "display": {
+      "gui": {
+        "rotation": [
+          24,
+          35,
+          0
+        ],
+        "translation": [
+          0,
+          -5,
+          0
+        ],
+        "scale": [
+          0.37,
+          0.37,
+          0.37
+        ]
+      },
+      "ground": {
+        "scale": [
+          0.23,
+          0.23,
+          0.23
+        ]
+      },
+      "firstperson_righthand": {
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "thirdperson_righthand": {
+        "scale": [
+          0.27,
+          0.27,
+          0.27
+        ]
+      },
+      "fixed": {
+        "scale": [
+          0.23,
+          0.23,
+          0.23
+        ]
+      },
+      "head": {
+        "scale": [
+          0.27,
+          0.27,
+          0.27
+        ]
+      },
+      "firstperson_lefthand": {
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "thirdperson_lefthand": {
+        "scale": [
+          0.27,
+          0.27,
+          0.27
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/long_palm"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/pirate_palm_planter_wine_particle"
+  },
+  "gui_light": "front"
+}

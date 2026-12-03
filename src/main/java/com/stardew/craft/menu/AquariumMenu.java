@@ -13,17 +13,35 @@ import net.minecraft.world.item.ItemStack;
 
 public final class AquariumMenu extends AbstractContainerMenu {
     private final Container contents;
+    private final int capacity;
+    private final int size;
+    public int lowerPanelOffset() { return size == AquariumRules.SANCTUARY_SIZE || size == AquariumRules.DELUXE_SIZE ? (capacity - 3) * 27 : 0; }
+    public int capacity() { return capacity; }
     public AquariumMenu(int id, Inventory inventory) { this(id, inventory, new SimpleContainer(AquariumRules.SIZE)); }
     public AquariumMenu(int id, Inventory inventory, Container contents) {
-        super(ModMenuTypes.AQUARIUM.get(), id);
+        this(ModMenuTypes.AQUARIUM.get(), id, inventory, contents);
+    }
+    public static AquariumMenu sanctuary(int id, Inventory inventory) {
+        return new AquariumMenu(ModMenuTypes.AQUATIC_SANCTUARY.get(), id, inventory, new SimpleContainer(AquariumRules.SANCTUARY_SIZE));
+    }
+    public static AquariumMenu deluxe(int id, Inventory inventory) {
+        return new AquariumMenu(ModMenuTypes.DELUXE_FISH_TANK.get(), id, inventory, new SimpleContainer(AquariumRules.DELUXE_SIZE));
+    }
+    public static AquariumMenu community(int id, Inventory inventory) {
+        return new AquariumMenu(ModMenuTypes.COMMUNITY_AQUARIUM.get(), id, inventory, new SimpleContainer(AquariumRules.COMMUNITY_SIZE));
+    }
+    public AquariumMenu(net.minecraft.world.inventory.MenuType<?> type, int id, Inventory inventory, Container contents) {
+        super(type, id);
         this.contents = contents;
-        checkContainerSize(contents, AquariumRules.SIZE);
-        for (int i = 0; i < AquariumRules.SIZE; i++) {
+        capacity = AquariumRules.capacity(contents);
+        size = capacity * 3 + 14;
+        checkContainerSize(contents, size);
+        for (int i = 0; i < size; i++) {
             final int index = i;
-            int x = i < 9 ? 12 + i * 18 + (i / 3) * 4 : 34 + ((i - 9) % 7) * 18;
-            int y = i < 9 ? 35 : 77 + ((i - 9) / 7) * 18;
+            int x = i < capacity * 3 ? 12 + i * 18 + (i / capacity) * 4 : lowerPanelOffset() + 34 + ((i - capacity * 3) % 7) * 18;
+            int y = i < capacity * 3 ? 35 : 77 + ((i - capacity * 3) / 7) * 18;
             addSlot(new Slot(contents, i, x, y) {
-                @Override public boolean mayPlace(ItemStack stack) { return AquariumRules.canPlace(contents, index, stack); }
+                @Override public boolean mayPlace(ItemStack stack) { return contents.canPlaceItem(index, stack) && AquariumRules.canPlace(contents, index, stack); }
                 @Override public int getMaxStackSize() { return 1; }
                 @Override public void onTake(Player player, ItemStack stack) {
                     super.onTake(player, stack);
@@ -33,8 +51,8 @@ public final class AquariumMenu extends AbstractContainerMenu {
             });
         }
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(new Slot(inventory, col + row * 9 + 9, 16 + col * 18, 145 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 16 + col * 18, 203));
+            addSlot(new Slot(inventory, col + row * 9 + 9, lowerPanelOffset() + 16 + col * 18, 145 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, lowerPanelOffset() + 16 + col * 18, 203));
     }
     @Override public boolean stillValid(Player player) { return contents.stillValid(player); }
     @Override public ItemStack quickMoveStack(Player player, int index) {
@@ -42,8 +60,8 @@ public final class AquariumMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         if (!slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem(), before = stack.copy();
-        if (!(index < AquariumRules.SIZE ? moveItemStackTo(stack, AquariumRules.SIZE, slots.size(), true)
-                : moveItemStackTo(stack, 0, AquariumRules.SIZE, false))) return ItemStack.EMPTY;
+        if (!(index < size ? moveItemStackTo(stack, size, slots.size(), true)
+                : moveItemStackTo(stack, 0, size, false))) return ItemStack.EMPTY;
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player, stack);
         return before;

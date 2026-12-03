@@ -1,0 +1,67 @@
+{
+ "variants": {
+  "tile=0": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/0_0_0"
+  },
+  "tile=1": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/0_0_1"
+  },
+  "tile=2": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/0_0_2"
+  },
+  "tile=3": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/0_1_0"
+  },
+  "tile=4": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/0_1_1"
+  },
+  "tile=5": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/1_0_0"
+  },
+  "tile=6": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/1_0_1"
+  },
+  "tile=7": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/1_0_2"
+  },
+  "tile=8": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/1_1_0"
+  },
+  "tile=9": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/1_1_1"
+  },
+  "tile=10": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/2_0_0"
+  },
+  "tile=11": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/2_0_1"
+  },
+  "tile=12": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/2_1_0"
+  },
+  "tile=13": {
+   "model": "stardewcraft:block/festival/craft_exhibits/smith/2_1_1"
+  },
+  "tile=14": {
+   "model": "stardewcraft:block/festival/craft_exhibits/wood/-1_0_-1"
+  },
+  "tile=15": {
+   "model": "stardewcraft:block/festival/craft_exhibits/wood/-1_0_0"
+  },
+  "tile=16": {
+   "model": "stardewcraft:block/festival/craft_exhibits/wood/0_0_-1"
+  },
+  "tile=17": {
+   "model": "stardewcraft:block/festival/craft_exhibits/wood/0_0_0"
+  },
+  "tile=18": {
+   "model": "stardewcraft:block/festival/craft_exhibits/wood/0_1_0"
+  },
+  "tile=19": {
+   "model": "stardewcraft:block/festival/craft_exhibits/tools/0_0_0"
+  },
+  "tile=20": {
+   "model": "stardewcraft:block/festival/craft_exhibits/tools/0_0_1"
+  }
+ }
+}

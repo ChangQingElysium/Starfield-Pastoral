@@ -1533,20 +1533,23 @@
       "id": "legend_ii",
       "precedence": 500,
       "item": "stardewcraft:legend_ii",
-      "chance": 0.05,
+      "chance": 0.1,
       "difficulty": 110,
       "motionType": 0,
       "minFishSize": 50,
       "maxFishSize": 50,
       "minFishingLevel": 10,
       "seasons": [
-        "spring"
+        "spring",
+        "summer",
+        "fall",
+        "winter"
       ],
-      "weather": "rainy",
+      "weather": "any",
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 5,
@@ -1555,27 +1558,33 @@
         "#stardewcraft:is_mountain_lake"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
-      "spawnRate": 0.0
+      "catchLimit": -1,
+      "isBossFish": false,
+      "spawnRate": 0.0,
+      "minDistanceFromShore": 4,
+      "curiosityLureBuff": 0.1,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "son_of_crimsonfish",
       "precedence": 500,
       "item": "stardewcraft:son_of_crimsonfish",
-      "chance": 0.05,
+      "chance": 0.18,
       "difficulty": 95,
       "motionType": 0,
       "minFishSize": 20,
       "maxFishSize": 20,
       "minFishingLevel": 5,
       "seasons": [
-        "summer"
+        "spring",
+        "summer",
+        "fall",
+        "winter"
       ],
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 4,
@@ -1584,23 +1593,29 @@
         "#stardewcraft:is_ocean"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "weather": "any",
-      "spawnRate": 0.1
+      "spawnRate": 0.1,
+      "minDistanceFromShore": 3,
+      "curiosityLureBuff": 0.07,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "ms_angler",
       "precedence": 500,
       "item": "stardewcraft:ms_angler",
-      "chance": 0.05,
+      "chance": 0.2,
       "difficulty": 85,
       "motionType": 2,
       "minFishSize": 18,
       "maxFishSize": 18,
       "minFishingLevel": 3,
       "seasons": [
-        "fall"
+        "spring",
+        "summer",
+        "fall",
+        "winter"
       ],
       "timeRanges": [
         [
@@ -1614,28 +1629,34 @@
         "#stardewcraft:is_town_river"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "weather": "any",
-      "spawnRate": 0.05
+      "spawnRate": 0.05,
+      "minDistanceFromShore": 0,
+      "curiosityLureBuff": 0.05,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "glacierfish_jr",
       "precedence": 500,
       "item": "stardewcraft:glacierfish_jr",
-      "chance": 0.05,
+      "chance": 0.5,
       "difficulty": 100,
       "motionType": 0,
       "minFishSize": 27,
       "maxFishSize": 27,
-      "minFishingLevel": 7,
+      "minFishingLevel": 6,
       "seasons": [
+        "spring",
+        "summer",
+        "fall",
         "winter"
       ],
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 5,
@@ -1644,16 +1665,19 @@
         "#stardewcraft:is_forest_waterfall"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
-      "weather": "sunny",
-      "spawnRate": 0.0
+      "catchLimit": -1,
+      "isBossFish": false,
+      "weather": "any",
+      "spawnRate": 0.0,
+      "minDistanceFromShore": 3,
+      "curiosityLureBuff": 0.0,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "radioactive_carp",
       "precedence": 500,
       "item": "stardewcraft:radioactive_carp",
-      "chance": 0.05,
+      "chance": 0.1,
       "difficulty": 80,
       "motionType": 1,
       "minFishSize": 36,
@@ -1665,8 +1689,8 @@
         "#stardewcraft:is_sewers"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "timeRanges": [
         [
           600,
@@ -1680,7 +1704,10 @@
         "summer",
         "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 0,
+      "curiosityLureBuff": 0.1,
+      "ignoreFishDataRequirements": true
     }
   ]
 }

@@ -1,0 +1,189 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/spouse_patio/snow",
+    "particle": "stardewcraft:block/decor/ice_cream_stand/winter/stand_snow_particle"
+  },
+  "elements": [
+    {
+      "name": "连片覆雪",
+      "from": [
+        1,
+        9,
+        2
+      ],
+      "to": [
+        15,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            6.5,
+            7.0,
+            7.5
+          ],
+          "texture": "#art"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            8.0,
+            7.0,
+            9.0
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            8.0,
+            1.5,
+            14.0,
+            2.5
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            7.0,
+            6.0
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "盆前挂雪",
+      "from": [
+        3,
+        7,
+        1.75
+      ],
+      "to": [
+        8,
+        9,
+        2.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            3.5,
+            10.5,
+            4.5
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            8,
+            3.5,
+            8.25,
+            4.5
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            10,
+            3.5,
+            10.25,
+            4.5
+          ],
+          "texture": "#art"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            6.5,
+            10.5,
+            7.0
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            8,
+            3.5,
+            10.5,
+            3.75
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "盆后挂雪",
+      "from": [
+        10,
+        7.5,
+        13.75
+      ],
+      "to": [
+        13,
+        9,
+        14.25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            5.0,
+            9.5,
+            6.0
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            8,
+            5,
+            8.25,
+            5.75
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            9,
+            5,
+            9.25,
+            5.75
+          ],
+          "texture": "#art"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            7.5,
+            9.5,
+            8.0
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            8,
+            5,
+            9.5,
+            5.25
+          ],
+          "texture": "#art"
+        }
+      }
+    }
+  ]
+}

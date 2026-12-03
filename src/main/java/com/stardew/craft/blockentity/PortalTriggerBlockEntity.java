@@ -1,6 +1,10 @@
 package com.stardew.craft.blockentity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -21,6 +25,7 @@ public class PortalTriggerBlockEntity extends BlockEntity {
     private static final String TAG_TARGET_ID = "TargetId";
     private static final String TAG_MARKER = "MarkerTag";
 
+    private BlockState replacedState = Blocks.AIR.defaultBlockState();
     private String targetId = "";
     private String markerTag = "";
 
@@ -50,6 +55,15 @@ public class PortalTriggerBlockEntity extends BlockEntity {
      * 同时设置 targetId 和 markerTag，然后同步到客户端。
      */
     public void configure(String targetId, String markerTag) {
+        configureTemporary(targetId, markerTag, Blocks.AIR.defaultBlockState());
+    }
+
+    public BlockState replacedState() {
+        return replacedState;
+    }
+
+    public void configureTemporary(String targetId, String markerTag, BlockState previous) {
+        replacedState = previous;
         this.targetId = targetId != null ? targetId : "";
         this.markerTag = markerTag != null ? markerTag : "";
         setChanged();
@@ -63,7 +77,8 @@ public class PortalTriggerBlockEntity extends BlockEntity {
         super.onLoad();
         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
                 && com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-                && com.stardew.craft.desert.DesertConstants.isLegacyBusTarget(targetId)) {
+                && (com.stardew.craft.desert.DesertConstants.isLegacyBusTarget(targetId)
+                    || com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isLegacyTrigger(targetId))) {
             // Defer writes until chunk loading has finished; never force-load the old sites.
             serverLevel.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
         }
@@ -74,6 +89,7 @@ public class PortalTriggerBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         super.saveAdditional(tag);
+        if (!replacedState.is(Blocks.AIR)) tag.put("FestivalReplacedState", NbtUtils.writeBlockState(replacedState));
         tag.putString(TAG_TARGET_ID, targetId);
         tag.putString(TAG_MARKER, markerTag);
     }
@@ -81,6 +97,9 @@ public class PortalTriggerBlockEntity extends BlockEntity {
     @Override
     public void load(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         super.load(tag);
+        replacedState = tag.contains("FestivalReplacedState", Tag.TAG_COMPOUND)
+            ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("FestivalReplacedState"))
+            : Blocks.AIR.defaultBlockState();
         targetId = tag.getString(TAG_TARGET_ID);
         markerTag = tag.getString(TAG_MARKER);
     }

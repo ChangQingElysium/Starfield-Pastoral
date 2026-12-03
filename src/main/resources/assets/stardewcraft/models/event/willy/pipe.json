@@ -1,0 +1,215 @@
+{
+  "textures": {
+    "pipe": "stardewcraft:block/event/willy/pipe",
+    "particle": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "name": "bit",
+      "from": [
+        1,
+        8,
+        7.5
+      ],
+      "to": [
+        6,
+        9,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            0.0,
+            3.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            6.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.0,
+            7.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            0.0,
+            13.5,
+            0.5
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "name": "shank",
+      "from": [
+        6,
+        7.5,
+        7
+      ],
+      "to": [
+        11,
+        9.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.0,
+            2.5,
+            2.0
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            1.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            1.0,
+            7.0,
+            2.0
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            1.0,
+            8.5,
+            2.0
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            1.0,
+            11.5,
+            2.0
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            1.0,
+            14.5,
+            2.0
+          ],
+          "texture": "#pipe"
+        }
+      }
+    },
+    {
+      "name": "bowl",
+      "from": [
+        11,
+        7,
+        6
+      ],
+      "to": [
+        15,
+        12,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.5,
+            2.0,
+            5.0
+          ],
+          "texture": "#pipe"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            2.5,
+            4.5,
+            5.0
+          ],
+          "texture": "#pipe"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            2.5,
+            7.0,
+            5.0
+          ],
+          "texture": "#pipe"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            2.5,
+            9.5,
+            5.0
+          ],
+          "texture": "#pipe"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            2.5,
+            12.0,
+            4.5
+          ],
+          "texture": "#pipe"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            2.5,
+            14.5,
+            4.5
+          ],
+          "texture": "#pipe"
+        }
+      }
+    }
+  ]
+}

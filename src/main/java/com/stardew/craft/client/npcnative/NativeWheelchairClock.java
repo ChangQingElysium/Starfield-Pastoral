@@ -7,6 +7,7 @@ public final class NativeWheelchairClock {
         public double weight() { return Math.max(right.weight(),left.weight()); }
     }
     private double lastTime=Double.NaN,lastX,lastZ,lastYaw;
+    private double lastFrameTime;
     private final double[] distance=new double[2], phase=new double[2], blend=new double[2];
     private final double[] caster=new double[2],frontDistance=new double[2];
     private final double travelScale;
@@ -24,7 +25,12 @@ public final class NativeWheelchairClock {
         return sample(time,x,z,yaw,grounded,false);
     }
     public Sample sample(double time,double x,double z,double yaw,boolean grounded,boolean preparing) {
+        return sample(time, time, x, z, yaw, grounded, preparing);
+    }
+    public Sample sample(double time,double frameTime,double x,double z,double yaw,boolean grounded,boolean preparing) {
         double dt=time-lastTime,dx=x-lastX,dz=z-lastZ,dyaw=wrap(yaw-lastYaw);
+        double armSeconds = Math.max(0, Math.min(dt, frameTime - lastFrameTime));
+        lastFrameTime = frameTime;
         if(Double.isNaN(lastTime)||dt<0||dt>.5||Math.hypot(dx,dz)>2) {
             lastTime=time;lastX=x;lastZ=z;lastYaw=yaw;
             for(int i=0;i<2;i++){blend[i]=0;phase[i]=0;caster[i]=0;}
@@ -41,7 +47,10 @@ public final class NativeWheelchairClock {
             if(blend[i]==0 && (moving || preparing))phase[i]=0;
             // Keep the push cadence while translating faster; in-place turns retain their timing.
             // Wheel/caster rolling above and below still uses the full physical distance.
-            if(moving) phase[i]+=(forward/travelScale+side*8.5*turn)/16;
+            if (moving) {
+                double push = (forward / travelScale + side * 8.5 * turn) / 16;
+                phase[i] += com.stardew.craft.port.PortJava.clamp(push, -armSeconds, armSeconds);
+            }
             blend[i]=moving || grounded && preparing ? Math.min(1,blend[i]+dt/.30)
                     : Math.max(0,blend[i]-dt/.55);
             // Front axle is nine units ahead of rear axle. Fork yaw follows its local velocity.

@@ -1,0 +1,23 @@
+{
+  "parent": "stardewcraft:block/cinema/small_junimo_plush/green",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:plush_style": 0.25
+      },
+      "model": "stardewcraft:block/cinema/small_junimo_plush/blue"
+    },
+    {
+      "predicate": {
+        "stardewcraft:plush_style": 0.5
+      },
+      "model": "stardewcraft:block/cinema/small_junimo_plush/gold"
+    },
+    {
+      "predicate": {
+        "stardewcraft:plush_style": 0.75
+      },
+      "model": "stardewcraft:block/cinema/small_junimo_plush/pink"
+    }
+  ]
+}

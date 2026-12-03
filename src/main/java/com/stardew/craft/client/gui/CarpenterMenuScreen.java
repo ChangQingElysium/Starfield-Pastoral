@@ -1,9 +1,9 @@
 package com.stardew.craft.client.gui;
 
 import com.stardew.craft.client.building.BuildingRoutesScreen;
-import com.stardew.craft.client.building.RobinCatalogArt;
 import com.stardew.craft.network.payload.*;
 import com.stardew.craft.shop.CarpenterBlueprint;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,121 +11,265 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
+
 import java.util.List;
 
-public class CarpenterMenuScreen extends FarmFolioScreen {
+/**
+ * CarpenterMenu: building viewer, name scroll, description box with price and materials,
+ * back / forward arrows through the blueprints (upgrades carry the upgrade icon), the build
+ * (366,373) and cancel buttons. Robin's self-build / order route, the busy check, pending
+ * request ids and the catalog revision are kept from the previous screen.
+ */
+public class CarpenterMenuScreen extends SdvCarpenterScreen {
     private final String builder;
     private final List<CarpenterBlueprint> blueprints;
+    private final List<CarpenterBlueprint> catalogOffers;
+    private final java.util.Map<String,List<CarpenterBlueprint>> styleGroups = new java.util.LinkedHashMap<>();
+    private int cabinStyle;
     private final long catalogRevision;
-    private int playerMoney, selected, page, materialsPage;
-    private boolean upgrades, pending, awaitingRoutes;
+    private int playerMoney, selected, materialsPage;
+    private boolean pending, awaitingRoutes;
     private String requestedBlueprint = "";
     private Button purchase;
     private java.util.UUID pendingRequest;
     private final boolean robinBusy;
-    public void awaitingPurchase(java.util.UUID request) { pending=true; pendingRequest=request; }
+    private final boolean phonePrices;
+
+    public void awaitingPurchase(java.util.UUID request) {
+        pending = true;
+        pendingRequest = request;
+    }
 
     public CarpenterMenuScreen(OpenCarpenterMenuPayload payload) {
         super(ui("catalog"), null);
-        builder=payload.builder();blueprints=payload.blueprints();playerMoney=payload.playerMoney();
-        catalogRevision=payload.catalogRevision();
-        robinBusy=payload.robinBusy();
+        phonePrices = payload.phonePrices();
+        builder = payload.builder();
+        catalogOffers = payload.blueprints();
+        var pages = new java.util.ArrayList<CarpenterBlueprint>();
+        for (var offer : catalogOffers) {
+            String group = styleGroup(offer);
+            if (group.isEmpty()) pages.add(offer);
+            else {
+                var styles = styleGroups.computeIfAbsent(group,key -> new java.util.ArrayList<>());
+                if (styles.isEmpty()) pages.add(offer);
+                styles.add(offer);
+            }
+        }
+        blueprints = List.copyOf(pages);
+        playerMoney = payload.playerMoney();
+        catalogRevision = payload.catalogRevision();
+        robinBusy = payload.robinBusy();
     }
-    private List<CarpenterBlueprint> entries() { return blueprints.stream().filter(b->b.isUpgrade()==upgrades).toList(); }
-    public void resumeChoices() { pending=false;awaitingRoutes=false; }
-    public void updateMoney(int money) { playerMoney=money; }
+
+    public void resumeChoices() {
+        pending = false;
+        awaitingRoutes = false;
+    }
+
+    public void updateMoney(int money) {
+        playerMoney = money;
+    }
+
     public void onPurchaseResult(CarpenterPurchaseResultPayload result) {
-        if(!pending || !result.requestId().equals(pendingRequest))return;
-        resumeChoices();playerMoney=result.newMoney();init();
+        if (!pending || !result.requestId().equals(pendingRequest)) return;
+        resumeChoices();
+        playerMoney = result.newMoney();
+        relayout();
     }
+
     /** A delayed choice response must not reopen an abandoned catalog or target another selection. */
     public void openChoices(OpenBuildingRoutesPayload offer) {
-        if(!awaitingRoutes || !offer.requestId().equals(pendingRequest) || offer.revision()!=catalogRevision || !offer.family().toString().equals(requestedBlueprint))return;
-        var blueprint=blueprints.stream().filter(b->b.id().equals(requestedBlueprint)).findFirst().orElse(null);
-        if(blueprint==null)return;
-        awaitingRoutes=false;
-        minecraft.setScreen(new BuildingRoutesScreen(offer,this,blueprint));
+        if (!awaitingRoutes || !offer.requestId().equals(pendingRequest) || offer.revision() != catalogRevision
+                || !offer.family().toString().equals(requestedBlueprint)) return;
+        var blueprint = catalogOffers.stream().filter(b -> b.id().equals(requestedBlueprint)).findFirst().orElse(null);
+        if (blueprint == null) return;
+        awaitingRoutes = false;
+        minecraft.setScreen(new BuildingRoutesScreen(offer, this, blueprint));
     }
-    @Override public void onClose() { awaitingRoutes=false;super.onClose(); }
-    @Override protected int maximumTitleWidth() { return 212; }
-    @Override protected void layout() {
-        var rows=entries();int count=3;
-        page=com.stardew.craft.port.PortJava.clamp(page,0,Math.max(0,(rows.size()-1)/count));
-        selected=com.stardew.craft.port.PortJava.clamp(selected,page*count,Math.max(page*count,Math.min(rows.size()-1,(page+1)*count-1)));
-        button(ui("new_building"),x+236,y+8,76,26,upgrades?"tab":"packet_selected",null,
-                ()->{upgrades=false;selected=page=materialsPage=0;init();}).active=!pending;
-        if(blueprints.stream().anyMatch(CarpenterBlueprint::isUpgrade))
-            button(ui("upgrade"),x+318,y+8,76,26,upgrades?"packet_selected":"tab",null,
-                    ()->{upgrades=true;selected=page=materialsPage=0;init();}).active=!pending;
-        for(int i=page*count;i<Math.min(rows.size(),(page+1)*count);i++) {
-            int index=i;
-            button(rows.get(i).displayName(),x+10,y+82+(i-page*count)*46,92,36,
-                    selected==i?"packet_selected":"tab","home",()->{selected=index;materialsPage=0;init();}).active=!pending;
+
+    @Override
+    public void onClose() {
+        awaitingRoutes = false;
+        if (phonePrices) com.stardew.craft.telephone.GuildPhoneMenu.hangUp();
+        super.onClose();
+    }
+
+    private CarpenterBlueprint current() {
+        if (blueprints.isEmpty()) return null;
+        var page = blueprints.get(selected);
+        var styles = styleGroups.get(styleGroup(page));
+        return styles == null ? page : styles.get(cabinStyle);
+    }
+
+    private static String styleGroup(CarpenterBlueprint bp) {
+        String home = bp.presentation().getString("AppearanceHouse");
+        if (!home.isEmpty()) return home;
+        return com.stardew.craft.building.runtime.UtilityBuildings.authoredCabin(ResourceLocation.tryParse(bp.id())) ? "construction" : "";
+    }
+
+    private static boolean route(CarpenterBlueprint bp) {
+        return bp.presentation().getBoolean("ChooseRoute");
+    }
+
+    /** Y where the price row starts: below the description, never above the original +72. */
+    private int priceY(CarpenterBlueprint bp) {
+        int tw = SdvCarpenterFrame.descTextWidth();
+        int y = oy() + SdvCarpenterFrame.DESC_Y + 6 + wrappedHeight(bp.description(), tw) + 4;
+        if (bp.presentation().getInt("Capacity") > 0) y += lineHeight() + 2;
+        int latest = oy() + SdvCarpenterFrame.DESC_Y + SdvCarpenterFrame.DESC_H - 4 - (route(bp) ? 29 : 17) - 17;
+        return Math.min(latest, Math.max(oy() + 72, y));
+    }
+
+    private int materialsTop(CarpenterBlueprint bp) {
+        return priceY(bp) + (route(bp) ? 29 : 17);
+    }
+
+    private int materialsPerPage(CarpenterBlueprint bp) {
+        return Math.max(1, (oy() + SdvCarpenterFrame.DESC_Y + SdvCarpenterFrame.DESC_H - 4 - materialsTop(bp)) / 17);
+    }
+
+    private void changeCabinStyle(int delta) {
+        cabinStyle = Math.floorMod(cabinStyle + delta,styleGroups.get(styleGroup(current())).size());
+        relayout();
+    }
+
+    private void step(int delta) {
+        if (pending || blueprints.size() < 2) return;
+        selected = Math.floorMod(selected + delta, blueprints.size());
+        cabinStyle = 0;
+        materialsPage = 0;
+        relayout();
+    }
+
+    @Override
+    protected void layout() {
+        selected = blueprints.isEmpty() ? 0 : com.stardew.craft.port.PortJava.clamp(selected, 0, blueprints.size() - 1);
+        int ox = ox(), oy = oy();
+        arrow(false, ox + SdvCarpenterFrame.BACK_X, oy + SdvCarpenterFrame.ROW_Y, !pending && blueprints.size() > 1, () -> step(-1));
+        arrow(true, ox + SdvCarpenterFrame.FORWARD_X, oy + SdvCarpenterFrame.ROW_Y, !pending && blueprints.size() > 1, () -> step(1));
+        rowButton(Component.translatable("gui.cancel"), 0, SdvFarmArt.CANCEL, this::onClose);
+        purchase = null;
+        var bp = current();
+        if (bp == null) return;
+        if (styleGroups.getOrDefault(styleGroup(bp),List.of()).size()>1) {
+            int y = oy + SdvCarpenterFrame.VIEW_Y + SdvCarpenterFrame.VIEW_H - 19;
+            arrow(false,ox + SdvCarpenterFrame.VIEW_X + 3,y,!pending,() -> changeCabinStyle(-1));
+            arrow(true,ox + SdvCarpenterFrame.VIEW_X + SdvCarpenterFrame.VIEW_W - 19,y,!pending,() -> changeCabinStyle(1));
         }
-        if(rows.size()>count) {
-            arrow(false,x+16,y+236,!pending&&page>0,()->{page--;selected=page*count;materialsPage=0;init();});
-            arrow(true,x+60,y+236,!pending&&(page+1)*count<rows.size(),()->{page++;selected=page*count;materialsPage=0;init();});
+        var materials = FarmMaterialCosts.combined(bp.materials());
+        int perPage = materialsPerPage(bp), pages = Math.max(1, (materials.size() + perPage - 1) / perPage);
+        materialsPage = com.stardew.craft.port.PortJava.clamp(materialsPage, 0, pages - 1);
+        if (pages > 1) {
+            int ax = SdvCarpenterFrame.descRight(ox) - 15;
+            scrollArrow(false, ax, materialsTop(bp) - 2, materialsPage > 0, () -> {
+                materialsPage--;
+                relayout();
+            });
+            scrollArrow(true, ax, oy + SdvCarpenterFrame.DESC_Y + SdvCarpenterFrame.DESC_H - 16, materialsPage + 1 < pages, () -> {
+                materialsPage++;
+                relayout();
+            });
         }
-        button(Component.translatable("gui.back"),x+16,y+h-34,68,24,this::onClose);
-        if(rows.isEmpty())return;
-        var bp=rows.get(selected);var materials=FarmMaterialCosts.combined(bp.materials());
-        materialsPage=com.stardew.craft.port.PortJava.clamp(materialsPage,0,Math.max(0,(materials.size()-1)/2));
-        if(materials.size()>2) {
-            arrow(false,x+326,y+276,materialsPage>0,()->{materialsPage--;init();});
-            arrow(true,x+w-40,y+276,(materialsPage+1)*2<materials.size(),()->{materialsPage++;init();});
-        }
-        purchase=button(ui(pending?"requesting":bp.presentation().getBoolean("ChooseRoute")?"choose_route":"purchase"),
-                x+326,y+h-34,w-342,26,()->{
-                    if(pending)return;
-                    pending=true;awaitingRoutes=bp.presentation().getBoolean("ChooseRoute");requestedBlueprint=bp.id();pendingRequest=java.util.UUID.randomUUID();init();
-                    PacketDistributor.sendToServer(new CarpenterPurchasePayload(builder,blueprints.indexOf(bp),bp.id(),catalogRevision,pendingRequest));
-                });
+        if (phonePrices) return;
+        purchase = rowButton(!pending && bp.presentation().contains("AppearanceHouse") ? Component.translatable("gui.done") : ui(pending ? "requesting" : route(bp) ? "choose_route" : "purchase"), 1, SdvFarmArt.BUILD, () -> {
+            if (pending) return;
+            pending = true;
+            awaitingRoutes = route(bp);
+            requestedBlueprint = bp.id();
+            pendingRequest = java.util.UUID.randomUUID();
+            relayout();
+            PacketDistributor.sendToServer(new CarpenterPurchasePayload(builder, catalogOffers.indexOf(bp), bp.id(), catalogRevision, pendingRequest));
+        });
         updatePurchase();
     }
+
     private void updatePurchase() {
-        if(purchase==null || entries().isEmpty())return;
-        var bp=entries().get(selected);
+        var bp = current();
+        if (purchase == null || bp == null) return;
         // A route-capable entry may still be self-built; every direct Robin route
         // (including upgrades and pond prefabs) must wait for the current order.
-        boolean blocked = robinBusy && (upgrades || !bp.presentation().getBoolean("ChooseRoute"));
-        purchase.active=!pending && !blocked && (bp.presentation().getBoolean("ChooseRoute")
-                || playerMoney>=bp.cost() && FarmMaterialCosts.available(bp.materials()));
-        disabledReason(purchase,pending?ui("requesting"):blocked
+        boolean blocked = robinBusy && !bp.presentation().contains("AppearanceHouse") && (bp.isUpgrade() || !route(bp));
+        purchase.active = !pending && !blocked
+                && (route(bp) || playerMoney >= bp.cost() && FarmMaterialCosts.available(bp.materials()));
+        disabledReason(purchase, pending ? ui("requesting") : blocked
                 ? Component.translatable("building.stardewcraft.robin_busy")
-                : Component.translatable(playerMoney<bp.cost()
-                        ?"livestock.stardewcraft.money":"stardewcraft.workbench.need_materials"));
+                : Component.translatable(playerMoney < bp.cost() ? "livestock.stardewcraft.money"
+                        : "stardewcraft.workbench.need_materials"));
     }
-    @Override public void tick() { updatePurchase(); }
-    @Override protected void paint(GuiGraphics g) {
-        money(g,playerMoney,x+w-120,y+11,LIGHT);
-        var rows=entries();
-        if(rows.isEmpty()) {
-            paper(g,x+112,y+58,w-132,h-110);
-            paragraph(g,Component.translatable("building.stardewcraft.no_prefabs"),x+128,y+80,w-164,y+h-70,MUTED);return;
+
+    @Override
+    public void tick() {
+        updatePurchase();
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dy) {
+        double dx = 0.0D; // PORT(1.20.1): no horizontal scroll before 1.20.2
+        if (dy != 0 && mx < ox() + SdvCarpenterFrame.DESC_X) {
+            step(dy < 0 ? 1 : -1);
+            return true;
         }
-        var bp=rows.get(selected);var details=bp.presentation();
-        paper(g,x+92,y+52,218,h-88);
-        paper(g,x+326,y+68,w-342,h-114);
-        if(!RobinCatalogArt.draw(g,bp,x+106,y+66,190,h-160)) {
-            var id=ResourceLocation.tryParse(bp.resultItemId());
-            if(id!=null)item(g,new ItemStack(BuiltInRegistries.ITEM.get(id)),x+180,y+130,3);
+        return super.mouseScrolled(mx, my, dy);
+    }
+
+    private static String artId(CarpenterBlueprint bp) {
+        var presentation = bp.presentation();
+        String family = presentation.getString("ArtFamily");
+        int tier = presentation.getInt("Tier");
+        return family.isEmpty() ? bp.id() : family + (tier > 1 ? "_upgrade_" + tier : "");
+    }
+
+    @Override
+    protected void paint(GuiGraphics g) {
+        int ox = ox(), oy = oy(), tx = SdvCarpenterFrame.descTextX(ox), tw = SdvCarpenterFrame.descTextWidth();
+        SdvFarmArt.moneyBox(g, width - 73, 8, playerMoney);
+        var bp = current();
+        if (bp == null) {
+            SdvCarpenterFrame.paintViewer(g, ox, oy, null);
+            SdvCarpenterFrame.paintDescription(g, ox, oy, title);
+            paragraph(g, Component.translatable("building.stardewcraft.no_prefabs"), tx, oy + 26, tw, oy + 136, TEXT);
+            return;
         }
-        label(g,bp.displayName(),x+108,y+260,186,INK);
-        if(details.getBoolean("ChooseRoute")) {
-            label(g,ui("self_build"),x+108,y+286,86,INK);
-            money(g,details.getInt("ManagerPrice"),x+206,y+280,INK);
+        SdvCarpenterFrame.paintViewer(g, ox, oy, null);
+        int vx = ox + SdvCarpenterFrame.VIEW_X + 3, vy = oy + SdvCarpenterFrame.VIEW_Y + 3;
+        int vw = SdvCarpenterFrame.VIEW_W - 6, vh = SdvCarpenterFrame.VIEW_H - 6;
+        if (!SdvFarmArt.building(g, artId(bp), vx, vy, vw, vh)) {
+            var id = ResourceLocation.tryParse(bp.resultItemId());
+            if (id != null) {
+                g.pose().pushPose();
+                g.pose().translate(vx + vw / 2 - 32, vy + vh / 2 - 32, 0);
+                g.pose().scale(4, 4, 1);
+                g.renderItem(new ItemStack(BuiltInRegistries.ITEM.get(id)), 0, 0);
+                g.pose().popPose();
+            }
         }
-        label(g,bp.displayName(),x+342,y+84,w-374,INK);
-        paragraph(g,bp.description(),x+342,y+108,w-374,y+146,MUTED);
-        if(details.getInt("Capacity")>0)label(g,Component.translatable("gui.stardew_craft.animal_manager.target_capacity",details.getInt("Capacity")),x+342,y+150,w-374,INK);
-        rule(g,x+342,y+171,w-374);
-        label(g,ui(details.getBoolean("ChooseRoute")?"robin_build":"materials"),x+342,y+181,w-374,INK);
-        money(g,bp.cost(),x+342,y+198,playerMoney>=bp.cost()?INK:RED);
-        var materials=FarmMaterialCosts.combined(bp.materials());
-        for(int i=materialsPage*2;i<Math.min(materials.size(),(materialsPage+1)*2);i++)
-            materialRow(g,materials.get(i),x+342,y+225+(i-materialsPage*2)*26,w-374);
-        if(materials.size()>2)label(g,Component.literal((materialsPage+1)+" / "+((materials.size()+1)/2)),x+388,y+284,80,MUTED);
-        if(!details.getBoolean("ChooseRoute") && !pending && !purchase.active)
-            label(g,Component.translatable("stardewcraft.carpenter.tooltip.insufficient_resources"),x+112,y+h-26,198,RED);
+        if (bp.isUpgrade()) SdvFarmArt.UPGRADE.draw(g, ox + 88, oy + 2);
+        SdvCarpenterFrame.paintDescription(g, ox, oy, bp.displayName());
+        int ty = paragraph(g, bp.description(), tx, oy + SdvCarpenterFrame.DESC_Y + 6, tw, priceY(bp) - 2, TEXT);
+        var details = bp.presentation();
+        if (details.getInt("Capacity") > 0)
+            label(g, Component.translatable("gui.stardew_craft.animal_manager.target_capacity", details.getInt("Capacity")), tx, ty, tw, MUTED);
+        int py = priceY(bp);
+        if (route(bp)) {
+            label(g, ui("robin_build"), tx, py + 1, tw - 70, TEXT);
+            SdvFarmArt.money(g, bp.cost(), SdvCarpenterFrame.descRight(ox) - 66, py, playerMoney >= bp.cost() ? TEXT : RED);
+            label(g, ui("self_build"), tx, py + 15, tw - 70, TEXT);
+            SdvFarmArt.money(g, details.getInt("ManagerPrice"), SdvCarpenterFrame.descRight(ox) - 66, py + 14,
+                    playerMoney >= details.getInt("ManagerPrice") ? TEXT : RED);
+        } else SdvFarmArt.money(g, bp.cost(), tx - 2, py, playerMoney >= bp.cost() ? TEXT : RED);
+        var materials = FarmMaterialCosts.combined(bp.materials());
+        int perPage = materialsPerPage(bp), my = materialsTop(bp);
+        for (int i = materialsPage * perPage; i < Math.min(materials.size(), (materialsPage + 1) * perPage); i++) {
+            var material = materials.get(i);
+            var stack = FarmMaterialCosts.stack(material);
+            int owned = FarmMaterialCosts.owned(material), rowY = my + (i - materialsPage * perPage) * 17;
+            item(g, stack, tx - 2, rowY);
+            Component count = Component.literal(owned + "/" + material.count());
+            int cw = font.width(count);
+            label(g, stack.isEmpty() ? Component.literal(material.itemId()) : stack.getHoverName(), tx + 18, rowY + 4,
+                    tw - 18 - cw - 20, owned >= material.count() ? TEXT : RED);
+            SdvFarmArt.text(g, count, SdvCarpenterFrame.descRight(ox) - 20 - cw, rowY + 4, owned >= material.count() ? TEXT : RED);
+        }
+        SdvCarpenterFrame.paintPage(g, ox, oy, selected, blueprints.size());
     }
 }

@@ -1,0 +1,16 @@
+{
+  "event_id": "kent:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["kent"],
+      "aliases": ["kent_sleep"],
+      "asset": "kent",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.kent.sleep",
+      "enter_ticks": 112,
+      "exit_ticks": 112,
+      "support": "bed",
+      "transition": "clips"
+    }
+  }
+}

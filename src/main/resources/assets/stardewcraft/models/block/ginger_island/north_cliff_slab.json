@@ -7,7 +7,7 @@
     "2": "stardewcraft:block/ginger_island/north_cliff_slab_2",
     "3": "stardewcraft:block/ginger_island/north_cliff_slab_3",
     "4": "stardewcraft:block/ginger_island/north_cliff_slab_4",
-    "particle": "stardewcraft:block/ginger_island/north_cliff_slab_particle"
+    "particle": "stardewcraft:block/ginger_island/north_cliff_slab_0"
   },
   "elements": [
     {
@@ -29,7 +29,8 @@
             16.0,
             16.0
           ],
-          "texture": "#0"
+          "texture": "#0",
+          "cullface": "east"
         },
         "west": {
           "uv": [
@@ -38,7 +39,8 @@
             16.0,
             16.0
           ],
-          "texture": "#0"
+          "texture": "#0",
+          "cullface": "west"
         },
         "up": {
           "uv": [
@@ -56,7 +58,8 @@
             16.0,
             16.0
           ],
-          "texture": "#2"
+          "texture": "#2",
+          "cullface": "down"
         },
         "south": {
           "uv": [
@@ -65,7 +68,8 @@
             16.0,
             16.0
           ],
-          "texture": "#0"
+          "texture": "#0",
+          "cullface": "south"
         },
         "north": {
           "uv": [
@@ -74,13 +78,15 @@
             16.0,
             16.0
           ],
-          "texture": "#0"
+          "texture": "#0",
+          "cullface": "north"
         }
       }
     }
   ],
   "stardewcraft:collision": {
     "mode": "custom",
+    "policy": "aabb",
     "boxes": [
       {
         "from": [
@@ -94,7 +100,6 @@
           16
         ]
       }
-    ],
-    "policy": "aabb"
+    ]
   }
 }

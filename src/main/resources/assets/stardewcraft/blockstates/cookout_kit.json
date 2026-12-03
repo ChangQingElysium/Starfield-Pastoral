@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/utility/cookout_kit"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/utility/cookout_kit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/utility/cookout_kit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/utility/cookout_kit",
+      "y": 270
+    }
+  }
+}

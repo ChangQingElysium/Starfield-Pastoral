@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "minecraft:bowl"
+    },
+    "title": {
+      "translate": "advancement.stardewcraft.unforgettable_soup"
+    },
+    "description": {
+      "translate": "advancement.stardewcraft.unforgettable_soup.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "taste": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

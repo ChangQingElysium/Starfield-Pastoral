@@ -1,6 +1,5 @@
 package com.stardew.craft.entity.monster;
 import com.stardew.craft.monster.*;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.effect.ModMobEffects;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -19,12 +18,12 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 /** MetalHead's ordinary constructor and base Monster cardinal movement; no HotHead bomb behavior. */
 @SuppressWarnings("null")
-public final class MineMetalHeadEntity extends StardewMonsterEntity {
+public class MineMetalHeadEntity extends StardewMonsterEntity {
     public static final float WIDTH=.74F,HEIGHT=.94F;
     private static final EntityDataAccessor<Boolean> MOVING=SynchedEntityData.defineId(MineMetalHeadEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> COLOR=SynchedEntityData.defineId(MineMetalHeadEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> HIT=SynchedEntityData.defineId(MineMetalHeadEntity.class,EntityDataSerializers.LONG);
-    private final SourceGroundMovement movement=new SourceGroundMovement(this,2,2);private double fallSpeed;private int stunMilliseconds;
+    protected final SourceGroundMovement movement=new SourceGroundMovement(this,2,2);private double fallSpeed;private int stunMilliseconds;
     public MineMetalHeadEntity(EntityType<? extends MineMetalHeadEntity> type,Level level){super(type,level);addTag("sd_mob_metal_head");}
     public static AttributeSupplier.Builder createAttributes(){return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,40).add(Attributes.ATTACK_DAMAGE,15).add(Attributes.MOVEMENT_SPEED,.25).add(Attributes.FOLLOW_RANGE,64).add(com.stardew.craft.port.PortAttributes.STEP_HEIGHT.get(),0);}
     @Override protected void registerGoals(){}
@@ -35,7 +34,7 @@ public final class MineMetalHeadEntity extends StardewMonsterEntity {
     public int color(){return entityData.get(COLOR);}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&sharesVolcanoRoom(p)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));var target=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);double x=getX(),z=getZ();
         for(int i=0;i<3;i++){

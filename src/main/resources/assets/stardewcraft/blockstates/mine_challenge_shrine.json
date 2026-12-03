@@ -1,0 +1,304 @@
+{
+  "variants": {
+    "facing=south,section=0,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0"
+    },
+    "facing=south,section=0,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0"
+    },
+    "facing=west,section=0,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 90
+    },
+    "facing=west,section=0,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 90
+    },
+    "facing=north,section=0,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 180
+    },
+    "facing=north,section=0,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 180
+    },
+    "facing=east,section=0,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 270
+    },
+    "facing=east,section=0,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_0",
+      "y": 270
+    },
+    "facing=south,section=1,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1"
+    },
+    "facing=south,section=1,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1"
+    },
+    "facing=west,section=1,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 90
+    },
+    "facing=west,section=1,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 90
+    },
+    "facing=north,section=1,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 180
+    },
+    "facing=north,section=1,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 180
+    },
+    "facing=east,section=1,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 270
+    },
+    "facing=east,section=1,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_1",
+      "y": 270
+    },
+    "facing=south,section=2,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2"
+    },
+    "facing=south,section=2,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2"
+    },
+    "facing=west,section=2,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 90
+    },
+    "facing=west,section=2,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 90
+    },
+    "facing=north,section=2,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 180
+    },
+    "facing=north,section=2,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 180
+    },
+    "facing=east,section=2,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 270
+    },
+    "facing=east,section=2,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_2",
+      "y": 270
+    },
+    "facing=south,section=3,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_3"
+    },
+    "facing=south,section=3,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_3"
+    },
+    "facing=west,section=3,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_3",
+      "y": 90
+    },
+    "facing=west,section=3,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_3",
+      "y": 90
+    },
+    "facing=north,section=3,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_3",
+      "y": 180
+    },
+    "facing=north,section=3,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_3",
+      "y": 180
+    },
+    "facing=east,section=3,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_3",
+      "y": 270
+    },
+    "facing=east,section=3,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_3",
+      "y": 270
+    },
+    "facing=south,section=4,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4"
+    },
+    "facing=south,section=4,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4"
+    },
+    "facing=west,section=4,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 90
+    },
+    "facing=west,section=4,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 90
+    },
+    "facing=north,section=4,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 180
+    },
+    "facing=north,section=4,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 180
+    },
+    "facing=east,section=4,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 270
+    },
+    "facing=east,section=4,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_4",
+      "y": 270
+    },
+    "facing=south,section=5,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_5"
+    },
+    "facing=south,section=5,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_5"
+    },
+    "facing=west,section=5,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_5",
+      "y": 90
+    },
+    "facing=west,section=5,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_5",
+      "y": 90
+    },
+    "facing=north,section=5,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_5",
+      "y": 180
+    },
+    "facing=north,section=5,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_5",
+      "y": 180
+    },
+    "facing=east,section=5,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/dim_5",
+      "y": 270
+    },
+    "facing=east,section=5,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/lit_5",
+      "y": 270
+    },
+    "facing=south,section=6,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=south,section=6,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=west,section=6,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=west,section=6,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=north,section=6,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=north,section=6,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=east,section=6,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=east,section=6,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=south,section=7,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=south,section=7,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=west,section=7,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=west,section=7,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=north,section=7,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=north,section=7,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=east,section=7,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=east,section=7,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=south,section=8,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=south,section=8,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=west,section=8,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=west,section=8,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=north,section=8,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=north,section=8,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=east,section=8,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=east,section=8,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=south,section=9,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=south,section=9,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty"
+    },
+    "facing=west,section=9,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=west,section=9,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 90
+    },
+    "facing=north,section=9,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=north,section=9,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 180
+    },
+    "facing=east,section=9,lit=false": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    },
+    "facing=east,section=9,lit=true": {
+      "model": "stardewcraft:block/mine/challenge_shrine/empty",
+      "y": 270
+    }
+  }
+}

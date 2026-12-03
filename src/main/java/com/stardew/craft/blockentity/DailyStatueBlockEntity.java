@@ -41,6 +41,19 @@ public final class DailyStatueBlockEntity extends BlockEntity
     private static final Map<String, Integer> SEASONS = Map.of(
             "spring", 0, "summer", 1, "fall", 2, "winter", 3);
 
+    private CompoundTag rewardOrigin = new CompoundTag();
+
+    public void setRewardOrigin(ItemStack stack) {
+        var custom = com.stardew.craft.port.PortItemData.get(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        rewardOrigin = custom == null ? new CompoundTag() : custom.copyTag();
+        setChanged();
+    }
+
+    public void copyRewardOrigin(ItemStack stack) {
+        if (!rewardOrigin.isEmpty()) com.stardew.craft.port.PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                com.stardew.craft.port.net.minecraft.world.item.component.CustomData.of(rewardOrigin));
+    }
+
     private ItemStack product = ItemStack.EMPTY;
     private long lastDayIndex = -1L;
     private final UtilityItemHandler automationItemHandler = new UtilityItemHandler(this);
@@ -213,6 +226,7 @@ public final class DailyStatueBlockEntity extends BlockEntity
         for (Map.Entry<String, JsonElement> entry
                 : birthdays.getAsJsonObject("birthdays").entrySet()) {
             JsonObject birthday = entry.getValue().getAsJsonObject();
+            if (birthday.has("min_year") && time.getCurrentYear() < birthday.get("min_year").getAsInt()) continue;
             Integer season = SEASONS.get(birthday.get("season").getAsString()
                     .toLowerCase(Locale.ROOT));
             if (season != null && season == time.getCurrentSeason()
@@ -289,6 +303,7 @@ public final class DailyStatueBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         super.saveAdditional(tag);
+        if (!rewardOrigin.isEmpty()) tag.put("RewardOrigin", rewardOrigin.copy());
         if (!product.isEmpty()) {
             tag.put("Product", PortItemStacks.save(product, registries));
         }
@@ -298,6 +313,7 @@ public final class DailyStatueBlockEntity extends BlockEntity
     @Override
     public void load(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         super.load(tag);
+        rewardOrigin = tag.getCompound("RewardOrigin").copy();
         product = tag.contains("Product")
                 ? PortItemStacks.parse(registries, tag.getCompound("Product"))
                 .orElse(ItemStack.EMPTY)

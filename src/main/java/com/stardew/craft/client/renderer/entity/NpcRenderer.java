@@ -34,8 +34,14 @@ public final class NpcRenderer extends EntityRenderer<StardewNpcEntity> {
     @Override
     public boolean shouldRender(StardewNpcEntity entity, Frustum frustum, double x, double y, double z) {
         if (NpcGeoRenderer.isHiddenForLocalPlayer(entity.getNpcId())) return false;
-        return useNative(entity) ? super.shouldRender(entity, frustum, x, y, z)
-                : legacy.shouldRender(entity, frustum, x, y, z);
+        if (!useNative(entity)) return legacy.shouldRender(entity, frustum, x, y, z);
+        if (super.shouldRender(entity, frustum, x, y, z)) return true;
+        var event = entity.getScheduleActivityEvent();
+        if (event.getString("support").isEmpty() || !entity.shouldRender(x, y, z)) return false;
+        // The server leaves the entity at its approach point while the rendered body occupies the furniture.
+        var supportBounds = entity.getBoundingBoxForCulling().move(event.getDouble("x") - entity.getX(),
+                event.getDouble("y") - entity.getY(), event.getDouble("z") - entity.getZ()).inflate(1);
+        return frustum.isVisible(supportBounds);
     }
 
     @Override
@@ -46,6 +52,7 @@ public final class NpcRenderer extends EntityRenderer<StardewNpcEntity> {
     @Override
     public void render(StardewNpcEntity entity, float yaw, float partialTick, PoseStack stack,
                        MultiBufferSource buffers, int light) {
+        shadowRadius = entity.getScheduleActivityEvent().getString("support").isEmpty() ? .35F : 0;
         if (NpcGeoRenderer.isHiddenForLocalPlayer(entity.getNpcId())) return;
         if (useNative(entity)) {
             nativeRenderers.get(NativeNpcAssets.renderId(entity.getNpcId())).render(entity, yaw, partialTick, stack, buffers, light);

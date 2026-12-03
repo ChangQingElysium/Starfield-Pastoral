@@ -11,14 +11,19 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 
 import java.util.List;
 
+import java.util.UUID;
+
 @SuppressWarnings("null")
-public record OpenFlowerDanceInvitePayload(String npcId) implements CustomPacketPayload {
+public record OpenFlowerDanceInvitePayload(UUID askId, String npcId) implements CustomPacketPayload {
     public static final Type<OpenFlowerDanceInvitePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_flower_dance_invite"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenFlowerDanceInvitePayload> STREAM_CODEC = StreamCodec.of(
-        (buf, payload) -> buf.writeUtf(payload.npcId(), 64),
-        buf -> new OpenFlowerDanceInvitePayload(buf.readUtf(64))
+        (buf, payload) -> {
+            buf.writeUUID(payload.askId());
+            buf.writeUtf(payload.npcId(), 64);
+        },
+        buf -> new OpenFlowerDanceInvitePayload(buf.readUUID(), buf.readUtf(64))
     );
 
     @Override
@@ -45,7 +50,7 @@ public record OpenFlowerDanceInvitePayload(String npcId) implements CustomPacket
                     Component.translatable("message.stardewcraft.festival.confirm.yes"),
                     Component.translatable("message.stardewcraft.festival.confirm.no")
                 ),
-                index -> PacketDistributor.sendToServer(new FlowerDanceInviteResponsePayload(payload.npcId(), index == 0)),
+                index -> PacketDistributor.sendToServer(new FlowerDanceInviteResponsePayload(payload.askId(), index == 0)),
                 -1
             )
         ));

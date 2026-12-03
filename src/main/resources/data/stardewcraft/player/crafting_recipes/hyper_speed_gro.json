@@ -1,0 +1,19 @@
+{
+  "output": "stardewcraft:hyper_speed_gro",
+  "output_count": 1,
+  "ingredients": [
+    {
+      "item": "stardewcraft:radioactive_ore",
+      "count": 1
+    },
+    {
+      "item": "stardewcraft:bone_fragment",
+      "count": 3
+    },
+    {
+      "item": "stardewcraft:solar_essence",
+      "count": 1
+    }
+  ],
+  "legacy_unlock_condition": "null"
+}

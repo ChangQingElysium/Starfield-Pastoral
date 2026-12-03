@@ -1,0 +1,176 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_base"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_mid"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_base",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_mid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_base",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_mid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_base",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/retro_seating/sofa_mid",
+        "y": 270
+      }
+    }
+  ]
+}

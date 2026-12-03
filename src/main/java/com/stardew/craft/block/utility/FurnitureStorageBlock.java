@@ -1,6 +1,8 @@
 package com.stardew.craft.block.utility;
 
 import com.stardew.craft.blockentity.FurnitureStorageBlockEntity;
+import com.stardew.craft.event.FarmAreaProtectionEvents;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
@@ -37,7 +39,7 @@ import net.minecraft.world.InteractionHand;
 import com.stardew.craft.port.PortBlockInteraction;
 
 @SuppressWarnings("null")
-public class FurnitureStorageBlock extends Block implements EntityBlock, PortBlockInteraction {
+public class FurnitureStorageBlock extends Block implements EntityBlock, FurnitureStorageBlockEntity.Cabinet, PortBlockInteraction {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<Part> PART = EnumProperty.create("part", Part.class);
 
@@ -87,7 +89,11 @@ public class FurnitureStorageBlock extends Block implements EntityBlock, PortBlo
         if (state.getValue(PART) == Part.EXTENSION) {
             return List.of();
         }
-        return List.of(new ItemStack(this));
+        return List.of(furnitureStack(state));
+    }
+
+    protected ItemStack furnitureStack(BlockState state) {
+        return new ItemStack(this);
     }
 
     @Override
@@ -169,29 +175,7 @@ public class FurnitureStorageBlock extends Block implements EntityBlock, PortBlo
             return InteractionResult.PASS;
         }
 
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-
-        if (player instanceof net.minecraft.server.level.ServerPlayer sp
-                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                && !sp.isCreative()
-                && !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, mainPos)) {
-            sp.displayClientMessage(
-                net.minecraft.network.chat.Component.translatable("stardewcraft.farm.build_farm_only"), true);
-            return InteractionResult.CONSUME;
-        }
-
-        BlockEntity be = level.getBlockEntity(mainPos);
-        FurnitureStorageBlockEntity storage;
-        if (be instanceof FurnitureStorageBlockEntity existingStorage) {
-            storage = existingStorage;
-        } else {
-            storage = new FurnitureStorageBlockEntity(mainPos, mainState);
-            level.setBlockEntity(storage);
-        }
-        player.openMenu(storage);
-        return InteractionResult.CONSUME;
+        return FurnitureStorageBlockEntity.open(level, mainPos, mainState, player);
     }
 
     @Override
@@ -217,7 +201,7 @@ public class FurnitureStorageBlock extends Block implements EntityBlock, PortBlo
     @Override
     public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (!level.isClientSide && width > 1 && state.getValue(PART) == Part.EXTENSION && !player.isCreative()) {
-            popResource(level, pos, new ItemStack(this));
+            popResource(level, pos, furnitureStack(state));
         }
         super.playerWillDestroy(level, pos, state, player);
     }
@@ -242,11 +226,42 @@ public class FurnitureStorageBlock extends Block implements EntityBlock, PortBlo
         return facing.getCounterClockWise();
     }
 
+    public List<BlockPos> placementCells(BlockPos main, BlockState state) {
+        return placementPositions(main, state.getValue(FACING));
+    }
+
+    public List<BlockPos> placementPositions(BlockPos main, Direction facing) {
+        return width > 1 ? List.of(main, main.relative(extensionDirection(facing))) : List.of(main);
+    }
+
+    @Nullable
+    public BlockPos findMainPos(BlockGetter level, BlockPos pos, BlockState state) {
+        BlockPos root = mainPos(pos, state);
+        BlockState main = level.getBlockState(root);
+        return main.is(this) && main.getValue(PART) == Part.MAIN && main.getValue(FACING) == state.getValue(FACING)
+                ? root : null;
+    }
+
+    public boolean canPaintFurniture(ServerPlayer player, BlockPos root) {
+        if (!player.mayBuild()) return false;
+        var level = player.serverLevel();
+        for (var cell : placementCells(root, level.getBlockState(root))) {
+            var state = level.getBlockState(cell);
+            if (!state.is(this) || !root.equals(findMainPos(level, cell, state))
+                    || !FarmAreaProtectionEvents.canModifyDecorationAt(player, level, cell)) return false;
+        }
+        return true;
+    }
+
+    public BlockState displayStateAt(BlockState main, BlockPos offset) {
+        return main.setValue(PART, offset.equals(BlockPos.ZERO) ? Part.MAIN : Part.EXTENSION);
+    }
+
     private static BlockPos extensionPos(BlockPos mainPos, BlockState state) {
         return mainPos.relative(extensionDirection(state.getValue(FACING)));
     }
 
-    private static BlockPos mainPos(BlockPos pos, BlockState state) {
+    protected static BlockPos mainPos(BlockPos pos, BlockState state) {
         if (state.getValue(PART) == Part.MAIN) {
             return pos;
         }

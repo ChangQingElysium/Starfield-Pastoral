@@ -54,7 +54,10 @@ public final class StardewNpcGifts {
     public enum Status {
         ACCEPTED,
         REJECTED_DAILY_LIMIT,
-        REJECTED_WEEKLY_LIMIT
+        REJECTED_WEEKLY_LIMIT,
+        REJECTED_RELATIONSHIP,
+        RELATIONSHIP_CHANGED,
+        REJECTED_GREEN_RAIN
     }
 
     public enum Taste {

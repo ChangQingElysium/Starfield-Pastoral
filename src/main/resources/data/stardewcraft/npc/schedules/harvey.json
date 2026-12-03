@@ -1,10 +1,43 @@
 {
+  "marriage_DesertFestival": {
+    "900": "desert @desert_festival_visit_harvey 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.harvey.desertfestival_harvey_marriage"
+  },
+  "marriageJob": {
+    "630": "hospital @harvey_exam_counter 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.harvey.marriagejob.000",
+    "1250": "hospital @harvey_front_passage 2",
+    "1330": "hospital @harvey_exam_supply 2",
+    "1410": "hospital @harvey_listen_left 3 harvey_examine_left",
+    "1550": "hospital @harvey_exam_supply 2",
+    "1610": "hospital @harvey_exam_worktop 0",
+    "1630": "hospital @harvey_reception_inside 0",
+    "1800": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "seedshop @harvey_seedshop_browse 2 dialogue:stardewcraft.npc.schedule.harvey.marriage_mon.000",
+    "1200": "town @caroline_schedule_17 1 dialogue:stardewcraft.npc.schedule.harvey.marriage_mon.001",
+    "1700": "farmhouse 0 0 0"
+  },
   "npc_id": "harvey",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
 
+  "DesertFestival": {
+    "600": "hospital @harvey_room_sleep 1",
+    "610": "hospital @harvey_kitchen_fridge 1",
+    "700": "desert @desert_festival_visit_harvey 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.harvey.desert_festival"
+  },
+
+  "winter_15": {
+    "800": "hospital @harvey_kitchen_counter 0",
+    "840": "hospital @harvey_reception_service 2",
+    "1200": "hospital @harvey_receiver_stool 1 harvey_radio",
+    "1600": "hospital @harvey_room_read 3 harvey_read",
+    "1700": "beach @night_market_day1_harvey 0 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.harvey",
+    "2400": "hospital @harvey_room_sleep 1 harvey_sleep"
+  },
+
   "GreenRain": {
-    "800": "saloon @saloon_indoor_entry 3"
+    "0": "saloon @harvey_saloon_rain 2"
   },
 
   "rain": {
@@ -12,13 +45,14 @@
   },
 
   "tuesday": {
-    "730":  "hospital @harvey_clinic_desk 0",
-    "1250": "hospital @harvey_clinic_exam 0",
-    "1330": "hospital @harvey_clinic_lobby 3",
-    "1410": "hospital @harvey_clinic_exam 0",
-    "1550": "hospital @harvey_clinic_lobby 3",
-    "1630": "hospital @harvey_clinic_desk 0",
-    "1800": "hospital @harvey_room_main 2",
+    "730": "hospital @harvey_exam_counter 0",
+    "1250": "hospital @harvey_front_passage 2",
+    "1330": "hospital @harvey_exam_supply 2",
+    "1410": "hospital @harvey_listen_left 3 harvey_examine_left",
+    "1550": "hospital @harvey_exam_supply 2",
+    "1610": "hospital @harvey_exam_worktop 0",
+    "1630": "hospital @harvey_reception_inside 0",
+    "1800": "hospital @harvey_room_collection 0",
     "2300": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
@@ -27,56 +61,58 @@
   },
 
   "friday": {
-    "700":  "hospital @harvey_room_radio 0",
-    "830":  "hospital @harvey_clinic_lobby 3",
-    "1200": "seedshop @harvey_seedshop_browse 0",
-    "1500": "hospital @harvey_room_radio 0",
-    "1630": "hospital @harvey_room_main 2",
-    "1900": "hospital @harvey_room_main 2",
+    "700": "hospital @harvey_kitchen_fridge 1",
+    "830": "hospital @harvey_reception_service 2",
+    "1200": "seedshop @harvey_seedshop_browse 3 dialogue:stardewcraft.npc.schedule.harvey.fri.000",
+    "1500": "hospital @harvey_kitchen_fridge 1 dialogue:stardewcraft.npc.schedule.harvey.fri.001",
+    "1630": "hospital @harvey_window_side 0",
+    "1900": "hospital @harvey_room_cabinet 0",
+    "2100": "hospital @harvey_receiver_right 0",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
   "saturday": {
-    "700":  "hospital @harvey_room_radio 0",
-    "830":  "archaeologyhouse @harvey_museum_browse 0",
-    "1500": "hospital @harvey_room_radio 0",
-    "1630": "hospital @harvey_room_main 2",
-    "1900": "hospital @harvey_room_main 2",
+    "700": "hospital @harvey_kitchen_fridge 1",
+    "830": "archaeologyhouse @harvey_museum_browse 0",
+    "1500": "hospital @harvey_kitchen_fridge 1 dialogue:stardewcraft.npc.schedule.harvey.sat.000",
+    "1630": "hospital @harvey_window_side 0",
+    "1900": "hospital @harvey_room_cabinet 0",
+    "2100": "hospital @harvey_receiver_right 0",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
   "winter": {
-    "800":  "hospital @harvey_room_radio 0",
-    "840":  "hospital @harvey_clinic_lobby 3",
-    "1200": "hospital @harvey_room_radio 0",
-    "1600": "hospital @harvey_room_read 3",
-    "1730": "saloon @harvey_saloon_seat 0",
+    "800": "hospital @harvey_kitchen_counter 0",
+    "840": "hospital @harvey_reception_service 2",
+    "1200": "hospital @harvey_receiver_stool 1 harvey_radio",
+    "1600": "hospital @harvey_room_read 3 harvey_read",
+    "1730": "saloon @harvey_saloon_bar 0",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
   "spring": {
-    "700":  "hospital @harvey_room_radio 0",
-    "830":  "hospital @harvey_clinic_lobby 3",
-    "1200": "town @harvey_town_walk 1",
-    "1730": "hospital @harvey_clinic_lobby 3",
-    "1840": "hospital @harvey_room_read 3",
+    "700": "hospital @harvey_kitchen_fridge 1",
+    "830": "hospital @harvey_reception_service 2",
+    "1200": "town @harvey_spring_meadow 2 square_5_5",
+    "1730": "hospital @harvey_reception_aisle 3",
+    "1840": "hospital @harvey_room_read 3 harvey_read",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
   "summer": {
-    "700":  "hospital @harvey_room_radio 0",
-    "830":  "hospital @harvey_clinic_lobby 3",
-    "1200": "town @harvey_town_bench 3",
-    "1730": "hospital @harvey_clinic_lobby 3",
-    "1840": "hospital @harvey_room_read 3",
+    "700": "hospital @harvey_kitchen_fridge 1",
+    "830": "hospital @harvey_reception_service 2",
+    "1200": "town @harvey_fountain_lawn 2 square_7_5",
+    "1730": "hospital @harvey_reception_aisle 3",
+    "1840": "hospital @harvey_room_read 3 harvey_read",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   },
 
   "fall": {
-    "700":  "hospital @harvey_room_radio 0",
-    "830":  "hospital @harvey_clinic_lobby 3",
-    "1200": "town @harvey_town_walk 1",
-    "1700": "hospital @harvey_room_radio 0",
+    "700": "hospital @harvey_kitchen_fridge 1",
+    "830": "hospital @harvey_reception_service 2",
+    "1200": "town @harvey_autumn_river 2",
+    "1700": "hospital @harvey_receiver_stool 1 harvey_radio",
     "2200": "hospital @harvey_room_sleep 2 harvey_sleep"
   }
 }

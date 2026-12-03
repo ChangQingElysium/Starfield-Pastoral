@@ -18,8 +18,14 @@ public final class EatItemCommand implements EventCommand {
     private final int durationTicks;
     private ItemStack previousItem = ItemStack.EMPTY;
     private int elapsed;
+    private final boolean served;
 
     public EatItemCommand(String actorTag, String itemId, int durationTicks) {
+        this(actorTag, itemId, durationTicks, false);
+    }
+
+    public EatItemCommand(String actorTag, String itemId, int durationTicks, boolean served) {
+        this.served = served;
         this.actorTag = actorTag;
         this.itemId = itemId;
         this.durationTicks = Math.max(1, durationTicks);
@@ -42,7 +48,8 @@ public final class EatItemCommand implements EventCommand {
     @Override
     public void tick(EventPlayer player) {
         elapsed++;
-        if (elapsed >= durationTicks) {
+        if (elapsed == durationTicks) {
+            if (served) player.sendServerAction("consume_served_item", itemId);
             cleanup(player);
         }
     }

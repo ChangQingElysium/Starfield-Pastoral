@@ -1,7 +1,9 @@
 package com.stardew.craft.specialorder;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.gingerisland.GingerIslandBlocks;
 import com.stardew.craft.menu.SpecialOrderDropBoxMenu;
 import com.stardew.craft.network.payload.SpecialOrderDropBoxHintPayload;
 import net.minecraft.network.chat.Component;
@@ -39,7 +41,18 @@ public final class SpecialOrderDropBoxService {
         if (!ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())) {
             return;
         }
-        SpecialOrderDropBoxAnchor.at(event.getPos()).ifPresent(anchor -> {
+        var state = player.serverLevel().getBlockState(event.getPos());
+        if (state.is(GingerIslandBlocks.get("ginger_qi_dropbox")) && state.getBlock() instanceof MapDecorStaticBlock box) {
+            var pos = box.findMainPos(player.serverLevel(), event.getPos(), state);
+            QiChallengeOrders.donationSession(player, pos).ifPresent(session -> {
+                player.openMenu(new SimpleMenuProvider(
+                        (id, inventory, p) -> new SpecialOrderDropBoxMenu(id, inventory, session),
+                        state.getBlock().getName()));
+                event.setCanceled(true);
+            });
+            return;
+        }
+        SpecialOrderDropBoxAnchor.at(player.serverLevel(), event.getPos()).ifPresent(anchor -> {
             if (!activeDropBoxIds(player).contains(anchor.dropBoxId())) {
                 return;
             }

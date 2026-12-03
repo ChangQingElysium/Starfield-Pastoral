@@ -1,5 +1,7 @@
 package com.stardew.craft.client.interior;
 
+import com.stardew.craft.gingerisland.VolcanoPassages;
+import net.minecraft.core.BlockPos;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -68,6 +70,7 @@ final class TownDoorRenderer implements AutoCloseable {
     private boolean framePrepared;
     private final List<TownDoorNetwork.DoorState> frameDoors = new ArrayList<>();
     private boolean failed;
+    private final VolcanoApertureVisibility volcanoVisibility = new VolcanoApertureVisibility();
     private long frames;
     private long cpuNanos;
 
@@ -83,7 +86,7 @@ final class TownDoorRenderer implements AutoCloseable {
         try {
             var levelRenderer = (TownDoorLevelRendererAccessor) mc.levelRenderer;
             ObjectArrayList<Object> cached = portalVisibleSections.get(doorId);
-            if (cached != null && !cached.isEmpty()) {
+            if (cached != null && !cached.isEmpty() && !CabinChunkRenderHooks.isolated(((com.stardew.craft.mixin.TownDoorRenderChunkInfoAccessor)cached.get(0)).stardewcraft$getChunk())) {
                 var mainVisibleSections = levelRenderer.stardewcraft$getVisibleSections();
                 levelRenderer.stardewcraft$setVisibleSections(cached);
                 portalVisibleSections.put(doorId, mainVisibleSections);
@@ -107,6 +110,15 @@ final class TownDoorRenderer implements AutoCloseable {
         if (frameDoors.isEmpty()) framePrepared = false;
     }
 
+    private static boolean volcanoStair(int id) {
+        return id > VolcanoPassages.HIDDEN_PORTAL_ID && id <= VolcanoPassages.LAST_STAIR_PORTAL_ID;
+    }
+
+    private static double viewRangeSquared(int id) {
+        double range = volcanoStair(id) ? VolcanoPassages.STAIR_VIEW_RANGE : VIEW_RANGE;
+        return range * range;
+    }
+
     /** Runs after Camera.setup, before LevelRenderer starts drawing the outer world. */
     void prepareFrame(List<TownDoorNetwork.DoorState> doors) {
         TownDoorForegroundUniforms.prepare(false);
@@ -122,14 +134,26 @@ final class TownDoorRenderer implements AutoCloseable {
         for (TownDoorNetwork.DoorState door : doors) {
             var link = door.connection();
             double distance = Math.min(camera.distanceToSqr(link.outside()), camera.distanceToSqr(link.inside()));
+            double rangeSquared = viewRangeSquared(door.id());
+            if (door.id() == VolcanoPassages.SOUTH_PORTAL_ID || volcanoStair(door.id())) {
+                if (distance > rangeSquared) continue;
+                boolean entering = volcanoStair(door.id()) ? VolcanoPassages.onLowerStairSide(net.minecraft.client.Minecraft.getInstance().level, BlockPos.containing(camera), link)
+                        : camera.distanceToSqr(link.outside()) < camera.distanceToSqr(link.inside());
+                var to = link.origin(entering).subtract(camera);
+                var look = mc.gameRenderer.getMainCamera().getLookVector();
+                double nearestFacingCorner = to.x * look.x + to.y * look.y + to.z * look.z
+                        + Math.abs(look.x) * link.width() * .5 + Math.abs(look.y) * link.halfHeight();
+                if (nearestFacingCorner < 0 || link.distance(camera, entering) <= .00001
+                        || volcanoVisibility.hidden(mc.level, camera, link, entering)) continue;
+            }
             nearest = Math.min(nearest, distance);
-            boolean onVisibleSide = (camera.distanceToSqr(link.outside()) <= VIEW_RANGE * VIEW_RANGE
+            boolean onVisibleSide = (camera.distanceToSqr(link.outside()) <= rangeSquared
                     && link.distance(camera, true) > .00001)
-                    || (camera.distanceToSqr(link.inside()) <= VIEW_RANGE * VIEW_RANGE
+                    || (camera.distanceToSqr(link.inside()) <= rangeSquared
                     && link.distance(camera, false) > .00001);
-            if (door.open() && onVisibleSide && distance <= VIEW_RANGE * VIEW_RANGE) frameDoors.add(door);
+            if (door.open() && onVisibleSide && distance <= rangeSquared) frameDoors.add(door);
         }
-        if (nearest > PREPARE_RANGE * PREPARE_RANGE) return;
+        if (frameDoors.isEmpty() && nearest > PREPARE_RANGE * PREPARE_RANGE) return;
         frameDoors.sort(Comparator.comparingDouble(door -> distanceTo(camera, door)));
 
         try {
@@ -182,12 +206,21 @@ final class TownDoorRenderer implements AutoCloseable {
                 var link = state.connection();
                 for (int side = 0; side < 2; side++) {
                     boolean entering = side == 0;
+                    if (com.stardew.craft.interior.door.TownDoorDefinitions.isCabin(state.id())) {
+                        var destination = new net.minecraft.world.level.ChunkPos(BlockPos.containing(link.destination(entering)));
+                        var chunks = Minecraft.getInstance().level.getChunkSource();
+                        if (!(entering ? state.enter() : state.exit()) || chunks.getChunk(destination.x,destination.z,false)==null) continue;
+                    }
+                    if (state.id() == com.stardew.craft.interior.door.TownDoorDefinitions.NIGHT_MARKET_SUBMARINE
+                            && !(entering ? state.enter() : state.exit())) continue;
+                    if (volcanoStair(state.id()) && entering != VolcanoPassages.onLowerStairSide(net.minecraft.client.Minecraft.getInstance().level, BlockPos.containing(realCamera), link)) continue;
                     Vec3 origin = link.origin(entering);
                     double planeDistance = link.distance(realCamera, entering);
                     if (planeDistance <= .00001
-                            || realCamera.distanceToSqr(origin) > VIEW_RANGE * VIEW_RANGE) continue;
-                    AABB aperture = new AABB(origin.x - link.width() * .5, origin.y - 1, origin.z - .01,
-                            origin.x + link.width() * .5, origin.y + 1, origin.z + .01);
+                            || realCamera.distanceToSqr(origin) > viewRangeSquared(state.id())) continue;
+                    Vec3 span = link.halfSpan(entering);
+                    AABB aperture = new AABB(origin.subtract(span).add(0, -link.halfHeight(), 0),
+                            origin.add(span).add(0, link.halfHeight(), 0)).inflate(.01);
                     var frustum = ((TownDoorLevelRendererAccessor) Minecraft.getInstance().levelRenderer)
                             .stardewcraft$getCullingFrustum();
                     // Vanilla's frustum becomes unreliable while the camera intersects the portal
@@ -233,7 +266,7 @@ final class TownDoorRenderer implements AutoCloseable {
         Object parent = shaderViews.activePipeline();
         if (parent == null) return;
         Vec3 center = state.connection().origin(entering).subtract(camera.getPosition());
-        TownDoorViewArea area = TownDoorViewArea.project(center, state.connection().width(), view, projection,
+        TownDoorViewArea area = TownDoorViewArea.project(center, state.connection().halfSpan(entering), state.connection().halfHeight(), view, projection,
                 main.viewWidth, main.viewHeight);
         TownDoorShaderView.View child = shaderViews.acquire(state.id(), entering, parent, main, area);
         try {
@@ -249,7 +282,7 @@ final class TownDoorRenderer implements AutoCloseable {
         }
         try {
             TownDoorComposite.draw(child.target(), shaderViews.opaqueDepth(parent), center,
-                    state.connection().width(), view, projection, area);
+                    state.connection().halfSpan(entering), state.connection().halfHeight(), view, projection, area);
         } finally {
             restoreWorldRenderState(view);
             GL11.glDisable(GL11.GL_STENCIL_TEST);
@@ -319,15 +352,17 @@ final class TownDoorRenderer implements AutoCloseable {
             shader.apply();
             try {
                 Vec3 point = state.connection().origin(entering).subtract(camera);
-                float half = (float) state.connection().width() * .5f;
+                Vec3 left = point.subtract(state.connection().halfSpan(entering));
+                Vec3 right = point.add(state.connection().halfSpan(entering));
                 BufferBuilder builder = Tesselator.getInstance().getBuilder();
-                builder.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
-                add(builder, point.x - half, point.y + 1, point.z);
-                add(builder, point.x - half, point.y - 1, point.z);
-                add(builder, point.x + half, point.y - 1, point.z);
-                add(builder, point.x + half, point.y - 1, point.z);
-                add(builder, point.x + half, point.y + 1, point.z);
-                add(builder, point.x - half, point.y + 1, point.z);
+                builder.begin(VertexFormat.Mode.TRIANGLES,
+                        DefaultVertexFormat.POSITION_COLOR);
+                add(builder, left.x, point.y + state.connection().halfHeight(), left.z);
+                add(builder, left.x, point.y - state.connection().halfHeight(), left.z);
+                add(builder, right.x, point.y - state.connection().halfHeight(), right.z);
+                add(builder, right.x, point.y - state.connection().halfHeight(), right.z);
+                add(builder, right.x, point.y + state.connection().halfHeight(), right.z);
+                add(builder, left.x, point.y + state.connection().halfHeight(), left.z);
                 BufferUploader.draw(builder.end());
             } finally {
                 shader.clear();
@@ -382,11 +417,13 @@ final class TownDoorRenderer implements AutoCloseable {
     private void renderContent(DeltaTracker delta, long finishNanoTime, Camera camera, TownDoorNetwork.DoorState state, boolean entering,
                                Matrix4f view, Matrix3f viewNormal, Matrix4f projection, Object isolatedPipeline) throws Exception {
         Minecraft mc = Minecraft.getInstance();
-        Vec3 remoteCamera = camera.getPosition().add(state.connection().translation(entering));
+        float yaw = state.connection().yawChange(entering);
+        Vec3 remoteCamera = state.connection().mapPoint(camera.getPosition(), entering);
+        Matrix4f remoteView = yaw == 0 ? view : new Matrix4f(view).rotateY((float) Math.toRadians(yaw));
         Vec3 destination = state.connection().destination(entering);
-        Vec3 normal = state.connection().direction(entering);
-        if (portalBuffers == null) portalBuffers = new RenderBuffers(); // PORT(1.20.1): no section buffer pool
-        virtualCamera.copy(camera, remoteCamera, delta.getGameTimeDeltaPartialTick(false));
+        Vec3 normal = state.connection().rotate(state.connection().direction(entering), entering);
+        if (portalBuffers == null) portalBuffers = new RenderBuffers();
+        virtualCamera.copy(camera, remoteCamera, yaw, delta.getGameTimeDeltaPartialTick(false));
 
         var minecraft = (TownDoorMinecraftAccessor) mc;
         var gameRenderer = (TownDoorGameRendererAccessor) mc.gameRenderer;
@@ -423,7 +460,7 @@ final class TownDoorRenderer implements AutoCloseable {
             gameRenderer.stardewcraft$setMainCamera(virtualCamera);
             mc.gameRenderer.setRenderHand(false);
             mc.hitResult = null;
-            TownDoorRenderContext.begin(remoteCamera, destination, normal, state.connection().width());
+            TownDoorRenderContext.begin(remoteCamera, destination, normal, state.connection().width(), state.connection().halfHeight());
             contextStarted = true;
             TownDoorRenderContext.isolatedTarget(isolatedPipeline != null);
             // Sodium schedules its portal render-list rebuild while swapping views. The target-space
@@ -431,7 +468,7 @@ final class TownDoorRenderer implements AutoCloseable {
             sodium = sodiumContext.swapIn(mc.levelRenderer, state.id());
             TownDoorRenderContext.rendererManagesTerrain(sodium != SodiumContext.Token.NONE);
             iris = irisContext.swapOut(mc.levelRenderer);
-            TownDoorClipping.enable(destination, normal, remoteCamera, view, projection);
+            TownDoorClipping.enable(destination, normal, remoteCamera, remoteView, projection);
             mc.getMainRenderTarget().bindWrite(true);
             if (isolatedPipeline == null) {
                 GL11.glEnable(GL32.GL_DEPTH_CLAMP);
@@ -445,8 +482,8 @@ final class TownDoorRenderer implements AutoCloseable {
             }
             gameRenderer.stardewcraft$resetProjectionMatrix(projection);
             PoseStack viewStack = new PoseStack();
-            viewStack.last().pose().set(view);
-            viewStack.last().normal().set(viewNormal);
+            viewStack.last().pose().set(remoteView);
+            viewStack.last().normal().set(new org.joml.Matrix3f(remoteView));
             mc.levelRenderer.prepareCullFrustum(viewStack, remoteCamera, projection);
             var modelViewStack = RenderSystem.getModelViewStack();
             modelViewStack.pushPose();
@@ -456,25 +493,25 @@ final class TownDoorRenderer implements AutoCloseable {
             try {
                 if (isolatedPipeline != null) {
                     var foregroundSodium = sodium;
-                    TownDoorRenderContext.foregroundTranslucents(() -> {
+                    TownDoorRenderContext.foregroundTerrain(layer -> {
                         var childSections = levelRenderer.stardewcraft$getVisibleSections();
                         try {
                             // Keep the child's shader pipeline and camera-relative geometry, but
                             // preserve the physical camera's material coordinates and eye lighting.
                             // Its real material writes the pack's own gbuffer, including water.
-                            TownDoorClipping.enable(state.connection().origin(entering), normal.scale(-1),
+                            TownDoorClipping.enable(state.connection().origin(entering), state.connection().direction(entering).scale(-1),
                                     camera.getPosition(), view, projection);
                             levelRenderer.stardewcraft$setVisibleSections(oldVisibleSections);
                             sodiumContext.withOuterLists(foregroundSodium, () -> TownDoorForegroundUniforms.draw(() -> {
                                 Vec3 pos = camera.getPosition();
-                                levelRenderer.stardewcraft$renderSectionLayer(RenderType.translucent(),
+                                levelRenderer.stardewcraft$renderSectionLayer(layer,
                                         viewStack, pos.x, pos.y, pos.z, projection);
                             }));
                         } catch (ReflectiveOperationException error) {
-                            throw new IllegalStateException("Could not render doorway foreground transparency", error);
+                            throw new IllegalStateException("Could not render doorway foreground terrain", error);
                         } finally {
                             levelRenderer.stardewcraft$setVisibleSections(childSections);
-                            TownDoorClipping.enable(destination, normal, remoteCamera, view, projection);
+                            TownDoorClipping.enable(destination, normal, remoteCamera, remoteView, projection);
                         }
                     });
                 }
@@ -487,7 +524,7 @@ final class TownDoorRenderer implements AutoCloseable {
             }
             portalVisibleSections.put(state.id(), levelRenderer.stardewcraft$getVisibleSections());
         } finally {
-            TownDoorRenderContext.foregroundTranslucents(null);
+            TownDoorRenderContext.foregroundTerrain(null);
             portalFog.put(fogView, TownDoorFogState.capture());
             oldFog.restore();
             TownDoorClipping.disable();
@@ -596,6 +633,7 @@ final class TownDoorRenderer implements AutoCloseable {
         frameDoors.clear();
         failed = false;
         portalVisibleSections.clear();
+        CabinChunkRenderHooks.release();
         portalFog.clear();
         sodiumContext.clear();
         frameUsesShaders = false;
@@ -609,14 +647,14 @@ final class TownDoorRenderer implements AutoCloseable {
     private record DoorSide(int doorId, boolean entering) {}
 
     private static final class ViewCamera extends Camera {
-        void copy(Camera source, Vec3 position, float partialTick) {
+        void copy(Camera source, Vec3 position, float yaw, float partialTick) {
             Minecraft mc = Minecraft.getInstance();
             setup(mc.level, mc.getCameraEntity(), source.isDetached(),
                     mc.options.getCameraType().isMirrored(), partialTick);
             setPosition(position);
             // setRotation updates both the quaternion and Camera's scalar yaw/pitch fields.
             // Copying only the quaternion makes frustum setup and world rendering disagree.
-            setRotation(source.getYRot(), source.getXRot());
+            setRotation(source.getYRot() + yaw, source.getXRot());
         }
     }
 
@@ -810,6 +848,8 @@ final class TownDoorRenderer implements AutoCloseable {
             managerPipeline.setAccessible(true);
             immediateFields = TownDoorRenderSnapshot.fields(Class.forName("net.irisshaders.iris.vertices.ImmediateState", false, loader),
                     "isRenderingLevel", "usingTessellation", "renderWithExtendedVertexFormat");
+            immediateFields = TownDoorRenderSnapshot.irisImmediateFields(
+                    Class.forName("net.irisshaders.iris.vertices.ImmediateState", false, loader));
             pipeline = nextPipeline;
             initialized = true;
         }

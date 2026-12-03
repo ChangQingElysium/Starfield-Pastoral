@@ -1,51 +1,9 @@
 {
   "npc_id": "marnie",
-  "_vanilla_ref": "72=diamond 221=pink_cake 240=farmer_s_lunch 608=pumpkin_pie",
-  "loved": [
-    "stardewcraft:diamond",
-    "stardewcraft:pink_cake",
-    "stardewcraft:pumpkin_pie"
-  ],
-  "_loved_not_yet_in_mod": [
-    "farmer_s_lunch(240)"
-  ],
-  "liked": [
-    "stardewcraft:sweet_pea",
-    "stardewcraft:crocus",
-    "stardewcraft:egg_brown",
-    "stardewcraft:large_egg_brown",
-    "stardewcraft:egg_white",
-    "stardewcraft:large_egg_white",
-    "stardewcraft:void_egg",
-    "stardewcraft:duck_egg",
-    "stardewcraft:ostrich_egg",
-    "stardewcraft:golden_egg",
-    "stardewcraft:milk",
-    "stardewcraft:large_milk",
-    "stardewcraft:goat_milk",
-    "stardewcraft:large_goat_milk"
-  ],
-  "_liked_vanilla_note": "Categories -5(eggs) -6(milk). Item 402=sweet_pea, 418=cranberries(?), SkillBook_0=farming_book. Eggs/milk handled by category; cranberries not confirmed in mod.",
-  "_liked_not_yet_in_mod": [
-    "skillbook_0(SkillBook_0)"
-  ],
-  "liked_categories": [
-    "eggs",
-    "milk"
-  ],
-  "neutral": [],
-  "_neutral_vanilla_note": "16=wild_horseradish, 152=seaweed — not yet in mod",
-  "disliked": [
-    "stardewcraft:wild_horseradish",
-    "stardewcraft:seaweed"
-  ],
-  "_disliked_vanilla_note": "330=clay",
-  "hated": [
-    "stardewcraft:clay"
-  ],
-  "loved_msg": "This is my absolute favorite! You're so sweet, @!$h",
-  "liked_msg": "Oh, this is nice. Thank you, dear!$h",
-  "neutral_msg": "Oh, for me? Thank you.",
-  "disliked_msg": "Oh... well... thank you, I guess.",
-  "hated_msg": "What am I supposed to do with this? It's terrible!"
+  "use_vanilla_tastes": true,
+  "loved_msg": "This is an incredible gift! Thanks!!",
+  "liked_msg": "Thank you!",
+  "disliked_msg": "Oh. I guess I'll take it.",
+  "hated_msg": "This is worthless. I don't understand you.",
+  "neutral_msg": "Thank you! This looks nice."
 }

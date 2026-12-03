@@ -1,0 +1,519 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_0": "stardewcraft:block/cinema/marquee/lamp_0",
+    "lamp_2": "stardewcraft:block/cinema/marquee/lamp_2"
+  },
+  "elements": [
+    {
+      "name": "Soffit 2",
+      "from": [
+        2,
+        8,
+        7
+      ],
+      "to": [
+        18,
+        12,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.125,
+            3.03125,
+            2.625,
+            3.15625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.65625,
+            3.03125,
+            3.15625,
+            3.3125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.1875,
+            3.03125,
+            3.6875,
+            3.3125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Front gutter 2",
+      "from": [
+        2,
+        8,
+        4
+      ],
+      "to": [
+        18,
+        14,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.59375,
+            3.03125,
+            10.09375,
+            3.21875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.125,
+            3.03125,
+            10.625,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.65625,
+            3.03125,
+            11.15625,
+            3.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Wall cleat 144",
+      "from": [
+        4,
+        3,
+        14
+      ],
+      "to": [
+        7,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.125,
+            3.03125,
+            15.21875,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            3.03125,
+            15.3125,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            15.34375,
+            3.03125,
+            15.4375,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            15.46875,
+            3.03125,
+            15.53125,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            15.5625,
+            3.03125,
+            15.65625,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.6875,
+            3.03125,
+            15.78125,
+            3.09375
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Knee 144",
+      "from": [
+        4.5,
+        4,
+        8
+      ],
+      "to": [
+        6.5,
+        6,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.8125,
+            3.03125,
+            15.875,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.34375,
+            0.21875,
+            3.40625
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            3.34375,
+            0.3125,
+            3.40625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.34375,
+            3.34375,
+            0.5625,
+            3.40625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.59375,
+            3.34375,
+            0.65625,
+            3.5625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.6875,
+            3.34375,
+            0.75,
+            3.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Socket 2-3",
+      "from": [
+        2,
+        9,
+        2
+      ],
+      "to": [
+        6,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.71875,
+            6.09375,
+            0.84375,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.875,
+            6.09375,
+            0.90625,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.9375,
+            6.09375,
+            0.96875,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            6.09375,
+            1.125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.15625,
+            6.09375,
+            1.28125,
+            6.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 2-3",
+      "from": [
+        3,
+        10,
+        0
+      ],
+      "to": [
+        6,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "Socket 2-4",
+      "from": [
+        11,
+        9,
+        2
+      ],
+      "to": [
+        15,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            6.09375,
+            2.0,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.03125,
+            6.09375,
+            2.0625,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.09375,
+            6.09375,
+            2.125,
+            6.21875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.15625,
+            6.09375,
+            2.28125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.3125,
+            6.09375,
+            2.4375,
+            6.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 2-4",
+      "from": [
+        12,
+        10,
+        0
+      ],
+      "to": [
+        15,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_2",
+          "forge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_2",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_2",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_2",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_2",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

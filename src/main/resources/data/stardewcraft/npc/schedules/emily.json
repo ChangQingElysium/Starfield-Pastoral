@@ -1,53 +1,119 @@
 {
+  "marriage_DesertFestival_1": {
+    "800": "desert @desert_festival_visit_emily 2 dialogue:stardewcraft.npc.schedule.emily.desertfestival_emily_marriage",
+    "2410": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_2": {
+    "800": "desert @desert_festival_visit_emily 2 dialogue:stardewcraft.npc.schedule.emily.desertfestival_emily2_marriage",
+    "2410": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_3": {
+    "800": "desert @desert_festival_visit_emily 2 dialogue:stardewcraft.npc.schedule.emily.desertfestival_emily3_marriage",
+    "2410": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "haleyhouse @emily_living_bookshelf 1 dialogue:stardewcraft.npc.schedule.emily.marriage_mon.000",
+    "1100": "town @emily_town_walk 1 dialogue:stardewcraft.npc.schedule.emily.marriage_mon.001",
+    "1500": "saloon @emily_saloon_work 0 dialogue:stardewcraft.npc.schedule.emily.marriage_mon.002",
+    "2200": "farmhouse 0 0 0"
+  },
+  "marriage_Fri": {
+    "830": "beach @emily_beach_relax 3 dialogue:stardewcraft.npc.schedule.emily.marriage_fri.000",
+    "1300": "seedshop @harvey_seedshop_browse 2 dialogue:stardewcraft.npc.schedule.emily.marriage_fri.001",
+    "1500": "saloon @emily_saloon_work 0 dialogue:stardewcraft.npc.schedule.emily.marriage_fri.002",
+    "2200": "farmhouse 0 0 0"
+  },
+  "marriage_fall_15": {
+    "_spouse_arrival_walk_ticks": {"1200": 864, "2330": 664},
+    "_condition": "MAIL ccVault",
+    "_fallback": "marriage_Mon",
+    "1200": "oasis @emily_sandy_birthday_greeting 3 dialogue:stardewcraft.npc.schedule.emily.sandy_birthday_greeting",
+    "1300": "desert @emily_sandy_birthday_storefront 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "1500": "desert @emily_sandy_birthday_lake 0 dialogue:conversation:0/3:stardewcraft.npc.schedule.emily.sandy_birthday_lake",
+    "1700": "desert @emily_sandy_birthday_bones 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_bones",
+    "1800": "desert @emily_sandy_birthday_road 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "1900": "desert @emily_sandy_birthday_camel 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_camel",
+    "2000": "desert @emily_sandy_birthday_evening 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "2330": "desert @emily_sandy_birthday_farewell 1 dialogue:stardewcraft.npc.schedule.emily.sandy_birthday_bye",
+    "2400": "farmhouse 0 0 0"
+  },
   "npc_id": "emily",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
-
+  "_morning_note": "The 6:00 home position and facing come from Data/Characters. A loaded sleeper rises and walks there before the first original schedule entry.",
   "GreenRain": {
-    "800": "saloon @emily_saloon_work 2"
+    "0": "saloon @emily_saloon_green_rain 2"
   },
-
   "rain": {
     "_goto": "spring"
   },
-
   "spring": {
-    "900":  "haleyhouse @emily_haleyhouse_sewing 2",
-    "1200": "haleyhouse @emily_haleyhouse_room 0",
-    "1530": "saloon @emily_saloon_work 2",
-    "2430": "haleyhouse @emily_haleyhouse_sleep 2 emily_sleep"
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "1200": "haleyhouse @emily_living_bookshelf 0",
+    "1530": "saloon @emily_saloon_work 0 square_5_1_0",
+    "2430": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
   },
-
   "tuesday": {
-    "900":  "haleyhouse @emily_haleyhouse_sewing 2",
-    "1000": "seedshop @emily_seedshop_browse 1",
-    "1300": "seedshop @emily_seedshop_exercise 1 emily_exercise",
-    "1600": "saloon @emily_saloon_work 2",
-    "2430": "haleyhouse @emily_haleyhouse_sleep 2 emily_sleep"
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "1000": "seedshop @emily_seedshop_browse 2",
+    "1300": "seedshop @emily_seedshop_exercise 2 emily_exercise",
+    "1600": "saloon @emily_saloon_work 2 square_5_1_0",
+    "2430": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
   },
-
   "friday": {
-    "900":  "haleyhouse @emily_haleyhouse_sewing 2",
-    "1000": "communitycenter @emily_communitycenter_visit 0",
-    "1530": "saloon @emily_saloon_work 2",
-    "2430": "haleyhouse @emily_haleyhouse_sleep 2 emily_sleep"
+    "_condition": "EVENT_SEEN 191393",
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "1000": "communitycenter_restored @emily_center_loom 1 dialogue:stardewcraft.npc.schedule.emily.fri.000",
+    "1530": "saloon @emily_saloon_work 0 square_5_1_0",
+    "2430": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
   },
-
   "summer": {
-    "900":  "haleyhouse @emily_haleyhouse_sewing 2",
-    "1200": "haleyhouse @emily_haleyhouse_kitchen 0",
-    "1530": "saloon @emily_saloon_work 2",
-    "2430": "haleyhouse @emily_haleyhouse_sleep 2 emily_sleep"
+    "_goto": "spring"
   },
-
   "fall": {
     "_goto": "spring"
   },
-
   "winter": {
-    "900":  "haleyhouse @emily_haleyhouse_sewing 2",
-    "1200": "haleyhouse @emily_haleyhouse_kitchen 0",
-    "1530": "saloon @emily_saloon_work 2",
-    "2430": "haleyhouse @emily_haleyhouse_sleep 2 emily_sleep"
+    "_goto": "spring"
+  },
+  "DesertFestival": {
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "610": "haleyhouse @emily_haleyhouse_room 2",
+    "800": "desert @desert_festival_visit_emily 2 dialogue:stardewcraft.npc.schedule.emily.desert_festival",
+    "2410": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
+  },
+  "winter_11": {
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "1030": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.emily.winter_11.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.emily.winter_11.001",
+    "1600": "saloon @emily_saloon_work 0 square_5_1_0",
+    "2430": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
+  },
+  "winter_15": {
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "1200": "haleyhouse @emily_living_bookshelf 0",
+    "1430": "beach @night_market_day1_emily 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.emily",
+    "2430": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
+  },
+  "fall_15": {
+    "_condition": "MAIL ccVault",
+    "_fallback": "spring",
+    "_note": "The original a1200 Oasis meeting and a2330 bus farewell are arrival times. Departures below allow for the Minecraft walking distances.",
+    "600": "haleyhouse @emily_haleyhouse_room 2",
+    "900": "haleyhouse @emily_haleyhouse_room 2",
+    "920": "oasis @emily_sandy_birthday_greeting 3 dialogue:stardewcraft.npc.schedule.emily.sandy_birthday_greeting",
+    "1300": "desert @emily_sandy_birthday_storefront 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "1500": "desert @emily_sandy_birthday_lake 0 dialogue:conversation:0/3:stardewcraft.npc.schedule.emily.sandy_birthday_lake",
+    "1700": "desert @emily_sandy_birthday_bones 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_bones",
+    "1800": "desert @emily_sandy_birthday_road 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "1900": "desert @emily_sandy_birthday_camel 0 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_camel",
+    "2000": "desert @emily_sandy_birthday_evening 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.emily.sandy_birthday_hangout",
+    "2251": "desert @emily_sandy_birthday_farewell 1 dialogue:stardewcraft.npc.schedule.emily.sandy_birthday_bye",
+    "2400": "haleyhouse @emily_haleyhouse_sleep 1 emily_sleep"
   }
 }

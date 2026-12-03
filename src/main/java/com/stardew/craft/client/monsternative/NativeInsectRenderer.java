@@ -128,6 +128,7 @@ public final class NativeInsectRenderer extends EntityRenderer<StardewMonsterEnt
         float scale=entity.getScale()/16;
         stack.scale(scale,scale,scale);
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
+        boolean hard = entity instanceof MineFlyEntity fly && fly.hardConstructor();
         for (boolean translucent : new boolean[]{false,true}) {
             var consumer = buffers.getBuffer(translucent?NativeFlyRenderTypes.MEMBRANE:RenderType.entityCutout(getTextureLocation(entity)));
             for (var quad : model.quads()) {
@@ -137,7 +138,7 @@ public final class NativeInsectRenderer extends EntityRenderer<StardewMonsterEnt
                 for (var v : quad.vertices()) {
                     matrices[quad.bone()].transformPosition(vertex.set(v[0], v[1], v[2]));
                     PortVertex.of(consumer).addVertex(stack.last().pose(), vertex.x, vertex.y, vertex.z)
-                            .setColor(255,255,255,255).setUv(v[3], v[4]).setOverlay(overlay).setLight(light)
+                            .setColor(hard?155:255,255,hard?139:255,255).setUv(v[3], v[4]).setOverlay(overlay).setLight(light)
                             .setNormal(stack.last(), normal.x, normal.y, normal.z).endVertex();
                 }
             }

@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "children": {
+    "ledge": {
+      "textures": {
+        "wood": "minecraft:block/spruce_planks",
+        "particle": "minecraft:block/spruce_planks"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            3.5,
+            5
+          ],
+          "to": [
+            16,
+            5,
+            16
+          ],
+          "faces": {
+            "north": {
+              "texture": "#wood"
+            },
+            "south": {
+              "texture": "#wood"
+            },
+            "east": {
+              "texture": "#wood"
+            },
+            "west": {
+              "texture": "#wood"
+            },
+            "up": {
+              "texture": "#wood"
+            },
+            "down": {
+              "texture": "#wood"
+            }
+          }
+        }
+      ]
+    },
+    "plane": {
+      "parent": "stardewcraft:event/harvey/plane",
+      "transform": {
+        "origin": "center",
+        "scale": 0.48,
+        "rotation": [
+          0,
+          166,
+          0
+        ],
+        "translation": [
+          0,
+          -0.16,
+          0.21
+        ]
+      },
+      "render_type": "minecraft:cutout"
+    },
+    "propeller": {
+      "parent": "stardewcraft:event/harvey/propeller",
+      "transform": {
+        "origin": "center",
+        "scale": 0.48,
+        "rotation": [
+          0,
+          166,
+          0
+        ],
+        "translation": [
+          0,
+          -0.16,
+          0.21
+        ]
+      },
+      "render_type": "minecraft:cutout"
+    }
+  }
+}

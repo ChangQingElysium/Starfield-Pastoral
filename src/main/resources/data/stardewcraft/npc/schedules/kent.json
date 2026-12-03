@@ -1,0 +1,60 @@
+{
+  "npc_id": "kent",
+  "rain": {
+    "0": "samhouse @kent_bed 3 kent_sleep",
+    "830": "samhouse @kent_living_room 2",
+    "1400": "town @kent_west_meadow 1",
+    "1700": "samhouse @kent_entry_niche 0",
+    "1900": "samhouse @kent_kitchen_passage 3",
+    "2100": "town @kent_outside_home 2",
+    "2300": "samhouse @kent_bed 3 kent_sleep"
+  },
+  "DesertFestival_3": {
+    "630": "samhouse @kent_living_room 2",
+    "900": "desert @desert_festival_visit_kent 0 dialogue:stardewcraft.npc.schedule.kent.desertfestival_kent",
+    "2400": "samhouse @kent_bed 3 kent_sleep"
+  },
+  "Fri": {
+    "0": "samhouse @kent_bed 3 kent_sleep",
+    "700": "town @kent_town_bank 2",
+    "1030": "samhouse @kent_living_room 2",
+    "1400": "town @kent_west_meadow 1",
+    "1700": "saloon @kent_saloon_front 3",
+    "2350": "samhouse @kent_bed 3 kent_sleep"
+  },
+  "Sat": {
+    "_goto": "Fri"
+  },
+  "spring": {
+    "0": "samhouse @kent_bed 3 kent_sleep",
+    "700": "town @kent_town_bank 2",
+    "1030": "samhouse @kent_living_room 2",
+    "1400": "town @kent_west_meadow 1",
+    "1700": "samhouse @kent_entry_niche 0",
+    "1900": "samhouse @kent_kitchen_passage 3",
+    "2100": "town @kent_outside_home 2",
+    "2300": "samhouse @kent_bed 3 kent_sleep"
+  },
+  "override_vanilla": true,
+  "sunday": {
+    "0": "samhouse @kent_bed 3 kent_sleep",
+    "_condition": "MAIL saloonSportsRoom",
+    "800": "samhouse @kent_kitchen_passage 3",
+    "830": "seedshop @kent_seedshop_shrine 0",
+    "1110": "saloon @kent_saloon_sports 0",
+    "1500": "samhouse @kent_entry_niche 0",
+    "1900": "samhouse @kent_kitchen_passage 3",
+    "2100": "town @kent_outside_home 2",
+    "2300": "samhouse @kent_bed 3 kent_sleep"
+  },
+  "sun": {
+    "0": "samhouse @kent_bed 3 kent_sleep",
+    "800": "samhouse @kent_kitchen_passage 3",
+    "1010": "seedshop @kent_seedshop_shrine 0",
+    "1400": "seedshop @kent_seedshop_counter 0",
+    "1600": "samhouse @kent_entry_niche 0",
+    "1900": "samhouse @kent_kitchen_passage 3",
+    "2100": "town @kent_outside_home 2",
+    "2300": "samhouse @kent_bed 3 kent_sleep"
+  }
+}

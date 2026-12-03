@@ -2048,516 +2048,1028 @@
       "model": "stardewcraft:block/mine/support_themes/earth/11_3_1",
       "y": 270
     },
-    "facing=south,tier=0,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_0",
       "y": 0
     },
-    "facing=west,tier=0,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_0",
+      "y": 0
+    },
+    "facing=west,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_0",
       "y": 90
     },
-    "facing=north,tier=0,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_0",
+      "y": 90
+    },
+    "facing=north,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_0",
       "y": 180
     },
-    "facing=east,tier=0,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_0",
+      "y": 180
+    },
+    "facing=east,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_0",
       "y": 270
     },
-    "facing=south,tier=1,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=0,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_0",
+      "y": 270
+    },
+    "facing=south,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_0",
       "y": 0
     },
-    "facing=west,tier=1,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_0",
+      "y": 0
+    },
+    "facing=west,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_0",
       "y": 90
     },
-    "facing=north,tier=1,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_0",
+      "y": 90
+    },
+    "facing=north,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_0",
       "y": 180
     },
-    "facing=east,tier=1,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_0",
+      "y": 180
+    },
+    "facing=east,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_0",
       "y": 270
     },
-    "facing=south,tier=2,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=1,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_0",
+      "y": 270
+    },
+    "facing=south,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_0",
       "y": 0
     },
-    "facing=west,tier=2,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_0",
+      "y": 0
+    },
+    "facing=west,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_0",
       "y": 90
     },
-    "facing=north,tier=2,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_0",
+      "y": 90
+    },
+    "facing=north,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_0",
       "y": 180
     },
-    "facing=east,tier=2,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_0",
+      "y": 180
+    },
+    "facing=east,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_0",
       "y": 270
     },
-    "facing=south,tier=3,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=2,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_0",
+      "y": 270
+    },
+    "facing=south,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_0",
       "y": 0
     },
-    "facing=west,tier=3,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_0",
+      "y": 0
+    },
+    "facing=west,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_0",
       "y": 90
     },
-    "facing=north,tier=3,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_0",
+      "y": 90
+    },
+    "facing=north,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_0",
       "y": 180
     },
-    "facing=east,tier=3,left=false,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_0",
+      "y": 180
+    },
+    "facing=east,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_0",
       "y": 270
     },
-    "facing=south,tier=0,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=3,left=false,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_0",
+      "y": 270
+    },
+    "facing=south,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_1",
       "y": 0
     },
-    "facing=west,tier=0,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_1",
+      "y": 0
+    },
+    "facing=west,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_1",
       "y": 90
     },
-    "facing=north,tier=0,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_1",
+      "y": 90
+    },
+    "facing=north,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_1",
       "y": 180
     },
-    "facing=east,tier=0,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_1",
+      "y": 180
+    },
+    "facing=east,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_0_1",
       "y": 270
     },
-    "facing=south,tier=1,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=0,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_0_1",
+      "y": 270
+    },
+    "facing=south,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_1",
       "y": 0
     },
-    "facing=west,tier=1,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_1",
+      "y": 0
+    },
+    "facing=west,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_1",
       "y": 90
     },
-    "facing=north,tier=1,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_1",
+      "y": 90
+    },
+    "facing=north,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_1",
       "y": 180
     },
-    "facing=east,tier=1,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_1",
+      "y": 180
+    },
+    "facing=east,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_1_1",
       "y": 270
     },
-    "facing=south,tier=2,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=1,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_1_1",
+      "y": 270
+    },
+    "facing=south,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_1",
       "y": 0
     },
-    "facing=west,tier=2,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_1",
+      "y": 0
+    },
+    "facing=west,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_1",
       "y": 90
     },
-    "facing=north,tier=2,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_1",
+      "y": 90
+    },
+    "facing=north,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_1",
       "y": 180
     },
-    "facing=east,tier=2,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_1",
+      "y": 180
+    },
+    "facing=east,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_2_1",
       "y": 270
     },
-    "facing=south,tier=3,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=2,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_2_1",
+      "y": 270
+    },
+    "facing=south,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_1",
       "y": 0
     },
-    "facing=west,tier=3,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_1",
+      "y": 0
+    },
+    "facing=west,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_1",
       "y": 90
     },
-    "facing=north,tier=3,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_1",
+      "y": 90
+    },
+    "facing=north,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_1",
       "y": 180
     },
-    "facing=east,tier=3,left=false,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_1",
+      "y": 180
+    },
+    "facing=east,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/00_3_1",
       "y": 270
     },
-    "facing=south,tier=0,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=3,left=false,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/00_3_1",
+      "y": 270
+    },
+    "facing=south,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_0",
       "y": 0
     },
-    "facing=west,tier=0,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_0",
+      "y": 0
+    },
+    "facing=west,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_0",
       "y": 90
     },
-    "facing=north,tier=0,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_0",
+      "y": 90
+    },
+    "facing=north,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_0",
       "y": 180
     },
-    "facing=east,tier=0,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_0",
+      "y": 180
+    },
+    "facing=east,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_0",
       "y": 270
     },
-    "facing=south,tier=1,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=0,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_0",
+      "y": 270
+    },
+    "facing=south,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_0",
       "y": 0
     },
-    "facing=west,tier=1,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_0",
+      "y": 0
+    },
+    "facing=west,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_0",
       "y": 90
     },
-    "facing=north,tier=1,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_0",
+      "y": 90
+    },
+    "facing=north,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_0",
       "y": 180
     },
-    "facing=east,tier=1,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_0",
+      "y": 180
+    },
+    "facing=east,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_0",
       "y": 270
     },
-    "facing=south,tier=2,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=1,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_0",
+      "y": 270
+    },
+    "facing=south,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_0",
       "y": 0
     },
-    "facing=west,tier=2,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_0",
+      "y": 0
+    },
+    "facing=west,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_0",
       "y": 90
     },
-    "facing=north,tier=2,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_0",
+      "y": 90
+    },
+    "facing=north,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_0",
       "y": 180
     },
-    "facing=east,tier=2,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_0",
+      "y": 180
+    },
+    "facing=east,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_0",
       "y": 270
     },
-    "facing=south,tier=3,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=2,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_0",
+      "y": 270
+    },
+    "facing=south,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_0",
       "y": 0
     },
-    "facing=west,tier=3,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_0",
+      "y": 0
+    },
+    "facing=west,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_0",
       "y": 90
     },
-    "facing=north,tier=3,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_0",
+      "y": 90
+    },
+    "facing=north,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_0",
       "y": 180
     },
-    "facing=east,tier=3,left=false,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_0",
+      "y": 180
+    },
+    "facing=east,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_0",
       "y": 270
     },
-    "facing=south,tier=0,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=3,left=false,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_0",
+      "y": 270
+    },
+    "facing=south,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_1",
       "y": 0
     },
-    "facing=west,tier=0,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_1",
+      "y": 0
+    },
+    "facing=west,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_1",
       "y": 90
     },
-    "facing=north,tier=0,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_1",
+      "y": 90
+    },
+    "facing=north,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_1",
       "y": 180
     },
-    "facing=east,tier=0,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_1",
+      "y": 180
+    },
+    "facing=east,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_0_1",
       "y": 270
     },
-    "facing=south,tier=1,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=0,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_0_1",
+      "y": 270
+    },
+    "facing=south,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_1",
       "y": 0
     },
-    "facing=west,tier=1,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_1",
+      "y": 0
+    },
+    "facing=west,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_1",
       "y": 90
     },
-    "facing=north,tier=1,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_1",
+      "y": 90
+    },
+    "facing=north,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_1",
       "y": 180
     },
-    "facing=east,tier=1,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_1",
+      "y": 180
+    },
+    "facing=east,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_1_1",
       "y": 270
     },
-    "facing=south,tier=2,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=1,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_1_1",
+      "y": 270
+    },
+    "facing=south,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_1",
       "y": 0
     },
-    "facing=west,tier=2,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_1",
+      "y": 0
+    },
+    "facing=west,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_1",
       "y": 90
     },
-    "facing=north,tier=2,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_1",
+      "y": 90
+    },
+    "facing=north,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_1",
       "y": 180
     },
-    "facing=east,tier=2,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_1",
+      "y": 180
+    },
+    "facing=east,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_2_1",
       "y": 270
     },
-    "facing=south,tier=3,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=2,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_2_1",
+      "y": 270
+    },
+    "facing=south,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_1",
       "y": 0
     },
-    "facing=west,tier=3,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_1",
+      "y": 0
+    },
+    "facing=west,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_1",
       "y": 90
     },
-    "facing=north,tier=3,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_1",
+      "y": 90
+    },
+    "facing=north,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_1",
       "y": 180
     },
-    "facing=east,tier=3,left=false,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_1",
+      "y": 180
+    },
+    "facing=east,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/01_3_1",
       "y": 270
     },
-    "facing=south,tier=0,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=3,left=false,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/01_3_1",
+      "y": 270
+    },
+    "facing=south,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_0",
       "y": 0
     },
-    "facing=west,tier=0,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_0",
+      "y": 0
+    },
+    "facing=west,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_0",
       "y": 90
     },
-    "facing=north,tier=0,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_0",
+      "y": 90
+    },
+    "facing=north,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_0",
       "y": 180
     },
-    "facing=east,tier=0,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_0",
+      "y": 180
+    },
+    "facing=east,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_0",
       "y": 270
     },
-    "facing=south,tier=1,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=0,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_0",
+      "y": 270
+    },
+    "facing=south,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_0",
       "y": 0
     },
-    "facing=west,tier=1,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_0",
+      "y": 0
+    },
+    "facing=west,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_0",
       "y": 90
     },
-    "facing=north,tier=1,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_0",
+      "y": 90
+    },
+    "facing=north,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_0",
       "y": 180
     },
-    "facing=east,tier=1,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_0",
+      "y": 180
+    },
+    "facing=east,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_0",
       "y": 270
     },
-    "facing=south,tier=2,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=1,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_0",
+      "y": 270
+    },
+    "facing=south,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_0",
       "y": 0
     },
-    "facing=west,tier=2,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_0",
+      "y": 0
+    },
+    "facing=west,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_0",
       "y": 90
     },
-    "facing=north,tier=2,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_0",
+      "y": 90
+    },
+    "facing=north,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_0",
       "y": 180
     },
-    "facing=east,tier=2,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_0",
+      "y": 180
+    },
+    "facing=east,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_0",
       "y": 270
     },
-    "facing=south,tier=3,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=east,tier=2,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_0",
+      "y": 270
+    },
+    "facing=south,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_0",
       "y": 0
     },
-    "facing=west,tier=3,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=south,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_0",
+      "y": 0
+    },
+    "facing=west,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_0",
       "y": 90
     },
-    "facing=north,tier=3,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=west,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_0",
+      "y": 90
+    },
+    "facing=north,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_0",
       "y": 180
     },
-    "facing=east,tier=3,left=true,right=false,variant=0,theme=earth_dark": {
+    "facing=north,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_0",
+      "y": 180
+    },
+    "facing=east,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_0",
       "y": 270
     },
-    "facing=south,tier=0,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=3,left=true,right=false,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_0",
+      "y": 270
+    },
+    "facing=south,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_1",
       "y": 0
     },
-    "facing=west,tier=0,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_1",
+      "y": 0
+    },
+    "facing=west,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_1",
       "y": 90
     },
-    "facing=north,tier=0,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_1",
+      "y": 90
+    },
+    "facing=north,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_1",
       "y": 180
     },
-    "facing=east,tier=0,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_1",
+      "y": 180
+    },
+    "facing=east,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_0_1",
       "y": 270
     },
-    "facing=south,tier=1,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=0,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_0_1",
+      "y": 270
+    },
+    "facing=south,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_1",
       "y": 0
     },
-    "facing=west,tier=1,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_1",
+      "y": 0
+    },
+    "facing=west,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_1",
       "y": 90
     },
-    "facing=north,tier=1,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_1",
+      "y": 90
+    },
+    "facing=north,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_1",
       "y": 180
     },
-    "facing=east,tier=1,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_1",
+      "y": 180
+    },
+    "facing=east,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_1_1",
       "y": 270
     },
-    "facing=south,tier=2,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=1,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_1_1",
+      "y": 270
+    },
+    "facing=south,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_1",
       "y": 0
     },
-    "facing=west,tier=2,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_1",
+      "y": 0
+    },
+    "facing=west,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_1",
       "y": 90
     },
-    "facing=north,tier=2,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_1",
+      "y": 90
+    },
+    "facing=north,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_1",
       "y": 180
     },
-    "facing=east,tier=2,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_1",
+      "y": 180
+    },
+    "facing=east,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_2_1",
       "y": 270
     },
-    "facing=south,tier=3,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=east,tier=2,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_2_1",
+      "y": 270
+    },
+    "facing=south,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_1",
       "y": 0
     },
-    "facing=west,tier=3,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=south,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_1",
+      "y": 0
+    },
+    "facing=west,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_1",
       "y": 90
     },
-    "facing=north,tier=3,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=west,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_1",
+      "y": 90
+    },
+    "facing=north,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_1",
       "y": 180
     },
-    "facing=east,tier=3,left=true,right=false,variant=1,theme=earth_dark": {
+    "facing=north,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_1",
+      "y": 180
+    },
+    "facing=east,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/10_3_1",
       "y": 270
     },
-    "facing=south,tier=0,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=3,left=true,right=false,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/10_3_1",
+      "y": 270
+    },
+    "facing=south,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_0",
       "y": 0
     },
-    "facing=west,tier=0,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_0",
+      "y": 0
+    },
+    "facing=west,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_0",
       "y": 90
     },
-    "facing=north,tier=0,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_0",
+      "y": 90
+    },
+    "facing=north,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_0",
       "y": 180
     },
-    "facing=east,tier=0,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_0",
+      "y": 180
+    },
+    "facing=east,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_0",
       "y": 270
     },
-    "facing=south,tier=1,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=0,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_0",
+      "y": 270
+    },
+    "facing=south,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_0",
       "y": 0
     },
-    "facing=west,tier=1,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_0",
+      "y": 0
+    },
+    "facing=west,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_0",
       "y": 90
     },
-    "facing=north,tier=1,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_0",
+      "y": 90
+    },
+    "facing=north,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_0",
       "y": 180
     },
-    "facing=east,tier=1,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_0",
+      "y": 180
+    },
+    "facing=east,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_0",
       "y": 270
     },
-    "facing=south,tier=2,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=1,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_0",
+      "y": 270
+    },
+    "facing=south,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_0",
       "y": 0
     },
-    "facing=west,tier=2,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_0",
+      "y": 0
+    },
+    "facing=west,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_0",
       "y": 90
     },
-    "facing=north,tier=2,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_0",
+      "y": 90
+    },
+    "facing=north,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_0",
       "y": 180
     },
-    "facing=east,tier=2,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_0",
+      "y": 180
+    },
+    "facing=east,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_0",
       "y": 270
     },
-    "facing=south,tier=3,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=east,tier=2,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_0",
+      "y": 270
+    },
+    "facing=south,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_0",
       "y": 0
     },
-    "facing=west,tier=3,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=south,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_0",
+      "y": 0
+    },
+    "facing=west,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_0",
       "y": 90
     },
-    "facing=north,tier=3,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=west,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_0",
+      "y": 90
+    },
+    "facing=north,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_0",
       "y": 180
     },
-    "facing=east,tier=3,left=true,right=true,variant=0,theme=earth_dark": {
+    "facing=north,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_0",
+      "y": 180
+    },
+    "facing=east,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_0",
       "y": 270
     },
-    "facing=south,tier=0,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=3,left=true,right=true,variant=0,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_0",
+      "y": 270
+    },
+    "facing=south,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_1",
       "y": 0
     },
-    "facing=west,tier=0,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_1",
+      "y": 0
+    },
+    "facing=west,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_1",
       "y": 90
     },
-    "facing=north,tier=0,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_1",
+      "y": 90
+    },
+    "facing=north,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_1",
       "y": 180
     },
-    "facing=east,tier=0,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_1",
+      "y": 180
+    },
+    "facing=east,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_0_1",
       "y": 270
     },
-    "facing=south,tier=1,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=0,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_0_1",
+      "y": 270
+    },
+    "facing=south,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_1",
       "y": 0
     },
-    "facing=west,tier=1,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_1",
+      "y": 0
+    },
+    "facing=west,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_1",
       "y": 90
     },
-    "facing=north,tier=1,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_1",
+      "y": 90
+    },
+    "facing=north,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_1",
       "y": 180
     },
-    "facing=east,tier=1,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_1",
+      "y": 180
+    },
+    "facing=east,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_1_1",
       "y": 270
     },
-    "facing=south,tier=2,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=1,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_1_1",
+      "y": 270
+    },
+    "facing=south,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_1",
       "y": 0
     },
-    "facing=west,tier=2,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_1",
+      "y": 0
+    },
+    "facing=west,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_1",
       "y": 90
     },
-    "facing=north,tier=2,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_1",
+      "y": 90
+    },
+    "facing=north,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_1",
       "y": 180
     },
-    "facing=east,tier=2,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_1",
+      "y": 180
+    },
+    "facing=east,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_2_1",
       "y": 270
     },
-    "facing=south,tier=3,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=east,tier=2,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_2_1",
+      "y": 270
+    },
+    "facing=south,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_1",
       "y": 0
     },
-    "facing=west,tier=3,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=south,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_1",
+      "y": 0
+    },
+    "facing=west,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_1",
       "y": 90
     },
-    "facing=north,tier=3,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=west,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_1",
+      "y": 90
+    },
+    "facing=north,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_1",
       "y": 180
     },
-    "facing=east,tier=3,left=true,right=true,variant=1,theme=earth_dark": {
+    "facing=north,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_1",
+      "y": 180
+    },
+    "facing=east,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=false": {
       "model": "stardewcraft:block/mine/support_themes/earth_dark/11_3_1",
+      "y": 270
+    },
+    "facing=east,tier=3,left=true,right=true,variant=1,theme=earth_dark,weathered=true": {
+      "model": "stardewcraft:block/mine/support_themes/danger_shale/11_3_1",
       "y": 270
     },
     "facing=south,tier=0,left=false,right=false,variant=0,theme=frost_dark": {

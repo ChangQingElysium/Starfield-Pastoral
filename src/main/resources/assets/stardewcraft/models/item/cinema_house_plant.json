@@ -1,0 +1,65 @@
+{
+  "parent": "stardewcraft:item/cinema_house_plant_2",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.0
+      },
+      "model": "stardewcraft:item/cinema_house_plant_0"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.0625
+      },
+      "model": "stardewcraft:item/cinema_house_plant_1"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.125
+      },
+      "model": "stardewcraft:item/cinema_house_plant_2"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.1875
+      },
+      "model": "stardewcraft:item/cinema_house_plant_3"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.25
+      },
+      "model": "stardewcraft:item/cinema_house_plant_4"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.3125
+      },
+      "model": "stardewcraft:item/cinema_house_plant_5"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.375
+      },
+      "model": "stardewcraft:item/cinema_house_plant_6"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.4375
+      },
+      "model": "stardewcraft:item/cinema_house_plant_7"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.5
+      },
+      "model": "stardewcraft:item/cinema_house_plant_8"
+    },
+    {
+      "predicate": {
+        "stardewcraft:house_plant_style": 0.5625
+      },
+      "model": "stardewcraft:item/cinema_house_plant_9"
+    }
+  ]
+}

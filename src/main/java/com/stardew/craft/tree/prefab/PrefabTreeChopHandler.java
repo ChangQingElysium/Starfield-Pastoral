@@ -69,6 +69,11 @@ public final class PrefabTreeChopHandler {
 			return false;
 		}
 
+		if (com.stardew.craft.gingerisland.LeoMountainHouse.landmark(level, inst.root())) {
+			event.setCanceled(true);
+			return true;
+		}
+
 		// 创造模式：整树清除，无掉落。
 		if (player.isCreative()) {
 			clearAll(level, reg, inst);
@@ -77,7 +82,7 @@ public final class PrefabTreeChopHandler {
 		}
 
 		// 非树根组件：受保护，不可普通破坏，提示「请砍伐树根部位」。
-		if (!pos.equals(inst.root())) {
+		if (!pos.equals(inst.root()) && !(inst.felled() && inst.species().equals("green_rain_tree_12"))) {
 			event.setCanceled(true);
 			com.stardew.craft.network.payload.HudHintPayload.send(player, "stardewcraft.message.tree.chop_root");
 			return true;
@@ -90,7 +95,7 @@ public final class PrefabTreeChopHandler {
 			return true;
 		}
 		if (inst.felled()) {
-			removeStump(level, reg, inst, player, pos, tool);
+			removeStump(level, reg, inst, player, inst.root(), tool);
 		} else {
 			fell(level, reg, inst, player, pos, tool);
 		}
@@ -100,6 +105,7 @@ public final class PrefabTreeChopHandler {
 
 	/** The root is one SDV terrain tile; branches cannot receive duplicate blast hits. */
 	public static void explode(ServerLevel level, PrefabTreeInstance inst, ServerPlayer player, int damage) {
+		if (com.stardew.craft.gingerisland.LeoMountainHouse.landmark(level, inst.root())) return;
 		PrefabTreeRegistry reg = PrefabTreeRegistry.get(level);
 		boolean destroyed = inst.damageByBomb(damage);
 		reg.setDirty();
@@ -144,8 +150,15 @@ public final class PrefabTreeChopHandler {
 
 		// 掉落：原木（叠 SV 修正）+ 树种 + 树液。
 		List<ItemStack> drops = new ArrayList<>();
-		int woodAmount = applyWoodModifiers(level, def, player, tool, logCount);
-		addItemStacks(drops, PrefabTrees.logItem(def), woodAmount);
+		if (def == WildTrees.GREEN_12) {
+            drops.add(new ItemStack(ModItems.VANILLA_CATEGORY_ITEMS.get("fiddlehead_fern").get(), 5));
+        } else if (def == WildTrees.MUSHROOM) {
+            drops.add(new ItemStack(ModItems.RED_MUSHROOM.get(), 5));
+            if (level.random.nextDouble() < 0.01D) drops.add(ModItems.MUSHROOM_CAP.toStack());
+        } else {
+            int woodAmount = applyWoodModifiers(level, def, player, tool, logCount);
+            addItemStacks(drops, PrefabTrees.logItem(def), woodAmount);
+        }
 		ItemStack seeds = rollSeedsOnChop(level, def, player);
 		if (!seeds.isEmpty()) {
 			drops.add(seeds);
@@ -153,8 +166,12 @@ public final class PrefabTreeChopHandler {
 		if (isSapTree(def)) {
 			drops.add(new ItemStack(ModItems.SAP.get(), SAP_ON_FALL));
 		}
+		if (PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
+				&& level.random.nextDouble() <= 0.25) {
+			drops.add(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
+		}
 		// SV: 伐木工让任意（非硬木）树也掉硬木——几何分布 while(rand.nextBool()) n++，平均约 1。
-		if (!isHardwood(def) && PlayerStardewDataAPI.hasProfession(player, ProfessionType.LUMBERJACK)) {
+		if (def != WildTrees.MUSHROOM && def != WildTrees.GREEN_12 && !isHardwood(def) && PlayerStardewDataAPI.hasProfession(player, ProfessionType.LUMBERJACK)) {
 			int hardwood = 0;
 			while (hardwood < 16 && level.random.nextBoolean()) {
 				hardwood++;
@@ -181,7 +198,8 @@ public final class PrefabTreeChopHandler {
 				level.removeBlock(m, false);
 			}
 		}
-		reg.markFelled(inst);
+		if (def == WildTrees.GREEN_12) reg.markFelled(inst, PrefabTreeManager.placeFernStump(level, root));
+        else reg.markFelled(inst);
 
 		FallenPrefabTreeEntity.spawn(level, root, dir, pieces, FALL_ANIM_TICKS, drops, logBlock.defaultBlockState());
 
@@ -201,10 +219,17 @@ public final class PrefabTreeChopHandler {
 			return;
 		}
 		BlockState rootState = level.getBlockState(root);
-		level.removeBlock(root, false);
+        for (var pos : inst.members()) {
+            if (pos.equals(root) || level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get()))
+                level.removeBlock(pos, false);
+        }
 		playStumpEffects(level, root, def, rootState);
-		if (def != null) {
-			int amount = applyWoodModifiers(level, def, player, tool, 1 + level.random.nextInt(2));
+		if (def == WildTrees.GREEN_12) {
+            Block.popResource(level, root, new ItemStack(ModItems.VANILLA_CATEGORY_ITEMS.get("fiddlehead_fern").get()));
+        } else if (def == WildTrees.MUSHROOM) {
+            Block.popResource(level, root, new ItemStack(ModItems.RED_MUSHROOM.get()));
+        } else if (def != null) {
+            int amount = applyWoodModifiers(level, def, player, tool, 1 + level.random.nextInt(2));
 			List<ItemStack> stumpDrops = new ArrayList<>();
 			addItemStacks(stumpDrops, PrefabTrees.logItem(def), amount);
 			if (isSapTree(def)) {

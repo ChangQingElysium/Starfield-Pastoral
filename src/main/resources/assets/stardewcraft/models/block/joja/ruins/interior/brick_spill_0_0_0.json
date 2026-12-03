@@ -1,0 +1,450 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/brick_spill",
+    "particle": "minecraft:block/calcite"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        13,
+        5,
+        14
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.625,
+            0.0,
+            4.25,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.625,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            1.75,
+            0.0,
+            2.5,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            4.375,
+            0.0,
+            5.125,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            5.25,
+            0.0,
+            6.875,
+            0.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            7.0,
+            0.0,
+            8.625,
+            0.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        3,
+        7
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.25,
+            0.0,
+            12.75,
+            0.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            8.75,
+            0.0,
+            10.25,
+            0.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            10.375,
+            0.0,
+            11.125,
+            0.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            12.875,
+            0.0,
+            13.625,
+            0.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            13.75,
+            0.0,
+            15.25,
+            0.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.875,
+            1.5,
+            1.625
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 22.5,
+        "origin": [
+          9.0,
+          1.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        7
+      ],
+      "to": [
+        14,
+        9,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.625,
+            0.875,
+            4.75,
+            1.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            1.625,
+            0.875,
+            2.75,
+            1.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            2.875,
+            0.875,
+            3.5,
+            1.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            4.875,
+            0.875,
+            5.5,
+            1.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            5.625,
+            0.875,
+            6.75,
+            1.5
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            6.875,
+            0.875,
+            8.0,
+            1.5
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          9.5,
+          7.0,
+          9.5
+        ]
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        3,
+        2,
+        5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.125,
+            0.875,
+            9.5,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            8.125,
+            0.875,
+            8.5,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            8.625,
+            0.875,
+            9.0,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            9.625,
+            0.875,
+            10.0,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            10.125,
+            0.875,
+            10.5,
+            1.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            10.625,
+            0.875,
+            11.0,
+            1.25
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        9
+      ],
+      "to": [
+        6,
+        6,
+        13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.5,
+            0.875,
+            13.125,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            11.125,
+            0.875,
+            11.75,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            11.875,
+            0.875,
+            12.375,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            13.25,
+            0.875,
+            13.75,
+            1.125
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            13.875,
+            0.875,
+            14.5,
+            1.375
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            14.625,
+            0.875,
+            15.25,
+            1.375
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 22.5,
+        "origin": [
+          3.5,
+          5.0,
+          11.0
+        ]
+      }
+    }
+  ]
+}

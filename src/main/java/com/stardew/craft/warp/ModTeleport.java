@@ -26,7 +26,10 @@ public final class ModTeleport {
         if (player.level() != target) {
             CrossDimensionTeleporter.markSkipAutoTeleport(player.getUUID());
         }
+        BlockPos departure = player.blockPosition();
+        com.stardew.craft.cutscene.server.ForestTownArrival.reset(player);
         player.teleportTo(target, x, y, z, yaw, pitch);
+        com.stardew.craft.cutscene.server.FarmArrivalScene.onTeleport(player, target, departure, player.blockPosition());
         com.stardew.craft.event.PlayerLocationStateGuardEvents.reconcileLocationState(player, true);
         com.stardew.craft.server.performance.ServerStallDiagnostics.teleportReturned(player.server);
     }

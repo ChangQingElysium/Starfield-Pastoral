@@ -102,13 +102,18 @@ public class AuctionCreateScreen extends AuctionScreen {
                     label, () -> dayOffset = offset, (g, cell) -> {
                 boolean selected = date == currentDay + dayOffset && cell.active;
                 int x = cell.getX(), y = cell.getY();
-                if (selected) AuctionUi.sprite(g, "date_selected", x + (cell.getWidth() - 24) / 2, y + (cell.getHeight() - 24) / 2, 24, 24);
-                else if (cell.isHoveredOrFocused() && cell.active) g.fill(x + 3, y + 2, x + cell.getWidth() - 3, y + cell.getHeight() - 2, 0x55DDC58F);
+                // Billboard calendar: a day slot per cell, the red "today" box marks the chosen date; a day
+                // already taken keeps its number in red (the tooltip names the conflict).
+                AuctionUi.slot(g, x, y, cell.getWidth(), cell.getHeight());
+                if (cell.isHoveredOrFocused() && cell.active && !selected)
+                    AuctionUi.highlight(g, x + 2, y + 2, cell.getWidth() - 4, cell.getHeight() - 4);
+                if (selected) AuctionUi.chosen(g, x, y, cell.getWidth(), cell.getHeight());
                 String text = String.valueOf(dayNumber);
-                g.drawString(font, text, x + (cell.getWidth() - font.width(text)) / 2,
-                        y + (cell.getHeight() - line) / 2, selected ? AuctionUi.CREAM : cell.active ? AuctionUi.INK : 0xFF99856C, false);
-                if (booked) g.fill(x + 5, y + cell.getHeight() / 2, x + cell.getWidth() - 5, y + cell.getHeight() / 2 + 1, AuctionUi.ERROR);
-                if (date == currentDay) g.fill(x + 7, y + cell.getHeight() - 2, x + cell.getWidth() - 7, y + cell.getHeight() - 1, AuctionUi.GOLD);
+                int color = booked ? AuctionUi.ERROR : AuctionUi.INK;
+                int alpha = cell.active || booked ? 0xFF : 0x54;
+                com.stardew.craft.client.gui.common.sdv.SdvMenuParts.text(g, font, Component.literal(text),
+                        x + (cell.getWidth() - font.width(text)) / 2, y + (cell.getHeight() - line) / 2 + 1,
+                        alpha == 0xFF ? color : (alpha << 24) | (color & 0xFFFFFF));
                 if (cell.isHovered()) tooltip(booked ? label.copy().append("\n").append(tr("error.day_taken")) : label);
             });
             b.active = AuctionLayout.bookable(date, currentDay, occupiedDayMask);
@@ -116,12 +121,11 @@ public class AuctionCreateScreen extends AuctionScreen {
     }
     private void arrow(int x, int direction, String label) {
         Button b = actionArea(x, 0, 24, wide ? controlH : line + 4, tr(label), () -> { monthStart += direction * 28; rebuild(); }, (g, a) -> {
-            int cx = a.getX() + 12, cy = a.getY() + a.getHeight() / 2;
-            for (int i = 0; i < 5; i++) {
-                int xx = cx + direction * (2 - i);
-                g.fill(xx, cy - i, xx + 2, cy - i + 1, a.active ? AuctionUi.GOLD : 0xFFB6A085);
-                g.fill(xx, cy + i, xx + 2, cy + i + 1, a.active ? AuctionUi.GOLD : 0xFFB6A085);
-            }
+            // CarpenterMenu back / forward arrows; Color.Gray * 0.8 when unavailable.
+            var sprite = direction < 0 ? com.stardew.craft.client.gui.SdvFarmArt.BACK : com.stardew.craft.client.gui.SdvFarmArt.FORWARD;
+            int ax = a.getX() + 6, ay = a.getY() + (a.getHeight() - 11) / 2;
+            if (a.active) sprite.draw(g, ax, ay);
+            else sprite.draw(g, ax, ay, 0.5F, 0.5F, 0.5F, 0.8F);
             if (a.isHovered()) tooltip(a.getMessage());
         });
         int targetMonth = monthStart + direction * 28;
@@ -132,20 +136,21 @@ public class AuctionCreateScreen extends AuctionScreen {
         actionArea(x, y, w, timeCellH, kind.copy().append(": " + label), action, (g, b) -> {
             b.active = hour || startMinute / 60 < 22 || value == 0;
             boolean chosen = hour ? startMinute / 60 == value : startMinute % 60 == value;
-            if (chosen) AuctionUi.box(g, "button", b.getX(), b.getY(), w, timeCellH);
-            else if (b.isHoveredOrFocused() && b.active) g.fill(b.getX() + 1, b.getY() + 1, b.getX() + w - 1, b.getY() + timeCellH - 1, 0x55DDC58F);
-            g.drawString(font, label, b.getX() + (w - font.width(label)) / 2, b.getY() + (timeCellH - line) / 2,
-                    chosen ? AuctionUi.CREAM : b.active ? AuctionUi.INK : 0xFF99856C, false);
-            if (!chosen) g.fill(b.getX() + 5, b.getY() + timeCellH - 3, b.getX() + w - 5, b.getY() + timeCellH - 2, 0xFFC6AD88);
+            // OptionsButton cells; the chosen value keeps the Billboard "today" box.
+            AuctionUi.button(g, b.getX(), b.getY(), w, timeCellH, b.active, b.isHoveredOrFocused() && !chosen);
+            if (chosen) AuctionUi.chosen(g, b.getX(), b.getY(), w, timeCellH);
+            com.stardew.craft.client.gui.common.sdv.SdvMenuParts.text(g, font, Component.literal(label),
+                    b.getX() + (w - font.width(label)) / 2, b.getY() + (timeCellH - line) / 2 + 1,
+                    b.active ? AuctionUi.INK : AuctionUi.MUTED);
         });
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
         if (page == 0) {
             if (wide) {
-                AuctionUi.sprite(g, "pedestal", 24, 5, 80, 52); item(g, inventory(selectedSlot), 48, 6, 2);
+                AuctionUi.slot(g, 38, 5, 52, 52); item(g, inventory(selectedSlot), 48, 15, 2);
                 text(g, inventory(selectedSlot).isEmpty() ? tr("create.item_empty") : inventory(selectedSlot).getHoverName(), 0, 68, 130, AuctionUi.INK);
             } else {
-                AuctionUi.sprite(g, "pedestal", 0, 0, 80, 52); item(g, inventory(selectedSlot), 24, 1, 2);
+                AuctionUi.slot(g, 14, 0, 52, 52); item(g, inventory(selectedSlot), 24, 10, 2);
                 text(g, inventory(selectedSlot).isEmpty() ? tr("create.item_empty") : inventory(selectedSlot).getHoverName(), 92, 2, contentW - 92, AuctionUi.INK);
             }
             paragraph(g, tr("create.name"), nameX, nameY, nameW, AuctionUi.INK);
@@ -158,20 +163,20 @@ public class AuctionCreateScreen extends AuctionScreen {
         if (page == 1) {
             Component season = AuctionJoinListScreen.season(monthStart);
             String heading = font.plainSubstrByWidth(season.getString(), calendarW - 56);
-            g.drawString(font, heading, (calendarW - font.width(heading)) / 2, ((wide ? controlH : line + 4) - line) / 2, AuctionUi.INK, false);
+            text(g, Component.literal(heading), (calendarW - font.width(heading)) / 2, ((wide ? controlH : line + 4) - line) / 2, calendarW, AuctionUi.INK);
             int cw = calendarW / 7;
             for (int i = 0; i < 7; i++) {
                 Component weekday = Component.translatable("stardewcraft.hud." + WEEK[i]);
                 String s = font.plainSubstrByWidth(weekday.getString(), cw - 2);
-                g.drawString(font, s, i * cw + (cw - font.width(s)) / 2, (wide ? controlH + 7 : line + 6), AuctionUi.MUTED, false);
+                text(g, Component.literal(s), i * cw + (cw - font.width(s)) / 2, (wide ? controlH + 7 : line + 6), cw, AuctionUi.MUTED);
             }
             text(g, tr("create.selected_day", AuctionJoinListScreen.season(currentDay + dayOffset),
                     Math.max(0, currentDay + dayOffset - 1) % 28 + 1), 4, calendarY + 4 * cellH + 8, calendarW - 8, AuctionUi.GOLD);
         }
         if (wide || page == 2) {
             String time = AuctionJoinListScreen.time(startMinute);
-            int scale = wide && font.width(time) * 2 <= timeW ? 2 : 1;
-            number(g, time, timeX + (wide ? (timeW - font.width(time) * scale) / 2 : timeW - font.width(time)), wide ? 2 : 0, scale, AuctionUi.INK);
+            if (wide && numberWidth(time) <= timeW) number(g, time, timeX + (timeW - numberWidth(time)) / 2, 0, AuctionUi.INK);
+            else text(g, Component.literal(time), timeX + timeW - font.width(time), 0, font.width(time) + 1, AuctionUi.INK);
             text(g, tr("schedule.hour"), timeX, wide ? hourY - line - 7 : 0, timeW, AuctionUi.MUTED);
             text(g, tr("schedule.minute"), timeX, minuteY - line - 7, timeW, AuctionUi.MUTED);
         }

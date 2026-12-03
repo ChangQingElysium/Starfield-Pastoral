@@ -40,7 +40,7 @@ public final class TapperPlacementGameTests {
         var player=FakePlayerFactory.getMinecraft(level); player.setGameMode(GameType.SURVIVAL);
         BlockPos root=h.absolutePos(new BlockPos(8,12,8));
         int checked=0;
-        for (var def:WildTrees.ALL) for (int variant=1;variant<=5;variant++) {
+        for (var def:WildTrees.TIMBER_TREES) for (int variant=1;variant<=5;variant++) {
             for (Direction side:Direction.Plane.HORIZONTAL) {
                 Set<BlockPos> cleanup=new HashSet<>();
                 try {

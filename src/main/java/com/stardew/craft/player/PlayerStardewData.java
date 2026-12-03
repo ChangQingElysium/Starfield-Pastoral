@@ -1,6 +1,7 @@
 package com.stardew.craft.player;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.festival.desert.CalicoEggs;
 import com.stardew.craft.deco.DecorationStyleRegistry;
 import com.stardew.craft.deco.DecorationType;
 import com.stardew.craft.leaderboard.LeaderboardMetric;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.Level;
 import javax.annotation.Nullable;
@@ -20,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,6 +47,8 @@ public class PlayerStardewData {
     // -1=未选择，0=男性，1=女性。三态值用于识别需要补录资料的旧存档。
     private int gender = -1;
     private String preferredName = "";
+    private String wizardSkin = "";
+    private FarmerPortraitSkin portraitSkin = FarmerPortraitSkin.DEFAULT;
     private String favoriteThing = "";
     
     // ============ 基础属性 ============
@@ -57,9 +62,12 @@ public class PlayerStardewData {
     
     private int money;               // 金币数量
     private long totalMoneyEarned;    // SDV totalMoneyEarned：累计赚到的金币（不随花费减少）
+    private int fairVisitDay;
+    private int grangePrizeDay;
+    private int debugGrangePrizeDay;
+    private int lastFairGrillBurgerDateKey = -1;
     private int fairStarTokens;       // SDV Farmer.festivalScore：Stardew Valley Fair 星星币
     private int clubCoins;            // SDV Farmer.clubCoins：赌场齐币
-    private int lastFairGrillBurgerDateKey; // Fall 16 fair grill: one Survival Burger per player per day
     
     // ============ 技能系统 ============
     // 技能等级（0-10级）
@@ -188,6 +196,7 @@ public class PlayerStardewData {
     private int specialOrderPrizeTickets;
 
     // ============ 邮件标记（SDV mailReceived parity） ============
+    private final Set<String> songsHeard = new LinkedHashSet<>();
     private final Set<String> mailFlags = new HashSet<>();
 
     // ============ 地图文本阅读记录 ============
@@ -199,6 +208,7 @@ public class PlayerStardewData {
     private final List<String> mailbox = new ArrayList<>();
     // mailForTomorrow: 明天投递的邮件ID队列（SDV Farmer.mailForTomorrow）
     private final List<String> mailForTomorrow = new ArrayList<>();
+    private final Map<String, Integer> readableMailQueuedDays = new HashMap<>();
     // mailFlagsForTomorrow: 次日生效的标志位队列（SDV noLetter: true 等价）。
     // Key = flag id，Value = queuedOnAbsoluteDay。flush 条件：currentDay > queuedOnAbsoluteDay。
     // 这样离线玩家跨日登录时也能按各自 queued 日正确判定是否该 flush（多人服务器安全）。
@@ -249,14 +259,15 @@ public class PlayerStardewData {
     private net.minecraft.world.item.ItemStack equippedRightRing = net.minecraft.world.item.ItemStack.EMPTY;
     private net.minecraft.world.item.ItemStack equippedBoots = net.minecraft.world.item.ItemStack.EMPTY;
     private net.minecraft.world.item.ItemStack equippedTrinket = net.minecraft.world.item.ItemStack.EMPTY;
-    private String equippedHat = "";
-    private String equippedShirt = "";
-    private String equippedPants = "";
+    private ItemStack equippedHat = ItemStack.EMPTY;
+    private ItemStack equippedShirt = ItemStack.EMPTY;
+    private ItemStack equippedPants = ItemStack.EMPTY;
     private long lastPhoenixReviveDay = -1;  // 凤凰戒指：上次复活的游戏日（每天只能复活一次）
 
     // ============ 工具升级（铁匠铺） ============
     // SDV parity: Farmer.toolBeingUpgraded + Farmer.daysLeftForToolUpgrade
     private CompoundTag toolUpgradeStack = new CompoundTag();
+    private net.minecraft.nbt.ListTag squidFestParcel = new net.minecraft.nbt.ListTag();
     private CompoundTag guildRewardClaims = new CompoundTag();
     private String toolBeingUpgraded = "";   // item ID e.g. "stardewcraft:copper_axe", empty = none
     private int daysLeftForToolUpgrade;      // 0 = ready for pickup
@@ -271,7 +282,8 @@ public class PlayerStardewData {
     private final List<net.minecraft.world.item.ItemStack> itemsLostLastDeath = new ArrayList<>();
     private net.minecraft.world.item.ItemStack marlonRecoveredItem = net.minecraft.world.item.ItemStack.EMPTY;
     // Last confirmed Stardew bed, equivalent to Farmer.lastSleepPoint.
-    private net.minecraft.core.BlockPos lastSleepPoint;
+    private BlockPos lastSleepPoint;
+    private ResourceLocation lastSleepDimension;
     
     // 经验值升级表（根据星露谷物语）
     private static final int[] EXP_TO_LEVEL = {
@@ -302,7 +314,6 @@ public class PlayerStardewData {
         this.money = 500;  // 初始金币
         this.fairStarTokens = 0;
         this.clubCoins = 0;
-        this.lastFairGrillBurgerDateKey = -1;
         this.totalMoneyEarned = 500L;
         this.lastSyncTime = System.currentTimeMillis();
         this.dirty = false;
@@ -357,21 +368,28 @@ public class PlayerStardewData {
             : Math.max(0, Math.min(7, (data.maxEnergy - 270) / 34));
         data.exhausted = tag.getBoolean("Exhausted");
         data.money = tag.contains("Money") ? tag.getInt("Money") : 500;
+        data.fairVisitDay = tag.getInt("FairVisitDay");
+        data.grangePrizeDay = tag.getInt("GrangePrizeDay");
+        data.debugGrangePrizeDay = tag.getInt("DebugGrangePrizeDay");
+        data.lastFairGrillBurgerDateKey = tag.contains("LastFairGrillBurgerDateKey") ? tag.getInt("LastFairGrillBurgerDateKey") : -1;
         data.fairStarTokens = tag.contains("FairStarTokens") ? Math.max(0, tag.getInt("FairStarTokens")) : 0;
         data.clubCoins = tag.contains("ClubCoins") ? Math.max(0, tag.getInt("ClubCoins")) : 0;
-        data.lastFairGrillBurgerDateKey = tag.contains("LastFairGrillBurgerDateKey") ? tag.getInt("LastFairGrillBurgerDateKey") : -1;
         data.totalMoneyEarned = tag.contains("TotalMoneyEarned")
             ? Math.max(0L, tag.getLong("TotalMoneyEarned"))
             : Math.max(data.money, data.totalShippingGold);
         data.lastKnownName = tag.contains("LastKnownName") ? tag.getString("LastKnownName") : "";
         data.gender = tag.contains("Gender") ? Math.max(-1, Math.min(1, tag.getInt("Gender"))) : -1;
         data.preferredName = tag.contains("PreferredName") ? tag.getString("PreferredName").trim() : "";
+        data.setWizardSkin(tag.getString("WizardSkin"));
+        data.portraitSkin = FarmerPortraitSkin.load(tag);
         data.favoriteThing = tag.contains("FavoriteThing") ? tag.getString("FavoriteThing").trim() : "";
 
         // 晕倒/死亡系统
         data.passedOutFromCombat = tag.getBoolean("PassedOutFromCombat");
         if (tag.contains("LastSleepPoint", Tag.TAG_LONG)) {
-            data.lastSleepPoint = net.minecraft.core.BlockPos.of(tag.getLong("LastSleepPoint"));
+            data.lastSleepPoint = BlockPos.of(tag.getLong("LastSleepPoint"));
+            if (tag.contains("LastSleepDimension",Tag.TAG_STRING))
+                data.lastSleepDimension = ResourceLocation.tryParse(tag.getString("LastSleepDimension"));
         }
         if (registries != null && tag.contains("MarlonRecoveredItem", Tag.TAG_COMPOUND)) {
             data.marlonRecoveredItem = PortItemStacks.parse(registries, tag.getCompound("MarlonRecoveredItem"))
@@ -645,6 +663,7 @@ public class PlayerStardewData {
 
 
         // 邮件标记
+        for (var song : tag.getList("SongsHeard", Tag.TAG_STRING)) data.songsHeard.add(song.getAsString());
         if (tag.contains("MailFlags", 9)) { // 9 = TAG_List
             ListTag mailList = tag.getList("MailFlags", 8); // 8 = TAG_String
             for (int i = 0; i < mailList.size(); i++) {
@@ -677,6 +696,10 @@ public class PlayerStardewData {
                 String mid = mftList.getString(i);
                 if (!mid.isBlank()) data.mailForTomorrow.add(mid);
             }
+        }
+        var queuedDays = tag.getCompound("ReadableMailQueuedDays");
+        for (String id : data.mailForTomorrow) {
+            if (queuedDays.contains(id, 3)) data.readableMailQueuedDays.put(id, queuedDays.getInt(id));
         }
         if (tag.contains("MailFlagsForTomorrow", 10)) {
             CompoundTag mfftTag = tag.getCompound("MailFlagsForTomorrow");
@@ -734,12 +757,13 @@ public class PlayerStardewData {
         data.equippedTrinket = tag.contains("EquippedTrinket", Tag.TAG_COMPOUND)
             ? com.stardew.craft.item.trinket.StardewTrinketItem.loadStackFromTag(tag.getCompound("EquippedTrinket"))
             : net.minecraft.world.item.ItemStack.EMPTY;
-        data.equippedHat = tag.contains("EquippedHat") ? tag.getString("EquippedHat") : "";
-        data.equippedShirt = tag.contains("EquippedShirt") ? tag.getString("EquippedShirt") : "";
-        data.equippedPants = tag.contains("EquippedPants") ? tag.getString("EquippedPants") : "";
+        data.equippedHat = loadEquipmentStack(tag, "EquippedHatStack", "EquippedHat", registries);
+        data.equippedShirt = loadEquipmentStack(tag, "EquippedShirtStack", "EquippedShirt", registries);
+        data.equippedPants = loadEquipmentStack(tag, "EquippedPantsStack", "EquippedPants", registries);
         data.lastPhoenixReviveDay = tag.contains("LastPhoenixReviveDay") ? tag.getLong("LastPhoenixReviveDay") : -1;
 
         data.toolUpgradeStack = tag.getCompound("ToolUpgradeStack").copy();
+        data.squidFestParcel = tag.getList("SquidFestParcel", net.minecraft.nbt.Tag.TAG_COMPOUND).copy();
         data.guildRewardClaims = tag.getCompound("GuildRewardClaims").copy();
         data.toolBeingUpgraded = tag.contains("ToolBeingUpgraded") ? tag.getString("ToolBeingUpgraded") : "";
         data.daysLeftForToolUpgrade = tag.contains("DaysLeftForToolUpgrade") ? tag.getInt("DaysLeftForToolUpgrade") : 0;
@@ -856,19 +880,25 @@ public class PlayerStardewData {
         tag.putInt("StardropsConsumed", stardropsConsumed);
         tag.putBoolean("Exhausted", exhausted);
         tag.putInt("Money", money);
+        tag.putInt("FairVisitDay", fairVisitDay);
+        tag.putInt("GrangePrizeDay", grangePrizeDay);
+        tag.putInt("DebugGrangePrizeDay", debugGrangePrizeDay);
+        tag.putInt("LastFairGrillBurgerDateKey", lastFairGrillBurgerDateKey);
         tag.putInt("FairStarTokens", fairStarTokens);
         tag.putInt("ClubCoins", clubCoins);
-        tag.putInt("LastFairGrillBurgerDateKey", lastFairGrillBurgerDateKey);
         tag.putLong("TotalMoneyEarned", totalMoneyEarned);
         tag.putString("LastKnownName", lastKnownName == null ? "" : lastKnownName);
         tag.putInt("Gender", gender);
         tag.putString("PreferredName", preferredName == null ? "" : preferredName);
+        if (!wizardSkin.isEmpty()) tag.putString("WizardSkin", wizardSkin);
+        portraitSkin.save(tag);
         tag.putString("FavoriteThing", favoriteThing == null ? "" : favoriteThing);
 
         // 晕倒/死亡系统
         tag.putBoolean("PassedOutFromCombat", passedOutFromCombat);
         if (lastSleepPoint != null) {
             tag.putLong("LastSleepPoint", lastSleepPoint.asLong());
+            if (lastSleepDimension != null) tag.putString("LastSleepDimension",lastSleepDimension.toString());
         }
         if (registries != null && !marlonRecoveredItem.isEmpty()) tag.put("MarlonRecoveredItem", PortItemStacks.save(marlonRecoveredItem, registries));
         if (!itemsLostLastDeath.isEmpty()) {
@@ -1084,6 +1114,11 @@ public class PlayerStardewData {
         tag.putInt("SpecialOrderPrizeTickets", specialOrderPrizeTickets);
 
         // 邮件标记
+        if (!songsHeard.isEmpty()) {
+            ListTag songs = new ListTag();
+            songsHeard.forEach(cue -> songs.add(StringTag.valueOf(cue)));
+            tag.put("SongsHeard", songs);
+        }
         if (!mailFlags.isEmpty()) {
             ListTag mailList = new ListTag();
             for (String flag : mailFlags) {
@@ -1115,6 +1150,11 @@ public class PlayerStardewData {
                 mftList.add(StringTag.valueOf(mid));
             }
             tag.put("MailForTomorrow", mftList);
+        }
+        if (!readableMailQueuedDays.isEmpty()) {
+            var queuedDays = new CompoundTag();
+            readableMailQueuedDays.forEach(queuedDays::putInt);
+            tag.put("ReadableMailQueuedDays", queuedDays);
         }
         if (!mailFlagsForTomorrow.isEmpty()) {
             CompoundTag mfftTag = new CompoundTag();
@@ -1173,13 +1213,23 @@ public class PlayerStardewData {
             if (!equippedBoots.isEmpty()) tag.put("EquippedBootsStack", PortItemStacks.save(equippedBoots, registries));
         }
         if (!equippedTrinket.isEmpty()) tag.put("EquippedTrinket", com.stardew.craft.item.trinket.StardewTrinketItem.saveStackToTag(equippedTrinket));
-        if (!equippedHat.isEmpty()) tag.putString("EquippedHat", equippedHat);
-        if (!equippedShirt.isEmpty()) tag.putString("EquippedShirt", equippedShirt);
-        if (!equippedPants.isEmpty()) tag.putString("EquippedPants", equippedPants);
+        if (!equippedHat.isEmpty()) {
+            tag.putString("EquippedHat", getEquippedHat());
+            if (registries != null) tag.put("EquippedHatStack", com.stardew.craft.port.PortItemStacks.save(equippedHat, registries));
+        }
+        if (!equippedShirt.isEmpty()) {
+            tag.putString("EquippedShirt", getEquippedShirt());
+            if (registries != null) tag.put("EquippedShirtStack", com.stardew.craft.port.PortItemStacks.save(equippedShirt, registries));
+        }
+        if (!equippedPants.isEmpty()) {
+            tag.putString("EquippedPants", getEquippedPants());
+            if (registries != null) tag.put("EquippedPantsStack", com.stardew.craft.port.PortItemStacks.save(equippedPants, registries));
+        }
         if (lastPhoenixReviveDay >= 0) tag.putLong("LastPhoenixReviveDay", lastPhoenixReviveDay);
 
         // 工具升级
         tag.put("ToolUpgradeStack", toolUpgradeStack.copy());
+        if (!squidFestParcel.isEmpty()) tag.put("SquidFestParcel", squidFestParcel.copy());
         tag.put("GuildRewardClaims", guildRewardClaims.copy());
         tag.putString("ToolBeingUpgraded", toolBeingUpgraded != null ? toolBeingUpgraded : "");
         tag.putInt("DaysLeftForToolUpgrade", daysLeftForToolUpgrade);
@@ -1841,14 +1891,37 @@ public class PlayerStardewData {
     }
     public net.minecraft.world.item.ItemStack getMarlonRecoveredItem() { return marlonRecoveredItem.copy(); }
     public void setMarlonRecoveredItem(net.minecraft.world.item.ItemStack stack) { marlonRecoveredItem = stack.copy(); markDirty(); }
+    public void expireDesertFestival(int festivalEndDay) {
+        if (CalicoEggs.remove(itemsLostLastDeath) > 0) {
+            itemsLostLastDeath.removeIf(net.minecraft.world.item.ItemStack::isEmpty);
+            markDirty();
+        }
+        if (CalicoEggs.remove(marlonRecoveredItem) > 0) {
+            if (marlonRecoveredItem.isEmpty()) {
+                mailbox.removeIf("MarlonRecovery"::equals);
+                mailForTomorrow.removeIf("MarlonRecovery"::equals);
+                readableMailQueuedDays.remove("MarlonRecovery");
+            }
+            markDirty();
+        }
+        if (!desertFestivalMarlonChallengeId.isEmpty() && desertFestivalMarlonChallengeDay <= festivalEndDay)
+            setDesertFestivalMarlonChallenge(-1, "", 0, false);
+    }
+
     public void clearItemsLostLastDeath() { itemsLostLastDeath.clear(); markDirty(); }
 
     public java.util.Optional<net.minecraft.core.BlockPos> getLastSleepPoint() {
         return java.util.Optional.ofNullable(lastSleepPoint);
     }
 
-    public void setLastSleepPoint(net.minecraft.core.BlockPos point) {
+    public java.util.Optional<BlockPos> getLastSleepPointIn(ResourceKey<Level> dimension) {
+        if (lastSleepDimension != null && !lastSleepDimension.equals(dimension.location())) return java.util.Optional.empty();
+        return getLastSleepPoint();
+    }
+
+    public void setLastSleepPoint(BlockPos point, ResourceKey<Level> dimension) {
         lastSleepPoint = point == null ? null : point.immutable();
+        lastSleepDimension = point == null ? null : dimension.location();
         markDirty();
     }
     
@@ -1903,6 +1976,31 @@ public class PlayerStardewData {
             return;
         }
         this.money = normalizedMoney;
+        markDirty();
+    }
+
+    public boolean beginFairVisit(int day, boolean alreadyInside) {
+        if (fairVisitDay == day) return false;
+        boolean resetTokens = fairVisitDay != 0 || !alreadyInside;
+        fairVisitDay = day;
+        markDirty();
+        return resetTokens;
+    }
+
+    public boolean hasGrangePrize(int day) { return (day < 0 ? debugGrangePrizeDay : grangePrizeDay) == day; }
+
+    public boolean claimGrangePrize(int day) {
+        if (hasGrangePrize(day)) return false;
+        if (day < 0) debugGrangePrizeDay = day;
+        else grangePrizeDay = day;
+        markDirty();
+        return true;
+    }
+
+    public int getLastFairGrillBurgerDateKey() { return lastFairGrillBurgerDateKey; }
+
+    public void setLastFairGrillBurgerDateKey(int dateKey) {
+        lastFairGrillBurgerDateKey = dateKey;
         markDirty();
     }
 
@@ -1962,13 +2060,6 @@ public class PlayerStardewData {
         return true;
     }
 
-    public int getLastFairGrillBurgerDateKey() { return lastFairGrillBurgerDateKey; }
-
-    public void setLastFairGrillBurgerDateKey(int dateKey) {
-        this.lastFairGrillBurgerDateKey = dateKey;
-        markDirty();
-    }
-
     public long getTotalMoneyEarned() { return totalMoneyEarned; }
 
     public String getLastKnownName() { return lastKnownName == null ? "" : lastKnownName; }
@@ -1986,6 +2077,22 @@ public class PlayerStardewData {
     public boolean isMale() { return gender != 1; }
 
     public String getPreferredName() { return preferredName == null ? "" : preferredName; }
+
+    public FarmerPortraitSkin portraitSkin() { return portraitSkin; }
+
+    public void rememberPortraitSkin(net.minecraft.server.level.ServerPlayer player) {
+        var current = FarmerPortraitSkin.from(player);
+        if (!current.equals(portraitSkin)) {
+            portraitSkin = current;
+            markDirty();
+        }
+    }
+
+    public String getWizardSkin() { return wizardSkin; }
+
+    public void setWizardSkin(String skin) {
+        wizardSkin = WizardSkinSelection.OPTIONS.contains(skin) ? skin : "";
+    }
 
     public String getFavoriteThing() { return favoriteThing == null ? "" : favoriteThing; }
 
@@ -2046,6 +2153,13 @@ public class PlayerStardewData {
         markDirty();
     }
     
+    /** Farm/980559 grants level one directly and schedules its overnight level-up page. */
+    public void learnFishingBasics() {
+        if (getRawSkillLevel(SkillType.FISHING) >= 1) return;
+        setSkillExperience(SkillType.FISHING, EXP_TO_LEVEL[1]);
+        pendingNewLevels.add(new SkillLevelUp(SkillType.FISHING, 1));
+    }
+
     public List<Integer> getProfessions() {
         return new ArrayList<>(professions);
     }
@@ -2205,6 +2319,10 @@ public class PlayerStardewData {
             return 0;
         }
         return Math.max(0, fishCatchCounts.getOrDefault(itemId, 0));
+    }
+
+    public Set<String> getCaughtFishIds() {
+        return Set.copyOf(fishCatchCounts.keySet());
     }
 
     /** SDV parity: {@code who.fishCaught.Length} — number of distinct fish species caught. */
@@ -2581,6 +2699,12 @@ public class PlayerStardewData {
     }
 
     // ──── Mail Flags (SDV mailReceived parity) ────
+    public Set<String> getSongsHeard() { return Collections.unmodifiableSet(songsHeard); }
+
+    public void recordHeardSong(String cue) {
+        if (songsHeard.add(cue)) markPersistentDirty();
+    }
+
     public Set<String> getMailFlags() { return Collections.unmodifiableSet(mailFlags); }
     public boolean hasMailFlag(String flag) { return mailFlags.contains(flag); }
     public void addMailFlag(String flag) { if (mailFlags.add(flag)) markDirty(); }
@@ -2632,14 +2756,19 @@ public class PlayerStardewData {
     // ──── Mail For Tomorrow (SDV Farmer.mailForTomorrow parity) ────
     public List<String> getMailForTomorrow() { return Collections.unmodifiableList(mailForTomorrow); }
     public void addMailForTomorrow(String mailId) {
+        addMailForTomorrow(mailId, null);
+    }
+
+    public void addMailForTomorrow(String mailId, @Nullable Integer queuedDay) {
         if (!mailForTomorrow.contains(mailId)) {
             mailForTomorrow.add(mailId);
+            if (queuedDay != null) readableMailQueuedDays.put(mailId, queuedDay);
             markDirty();
         }
     }
     /**
      * 夜间结算 / 玩家登录时调用：
-     * - mailForTomorrow     → mailbox（可读信件） —— 全部 flush（原逻辑，不含日期判断）
+     * - mailForTomorrow     → mailbox（可读信件） —— 带排队日期的信过夜后投递，旧队列沿用原有行为
      * - mailFlagsForTomorrow → mailFlags —— 只 flush queuedDay &lt; currentAbsoluteDay 的项
      *
      * <p>多人服务器语义：每个 flag 记录 queue 时的 day；currentDay 大于它才生效。
@@ -2651,11 +2780,13 @@ public class PlayerStardewData {
     public java.util.List<String> deliverTomorrowMail(int currentAbsoluteDay) {
         java.util.List<String> flushedFlags = java.util.Collections.emptyList();
         boolean dirty = false;
-        if (!mailForTomorrow.isEmpty()) {
-            for (String mid : mailForTomorrow) {
-                if (!mailbox.contains(mid)) mailbox.add(mid);
-            }
-            mailForTomorrow.clear();
+        for (var letters = mailForTomorrow.iterator(); letters.hasNext();) {
+            String id = letters.next();
+            Integer queuedDay = readableMailQueuedDays.get(id);
+            if (queuedDay != null && currentAbsoluteDay <= queuedDay) continue;
+            if (!mailbox.contains(id)) mailbox.add(id);
+            readableMailQueuedDays.remove(id);
+            letters.remove();
             dirty = true;
         }
         if (!mailFlagsForTomorrow.isEmpty()) {
@@ -2680,6 +2811,15 @@ public class PlayerStardewData {
     /** 查询某 flag 是否已排队在明天生效（还没 flush 到 mailFlags）。 */
     public void removeMailFlagForTomorrow(String flag) { if(mailFlagsForTomorrow.remove(flag)!=null)markDirty(); }
     public boolean hasMailFlagForTomorrow(String flag) { return mailFlagsForTomorrow.containsKey(flag); }
+    public boolean wasMailFlagQueuedOn(String flag, int day) {
+        return java.util.Objects.equals(mailFlagsForTomorrow.get(flag), day);
+    }
+    /** 该标记排队的日期；未排队返回 null。 */
+    public Integer queuedMailFlagDay(String flag) { return mailFlagsForTomorrow.get(flag); }
+    public boolean isQueuedMailFlagDue(String flag, int today) {
+        Integer queuedDay = mailFlagsForTomorrow.get(flag);
+        return queuedDay != null && today > queuedDay;
+    }
     /**
      * 次日才生效的标志位：flush 时直接进 mailFlags，不进 mailbox。
      * @param flag                  flag id
@@ -2775,12 +2915,27 @@ public class PlayerStardewData {
         this.equippedTrinket = stack == null ? net.minecraft.world.item.ItemStack.EMPTY : stack.copyWithCount(1);
         markDirty();
     }
-    public String getEquippedHat() { return equippedHat; }
-    public void setEquippedHat(String id) { this.equippedHat = id != null ? id : ""; markDirty(); }
-    public String getEquippedShirt() { return equippedShirt; }
-    public void setEquippedShirt(String id) { this.equippedShirt = id != null ? id : ""; markDirty(); }
-    public String getEquippedPants() { return equippedPants; }
-    public void setEquippedPants(String id) { this.equippedPants = id != null ? id : ""; markDirty(); }
+    public String getEquippedHat() { return equipmentStorageId(equippedHat); }
+    public void setEquippedHat(String id) { setEquippedHatStack(equipmentStackFromStorageId(id)); }
+    public ItemStack getEquippedHatStack() { return equippedHat.copy(); }
+    public void setEquippedHatStack(ItemStack stack) {
+        equippedHat = singleEquipmentStack(stack);
+        markDirty();
+    }
+    public String getEquippedShirt() { return equipmentStorageId(equippedShirt); }
+    public void setEquippedShirt(String id) { setEquippedShirtStack(equipmentStackFromStorageId(id)); }
+    public ItemStack getEquippedShirtStack() { return equippedShirt.copy(); }
+    public void setEquippedShirtStack(ItemStack stack) {
+        equippedShirt = singleEquipmentStack(stack);
+        markDirty();
+    }
+    public String getEquippedPants() { return equipmentStorageId(equippedPants); }
+    public void setEquippedPants(String id) { setEquippedPantsStack(equipmentStackFromStorageId(id)); }
+    public ItemStack getEquippedPantsStack() { return equippedPants.copy(); }
+    public void setEquippedPantsStack(ItemStack stack) {
+        equippedPants = singleEquipmentStack(stack);
+        markDirty();
+    }
     public long getLastPhoenixReviveDay() { return lastPhoenixReviveDay; }
     public void setLastPhoenixReviveDay(long day) { this.lastPhoenixReviveDay = day; markDirty(); }
 
@@ -2846,6 +3001,9 @@ public class PlayerStardewData {
 
     // ──── Tool Upgrade (Blacksmith) ────
     public String getToolBeingUpgraded() { return toolBeingUpgraded; }
+    public net.minecraft.nbt.ListTag getSquidFestParcel() { return squidFestParcel.copy(); }
+    public void setSquidFestParcel(net.minecraft.nbt.ListTag parcel) { squidFestParcel = parcel.copy(); markDirty(); }
+
     public CompoundTag getGuildRewardClaims() { return guildRewardClaims.copy(); }
     public void setGuildRewardClaims(CompoundTag claims) { guildRewardClaims = claims.copy(); markDirty(); }
     public void setToolBeingUpgraded(String id) {

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "bark",
+  "pattern": [
+    "##",
+    "##"
+  ],
+  "key": {
+    "#": {
+      "item": "stardewcraft:stripped_palm_log"
+    }
+  },
+  "result": {
+    "item": "stardewcraft:stripped_palm_wood",
+    "count": 3
+  }
+}

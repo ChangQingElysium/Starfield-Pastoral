@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stardew.craft.StardewCraft;
@@ -28,7 +29,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.ChunkRenderTypeSet;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -137,7 +137,7 @@ public final class ParkFountainModels {
         return new BakedQuad(vertices, source.getTintIndex(), face, source.getSprite(), source.isShade(), source.hasAmbientOcclusion());
     }
 
-    private static final class SeasonalCell extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class SeasonalCell extends SeasonalBlockModel implements IDynamicBakedModel {
         private static final ChunkRenderTypeSet LAYERS = ChunkRenderTypeSet.of(RenderType.cutout());
         private final BakedModel[] seasons;
         private final List<List<BakedQuad>> quads;
@@ -153,10 +153,10 @@ public final class ParkFountainModels {
         @Override public List<BakedQuad> getQuads(BlockState state, Direction side, RandomSource random,
                                                  ModelData data, RenderType type) {
             if (side != null || type != null && type != RenderType.cutout()) return List.of();
-            return quads.get(TerrainSeasonTextures.currentTextureSet());
+            return quads.get(season(data));
         }
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) { return LAYERS; }
         @Override public TextureAtlasSprite getParticleIcon() { return seasons[TerrainSeasonTextures.currentTextureSet()].getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return seasons[season(data)].getParticleIcon(); }
     }
 }

@@ -1,0 +1,103 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/red_wool"
+  },
+  "children": {
+    "part0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "cloth": "stardewcraft:block/festival/fair_pavilion_closed",
+        "particle": "minecraft:block/red_wool"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          {
+            "y": 45
+          },
+          {
+            "x": 47.2657903991002
+          }
+        ],
+        "translation": [
+          0.17863006820248772,
+          -0.10173112263331285,
+          0.17863006820248728
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            7.2,
+            1.7370905276164201,
+            7.689999999999998
+          ],
+          "to": [
+            8.8,
+            14.262909472383578,
+            8.309999999999995
+          ],
+          "faces": {
+            "north": {
+              "texture": "#cloth",
+              "uv": [
+                11.28125,
+                3.46875,
+                11.34375,
+                3.875
+              ]
+            },
+            "east": {
+              "texture": "#cloth",
+              "uv": [
+                11.40625,
+                3.46875,
+                11.4375,
+                3.875
+              ]
+            },
+            "south": {
+              "texture": "#cloth",
+              "uv": [
+                11.5,
+                3.46875,
+                11.5625,
+                3.875
+              ]
+            },
+            "west": {
+              "texture": "#cloth",
+              "uv": [
+                11.625,
+                3.46875,
+                11.65625,
+                3.875
+              ]
+            },
+            "up": {
+              "texture": "#cloth",
+              "uv": [
+                12.78125,
+                4.75,
+                12.84375,
+                4.78125
+              ]
+            },
+            "down": {
+              "texture": "#cloth",
+              "uv": [
+                12.90625,
+                4.75,
+                12.96875,
+                4.78125
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

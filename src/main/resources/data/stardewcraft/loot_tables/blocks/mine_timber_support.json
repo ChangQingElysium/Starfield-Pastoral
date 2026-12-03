@@ -25,7 +25,8 @@
               "block": "stardewcraft:mine_timber_support",
               "properties": [
                 "theme",
-                "variant"
+                "variant",
+                "weathered"
               ]
             }
           ]

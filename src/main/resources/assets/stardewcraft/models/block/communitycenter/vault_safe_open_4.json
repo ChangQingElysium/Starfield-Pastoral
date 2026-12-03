@@ -1,0 +1,92 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "texture_size": [
+    256,
+    256
+  ],
+  "textures": {
+    "0": "stardewcraft:block/communitycenter/vault_safe_open",
+    "particle": "stardewcraft:block/communitycenter/vault_safe_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        -16,
+        -11,
+        2
+      ],
+      "to": [
+        32,
+        19,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5625,
+            5.8125,
+            6.5625,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.625,
+            5.8125,
+            6.8125,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.875,
+            5.8125,
+            9.875,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.9375,
+            5.8125,
+            10.125,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.1875,
+            5.8125,
+            13.1875,
+            6.0
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            7.75,
+            3.0,
+            7.9375
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": -45.0,
+        "axis": "y",
+        "origin": [
+          32,
+          -11,
+          2
+        ]
+      }
+    }
+  ]
+}

@@ -87,10 +87,14 @@ public final class FishingBobberModels {
     }
 
     public static void render(Model model,Matrix4f matrix,PoseStack pose,MultiBufferSource buffers,int light) {
+        render(model,matrix,texture(model.style()),pose,buffers,light);
+    }
+
+    static void render(Model model, Matrix4f matrix, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         try {
             PortVertex.mulPose(pose, matrix);boolean reflected=matrix.determinant()<0;
-            var out=buffers.getBuffer(RenderType.entityCutout(texture(model.style())));
+            var out=buffers.getBuffer(RenderType.entityCutout(texture));
             for(var face:model.faces()) {
                 var normal=normal(face).normalize();
                 for(int k=0;k<4;k++) {

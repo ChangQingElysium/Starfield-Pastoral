@@ -3,7 +3,6 @@ package com.stardew.craft.api.v1.festival;
 import com.stardew.craft.festival.FestivalDefinition;
 import com.stardew.craft.festival.FestivalRegistry;
 import com.stardew.craft.festival.FestivalService;
-import com.stardew.craft.festival.FestivalSessionPhase;
 import com.stardew.craft.festival.FestivalSessionState;
 import com.stardew.craft.festival.FestivalType;
 import com.stardew.craft.festival.FestivalWorldData;
@@ -42,7 +41,7 @@ public final class StardewFestivalParticipants {
                 .get(player.serverLevel())
                 .getSession(definition.id())
                 .orElse(null);
-        if (existing != null
+        if (FestivalService.isSessionOpenToday(existing)
                 && existing.participants().contains(player.getUUID())) {
             return result(
                     StardewFestivalParticipantResult.Status
@@ -90,7 +89,7 @@ public final class StardewFestivalParticipants {
         FestivalWorldData data = FestivalWorldData.get(level);
         FestivalSessionState session = data.getSession(definition.id())
                 .orElse(null);
-        if (session == null || !session.removeParticipant(playerId)) {
+        if (!FestivalService.isSessionOpenToday(session) || !session.removeParticipant(playerId)) {
             return result(
                     StardewFestivalParticipantResult.Status
                             .NOT_PARTICIPATING,
@@ -120,6 +119,7 @@ public final class StardewFestivalParticipants {
         return FestivalRegistry.get(festivalId)
                 .flatMap(definition -> FestivalWorldData.get(level)
                         .getSession(definition.id()))
+                .filter(FestivalService::isSessionOpenToday)
                 .map(FestivalSessionState::participants)
                 .orElse(Set.of());
     }
@@ -135,9 +135,7 @@ public final class StardewFestivalParticipants {
                 player.serverLevel());
         FestivalSessionState session = data.getSession(definition.id())
                 .orElse(null);
-        if (session == null
-                || (session.phase() != FestivalSessionPhase.OPEN
-                && session.phase() != FestivalSessionPhase.MAIN_EVENT)) {
+        if (!FestivalService.isSessionOpenToday(session)) {
             return null;
         }
         session.addParticipant(player.getUUID());

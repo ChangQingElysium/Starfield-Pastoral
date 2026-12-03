@@ -1,0 +1,115 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/dining_tables/modern/art",
+    "particle": "stardewcraft:block/dining_tables/modern/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.9375,
+            0.0,
+            2.9375,
+            0.125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            1.9375,
+            0.1875,
+            2.9375,
+            1.125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            6.875,
+            1.125,
+            7.875,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        13,
+        3
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            11.6875,
+            0.1875,
+            12.6875,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            2.9375,
+            10.875,
+            3.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        14
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.5,
+            3.8125,
+            2.5,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            3.9375,
+            11.25,
+            4.0625
+          ]
+        }
+      }
+    }
+  ]
+}

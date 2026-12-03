@@ -1,5 +1,8 @@
 package com.stardew.craft.cutscene.runtime;
 
+import com.stardew.craft.festival.FairBoothVendor;
+import com.stardew.craft.festival.FairVisitor;
+import com.stardew.craft.festival.trout.DerbyAttendant;
 import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
 import com.stardew.craft.npc.animation.SamActivity;
@@ -27,7 +30,7 @@ import java.util.Locale;
  * Reuses the real NPC's current model based on npcId, including native animation.
  * Has no AI, collision, gameplay interaction, or persistence.
  */
-public class EventActorEntity extends Mob implements AnimatedModel {
+public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Actor {
 
     private static final String NBT_NPC_ID = "NpcId";
 
@@ -35,9 +38,25 @@ public class EventActorEntity extends Mob implements AnimatedModel {
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.STRING);
     public static final EntityDataAccessor<Boolean> DATA_IS_WALKING =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Long> CINEMA_BITE =
+            SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> CINEMA_SEATED =
+            SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> CINEMA_SNACK =
+            SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<CompoundTag> DATA_GUITAR =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
+    public int presentationStart = -1;
+    public double presentationCycleSeconds;
+    public double holdAtSeconds = -1;
+    public double animationBlendSeconds;
+    private String outfit = "";
+    private boolean shadowHidden;
+
+    public boolean isShadowHidden() { return shadowHidden; }
+
+    public void setShadowHidden(boolean hidden) { shadowHidden = hidden; }
     private Vec3 scriptedWalkTarget;
     private double scriptedWalkSpeed;
 
@@ -53,7 +72,26 @@ public class EventActorEntity extends Mob implements AnimatedModel {
         super.defineSynchedData();
         this.entityData.define(DATA_NPC_ID, "");
         this.entityData.define(DATA_IS_WALKING, false);
+        this.entityData.define(CINEMA_SEATED, false);
+        this.entityData.define(CINEMA_BITE,-100L);
+        this.entityData.define(CINEMA_SNACK, net.minecraft.world.item.ItemStack.EMPTY);
         this.entityData.define(DATA_GUITAR, new CompoundTag());
+    }
+
+    public void beginCinemaBite() { entityData.set(CINEMA_BITE,level().getGameTime()); }
+    public float cinemaBiteAge(float partialTick) {
+        return (level().getGameTime()-entityData.get(CINEMA_BITE))+partialTick;
+    }
+
+    public boolean cinemaSeated() { return entityData.get(CINEMA_SEATED); }
+    protected void setCinemaSeated(boolean seated) { entityData.set(CINEMA_SEATED,seated); }
+
+    public net.minecraft.world.item.ItemStack cinemaSnack() {
+        return entityData.get(CINEMA_SNACK);
+    }
+
+    protected void setCinemaSnack(net.minecraft.world.item.ItemStack snack) {
+        entityData.set(CINEMA_SNACK, snack);
     }
 
     public String getNpcId() {
@@ -62,6 +100,22 @@ public class EventActorEntity extends Mob implements AnimatedModel {
 
     public void setNpcId(String id) {
         this.entityData.set(DATA_NPC_ID, normalizeNpcId(id));
+    }
+
+    public void wearFlowerDanceOutfit() {
+        setOutfit("flower_dance");
+    }
+
+    public boolean wearsFlowerDanceOutfit() {
+        return "flower_dance".equals(outfit);
+    }
+
+    public void setOutfit(String outfit) {
+        this.outfit = outfit;
+    }
+
+    public String outfit() {
+        return outfit;
     }
 
     public static String normalizeNpcId(String id) {
@@ -89,6 +143,29 @@ public class EventActorEntity extends Mob implements AnimatedModel {
 
     public boolean isWalking() {
         return this.entityData.get(DATA_IS_WALKING);
+    }
+
+    private int shakeUntilTick;
+    private double shakeAmplitude;
+
+    public void shakeDuringMovement(int duration, double amplitude) {
+        shakeUntilTick = tickCount + duration;
+        shakeAmplitude = amplitude;
+    }
+
+    private final StoryHop storyHop = new StoryHop();
+
+    @Override
+    public void startStoryHop(float height) {
+        storyHop.start(tickCount, height);
+    }
+
+    public float storyHopOffset(float partialTick) {
+        return storyHop.offset(tickCount, partialTick);
+    }
+
+    public double shakeRenderOffset() {
+        return tickCount < shakeUntilTick ? ((tickCount & 1) == 0 ? shakeAmplitude : -shakeAmplitude) : 0;
     }
 
     public void setWalking(boolean walking) {
@@ -151,6 +228,14 @@ public class EventActorEntity extends Mob implements AnimatedModel {
     }
 
     public void setCustomAnimation(String animName, boolean loop) {
+        setCustomAnimation(animName,loop,level().getGameTime());
+    }
+
+    protected void setCustomAnimation(String animName, boolean loop,long startTick) {
+        presentationStart = -1;
+        presentationCycleSeconds = 0;
+        holdAtSeconds = -1;
+        animationBlendSeconds = 0;
         String shortName = animName.startsWith("animation." + getNpcId() + ".")
                 ? animName.substring(("animation." + getNpcId() + ".").length()) : animName;
         if ("idle".equals(shortName) || "walk".equals(shortName)) {
@@ -160,15 +245,27 @@ public class EventActorEntity extends Mob implements AnimatedModel {
         }
         var guitar = new CompoundTag();
         guitar.putString("animation", animName);
-        guitar.putLong("start", level().getGameTime());
+        guitar.putLong("start", startTick);
         guitar.putBoolean("loop", loop);
         var action = SamActivity.fromAnimation(animName);
         if ("sam".equals(getNpcId()) && action != null) {
             stopWalking();
             guitar.putString("activity", action.asset());
-            guitar.putString("clip", action.holdClip().equals(animName) ? action.holdClip() : action.playClip());
+            guitar.putString("clip", action.scriptClip(animName));
         }
         entityData.set(DATA_GUITAR, guitar);
+    }
+
+    public void startDerbyReel(int saying) {
+        setCustomAnimation("reel", false);
+        var data = entityData.get(DATA_GUITAR).copy();
+        data.putInt("derbySaying", saying);
+        entityData.set(DATA_GUITAR, data);
+    }
+
+    public int derbySaying() {
+        var data = entityData.get(DATA_GUITAR);
+        return data.contains("derbySaying") ? data.getInt("derbySaying") : -1;
     }
 
     public void clearCustomAnimation() {
@@ -223,6 +320,13 @@ public class EventActorEntity extends Mob implements AnimatedModel {
     @Override
     public Component getName() {
         String npcId = getNpcId();
+        if ("ice_festival_merchant".equals(npcId)) return Component.translatable("stardewcraft.location.festival_of_ice_traveling_merchant");
+        if ("ice_festival_pig".equals(npcId)) return Component.translatable("entity.minecraft.pig");
+        if (DerbyAttendant.MODEL.equals(npcId) && DerbyAttendant.SQUID.owns(this))
+            return Component.translatable("entity.stardewcraft.npc.squid_fest_attendant");
+        var station = com.stardew.craft.festival.trout.DerbyAnglers.forModel(npcId);
+        if (station != null) return Component.translatable(station.floatColor() >= 0
+                ? "stardewcraft.trout_derby.contestant" : "entity.stardewcraft.npc.fair_town_visitor");
         if (npcId != null && !npcId.isEmpty()) {
             return Component.translatable("entity.stardewcraft.npc." + npcId);
         }
@@ -234,6 +338,21 @@ public class EventActorEntity extends Mob implements AnimatedModel {
                                          @javax.annotation.Nonnull InteractionHand hand) {
         if (this.level().isClientSide || hand != InteractionHand.MAIN_HAND) {
             return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer customer
+                && (com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.NightMarketWarperService.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.DecorationBoatSeller.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.MagicBoatSeller.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.NightMarketTraveler.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.NightMarketCoffeeService.interact(customer, this)
+                    || com.stardew.craft.festival.nightmarket.NightMarketPainterService.interact(customer, this)
+                    || com.stardew.craft.festival.IceFestivalMerchant.interact(customer, this) || FairBoothVendor.interact(customer, this) || FairVisitor.interact(customer, this))) {
+            return InteractionResult.CONSUME;
+        }
+        if (DerbyAttendant.MODEL.equals(getNpcId()) && player instanceof net.minecraft.server.level.ServerPlayer customer
+                && DerbyAttendant.interact(customer, this)) {
+            return InteractionResult.CONSUME;
         }
         return InteractionResult.PASS;
     }

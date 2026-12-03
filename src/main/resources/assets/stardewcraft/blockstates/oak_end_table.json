@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,variant=0": {
+      "model": "stardewcraft:block/wood_end_table/oak",
+      "y": 0
+    },
+    "facing=east,variant=0": {
+      "model": "stardewcraft:block/wood_end_table/oak",
+      "y": 90
+    },
+    "facing=south,variant=0": {
+      "model": "stardewcraft:block/wood_end_table/oak",
+      "y": 180
+    },
+    "facing=west,variant=0": {
+      "model": "stardewcraft:block/wood_end_table/oak",
+      "y": 270
+    },
+    "facing=north,variant=1": {
+      "model": "stardewcraft:block/decor/penny/walnut_end_table",
+      "y": 0
+    },
+    "facing=east,variant=1": {
+      "model": "stardewcraft:block/decor/penny/walnut_end_table",
+      "y": 90
+    },
+    "facing=south,variant=1": {
+      "model": "stardewcraft:block/decor/penny/walnut_end_table",
+      "y": 180
+    },
+    "facing=west,variant=1": {
+      "model": "stardewcraft:block/decor/penny/walnut_end_table",
+      "y": 270
+    },
+    "facing=north,variant=2": {
+      "model": "stardewcraft:block/decor/penny/birch_end_table",
+      "y": 0
+    },
+    "facing=east,variant=2": {
+      "model": "stardewcraft:block/decor/penny/birch_end_table",
+      "y": 90
+    },
+    "facing=south,variant=2": {
+      "model": "stardewcraft:block/decor/penny/birch_end_table",
+      "y": 180
+    },
+    "facing=west,variant=2": {
+      "model": "stardewcraft:block/decor/penny/birch_end_table",
+      "y": 270
+    },
+    "facing=north,variant=3": {
+      "model": "stardewcraft:block/wood_end_table/mahogany",
+      "y": 0
+    },
+    "facing=east,variant=3": {
+      "model": "stardewcraft:block/wood_end_table/mahogany",
+      "y": 90
+    },
+    "facing=south,variant=3": {
+      "model": "stardewcraft:block/wood_end_table/mahogany",
+      "y": 180
+    },
+    "facing=west,variant=3": {
+      "model": "stardewcraft:block/wood_end_table/mahogany",
+      "y": 270
+    }
+  }
+}

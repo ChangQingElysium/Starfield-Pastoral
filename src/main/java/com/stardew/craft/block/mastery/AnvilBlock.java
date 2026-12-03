@@ -30,7 +30,7 @@ import com.stardew.craft.port.PortBlockInteraction;
 
 @SuppressWarnings("null")
 public class AnvilBlock extends HorizontalMasteryBlock implements EntityBlock, PortBlockInteraction {
-    private static final int IRIDIUM_BARS_REQUIRED = 3;
+    public static final int IRIDIUM_BARS_REQUIRED = 3;
 
     public AnvilBlock(Properties properties) {
         super(properties, "stardewcraft:block/mastery/anvil_mastery", Direction.SOUTH);

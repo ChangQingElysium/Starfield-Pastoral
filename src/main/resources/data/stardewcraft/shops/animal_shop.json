@@ -40,7 +40,6 @@
     {
       "item": "stardewcraft:auto_grabber",
       "price": 25000,
-      "stock": 1,
       "available_when": [
         {
           "type": "stardewcraft:skill",

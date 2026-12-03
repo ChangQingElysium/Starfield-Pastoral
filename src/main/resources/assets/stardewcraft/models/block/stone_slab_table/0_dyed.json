@@ -1,0 +1,256 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "stone": "stardewcraft:block/stone_slab_table/stone_dyed",
+    "particle": "stardewcraft:block/stone_slab_table/particle_dyed"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        8,
+        3
+      ],
+      "to": [
+        4,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0.0,
+            0.0,
+            0.375,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            0.5,
+            0.0,
+            0.875,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            1.0,
+            0.0,
+            2.375,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            2.5,
+            0.0,
+            2.875,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            3.0,
+            0.0,
+            3.375,
+            1.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        1
+      ],
+      "to": [
+        16,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            5.0,
+            0.0,
+            6.5,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            8.5,
+            0.0,
+            10.0,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            11.625,
+            0.0,
+            13.375,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            0.0,
+            1.5,
+            1.5,
+            3.25
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            3.125,
+            1.5,
+            4.625,
+            3.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        3
+      ],
+      "to": [
+        10,
+        2,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            9.75,
+            1.5,
+            10.5,
+            1.75
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            10.625,
+            1.5,
+            11.875,
+            1.75
+          ]
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            12.0,
+            1.5,
+            12.75,
+            1.75
+          ]
+        },
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            12.875,
+            1.5,
+            14.125,
+            1.75
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            14.25,
+            1.5,
+            15.0,
+            2.75
+          ]
+        },
+        "down": {
+          "texture": "#stone",
+          "uv": [
+            15.125,
+            1.5,
+            15.875,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        4
+      ],
+      "to": [
+        9,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            0.0,
+            3.375,
+            0.5,
+            4.125
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            0.625,
+            3.375,
+            1.625,
+            4.125
+          ]
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            1.75,
+            3.375,
+            2.25,
+            4.125
+          ]
+        },
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            2.375,
+            3.375,
+            3.375,
+            4.125
+          ]
+        }
+      }
+    }
+  ]
+}

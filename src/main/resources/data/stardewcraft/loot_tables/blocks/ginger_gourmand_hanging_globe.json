@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stardewcraft:ginger_gourmand_hanging_globe",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "stardewcraft:ginger_gourmand_hanging_globe",
+              "properties": [
+                "variant"
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "stardewcraft:ginger_gourmand_hanging_globe",
+          "properties": {
+            "part": "main"
+          }
+        }
+      ]
+    }
+  ]
+}

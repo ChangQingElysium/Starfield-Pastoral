@@ -19,9 +19,17 @@ import net.minecraft.world.level.material.Fluids;
 
 /** Both repair states share one gently moving render owner and a static compound footprint. */
 public final class WillyBoatBlock extends GingerIslandStateDecorBlock implements EntityBlock, SimpleWaterloggedBlock {
+    private final BoatCellCollision collision = new BoatCellCollision();
     public WillyBoatBlock(Properties properties, GingerIslandAssets.BlockAsset asset) {
         super(properties, asset);
         registerDefaultState(defaultBlockState().setValue(REPAIRED, false).setValue(BlockStateProperties.WATERLOGGED, false));
+    }
+
+    @Override public net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(BlockState state,
+            net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.phys.shapes.CollisionContext context) {
+        return collision.shape(this, state, level, pos, this::modelForState,
+                () -> super.getCollisionShape(state, level, pos, context));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {

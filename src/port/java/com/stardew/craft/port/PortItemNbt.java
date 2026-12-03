@@ -23,6 +23,7 @@ import net.minecraftforge.server.ServerLifecycleHooks;
  */
 public final class PortItemNbt {
     public static final String DISPLAY = "display";
+    public static final String GLINT_OVERRIDE = "StardewGlintOverride";
     public static final String HIDE_FLAGS = "HideFlags";
     /** Explicit 1.21 base name, separate from native display.Name (the player's custom name). */
     public static final String ITEM_NAME = "stardewcraft:ItemName";
@@ -38,7 +39,7 @@ public final class PortItemNbt {
             "Damage", "RepairCost", "Unbreakable", "Enchantments", "StoredEnchantments", ItemStack.TAG_DISPLAY,
             HIDE_FLAGS, "CanDestroy", "CanPlaceOn", "AttributeModifiers", "CustomModelData", "BlockStateTag",
             "BlockEntityTag", "EntityTag", "Trim", "Potion", "CustomPotionColor", "CustomPotionEffects",
-            "Fireworks", ITEM_NAME, EMPTY_CUSTOM_DATA);
+            "Fireworks", "stardewcraft:RemovedDefaults", GLINT_OVERRIDE, ITEM_NAME, EMPTY_CUSTOM_DATA);
 
     private PortItemNbt() {
     }

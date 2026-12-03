@@ -27,8 +27,8 @@ public final class BirdSpringRiderModels {
     private static volatile List<List<Part>> assemblies = List.of();
     private BirdSpringRiderModels() {}
     public record Part(double x, double y, double z, double flex, List<BakedQuad> quads) {}
-    public static List<Part> parts() {
-        return assemblies.isEmpty() ? List.of() : assemblies.get(TerrainSeasonTextures.currentTextureSet());
+    public static List<Part> parts(int season) {
+        return assemblies.isEmpty() ? List.of() : assemblies.get(season);
     }
     private static JsonObject description() {
         var id = new ResourceLocation(StardewCraft.MODID, "playground/bird_spring_rider.json");

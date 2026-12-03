@@ -39,16 +39,18 @@ public final class LivestockProductEntity extends Entity {
         super.tick(); setDeltaMovement(0, 0, 0);
         if (!(level() instanceof ServerLevel level)) return;
         var egg = LivestockWorldData.get(level.getServer()).egg(getUUID());
-        var home = egg == null ? null : BuildingWorldData.get(level.getServer()).find(egg.home());
-        if (home == null || homeAnchor != null && !homeAnchor.equals(home.anchor())) { discard(); return; }
+        var buildings = BuildingWorldData.get(level.getServer());
+        var home = egg == null ? null : buildings.find(egg.home());
+        if (LivestockHomes.suspended(buildings, home) || homeAnchor != null && !homeAnchor.equals(home.anchor())) { discard(); return; }
         homeAnchor = home.anchor();
     }
     @Override public void playerTouch(Player player) {
         if (!(player instanceof ServerPlayer serverPlayer) || isRemoved()) return;
         var data = LivestockWorldData.get(serverPlayer.serverLevel().getServer());
         var egg = data.egg(getUUID()); if (egg == null || data.pending() != null) return;
-        var home = BuildingWorldData.get(serverPlayer.serverLevel().getServer()).find(egg.home());
-        if (home == null || !BuildingService.canManage(serverPlayer, home)) return;
+        var buildings = BuildingWorldData.get(serverPlayer.serverLevel().getServer());
+        var home = buildings.find(egg.home());
+        if (LivestockHomes.suspended(buildings, home) || !BuildingService.canManage(serverPlayer, home)) return;
         var stack = stack(egg,serverPlayer.serverLevel());
         if (stack.isEmpty()) return;
         boolean truffle = (egg.item().equals("truffle") || egg.item().equals("stardewcraft:truffle"));

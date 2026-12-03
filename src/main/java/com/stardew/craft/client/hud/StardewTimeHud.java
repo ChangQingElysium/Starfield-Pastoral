@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -41,6 +42,7 @@ public class StardewTimeHud {
     @SuppressWarnings("null")
     private static final ResourceLocation WEATHER_SUNNY = new ResourceLocation(StardewCraft.MODID, "textures/gui/sunny.png");
     @SuppressWarnings("null")
+    private static final ResourceLocation WEATHER_GREEN_RAIN = new ResourceLocation(StardewCraft.MODID, "textures/gui/green_rain_weather.png");
     private static final ResourceLocation WEATHER_RAINY = new ResourceLocation(StardewCraft.MODID, "textures/gui/rainy.png");
     @SuppressWarnings("null")
     private static final ResourceLocation WEATHER_STORMY = new ResourceLocation(StardewCraft.MODID, "textures/gui/stormy.png");
@@ -50,7 +52,6 @@ public class StardewTimeHud {
     private static final ResourceLocation WEATHER_WINDY_SPRING = new ResourceLocation(StardewCraft.MODID, "textures/gui/windy_spring.png");
     @SuppressWarnings("null")
     private static final ResourceLocation WEATHER_WINDY_FALL = new ResourceLocation(StardewCraft.MODID, "textures/gui/windy_fall.png");
-    private static final ResourceLocation VANILLA_CURSORS = new ResourceLocation(StardewCraft.MODID, "textures/gui/cursors.png");
     @SuppressWarnings("null")
     private static final ResourceLocation CALICO_RATING_ICON = new ResourceLocation(StardewCraft.MODID, "textures/gui/desert_festival/calico_rating_icon.png");
     
@@ -86,6 +87,7 @@ public class StardewTimeHud {
     private static boolean fairFishingHudActive = false;
     private static int fairFishingRemainingMs = 0;
     private static int fairFishingScore = 0;
+    private static java.util.List<com.stardew.craft.network.payload.IceFishingHudStatePayload.Standing> iceStandings = java.util.List.of();
     private static boolean iceFishingHudActive = false;
     private static int iceFishingRemainingMs = 0;
     private static int iceFishingFishCaught = 0;
@@ -178,6 +180,7 @@ public class StardewTimeHud {
      */
     private static ResourceLocation getWeatherIcon(String weather) {
         return switch (weather) {
+            case "GreenRain" -> WEATHER_GREEN_RAIN;
             case "Rain" -> WEATHER_RAINY;
             case "Storm" -> WEATHER_STORMY;
             case "Snow" -> WEATHER_SNOWY;
@@ -248,7 +251,12 @@ public class StardewTimeHud {
         renderMainHudAt(graphics, x, y, scale);
     }
 
+    /** Framebuffer pixels per DayTimeMoneyBox art pixel for the box being drawn (4 at the default size). */
+    private static int artZoom = 4;
+
     private static void renderMainHudAt(GuiGraphics graphics, int x, int y, float renderScale) {
+        artZoom = Math.max(1, Math.round(renderScale
+                * (float) Math.max(1.0D, Minecraft.getInstance().getWindow().getGuiScale())));
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0F);
         graphics.pose().scale(renderScale, renderScale, 1.0F);
@@ -417,8 +425,13 @@ public class StardewTimeHud {
 
     private static void drawHudTextWithShadow(GuiGraphics graphics, Font font, String text,
                                               float x, float y, int color, boolean compactShadow, float textScale) {
-        float shadowX = compactShadow ? -2.0F / 3.0F : -1.0F;
-        float shadowY = compactShadow ? 2.0F / 3.0F : 1.0F;
+        // Whole framebuffer pixels per glyph pixel (SDV: 3 at pixelZoom 4) and a pixel-aligned origin and shadow.
+        int glyph = Math.max(1, (int) Math.floor(textScale * artZoom + 1.0E-3F));
+        textScale = glyph / (float) artZoom;
+        x = Math.round(x * artZoom) / (float) artZoom;
+        y = Math.round(y * artZoom) / (float) artZoom;
+        float shadowX = Math.min(-1, Math.round((compactShadow ? -2.0F / 3.0F : -1.0F) * glyph)) / (float) glyph;
+        float shadowY = Math.max(1, Math.round((compactShadow ? 2.0F / 3.0F : 1.0F) * glyph)) / (float) glyph;
         graphics.pose().pushPose();
         graphics.pose().translate(x, y, 0.0F);
         graphics.pose().scale(textScale, textScale, 1.0F);
@@ -454,7 +467,9 @@ public class StardewTimeHud {
         fairFishingScore = Math.max(0, score);
     }
 
-    public static void setIceFishingHudState(boolean active, int remainingMs, int fishCaught) {
+    public static void setIceFishingHudState(boolean active, int remainingMs, int fishCaught,
+            java.util.List<com.stardew.craft.network.payload.IceFishingHudStatePayload.Standing> standings) {
+        iceStandings = standings;
         iceFishingHudActive = active;
         iceFishingRemainingMs = Math.max(0, remainingMs);
         iceFishingFishCaught = Math.max(0, fishCaught);
@@ -489,8 +504,21 @@ public class StardewTimeHud {
         graphics.pose().pushPose();
         graphics.pose().translate(placement.x(), placement.y(), 0.0F);
         graphics.pose().scale(placement.scale(), placement.scale(), 1.0F);
-        drawBorderedText(graphics, StardewFonts.dialogue(), I18n.get("stardewcraft.festival.ice_fishing.fish_count", iceFishingFishCaught), 0, 0, 0xFFFFFFFF, 0xFF000000);
-        drawBorderedText(graphics, StardewFonts.dialogue(), I18n.get("stardewcraft.festival.ice_fishing.time", time), 0, 32, 0xFFFFFFFF, 0xFF000000);
+        graphics.fill(0, 0, 34, 32, 0xC0000000);
+        graphics.blit(new ResourceLocation("stardewcraft", "textures/gui/festival_ice_score_fish.png"),
+                4, 0, 0, 0, 16, 16, 16, 16);
+        drawBorderedText(graphics, mc.font, Integer.toString(iceFishingFishCaught), 20, 5, 0xFFFFFFFF, 0xFF000000);
+        drawBorderedText(graphics, mc.font, time, 4, 20, 0xFFFFFFFF, 0xFF000000);
+        graphics.pose().popPose();
+        if (iceStandings.size() < 2) return;
+        graphics.pose().pushPose();
+        graphics.pose().translate(8, graphics.guiHeight() - 8, 0);
+        graphics.pose().scale(placement.scale(), placement.scale(), 1);
+        int row = -iceStandings.size() * (mc.font.lineHeight + 2);
+        for (var standing : iceStandings) {
+            drawBorderedText(graphics, mc.font, standing.name() + "  " + standing.fish(), 0, row, 0xFFFFFFFF, 0xFF000000);
+            row += mc.font.lineHeight + 2;
+        }
         graphics.pose().popPose();
     }
 
@@ -511,32 +539,36 @@ public class StardewTimeHud {
                 : type == FestivalCurrencyHudState.CALICO_EGG
                 ? player.getInventory().countItem(ModItems.CALICO_EGG.get())
                 : ClientPlayerDataCache.getFairStarTokens();
-        String text = String.valueOf(count);
-        int boxWidth = Math.max(42, 24 + StardewFonts.dialogue().width(text));
-        int boxHeight = 16;
-        int questButtonX = 53;
-        int boxX = questButtonX - 3 - boxWidth;
-        int boxY = 60;
+        // Club.drawOverlays: SpriteText.drawStringWithScrollBackground(coinBuffer + coins) with the currency
+        // sprite (drawWithShadow, one art pixel down-left) sitting in the coin buffer. Kept beside the quest
+        // button so it follows the user's HUD layout instead of the fixed (64, 16) screen corner.
+        Font font = Minecraft.getInstance().font;
+        Component shown = StardewFonts.bannerTitle(Component.literal(String.valueOf(count)));
+        int iconWidth = type == FestivalCurrencyHudState.CALICO_EGG && !casinoCurrency ? 16 : 10;
+        int textWidth = iconWidth + 2 + font.width(shown);
+        int scrollRight = 50;
+        int textX = scrollRight - 12 - textWidth;
+        int textY = 61;
         graphics.pose().pushPose();
         graphics.pose().translate(placement.x(), placement.y(), 0.0F);
         graphics.pose().scale(placement.scale(), placement.scale(), 1.0F);
-        graphics.fill(boxX, boxY, boxX + boxWidth, boxY + boxHeight, 0xBF000000);
+        com.stardew.craft.client.gui.common.CommonGuiTextures.drawScrollBanner(graphics, textX, textY - 3, textWidth, 1.0F);
         if (casinoCurrency) {
-            com.stardew.craft.client.gui.common.CommonGuiTextures.drawQiCoin(
-                    graphics, boxX + 5, boxY + 3, 1.0F);
+            drawWithShadow(graphics, textX + 1, textY + 1, 211, 373, 9, 10);
         } else if (type == FestivalCurrencyHudState.FAIR_STAR_TOKEN) {
-            graphics.blit(VANILLA_CURSORS, boxX + 5, boxY + 4, 8, 8,
-                    338, 400, 8, 8,
-                    704, 2256);
+            drawWithShadow(graphics, textX + 1, textY + 2, 338, 400, 8, 8);
         } else {
-            graphics.pose().pushPose();
-            graphics.pose().translate(boxX + 3, boxY + 2, 0.0F);
-            graphics.pose().scale(0.75F, 0.75F, 1.0F);
-            graphics.renderItem(new net.minecraft.world.item.ItemStack(ModItems.CALICO_EGG.get()), 0, 0);
-            graphics.pose().popPose();
+            com.stardew.craft.client.gui.common.CommonGuiTextures.drawItem(graphics,
+                    new net.minecraft.world.item.ItemStack(ModItems.CALICO_EGG.get()), textX, textY - 2, 1.0F);
         }
-        drawBorderedText(graphics, StardewFonts.dialogue(), text, boxX + 18, boxY + 4, 0xFFFFFFFF, 0xB0000000);
+        graphics.drawString(font, shown, textX + iconWidth + 2, textY, 0xFFFFFFFF, false);
         graphics.pose().popPose();
+    }
+
+    /** Utility.drawWithShadow: the sprite in black at 35% one art pixel down-left, then the sprite. */
+    private static void drawWithShadow(GuiGraphics graphics, int x, int y, int u, int v, int w, int h) {
+        com.stardew.craft.client.gui.common.sdv.SdvUi.cursorsTint(graphics, x - 1, y + 1, u, v, w, h, 0x59000000);
+        com.stardew.craft.client.gui.common.sdv.SdvUi.cursors(graphics, x, y, u, v, w, h);
     }
 
     private static boolean isCasinoCurrencyActive() {
@@ -586,16 +618,19 @@ public class StardewTimeHud {
         graphics.pose().pushPose();
         graphics.pose().translate(placement.x(), placement.y(), 0.0F);
         graphics.pose().scale(placement.scale(), placement.scale(), 1.0F);
+        // Whole framebuffer pixels per glyph pixel for the 0.75 rating digits.
+        int zoom = Math.max(1, Math.round(placement.scale() * (float) mc.getWindow().getGuiScale()));
+        float digitScale = Math.max(1, Math.round(0.75F * zoom)) / (float) zoom;
         if (desertFestivalMineRatingShakeTimer > 0) {
             x += (int)(Math.random() * 7 - 3);
             y += (int)(Math.random() * 7 - 3);
-            drawCenteredScaledText(graphics, StardewFonts.dialogue(), "+1", x + iconW / 2, y - 10, 0xFFFFFFFF, 0.75F, true);
+            drawCenteredScaledText(graphics, StardewFonts.dialogue(), "+1", x + iconW / 2, y - 10, 0xFFFFFFFF, digitScale, true);
         }
         graphics.blit(CALICO_RATING_ICON, x, y, iconW, iconH, 0, 0,
             CALICO_RATING_ICON_WIDTH, CALICO_RATING_ICON_HEIGHT,
             CALICO_RATING_ICON_WIDTH, CALICO_RATING_ICON_HEIGHT);
         String rating = String.valueOf(desertFestivalMineRating);
-        drawCenteredScaledText(graphics, StardewFonts.dialogue(), rating, x + iconW / 2, y + iconH / 2 - 1, 0xFF3F2A13, 0.75F, true);
+        drawCenteredScaledText(graphics, StardewFonts.dialogue(), rating, x + iconW / 2, y + iconH / 2 - 1, 0xFF3F2A13, digitScale, true);
         graphics.pose().popPose();
     }
 

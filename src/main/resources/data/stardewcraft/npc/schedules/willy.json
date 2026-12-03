@@ -4,48 +4,88 @@
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
 
   "GreenRain": {
-    "610": "saloon @willy_saloon_seat 0"
+    "0": "saloon @willy_saloon_green_rain 1"
+  },
+
+  "DesertFestival": {
+    "610": "beach @willy_beach_desert_fishing 2 dick_fish",
+    "640": "desert @desert_festival_visit_willy 3 dialogue:stardewcraft.npc.schedule.willy.desertfestival"
+  },
+
+  "TroutDerby": {
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1000": "forest @willy_forest_fishing 2 dick_fish",
+    "2320": "fishshop @willy_fishshop_counter 2"
+  },
+
+  "SquidFest": {
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1200": "beach @willy_beach_evening 2 dick_fish dialogue:stardewcraft.npc.schedule.willy.squidfest",
+    "2320": "fishshop @willy_fishshop_counter 2"
+  },
+
+  "spring_9": {
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2 dialogue:stardewcraft.npc.schedule.willy.spring_9.000",
+    "1010": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.willy.spring_9.001",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.willy.spring_9.002",
+    "1600": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.spring_9.003",
+    "2320": "fishshop @willy_fishshop_counter 2"
+  },
+  "winter_15": {
+    "600": "fishshop @willy_fishshop_counter 2",
+    "1630": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.winter_15.000",
+    "2420": "fishshop @willy_fishshop_counter 2"
+  },
+  "winter_16": {
+    "600": "fishshop @willy_fishshop_counter 2",
+    "1630": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.winter_16.000",
+    "2420": "fishshop @willy_fishshop_counter 2"
+  },
+  "winter_17": {
+    "600": "fishshop @willy_fishshop_counter 2",
+    "1630": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.winter_17.000",
+    "2420": "fishshop @willy_fishshop_counter 2"
   },
 
   "rain": {
-    "700": "fishshop @willy_fishshop_counter 2",
-    "1700": "fishshop @willy_fishshop_room 2",
-    "2200": "fishshop @willy_fishshop_sleep 2"
+    "_goto": "winter"
   },
 
   "winter": {
-    "600": "beach @willy_beach_fishing 2",
-    "900": "fishshop @willy_fishshop_counter 2",
-    "1700": "fishshop @willy_fishshop_room 2",
-    "2200": "fishshop @willy_fishshop_sleep 2"
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1700": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.winter.000",
+    "2320": "fishshop @willy_fishshop_counter 2"
   },
 
   "Sat": {
-    "600": "beach @willy_beach_fishing 2",
-    "1200": "forest @willy_forest_walk 2",
-    "1500": "town @willy_town_bench 2",
-    "1800": "saloon @willy_saloon_seat 0",
-    "2400": "fishshop @willy_fishshop_sleep 2"
+    "610": "forest @willy_forest_fishing 2 dick_fish",
+    "1400": "town @willy_town_fishing 2 dick_fish",
+    "1900": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.sat.000",
+    "2300": "fishshop @willy_fishshop_counter 2"
   },
 
   "Fri": {
-    "600": "beach @willy_beach_fishing 2",
-    "900": "fishshop @willy_fishshop_counter 2",
-    "1700": "saloon @willy_saloon_seat 0",
-    "2400": "fishshop @willy_fishshop_sleep 2"
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1700": "saloon @willy_saloon_seat 2 dialogue:stardewcraft.npc.schedule.willy.fri.000",
+    "2320": "fishshop @willy_fishshop_counter 2"
   },
 
   "spring": {
-    "600": "beach @willy_beach_fishing 2",
-    "900": "fishshop @willy_fishshop_counter 2",
-    "1700": "beach @willy_beach_evening 2",
-    "2200": "fishshop @willy_fishshop_sleep 2"
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1700": "beach @willy_beach_evening 2 dick_fish",
+    "2200": "fishshop @willy_fishshop_counter 2"
   },
 
   "default": {
-    "600": "beach @willy_beach_fishing 2",
-    "900": "fishshop @willy_fishshop_counter 2",
-    "1700": "beach @willy_beach_evening 2",
-    "2200": "fishshop @willy_fishshop_sleep 2"
+    "610": "beach @willy_beach_fishing 2 dick_fish",
+    "850": "fishshop @willy_fishshop_counter 2",
+    "1700": "beach @willy_beach_evening 2 dick_fish",
+    "2200": "fishshop @willy_fishshop_counter 2"
   }
 }

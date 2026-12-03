@@ -17,11 +17,49 @@
     },
     {
       "item": "stardewcraft:coconut",
-      "price": 400
+      "price": 200,
+      "day_of_week": 0,
+      "stock": 10
+    },
+    {
+      "item": "stardewcraft:omni_geode",
+      "price": 500,
+      "day_of_week": 2,
+      "stock": 3
     },
     {
       "item": "stardewcraft:cactus_fruit",
       "price": 150
+    },
+    {
+      "item": "stardewcraft:long_sofa",
+      "price": 3000,
+      "day_of_week": 6,
+      "purchase_stack": 3
+    },
+    {
+      "item": "random:oasis_shirt",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:farmer_pants",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:shorts",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:dress",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:skirt",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:pleated_skirt",
+      "price": 1000
     }
   ],
   "accepted_sell_types": [

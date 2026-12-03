@@ -4,13 +4,10 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
-import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -19,14 +16,54 @@ import java.util.List;
 public final class DesertFestivalCookService {
     public static final String TARGET_ID = "desert_festival_cook";
     public static final String MARKER_TAG = "sdv_festival_marker:desert_cook";
-    public static final BlockPos INTERACTION_MIN = new BlockPos(-246, 65, -184);
-    public static final BlockPos INTERACTION_MAX = new BlockPos(-244, 65, -184);
+    public static final BlockPos INTERACTION_MIN = DesertFestivalMap.tile(7, 23);
+    public static final BlockPos INTERACTION_MAX = DesertFestivalMap.tile(9, 23).above(1);
 
     private static final String CONTEXT_INTRO = "cook_intro";
     private static final String CONTEXT_CONFIRM = "cook_confirm";
     private static final String CONTEXT_INGREDIENT = "cook_ingredient";
     private static final String CONTEXT_SAUCE = "cook_sauce";
-    private static final String LAST_COOK_DISH_DAY_STAT = "desertFestivalCookDishDay";
+    private record Order(int day, String stage, int ingredient) {}
+    private static final java.util.Map<ServerPlayer, Order> ORDERS = new java.util.WeakHashMap<>();
+    private record Serving(ServerPlayer guest, Dish dish, long started) {}
+    private static final java.util.Map<java.util.UUID, Serving> SERVINGS = new java.util.HashMap<>();
+    private static final String START = "cook_start";
+
+    static boolean preparing(net.minecraft.server.level.ServerLevel level) {
+        return SERVINGS.values().stream().anyMatch(order -> order.guest().serverLevel() == level);
+    }
+
+    static void reset() {
+        SERVINGS.clear();
+        ORDERS.clear();
+    }
+
+    static void tick(net.minecraft.server.level.ServerLevel level) {
+        if (SERVINGS.isEmpty()) return;
+        var stove = DesertFestivalMap.tile(8, 22);
+        boolean chop = false, fire = false, steam = false;
+        for (var it = SERVINGS.values().iterator(); it.hasNext();) {
+            Serving order = it.next();
+            ServerPlayer guest = order.guest();
+            if (guest.isRemoved() || guest.serverLevel() != level || !DesertFestivalService.isFestivalOpen()) {
+                it.remove();
+                continue;
+            }
+            long elapsed = level.getGameTime() - order.started();
+            chop |= elapsed >= 16 && elapsed <= 40 && elapsed % 8 == 0;
+            fire |= elapsed == 50;
+            steam |= elapsed >= 54 && elapsed < 74 && elapsed % 2 == 0;
+            if (elapsed >= 96) {
+                it.remove();
+                giveDish(guest, order.dish().ingredient(), order.dish().sauce());
+            }
+        }
+        if (chop || fire) level.playSound(null, stove, (chop ? com.stardew.craft.sound.ModSounds.HAMMER
+                : com.stardew.craft.sound.ModSounds.FURNACE).get(), net.minecraft.sounds.SoundSource.BLOCKS, .85F, 1F);
+        if (steam) level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
+                stove.getX() + .5, stove.getY() + 1.25, stove.getZ() + .5, 3, .22, .05, .12, .025);
+    }
+
     private static final String YES_ID = "yes";
     private static final String NO_ID = "no";
 
@@ -61,14 +98,11 @@ public final class DesertFestivalCookService {
         if (player == null) {
             return;
         }
-        if (!DesertFestivalService.isFestivalOpen()) {
+        if (!DesertFestivalService.canReachInteraction(player, INTERACTION_MIN, INTERACTION_MAX)) {
             sendDialogue(player, "stardewcraft.desert_festival.cook.closed");
             return;
         }
-        if (hasClaimedToday(player)) {
-            sendDialogue(player, "stardewcraft.desert_festival.cook.already_today");
-            return;
-        }
+        if (SERVINGS.containsKey(player.getUUID())) return;
         sendQuestion(player, CONTEXT_INTRO, -1, "", Component.translatable("stardewcraft.desert_festival.cook.intro"), List.of(
             response(YES_ID, Component.translatable("stardewcraft.ui.yes"), player),
             response(NO_ID, Component.translatable("stardewcraft.ui.no"), player)
@@ -76,9 +110,12 @@ public final class DesertFestivalCookService {
     }
 
     public static void handleQuestionResponse(ServerPlayer player, String context, int questionIndex, String choiceId) {
-        if (player == null || context == null || choiceId == null) {
+        if (player == null || context == null || choiceId == null || !DesertFestivalService.canReachInteraction(player, INTERACTION_MIN, INTERACTION_MAX)) {
             return;
         }
+        Order order = ORDERS.get(player);
+        if (order == null || order.day() != currentDayKey() || !order.stage().equals(context)) return;
+        ORDERS.remove(player);
         if (CONTEXT_INTRO.equals(context)) {
             if (YES_ID.equals(choiceId)) {
                 sendQuestion(player, CONTEXT_CONFIRM, -1, "stardewcraft.desert_festival.cook.intro_yes",
@@ -109,13 +146,21 @@ public final class DesertFestivalCookService {
             return;
         }
         if (CONTEXT_SAUCE.equals(context)) {
-            int ingredient = questionIndex;
+            if (questionIndex != order.ingredient()) return;
+            int ingredient = order.ingredient();
             int sauce = parseChoice(choiceId);
             if (!isValidDish(ingredient, sauce)) {
                 openCook(player);
                 return;
             }
-            giveDish(player, ingredient, sauce);
+            ORDERS.put(player, new Order(currentDayKey(), START, ingredient * 5 + sauce));
+            PacketDistributor.sendToPlayer(player, new OpenDesertFestivalQuestionPayload(START, ingredient * 5 + sauce, "",
+                    Component.Serializer.toJson(Component.translatable("stardewcraft.desert_festival.cook.chose_sauce",
+                            Component.translatable(sauceKey(sauce)))), List.of()));
+        } else if (START.equals(context) && "ready".equals(choiceId) && questionIndex == order.ingredient()) {
+            Dish dish = dishFor(questionIndex / 5, questionIndex % 5);
+            if (dish != null && SERVINGS.putIfAbsent(player.getUUID(), new Serving(player, dish, player.level().getGameTime())) == null)
+                DesertFestivalActors.refresh(player.serverLevel());
         }
     }
 
@@ -141,12 +186,8 @@ public final class DesertFestivalCookService {
     }
 
     private static void giveDish(ServerPlayer player, int ingredient, int sauce) {
-        if (!DesertFestivalService.isFestivalOpen()) {
+        if (!DesertFestivalService.canReachInteraction(player, INTERACTION_MIN, INTERACTION_MAX)) {
             sendDialogue(player, "stardewcraft.desert_festival.cook.closed");
-            return;
-        }
-        if (hasClaimedToday(player)) {
-            sendDialogue(player, "stardewcraft.desert_festival.cook.already_today");
             return;
         }
         Dish dish = dishFor(ingredient, sauce);
@@ -154,13 +195,18 @@ public final class DesertFestivalCookService {
             openCook(player);
             return;
         }
-        PlayerStardewDataAPI.setStat(player, LAST_COOK_DISH_DAY_STAT, currentDayKey());
-        Item item = ModItems.DESERT_FESTIVAL_COOK_DISHES.get(dish.itemId()).get();
-        ItemStack stack = new ItemStack(item);
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+        var item = ModItems.DESERT_FESTIVAL_COOK_DISHES.get(dish.itemId()).get();
+        var stack = item.getDefaultInstance();
+        var previous = player.getPersistentData().getString("StardewDesertMeal");
+        var previousItem = ModItems.DESERT_FESTIVAL_COOK_DISHES.get(previous);
+        if (previousItem != null) {
+            long expires = player.getPersistentData().getLong("StardewDesertMealEnd");
+            com.stardew.craft.item.cooking.DesertFestivalCookDishRegistrar.clearPrevious(player, previousItem.get(), expires);
         }
-        player.inventoryMenu.broadcastChanges();
+        stack.finishUsingItem(player.level(), player);
+        player.getPersistentData().putString("StardewDesertMeal", dish.itemId());
+        player.getPersistentData().putLong("StardewDesertMealEnd", player.level().getGameTime()
+                + com.stardew.craft.item.cooking.DesertFestivalCookDishRegistrar.DURATION);
         com.stardew.craft.npc.runtime.NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(
             "desert_festival",
             doneKey(ingredient, sauce),
@@ -194,16 +240,13 @@ public final class DesertFestivalCookService {
         }
     }
 
-    private static boolean hasClaimedToday(ServerPlayer player) {
-        return PlayerStardewDataAPI.getStat(player, LAST_COOK_DISH_DAY_STAT) == currentDayKey();
-    }
-
     private static int currentDayKey() {
         return StardewTimeManager.get().getAbsoluteDay();
     }
 
     private static void sendQuestion(ServerPlayer player, String context, int questionIndex, String preDialogueKey,
                                      Component question, List<OpenDesertFestivalQuestionPayload.ResponseOption> responses) {
+        ORDERS.put(player, new Order(currentDayKey(), context, questionIndex));
         PacketDistributor.sendToPlayer(player, new OpenDesertFestivalQuestionPayload(
             context,
             questionIndex,

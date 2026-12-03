@@ -1,0 +1,77 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "idle": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "根": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "run": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "根": {
+          "position": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "trip": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "根": {
+          "rotation": [
+            0,
+            -78,
+            0
+          ]
+        },
+        "头颈": {
+          "rotation": [
+            0,
+            0,
+            5
+          ],
+          "position": [
+            0,
+            0.12,
+            6.12
+          ]
+        },
+        "尾尖": {
+          "position": [
+            0,
+            0.06,
+            -3.58
+          ]
+        },
+        "左触角": {
+          "rotation": [
+            36,
+            0,
+            16
+          ]
+        },
+        "右触角": {
+          "rotation": [
+            36,
+            0,
+            -16
+          ]
+        }
+      }
+    }
+  }
+}

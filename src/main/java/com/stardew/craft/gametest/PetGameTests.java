@@ -157,7 +157,9 @@ public final class PetGameTests {
 
     @GameTest(templateNamespace = "stardewcraft_pets", template = "empty")
     public static void managementPurchasesRejectReplayAndForeignOwnership(GameTestHelper h) throws Exception {
-        var level = h.getLevel(); var registry = FarmInstanceRegistry.get(level.getServer());
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY), "Robin serves the buying player in the valley");
+        var registry = FarmInstanceRegistry.get(level.getServer());
         var owner = UUID.randomUUID(); var outsider = UUID.randomUUID();
         var farm = registry.createFarm(owner, "Pet buyer", "Pet buyer", FarmType.STANDARD);
         registry.createFarm(outsider, "Other farmer", "Other farmer", FarmType.STANDARD);

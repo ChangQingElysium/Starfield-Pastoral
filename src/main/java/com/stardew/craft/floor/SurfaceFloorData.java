@@ -2,9 +2,12 @@ package com.stardew.craft.floor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,11 +25,60 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 /** Dimension-owned surface data; the support block and the space above remain untouched. */
 public final class SurfaceFloorData extends SavedData {
     public record Cover(SurfaceFloorType type, int variant) {
-        public Cover { variant = Math.floorMod(variant, 16); }
+        // Unspecified quilt pieces connect freely; the annual layout can also request one of 16 sewn panels.
+        public Cover {
+            if (type != SurfaceFloorType.EGG_FESTIVAL_QUILT || variant != -1) variant = Math.floorMod(variant, type.isPrizeRug() ? type.atlasCells() : 16);
+        }
+
+        public CompoundTag save() {
+            var tag = new CompoundTag();
+            tag.putString("Type", type.id);
+            tag.putInt("Variant", variant);
+            return tag;
+        }
+
+        public static Cover readRequired(CompoundTag tag) {
+            var type = SurfaceFloorType.byId(tag.getString("Type"));
+            int variant = tag.getInt("Variant");
+            if (type == null || !tag.contains("Variant", Tag.TAG_INT)
+                    || variant < (type == SurfaceFloorType.EGG_FESTIVAL_QUILT ? -1 : 0) || variant >= (type.isPrizeRug() ? type.atlasCells() : 16)) {
+                throw new IllegalArgumentException("Invalid saved surface floor " + tag);
+            }
+            return new Cover(type, variant);
+        }
     }
     private static final String ID = "stardew_surface_floors";
     private static final com.stardew.craft.port.PortSavedData.Factory<SurfaceFloorData> FACTORY = new com.stardew.craft.port.PortSavedData.Factory<>(SurfaceFloorData::new, SurfaceFloorData::load);
     private final Map<Long, Map<Long, Cover>> chunks = new HashMap<>();
+
+    private Set<BlockPos> batchChanges;
+
+    /** Publish only the final surface at each touched cell of a multi-cell venue operation. */
+    public void batchSync(ServerLevel level, Runnable edit) {
+        if (batchChanges != null) {
+            edit.run();
+            return;
+        }
+        var changed = new HashSet<BlockPos>();
+        batchChanges = changed;
+        try {
+            edit.run();
+        } finally {
+            batchChanges = null;
+            Map<ChunkPos, List<SurfaceFloorPacket.Entry>> byChunk = new HashMap<>();
+            for (var pos : changed) {
+                byChunk.computeIfAbsent(new ChunkPos(pos), unused -> new ArrayList<>())
+                        .add(SurfaceFloorPacket.Entry.of(pos, at(pos)));
+            }
+            byChunk.forEach((chunk, entries) -> {
+                for (int i = 0; i < entries.size(); i += SurfaceFloorPacket.MAX_ENTRIES) {
+                    var packet = new SurfaceFloorPacket(level.dimension().location(), chunk.toLong(), false,
+                            entries.subList(i, Math.min(entries.size(), i + SurfaceFloorPacket.MAX_ENTRIES)));
+                    PacketDistributor.sendToPlayersTrackingChunk(level, chunk, packet);
+                }
+            });
+        }
+    }
 
     public static SurfaceFloorData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(com.stardew.craft.port.PortSavedData.loader(FACTORY), com.stardew.craft.port.PortSavedData.constructor(FACTORY), ID);
@@ -46,14 +98,27 @@ public final class SurfaceFloorData extends SavedData {
         }
     }
 
+    public int countPaths(ChunkPos chunk, java.util.function.Predicate<BlockPos> area) {
+        var covers = chunks.get(chunk.toLong());
+        if (covers == null) return 0;
+        int count = 0;
+        for (var entry : covers.entrySet()) {
+            var type = entry.getValue().type();
+            if (type.hasItem() && !type.isPrizeRug() && area.test(BlockPos.of(entry.getKey()))) count++;
+        }
+        return count;
+    }
+
     public Cover at(BlockPos pos) {
         var chunk = chunks.get(ChunkPos.asLong(pos));
         return chunk == null ? null : chunk.get(pos.asLong());
     }
 
     public boolean place(ServerLevel level, BlockPos pos, SurfaceFloorType type, ServerPlayer player) {
+        if (type.isPrizeRug()) return placeRug(level, pos, type, player);
         Cover previous = at(pos);
-        if (previous != null && previous.type() == type) return false;
+        if (previous != null && previous.type().isPrizeRug()) return false;
+        if (!type.hasItem() || (previous != null && (!previous.type().hasItem() || previous.type() == type))) return false;
         int variant = type == SurfaceFloorType.STEPPING_STONE_PATH ? level.random.nextInt(16) : 0;
         var cover = new Cover(type, variant);
         chunks.computeIfAbsent(ChunkPos.asLong(pos), key -> new HashMap<>()).put(pos.asLong(), cover);
@@ -64,14 +129,51 @@ public final class SurfaceFloorData extends SavedData {
         return true;
     }
 
+    private boolean placeRug(ServerLevel level, BlockPos origin, SurfaceFloorType type, ServerPlayer player) {
+        boolean tall = type == SurfaceFloorType.DESERT_RUG && player.getDirection().getAxis() == Direction.Axis.X;
+        int width = type == SurfaceFloorType.DESERT_RUG && !tall ? 4 : 3;
+        int count = type.atlasCells() == 9 ? 9 : 12;
+        for (int i = 0; i < count; i++) {
+            var pos = origin.offset(i % width, 0, i / width);
+            if (!level.hasChunkAt(pos) || at(pos) != null || !SurfaceFloorItem.mayEdit(player,pos)
+                    || !SurfaceFloorItem.supports(level,pos,level.getBlockState(pos))) return false;
+        }
+        batchSync(level, () -> {
+            for (int i = 0; i < count; i++) restore(level, origin.offset(i % width, 0, i / width),
+                    new Cover(type, (tall ? 12 : 0) + i));
+        });
+        level.playSound(null, origin, net.minecraft.sounds.SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, .7f, 1f);
+        return true;
+    }
+
     public boolean remove(ServerLevel level, BlockPos pos, boolean drop) {
+        Cover rug = at(pos);
+        if (rug != null && rug.type().isPrizeRug()) {
+            int base = rug.variant() >= 12 ? 12 : 0;
+            int width = rug.type() == SurfaceFloorType.DESERT_RUG && base == 0 ? 4 : 3;
+            int count = rug.type() == SurfaceFloorType.SANDY_RUG ? 9 : 12;
+            int index = rug.variant() - base;
+            var origin = pos.offset(-(index % width), 0, -(index / width));
+            batchSync(level, () -> {
+                for (int i = 0; i < count; i++) {
+                    var part = origin.offset(i % width, 0, i / width);
+                    if (new Cover(rug.type(), base + i).equals(at(part))) removeCell(level,part,false);
+                }
+            });
+            if (drop) Block.popResource(level,pos.above(),new ItemStack(rug.type().item()));
+            return true;
+        }
+        return removeCell(level,pos,drop);
+    }
+
+    private boolean removeCell(ServerLevel level, BlockPos pos, boolean drop) {
         var chunk = chunks.get(ChunkPos.asLong(pos));
         Cover old = chunk == null ? null : chunk.remove(pos.asLong());
         if (old == null) return false;
         if (chunk.isEmpty()) chunks.remove(ChunkPos.asLong(pos));
         setDirty();
         sync(level, pos, null);
-        if (drop) Block.popResource(level, pos.above(), new ItemStack(old.type().item()));
+        if (drop && old.type().hasItem()) Block.popResource(level, pos.above(), new ItemStack(old.type().item()));
         return true;
     }
 
@@ -98,6 +200,10 @@ public final class SurfaceFloorData extends SavedData {
     }
 
     private void sync(ServerLevel level, BlockPos pos, Cover cover) {
+        if (batchChanges != null) {
+            batchChanges.add(pos.immutable());
+            return;
+        }
         PacketDistributor.sendToPlayersTrackingChunk(level, new ChunkPos(pos),
                 new SurfaceFloorPacket(level.dimension().location(), new ChunkPos(pos).toLong(), false,
                         List.of(SurfaceFloorPacket.Entry.of(pos, cover))));
@@ -117,10 +223,8 @@ public final class SurfaceFloorData extends SavedData {
     @Override public CompoundTag save(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         var list = new ListTag();
         chunks.values().forEach(chunk -> chunk.forEach((pos, cover) -> {
-            var entry = new CompoundTag();
+            var entry = cover.save();
             entry.putLong("Pos", pos);
-            entry.putString("Type", cover.type().id);
-            entry.putInt("Variant", cover.variant());
             list.add(entry);
         }));
         tag.put("Floors", list);

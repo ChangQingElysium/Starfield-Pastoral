@@ -14,9 +14,12 @@ public final class NpcActivityCatalog {
 
     public static NpcActivityDefinition find(String npc,String behavior) {
         refresh();
+        if (behavior == null) return null;
+        int end = behavior.indexOf(' ');
+        if (end >= 0) behavior = behavior.substring(0, end);
         for (var definition:definitions.values())
             if (definition.actors().contains(npc) && (definition.id().equals(behavior)
-                    || definition.aliases().contains(behavior) || definition.asset().equals(behavior))) return definition;
+                    || definition.aliases().contains(behavior))) return definition;
         return null;
     }
     public static Map<String,NpcActivityDefinition> all() { refresh(); return definitions; }
@@ -37,12 +40,15 @@ public final class NpcActivityCatalog {
                 String id=entry.getKey().contains(":")?entry.getKey():namespace+":"+entry.getKey();
                 Set<String> actors=strings(o,"actors"),aliases=strings(o,"aliases");
                 String prefix=text(o,"clip_prefix","");
-                var d=new NpcActivityDefinition(id,actors,aliases,text(o,"asset",""),
+                String asset = text(o,"asset","");
+                if (!o.has("bind_asset_name") || o.get("bind_asset_name").getAsBoolean()) aliases.add(asset);
+                var d=new NpcActivityDefinition(id,actors,aliases,asset,
                         text(o,"enter_clip",prefix+"_enter"),text(o,"play_clip",prefix+"_play"),
                         text(o,"exit_clip",prefix+"_exit"),o.get("enter_ticks").getAsBigDecimal().intValueExact(),o.get("exit_ticks").getAsBigDecimal().intValueExact(),text(o,"support",""),
-                        text(o,"transition",!prefix.isBlank() || o.has("enter_clip") || o.has("exit_clip") || !text(o,"support","").isBlank()?"clips":"blend"));
+                        text(o,"transition",!prefix.isBlank() || o.has("enter_clip") || o.has("exit_clip") || !text(o,"support","").isBlank()?"clips":"blend"),
+                        text(o,"dialogue",""));
                 if (result.putIfAbsent(id,d)!=null) throw new IllegalArgumentException("Duplicate activity " + id);
-                Set<String> names=new LinkedHashSet<>(aliases);names.add(id);names.add(d.asset());
+                Set<String> names=new LinkedHashSet<>(aliases);names.add(id);
                 for (String actor:actors) for (String name:names)
                     if (!bindings.add(actor+"/"+name)) throw new IllegalArgumentException("Ambiguous activity " + actor+"/"+name);
             }

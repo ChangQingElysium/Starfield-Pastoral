@@ -22,7 +22,7 @@
   },
   "winter_15": {
     "1100": "mountain @linus_schedule_06 1",
-    "1600": "beach @linus_schedule_17 2 dialogue",
+    "1600": "beach @linus_schedule_17 2 dialogue:stardewcraft.npc.schedule.linus.winter_15.000",
     "2330": "tent @linus_schedule_14 2 linus_sleep"
   },
   "summer": {

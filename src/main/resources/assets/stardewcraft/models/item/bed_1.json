@@ -1,3 +1,11 @@
 {
-  "parent": "stardewcraft:decor/common/bed_1"
+  "parent": "stardewcraft:decor/common/bed_1",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:dyed_bedding": 1
+      },
+      "model": "stardewcraft:decor/common/bed_1_tinted"
+    }
+  ]
 }

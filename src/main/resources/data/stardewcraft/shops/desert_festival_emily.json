@@ -7,7 +7,8 @@
       "item": "stardewcraft:cloth",
       "stock": 3,
       "trade_item": "stardewcraft:calico_egg",
-      "trade_item_count": 25
+      "trade_item_count": 25,
+      "purchase_stack": 5
     },
     {
       "item": "stardewcraft:prismatic_shard",
@@ -19,6 +20,13 @@
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 5
+    },
+    {
+      "item": "stardewcraft:mixed_flower_seeds",
+      "stock": 4,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 8,
+      "purchase_stack": 5
     }
   ],
   "accepted_sell_types": []

@@ -1,0 +1,212 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/white_wool"
+  },
+  "children": {
+    "part0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "particle": "minecraft:block/white_wool",
+        "cloth": "stardewcraft:block/festival/fair_pavilion_canvas"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          {
+            "y": 22.5
+          },
+          {
+            "x": 45
+          }
+        ],
+        "translation": [
+          0.07535111362642877,
+          -0.14940101910021408,
+          -0.2322998819162545
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            -11.0,
+            0.9289321881345245,
+            7.66
+          ],
+          "to": [
+            27.0,
+            15.071067811865476,
+            8.34
+          ],
+          "faces": {
+            "north": {
+              "texture": "#cloth",
+              "uv": [
+                8.59375,
+                2.59375,
+                9.78125,
+                3.03125
+              ]
+            },
+            "south": {
+              "texture": "#cloth",
+              "uv": [
+                9.84375,
+                2.59375,
+                11.03125,
+                3.03125
+              ]
+            },
+            "up": {
+              "texture": "#cloth",
+              "uv": [
+                9.28125,
+                4.375,
+                10.46875,
+                4.40625
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "part1": {
+      "textures": {
+        "0": "stardewcraft:block/festival/fair_prize_counter",
+        "particle": "stardewcraft:block/wood/oak_planks"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "right",
+          "from": [
+            2,
+            2,
+            5
+          ],
+          "to": [
+            4,
+            11,
+            13
+          ],
+          "faces": {
+            "east": {
+              "uv": [
+                13.9375,
+                0.0,
+                14.4375,
+                0.5625
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                14.5,
+                0.0,
+                14.625,
+                0.5625
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                14.6875,
+                0.0,
+                15.1875,
+                0.5625
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0.5,
+          0.0,
+          -0.0625
+        ]
+      }
+    },
+    "part2": {
+      "textures": {
+        "0": "stardewcraft:block/festival/fair_prize_counter",
+        "particle": "stardewcraft:block/wood/oak_planks"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "blue_stay",
+          "from": [
+            5,
+            13,
+            6
+          ],
+          "to": [
+            7,
+            17,
+            7
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                5.25,
+                1.5,
+                5.375,
+                1.75
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                5.4375,
+                1.5,
+                5.5,
+                1.75
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                5.5625,
+                1.5,
+                5.6875,
+                1.75
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                5.75,
+                1.5,
+                5.8125,
+                1.75
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                5.875,
+                1.5,
+                6.0,
+                1.5625
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0.5,
+          0.0,
+          -0.0625
+        ]
+      }
+    }
+  }
+}

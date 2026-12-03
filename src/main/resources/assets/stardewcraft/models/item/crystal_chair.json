@@ -1,0 +1,93 @@
+{
+  "parent": "stardewcraft:decor/night_market/crystal_chair",
+  "base": {
+    "parent": "stardewcraft:decor/night_market/crystal_chair",
+    "display": {
+      "gui": {
+        "rotation": [
+          20,
+          152,
+          0
+        ],
+        "translation": [
+          0,
+          -2,
+          0
+        ],
+        "scale": [
+          0.6,
+          0.6,
+          0.6
+        ]
+      },
+      "ground": {
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.22,
+          0.22,
+          0.22
+        ]
+      },
+      "fixed": {
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          0,
+          -1,
+          0
+        ],
+        "scale": [
+          0.32,
+          0.32,
+          0.32
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          70,
+          135,
+          0
+        ],
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      }
+    }
+  },
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "stardewcraft:block/night_market/crystal_chair_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/crystal_chair_frame",
+        "layer1": "stardewcraft:item/festival_icons/crystal_chair_linen"
+      }
+    }
+  }
+}

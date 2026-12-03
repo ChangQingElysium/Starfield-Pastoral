@@ -1,6 +1,8 @@
 package com.stardew.craft.animal.runtime;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities;
+import net.minecraft.nbt.CompoundTag;
 import com.stardew.craft.blockentity.AutoFeedTroughBlockEntity;
 import com.stardew.craft.blockentity.FeedTroughBlockEntity;
 import com.stardew.craft.building.runtime.*;
@@ -55,13 +57,25 @@ public final class LivestockService {
         var server = clockLevel.getServer(); recover(server);
         var data = LivestockWorldData.get(server); var buildings = BuildingWorldData.get(server);
         int today = StardewTimeManager.get().getAbsoluteDay();
+        for (var animal : data.all()) {
+            var previous = buildings.find(animal.home());
+            if (OstrichHousing.oldCoop(previous, animal.species()) && previous.farmId().equals(animal.farm())
+                    && !LivestockHomes.suspended(buildings, previous)) {
+                var world = level(server, previous);
+                if (world != null) OstrichHousing.rehouse(world, previous, animal, today);
+            }
+        }
         var homes = new LinkedHashSet<UUID>(); data.all().forEach(a -> homes.add(a.home()));
         buildings.all().stream().filter(b -> PrefabDefinitions.supported(b.family()) && LivestockHomes.automaticFeed(b)).forEach(b -> homes.add(b.id()));
         for (var id : homes) {
             var home = buildings.find(id);
             // Missing homes retain records and occupancy; they aren't silently sold or deleted.
-            if (home == null || home.phase() == BuildingRecord.Phase.MISSING || !PrefabDefinitions.available(home) || buildings.transfer(id) != null) continue;
+            if (LivestockHomes.suspended(buildings, home)) {
+                data.pauseHome(id, today);
+                continue;
+            }
             var level = level(server, home); if (level == null) continue;
+            data.resumeHome(id, today * 144 + StardewTimeManager.get().getCurrentTime() / 10);
             var residents = data.all().stream().filter(a -> a.home().equals(id) && a.farm().equals(home.farmId())).toList();
             int first = residents.stream().mapToInt(LivestockRecord::settledDay).min().orElse(data.feedDay(id) < today ? today - 1 : today) + 1;
             if (first > today) continue;
@@ -81,16 +95,26 @@ public final class LivestockService {
                 for (var old : residents) {
                     var animal = data.find(old.id()); if (animal.settledDay() >= day || !animal.species().known()) continue;
                     if (data.newborn(animal.id())) { next.add(animal.withCare(day, animal.care())); continue; }
+                    // A movement can finish between the brain's position samples and bedtime.
+                    var projection = level.getEntity(animal.id());
+                    if (projection instanceof net.minecraft.world.entity.PathfinderMob)
+                        animal = LivestockOutdoors.environment(level, home, animal, projection.blockPosition());
                     boolean outside = animal.location() != null && animal.location().outside();
                     if (outside && data.outdoorsAllowed(id)) {
                         var inside = LivestockHomes.spawn(level, home, animal.species(), animal.baby());
-                        var projection = level.getEntity(animal.id());
                         boolean resting = !(projection instanceof net.minecraft.world.entity.PathfinderMob entity) || entity.getNavigation().isDone();
-                        var returned = animal.withCare(day, sleptAtMinutes > 1080 && resting ? animal.care().mood(animal.care().happiness() / 2) : animal.care());
-                        if (inside != null) returned = returned.at(new LivestockLocation(inside, home.anchor(), false, day * 144 + 36, false));
+                        var returned = animal;
+                        if (inside != null) {
+                            returned = animal.withCare(animal.settledDay(), sleptAtMinutes > 1080 && resting ? animal.care().mood(animal.care().happiness() / 2) : animal.care())
+                                    .at(new LivestockLocation(inside, home.anchor(), false, day * 144 + 36, false));
+                            if (projection instanceof net.minecraft.world.entity.PathfinderMob entity) {
+                                entity.getNavigation().stop(); entity.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                                entity.teleportTo(inside.getX() + .5, inside.getY(), inside.getZ() + .5);
+                            }
+                        }
                         animal = returned; outside = returned.location()!=null && returned.location().outside();
                     }
-                    boolean feed = animal.species().hasDefaultBehavior() && !outside && animal.care().fullness() < 200 && !hay.isEmpty();
+                    boolean feed = animal.species().hasDefaultBehavior() && animal.species().grassAmount() > 0 && !outside && animal.care().fullness() < 200 && !hay.isEmpty();
                     if (feed) consumed.add(hay.removeFirst());
                     var random = StardewDeterministicRandom.create(animal.randomId() / 2, day, 0);
                     var settled=LivestockDayState.settle(level,home,animal,day,feed,festival,outside,!outside&&!data.outdoorsAllowed(id)&&home.residence()==BuildingRecord.Residence.VALID,random,eggs,LivestockProducts.dailyLuck(server,home,day));
@@ -129,12 +153,62 @@ public final class LivestockService {
         }
         LivestockBirths.onNewDay(server);
     }
+    /** NPC.marriageDuties visits every completed animal house, including empty houses and upgrades. */
+    public static boolean feedForSpouse(MinecraftServer server, UUID farm, int day) {
+        recover(server);
+        var data = LivestockWorldData.get(server);
+        var buildings = BuildingWorldData.get(server);
+        boolean visited = false;
+        for (var home : buildings.all()) {
+            if (!home.farmId().equals(farm) || !LivestockHomes.accepts(home) || LivestockHomes.rules(home) == null
+                    || LivestockHomes.suspended(buildings, home)) continue;
+            var level = level(server, home);
+            if (level == null) continue;
+            visited = true;
+            int stored = data.hay(farm);
+            if (stored == 0 || data.spouseFedHome(home.id(), day)) continue;
+
+            var bounds = LivestockHomes.bounds(home);
+            LivestockHomes.load(level, bounds);
+            int limit = Math.min(stored, LivestockHomes.capacity(level, home));
+            var filled = new ArrayList<BlockPos>();
+            var targets = new LinkedHashMap<BlockPos, CompoundTag>();
+            var pos = new BlockPos.MutableBlockPos();
+            // The source walks map columns first and counts only newly placed servings.
+            for (int x = bounds.min().getX(); x <= bounds.maxInclusive().getX() && filled.size() < limit; x++) {
+                for (int z = bounds.min().getZ(); z <= bounds.maxInclusive().getZ() && filled.size() < limit; z++) {
+                    for (int y = bounds.min().getY(); y <= bounds.maxInclusive().getY() && filled.size() < limit; y++) {
+                        pos.set(x, y, z);
+                        var facility = StardewAnimalFacilities.resolve(level, pos);
+                        var access = facility.access();
+                        int units = access.units(StardewAnimalFacilities.Role.TROUGH) + access.units(StardewAnimalFacilities.Role.AUTOMATIC_TROUGH);
+                        int hay = access.hay();
+                        int amount = Math.min(units - hay, limit - filled.size());
+                        if (amount <= 0) continue;
+                        var spot = pos.immutable();
+                        targets.put(spot, facility.plan(access.withHay(access.snapshot(), hay + amount)));
+                        for (int serving = 0; serving < amount; serving++) filled.add(spot);
+                    }
+                }
+            }
+            if (filled.isEmpty()) continue;
+            data.prepareSpouseFeeding(new LivestockWorldData.Batch(home.id(), List.of(), List.of(), List.of(),
+                    filled, farm, stored - filled.size(), day, targets));
+            server.overworld().getDataStorage().save();
+            recover(server);
+        }
+        return visited;
+    }
+
     public static void pet(ServerPlayer player, net.minecraft.world.entity.PathfinderMob entity) {
         var server = player.serverLevel().getServer(); recover(server);
         var data = LivestockWorldData.get(server); var animal = data.find(entity.getUUID());
         var home = animal == null ? null : BuildingWorldData.get(server).find(animal.home());
-        if (home == null || !BuildingService.canManage(player, home)) { message(player, "permission"); return; }
-        if (StardewTimeManager.get().getCurrentTime() >= 1140) { message(player, "sleeping"); return; }
+        if (LivestockHomes.suspended(BuildingWorldData.get(server), home) || !BuildingService.canManage(player, home)) { message(player, "permission"); return; }
+        int time = StardewTimeManager.get().getCurrentTime();
+        boolean moving = !com.stardew.craft.animal.rule.AnimalParityRules.shouldSleep(time) && entity.getDeltaMovement().horizontalDistanceSqr() > 1.0E-6;
+        if (com.stardew.craft.animal.rule.AnimalParityRules.isTryingToSleep(time, moving)) { message(player, "sleeping"); return; }
+        entity.getNavigation().stop(); entity.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         if (!animal.care().petted() && animal.species().hasDefaultBehavior()) {
             data.put(animal.withCare(animal.settledDay(), animal.care().pet(animal.species(), animal.species().profession()!=null && PlayerStardewDataAPI.hasProfession(player, animal.species().profession()), false)));
             var definition=animal.species().definition();
@@ -160,12 +234,35 @@ public final class LivestockService {
         var data = LivestockWorldData.get(server); if (data.pending() != null) return;
         var buildings = BuildingWorldData.get(server);
         var spawns = new HashMap<UUID, BlockPos>();
+        for (var home : buildings.all()) if (!LivestockHomes.suspended(buildings, home))
+            data.resumeHome(home.id(), StardewTimeManager.get().getAbsoluteDay() * 144 + StardewTimeManager.get().getCurrentTime() / 10);
         for (var animal : data.all()) {
             if (data.newborn(animal.id()) || !animal.species().known()) continue;
             var home = buildings.find(animal.home());
-            if (home == null || !PrefabDefinitions.available(home) || home.phase() == BuildingRecord.Phase.MISSING || !home.farmId().equals(animal.farm()) || buildings.transfer(home.id()) != null) continue;
+            if (LivestockHomes.suspended(buildings, home) || !home.farmId().equals(animal.farm())) continue;
+            if (OstrichHousing.oldCoop(home, animal.species())) {
+                var world = level(server, home);
+                var projection = world == null ? null : world.getEntity(animal.id());
+                if (projection != null) projection.discard();
+                continue;
+            }
+            if (animal.species().hasDefaultBehavior() && animal.species().grassAmount() < 1 && animal.care().fullness() != 255) {
+                var care = animal.care();
+                animal = animal.withCare(animal.settledDay(), new LivestockCare(care.age(), care.ownedDays(), care.friendship(), care.happiness(), 255, care.daysSinceLay(), care.quality(), care.petted(), care.autoPetted()));
+                data.put(animal);
+            }
             var level = level(server, home); var bounds = LivestockHomes.bounds(home);
             if (level == null || !level.hasChunksAt(bounds.min(), bounds.maxInclusive())) continue;
+            if (animal.location() != null && !animal.location().homeAnchor().equals(home.anchor())) {
+                // A restored bound manager can have a new anchor without a building-transfer journal.
+                var oldProjection = level.getEntity(animal.id()); if (oldProjection != null) oldProjection.discard();
+                animal = animal.rehome(home.id()).withCare(StardewTimeManager.get().getAbsoluteDay(), animal.care());
+                data.put(animal);
+                for (var egg : data.eggs()) if (egg.animal().equals(animal.id())) {
+                    data.product(new LivestockWorldData.Product(egg.id(), egg.animal(), egg.home(), egg.large(), egg.quality(), egg.item(), egg.count(), null, egg.stackData()));
+                    var oldProduct = level.getEntity(egg.id()); if (oldProduct != null) oldProduct.discard();
+                }
+            }
             var existing = level.getEntity(animal.id());
             if (existing instanceof net.minecraft.world.entity.PathfinderMob chicken) {
                 if(LivestockProjection.matches(chicken,animal)){LivestockProjection.refresh(chicken,animal);continue;}
@@ -175,12 +272,17 @@ public final class LivestockService {
             if (animal.location() != null && !level.hasChunkAt(animal.location().position())) continue;
             var spawn = animal.location() != null ? animal.location().position() : LivestockHomes.spawn(level, home, animal.species(), animal.baby());
             if (spawn == null) continue;
+            if (animal.location() == null) {
+                animal = animal.at(new LivestockLocation(spawn, home.anchor(), false,
+                        StardewTimeManager.get().getAbsoluteDay() * 144 + StardewTimeManager.get().getCurrentTime() / 10, false));
+                data.put(animal);
+            }
             var chicken = LivestockProjection.create(level,animal); if (chicken == null) continue;
             chicken.setUUID(animal.id()); chicken.moveTo(spawn.getX() + .5, spawn.getY(), spawn.getZ() + .5, 0, 0);
             LivestockProjection.refresh(chicken,animal); level.addFreshEntity(chicken);
         }
         for (var egg : data.eggs()) {
-            var home = buildings.find(egg.home()); if (home == null || home.phase() == BuildingRecord.Phase.MISSING || !PrefabDefinitions.available(home) || buildings.transfer(home.id()) != null) continue;
+            var home = buildings.find(egg.home()); if (LivestockHomes.suspended(buildings, home)) continue;
             var level = level(server, home); var bounds = LivestockHomes.bounds(home);
             if (level == null || !level.hasChunksAt(bounds.min(), bounds.maxInclusive()) || level.getEntity(egg.id()) != null) continue;
             var spawn = egg.position() == null ? spawns.computeIfAbsent(home.id(), ignored -> LivestockHomes.spawn(level, home)) : egg.position(); if (spawn == null) continue;
@@ -190,6 +292,13 @@ public final class LivestockService {
             int offset = Math.floorMod(egg.id().hashCode(), 9);
             projection.setPos(spawn.getX() + .25 + offset % 3 * .25, spawn.getY() + .05, spawn.getZ() + .25 + offset / 3 * .25);
             level.addFreshEntity(projection);
+        }
+    }
+    public static void hideHome(MinecraftServer server, UUID home) {
+        var data = LivestockWorldData.get(server);
+        for (var level : server.getAllLevels()) {
+            for (var animal : data.all()) if (animal.home().equals(home)) { var entity = level.getEntity(animal.id()); if (entity != null) entity.discard(); }
+            for (var egg : data.eggs()) if (egg.home().equals(home)) { var entity = level.getEntity(egg.id()); if (entity != null) entity.discard(); }
         }
     }
 }

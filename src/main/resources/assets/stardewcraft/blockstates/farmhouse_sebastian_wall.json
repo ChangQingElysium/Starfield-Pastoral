@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "segment=0": {
+      "model": "stardewcraft:block/farmhouse/sebastian_brick_0"
+    },
+    "segment=1": {
+      "model": "stardewcraft:block/farmhouse/sebastian_brick_1"
+    },
+    "segment=2": {
+      "model": "stardewcraft:block/farmhouse/sebastian_brick_2"
+    }
+  }
+}

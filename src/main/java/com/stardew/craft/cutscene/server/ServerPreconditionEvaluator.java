@@ -63,7 +63,30 @@ public final class ServerPreconditionEvaluator {
 
     private static boolean evaluateSingle(ServerPlayer player, ServerLevel level, EventPrecondition p) {
         return switch (p.type()) {
+            case "in_upgraded_house" -> {
+                if (level.dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) yield false;
+                var feet = player.blockPosition();
+                var room = com.stardew.craft.building.runtime.BuildingWorldData.get(level.getServer()).cabinRoomAt(feet);
+                if (room != null) yield room.tier() >= p.getInt("min",2);
+                var farm = com.stardew.craft.farm.FarmhouseInterior.farmAt(level,feet);
+                yield farm != null && com.stardew.craft.farm.FarmhouseInterior.contains(farm,feet) &&
+                        com.stardew.craft.farm.FarmhouseUpgrades.get(level.getServer()).tier(farm.getInstanceId()) >= p.getInt("min",2);
+            }
             case "friendship" -> checkFriendship(player, level, p);
+            case "spouse", "not_spouse" -> {
+                var partner = NpcFriendshipDataManager.get(level).get(player.getUUID(), p.getString("npc"));
+                boolean committed = partner != null && partner.weddingDay() > 0;
+                yield p.type().equals("spouse") == committed;
+            }
+            case "not_has_item" -> !checkHasItem(player, p);
+            case "wedding_due" -> com.stardew.craft.npc.runtime.NpcMarriage.weddingDue(player);
+            case "dating", "not_dating" -> {
+                var relationship = NpcFriendshipDataManager.get(level).get(player.getUUID(), p.getString("npc"));
+                boolean dating = relationship != null && relationship.isDating();
+                yield p.type().equals("dating") ? dating : !dating;
+            }
+            case "npc_visible" -> com.stardew.craft.npc.runtime.NpcSpawnManager.isVisibleInWorld(level, p.getString("npc"));
+            case "arrival_tile" -> p.isArrivalTile(player);
             case "npc_present" -> checkNpcPresent(level, p);
             case "saw_event" -> {
                 EventSeenData seen = EventSeenData.get(level);
@@ -75,24 +98,58 @@ public final class ServerPreconditionEvaluator {
             }
             case "time" -> checkTime(level, p);
             case "season" -> checkSeason(level, p);
+            case "not_season" -> p.getString("season") != null && !checkSeason(level, p);
             case "weather" -> checkWeather(level, p);
+            case "not_passive_festival_day" -> p.getString("id") != null
+                    && !com.stardew.craft.festival.FestivalService.isPassiveFestivalDay(p.getString("id"));
+            case "spouse_on_farm" -> {
+                String npc = p.getString("npc");
+                var home = com.stardew.craft.farm.SpouseResidence.of(level, npc);
+                var actor = NpcSpawnManager.getTrackedNpc(level, npc);
+                yield home != null && actor != null && actor.isAlive() && !actor.isInvisible()
+                        && NpcSpawnManager.isVisibleInWorld(level, npc) && home.farm().contains(actor.blockPosition())
+                        && com.stardew.craft.farm.SpouseResidence.interiorAt(level, home.farm(), actor.blockPosition()) == null;
+            }
+            case "no_upcoming_festival" -> {
+                int day = StardewTimeManager.get().getAbsoluteDay() - 1;
+                boolean clear = true;
+                for (int i = 0; i < p.getInt("days", 0); i++) {
+                    if (com.stardew.craft.festival.FestivalService.isFestivalDay((day+i)%28 + 1, (day+i)/28%4)) { clear = false; break; }
+                }
+                yield clear;
+            }
+            case "not_festival_day" -> !com.stardew.craft.festival.FestivalService.isFestivalDay();
             case "day_of_week" -> checkDayOfWeek(level, p);
+            case "not_season_days" -> !p.includesSeasonDay(StardewTimeManager.get());
             case "day_of_month" -> checkDayOfMonth(level, p);
+            case "finished_joja_route" -> com.stardew.craft.communitycenter.state.CCStoryFlags
+                    .finishedJojaRoute(PlayerDataManager.getPlayerData(player));
+            case "farm_community_center_or_warehouse_done" -> farmCommunityCenterOrWarehouseDone(player, level);
+            case "farm_community_center_or_warehouse_incomplete" -> !farmCommunityCenterOrWarehouseDone(player, level);
             case "days_played" -> checkDaysPlayed(p);
+            case "grandpa_candles_due" -> com.stardew.craft.farm.GrandpaEvaluation.candlesDue(player);
             case "year" -> checkYear(p);
             case "player_farm_age_days" -> checkPlayerFarmAgeDays(player, p);
-            case "has_item" -> checkHasItem(player, p);
+            case "has_item" -> checkHasItem(player, p)
+                    || (p.getString("delivered_flag") != null
+                        && PlayerDataManager.getPlayerData(player).hasMailFlag(p.getString("delivered_flag")));
             case "has_secret_note" -> PlayerDataManager.getPlayerData(player)
                     .hasSeenSecretNote(p.getString("id"));
             case "has_museum_donation" -> checkHasMuseumDonation(player, level);
             case "museum_empty" -> com.stardew.craft.museum.MuseumDonationData.get(level)
                     .getDonatedItems(player.getUUID()).isEmpty();
+            case "farm_cave_unselected" -> com.stardew.craft.farm.FarmCaveAPI.getCaveChoice(player)
+                    == com.stardew.craft.farm.FarmCaveChoice.NONE;
+            case "earned_money" -> PlayerDataManager.getPlayerData(player).getTotalMoneyEarned() >= p.getInt("min", 0);
             case "money" -> com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player) >= p.getInt("min", 0);
             case "skill" -> checkSkill(player, p);
             case "mail", "flag" -> {
                 PlayerStardewData data = PlayerDataManager.getPlayerData(player);
                 yield data.hasMailFlag(p.getString("id"));
             }
+            case "farm_owner_or_local_mail" -> PlayerDataManager.getPlayerData(player).hasMailFlag(p.getString("id"))
+                    || checkFarmOwnerFlag(player, p);
+            case "mountain_stream_open" -> com.stardew.craft.mining.MountainBoulder.cleared(player);
             case "farm_owner_flag" -> checkFarmOwnerFlag(player, p);
             case "not_mail", "not_flag" -> {
                 PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -100,6 +157,7 @@ public final class ServerPreconditionEvaluator {
             }
             case "not_active_dialogue_event" -> !com.stardew.craft.npc.runtime.NpcDialogueEventData
                     .get(player.getServer()).isActive(player.getUUID(), p.getString("id"));
+            case "pam_house_installed" -> com.stardew.craft.interior.PamHouse.installed(level);
             case "is_host" -> isStoryHost(player);
             default -> StardewConditions.decodeLegacy(p.type(), p.raw())
                     .flatMap(condition -> StardewConditions.test(
@@ -110,9 +168,21 @@ public final class ServerPreconditionEvaluator {
         };
     }
 
-    private static boolean isStoryHost(ServerPlayer player) {
+    public static boolean isStoryHost(ServerPlayer player) {
         java.util.UUID ownerUuid = com.stardew.craft.farm.FarmInstanceRegistry.get().getOwnerForPlayer(player.getUUID());
         return ownerUuid == null || ownerUuid.equals(player.getUUID());
+    }
+
+    /** Preconditions.CommunityCenterOrWarehouseDone reads the main farmer's ceremonies and six room letters. */
+    private static boolean farmCommunityCenterOrWarehouseDone(ServerPlayer player, ServerLevel level) {
+        var owner = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getOwnerForPlayer(player.getUUID());
+        if (owner == null) owner = player.getUUID();
+        var seen = EventSeenData.get(level);
+        if (seen.hasSeen(owner, "191393") || seen.hasSeen(owner, "502261")) return true;
+        var data = PlayerDataManager.getPlayerData(owner);
+        return data.hasMailFlag("ccIsComplete") || data.hasMailFlag("ccBoilerRoom")
+                && data.hasMailFlag("ccCraftsRoom") && data.hasMailFlag("ccPantry") && data.hasMailFlag("ccFishTank")
+                && data.hasMailFlag("ccVault") && data.hasMailFlag("ccBulletin");
     }
 
     private static boolean checkFarmOwnerFlag(ServerPlayer player, EventPrecondition p) {
@@ -138,7 +208,7 @@ public final class ServerPreconditionEvaluator {
         String npcId = p.getString("npc");
         if (npcId == null) return false;
         var npc = NpcSpawnManager.getTrackedNpc(level, npcId);
-        if (npc == null || !npc.isAlive()) return false;
+        if (npc == null || !npc.isAlive() || npc.isInvisible()) return false;
         if (!p.raw().has("area_min") || !p.raw().has("area_max")) return true;
         var min = p.raw().getAsJsonArray("area_min");
         var max = p.raw().getAsJsonArray("area_max");
@@ -174,8 +244,7 @@ public final class ServerPreconditionEvaluator {
     private static boolean checkWeather(ServerLevel level, EventPrecondition p) {
         String expected = p.getString("weather");
         if (expected == null) return true;
-        return WeatherTypeNormalizer.normalize(expected)
-                .equalsIgnoreCase(WeatherTypeNormalizer.normalize(WeatherManager.getCurrentWeather(level)));
+        return WeatherTypeNormalizer.matchesEventWeather(expected, WeatherManager.getCurrentWeather(level));
     }
 
     private static boolean checkDayOfWeek(ServerLevel level, EventPrecondition p) {
@@ -237,7 +306,8 @@ public final class ServerPreconditionEvaluator {
         try {
             SkillType skill = SkillType.valueOf(skillName.toUpperCase(Locale.ROOT));
             PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-            return data.getSkillLevel(skill) >= minLevel;
+            int level = data.getRawSkillLevel(skill);
+            return level >= minLevel && level <= p.getInt("max", Integer.MAX_VALUE);
         } catch (IllegalArgumentException e) {
             return true;
         }

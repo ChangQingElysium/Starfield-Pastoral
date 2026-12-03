@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_lower_dyed",
+      "y": 0
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_lower_dyed",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_lower_dyed",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_lower_dyed",
+      "y": 270
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_upper_dyed",
+      "y": 0
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_upper_dyed",
+      "y": 90
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_upper_dyed",
+      "y": 180
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/decor/carved_dining_chair_dark_upper_dyed",
+      "y": 270
+    }
+  }
+}

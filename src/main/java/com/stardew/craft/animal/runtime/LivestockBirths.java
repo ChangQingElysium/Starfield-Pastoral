@@ -26,7 +26,7 @@ public final class LivestockBirths {
             if(random.nextDouble()>=.5) continue; // Utility.pickPersonalFarmEvent -> QuestionEvent(2).
             for(var home:buildings.all()) {
                 if(!home.farmId().equals(farm.getInstanceId()) || !LivestockHomes.allowsPregnancy(home)
-                        || !LivestockHomes.accepts(home) || buildings.transfer(home.id())!=null || data.occupancy(home.id())>=LivestockHomes.capacity(LivestockService.level(server,home),home)) continue;
+                        || !LivestockHomes.accepts(home) || LivestockHomes.suspended(buildings,home) || data.occupancy(home.id())>=LivestockHomes.capacity(LivestockService.level(server,home),home)) continue;
                 var residents=data.all().stream().filter(a->a.home().equals(home.id())).toList();
                 if(residents.isEmpty() || random.nextDouble()>=residents.size()*.0055) continue;
                 var parent=residents.get(Math.min(residents.size()-1,(int)(random.nextDouble()*residents.size())));

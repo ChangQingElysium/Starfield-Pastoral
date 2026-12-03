@@ -1,0 +1,73 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "elements": [
+    {
+      "name": "Blue lens",
+      "from": [
+        1,
+        -11,
+        6
+      ],
+      "to": [
+        2,
+        19,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.8125,
+            1.8125,
+            13.84375,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.875,
+            1.8125,
+            14.09375,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.125,
+            1.8125,
+            14.15625,
+            2.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.1875,
+            1.8125,
+            14.21875,
+            2.03125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.25,
+            1.8125,
+            14.28125,
+            2.03125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

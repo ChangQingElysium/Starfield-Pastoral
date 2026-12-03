@@ -13,10 +13,12 @@ import java.util.UUID;
 public final class SpecialOrderInstance {
     private final String orderId;
     private final int generationDay;
-    private final int dueDay;
+    private int dueDay;
+    private int acceptedDay;
     private final Map<String, Map<String, String>> randomValues = new HashMap<>();
     private final List<ObjectiveState> objectives = new ArrayList<>();
     private final List<DonatedItem> donatedItems = new ArrayList<>();
+    private final List<CompoundTag> qiDonations = new ArrayList<>();
     private final List<UUID> participants = new ArrayList<>();
     private final List<UUID> rewardClaimedBy = new ArrayList<>();
     private final List<UUID> completionRewardsGrantedBy = new ArrayList<>();
@@ -29,6 +31,7 @@ public final class SpecialOrderInstance {
         this.orderId = orderId;
         this.generationDay = generationDay;
         this.dueDay = dueDay;
+        this.acceptedDay = generationDay;
     }
 
     public static SpecialOrderInstance create(SpecialOrderDefinition definition, int generationDay, int dueDay) {
@@ -42,9 +45,11 @@ public final class SpecialOrderInstance {
     public String orderId() { return orderId; }
     public int generationDay() { return generationDay; }
     public int dueDay() { return dueDay; }
+    public int acceptedDay() { return acceptedDay; }
     public Map<String, Map<String, String>> randomValues() { return randomValues; }
     public List<ObjectiveState> objectives() { return objectives; }
     public List<DonatedItem> donatedItems() { return donatedItems; }
+    List<CompoundTag> qiDonations() { return qiDonations; }
     public boolean accepted() { return accepted; }
     public boolean complete() { return complete; }
     public boolean failed() { return failed; }
@@ -57,6 +62,8 @@ public final class SpecialOrderInstance {
     }
 
     public void setAccepted(boolean accepted) { this.accepted = accepted; }
+    void setAcceptedDay(int day) { this.acceptedDay = day; }
+    void setDueDay(int day) { this.dueDay = day; }
     public void setComplete(boolean complete) { this.complete = complete; }
     public void setFailed(boolean failed) { this.failed = failed; }
     public void setRewardClaimed(boolean rewardClaimed) { this.rewardClaimed = rewardClaimed; }
@@ -104,6 +111,7 @@ public final class SpecialOrderInstance {
         tag.putString("OrderId", orderId);
         tag.putInt("GenerationDay", generationDay);
         tag.putInt("DueDay", dueDay);
+        tag.putInt("AcceptedDay", acceptedDay);
         tag.putBoolean("Accepted", accepted);
         tag.putBoolean("Complete", complete);
         tag.putBoolean("Failed", failed);
@@ -130,6 +138,11 @@ public final class SpecialOrderInstance {
             donatedList.add(item.save());
         }
         tag.put("DonatedItems", donatedList);
+        if (!qiDonations.isEmpty()) {
+            ListTag serializedStacks = new ListTag();
+            for (CompoundTag stack : qiDonations) serializedStacks.add(stack.copy());
+            tag.put("QiDonations", serializedStacks);
+        }
 
         ListTag participantList = new ListTag();
         for (UUID participant : participants) {
@@ -155,6 +168,7 @@ public final class SpecialOrderInstance {
             tag.getInt("DueDay")
         );
         instance.accepted = tag.getBoolean("Accepted");
+        if (tag.contains("AcceptedDay", 3)) instance.acceptedDay = tag.getInt("AcceptedDay");
         instance.complete = tag.getBoolean("Complete");
         instance.failed = tag.getBoolean("Failed");
         instance.rewardClaimed = tag.getBoolean("RewardClaimed");
@@ -176,6 +190,10 @@ public final class SpecialOrderInstance {
         ListTag donatedList = tag.getList("DonatedItems", 10);
         for (int i = 0; i < donatedList.size(); i++) {
             instance.donatedItems.add(DonatedItem.load(donatedList.getCompound(i)));
+        }
+        ListTag serializedStacks = tag.getList("QiDonations", 10);
+        for (int i = 0; i < serializedStacks.size(); i++) {
+            instance.qiDonations.add(serializedStacks.getCompound(i).copy());
         }
         ListTag participantList = tag.getList("Participants", 8);
         for (int i = 0; i < participantList.size(); i++) {

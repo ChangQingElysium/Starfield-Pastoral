@@ -1,0 +1,93 @@
+{
+  "id": "shane_forest_pier",
+  "legacy_ids": [
+    "611944"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "forest",
+    "on_entry": true,
+    "area_min": [
+      -194,
+      50,
+      -12
+    ],
+    "area_max": [
+      -47,
+      74,
+      138
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "shane_forest_pier"
+    },
+    {
+      "type": "friendship",
+      "npc": "shane",
+      "min": 500
+    },
+    {
+      "type": "time",
+      "min": 2000,
+      "max": 2400
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": -150.56, "y": 64, "z": 39.45, "visible_blocks": [[-151, 63, 39], [-152, 63, 32]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "temporary_block", "id": "shane_pier_lantern", "block": "minecraft:lantern", "replaces": "minecraft:air", "x": -150, "y": 64, "z": 39},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "x": -150.56, "y": 64, "z": 39.45, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -151.54, "y": 64, "z": 32.45, "facing": 0},
+    {"cmd": "set_actor_outfit", "actor": "shane", "outfit": "saloon_drink"},
+    {"cmd": "animate", "actor": "shane", "anim": "saloon_drink", "loop": true},
+    {"cmd": "camera", "x": -146.75, "y": 66.1, "z": 43.4, "yaw": 143.94, "pitch": 21.8, "relative": false},
+    {"cmd": "music", "track": "MUSIC_NIGHT_TIME"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "move_actor", "actor": "farmer", "x": -151.54, "y": 64, "z": 39.45, "ticks": 56, "relative": false},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.late"},
+    {"cmd": "animate", "actor": "shane", "anim": "saloon_drink", "hold_at_seconds": 0, "loop": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "camera", "x": -151.9, "y": 64.85, "z": 43.0, "yaw": -165.39, "pitch": 21.13, "relative": false},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.offer"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "shane", "yaw": 81}, {"cmd": "face_actor", "actor": "farmer", "yaw": -72}]},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "shane", "anim": "pier_offer"}, {"cmd": "animate", "actor": "farmer", "anim": "receive_pier_can"}]},
+    {"cmd": "pause", "ticks": 19},
+    {"cmd": "play_sound", "sound": "stardewcraft:coin"},
+    {"cmd": "set_actor_hand", "actor": "farmer", "item": "stardewcraft:beer"},
+    {"cmd": "pause", "ticks": 18},
+    {"cmd": "animate", "actor": "shane", "anim": "saloon_drink", "hold_at_seconds": 0, "loop": true},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "shane", "yaw": 0}, {"cmd": "face_actor", "actor": "farmer", "yaw": 0}]},
+    {"cmd": "pause", "ticks": 88},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.life"},
+    {"cmd": "music", "track": "MUSIC_ECHOS"},
+    {"cmd": "pause", "ticks": 80},
+    {"cmd": "camera", "x": -148.5, "y": 64.63, "z": 42.25, "yaw": 141.14, "pitch": 16.97, "relative": false},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.abyss"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.strength"},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "camera", "x": -151.7, "y": 64.72, "z": 42.87, "yaw": -169.41, "pitch": 19.88, "relative": false},
+    {"cmd": "eat_item", "actor": "farmer", "item": "stardewcraft:beer", "ticks": 40, "served": true},
+    {"cmd": "set_actor_hand", "actor": "farmer", "item": "minecraft:air"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.drinker"},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "simultaneous", "commands": [{"cmd": "set_actor_outfit", "actor": "shane", "outfit": ""}, {"cmd": "animate", "actor": "shane", "anim": "idle", "loop": true}]},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.pier.goodnight"},
+    {"cmd": "camera", "x": -147.6, "y": 65.75, "z": 43.5, "yaw": 149.93, "pitch": 20.17, "relative": false},
+    {"cmd": "actor_async", "motion": {"cmd": "move_actor", "actor": "shane", "x": -150.56, "y": 64, "z": 33.45, "relative": false, "ticks": 48}},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 18},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

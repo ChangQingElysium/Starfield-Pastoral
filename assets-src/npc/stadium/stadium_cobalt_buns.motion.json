@@ -1,0 +1,12 @@
+{
+  "requiredClips": [
+    "stadium_watch"
+  ],
+  "groundOffset": 0,
+  "walkStride": 0.85,
+  "intervalMin": 4,
+  "intervalMax": 6,
+  "durationMin": 0.15,
+  "durationMax": 0.2,
+  "doubleChance": 0
+}

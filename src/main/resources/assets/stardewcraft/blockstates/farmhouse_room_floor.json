@@ -1,0 +1,164 @@
+{
+  "variants": {
+    "facing=north,tile=0": {
+      "model": "stardewcraft:block/farmhouse/room_floor_125",
+      "y": 0
+    },
+    "facing=east,tile=0": {
+      "model": "stardewcraft:block/farmhouse/room_floor_125",
+      "y": 90
+    },
+    "facing=south,tile=0": {
+      "model": "stardewcraft:block/farmhouse/room_floor_125",
+      "y": 180
+    },
+    "facing=west,tile=0": {
+      "model": "stardewcraft:block/farmhouse/room_floor_125",
+      "y": 270
+    },
+    "facing=north,tile=1": {
+      "model": "stardewcraft:block/farmhouse/room_floor_607",
+      "y": 0
+    },
+    "facing=east,tile=1": {
+      "model": "stardewcraft:block/farmhouse/room_floor_607",
+      "y": 90
+    },
+    "facing=south,tile=1": {
+      "model": "stardewcraft:block/farmhouse/room_floor_607",
+      "y": 180
+    },
+    "facing=west,tile=1": {
+      "model": "stardewcraft:block/farmhouse/room_floor_607",
+      "y": 270
+    },
+    "facing=north,tile=2": {
+      "model": "stardewcraft:block/farmhouse/room_floor_608",
+      "y": 0
+    },
+    "facing=east,tile=2": {
+      "model": "stardewcraft:block/farmhouse/room_floor_608",
+      "y": 90
+    },
+    "facing=south,tile=2": {
+      "model": "stardewcraft:block/farmhouse/room_floor_608",
+      "y": 180
+    },
+    "facing=west,tile=2": {
+      "model": "stardewcraft:block/farmhouse/room_floor_608",
+      "y": 270
+    },
+    "facing=north,tile=3": {
+      "model": "stardewcraft:block/farmhouse/room_floor_639",
+      "y": 0
+    },
+    "facing=east,tile=3": {
+      "model": "stardewcraft:block/farmhouse/room_floor_639",
+      "y": 90
+    },
+    "facing=south,tile=3": {
+      "model": "stardewcraft:block/farmhouse/room_floor_639",
+      "y": 180
+    },
+    "facing=west,tile=3": {
+      "model": "stardewcraft:block/farmhouse/room_floor_639",
+      "y": 270
+    },
+    "facing=north,tile=4": {
+      "model": "stardewcraft:block/farmhouse/room_floor_640",
+      "y": 0
+    },
+    "facing=east,tile=4": {
+      "model": "stardewcraft:block/farmhouse/room_floor_640",
+      "y": 90
+    },
+    "facing=south,tile=4": {
+      "model": "stardewcraft:block/farmhouse/room_floor_640",
+      "y": 180
+    },
+    "facing=west,tile=4": {
+      "model": "stardewcraft:block/farmhouse/room_floor_640",
+      "y": 270
+    },
+    "facing=north,tile=5": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2139",
+      "y": 0
+    },
+    "facing=east,tile=5": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2139",
+      "y": 90
+    },
+    "facing=south,tile=5": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2139",
+      "y": 180
+    },
+    "facing=west,tile=5": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2139",
+      "y": 270
+    },
+    "facing=north,tile=6": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2140",
+      "y": 0
+    },
+    "facing=east,tile=6": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2140",
+      "y": 90
+    },
+    "facing=south,tile=6": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2140",
+      "y": 180
+    },
+    "facing=west,tile=6": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2140",
+      "y": 270
+    },
+    "facing=north,tile=7": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2141",
+      "y": 0
+    },
+    "facing=east,tile=7": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2141",
+      "y": 90
+    },
+    "facing=south,tile=7": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2141",
+      "y": 180
+    },
+    "facing=west,tile=7": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2141",
+      "y": 270
+    },
+    "facing=north,tile=8": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2172",
+      "y": 0
+    },
+    "facing=east,tile=8": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2172",
+      "y": 90
+    },
+    "facing=south,tile=8": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2172",
+      "y": 180
+    },
+    "facing=west,tile=8": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2172",
+      "y": 270
+    },
+    "facing=north,tile=9": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2173",
+      "y": 0
+    },
+    "facing=east,tile=9": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2173",
+      "y": 90
+    },
+    "facing=south,tile=9": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2173",
+      "y": 180
+    },
+    "facing=west,tile=9": {
+      "model": "stardewcraft:block/farmhouse/room_floor_2173",
+      "y": 270
+    }
+  }
+}

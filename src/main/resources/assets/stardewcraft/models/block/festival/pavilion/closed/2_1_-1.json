@@ -1,0 +1,85 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/white_wool"
+  },
+  "children": {
+    "part0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "cloth": "stardewcraft:block/festival/fair_pavilion_closed",
+        "particle": "minecraft:block/white_wool"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          {
+            "y": 292.5
+          },
+          {
+            "x": 22.5
+          }
+        ],
+        "translation": [
+          -0.3464934804124977,
+          -0.08310970207858182,
+          0.31509517411452226
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            -7.0,
+            -4.934973352276124,
+            7.660000000000004
+          ],
+          "to": [
+            23.0,
+            20.934973352276124,
+            8.340000000000003
+          ],
+          "faces": {
+            "north": {
+              "texture": "#cloth",
+              "uv": [
+                1.03125,
+                2.59375,
+                1.96875,
+                3.40625
+              ]
+            },
+            "south": {
+              "texture": "#cloth",
+              "uv": [
+                2.03125,
+                2.59375,
+                2.96875,
+                3.40625
+              ]
+            },
+            "up": {
+              "texture": "#cloth",
+              "uv": [
+                4.28125,
+                4.75,
+                5.21875,
+                4.78125
+              ]
+            },
+            "down": {
+              "texture": "#cloth",
+              "uv": [
+                5.28125,
+                4.75,
+                6.21875,
+                4.78125
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

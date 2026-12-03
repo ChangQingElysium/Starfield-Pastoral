@@ -2,30 +2,48 @@
   "npc_id": "clint",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
+  "DesertFestival_2": {
+    "600": "blacksmith @clint_blacksmith_anvil 2",
+    "650": "blacksmith @clint_blacksmith_anvil 2",
+    "910": "desert @desert_festival_visit_clint 1 dialogue:stardewcraft.npc.schedule.clint.desertfestival_clint",
+    "2510": "blacksmith @clint_blacksmith_sleep 1 clint_sleep"
+  },
   "GreenRain": {
-    "610": "saloon @clint_saloon_seat 1"
+    "600": "blacksmith @clint_blacksmith_anvil 2",
+    "610": "saloon @clint_saloon_green_rain 3 square_3_3"
   },
   "rain": {
     "_goto": "spring"
   },
   "winter_15": {
     "_note": "Winter 15: visits beach",
+    "600": "blacksmith @clint_blacksmith_anvil 2",
     "850": "blacksmith @clint_blacksmith_anvil 2",
-    "1700": "beach @clint_beach_stay 2",
-    "2400": "blacksmith @clint_blacksmith_sleep 2 clint_sleep"
+    "1700": "beach @night_market_day1_clint 1 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.clint",
+    "2400": "blacksmith @clint_blacksmith_sleep 1 clint_sleep"
+  },
+  "winter_16": {
+    "600": "blacksmith @clint_blacksmith_anvil 2",
+    "900": "blacksmith @clint_blacksmith_anvil 2 dialogue:stardewcraft.npc.schedule.clint.winter_16.000",
+    "1030": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.clint.winter_16.001",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.clint.winter_16.002",
+    "1600": "saloon @clint_saloon_evening 3",
+    "2400": "blacksmith @clint_blacksmith_sleep 1 clint_sleep"
   },
   "friday": {
-    "_note": "Friday: CommunityCenter then Saloon",
-    "850": "communitycenter @clint_town_cc 2",
-    "1700": "saloon @clint_saloon_seat 1",
-    "2400": "blacksmith @clint_blacksmith_sleep 2 clint_sleep"
+    "_condition": "EVENT_SEEN 191393",
+    "600": "blacksmith @clint_blacksmith_anvil 2",
+    "850": "communitycenter_restored @clint_boiler_front 3 square_1_3_3",
+    "1700": "saloon @clint_saloon_evening 3",
+    "2400": "blacksmith @clint_blacksmith_sleep 1 clint_sleep"
   },
   "spring": {
     "_note": "Default: work at anvil, hammer evening, saloon night",
+    "600": "blacksmith @clint_blacksmith_anvil 2",
     "850": "blacksmith @clint_blacksmith_anvil 2",
-    "1700": "blacksmith @clint_blacksmith_hammer 0 clint_hammer",
-    "1900": "saloon @clint_saloon_seat 1",
-    "2400": "blacksmith @clint_blacksmith_sleep 2 clint_sleep"
+    "1700": "blacksmith @clint_blacksmith_hammer 1 clint_hammer",
+    "1900": "saloon @clint_saloon_evening 3",
+    "2400": "blacksmith @clint_blacksmith_sleep 1 clint_sleep"
   },
   "summer": {
     "_goto": "spring"

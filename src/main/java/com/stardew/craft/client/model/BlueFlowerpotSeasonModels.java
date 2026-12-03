@@ -1,8 +1,8 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
 import java.util.List;
@@ -24,7 +24,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -35,29 +34,46 @@ public final class BlueFlowerpotSeasonModels {
     private static final String[] SEASONS = {"spring", "summer", "fall", "winter"};
     private BlueFlowerpotSeasonModels() {}
 
-    private static ModelResourceLocation id(String season) {
+    private static final java.util.Map<String, String> POT_MODELS = java.util.Map.of(
+        "blue_flowerpot", "block/decor/house/blue_flowerpot/%s/blue_flowerpot",
+        "seasonal_plant_a", "decor/festival/seasonal_plant_a/%s",
+        "seasonal_plant_b", "decor/festival/seasonal_plant_b/%s",
+        "seasonal_plant_c", "decor/festival/seasonal_plant_c/%s",
+        "seasonal_plant_d", "decor/festival/seasonal_plant_d/%s",
+        "seasonal_plant_e", "decor/festival/seasonal_plant_e/%s",
+        "seasonal_plant_f", "decor/festival/seasonal_plant_f/%s"
+    );
+
+    private static ModelResourceLocation id(String path, String season) {
         return new ModelResourceLocation(new ResourceLocation(StardewCraft.MODID,
-                "block/decor/house/blue_flowerpot/" + season + "/blue_flowerpot"), "standalone");
+                path.formatted(season)), "standalone");
     }
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
-        for (String season : SEASONS) event.register(id(season));
+        for (String path : POT_MODELS.values()) for (String season : SEASONS) event.register(id(path, season));
     }
 
     @SubscribeEvent
     public static void bake(ModelEvent.ModifyBakingResult event) {
+        POT_MODELS.forEach((name, path) -> bake(event, name, path));
+    }
+
+    private static void bake(ModelEvent.ModifyBakingResult event, String name, String path) {
         var models = event.getModels();
+        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new ResourceLocation(StardewCraft.MODID, name));
         BakedModel[] seasons = new BakedModel[4];
-        for (int s = 0; s < 4; s++) seasons[s] = Objects.requireNonNull(models.get(id(SEASONS[s])));
-        for (BlockState state : ModBlocks.BLUE_FLOWERPOT.get().getStateDefinition().getPossibleStates()) {
+        for (int s = 0; s < 4; s++) seasons[s] = Objects.requireNonNull(models.get(id(path, SEASONS[s])));
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             var key = BlockModelShaper.stateToModelLocation(state);
             models.put(key, new Seasonal(Objects.requireNonNull(models.get(key)), seasons,
                     state.getValue(MapDecorStaticBlock.FACING),
                     state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN));
         }
+        // Festival goods keep the Stardew sprite as their item icon; only the house flowerpot shows its season in hand.
+        if (!name.equals("blue_flowerpot")) return;
         var item = new ModelResourceLocation(new ResourceLocation(
-                StardewCraft.MODID, "blue_flowerpot"), "inventory");
+                StardewCraft.MODID, name), "inventory");
         models.put(item, new Seasonal(Objects.requireNonNull(models.get(item)), seasons, Direction.NORTH, true));
     }
 
@@ -83,7 +99,7 @@ public final class BlueFlowerpotSeasonModels {
         return new BakedQuad(vertices, source.getTintIndex(), face, source.getSprite(), source.isShade(), source.hasAmbientOcclusion());
     }
 
-    private static final class Seasonal extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[] seasons;
         private final List<List<BakedQuad>> quads;
         Seasonal(BakedModel original, BakedModel[] seasons, Direction facing, boolean visible) {
@@ -98,14 +114,14 @@ public final class BlueFlowerpotSeasonModels {
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                 RandomSource random, ModelData data, @Nullable RenderType type) {
             if (side != null || (state != null && type != null && type != RenderType.cutout())) return List.of();
-            return quads.get(TerrainSeasonTextures.currentTextureSet());
+            return quads.get(season(data));
         }
         @Override public net.minecraftforge.client.ChunkRenderTypeSet getRenderTypes(
                 BlockState state, RandomSource random, ModelData data) {
             return net.minecraftforge.client.ChunkRenderTypeSet.of(RenderType.cutout());
         }
         @Override public TextureAtlasSprite getParticleIcon() { return seasons[TerrainSeasonTextures.currentTextureSet()].getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return seasons[season(data)].getParticleIcon(); }
         @Override public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
             getTransforms().getTransform(context).apply(left, pose); return this;
         }

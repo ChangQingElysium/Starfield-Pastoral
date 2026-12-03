@@ -1,0 +1,83 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/trout_derby/pavilion",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "name": "display_rod_32",
+      "from": [
+        0,
+        5.2,
+        10
+      ],
+      "to": [
+        27,
+        7.1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.9375,
+            6.6875,
+            12.78125,
+            6.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.8125,
+            6.6875,
+            12.875,
+            6.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.90625,
+            6.6875,
+            13.75,
+            6.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.78125,
+            6.6875,
+            13.84375,
+            6.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.875,
+            6.6875,
+            14.71875,
+            6.75
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.75,
+            6.6875,
+            15.59375,
+            6.75
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

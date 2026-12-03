@@ -12,22 +12,32 @@ import java.util.Set;
 /** Shared server/client location rules for enter-area cutscene triggers. */
 public final class CutsceneTriggerLocations {
     private static final Map<String, ResourceKey<Level>> DIMENSIONS = Map.ofEntries(
+            Map.entry("leah_cottage", ModDimensions.STARDEW_VALLEY),
+            Map.entry("elliotthouse", ModDimensions.STARDEW_VALLEY),
+            Map.entry("fishshop", ModDimensions.STARDEW_VALLEY),
             Map.entry("beach", ModDimensions.STARDEW_VALLEY),
             Map.entry("busstop", ModDimensions.STARDEW_VALLEY),
             Map.entry("town", ModDimensions.STARDEW_VALLEY),
             Map.entry("farm", ModDimensions.STARDEW_VALLEY),
             Map.entry("forest", ModDimensions.STARDEW_VALLEY),
             Map.entry("woods", ModDimensions.STARDEW_VALLEY),
+            Map.entry("backwoods", ModDimensions.STARDEW_VALLEY),
             Map.entry("mountain", ModDimensions.STARDEW_VALLEY),
+            Map.entry("bathhouse_pool", ModDimensions.STARDEW_VALLEY),
             Map.entry("railroad", ModDimensions.STARDEW_VALLEY),
+            Map.entry("oasis", ModDimensions.STARDEW_VALLEY),
+            Map.entry("sewer", ModDimensions.STARDEW_VALLEY),
             Map.entry("wizardhouse", ModDimensions.STARDEW_VALLEY),
             Map.entry("wizard_tower", ModDimensions.STARDEW_VALLEY),
             Map.entry("trailer", ModDimensions.STARDEW_VALLEY),
+            Map.entry("pam_house", ModDimensions.STARDEW_VALLEY),
             Map.entry("seedshop", ModDimensions.STARDEW_VALLEY),
             Map.entry("sunroom", ModDimensions.STARDEW_VALLEY),
             Map.entry("saloon", ModDimensions.STARDEW_VALLEY),
             Map.entry("sciencehouse", ModDimensions.STARDEW_VALLEY),
+            Map.entry("hospital", ModDimensions.STARDEW_VALLEY),
             Map.entry("haleyhouse", ModDimensions.STARDEW_VALLEY),
+            Map.entry("manorhouse", ModDimensions.STARDEW_VALLEY),
             Map.entry("joshhouse", ModDimensions.STARDEW_VALLEY),
             Map.entry("samhouse", ModDimensions.STARDEW_VALLEY),
             Map.entry("1_willow_lane", ModDimensions.STARDEW_VALLEY),
@@ -58,6 +68,9 @@ public final class CutsceneTriggerLocations {
         ResourceKey<Level> expectedDimension = dimensionFor(trigger.location());
         if (expectedDimension == null || player.level().dimension() != expectedDimension) {
             return false;
+        }
+        if (!trigger.areas().isEmpty()) {
+            return trigger.areas().stream().anyMatch(box -> box.contains(player.blockPosition()));
         }
         double[] min = trigger.areaMin();
         double[] max = trigger.areaMax();

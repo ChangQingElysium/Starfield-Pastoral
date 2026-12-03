@@ -240,7 +240,7 @@ public final class GrassTransitionModels {
                     }
                 }
             }
-            return base.derive().with(TEXTURE_SET, set)
+            return base.derive().with(TerrainTextureRotation.POSITION, pos.immutable()).with(TEXTURE_SET, set)
                     .with(FertilizedSoilModels.FERTILIZER, farmland == null ? 0 : FertilizedSoilModels.index(pos))
                     .with(CONNECTIONS, GrassConnectionMask.connections(rank, grass, dark))
                     .with(SOIL_FAMILIES, peers)
@@ -265,6 +265,7 @@ public final class GrassTransitionModels {
             boolean baseLayer = renderType == null || state == null
                     || surface.getRenderTypes(state, random, data).contains(renderType);
             List<BakedQuad> base = baseLayer ? surface.getQuads(state, side, random, data, renderType) : List.of();
+            base = TerrainTextureRotation.apply(state, data.get(TerrainTextureRotation.POSITION), base);
             Integer edges = data.get(FARMLAND_EDGES);
             int peers = data.has(SOIL_FAMILIES) ? data.get(SOIL_FAMILIES) : 0;
             boolean topFace = farmland == null ? side == Direction.UP : side == null;

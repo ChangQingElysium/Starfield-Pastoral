@@ -37,8 +37,11 @@ public final class LostAxeQuestService {
         }
 
         ItemStack axe = new ItemStack(ModItems.LOST_AXE.get());
-        if (!player.getInventory().add(axe)) {
-            player.drop(axe, false);
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (!player.getInventory().add(axe.copy())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.snail.inventory_full"), true);
+            return;
         }
 
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -46,9 +49,6 @@ public final class LostAxeQuestService {
         PlayerDataEventHandler.syncPlayerData(player, data);
         ItemPickupHudPacket.sendTo(player, axe, 1, false);
         StardewQuestEvents.fireItemReceived(player, "stardewcraft:lost_axe", 1);
-
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     public static boolean canPickUp(ServerPlayer player) {

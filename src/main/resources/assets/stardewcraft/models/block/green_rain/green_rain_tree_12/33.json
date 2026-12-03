@@ -1,0 +1,1 @@
+{"render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"plant":"stardewcraft:block/green_rain/green_rain_tree_12","particle":"minecraft:block/moss_block"},"elements":[{"from":[0.145584,0.25,1.2],"to":[17.645584,21.875,1.2],"faces":{"south":{"texture":"#plant","uv":[15.109375,3.378906,15.65625,4.054688]}}}]}

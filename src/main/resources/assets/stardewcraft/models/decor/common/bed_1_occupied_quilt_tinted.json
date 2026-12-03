@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/bed_1_occupied_quilt",
+  "textures": {
+    "fabric_default": "stardewcraft:block/decor/common/bed_1_tint"
+  }
+}

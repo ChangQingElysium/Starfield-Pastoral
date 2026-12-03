@@ -93,7 +93,7 @@ public final class PortAttachments {
         return Optional.ofNullable(store(holder).getExisting(type.get()));
     }
 
-    public static boolean hasData(ICapabilityProvider holder, DeferredHolder<AttachmentType<?>, AttachmentType<?>> type) {
+    public static <T> boolean hasData(ICapabilityProvider holder, DeferredHolder<AttachmentType<?>, AttachmentType<T>> type) {
         return store(holder).has(type.get());
     }
 

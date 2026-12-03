@@ -1,0 +1,90 @@
+{
+  "intervalMin": 3.5,
+  "intervalMax": 6.9,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0.35,
+  "walkStride": 0.837872125,
+  "attentionRig": {
+    "hipHeight": 11.0,
+    "soleY": -0.35,
+    "toeDepth": 2.35,
+    "halfStance": 2.12,
+    "rightZ": 0.16,
+    "leftZ": -0.2,
+    "rightYaw": -4,
+    "leftYaw": 5,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "gait": {
+    "id": "haley",
+    "revision": "character-articulated-3",
+    "rootMean": 0.42400000000000004,
+    "groundOffset": 0.35,
+    "sides": {
+      "right": {
+        "hip": [
+          -2.0,
+          11.0,
+          0.0
+        ],
+        "knee": 5.5,
+        "ankle": 1.5,
+        "sole": -0.35,
+        "heel": 2.35,
+        "toe": -2.35
+      },
+      "left": {
+        "hip": [
+          2.0,
+          11.0,
+          0.0
+        ],
+        "knee": 5.5,
+        "ankle": 1.5,
+        "sole": -0.35,
+        "heel": 2.35,
+        "toe": -2.35
+      }
+    },
+    "bodyPitch": -1.8,
+    "headPitch": 1.15,
+    "halfStance": 2.4299999999999997,
+    "stride": 13.405954,
+    "reachMargin": 0.036783,
+    "legLengthStride": 19.25,
+    "approvedBaseStride": 19.25,
+    "stance": 0.55,
+    "bob": 0.272,
+    "sway": 0.55,
+    "rootYaw": 2.4,
+    "bodyYaw": 5.7,
+    "armSwing": 15.8,
+    "armPhase": 0.035,
+    "footLift": 0.31360000000000005,
+    "swingPeak": 0.45,
+    "elbowBase": 12,
+    "bodyRoll": 1.02,
+    "strideScale": 1.0,
+    "intent": "\u6210\u5e74\u5973\u6027\u3001\u5916\u5411\uff1b\u8f7b\u76c8\u3001\u81ea\u4fe1\uff0c\u62ac\u811a\u7a0d\u4e3b\u52a8\uff0c\u53cc\u81c2\u8f83\u6536\u62e2\uff1b\u88d9\u6446\u8fde\u7eed\uff0c\u907f\u514d\u5938\u5f20\u6447\u9acb\u3002",
+    "bodyLag": 0.065,
+    "headLag": 0.1,
+    "headYawLag": 0.05,
+    "headNod": 0.45,
+    "heelPitch": 5.6,
+    "toePitch": 9.799999999999999,
+    "previewSpeed": 0.800875,
+    "levelWalk": true
+  },
+  "requiredClips": [
+    "animation.haley.idle",
+    "animation.haley.blink",
+    "animation.haley.walk",
+    "animation.haley.beach_towel_enter",
+    "animation.haley.beach_towel_play",
+    "animation.haley.beach_towel_exit"
+  ]
+}

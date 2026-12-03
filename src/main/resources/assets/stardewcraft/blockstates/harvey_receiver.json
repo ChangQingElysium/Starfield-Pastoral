@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/harvey/receiver"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/harvey/empty_receiver"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/harvey/receiver",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/harvey/empty_receiver"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/harvey/receiver",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/harvey/empty_receiver"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/harvey/receiver",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/harvey/empty_receiver"
+    }
+  }
+}

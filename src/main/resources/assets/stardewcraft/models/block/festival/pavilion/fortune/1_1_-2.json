@@ -1,0 +1,153 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/red_wool"
+  },
+  "children": {
+    "part0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "particle": "minecraft:block/red_wool",
+        "cloth": "stardewcraft:block/festival/fair_pavilion_canvas"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          {
+            "y": -22.5
+          },
+          {
+            "x": 22.5
+          }
+        ],
+        "translation": [
+          -0.3150951741145228,
+          -0.08310970207858204,
+          0.3464934804124977
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            -7.0,
+            -4.934973352276126,
+            7.66
+          ],
+          "to": [
+            23.0,
+            20.934973352276124,
+            8.34
+          ],
+          "faces": {
+            "north": {
+              "texture": "#cloth",
+              "uv": [
+                2.78125,
+                1.53125,
+                3.71875,
+                2.34375
+              ]
+            },
+            "south": {
+              "texture": "#cloth",
+              "uv": [
+                3.78125,
+                1.53125,
+                4.71875,
+                2.34375
+              ]
+            },
+            "up": {
+              "texture": "#cloth",
+              "uv": [
+                1.28125,
+                4.375,
+                2.21875,
+                4.40625
+              ]
+            },
+            "down": {
+              "texture": "#cloth",
+              "uv": [
+                2.28125,
+                4.375,
+                3.21875,
+                4.40625
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "part1": {
+      "textures": {
+        "0": "stardewcraft:block/festival/fair_fortune_counter",
+        "particle": "stardewcraft:block/wood/oak_planks"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "peg_left",
+          "from": [
+            4,
+            -3,
+            12
+          ],
+          "to": [
+            6,
+            13,
+            14
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                14.0625,
+                0.6875,
+                14.1875,
+                1.6875
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                14.25,
+                0.6875,
+                14.375,
+                1.6875
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                14.4375,
+                0.6875,
+                14.5625,
+                1.6875
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                14.625,
+                0.6875,
+                14.75,
+                1.6875
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0.0,
+          0.0,
+          -0.0625
+        ]
+      }
+    }
+  }
+}

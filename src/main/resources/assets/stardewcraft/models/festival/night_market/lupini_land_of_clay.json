@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:festival/night_market/lupini_easel",
+  "textures": {
+    "1": "stardewcraft:block/decor/wall_decor/night_market/land_of_clay"
+  }
+}

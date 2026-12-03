@@ -166,7 +166,8 @@ public class FarmBrowserScreen extends Screen implements com.stardew.craft.port.
         submitted = true;
         if (model.joining) {
             FarmJoinClientState.setPendingJoinRequest(true);
-            PacketDistributor.sendToServer(new FarmJoinRequestPayload(selected.ownerUUID()));
+            PacketDistributor.sendToServer(returnScreen instanceof FarmSelectionScreen setup
+                    ? setup.joinRequest(selected.ownerUUID()) : new FarmJoinRequestPayload(selected.ownerUUID()));
         } else PacketDistributor.sendToServer(new FarmEntryRequestPayload(selected.ownerUUID(), entryTag));
         minecraft.setScreen(null);
     }

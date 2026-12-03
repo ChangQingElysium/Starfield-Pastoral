@@ -1,0 +1,156 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "texture_size": [
+    256,
+    256
+  ],
+  "textures": {
+    "0": "stardewcraft:block/communitycenter/vault_safe_open",
+    "particle": "stardewcraft:block/communitycenter/vault_safe_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        -16,
+        22
+      ],
+      "to": [
+        30,
+        24,
+        32
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.875,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.8125,
+            0.0,
+            4.4375,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.375,
+            0.0,
+            8.25,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.875,
+            0.0,
+            12.75,
+            0.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        19,
+        2
+      ],
+      "to": [
+        30,
+        24,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.5625,
+            1.875,
+            2.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.8125,
+            2.5625,
+            5.0625,
+            2.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.3125,
+            2.5625,
+            10.1875,
+            3.8125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.125,
+            2.5625,
+            14.0,
+            3.8125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        23,
+        -11,
+        2
+      ],
+      "to": [
+        30,
+        19,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            3.875,
+            10.6875,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.75,
+            3.875,
+            12.0,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.0625,
+            3.875,
+            13.3125,
+            5.75
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

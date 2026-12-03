@@ -42,7 +42,7 @@ public final class MineGrubEntity extends StardewMonsterEntity {
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public GrubLifecycle lifecycle(){return lifecycle;}
     private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())
-            &&(monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+            &&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
         var target=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);

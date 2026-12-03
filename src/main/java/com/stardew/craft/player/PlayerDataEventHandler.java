@@ -68,6 +68,8 @@ public class PlayerDataEventHandler {
                 return;
             }
 
+            com.stardew.craft.festival.desert.DesertFestivalService.cleanupExpiredEggsOnLogin(player);
+            PlayerDataManager.getPlayerData(player).getQuestManager().finishOpenQuestLetter(player);
             // Recover shop purchases that were paid for but not placed before disconnect/restart.
             com.stardew.craft.network.payload.ShopPickupPayload.deliverAllPending(player);
 
@@ -76,15 +78,18 @@ public class PlayerDataEventHandler {
             // 获取或创建玩家数据（会自动从NBT加载）
             PlayerStardewData data = PlayerDataManager.getPlayerData(player);
             data.setLastKnownName(player.getName().getString());
+            data.rememberPortraitSkin(player);
             if (!data.getPreferredName().isBlank()) {
                 com.stardew.craft.farm.FarmInstanceRegistry.get()
                         .updateOwnerName(player.getUUID(), data.getPreferredName());
             }
             handlePregenRelocationIfNeeded(player, data);
             data.applyRecipeUnlockMigrations();
+            HatShopAchievements.refresh(player);
+            com.stardew.craft.item.PowerSpecialItemService.restoreSpringOnionMastery(player);
+            com.stardew.craft.farm.FarmhouseUpgrades.recoverCellarRecipe(player);
             PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(player);
             backfillMine100StardropReward(player, data);
-            com.stardew.craft.festival.desert.DesertFestivalService.cleanupExpiredEggsOnLogin(player);
             StardewCraft.LOGGER.info("Player {} logged in, loaded Stardew data", player.getName().getString());
 
             if (PassOutService.isKnockedOut(player)) {
@@ -130,8 +135,7 @@ public class PlayerDataEventHandler {
                         .enqueueAtNightSettlement(player);
                 com.stardew.craft.time.StardewTimePauseService
                         .beginOvernightSettlement(player);
-                com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
-                        player, pendingOvernight);
+                com.stardew.craft.npc.runtime.FamilyNightWindow.sendSettlement(player,pendingOvernight);
             }
 
             // 同步星露谷时间到客户端。原本 TimeSyncPacket 只在切维度/睡觉时发，
@@ -346,6 +350,7 @@ public class PlayerDataEventHandler {
         if (event.getEntity() instanceof ServerPlayer player) {
             com.stardew.craft.farm.FarmChunkManager.get()
                     .onPlayerLogout(player.serverLevel(), player);
+            PlayerDataManager.getPlayerData(player).getQuestManager().finishOpenQuestLetter(player);
             // Settle cursor-held shop purchases before the player inventory is saved.
             com.stardew.craft.network.payload.ShopPickupPayload.deliverAllPending(player);
 
@@ -397,6 +402,7 @@ public class PlayerDataEventHandler {
             }
 
             PlayerStardewData data = PlayerDataManager.get().getData(player.getUUID());
+            if (data != null) data.rememberPortraitSkin(player);
             if (data != null && data.isDirty()) {
                 data.markClean();
                 PlayerDataManager.get().setDirty();
@@ -633,7 +639,8 @@ public class PlayerDataEventHandler {
         com.stardew.craft.combat.equipment.EquipmentStats eqStats = com.stardew.craft.combat.equipment.EquipmentResolver.getMergedStats(player);
         float equipDefense = eqStats.getDefense();
         float totalDefense = weaponDefense + foodDefense + equipDefense + bookDefense
-                - (player.hasEffect(ModMobEffects.JINXED.get()) ? 8 : 0);
+                - (player.hasEffect(ModMobEffects.JINXED.get()) ? 8 : 0)
+                - (player.hasEffect(ModMobEffects.BURNT.get()) ? 3 : 0);
         incomingDamage
                 .defense(totalDefense, false)
                 .defenseRule(DamageRequest.DefenseRule.STARDEW_PLAYER_DEFENSE);
@@ -643,11 +650,12 @@ public class PlayerDataEventHandler {
                 && com.stardew.craft.festival.desert.DesertFestivalMineService.isInFestivalSkullCavern(player)) {
             difficultyMultiplier = com.stardew.craft.festival.desert
                     .DesertFestivalMineService
-                    .monsterDamageMultiplier(serverLevel);
-            incomingDamage.addPreDefenseAdjustment(DamageAdjustment.multiply(
+                    .monsterDamageMultiplier(player);
+            incomingDamage.addPostDefenseAdjustment(DamageAdjustment.multiplyFloor(
                     "desert_festival_difficulty",
                     difficultyMultiplier
             ));
+            incomingDamage.addPostDefenseAdjustment(DamageAdjustment.atLeast("desert_festival_minimum", 1));
         }
 
         // ── 戒指被动效果 ──
@@ -1112,6 +1120,10 @@ public class PlayerDataEventHandler {
         com.stardew.craft.farm.FarmInstanceRegistry farmRegistry = com.stardew.craft.farm.FarmInstanceRegistry.get();
         com.stardew.craft.farm.FarmInstance farm = farmRegistry.getFarmForPlayer(player.getUUID());
         packet.data().putBoolean("HasFarm", farm != null);
+        if (!data.hasMailFlag(com.stardew.craft.farm.GrandpaShrine.NOTE_READ)) {
+            var shrine = com.stardew.craft.farm.GrandpaShrine.site(farm);
+            if (shrine != null) packet.data().putLong("UnreadShrineNote", shrine.asLong());
+        }
         if (farm != null && farm.getFarmName() != null) {
             packet.data().putString("FarmName", farm.getFarmName());
         } else {
@@ -1126,7 +1138,7 @@ public class PlayerDataEventHandler {
         com.stardew.craft.mining.MiningPlayerData miningData = com.stardew.craft.mining.MiningDataManager.getPlayerData(player);
         packet.data().putInt("MaxMineFloorReached", miningData != null ? miningData.getMaxFloorReached() : 0);
         packet.data().putString("WinterStarRecipient",
-            com.stardew.craft.festival.WinterStarFestivalService.getSecretFriendId(player));
+            com.stardew.craft.festival.WinterStarFestivalService.getReminderRecipientId(player));
         packet.data().putInt("LostBooksFound",
                 com.stardew.craft.museum.LostBookService.foundCount(player));
         ListTag lostBookInteractions = new ListTag();
@@ -1160,9 +1172,9 @@ public class PlayerDataEventHandler {
                 data.getEquippedRightRingStack(),
                 data.getEquippedBootsStack(),
                 data.getEquippedTrinket(),
-                data.getEquippedHat(),
-                data.getEquippedShirt(),
-                data.getEquippedPants()
+                data.getEquippedHatStack(),
+                data.getEquippedShirtStack(),
+                data.getEquippedPantsStack()
         ));
         data.markFullSyncClean();
     }

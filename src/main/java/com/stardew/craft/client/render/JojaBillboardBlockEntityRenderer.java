@@ -25,7 +25,7 @@ public final class JojaBillboardBlockEntityRenderer implements LargeDecorBlockEn
         pose.mulPose(Axis.YP.rotationDegrees(yaw)); pose.translate(-.5, 0, -.5);
         // The approved native parts contain only the intended exposed faces.
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        for (var part : JojaBillboardModels.parts(TerrainSeasonTextures.currentTextureSet())) {
+        for (var part : JojaBillboardModels.parts(TerrainSeasonTextures.at(entity))) {
             pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
             for (var quad : part.quads()) PortVertex.putBulkData(consumer, pose.last(), quad, 1, 1, 1, 1, light, overlay);
             pose.popPose();

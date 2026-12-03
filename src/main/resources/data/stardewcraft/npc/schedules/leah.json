@@ -1,42 +1,103 @@
 {
+  "marriage_DesertFestival_1": {
+    "900": "desert @desert_festival_visit_leah_married 1 dialogue:stardewcraft.npc.schedule.leah.desertfestival_leah_marriage",
+    "2520": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "forest @leah_pond_pier 2 dialogue:stardewcraft.npc.schedule.leah.marriage_mon.000",
+    "1500": "forest @leah_south_river 2",
+    "1730": "farmhouse 0 0 0"
+  },
   "npc_id": "leah",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
   "GreenRain": {
-    "800": "saloon @saloon_indoor_entry 1"
-  },
-  "rain": {
-    "900": "leahhouse @leah_house_easel 0",
-    "1400": "leahhouse @leah_house_kitchen 1",
-    "1700": "leahhouse @leah_house_easel 0",
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "610": "forest @leah_green_rain_door 3",
+    "1300": "leahhouse @leah_green_rain_cottage 2",
     "2200": "leahhouse @leah_house_sleep 2 leah_sleep"
   },
+  "rain": {
+    "_goto": "Fri"
+  },
   "spring": {
-    "900": "leahhouse @leah_house_easel 0",
-    "1100": "forest @leah_forest_forage 3",
-    "1500": "leahhouse @leah_house_kitchen 1",
-    "1800": "saloon @leah_saloon_seat 3",
-    "2300": "leahhouse @leah_house_sleep 2 leah_sleep"
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "forest @leah_south_river 2",
+    "1500": "forest @leah_pond_pier 2 leah_draw",
+    "1830": "forest @leah_pond_west 1",
+    "1930": "leahhouse @leah_cottage_shelf 0",
+    "2200": "leahhouse @leah_cottage_table 2",
+    "2400": "leahhouse @leah_house_sleep 3 leah_sleep"
   },
   "summer": {
-    "900": "leahhouse @leah_house_easel 0",
-    "1100": "beach @leah_beach_sketch 2",
-    "1500": "leahhouse @leah_house_kitchen 1",
-    "1800": "saloon @leah_saloon_seat 3",
-    "2300": "leahhouse @leah_house_sleep 2 leah_sleep"
+    "_condition": "MAIL beachBridgeFixed",
+    "_fallback": "summer_noBridge",
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "beach @leah_tidal_pool 2 leah_draw",
+    "1900": "leahhouse @leah_cottage_shelf 0",
+    "2200": "leahhouse @leah_cottage_table 2",
+    "2400": "leahhouse @leah_house_sleep 3 leah_sleep"
   },
   "fall": {
-    "900": "leahhouse @leah_house_easel 0",
-    "1100": "forest @leah_forest_forage 3",
-    "1500": "leahhouse @leah_house_kitchen 1",
-    "1800": "saloon @leah_saloon_seat 3",
-    "2300": "leahhouse @leah_house_sleep 2 leah_sleep"
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "town @leah_river_walk 3 square_1_5_3",
+    "1900": "leahhouse @leah_cottage_shelf 0",
+    "2200": "leahhouse @leah_cottage_table 2",
+    "2400": "leahhouse @leah_house_sleep 3 leah_sleep"
   },
   "winter": {
-    "900": "leahhouse @leah_house_easel 0",
-    "1200": "leahhouse @leah_house_kitchen 1",
-    "1500": "museum @leah_museum_browse 3",
-    "1800": "saloon @leah_saloon_seat 3",
-    "2300": "leahhouse @leah_house_sleep 2 leah_sleep"
+    "_goto": "rain"
+  },
+  "Fri": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "leahhouse @leah_house_easel 0",
+    "1400": "leahhouse @leah_cottage_books 0",
+    "1600": "saloon @leah_saloon_round_table 1",
+    "2340": "leahhouse @leah_house_sleep 3 leah_sleep"
+  },
+  "Sat": {
+    "_goto": "Fri"
+  },
+  "summer_noBridge": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "beach @leah_beach_shore 2 leah_draw",
+    "1900": "leahhouse @leah_cottage_shelf 0",
+    "2200": "leahhouse @leah_cottage_table 2",
+    "2400": "leahhouse @leah_house_sleep 3 leah_sleep"
+  },
+  "Mon": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1100": "seedshop @leah_shop_shelf 0 square_3_1_0",
+    "1700": "leahhouse @leah_cottage_shelf 0",
+    "2200": "leahhouse @leah_cottage_table 2",
+    "2400": "leahhouse @leah_house_sleep 3 leah_sleep"
+  },
+  "winter_15": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1200": "leahhouse @leah_house_easel 0",
+    "1400": "leahhouse @leah_cottage_books 0",
+    "1600": "beach @night_market_day1_leah 0 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.leah",
+    "2340": "leahhouse @leah_house_sleep 3 leah_sleep"
+  },
+  "spring_16": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "900": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "1030": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.leah.spring_16.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.leah.spring_16.001",
+    "1600": "saloon @leah_saloon_round_table 1",
+    "2340": "leahhouse @leah_house_sleep 3 leah_sleep"
+  },
+  "DesertFestival_1": {
+    "600": "leahhouse @leah_cottage_sculpt 3",
+    "700": "leahhouse @leah_cottage_sculpt 3 leah_sculpt",
+    "900": "desert @desert_festival_visit_leah 1 dialogue:stardewcraft.npc.schedule.leah.desert_festival",
+    "2530": "leahhouse @leah_house_sleep 3 leah_sleep"
   }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/mine/dug_dark",
+    "particle": "stardewcraft:block/mine/dug_dark"
+  }
+}

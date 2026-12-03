@@ -1,0 +1,20 @@
+{
+  "parent": "stardewcraft:block/decor/wizard_couch/held_dyed",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/wizard_couch/held_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/wizard_couch_frame",
+        "layer1": "stardewcraft:item/wizard_couch_panel"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/wizard_couch_particle"
+  }
+}

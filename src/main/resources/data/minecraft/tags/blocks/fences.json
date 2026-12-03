@@ -1,4 +1,7 @@
 {
   "replace": false,
-  "values": ["stardewcraft:material_template_fence"]
+  "values": [
+    "stardewcraft:material_template_fence",
+    "stardewcraft:palm_planks_fence"
+  ]
 }

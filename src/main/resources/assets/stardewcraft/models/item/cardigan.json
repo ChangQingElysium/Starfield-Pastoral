@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/cardigan",
+    "layer1": "stardewcraft:item/cardigan_dye"
+  }
+}

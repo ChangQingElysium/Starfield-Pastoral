@@ -1,68 +1,77 @@
 {
   "npc_id": "vincent",
   "override_vanilla": true,
-  "_format": "time -> \"location @namedPointId facing [behavior]\"",
-
+  "9": {
+    "_goto": "spring"
+  },
+  "23": {
+    "_goto": "spring"
+  },
   "GreenRain": {
-    "610": "samhouse @vincent_samhouse_play 0"
+    "610": "samhouse @vincent_lounge_walk 3"
   },
-
+  "DesertFestival_3": {
+    "700": "samhouse @vincent_breakfast 0",
+    "900": "desert @desert_festival_visit_vincent 1 square_1_3_1 dialogue:stardewcraft.npc.schedule.vincent.desertfestival_vincent",
+    "2350": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
+  },
   "rain": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1400": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "900": "samhouse @vincent_breakfast 0",
+    "1100": "samhouse @vincent_lounge_play 2 vincent_play",
+    "1400": "samhouse @vincent_lounge_walk 2 square_3_3",
+    "1700": "samhouse @jodi_kitchen_table 3",
+    "1900": "samhouse @vincent_samhouse_play 2 vincent_play",
+    "2000": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
   },
-
   "summer": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1100": "beach @vincent_beach_play 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "900": "samhouse @vincent_breakfast 0",
+    "1100": "samhouse @vincent_lounge_play 2 vincent_play",
+    "1340": "beach @vincent_beach_play 2 vincent_beach",
+    "1900": "samhouse @vincent_breakfast 0",
+    "2100": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
   },
-
+  "spring_11": {
+    "900": "samhouse @vincent_breakfast 0 dialogue:stardewcraft.npc.schedule.vincent.spring_11.000",
+    "1130": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.vincent.spring_11.001",
+    "1330": "hospital @sam_schedule_27 1 dialogue:stardewcraft.npc.schedule.vincent.spring_11.002",
+    "1600": "samhouse @vincent_samhouse_play 2 vincent_play",
+    "2000": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
+  },
+  "winter_16": {
+    "900": "samhouse @vincent_breakfast 0",
+    "1100": "samhouse @vincent_lounge_play 2 vincent_play",
+    "1400": "town @vincent_town_meadow 2 square_5_3",
+    "1630": "beach @night_market_day2_vincent 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.vincent",
+    "2330": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
+  },
   "Tue": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1030": "museum @vincent_museum_read 3",
-    "1400": "town @vincent_town_playground 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "900": "archaeologyhouse @vincent_museum_read 1 vincent_read_right",
+    "1400": "town @vincent_riverbank 3",
+    "1620": "town @vincent_home_pavement 1",
+    "1740": "samhouse @vincent_breakfast 0",
+    "2000": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
   },
-
   "Wed": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1030": "museum @vincent_museum_read 3",
-    "1400": "town @vincent_town_playground 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "_goto": "Tue"
   },
-
   "Fri": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1030": "museum @vincent_museum_read 3",
-    "1400": "town @vincent_town_playground 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "_goto": "Tue"
   },
-
   "Sat": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1100": "town @vincent_town_playground 2",
-    "1500": "town @vincent_town_walk 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "1010": "town @vincent_tree_lawn 1",
+    "1200": "town @vincent_town_playground 1 square_5_3",
+    "1700": "town @vincent_willow_lane_turn 1",
+    "2000": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
   },
-
   "spring": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1200": "town @vincent_town_playground 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "900": "samhouse @vincent_breakfast 0",
+    "1100": "samhouse @vincent_lounge_play 2 vincent_play",
+    "1400": "town @vincent_town_meadow 2 square_5_3",
+    "1700": "samhouse @jodi_kitchen_table 3",
+    "1900": "samhouse @vincent_samhouse_play 2 vincent_play",
+    "2000": "samhouse @vincent_samhouse_sleep 3 vincent_sleep"
   },
-
   "default": {
-    "900": "samhouse @vincent_samhouse_play 0",
-    "1200": "town @vincent_town_playground 2",
-    "1700": "samhouse @vincent_samhouse_kitchen 2",
-    "2000": "samhouse @vincent_samhouse_sleep 2"
+    "_goto": "spring"
   }
 }

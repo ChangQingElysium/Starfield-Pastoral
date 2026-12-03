@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/decor/penny/ochre_potted_tree/whole",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/ochre_potted_tree/whole"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/ochre_potted_tree"
+      }
+    }
+  }
+}

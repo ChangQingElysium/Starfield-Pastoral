@@ -124,17 +124,33 @@ public final class NativeBatRenderer extends EntityRenderer<MineBatEntity> {
         PortVertex.mulPose(stack, death);
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
         var consumer = buffers.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
+        drawMesh(model, matrices, stack, consumer, light, overlay, entity.deepRed() ? 0 : 255);
+        stack.popPose();
+        super.render(entity, yaw, partialTick, stack, buffers, light);
+    }
+
+    /** Draw the ordinary bat's flight clip on an event-owned path without spawning a hostile mob. */
+    public void drawFlying(double time, PoseStack stack, MultiBufferSource buffers, int light) {
+        var model = loaded.get("bat");
+        if (model == null) return;
+        if (posedModel != model) { posedModel = model; pose = new NativeNpcPose(model); }
+        NativeBatMotion.sample(pose, MineBatEntity.FLY, time);
+        drawMesh(model, pose.matrices(), stack, buffers.getBuffer(RenderType.entityCutout(texture("bat"))),
+                light, OverlayTexture.NO_OVERLAY, 255);
+    }
+
+    private void drawMesh(NativeNpcModel model, org.joml.Matrix4f[] matrices, PoseStack stack,
+                          com.mojang.blaze3d.vertex.VertexConsumer consumer, int light, int overlay, int greenBlue) {
         for (var quad : model.quads()) {
             normal.set(quad.normal());
             matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
             for (var v : quad.vertices()) {
                 matrices[quad.bone()].transformPosition(vertex.set(v[0], v[1], v[2]));
                 PortVertex.of(consumer).addVertex(stack.last().pose(), vertex.x, vertex.y, vertex.z)
-                        .setColor(255, entity.deepRed() ? 0 : 255, entity.deepRed() ? 0 : 255, 255).setUv(v[3], v[4]).setOverlay(overlay).setLight(light)
+                        .setColor(255, greenBlue, greenBlue, 255).setUv(v[3], v[4]).setOverlay(overlay).setLight(light)
                         .setNormal(stack.last(), normal.x, normal.y, normal.z).endVertex();
             }
         }
-        stack.popPose();
-        super.render(entity, yaw, partialTick, stack, buffers, light);
+
     }
 }

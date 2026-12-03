@@ -1,0 +1,74 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/trout_derby/pavilion",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "name": "rail_east_24",
+      "from": [
+        11,
+        4,
+        -1
+      ],
+      "to": [
+        14,
+        6.5,
+        22
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.8125,
+            0.78125,
+            2.53125,
+            0.84375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5625,
+            0.78125,
+            2.65625,
+            0.84375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.6875,
+            0.78125,
+            3.40625,
+            0.84375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.4375,
+            0.78125,
+            3.53125,
+            1.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.5625,
+            0.78125,
+            3.65625,
+            1.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

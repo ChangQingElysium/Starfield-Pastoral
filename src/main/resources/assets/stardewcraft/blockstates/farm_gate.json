@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "mount=x,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_double_closed"
+    },
+    "mount=x,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_double_open"
+    },
+    "mount=z,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_double_closed",
+      "y": 90
+    },
+    "mount=z,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_double_open",
+      "y": 90
+    },
+    "mount=east,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_east_closed"
+    },
+    "mount=east,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_east_open"
+    },
+    "mount=west,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_west_closed"
+    },
+    "mount=west,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_west_open"
+    },
+    "mount=north,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_west_closed",
+      "y": 90
+    },
+    "mount=north,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_west_open",
+      "y": 90
+    },
+    "mount=south,open=false": {
+      "model": "stardewcraft:block/decor/farm_gate_east_closed",
+      "y": 90
+    },
+    "mount=south,open=true": {
+      "model": "stardewcraft:block/decor/farm_gate_east_open",
+      "y": 90
+    },
+    "mount=free,open=false": {
+      "model": "stardewcraft:block/decor/wood_fence_post"
+    },
+    "mount=free,open=true": {
+      "model": "stardewcraft:block/decor/wood_fence_post"
+    }
+  }
+}

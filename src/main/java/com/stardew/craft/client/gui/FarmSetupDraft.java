@@ -5,6 +5,7 @@ import com.stardew.craft.api.v1.farm.StardewFarmSelectionOptions;
 import com.stardew.craft.network.payload.FarmSelectionSubmitPayload;
 import net.minecraft.resources.ResourceLocation;
 
+import com.stardew.craft.item.cosmetic.StartingClothing;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ final class FarmSetupDraft {
     final Map<ResourceLocation, Boolean> options = new HashMap<>();
     String farmName = "", preferredName = "", favoriteThing = "";
     String petVariant = "stardewcraft:cat0", petName = "";
+    String shirtId = StartingClothing.DEFAULT_SHIRT, pantsId = StartingClothing.DEFAULT_PANTS;
     int selected;
     boolean male = true, forceCancelPending;
 
@@ -56,6 +58,6 @@ final class FarmSetupDraft {
     FarmSelectionSubmitPayload payload() {
         if (!missingField(false).isEmpty()) throw new IllegalStateException("Incomplete farm setup");
         return new FarmSelectionSubmitPayload(layout().id().toString(), farmName.trim(), forceCancelPending,
-                preferredName.trim(), favoriteThing.trim(), male, Map.copyOf(configurations.get(layout().id())), petVariant, petName.trim());
+                preferredName.trim(), favoriteThing.trim(), male, Map.copyOf(configurations.get(layout().id())), petVariant, petName.trim(), shirtId, pantsId);
     }
 }

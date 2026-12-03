@@ -1,0 +1,1733 @@
+{
+  "id": "community_center_reopening",
+  "legacy_ids": [
+    "191393"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "area_min": [
+      -31,
+      62,
+      -73
+    ],
+    "area_max": [
+      74,
+      83,
+      -7
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "community_center_reopening"
+    },
+    {
+      "type": "is_host"
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    },
+    {
+      "type": "mail",
+      "id": "ccFishTank"
+    },
+    {
+      "type": "mail",
+      "id": "ccBulletin"
+    },
+    {
+      "type": "mail",
+      "id": "ccPantry"
+    },
+    {
+      "type": "mail",
+      "id": "ccVault"
+    },
+    {
+      "type": "mail",
+      "id": "ccBoilerRoom"
+    },
+    {
+      "type": "mail",
+      "id": "ccCraftsRoom"
+    },
+    {
+      "type": "not_mail",
+      "id": "JojaMember"
+    },
+    {
+      "type": "not_mail",
+      "id": "jojaFishTank"
+    },
+    {
+      "type": "not_mail",
+      "id": "jojaPantry"
+    },
+    {
+      "type": "not_mail",
+      "id": "jojaVault"
+    },
+    {
+      "type": "not_mail",
+      "id": "jojaBoilerRoom"
+    },
+    {
+      "type": "not_mail",
+      "id": "jojaCraftsRoom"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "add_conversation_topic",
+      "id": "cc_Complete",
+      "days": 4
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "lewis"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "gus"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "emily"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "pierre"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "caroline"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "willy"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "george"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "robin"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "clint"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "demetrius"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "gunther"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "jas"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "evelyn"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "marnie"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "morris"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_JUNIMO_STAR_SONG"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "lewis",
+      "npc_id": "lewis",
+      "facing": 180,
+      "x": 54.5,
+      "y": 66,
+      "z": -36.5,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "evelyn",
+      "npc_id": "evelyn",
+      "facing": 180,
+      "x": 58.5,
+      "y": 66,
+      "z": -46.5,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "vincent",
+      "npc_id": "vincent",
+      "facing": -90,
+      "x": 48.5,
+      "y": 66,
+      "z": -43.5,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "jas",
+      "npc_id": "jas",
+      "facing": 90,
+      "x": 60.5,
+      "y": 66,
+      "z": -45.5,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "marnie",
+      "npc_id": "marnie",
+      "facing": 0,
+      "x": 55.5,
+      "y": 66,
+      "z": -46.5,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "yaw": 159.13,
+      "pitch": 5.07,
+      "ticks": 0,
+      "x": 59,
+      "y": 67.1,
+      "z": -33,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "jas",
+      "anim": "park_skip",
+      "loop": true
+    },
+    {
+      "cmd": "animate",
+      "actor": "marnie",
+      "anim": "ceremony_dance",
+      "loop": true
+    },
+    {
+      "cmd": "animate",
+      "actor": "evelyn",
+      "anim": "ceremony_wave",
+      "loop": true
+    },
+    {
+      "cmd": "ceremony_balloons"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 14
+    },
+    {
+      "cmd": "pause",
+      "ticks": 28
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "lewis",
+        "x": 54.5,
+        "y": 66,
+        "z": -46.5,
+        "relative": false
+      }
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "vincent",
+      "x": 51.5,
+      "y": 66,
+      "z": -44.5,
+      "relative": false
+    },
+    {
+      "cmd": "skippable"
+    },
+    {
+      "cmd": "jump",
+      "actor": "vincent",
+      "strength": 0.3
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "vincent",
+      "speed": 0.0834,
+      "x": 55.5,
+      "y": 66,
+      "z": -39.5,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "yaw": 160.07,
+      "pitch": 3.66,
+      "ticks": 42,
+      "x": 57.8,
+      "y": 66.7,
+      "z": -35.4,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 38
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "jas"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "vincent"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "evelyn"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "marnie"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "lewis"
+    },
+    {
+      "cmd": "teleport_cc"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "lewis",
+      "npc_id": "lewis",
+      "facing": 0,
+      "x": 32.5,
+      "y": 1,
+      "z": 10.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "gus",
+      "npc_id": "gus",
+      "facing": 0,
+      "x": 5.5,
+      "y": 1,
+      "z": 5.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "pam",
+      "npc_id": "pam",
+      "facing": 0,
+      "x": 8.5,
+      "y": 1,
+      "z": 9.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "emily",
+      "npc_id": "emily",
+      "facing": 0,
+      "x": 16.5,
+      "y": 1,
+      "z": 19.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "pierre",
+      "npc_id": "pierre",
+      "facing": 0,
+      "x": 24.5,
+      "y": 1,
+      "z": 11.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "caroline",
+      "npc_id": "caroline",
+      "facing": 0,
+      "x": 24.5,
+      "y": 1,
+      "z": 9.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "jodi",
+      "npc_id": "jodi",
+      "facing": 0,
+      "x": 25.5,
+      "y": 1,
+      "z": 11.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "willy",
+      "npc_id": "willy",
+      "facing": 0,
+      "x": 40.5,
+      "y": 1,
+      "z": 10.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "george",
+      "npc_id": "george",
+      "facing": 0,
+      "x": 42.5,
+      "y": 1,
+      "z": 18.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "robin",
+      "npc_id": "robin",
+      "facing": 0,
+      "x": 10.5,
+      "y": 1,
+      "z": 25.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "clint",
+      "npc_id": "clint",
+      "facing": 0,
+      "x": 46.5,
+      "y": 1,
+      "z": 13.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "demetrius",
+      "npc_id": "demetrius",
+      "facing": 0,
+      "x": 46.5,
+      "y": 1,
+      "z": 5.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "gunther",
+      "npc_id": "gunther",
+      "facing": 0,
+      "x": 24.5,
+      "y": 1,
+      "z": 17.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "camera",
+      "yaw": 143.13,
+      "pitch": 14.79,
+      "ticks": 0,
+      "x": 8,
+      "y": 1.7,
+      "z": 9,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 14
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "gus",
+        "x": 3.5,
+        "y": 1,
+        "z": 5.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "pam",
+        "x": 8.5,
+        "y": 1,
+        "z": 8.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "willy",
+        "x": 42.5,
+        "y": 1,
+        "z": 10.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "emily",
+        "x": 18.5,
+        "y": 1,
+        "z": 19.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "robin",
+        "x": 11.5,
+        "y": 1,
+        "z": 25.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "clint",
+        "x": 45.5,
+        "y": 1,
+        "z": 13.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "pause",
+      "ticks": 52
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "gus",
+        "x": 7.5,
+        "y": 1,
+        "z": 5.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "camera",
+      "yaw": 141.34,
+      "pitch": 10.79,
+      "ticks": 44,
+      "x": 10,
+      "y": 1.7,
+      "z": 10,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "camera",
+      "yaw": -135.0,
+      "pitch": 14.15,
+      "ticks": 0,
+      "x": 38.5,
+      "y": 1.65,
+      "z": 13,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 14
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "willy",
+        "x": 39.5,
+        "y": 1,
+        "z": 10.5,
+        "relative": false,
+        "anchor": "cc_interior"
+      }
+    },
+    {
+      "cmd": "pause",
+      "ticks": 46
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "facing": 180,
+      "x": 32.5,
+      "y": 1,
+      "z": 21.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "camera",
+      "yaw": 153.43,
+      "pitch": 13.58,
+      "ticks": 0,
+      "x": 35.5,
+      "y": 2.5,
+      "z": 17,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 14
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 32.5,
+      "y": 1,
+      "z": 11.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "face_actor": "fake_player"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.cc_ceremony.reopening.welcome"
+    },
+    {
+      "cmd": "emote",
+      "actor": "lewis",
+      "emote": "happy"
+    },
+    {
+      "cmd": "set_actor_hand",
+      "actor": "lewis",
+      "item": "stardewcraft:stardew_hero_trophy"
+    },
+    {
+      "cmd": "animate",
+      "actor": "lewis",
+      "anim": "ceremony_offer"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "lewis",
+      "text": "event.cc_ceremony.reopening.honor"
+    },
+    {
+      "cmd": "stardew_hero_prize"
+    },
+    {
+      "cmd": "set_actor_hand",
+      "actor": "lewis",
+      "item": "minecraft:air"
+    },
+    {
+      "cmd": "animate",
+      "actor": "lewis",
+      "anim": "idle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 26
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "event.cc_ceremony.reopening.grumble"
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "lewis",
+      "text": "event.cc_ceremony.reopening.who",
+      "ticks": 40
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.reopening.sales"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:door_close"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "morris",
+      "npc_id": "morris",
+      "facing": 180,
+      "x": 32.5,
+      "y": 1,
+      "z": 22.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "lewis",
+      "text": "event.cc_ceremony.reopening.morris",
+      "ticks": 40
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "lewis",
+      "face_actor": "morris"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "face_actor": "morris"
+    },
+    {
+      "cmd": "camera",
+      "yaw": 131.63,
+      "pitch": 12.37,
+      "ticks": 0,
+      "x": 36.5,
+      "y": 2.2,
+      "z": 19,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "morris",
+      "x": 32.5,
+      "y": 1,
+      "z": 14.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "morris",
+      "face_actor": "pierre"
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "morris",
+      "text": "event.cc_ceremony.reopening.surprise",
+      "ticks": 40
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "morris",
+      "text": "event.cc_ceremony.reopening.customers"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "pierre",
+      "x": 24.5,
+      "y": 1,
+      "z": 14.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "pierre",
+      "x": 28.5,
+      "y": 1,
+      "z": 14.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "face_actor": "morris"
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "pierre",
+      "text": "event.cc_ceremony.reopening.feels",
+      "ticks": 40
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "pierre",
+      "x": 30.75,
+      "y": 1,
+      "z": 14.5,
+      "relative": false,
+      "anchor": "cc_interior"
+    },
+    {
+      "cmd": "question",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.cc_ceremony.reopening.decision.reason",
+          "commands": [
+            {
+              "cmd": "text_above_head",
+              "actor": "morris",
+              "text": "event.cc_ceremony.reopening.scoff",
+              "ticks": 40
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.reopening.sale"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.refuse"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "pierre",
+              "text": "event.cc_ceremony.reopening.gather",
+              "ticks": 40
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 14
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "pam"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "gus"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "robin"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "emily"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "willy"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "jodi"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "caroline"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "clint"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "demetrius"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "gunther"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "george"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "pam",
+              "npc_id": "pam",
+              "facing": 0,
+              "x": 28.5,
+              "y": 1,
+              "z": 15.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "gus",
+              "npc_id": "gus",
+              "facing": 0,
+              "x": 28.5,
+              "y": 1,
+              "z": 14.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "robin",
+              "npc_id": "robin",
+              "facing": 0,
+              "x": 36.5,
+              "y": 1,
+              "z": 15.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "emily",
+              "npc_id": "emily",
+              "facing": 0,
+              "x": 29.5,
+              "y": 1,
+              "z": 9.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "willy",
+              "npc_id": "willy",
+              "facing": 0,
+              "x": 35.5,
+              "y": 1,
+              "z": 16.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "jodi",
+              "npc_id": "jodi",
+              "facing": 0,
+              "x": 36.5,
+              "y": 1,
+              "z": 9.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "caroline",
+              "npc_id": "caroline",
+              "facing": 0,
+              "x": 35.5,
+              "y": 1,
+              "z": 9.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "clint",
+              "npc_id": "clint",
+              "facing": 0,
+              "x": 37.5,
+              "y": 1,
+              "z": 13.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "demetrius",
+              "npc_id": "demetrius",
+              "facing": 0,
+              "x": 35.5,
+              "y": 1,
+              "z": 14.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "gunther",
+              "npc_id": "gunther",
+              "facing": 0,
+              "x": 30.5,
+              "y": 1,
+              "z": 18.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "spawn_actor",
+              "actor": "george",
+              "npc_id": "george",
+              "facing": 0,
+              "x": 28.5,
+              "y": 1,
+              "z": 16.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "gus",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "emily",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "willy",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "jodi",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "caroline",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "clint",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "demetrius",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "gunther",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "george",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "camera",
+              "yaw": 149.04,
+              "pitch": 18.23,
+              "ticks": 0,
+              "x": 34,
+              "y": 2.8,
+              "z": 18.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "fade",
+              "mode": "in",
+              "ticks": 14
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_BOX_SONG"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.memory"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "george"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.crossword"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "george",
+              "text": "event.cc_ceremony.reopening.old_days",
+              "ticks": 40
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "emily"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.banner"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "emily",
+              "text": "event.cc_ceremony.reopening.festival"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "willy"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "pierre",
+              "text": "event.cc_ceremony.reopening.willy",
+              "ticks": 40
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "willy",
+              "text": "event.cc_ceremony.reopening.me",
+              "ticks": 40
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.crab"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "willy",
+              "text": "event.cc_ceremony.reopening.experiment"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.feast"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "gus"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "gus",
+              "text": "event.cc_ceremony.reopening.butter"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "robin",
+              "text": "event.cc_ceremony.reopening.mmm",
+              "ticks": 40
+            },
+            {
+              "cmd": "stop_music"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.reopening.together"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "morris"
+            },
+            {
+              "cmd": "jump",
+              "actor": "morris",
+              "strength": 0.3
+            },
+            {
+              "cmd": "pause",
+              "ticks": 14
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "pierre",
+              "text": "event.cc_ceremony.reopening.who_joins",
+              "ticks": 40
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pierre",
+              "face_actor": "george"
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_SPRINGTOWN"
+            },
+            {
+              "cmd": "camera",
+              "yaw": 164.05,
+              "pitch": 21.31,
+              "ticks": 0,
+              "x": 30,
+              "y": 1.9,
+              "z": 19,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "george",
+              "text": "event.cc_ceremony.reopening.george"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "demetrius",
+              "text": "event.cc_ceremony.reopening.demetrius",
+              "ticks": 40
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "jodi",
+              "text": "event.cc_ceremony.reopening.jodi",
+              "ticks": 40
+            },
+            {
+              "cmd": "camera",
+              "yaw": -159.54,
+              "pitch": 14.28,
+              "ticks": 0,
+              "x": 32,
+              "y": 2.5,
+              "z": 19.7,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "jump",
+              "actor": "morris",
+              "strength": 0.3
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "gus",
+              "text": "event.cc_ceremony.reopening.gus",
+              "ticks": 40
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "gunther",
+              "text": "event.cc_ceremony.reopening.gunther",
+              "ticks": 40
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "robin",
+              "text": "event.cc_ceremony.reopening.robin",
+              "ticks": 40
+            },
+            {
+              "cmd": "camera",
+              "yaw": -140.36,
+              "pitch": 15.02,
+              "ticks": 0,
+              "x": 29.6,
+              "y": 2,
+              "z": 18,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.reopening.defeat"
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "morris",
+              "speed": 0.09,
+              "x": 32.5,
+              "y": 1,
+              "z": 22.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:door_close"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "morris"
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 14
+            },
+            {
+              "cmd": "object_dialogue",
+              "text": "event.cc_ceremony.reopening.farewell"
+            }
+          ]
+        },
+        {
+          "text": "event.cc_ceremony.reopening.decision.fight",
+          "commands": [
+            {
+              "cmd": "camera",
+              "yaw": 133.15,
+              "pitch": 11.85,
+              "ticks": 0,
+              "x": 34.8,
+              "y": 1.8,
+              "z": 17.5,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "morris",
+              "text": "event.cc_ceremony.punch.laugh",
+              "ticks": 40
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.punch.sale"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "pierre",
+              "ticks": 12
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.punch.resolve"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.punch.propose"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.punch.primitive"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.punch.coward"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "morris",
+              "ticks": 12
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.punch.insult"
+            },
+            {
+              "cmd": "animate",
+              "actor": "morris",
+              "anim": "ceremony_swing"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": 0.2,
+              "ticks": 3
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:clubhit"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "pierre",
+              "ticks": 4,
+              "amplitude": 0.075
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": -0.2,
+              "ticks": 5
+            },
+            {
+              "cmd": "jump",
+              "actor": "caroline",
+              "strength": 0.3
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "caroline",
+              "text": "event.cc_ceremony.punch.caroline",
+              "ticks": 40
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "caroline",
+              "face_actor": "pierre"
+            },
+            {
+              "cmd": "camera",
+              "yaw": 130.05,
+              "pitch": 9.94,
+              "ticks": 0,
+              "x": 35.1,
+              "y": 1.45,
+              "z": 17.4,
+              "relative": false,
+              "anchor": "cc_interior"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "george",
+              "text": "event.cc_ceremony.punch.george",
+              "ticks": 40
+            },
+            {
+              "cmd": "animate",
+              "actor": "morris",
+              "anim": "ceremony_swing"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": 0.2,
+              "ticks": 3
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:clubhit"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "pierre",
+              "ticks": 4,
+              "amplitude": 0.075
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": -0.2,
+              "ticks": 5
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "morris",
+              "text": "event.cc_ceremony.punch.produce"
+            },
+            {
+              "cmd": "animate",
+              "actor": "morris",
+              "anim": "ceremony_swing"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": 0.2,
+              "ticks": 3
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:clubhit"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "pierre",
+              "ticks": 4,
+              "amplitude": 0.075
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "towards_actor": "pierre",
+              "distance": -0.2,
+              "ticks": 5
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pierre",
+              "text": "event.cc_ceremony.punch.quantity"
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "george",
+              "text": "event.cc_ceremony.punch.finish",
+              "ticks": 40
+            },
+            {
+              "cmd": "animate",
+              "actor": "pierre",
+              "anim": "ceremony_uppercut"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 9
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "pierre",
+              "towards_actor": "morris",
+              "distance": 0.2,
+              "ticks": 3
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:clubhit"
+            },
+            {
+              "cmd": "animate",
+              "actor": "morris",
+              "anim": "ceremony_recoil"
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "pierre",
+              "towards_actor": "morris",
+              "distance": -0.2,
+              "ticks": 5
+            },
+            {
+              "cmd": "jump",
+              "actor": "morris",
+              "strength": 0.7,
+              "visual_height": 2.5
+            },
+            {
+              "cmd": "position_offset",
+              "actor": "morris",
+              "x": 1.9,
+              "z": -0.55,
+              "ticks": 7
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:club_smash"
+            },
+            {
+              "cmd": "remove_actor",
+              "actor": "morris"
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "minecraft:block.wood.break"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 14
+            },
+            {
+              "cmd": "object_dialogue",
+              "text": "event.cc_ceremony.punch.farewell"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "lewis"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "gus"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "emily"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "pierre"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "caroline"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "willy"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "george"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "robin"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "clint"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "demetrius"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "gunther"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "jas"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "evelyn"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "marnie"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "morris"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "place_player",
+      "x": 54.5,
+      "y": 66,
+      "z": -48.5,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

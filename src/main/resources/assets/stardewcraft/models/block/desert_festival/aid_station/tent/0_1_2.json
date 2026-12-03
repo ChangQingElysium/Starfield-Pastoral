@@ -1,0 +1,70 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/wood_particle"
+  },
+  "elements": [
+    {
+      "name": "右门柱",
+      "from": [
+        11.2,
+        -16.0,
+        1.25
+      ],
+      "to": [
+        12.4,
+        16.8,
+        2.8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.90625,
+            6.75,
+            7.9375,
+            7.78125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            7.96875,
+            6.75,
+            8.0,
+            7.78125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.03125,
+            6.75,
+            8.0625,
+            7.78125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            8.09375,
+            6.75,
+            8.125,
+            7.78125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            8.15625,
+            6.75,
+            8.1875,
+            6.78125
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -15,11 +15,16 @@ record TownDoorViewArea(int x, int y, int width, int height, int screenWidth, in
 
     static TownDoorViewArea project(Vec3 center, double doorWidth, Matrix4f view, Matrix4f projection,
                                     int width, int height) {
+        return project(center, new Vec3(doorWidth * .5, 0, 0), 1, view, projection, width, height);
+    }
+
+    static TownDoorViewArea project(Vec3 center, Vec3 halfSpan, double halfHeight, Matrix4f view,
+                                    Matrix4f projection, int width, int height) {
         Matrix4f transform = new Matrix4f(projection).mul(view);
         float minX = width, minY = height, maxX = 0, maxY = 0;
         for (int side = -1; side <= 1; side += 2) for (int top = -1; top <= 1; top += 2) {
-            Vector4f point = transform.transform(new Vector4f((float) (center.x + side * doorWidth * .5),
-                    (float) (center.y + top), (float) center.z, 1));
+            Vector4f point = transform.transform(new Vector4f((float) (center.x + side * halfSpan.x),
+                    (float) (center.y + top * halfHeight), (float) (center.z + side * halfSpan.z), 1));
             // Near-plane crossings need the original frustum; do not divide by a tiny/negative W.
             if (!point.isFinite() || point.w <= .1f || point.z < -point.w) return full(width, height);
             float px = (point.x / point.w + 1) * .5f * width;

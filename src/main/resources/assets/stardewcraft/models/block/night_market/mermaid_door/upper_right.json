@@ -1,0 +1,292 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/night_market/mermaid_door",
+    "particle": "stardewcraft:block/night_market/mermaid_door_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        14,
+        0,
+        0.04999999999999982
+      ],
+      "to": [
+        16,
+        16,
+        2.9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.25,
+            0.25,
+            0.75,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            0.25,
+            2.0,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "north": {
+          "uv": [
+            2.5,
+            0.25,
+            3.0,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            0.25,
+            4.25,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            8.75,
+            12.25,
+            9.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0.04999999999999982
+      ],
+      "to": [
+        2,
+        16,
+        2.9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.75,
+            0.25,
+            5.25,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            0.25,
+            6.5,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "north": {
+          "uv": [
+            7.0,
+            0.25,
+            7.5,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            0.25,
+            8.75,
+            4.25
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            11.75,
+            8.75,
+            12.25,
+            9.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        14,
+        0.04999999999999982
+      ],
+      "to": [
+        14,
+        16,
+        2.9
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.25,
+            13.0,
+            4.25,
+            13.5
+          ],
+          "texture": "#art"
+        },
+        "north": {
+          "uv": [
+            4.75,
+            13.0,
+            7.75,
+            13.5
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            11.75,
+            3.25,
+            12.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            3.75,
+            11.75,
+            6.75,
+            12.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        0.75
+      ],
+      "to": [
+        14,
+        14,
+        2.2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            9.25,
+            0.25,
+            12.25,
+            3.75
+          ],
+          "texture": "#art"
+        },
+        "north": {
+          "uv": [
+            12.75,
+            0.25,
+            15.75,
+            3.75
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "from": [
+        5.25,
+        3,
+        2.2
+      ],
+      "to": [
+        10.75,
+        8.5,
+        2.7
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            10.25,
+            8.75,
+            10.5,
+            10.25
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            8.75,
+            11.25,
+            10.25
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            14.25,
+            1.75,
+            14.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            2.25,
+            14.25,
+            3.75,
+            14.5
+          ],
+          "texture": "#art",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0,
+        2.7
+      ],
+      "to": [
+        13,
+        10,
+        2.78
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            8.75,
+            9.75,
+            11.25
+          ],
+          "texture": "#art",
+          "forge_data": {
+            "block_light": 7
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "shots": [
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_0.png",
+      "ticks": 110
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_1.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_2_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_2_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_2_over_7_9.png",
+      "ticks": 2
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_2.png",
+      "ticks": 129
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_3.png",
+      "ticks": 80
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_7.png",
+      "ticks": 20,
+      "columns": 5,
+      "rows": 4,
+      "frames": 20
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_8.png",
+      "ticks": 64,
+      "columns": 8,
+      "rows": 8,
+      "frames": 64
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_3.png",
+      "ticks": 46
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_4.png",
+      "ticks": 108
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_4_over_7_5.png",
+      "ticks": 34
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_4.png",
+      "ticks": 96
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_13.png",
+      "ticks": 40
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_14.png",
+      "ticks": 14,
+      "columns": 4,
+      "rows": 4,
+      "frames": 14
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_15.png",
+      "ticks": 18
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_16.png",
+      "ticks": 14,
+      "columns": 4,
+      "rows": 4,
+      "frames": 14
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_17.png",
+      "ticks": 18
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_18.png",
+      "ticks": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_19.png",
+      "ticks": 40
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_20.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_21.png",
+      "ticks": 60,
+      "columns": 8,
+      "rows": 8,
+      "frames": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_22.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_23.png",
+      "ticks": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_7_24.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_6_over_7_7.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 2
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_7.png",
+      "ticks": 69
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/7_4.png",
+      "ticks": 100
+    }
+  ],
+  "loves": [
+    "alex",
+    "abigail",
+    "sebastian",
+    "dwarf",
+    "shane",
+    "sandy"
+  ],
+  "dislikes": [
+    "penny",
+    "krobus",
+    "wizard",
+    "george",
+    "evelyn",
+    "harvey",
+    "lewis",
+    "vincent",
+    "kent",
+    "emily",
+    "linus",
+    "jas",
+    "leah",
+    "elliott"
+  ]
+}

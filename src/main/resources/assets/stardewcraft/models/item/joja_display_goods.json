@@ -1,0 +1,149 @@
+{
+  "parent": "stardewcraft:item/joja_goods/orange_flat_pack",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "stardewcraft:item/joja_goods/red_flat_pack"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "stardewcraft:item/joja_goods/yellow_carton"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "stardewcraft:item/joja_goods/magenta_carton"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 4
+      },
+      "model": "stardewcraft:item/joja_goods/blue_long_box"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "stardewcraft:item/joja_goods/dark_carton"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "stardewcraft:item/joja_goods/red_bag"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "stardewcraft:item/joja_goods/green_jar"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 8
+      },
+      "model": "stardewcraft:item/joja_goods/purple_jar"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "stardewcraft:item/joja_goods/silver_can"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "stardewcraft:item/joja_goods/olive_tin"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "stardewcraft:item/joja_goods/orange_tin"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "stardewcraft:item/joja_goods/cyan_can"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "stardewcraft:item/joja_goods/pink_can"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "stardewcraft:item/joja_goods/red_can"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "stardewcraft:item/joja_goods/green_bottle"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "stardewcraft:item/joja_goods/cyan_flat_pack_a"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "stardewcraft:item/joja_goods/cyan_flat_pack_b"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "stardewcraft:item/joja_goods/cyan_flat_pack_c"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "stardewcraft:item/joja_goods/green_flat_pack_a"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "stardewcraft:item/joja_goods/green_flat_pack_b"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "stardewcraft:item/joja_goods/green_flat_pack_c"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "stardewcraft:item/joja_goods/yellow_flat_pack_a"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "stardewcraft:item/joja_goods/yellow_flat_pack_b"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "stardewcraft:item/joja_goods/yellow_flat_pack_c"
+    }
+  ]
+}

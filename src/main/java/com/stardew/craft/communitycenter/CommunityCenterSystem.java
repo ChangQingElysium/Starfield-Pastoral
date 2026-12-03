@@ -30,10 +30,17 @@ public final class CommunityCenterSystem {
 
     /** Track players currently inside CC to detect enter/leave */
     private static final Set<UUID> playersInsideCC = new HashSet<>();
+    private static final java.util.Map<UUID, UUID> lastFarm = new java.util.HashMap<>();
 
     @SubscribeEvent
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new BundleDataManager.ReloadListener());
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(net.minecraftforge.event.server.ServerStartedEvent event) {
+        // Resolve old owner keys against the saved registry before any farm can be transferred.
+        com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(event.getServer().overworld());
     }
 
     @SubscribeEvent
@@ -47,6 +54,12 @@ public final class CommunityCenterSystem {
         if (event.getEntity() instanceof ServerPlayer player) {
             PacketDistributor.sendToPlayer(player,
                     com.stardew.craft.communitycenter.cutscene.CutscenePayload.clearScreen());
+            com.stardew.craft.communitycenter.state.CommunityCenterMigration.onLogin(player);
+            syncFarm(player);
+            if (player.serverLevel().dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)) {
+                PlayerInteriorAllocator.get(player.serverLevel()).finishWarehouseOnLogin(player.serverLevel(),
+                        player.getUUID(), player.blockPosition());
+            }
         }
     }
 
@@ -55,6 +68,24 @@ public final class CommunityCenterSystem {
         AreaRestoreCutscene.reset();
         GoodbyeDanceCutscene.reset();
         playersInsideCC.clear();
+        lastFarm.clear();
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        UUID player = event.getEntity().getUUID();
+        lastFarm.remove(player);
+        playersInsideCC.remove(player);
+    }
+
+    private static void syncFarm(ServerPlayer player) {
+        UUID id = player.getUUID();
+        UUID farm = com.stardew.craft.communitycenter.state.CommunityCenterOwnership.progressKey(id);
+        UUID previous = lastFarm.put(id, farm);
+        if (farm.equals(previous)) return;
+        playersInsideCC.remove(id);
+        com.stardew.craft.communitycenter.state.FarmCinema.syncMail(id);
+        if (previous != null) com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
     }
 
     /**
@@ -68,12 +99,21 @@ public final class CommunityCenterSystem {
 
         // Only check every 20 ticks (1 second) for performance
         if (sp.tickCount % 20 != 0) return;
+        syncFarm(sp);
 
-        boolean insideNow = false;
+        com.stardew.craft.communitycenter.reward.MissedRewardsService.ensureForPlayer(sp);
+
+
         // 检查玩家是否在自己的 CC 内（通过 PlayerInteriorAllocator）
         PlayerInteriorAllocator alloc = PlayerInteriorAllocator.get(serverLevel);
-        if (alloc.isInsideAnyCC(sp.blockPosition())) {
-            insideNow = true;
+        UUID owner = serverLevel.dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
+                ? alloc.findCCOwner(sp.blockPosition()) : null;
+        boolean insideNow = owner != null;
+        if (insideNow && CCStoryFlags.farmHasFlag(sp, CCStoryFlags.JOJA_MEMBER)
+                && com.stardew.craft.communitycenter.state.CommunityCenterOwnership.shares(sp.getUUID(), owner)) {
+            com.stardew.craft.event.InteriorPortalInteractionEvents.handleCCEntryForCutscene(sp);
+            playersInsideCC.remove(sp.getUUID());
+            return;
         }
         boolean wasInside = playersInsideCC.contains(sp.getUUID());
 

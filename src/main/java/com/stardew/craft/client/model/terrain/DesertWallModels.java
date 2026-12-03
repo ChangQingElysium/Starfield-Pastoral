@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model.terrain;
 
+import com.stardew.craft.block.mine.DiggableMineSoilBlock;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.mine.DesertWallConnections;
@@ -19,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
@@ -41,14 +43,30 @@ public final class DesertWallModels {
             new ResourceLocation(StardewCraft.MODID, "block/ginger_island/volcano_wall_phases"), "standalone");
     private static final ModelResourceLocation CALDERA_ATLAS = new ModelResourceLocation(
             new ResourceLocation(StardewCraft.MODID, "block/ginger_island/caldera_wall_phases"), "standalone");
+    private static final ModelResourceLocation SHALE_ATLAS = new ModelResourceLocation(
+            new ResourceLocation(StardewCraft.MODID, "block/mine_danger_shale_wall_phases"), "standalone");
+    private static final ModelResourceLocation COAST_FLOOR = phases("coast_soil");
+    private static final ModelResourceLocation COAST_LOOSE = phases("coast_loose");
+    private static final ModelResourceLocation SHALE_FLOOR = phases("shale_soil");
+    private static final ModelResourceLocation SHALE_LOOSE = phases("shale_loose");
 
     private DesertWallModels() {}
+
+    private static ModelResourceLocation phases(String block) {
+        return new ModelResourceLocation(new ResourceLocation(
+                StardewCraft.MODID, "block/mine_danger_" + block + "_phases"), "standalone");
+    }
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
         event.register(ATLAS);
         event.register(VOLCANO_ATLAS);
         event.register(CALDERA_ATLAS);
+        event.register(SHALE_ATLAS);
+        event.register(COAST_FLOOR);
+        event.register(COAST_LOOSE);
+        event.register(SHALE_FLOOR);
+        event.register(SHALE_LOOSE);
     }
 
     @SubscribeEvent
@@ -68,7 +86,35 @@ public final class DesertWallModels {
             var id = BlockModelShaper.stateToModelLocation(state);
             event.getModels().put(id, new Wall(Objects.requireNonNull(event.getModels().get(id)), caldera));
         }
+        wrapPhasedBlock(event, ModBlocks.MINE_DANGER_SHALE_WALL.get(), SHALE_ATLAS);
+        wrapPhasedBlock(event, ModBlocks.MINE_DANGER_COAST_SOIL.get(), COAST_FLOOR);
+        wrapPhasedBlock(event, ModBlocks.MINE_DANGER_COAST_LOOSE_SOIL.get(), COAST_LOOSE);
+        wrapPhasedBlock(event, ModBlocks.MINE_DANGER_SHALE_SOIL.get(), SHALE_FLOOR);
+        wrapPhasedBlock(event, ModBlocks.MINE_DANGER_SHALE_LOOSE_SOIL.get(), SHALE_LOOSE);
         // Inventory retains the normal native single-block model and its opaque particle material.
+    }
+
+    private static void wrapPhasedBlock(ModelEvent.ModifyBakingResult event, Block block, ModelResourceLocation atlas) {
+        var models = event.getModels();
+        BakedQuad[][][] quads = tiles(Objects.requireNonNull(models.get(atlas)), 1);
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+            if (block instanceof DiggableMineSoilBlock && state.getValue(DiggableMineSoilBlock.DUG)) continue;
+            var id = BlockModelShaper.stateToModelLocation(state);
+            models.put(id, new Wall(Objects.requireNonNull(models.get(id)), quads));
+        }
+    }
+
+    static ModelData donorData(@Nullable BlockPos position) {
+        if (position == null) return ModelData.EMPTY;
+        return ModelData.builder().with(CELLS, phaseCells(position)).build();
+    }
+
+    private static int[] phaseCells(BlockPos pos) {
+        int[] cells = new int[6];
+        for (Direction face : Direction.values()) {
+            cells[face.ordinal()] = DesertWallConnections.phase(pos, face) * 3 + DesertWallConnections.variant(pos, face);
+        }
+        return cells;
     }
 
     private static BakedQuad[][][] tiles(BakedModel atlas, int rows) {
@@ -109,11 +155,13 @@ public final class DesertWallModels {
         }
 
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            int[] cells = new int[6];
-            for (Direction face : Direction.values()) {
-                int column = DesertWallConnections.phase(pos, face) * 3 + DesertWallConnections.variant(pos, face);
-                cells[face.ordinal()] = column * rows + (rows == 1 ? 0
-                        : TownPavingConnections.row(DesertWallConnections.mask(level, pos, face)));
+            int[] cells = phaseCells(pos);
+            if (rows != 1) {
+                for (Direction face : Direction.values()) {
+                    int index = face.ordinal();
+                    cells[index] = cells[index] * rows
+                            + TownPavingConnections.row(DesertWallConnections.mask(level, pos, face));
+                }
             }
             return originalModel.getModelData(level, pos, state, data).derive().with(CELLS, cells).build();
         }

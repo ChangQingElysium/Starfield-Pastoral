@@ -1,16 +1,23 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.desert.DesertConstants;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.festival.FestivalService;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
+import com.stardew.craft.npc.data.NpcScheduleDialogueSource;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.shop.ShopItemEntry;
 import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraftforge.server.ServerLifecycleHooks;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
+import com.stardew.craft.util.StardewDeterministicRandom;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -20,52 +27,54 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Random;
-import java.util.Set;
 
 @SuppressWarnings("removal")
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.FORGE)
 public final class DesertFestivalVendorService {
+    public static final String PAM_VENDOR_SCHEDULE_KEY = "DesertFestivalVendor";
     public static final String STALL_A_POINT = "desert_festival_stall_a";
     public static final String STALL_B_POINT = "desert_festival_stall_b";
     private static final int STALL_A_ARRIVAL = 1130;
     private static final int STALL_B_ARRIVAL = 1140;
     private static final int STALL_CLOSE = 2400;
-    private static final BlockPos STALL_A_STAND = new BlockPos(-215, 64, -164);
-    private static final BlockPos STALL_B_STAND = new BlockPos(-238, 64, -163);
+    private static final BlockPos STALL_A_STAND = DesertFestivalMap.tile(15, 40);
+    private static final BlockPos STALL_B_STAND = DesertFestivalMap.tile(26, 40);
+    private static final List<BlockPos> COUNTERS = List.of(STALL_A_STAND.south(), STALL_B_STAND.south());
 
+    private static final List<com.stardew.craft.shop.ShopCounterFront> FRONTS = COUNTERS.stream()
+            .map(pos -> com.stardew.craft.shop.ShopCounterFront.southOf(pos, 2, 3)).toList();
+
+    // Utility.ForEachVillager visits locations in load order, then NPCs in character insertion order.
     private static final List<VendorCandidate> VENDORS = List.of(
-        vendor("abigail", "Abigail"),
-        vendor("alex", "Alex"),
-        vendor("caroline", "Caroline"),
-        vendor("clint", "Clint"),
-        vendor("demetrius", "Demetrius"),
-        vendor("elliott", "Elliott"),
-        vendor("emily", "Emily"),
         vendor("evelyn", "Evelyn"),
         vendor("george", "George"),
-        vendor("gus", "Gus"),
+        vendor("alex", "Alex"),
+        vendor("emily", "Emily"),
         vendor("haley", "Haley"),
-        vendor("harvey", "Harvey"),
-        vendor("jas", "Jas"),
         vendor("jodi", "Jodi"),
         vendor("kent", "Kent"),
-        vendor("leah", "Leah"),
-        vendor("leo", "Leo"),
-        vendor("marnie", "Marnie"),
-        vendor("maru", "Maru"),
+        vendor("sam", "Sam"),
+        vendor("vincent", "Vincent"),
+        vendor("clint", "Clint"),
+        vendor("abigail", "Abigail"),
+        vendor("caroline", "Caroline"),
+        vendor("pierre", "Pierre"),
+        vendor("gus", "Gus"),
         vendor("pam", "Pam"),
         vendor("penny", "Penny"),
-        vendor("pierre", "Pierre"),
+        vendor("harvey", "Harvey"),
+        vendor("elliott", "Elliott"),
+        vendor("demetrius", "Demetrius"),
+        vendor("maru", "Maru"),
         vendor("robin", "Robin"),
-        vendor("sam", "Sam"),
         vendor("sebastian", "Sebastian"),
+        vendor("jas", "Jas"),
+        vendor("marnie", "Marnie"),
         vendor("shane", "Shane"),
-        vendor("vincent", "Vincent")
+        vendor("leah", "Leah"),
+        vendor("leo", "Leo")
     );
 
     private DesertFestivalVendorService() {
@@ -79,23 +88,15 @@ public final class DesertFestivalVendorService {
         if (!DesertFestivalService.isFestivalDay() || npcId == null || npcId.isBlank()) {
             return -1;
         }
-        DailySelection selection = currentSelection();
-        String normalized = normalize(npcId);
-        if (selection.stallA().npcId().equals(normalized)) {
-            return 0;
-        }
-        if (selection.stallB().npcId().equals(normalized)) {
-            return 1;
-        }
-        return -1;
+        return selectedVendorNpcIds().indexOf(normalize(npcId));
     }
 
     public static List<String> selectedVendorNpcIds() {
-        if (!DesertFestivalService.isFestivalDay()) {
-            return List.of();
-        }
-        DailySelection selection = currentSelection();
-        return List.of(selection.stallA().npcId(), selection.stallB().npcId());
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || !DesertFestivalService.isFestivalDay()) return List.of();
+        var day = DesertFestivalRaceService.get(server);
+        day.ensureCurrentDay();
+        return day.vendorIds();
     }
 
     public static String stallPointForSlot(int slot) {
@@ -111,15 +112,8 @@ public final class DesertFestivalVendorService {
     }
 
     public static boolean openVendorShop(ServerPlayer player, int slot) {
-        if (player == null || !DesertFestivalService.isFestivalOpen()) {
-            return false;
-        }
-        DailySelection selection = currentSelection();
-        VendorCandidate vendor = slot == 0 ? selection.stallA() : slot == 1 ? selection.stallB() : null;
+        VendorCandidate vendor = availableVendorAtStall(player, slot);
         if (vendor == null) {
-            return false;
-        }
-        if (!isVendorAtStall(player, vendor.npcId(), slot)) {
             return false;
         }
         ShopRegistry.ShopDefinition shop = ShopRegistry.get(vendor.shopId());
@@ -127,64 +121,47 @@ public final class DesertFestivalVendorService {
             return false;
         }
         List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(vendor.shopId(), shop, player);
+        String greeting = shop.ownerDialogue();
+        if (greeting.startsWith(NpcScheduleDialogueSource.PREFIX)) {
+            greeting = NpcScheduleDialogueSource.resolve(greeting, player.getLanguage());
+            if (greeting.isBlank()) greeting = "stardewcraft.festival.desertfestival.dialogue.vendor";
+        }
         PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
             vendor.shopId(),
             PlayerStardewDataAPI.getMoney(player),
             items,
             shop.ownerNpcId(),
-            shop.ownerDialogue(),
+            greeting,
             List.copyOf(shop.acceptedSellTypes())
         ));
         return true;
     }
 
-    public static boolean tryOpenVendorShop(ServerPlayer player, String npcId) {
-        int vendorSlot = vendorSlotFor(npcId);
-        if (vendorSlot < 0 || stallAt(player == null ? null : player.blockPosition()) != vendorSlot) {
-            return false;
-        }
-        return openVendorShop(player, vendorSlot);
-    }
-
     public static boolean shouldUseVendorDialogue(ServerPlayer player, String npcId) {
         return player != null
-            && DesertFestivalService.isFestivalOpen()
-            && isSelectedVendor(npcId)
-            && DesertConstants.isInDesertRegion(player.blockPosition());
+            && DesertConstants.isInDesertRegion(player.blockPosition())
+            && availableVendorAtStall(player, vendorSlotFor(npcId)) != null;
     }
 
-    private static DailySelection currentSelection() {
-        StardewTimeManager time = StardewTimeManager.get();
-        int dayOfFestival = Math.max(1, DesertFestivalService.isFestivalDay()
-            ? com.stardew.craft.festival.FestivalService.getDayOfPassiveFestival(DesertFestivalService.FESTIVAL_ID)
-            : 1);
-        List<VendorCandidate> candidates = VENDORS.stream()
-            .filter(candidate -> ShopRegistry.get(candidate.shopId()) != null)
-            .filter(candidate -> isNpcRuntimeReady(candidate.npcId()))
-            .filter(candidate -> !DesertFestivalNpcVisitService.hasDaySpecificVisitToday(candidate.npcId()))
-            .sorted(Comparator.comparing(VendorCandidate::npcId))
-            .toList();
-        if (candidates.size() < 2) {
-            return new DailySelection(VENDORS.get(0), VENDORS.get(1));
+    static List<String> drawVendors(ServerLevel level, int day, StardewDeterministicRandom random) {
+        var pool = new ArrayList<String>();
+        for (var candidate : VENDORS) {
+            String id = candidate.npcId();
+            if (!isNpcRuntimeReady(id) || ShopRegistry.get(candidate.shopId()) == null) continue;
+            if (("leo".equals(id) && !LeoMainlandArrival.hasMovedIn(level))
+                    || ("kent".equals(id) && StardewTimeManager.get().getCurrentYear() == 1)) continue;
+            var schedule = com.stardew.craft.npc.data.NpcDataRegistry.schedules().get("leo".equals(id) ? "leo_mainland" : id);
+            if (schedule != null && !schedule.has("DesertFestival_" + day)
+                    && DesertFestivalNpcVisitService.daySpecificVisit(day, id) == null) pool.add(id);
         }
-
-        Set<String> previouslyPicked = new HashSet<>();
-        DailySelection selected = null;
-        for (int festivalDay = 1; festivalDay <= dayOfFestival; festivalDay++) {
-            List<VendorCandidate> pool = new ArrayList<>(candidates.stream()
-                .filter(candidate -> !previouslyPicked.contains(candidate.npcId()))
-                .toList());
-            if (pool.size() < 2) {
-                pool = new ArrayList<>(candidates);
-            }
-            Random random = new Random(selectionSeed(time.getCurrentYear(), time.getCurrentSeason(), festivalDay));
-            VendorCandidate first = pool.remove(random.nextInt(pool.size()));
-            VendorCandidate second = pool.remove(random.nextInt(pool.size()));
-            selected = new DailySelection(first, second);
-            previouslyPicked.add(first.npcId());
-            previouslyPicked.add(second.npcId());
-        }
-        return selected == null ? new DailySelection(candidates.get(0), candidates.get(1)) : selected;
+        // A spouse's farmhouse precedes the village homes in the location traversal.
+        var friendships = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(level);
+        pool.sort(java.util.Comparator.comparing(id -> !friendships.isMarriedToOther(null, id)));
+        // SetupFestivalDay discards two draws per prior day from today's eligible pool.
+        for (int i = 0; i < 2 * (day - 1) && !pool.isEmpty(); i++) pool.remove(random.nextInt(pool.size()));
+        var ids = new ArrayList<String>(2);
+        while (ids.size() < 2 && !pool.isEmpty()) ids.add(pool.remove(random.nextInt(pool.size())));
+        return List.copyOf(ids);
     }
 
     private static boolean isNpcRuntimeReady(String npcId) {
@@ -198,36 +175,12 @@ public final class DesertFestivalVendorService {
             && com.stardew.craft.npc.data.NpcDataRegistry.schedules().containsKey(normalize(npcId));
     }
 
-    private static long selectionSeed(int year, int season, int festivalDay) {
-        long seed = 0x5DEECE66DL;
-        seed = seed * 31L + year;
-        seed = seed * 31L + season;
-        seed = seed * 31L + festivalDay;
-        return seed;
-    }
-
     private static VendorCandidate vendor(String npcId, String sourceName) {
         return new VendorCandidate(normalize(npcId), "DesertFestival_" + sourceName);
     }
 
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
-    }
-
-    private static int stallAt(BlockPos pos) {
-        if (pos == null) {
-            return -1;
-        }
-        int x = pos.getX();
-        int y = pos.getY();
-        int z = pos.getZ();
-        if (x >= -220 && x <= -212 && y >= 63 && y <= 67 && z >= -161 && z <= -157) {
-            return 0;
-        }
-        if (x >= -243 && x <= -235 && y >= 63 && y <= 68 && z >= -161 && z <= -155) {
-            return 1;
-        }
-        return -1;
     }
 
     private static boolean isVendorAtStall(ServerPlayer player, String npcId, int slot) {
@@ -243,49 +196,62 @@ public final class DesertFestivalVendorService {
             npc -> normalize(npc.getNpcId()).equals(npcId)).isEmpty();
     }
 
-    private static boolean tryOpenAtPlayer(ServerPlayer player) {
-        if (!canOpenAtPlayer(player)) {
-            return false;
-        }
-        int slot = stallAt(player.blockPosition());
-        return openVendorShop(player, slot);
+    public static boolean canOpenCounter(ServerPlayer player, BlockPos pos) {
+        return availableVendorAtStall(player, counterSlot(pos)) != null;
     }
 
-    public static boolean canOpenAtPlayer(ServerPlayer player) {
-        if (player == null
+    public static boolean isRotatingVendorShop(String shopId) {
+        return VENDORS.stream().anyMatch(vendor -> vendor.shopId().equals(shopId));
+    }
+
+    public static boolean canPurchaseFromVendor(ServerPlayer player, String shopId) {
+        var vendor = availableVendorAtPlayer(player);
+        return vendor != null && vendor.shopId().equals(shopId);
+    }
+
+    private static VendorCandidate availableVendorAtPlayer(ServerPlayer player) {
+        for (int slot = 0; slot < COUNTERS.size(); slot++) {
+            var vendor = availableVendorAtStall(player, slot);
+            if (vendor != null) return vendor;
+        }
+        return null;
+    }
+
+    private static VendorCandidate availableVendorAtStall(ServerPlayer player, int slot) {
+        if (slot < 0 || slot >= COUNTERS.size() || player == null
             || player.level().dimension() != ModDimensions.STARDEW_VALLEY
             || !DesertFestivalService.isFestivalOpen()) {
-            return false;
+            return null;
         }
-        int slot = stallAt(player.blockPosition());
-        if (slot < 0) {
-            return false;
+        int arrival = arrivalTimeForSlot(slot);
+        int now = FestivalService.currentTimeOfDay();
+        if (arrival < 0 || now < arrival || now >= STALL_CLOSE) {
+            return null;
         }
-        DailySelection selection = currentSelection();
-        VendorCandidate vendor = slot == 0
-            ? selection.stallA()
-            : selection.stallB();
+        if (!FRONTS.get(slot).contains(player) || !PortEntities.canInteractWithBlock(player, COUNTERS.get(slot), 0)) return null;
+        var ids = selectedVendorNpcIds();
+        if (slot >= ids.size()) return null;
+        var vendor = VENDORS.stream().filter(candidate -> candidate.npcId().equals(ids.get(slot))).findFirst().orElse(null);
+        if (vendor == null) return null;
         return isVendorAtStall(player, vendor.npcId(), slot)
-            && ShopRegistry.get(vendor.shopId()) != null;
+            && ShopRegistry.get(vendor.shopId()) != null ? vendor : null;
+    }
+
+    private static int counterSlot(BlockPos pos) {
+        for (int i = 0; i < COUNTERS.size(); i++) {
+            BlockPos counter = COUNTERS.get(i);
+            if (Math.abs(pos.getX() - counter.getX()) <= 1 && pos.getZ() == counter.getZ()
+                    && pos.getY() >= counter.getY() && pos.getY() <= counter.getY() + 1) return i;
+        }
+        return -1;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
+        if (event.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (tryOpenAtPlayer(player)) {
-            event.setCanceled(true);
-            event.setCancellationResult(InteractionResult.SUCCESS);
-        }
-    }
-
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (tryOpenAtPlayer(player)) {
+        if (openVendorShop(player, counterSlot(event.getPos()))) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
@@ -294,6 +260,4 @@ public final class DesertFestivalVendorService {
     private record VendorCandidate(String npcId, String shopId) {
     }
 
-    private record DailySelection(VendorCandidate stallA, VendorCandidate stallB) {
-    }
 }

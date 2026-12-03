@@ -36,9 +36,7 @@ public final class JojaCDService {
     public static int completedMask(ServerPlayer player) {
         int mask = 0;
         for (int i = 0; i < 5; i++) {
-            String cc = CCStoryFlags.jojaButtonToCcFlag(i);
-            if (CCStoryFlags.hasFlag(player, cc)
-                || com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(player, cc)) {
+            if (CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.jojaButtonToCcFlag(i))) {
                 mask |= (1 << i);
             }
         }
@@ -54,13 +52,12 @@ public final class JojaCDService {
 
     /** 处理购买请求 — 返回 {@link JojaConstants#RESULT_OK / NOT_ENOUGH_MONEY / ALREADY_DONE} */
     public static void handlePurchase(ServerPlayer player, int buttonIdx) {
-        if (buttonIdx < 0 || buttonIdx > 4) return;
+        if (buttonIdx < 0 || buttonIdx > 4 || com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return;
 
         String ccFlag = CCStoryFlags.jojaButtonToCcFlag(buttonIdx);
 
         // 已完成 或 同日已下单明日生效 —— 都视为不可再买（与 completedMask 逻辑一致）
-        if (CCStoryFlags.hasFlag(player, ccFlag)
-            || com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(player, ccFlag)) {
+        if (CCStoryFlags.farmHasOrWillHave(player, ccFlag)) {
             send(player, buttonIdx, JojaConstants.RESULT_ALREADY_DONE);
             return;
         }
@@ -74,34 +71,34 @@ public final class JojaCDService {
             return;
         }
 
-        // 排队两个次日生效 flag（SDV: addMailForTomorrow("jojaXxx"/"ccXxx", noLetter:true)）
-        com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, CCStoryFlags.jojaAreaFlag(buttonIdx));
-        com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, ccFlag);
+        if (CCStoryFlags.CC_FISH_TANK.equals(ccFlag)) com.stardew.craft.mining.MountainBoulder.schedule(player, true);
 
+        if (CCStoryFlags.CC_CRAFTS_ROOM.equals(ccFlag)) com.stardew.craft.communitycenter.quarry.QuarryBridge.schedule(player, true);
+
+        if (CCStoryFlags.CC_BOILER_ROOM.equals(ccFlag)) com.stardew.craft.minecart.MinecartRepair.schedule(player, true);
+
+        if (CCStoryFlags.CC_VAULT.equals(ccFlag)) com.stardew.craft.desert.DesertBusRepair.schedule(player, true);
+
+        if (CCStoryFlags.CC_PANTRY.equals(ccFlag)) com.stardew.craft.greenhouse.GreenhouseRepair.schedule(player, true);
+
+        // SDV: addMailForTomorrow("jojaXxx"/"ccXxx", noLetter: true, sendToEveryone: true)，范围为同一农场
+        CCStoryFlags.addFarmFlagForTomorrow(player, CCStoryFlags.jojaAreaFlag(buttonIdx));
+        CCStoryFlags.addFarmFlagForTomorrow(player, ccFlag);
         // 播 reward 音 — SDV: Game1.playSound("reward")
         player.level().playSound(null, player.blockPosition(),
             ModSounds.REWARD.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-
-        // SDV parity: 买完 5 区域 → 触发 ccIsComplete（走 Joja 路径完成 CC 线）
-        // 检查已生效 + 明日待生效 合并 —— 当天买第 5 区域时，头 4 个已经生效 + 这一个明天生效
-        if (allFiveCcAreasDoneOrPending(player) && !CCStoryFlags.hasFlag(player, CCStoryFlags.CC_IS_COMPLETE)
-            && !com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(player, CCStoryFlags.CC_IS_COMPLETE)) {
-            com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, CCStoryFlags.CC_IS_COMPLETE);
-            com.stardew.craft.StardewCraft.LOGGER.info(
-                "[JOJA] {} completed all 5 Joja areas — ccIsComplete will fire tomorrow.",
-                player.getGameProfile().getName());
+        // 原版 Joja 路线从不写 ccIsComplete（只在祝尼魔取回最后一颗星时写，Junimo.cs:308）。
+        // 五区齐备即 Utility.hasFinishedJojaRoute，记录威利邀请的起算日。
+        if (allFiveCcAreasDoneOrPending(player)) {
+            com.stardew.craft.gingerisland.WillyInvitation.onRouteCompleted(player);
         }
-
         BOUGHT_SOMETHING.add(player.getUUID());
         send(player, buttonIdx, JojaConstants.RESULT_OK);
     }
 
     private static boolean allFiveCcAreasDoneOrPending(ServerPlayer p) {
         for (int i = 0; i < 5; i++) {
-            String cc = CCStoryFlags.jojaButtonToCcFlag(i);
-            boolean has = CCStoryFlags.hasFlag(p, cc)
-                || com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(p, cc);
-            if (!has) return false;
+            if (!CCStoryFlags.farmHasOrWillHave(p, CCStoryFlags.jojaButtonToCcFlag(i))) return false;
         }
         return true;
     }

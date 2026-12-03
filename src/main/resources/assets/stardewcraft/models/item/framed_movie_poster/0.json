@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/cinema/framed_movie_poster/held",
+  "textures": {
+    "paper": "stardewcraft:block/cinema/framed_movie_poster/print_0"
+  }
+}

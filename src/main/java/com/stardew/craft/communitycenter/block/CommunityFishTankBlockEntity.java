@@ -1,0 +1,38 @@
+package com.stardew.craft.communitycenter.block;
+
+import com.stardew.craft.aquarium.AquariumRules;
+import com.stardew.craft.blockentity.AquariumBlockEntity;
+import com.stardew.craft.blockentity.ModBlockEntities;
+import com.stardew.craft.menu.AquariumMenu;
+import com.stardew.craft.menu.ModMenuTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.*;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/** Separate capacity/type, shared lossless aquarium persistence and insertion rules. */
+public final class CommunityFishTankBlockEntity extends AquariumBlockEntity {
+    public CommunityFishTankBlockEntity(BlockPos pos, BlockState state) {
+        super(ModBlockEntities.COMMUNITY_FISH_TANK.get(), pos, state, AquariumRules.COMMUNITY_SIZE);
+    }
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+        return getBlockState().getValue(CommunityFishTankBlock.REPAIRED) && super.canPlaceItem(slot, stack);
+    }
+    @Override public void setItem(int slot, ItemStack stack) {
+        if (stack.isEmpty() || canPlaceItem(slot, stack)) super.setItem(slot, stack.isEmpty() ? stack : stack.copyWithCount(1));
+    }
+    @Override public boolean stillValid(Player player) {
+        if (!super.stillValid(player)) return false;
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            var owner = CommunityBulletinBoardBlock.owner(server, worldPosition);
+            return owner == null || com.stardew.craft.communitycenter.state.CommunityCenterOwnership.shares(player.getUUID(), owner);
+        }
+        return true;
+    }
+    @Override public Component getDisplayName() { return Component.translatable("block.stardewcraft.community_fish_tank"); }
+    @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        return new AquariumMenu(ModMenuTypes.COMMUNITY_AQUARIUM.get(), id, inventory, this);
+    }
+}

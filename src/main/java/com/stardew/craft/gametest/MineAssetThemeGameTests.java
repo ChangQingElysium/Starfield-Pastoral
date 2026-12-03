@@ -101,6 +101,30 @@ public final class MineAssetThemeGameTests {
                 MapDecorStaticBlock.runWithDropsSuppressed(()->level.removeBlock(pos,false));
             }
         }
+        var elevator = (ElevatorBlock) ModBlocks.ELEVATOR.get();
+        for (var facing : Direction.Plane.HORIZONTAL) {
+            var main = elevator.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
+            level.setBlock(pos, main, 3);
+            h.assertTrue(elevator.placeExtensions(level, pos, main), "Could not place the old elevator");
+            elevator.applyShaleFinish(level, pos, main);
+
+            var panel = pos.above().relative(facing).relative(facing.getClockWise());
+            var panelState = level.getBlockState(panel);
+            h.assertTrue(panelState.getValue(ElevatorBlock.SHALE)
+                    && panelState.getCollisionShape(level, panel).isEmpty()
+                    && !panelState.getShape(level, panel).isEmpty(), "Shale panel lost its outline or gained collision");
+
+            var across = facing.getClockWise();
+            var leaf = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos).add(
+                    across.getStepX() * .25, 1.5, across.getStepZ() * .25);
+            var outside = leaf.add(facing.getStepX(), 0, facing.getStepZ());
+            var inside = leaf.subtract(facing.getStepX(), 0, facing.getStepZ());
+            var collision = level.getBlockState(pos).getCollisionShape(level, pos);
+            var hit = collision.clip(outside, inside, pos);
+            h.assertTrue(hit != null && Math.abs(hit.getLocation().distanceTo(leaf) - 1.0 / 16) < .001,
+                    "Shale collision does not meet the new door face");
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(pos, false));
+        }
         h.succeed();
     }
 

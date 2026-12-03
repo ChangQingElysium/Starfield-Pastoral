@@ -1,13 +1,31 @@
 {
   "variants": {
-    "variant=0": {
+    "mine_coast=false,mine_forest=false,variant=0": {
       "model": "stardewcraft:block/mine/ground_weeds/mine_ground_weeds_313"
     },
-    "variant=1": {
+    "mine_coast=true,mine_forest=false,variant=0": {
+      "model": "stardewcraft:block/mine/ground_weeds/coast_674"
+    },
+    "mine_coast=false,mine_forest=false,variant=1": {
       "model": "stardewcraft:block/mine/ground_weeds/mine_ground_weeds_314"
     },
-    "variant=2": {
+    "mine_coast=true,mine_forest=false,variant=1": {
+      "model": "stardewcraft:block/mine/ground_weeds/coast_675"
+    },
+    "mine_coast=false,mine_forest=false,variant=2": {
       "model": "stardewcraft:block/mine/ground_weeds/mine_ground_weeds_315"
+    },
+    "mine_coast=true,mine_forest=false,variant=2": {
+      "model": "stardewcraft:block/mine/ground_weeds/coast_676"
+    },
+    "mine_forest=true,variant=0": {
+      "model": "stardewcraft:block/mine/ground_weeds/forest_882"
+    },
+    "mine_forest=true,variant=1": {
+      "model": "stardewcraft:block/mine/ground_weeds/forest_883"
+    },
+    "mine_forest=true,variant=2": {
+      "model": "stardewcraft:block/mine/ground_weeds/forest_884"
     }
   }
 }

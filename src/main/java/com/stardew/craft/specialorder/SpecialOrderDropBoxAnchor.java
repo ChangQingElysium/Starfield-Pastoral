@@ -1,6 +1,8 @@
 package com.stardew.craft.specialorder;
 
+import com.stardew.craft.interior.PamHouse;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
 
 import java.util.Arrays;
@@ -16,6 +18,8 @@ public enum SpecialOrderDropBoxAnchor {
     RAILROAD_DUMPSTER("Dumpster", "stardewcraft.special_orders.dropbox.railroad_dumpster", box(5, 85, -212, 7, 86, -211)),
     EVELYN_KITCHEN("EvelynKitchen", "stardewcraft.special_orders.dropbox.evelyn_kitchen", box(41, 22, -4, 41, 23, -4)),
     GUNTHER("GuntherBox", "stardewcraft.special_orders.dropbox.gunther", box(108, 38, 35));
+
+    private static final BlockPos UPGRADED_PAM_COUNTER = new BlockPos(75, 28, -17);
 
     private static final List<SpecialOrderDropBoxAnchor> VALUES = Arrays.asList(values());
 
@@ -69,6 +73,18 @@ public enum SpecialOrderDropBoxAnchor {
 
     public static Optional<SpecialOrderDropBoxAnchor> at(BlockPos pos) {
         return VALUES.stream().filter(anchor -> anchor.contains(pos)).findFirst();
+    }
+
+    public static BlockPos pamKitchenCounter(boolean upgraded) {
+        return upgraded ? UPGRADED_PAM_COUNTER : PAM_KITCHEN.min();
+    }
+
+    public static Optional<SpecialOrderDropBoxAnchor> at(ServerLevel level, BlockPos pos) {
+        if (pos.equals(UPGRADED_PAM_COUNTER)) {
+            return PamHouse.installed(level) ? Optional.of(PAM_KITCHEN) : Optional.empty();
+        }
+        var anchor = at(pos);
+        return anchor.orElse(null) == PAM_KITCHEN && PamHouse.installed(level) ? Optional.empty() : anchor;
     }
 
     private static Bounds box(int x, int y, int z) {

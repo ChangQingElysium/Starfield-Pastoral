@@ -1,0 +1,15 @@
+{
+  "event_id": "willy:npc_activities",
+  "activities": {
+    "fishing": {
+      "actors": ["willy"],
+      "aliases": ["dick_fish"],
+      "asset": "willy",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.willy.dock_wait",
+      "enter_ticks": 12,
+      "exit_ticks": 10
+    }
+  }
+}

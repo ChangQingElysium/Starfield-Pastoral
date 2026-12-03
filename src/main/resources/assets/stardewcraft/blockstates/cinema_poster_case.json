@@ -1,0 +1,676 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_10"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "piece": "0",
+        "print": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_11"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "piece": "0",
+        "print": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "piece": "0",
+        "print": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/case_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "piece": "0",
+        "print": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/poster_case/print_11",
+        "y": 270
+      }
+    }
+  ]
+}

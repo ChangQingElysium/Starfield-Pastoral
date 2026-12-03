@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:item/office_chair_2",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/office_chair_2"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "forge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/purple_office_chair",
+        "particle": "stardewcraft:block/decor/common/office_chair_2_base"
+      }
+    }
+  }
+}

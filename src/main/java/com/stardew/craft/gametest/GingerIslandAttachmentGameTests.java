@@ -34,13 +34,13 @@ public final class GingerIslandAttachmentGameTests {
         BlockPos bottom = h.absolutePos(new BlockPos(40, 4, 40));
         Player player = PortGameTests.makeMockPlayer(h, GameType.SURVIVAL);
         level.setBlock(bottom.below(), Blocks.STONE.defaultBlockState(), 2);
-        for (String name : List.of("mermaid_performance_rock", "volcano_bone_spike", "volcano_dragon_skull",
-                "volcano_rib_arch", "caldera_monument", "professor_boulder", "field_office_radio")) {
+        for (String name : List.of("volcano_bone_spike", "volcano_dragon_skull",
+                "caldera_monument", "professor_boulder", "field_office_radio")) {
             var block = (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_" + name);
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 player.setPos(Vec3.atBottomCenterOf(bottom.relative(facing, 20)));
                 player.setYRot(facing.getOpposite().toYRot());
-                var hand = new ItemStack(block, 2);
+                var hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 var hit = new BlockHitResult(Vec3.atCenterOf(bottom.below()).add(0, .5, 0),
                         Direction.UP, bottom.below(), false);
@@ -75,7 +75,7 @@ public final class GingerIslandAttachmentGameTests {
                 List<BlockPos> wall = supportingWall(h, support, face);
                 player.setPos(Vec3.atBottomCenterOf(bottom.relative(face, 5)));
                 player.setYRot(face.getClockWise().toYRot()); // Deliberately disagree with the clicked wall.
-                var hand = new ItemStack(block, 2);
+                var hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 var hit = new BlockHitResult(Vec3.atCenterOf(support).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)),
                         face, support, false);
@@ -83,7 +83,8 @@ public final class GingerIslandAttachmentGameTests {
                         "Wall hand placement rejected " + asset.id() + "/" + face);
                 BlockPos main = bottom.above(block.placementAnchorYOffset());
                 var state = level.getBlockState(main);
-                h.assertTrue(state.is(block) && state.getValue(MapDecorStaticBlock.FACING) == face && hand.getCount() == 1,
+                h.assertTrue(state.is(block) && state.getValue(MapDecorStaticBlock.FACING) == (block instanceof com.stardew.craft.gingerisland.CliffPalmBlock
+                                ? com.stardew.craft.gingerisland.CliffPalmBlock.facingForWall(face) : face) && hand.getCount() == 1,
                         "Player yaw overrides clicked support face: " + asset.id());
                 for (BlockPos cell : wall) h.assertTrue(level.getBlockState(cell).is(Blocks.STONE),
                         "Wall prop overwrote its support: " + asset.id());
@@ -91,7 +92,7 @@ public final class GingerIslandAttachmentGameTests {
                 for (BlockPos cell : wall) level.removeBlock(cell, false);
             }
         }
-        h.assertTrue(owners == 15, "Wall policy audit skipped an owner: " + owners);
+        h.assertTrue(owners == 12, "Wall policy audit skipped an owner: " + owners);
         h.succeed();
     }
 

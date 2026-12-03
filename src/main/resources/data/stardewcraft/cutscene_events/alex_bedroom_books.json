@@ -1,0 +1,383 @@
+{
+  "id": "alex_bedroom_books",
+  "legacy_ids": [
+    "21"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "joshhouse",
+    "on_entry": true,
+    "area_min": [
+      37,
+      22,
+      -19
+    ],
+    "area_max": [
+      64,
+      26,
+      5
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "alex_bedroom_books"
+    },
+    {
+      "type": "friendship",
+      "npc": "alex",
+      "min": 1250
+    },
+    {
+      "type": "npc_present",
+      "npc": "alex",
+      "area_min": [
+        37,
+        22,
+        -19
+      ],
+      "area_max": [
+        64,
+        26,
+        5
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "alex",
+      "npc_id": "alex",
+      "x": 51.7,
+      "y": 22,
+      "z": -17.65,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 48.5,
+      "y": 22,
+      "z": -11.8,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": 54.8,
+      "y": 22.6,
+      "z": -14.75,
+      "yaw": 127.41,
+      "pitch": 15.91,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SADPIANO"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.sigh"
+    },
+    {
+      "cmd": "camera",
+      "x": 51.7,
+      "y": 22.22,
+      "z": -16.6,
+      "yaw": 53.43,
+      "pitch": 11.57,
+      "relative": false
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 48.5,
+      "y": 22,
+      "z": -16.49,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 54.8,
+      "y": 22.6,
+      "z": -14.75,
+      "yaw": 127.41,
+      "pitch": 15.91,
+      "relative": false
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 51.7,
+      "y": 22,
+      "z": -16.49,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.greeting"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 180
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 52.91,
+      "y": 22,
+      "z": -16.49,
+      "relative": false
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 52.91,
+      "y": 22,
+      "z": -17.65,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 90
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "sad"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.books"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 54.35,
+      "y": 22.16,
+      "z": -15.65,
+      "yaw": 133.6,
+      "pitch": 12.26,
+      "relative": false
+    },
+    {
+      "cmd": "question",
+      "text": "event.alex_books.question",
+      "npc_id": "alex",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.alex_books.answer1",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "57"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "stardewcraft.npc.alex.event_books1"
+            }
+          ]
+        },
+        {
+          "text": "event.alex_books.answer2",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "57"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "alex",
+              "points": 50
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "stardewcraft.npc.alex.event_books2"
+            }
+          ]
+        },
+        {
+          "text": "event.alex_books.answer3",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "57"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "alex",
+              "points": -50
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "stardewcraft.npc.alex.event_books3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.resolve"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.work"
+    },
+    {
+      "cmd": "jump",
+      "actor": "farmer",
+      "strength": 0.37
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_books.dinner"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "camera",
+      "x": 54.7,
+      "y": 22.07,
+      "z": -15.85,
+      "yaw": 131.19,
+      "pitch": 10.86,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "farmer",
+      "anim": "grin",
+      "loop": true,
+      "cycle_seconds": 0.2
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "place_player",
+      "x": 52.91,
+      "y": 22,
+      "z": -17.65,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

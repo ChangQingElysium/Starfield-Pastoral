@@ -81,6 +81,7 @@ public final class StardewItemCatalog {
             "stardewcraft.type.furniture",
             "stardewcraft.type.special_furniture",
             "stardewcraft.type.furniture_painting",
+            "stardewcraft.type.furniture_accessory",
             "stardewcraft.type.festival_decoration",
             "stardewcraft.type.scarecrow",
             "stardewcraft.type.carpet"
@@ -103,7 +104,7 @@ public final class StardewItemCatalog {
             StardewCatalogTab.DECOR, DECOR_TYPES,
             StardewCatalogTab.NATURE, List.of("stardewcraft.type.natural_ground", "stardewcraft.type.natural_rock",
                     "stardewcraft.type.natural_grass", "stardewcraft.type.natural_flower", "stardewcraft.type.natural_aquatic"),
-            StardewCatalogTab.BUILDING, List.of("stardewcraft.type.building"),
+            StardewCatalogTab.BUILDING, List.of("stardewcraft.type.building", "stardewcraft.type.wizard_building"),
             StardewCatalogTab.SPECIAL, SPECIAL_TYPES
     );
 

@@ -1,0 +1,17 @@
+{
+  "legacy_id": "QiChallenge3",
+  "requester": "qi",
+  "qi_challenge": true,
+  "repeatable": true,
+  "duration": "week",
+  "title": "ginger.qi.rail_arcade.title",
+  "text": "ginger.qi.rail_arcade.description",
+  "objectives": [
+    {
+      "type": "arcade_score",
+      "required_count": 50000,
+      "text": "ginger.qi.rail_arcade.objective"
+    }
+  ],
+  "rewards": [{"type": "gems", "amount": 20}]
+}

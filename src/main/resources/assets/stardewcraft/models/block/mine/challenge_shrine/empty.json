@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "particle": "stardewcraft:block/mine/challenge_shrine/particle",
+    "stone": "stardewcraft:block/mine/challenge_shrine/stone",
+    "flame": "stardewcraft:block/mine/challenge_shrine/blue_fire"
+  },
+  "elements": []
+}

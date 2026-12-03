@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/common/night_sky_decal_1",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/common/night_sky_decal_1"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/night_sky_decal_1"
+      }
+    }
+  },
+  "gui_light": "front"
+}

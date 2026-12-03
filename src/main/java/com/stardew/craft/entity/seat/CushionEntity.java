@@ -172,7 +172,8 @@ public final class CushionEntity extends Entity {
     }
 
     public InteractionResult trySit(Player player) {
-        if (player.isSecondaryUseActive() || isVehicle()) {
+        if (player.isSecondaryUseActive() || isVehicle()
+                || level() instanceof ServerLevel server && com.stardew.craft.npc.runtime.NpcSupportTarget.occupied(server, blockPosition())) {
             return InteractionResult.PASS;
         }
         if (level().isClientSide) {

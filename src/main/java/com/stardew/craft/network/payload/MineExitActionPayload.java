@@ -2,6 +2,8 @@ package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.mining.DangerousMines;
+import com.stardew.craft.mining.MineFloorAddress;
 import com.stardew.craft.mining.MiningCoordinates;
 import com.stardew.craft.mining.MiningDataManager;
 import com.stardew.craft.mining.MiningPlayerData;
@@ -47,6 +49,11 @@ public record MineExitActionPayload(Action action) implements CustomPacketPayloa
 		context.enqueueWork(() -> {
 			if (!(context.player() instanceof ServerPlayer serverPlayer)) return;
 			if (serverPlayer.level().dimension() != ModMiningDimensions.STARDEW_MINING) return;
+			var room = MineFloorAddress.at(serverPlayer.blockPosition());
+			if (room.number() > 0 && !DangerousMines.canUseRoom(serverPlayer,room)) {
+				DangerousMines.returnToLobby(serverPlayer,room.number());
+				return;
+			}
 
 			MiningPlayerData playerData = MiningDataManager.getPlayerData(serverPlayer);
 			if (playerData == null) return;
@@ -58,46 +65,40 @@ public record MineExitActionPayload(Action action) implements CustomPacketPayloa
 						// 骷髅矿：返回沙漠（而非矿井 Floor 0）
 						com.stardew.craft.mining.SkullCavernSessionManager.onPlayerLeave(
 								serverPlayer, (ServerLevel) serverPlayer.level());
-						teleportToFloor(serverPlayer, playerData, com.stardew.craft.mining.SkullCavernRuntime.LOBBY);
+						teleportToFloor(serverPlayer, com.stardew.craft.mining.SkullCavernRuntime.LOBBY);
 						StardewCraft.LOGGER.info("Player {} exited skull cavern to desert", serverPlayer.getName().getString());
 					} else {
 						// SDV ExitMine_Leave: Game1.warpFarmer("Mine", 23, 8) → 传送到矿井入口大厅（0层）
-						teleportToFloor(serverPlayer, playerData, 0);
+						teleportToFloor(serverPlayer, 0);
 						StardewCraft.LOGGER.info("Player {} exited to mine entrance (floor 0)", serverPlayer.getName().getString());
 					}
 				}
 				case GO_UP_FLOOR -> {
 					int currentFloor = playerData.getCurrentFloor();
 					if (currentFloor > 0 && currentFloor <= 120) {
-						teleportToFloor(serverPlayer, playerData, currentFloor - 1);
+						teleportToFloor(serverPlayer, currentFloor - 1);
 					}
 				}
 				case GO_TO_FLOOR_0 -> {
                     if(playerData.getCurrentFloor()>120) {
                         com.stardew.craft.mining.SkullCavernSessionManager.onPlayerLeave(serverPlayer,serverPlayer.serverLevel());
-                        teleportToFloor(serverPlayer,playerData,com.stardew.craft.mining.SkullCavernRuntime.LOBBY);
-                    } else teleportToFloor(serverPlayer,playerData,0);
+                        teleportToFloor(serverPlayer,com.stardew.craft.mining.SkullCavernRuntime.LOBBY);
+                    } else teleportToFloor(serverPlayer,0);
                 }
 			}
 		});
 	}
 
-	private static void teleportToFloor(ServerPlayer serverPlayer, MiningPlayerData playerData, int targetFloor) {
+	private static void teleportToFloor(ServerPlayer serverPlayer, int targetFloor) {
 		@SuppressWarnings("null")
 		ServerLevel mineLevel = serverPlayer.server.getLevel(ModMiningDimensions.STARDEW_MINING);
 		if (mineLevel == null) return;
 
-		if (targetFloor > 0) {
-			com.stardew.craft.mining.OrdinaryMineRuntime.ensure(mineLevel, targetFloor);
-		}
-
 		MiningCoordinates.teleportPlayerToFloor(serverPlayer, mineLevel, targetFloor);
-		playerData.setCurrentFloor(targetFloor);
-		MiningDataManager.savePlayerData(serverPlayer, playerData);
 
 		com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
 			serverPlayer,
-			new com.stardew.craft.network.MiningFloorSyncPacket(targetFloor)
+			com.stardew.craft.network.MiningFloorSyncPacket.of(serverPlayer, targetFloor)
 		);
 	}
 
@@ -108,8 +109,7 @@ public record MineExitActionPayload(Action action) implements CustomPacketPayloa
 		if (stardew == null) return;
 
 		// 使用骷髅矿专用出口坐标，朝南
-		net.minecraft.core.BlockPos arrival = com.stardew.craft.desert.DesertConstants.worldPos(
-				com.stardew.craft.desert.DesertConstants.SKULL_CAVERN_EXIT_OFFSET);
+		net.minecraft.core.BlockPos arrival = com.stardew.craft.desert.DesertConstants.SKULL_CAVERN_EXIT_OFFSET;
 
 		ModTeleport.to(serverPlayer, stardew,
 				arrival.getX() + 0.5D,

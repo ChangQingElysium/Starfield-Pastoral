@@ -1,0 +1,10 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/farmhouse/harvey_aircraft_study0",
+    "1": "stardewcraft:block/farmhouse/harvey_aircraft_study1",
+    "paper": "minecraft:block/birch_planks",
+    "particle": "minecraft:block/birch_planks"
+  },
+  "elements": []
+}

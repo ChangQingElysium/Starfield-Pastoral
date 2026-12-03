@@ -44,9 +44,20 @@ public final class StardewBuildingFamilies {
     }
     private static Binding builtin(ResourceLocation id){
         if(!id.getNamespace().equals("stardewcraft"))return null;
+        if (com.stardew.craft.building.runtime.UtilityBuildings.authoredCabin(id)) {
+            String name = id.getPath();
+            var displays = new HashMap<Integer,Display>();
+            for (int i=0;i<3;i++) displays.put(i+1,new Display("stardewcraft.manager.building."+name,
+                    id.withPath("textures/gui/robin_buildings/"+name+"_"+i+".png"),80,112));
+            return new Binding(ModBlocks.CABIN_MANAGER,ModItems.CABIN_STYLE_BLUEPRINTS.get(name.substring("cabin_".length())),Map.of(),displays);
+        }
         return switch(id.getPath()){
             case "coop" -> new Binding(ModBlocks.COOP_MANAGER,ModItems.COOP_BLUEPRINT,Map.of(2,ModItems.COOP_UPGRADE_2_PERMIT,3,ModItems.COOP_UPGRADE_3_PERMIT),Map.of());
             case "barn" -> new Binding(ModBlocks.BARN_MANAGER,ModItems.BARN_BLUEPRINT,Map.of(2,ModItems.BARN_UPGRADE_2_PERMIT,3,ModItems.BARN_UPGRADE_3_PERMIT),Map.of());
+            case "cabin" -> new Binding(ModBlocks.CABIN_MANAGER, ModItems.CABIN_BLUEPRINT, Map.of(), Map.of(1,
+                    new Display("stardewcraft.manager.building.cabin", new ResourceLocation("stardewcraft:textures/gui/robin_buildings/cabin.png"), 80, 112)));
+            case "stable" -> new Binding(ModBlocks.STABLE_MANAGER, ModItems.STABLE_BLUEPRINT, Map.of(), Map.of(1,
+                    new Display("stardewcraft.manager.building.stable", new ResourceLocation("stardewcraft:textures/gui/robin_buildings/stable.png"), 64, 96)));
             case "fish_pond" -> new Binding(ModBlocks.FISH_POND_MANAGER,ModItems.FISH_POND_BLUEPRINT,Map.of(),Map.of());
             case "greenhouse" -> new Binding(ModBlocks.GREENHOUSE_MANAGER,ModItems.GREENHOUSE_BLUEPRINT,Map.of(),Map.of());
             case "silo" -> new Binding(ModBlocks.SILO_MANAGER,ModItems.SILO_BLUEPRINT,Map.of(),Map.of());

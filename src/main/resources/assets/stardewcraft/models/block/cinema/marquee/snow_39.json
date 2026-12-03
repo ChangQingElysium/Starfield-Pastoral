@@ -1,0 +1,106 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/marquee/snow",
+  "particle": "minecraft:block/snow"
+ },
+ "elements": [
+  {
+   "name": "Eave 56",
+   "from": [
+    -6,
+    12,
+    7
+   ],
+   "to": [
+    8,
+    14,
+    16
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      9.375,
+      2.5,
+      10.5,
+      2.75
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.625,
+      2.5,
+      12.375,
+      2.75
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      12.5,
+      2.5,
+      14.25,
+      3.625
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "Gutter 56",
+   "from": [
+    -6,
+    14,
+    4
+   ],
+   "to": [
+    8,
+    15,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      3.75,
+      1.75,
+      3.875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      1.875,
+      3.75,
+      2.25,
+      3.875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.375,
+      3.75,
+      4.125,
+      3.875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      3.75,
+      6.0,
+      4.125
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

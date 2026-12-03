@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/cinema/carpet_edge",
+    "side": "stardewcraft:block/cinema/carpet_pile",
+    "bottom": "stardewcraft:block/cinema/carpet_pile",
+    "particle": "stardewcraft:block/cinema/carpet_pile"
+  }
+}

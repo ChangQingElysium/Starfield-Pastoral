@@ -1,5 +1,6 @@
 package com.stardew.craft.client.gui.common;
 
+import com.stardew.craft.client.PlayerGenderText;
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.client.gui.StardewCollectivePauseScreen;
 import com.stardew.craft.sound.ModSounds;
@@ -20,6 +21,7 @@ import java.util.List;
 @SuppressWarnings("null")
 public class StardewObjectDialogueScreen extends Screen implements StardewCollectivePauseScreen, StardewGuiContentSize, com.stardew.craft.port.PortScreen {
     private final List<Component> rawMessages;
+    private final boolean instantText;
     private final List<String> messages = new ArrayList<>();
     private StardewRenderMapping mapping;
 
@@ -35,7 +37,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     private int minimumWidth, minimumHeight;
     private boolean transitioning = true;
     private boolean transitioningBigger = true;
-    private boolean transitionInitialized;
+    private long transitionElapsedMs;
     private boolean openingSoundPlayed;
     private int transitionX;
     private int transitionY;
@@ -44,15 +46,32 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     private long lastUpdateMs;
     private long lastRenderMs;
     private Runnable afterCloseAction;
+    private boolean awaitingServer;
 
     public StardewObjectDialogueScreen(List<Component> messages) {
+        this(messages, false);
+    }
+
+    public StardewObjectDialogueScreen(List<Component> messages, boolean instantText) {
         super(Component.literal("Object Dialogue"));
+        this.instantText = instantText;
         this.rawMessages = List.copyOf(messages == null || messages.isEmpty() ? List.of(Component.literal("...")) : messages);
     }
 
     public StardewObjectDialogueScreen withAfterClose(Runnable action) {
         this.afterCloseAction = action;
         return this;
+    }
+
+    public static StardewObjectDialogueScreen waitingForServer(Component message) {
+        var screen = new StardewObjectDialogueScreen(List.of(message), true);
+        screen.awaitingServer = true;
+        return screen;
+    }
+
+    @Override
+    public boolean shouldCloseOnEsc() {
+        return !awaitingServer && super.shouldCloseOnEsc();
     }
 
     @Override
@@ -65,12 +84,12 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
         super.init();
         rebuildMessages();
         this.messageIndex = 0;
-        this.characterIndexInDialogue = 0;
+        this.characterIndexInDialogue = instantText ? currentMessage().length() : 0;
         this.characterAdvanceTimer = 90;
         this.safetyTimer = safetyDelayFor(currentMessage());
-        this.transitioning = true;
+        this.transitioning = !awaitingServer;
         this.transitioningBigger = true;
-        this.transitionInitialized = false;
+        this.transitionElapsedMs = 0;
         this.openingSoundPlayed = false;
         this.iconFrameTick = 0;
         this.lastUpdateMs = Util.getMillis();
@@ -89,10 +108,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     @Override public int minimumCanvasWidth() { return minimumWidth; }
     @Override public int minimumCanvasHeight() { return minimumHeight; }
 
-    @Override
-    public void tick() {
-        recomputeLayout();
-        long now = Util.getMillis();
+    private void advanceText(long now) {
         int elapsed = (int) Math.max(0L, now - this.lastUpdateMs);
         this.lastUpdateMs = now;
         if (transitioning) {
@@ -128,6 +144,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
         int elapsed = (int) Math.max(0L, now - this.lastRenderMs);
         this.lastRenderMs = now;
         this.iconFrameTick += elapsed;
+        advanceText(now);
         updateTransition(elapsed);
 
         if (transitioning) {
@@ -139,7 +156,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
 
         drawBox(graphics, boxX, boxY, boxWidth, boxHeight);
         drawDialogueText(graphics);
-        drawContinueOrCloseIcon(graphics);
+        if (!awaitingServer) drawContinueOrCloseIcon(graphics);
     }
 
     @Override
@@ -161,7 +178,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     }
 
     private void receiveAdvanceClick() {
-        if (transitioning) {
+        if (awaitingServer || transitioning) {
             return;
         }
         String current = currentMessage();
@@ -176,7 +193,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
 
         if (messageIndex + 1 < messages.size()) {
             messageIndex++;
-            characterIndexInDialogue = 0;
+            characterIndexInDialogue = instantText ? currentMessage().length() : 0;
             characterAdvanceTimer = 90;
             safetyTimer = safetyDelayFor(currentMessage());
             playUiSound(ModSounds.SMALL_SELECT.get(), 1.0f, 1.0f);
@@ -189,7 +206,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     private void beginOutro() {
         transitioning = true;
         transitioningBigger = false;
-        transitionInitialized = false;
+        transitionElapsedMs = 0;
         playUiSound(ModSounds.BREATHOUT.get(), 1.0f, 1.0f);
     }
 
@@ -198,40 +215,21 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
             return;
         }
 
-        if (!transitionInitialized) {
-            transitionInitialized = true;
-            transitionX = boxX + boxWidth / 2;
-            transitionY = boxY + boxHeight / 2;
-            transitionWidth = 0;
-            transitionHeight = 0;
+        transitionElapsedMs += elapsedMs;
+        // DialogueBox.update grows by six source pixels of total width per millisecond.
+        double openFraction = Math.min(1, transitionElapsedMs * 6.0 / (Math.max(1, boxWidth) * guiScale()));
+        double size = transitioningBigger ? openFraction : 1 - openFraction;
+        transitionWidth = (int) Math.round(boxWidth * size);
+        transitionHeight = (int) Math.round(boxHeight * size);
+        transitionX = boxX + (boxWidth - transitionWidth) / 2;
+        transitionY = boxY + (boxHeight - transitionHeight) / 2;
+        if (transitioningBigger && !openingSoundPlayed && transitionWidth > 0) {
+            openingSoundPlayed = true;
+            playUiSound(ModSounds.BREATHIN.get(), 1.0f, 1.0f);
         }
-
-        float ratio = boxWidth <= 0 ? 1.0f : (float) boxHeight / (float) boxWidth;
-        int speed = Math.max(1, elapsedMs * 3);
-        int speedY = Math.max(1, Math.round(elapsedMs * 3.0f * ratio));
-
-        if (transitioningBigger) {
-            int oldWidth = transitionWidth;
-            transitionX = Math.max(boxX, transitionX - speed);
-            transitionY = Math.max(boxY, transitionY - speedY);
-            transitionWidth = Math.min(boxWidth, transitionWidth + speed * 2);
-            transitionHeight = Math.min(boxHeight, transitionHeight + speedY * 2);
-
-            if (!openingSoundPlayed && oldWidth == 0 && transitionWidth > 0) {
-                openingSoundPlayed = true;
-                playUiSound(ModSounds.BREATHIN.get(), 1.0f, 1.0f);
-            }
-            if (transitionX == boxX && transitionY == boxY && transitionWidth == boxWidth && transitionHeight == boxHeight) {
-                transitioning = false;
-            }
-            return;
-        }
-
-        transitionX = Math.min(boxX + boxWidth / 2, transitionX + speed);
-        transitionY = Math.min(boxY + boxHeight / 2, transitionY + speedY);
-        transitionWidth = Math.max(0, transitionWidth - speed * 2);
-        transitionHeight = Math.max(0, transitionHeight - speedY * 2);
-        if (transitionWidth == 0 && transitionHeight == 0 && this.minecraft != null) {
+        if (openFraction < 1) return;
+        transitioning = false;
+        if (!transitioningBigger && this.minecraft != null && this.minecraft.screen == this) {
             this.minecraft.setScreen(null);
             if (afterCloseAction != null) {
                 Runnable action = afterCloseAction;
@@ -259,7 +257,7 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
     }
 
     private String normalize(String text) {
-        String normalized = text == null ? "..." : text;
+        String normalized = text == null ? "..." : PlayerGenderText.preprocess(text);
         return normalized
                 .replace("\r", "")
                 .replace("^", "\n")
@@ -375,13 +373,16 @@ public class StardewObjectDialogueScreen extends Screen implements StardewCollec
         return message != null && message.length() <= 20 ? 550 : 750;
     }
 
+    /**
+     * DialogueBox draws with SpriteText. Integer-scale policy: the authored SpriteText is drawn at its native
+     * size (pose scale 1, 4/3 of the source size); wrapping, pagination and box sizes all follow from this.
+     */
     private float textScale() {
-        return SdvFontAdapter.scale(
-                dialogueTextFont(), languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return 1.0F;
     }
 
     private int scaledLineHeight() {
-        return SdvFontAdapter.lineStep(languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return SdvFontAdapter.nativeLineStep(SdvFontAdapter.Style.SPRITE_TEXT);
     }
 
     private int unscaledLineStep(float scale) {

@@ -1,5 +1,6 @@
 package com.stardew.craft.block.tree;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.time.StardewTimeManager;
@@ -51,11 +52,15 @@ public class StardewLeavesBlock extends LeavesBlock {
 				|| state.is(ModBlocks.MAHOGANY_LEAVES.get());
 	}
 
-	public static BlockState seasonalState(BlockState state, Level level) {
-		if (!state.hasProperty(DORMANT)) return state;
+	public static boolean winterAt(Level level, BlockPos pos) {
 		int season = level instanceof ServerLevel ? StardewTimeManager.get().getCurrentSeason() : clientSeason;
-		boolean hidden = level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-				&& season == 3 && losesLeavesInWinter(state);
+		return level.dimension().equals(ModDimensions.STARDEW_VALLEY)
+				&& IslandClimate.seasonAt(level, pos, season) == 3;
+	}
+
+	public static BlockState seasonalState(BlockState state, boolean winter) {
+		if (!state.hasProperty(DORMANT)) return state;
+		boolean hidden = winter && losesLeavesInWinter(state);
 		return state.setValue(DORMANT, hidden);
 	}
 
@@ -67,14 +72,14 @@ public class StardewLeavesBlock extends LeavesBlock {
 
 	@Override
 	public BlockState getStateForPlacement(BlockPlaceContext context) {
-		return seasonalState(super.getStateForPlacement(context), context.getLevel());
+		return seasonalState(super.getStateForPlacement(context), winterAt(context.getLevel(), context.getClickedPos()));
 	}
 
 	@Override
 	public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
 		super.onPlace(state, level, pos, oldState, moved);
 		if (!level.isClientSide) {
-			BlockState updated = seasonalState(state, level);
+			BlockState updated = seasonalState(state, winterAt(level, pos));
 			if (updated != state) level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
 		}
 	}

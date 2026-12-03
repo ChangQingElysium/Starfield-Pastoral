@@ -140,6 +140,39 @@ public final class NpcTraversalGameTests {
         });
     }
 
+    @GameTest(templateNamespace="stardewcraft_npc_runtime", template="ring_utilities", timeoutTicks=160)
+    public static void npcReachesDryBankWithoutEnteringWater(GameTestHelper h) {
+        var base = floor(h);
+        var level = h.getLevel();
+        var npc = new Npc(h);
+        npc.addTag(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG);
+        for (int x = -1; x <= 10; x++) {
+            for (int z = 3; z <= 5; z++) {
+                level.setBlock(base.offset(x, -1, z), Blocks.WATER.defaultBlockState(), 2);
+            }
+        }
+        for (int z = 3; z <= 5; z++) {
+            level.setBlock(base.offset(6, -1, z), Blocks.OAK_PLANKS.defaultBlockState(), 2);
+        }
+        npc.setPos(Vec3.atBottomCenterOf(base.offset(1, 0, 1)));
+        npc.setOnGround(true);
+        var bank = base.offset(6, 0, 6);
+        var bridge = base.offset(6, 0, 4);
+        var water = base.offset(4, -1, 4);
+        var dryPath = npc.getNavigation().createPath(bank, 0);
+        h.assertTrue(dryPath != null && dryPath.canReach(), "The dry bridge and its banks should be reachable");
+        h.assertTrue(java.util.stream.IntStream.range(0, dryPath.getNodeCount())
+                .anyMatch(index -> dryPath.getNodePos(index).equals(bridge)), "Route missed the dry bridge");
+        var submergedPath = npc.getNavigation().createPath(water, 0);
+        h.assertTrue(submergedPath == null || !submergedPath.canReach(), "Water became a reachable walking target");
+        npc.getNavigation().moveTo(dryPath, 1);
+        h.onEachTick(() -> {
+            level.tickNonPassenger(npc);
+            h.assertTrue(!npc.isInWater(), "NPC entered the river while walking to the bank");
+            if (npc.position().distanceToSqr(Vec3.atBottomCenterOf(bank)) < .25) h.succeed();
+        });
+    }
+
     @GameTest(templateNamespace="stardewcraft_npc_runtime", template="ring_utilities", timeoutTicks=200)
     public static void narrowRightAngleKeepsBodyClearOfInnerCorner(GameTestHelper h) {
         var base = floor(h);
@@ -1146,12 +1179,18 @@ public final class NpcTraversalGameTests {
         npc.setNpcId("pierre");
         npc.setPos(Vec3.atBottomCenterOf(base.offset(2, 0, 3)));
         npc.setOnGround(true);
-        var counter = com.stardew.craft.block.ModBlocks.SUPERMARKET_SHELF_2.get()
-                .defaultBlockState()
-                .setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING,
-                        net.minecraft.core.Direction.EAST);
+        // The test supplies Pierre's route. His ambient schedule must not issue a competing navigation command.
+        npc.addTag(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG);
+        var shelf = (com.stardew.craft.block.decor.JojaShelfBlock) com.stardew.craft.block.ModBlocks.SUPERMARKET_SHELF_2.get();
+        var counter = base.offset(5, 0, 3);
+        level.setBlockAndUpdate(counter, shelf.defaultBlockState());
+        h.assertTrue(shelf.upgradeLegacy(level, counter), "Could not assemble the three-bay shelf");
         for (int z = 2; z <= 4; z++) {
-            level.setBlockAndUpdate(base.offset(5, 0, z), counter);
+            var cell = base.offset(5, 0, z);
+            var state = level.getBlockState(cell);
+            h.assertTrue(state.is(shelf) && !state.getCollisionShape(level, cell).isEmpty()
+                            && state.getCollisionShape(level, cell, net.minecraft.world.phys.shapes.CollisionContext.of(npc)).isEmpty(),
+                    "Shelf lost its player collision or NPC passage at " + cell);
         }
         Vec3 target = Vec3.atBottomCenterOf(base.offset(6, 0, 3));
         Object plan = plan(npc, new String[]{"walk"}, target);
@@ -1246,12 +1285,64 @@ public final class NpcTraversalGameTests {
         h.assertTrue(npc.getNavigation().isDone(), "Rejected partial portal path kept moving");
         h.assertTrue(npc.position().distanceToSqr(Vec3.atBottomCenterOf(base.offset(1, 0, 3))) < 0.01D,
                 "Rejected partial portal path displaced the NPC into the dead end");
+        var allowFallback = plan.getClass().getDeclaredField("allowNearestReachableFinal");
+        allowFallback.setAccessible(true);
+        allowFallback.setBoolean(plan, true);
+        var partialEndpoint = base.offset(3, 0, 3);
+        var partial = new net.minecraft.world.level.pathfinder.Path(
+                List.of(new net.minecraft.world.level.pathfinder.Node(
+                        partialEndpoint.getX(),partialEndpoint.getY(),partialEndpoint.getZ())),
+                BlockPos.containing(entrance), false);
+        var followEndpoint = NpcCentralMovementService.class.getDeclaredMethod(
+                "followReachableEndpoint", StardewNpcEntity.class, plan.getClass(),
+                net.minecraft.world.level.pathfinder.Path.class, Vec3.class, double.class);
+        followEndpoint.setAccessible(true);
+        h.assertTrue(!(boolean)followEndpoint.invoke(null,npc,plan,partial,entrance,1.0D),
+                "A daily schedule treated a distant fallback as a portal entrance");
         h.runAfterDelay(25, () -> {
             npc.getNavigation().recomputePath();
             h.assertTrue(npc.getNavigation().isDone(),
                     "Delayed navigation recomputation resurrected a rejected partial path");
             h.succeed();
         });
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime", template="ring_utilities")
+    public static void dailyPortalApproachCanWalkAUsefulPartialSegment(GameTestHelper h) throws ReflectiveOperationException {
+        var base = floor(h);
+        var npc = new Npc(h);
+        npc.setNpcId("vincent");
+        npc.setPos(Vec3.atBottomCenterOf(base.offset(1, 0, 3)));
+        npc.setOnGround(true);
+        Vec3 entrance = Vec3.atBottomCenterOf(base.offset(10, 0, 3));
+        Vec3 landing = Vec3.atBottomCenterOf(base.offset(9, 0, 5));
+        Object plan = plan(npc, new String[]{"walk", "warp"}, entrance, landing);
+        var allowFallback = plan.getClass().getDeclaredField("allowNearestReachableFinal");
+        allowFallback.setAccessible(true);
+        allowFallback.setBoolean(plan, true);
+        var stepIndex = plan.getClass().getDeclaredField("currentStepIndex");
+        stepIndex.setAccessible(true);
+        var nodes = new java.util.ArrayList<net.minecraft.world.level.pathfinder.Node>();
+        for (int x = 1; x <= 6; x++) {
+            var cell = base.offset(x, 0, 3);
+            nodes.add(new net.minecraft.world.level.pathfinder.Node(cell.getX(), cell.getY(), cell.getZ()));
+        }
+        var path = new net.minecraft.world.level.pathfinder.Path(nodes, BlockPos.containing(entrance), false);
+        var followEndpoint = NpcCentralMovementService.class.getDeclaredMethod(
+                "followReachableEndpoint", StardewNpcEntity.class, plan.getClass(),
+                net.minecraft.world.level.pathfinder.Path.class, Vec3.class, double.class);
+        followEndpoint.setAccessible(true);
+
+        h.assertTrue((boolean) followEndpoint.invoke(null, npc, plan, path, entrance, 1.0D),
+                "A usable route segment toward the distant door was rejected");
+        npc.setPos(Vec3.atBottomCenterOf(base.offset(6, 0, 3)));
+        execute(h, npc, plan);
+        h.assertTrue(stepIndex.getInt(plan) == 0, "The path segment triggered the portal early");
+
+        npc.setPos(entrance);
+        execute(h, npc, plan);
+        h.assertTrue(stepIndex.getInt(plan) == 1, "Reaching the authored entrance did not advance the route");
+        h.succeed();
     }
 
     @GameTest(templateNamespace="stardewcraft_npc_runtime", template="ring_utilities", timeoutTicks=240)

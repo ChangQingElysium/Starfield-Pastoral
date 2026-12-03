@@ -1,0 +1,196 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+    "particle": "stardewcraft:block/event/haley/glass_particle"
+  },
+  "children": {
+    "cutout": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+        "particle": "stardewcraft:block/event/haley/glass_particle"
+      },
+      "elements": [
+        {
+          "name": "纵向包边7",
+          "from": [
+            0.0,
+            5.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            6.0,
+            1.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                3.875,
+                2.25,
+                4.875,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                6.9375,
+                2.25,
+                7.9375,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                10.0,
+                2.25,
+                11.0,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "down": {
+              "uv": [
+                12.9375,
+                2.25,
+                13.9375,
+                2.3125
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "纵向包边10",
+          "from": [
+            0.0,
+            5.0,
+            15.0
+          ],
+          "to": [
+            16.0,
+            6.0,
+            16.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                3.875,
+                3.375,
+                4.875,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                6.9375,
+                3.375,
+                7.9375,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                10.0,
+                3.375,
+                11.0,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "down": {
+              "uv": [
+                12.9375,
+                3.375,
+                13.9375,
+                3.4375
+              ],
+              "texture": "#art"
+            }
+          }
+        }
+      ]
+    },
+    "translucent": {
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+        "particle": "stardewcraft:block/event/haley/glass_particle"
+      },
+      "elements": [
+        {
+          "name": "前玻璃8",
+          "from": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            5.0,
+            1.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.875,
+                2.375,
+                1.875,
+                2.6875
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                3.6875,
+                2.375,
+                4.6875,
+                2.6875
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "后玻璃11",
+          "from": [
+            0.0,
+            0.0,
+            15.0
+          ],
+          "to": [
+            16.0,
+            5.0,
+            16.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.875,
+                3.5,
+                1.875,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                3.6875,
+                3.5,
+                4.6875,
+                3.8125
+              ],
+              "texture": "#art"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

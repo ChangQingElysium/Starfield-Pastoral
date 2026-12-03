@@ -174,7 +174,7 @@ public final class InventoryOrganizeService {
         }
     }
 
-    private static boolean isTool(ItemStack stack) {
+    public static boolean isTool(ItemStack stack) {
         Item item = stack.getItem();
         if (item instanceof TieredItem
                 || item instanceof FishingRodItem

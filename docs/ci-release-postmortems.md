@@ -2,6 +2,14 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+## 0.7.0 Forge candidate (2026-12-02)
+
+The Forge 1.20.1 Mixin annotation processor rejected a static inventory helper on an accessor interface because it had no accessor target. Move that operation to PortItemStacks. Native client and server transformation checks and the packaged refmap verifier exercise the resulting accessors. The first packaging run exceeded the ZIP32 limit of 65,535 entries. Enable ZIP64 for the slim and install JARs.
+
+The first dedicated startup failed during block registration. The Java 17 synthetic enum switch table tried to enumerate SkullLobbyAssemblyBlock.Kind while its constants were still initializing. Derive rotation from the vanilla horizontal Direction value. Native application testing also identified the 1.20.1 parameters on the altar player-rotation hook and the correct Forge owner of the shirt icon draw call.
+
+The first full game suite could not resolve the valley in its cabin fixtures. The stock Forge 47 dedicated launcher accepts datapack dimension stems, but this port's GameTest-only Main Mixin selects GameTestServer.create, which bakes the flat preset against an empty stem registry. The GameTest run now installs a pack-format-15 flat preset with the shipped valley definition. A fresh probe reported flat-preset sources in the order file/stardewcraft_gametest_farm, vanilla. The 1.20.1 repository sorts available pack IDs, giving vanilla the last definition. The test harness now moves the fixture after vanilla. Both players still exercise independent chunk streams. The Forge 1.20.1 item membership check compares actual registered holders, so forward the port wrapper to its original registry holder. The ostrich automation fixture now uses the barn from the current livestock rules and migration coverage.
+
 ## 0.6.3fix2 Forge — unrelated dependency queried against AppleSkin Maven (2026-10-23)
 
 Tag workflow [39988163946](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/39988163946) failed during dependency configuration before compilation. Gradle queried `maven.modrinth:jade:11.13.3+forge` at `https://maven.ryanliptak.com/` and timed out, disabling that repository and aborting `modules_userdev_resolver`. The exact tagged source had already passed branch workflow 39985740946 with 810 GameTests. Restrict the AppleSkin repository to its actual `squeek.appleskin` group; Jade continues to resolve from the existing Modrinth repository. Dependency versions, runtime source and release artifact contents are unchanged. Repeat the full clean-checkout gate and branch workflow; retry the original tag workflow separately rather than moving the existing tag.

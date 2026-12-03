@@ -1,0 +1,124 @@
+{
+  "parent": "stardewcraft:block/floor_divider/2647",
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "stardewcraft:block/floor_divider/2647"
+  },
+  "base": {
+    "parent": "stardewcraft:block/floor_divider/2647",
+    "display": {
+      "gui": {
+        "rotation": [
+          30,
+          225,
+          0
+        ],
+        "translation": [
+          -6.5,
+          4,
+          0
+        ]
+      },
+      "ground": {
+        "translation": [
+          -3.25,
+          2,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          90,
+          0,
+          0
+        ],
+        "translation": [
+          -6.5,
+          0,
+          0
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          65,
+          0,
+          0
+        ],
+        "translation": [
+          -3.9,
+          3,
+          2
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          65,
+          0,
+          0
+        ],
+        "translation": [
+          -3.9,
+          3,
+          2
+        ],
+        "scale": [
+          0.65,
+          0.65,
+          0.65
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          20,
+          35,
+          0
+        ],
+        "translation": [
+          -3.9,
+          3,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          20,
+          35,
+          0
+        ],
+        "translation": [
+          -3.9,
+          3,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/floor_divider/2647"
+      }
+    }
+  }
+}

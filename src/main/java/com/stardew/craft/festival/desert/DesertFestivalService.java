@@ -1,8 +1,9 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.festival.FestivalInteractionBlocks;
 import com.stardew.craft.festival.FestivalService;
-import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.desert.DesertConstants;
 import com.stardew.craft.item.ModItems;
@@ -19,7 +20,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.Container;
@@ -36,7 +36,7 @@ public final class DesertFestivalService {
     public static final String EGG_SHOP_ID = "DesertFestival_EggShop";
     public static final String EGG_SHOP_TARGET_ID = "desert_festival_egg_shop";
     public static final String EGG_SHOP_MARKER_TAG = "sdv_festival_marker:desert_egg_shop";
-    public static final BlockPos EGG_SHOP_INTERACTION_POS = new BlockPos(-198, 65, -200);
+    public static final BlockPos EGG_SHOP_INTERACTION_POS = DesertFestivalMap.tile(37, 13).above(1);
     private static final Set<UUID> CURRENCY_HUD_PLAYERS = new HashSet<>();
 
     private DesertFestivalService() {
@@ -50,15 +50,24 @@ public final class DesertFestivalService {
         return FestivalService.isPassiveFestivalOpen(FESTIVAL_ID);
     }
 
+    static boolean canReachInteraction(ServerPlayer player, BlockPos min, BlockPos max) {
+        if (player == null || !FestivalService.isPassiveVenuePresent(player.serverLevel(), FESTIVAL_ID)) return false;
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (PortEntities.canInteractWithBlock(player, pos, 1.0)) return true;
+        }
+        return false;
+    }
+
     public static void syncCurrencyHud(MinecraftServer server) {
         if (server == null) {
             return;
         }
         Set<UUID> online = new HashSet<>();
-        boolean festivalOpen = isFestivalOpen();
+        boolean venuePresent = DesertFestivalMap.isPresent(server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+        if (!venuePresent && CURRENCY_HUD_PLAYERS.isEmpty()) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             online.add(player.getUUID());
-            boolean shouldShow = festivalOpen
+            boolean shouldShow = venuePresent
                 && player.level().dimension() == ModDimensions.STARDEW_VALLEY
                 && DesertConstants.isInDesertRegion(player.blockPosition());
             boolean showing = CURRENCY_HUD_PLAYERS.contains(player.getUUID());
@@ -99,9 +108,8 @@ public final class DesertFestivalService {
         }
         ItemStack eggs = new ItemStack(ModItems.CALICO_EGG.get(), count);
         ItemStack hudStack = eggs.copy();
-        if (!player.getInventory().add(eggs)) {
-            player.drop(eggs, false);
-        }
+        player.getInventory().add(eggs);
+        while (!eggs.isEmpty()) player.drop(eggs.split(eggs.getMaxStackSize()), false);
         player.inventoryMenu.broadcastChanges();
         ItemPickupHudPacket.sendTo(player, hudStack, count, false);
         return count;
@@ -122,9 +130,19 @@ public final class DesertFestivalService {
         if (player == null) {
             return 0;
         }
-        int removed = removeEggs(player.getInventory(), Integer.MAX_VALUE);
-        removed += removeEggs(player.getEnderChestInventory(), Integer.MAX_VALUE);
-        removed += removeEggsFromOpenMenu(player);
+        int removed = CalicoEggs.remove(player.getInventory()) + CalicoEggs.remove(player.getEnderChestInventory());
+        var carried = player.containerMenu.getCarried();
+        int fromCursor = CalicoEggs.remove(carried);
+        if (fromCursor > 0) player.containerMenu.setCarried(carried.isEmpty() ? ItemStack.EMPTY : carried);
+        removed += fromCursor;
+        if (player.containerMenu != player.inventoryMenu) {
+            for (Slot slot : player.containerMenu.slots) {
+                var stack = slot.getItem();
+                int count = CalicoEggs.remove(stack);
+                if (count > 0) slot.set(stack.isEmpty() ? ItemStack.EMPTY : stack);
+                removed += count;
+            }
+        }
         if (removed > 0) {
             player.inventoryMenu.broadcastChanges();
             player.containerMenu.broadcastChanges();
@@ -142,18 +160,32 @@ public final class DesertFestivalService {
     }
 
     public static void cleanupExpiredEggsOnLogin(ServerPlayer player) {
-        if (!isFestivalDay()) {
-            clearEggs(player);
+        CalicoEggExpiry.onLogin(player);
+        if (!isFestivalDay()) clearEggs(player);
+    }
+
+    private static final com.stardew.craft.shop.ShopCounterFront EGG_CUSTOMERS =
+            com.stardew.craft.shop.ShopCounterFront.southOf(DesertFestivalMap.tile(37, 13), 2, 3);
+
+    public static void visitEggShop(ServerPlayer player) {
+        if (!canReachInteraction(player, EGG_SHOP_INTERACTION_POS, EGG_SHOP_INTERACTION_POS)) return;
+        if (!EGG_CUSTOMERS.contains(player)) {
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.egg_shop.greeting");
+            return;
+        }
+        if (isFestivalOpen()) {
+            openEggShop(player);
+        } else {
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.egg_shop.closed");
         }
     }
 
+    public static boolean canBuyFromEggShop(ServerPlayer player) {
+        return EGG_CUSTOMERS.contains(player) && isFestivalOpen() && canReachInteraction(player, EGG_SHOP_INTERACTION_POS, EGG_SHOP_INTERACTION_POS);
+    }
+
     public static boolean openEggShop(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (!isFestivalOpen()) {
-            return false;
-        }
+        if (player == null || !isFestivalOpen()) return false;
         ShopRegistry.ShopDefinition shop = ShopRegistry.get(EGG_SHOP_ID);
         if (shop == null) {
             return false;
@@ -178,28 +210,7 @@ public final class DesertFestivalService {
         if (level == null) {
             return;
         }
-        configureInteraction(level, EGG_SHOP_INTERACTION_POS, EGG_SHOP_TARGET_ID, EGG_SHOP_MARKER_TAG);
-        removeInteraction(level, DesertFestivalRaceService.RACE_MAN_TARGET_ID, DesertFestivalRaceService.RACE_MAN_INTERACTION_POS);
-        removeInteraction(level, DesertFestivalRaceService.SHADY_GUY_TARGET_ID, DesertFestivalRaceService.SHADY_GUY_INTERACTION_POS);
-        configureInteractionArea(level, DesertFestivalRaceService.RACE_MAN_INTERACTION_MIN,
-            DesertFestivalRaceService.RACE_MAN_INTERACTION_MAX,
-            DesertFestivalRaceService.RACE_MAN_TARGET_ID, DesertFestivalRaceService.RACE_MAN_MARKER_TAG);
-        configureInteractionArea(level, DesertFestivalRaceService.SHADY_GUY_INTERACTION_MIN,
-            DesertFestivalRaceService.SHADY_GUY_INTERACTION_MAX,
-            DesertFestivalRaceService.SHADY_GUY_TARGET_ID, DesertFestivalRaceService.SHADY_GUY_MARKER_TAG);
-        configureInteractionArea(level, DesertFestivalSpecialInteractionService.SCHOLAR_INTERACTION_MIN,
-            DesertFestivalSpecialInteractionService.SCHOLAR_INTERACTION_MAX,
-            DesertFestivalSpecialInteractionService.SCHOLAR_TARGET_ID, DesertFestivalSpecialInteractionService.SCHOLAR_MARKER_TAG);
-        configureInteraction(level, DesertFestivalWillyFishingService.INTERACTION_POS,
-            DesertFestivalWillyFishingService.TARGET_ID, DesertFestivalWillyFishingService.MARKER_TAG);
-        removeInteraction(level, DesertFestivalCookService.TARGET_ID, DesertFestivalCookService.INTERACTION_MIN);
-        configureInteractionArea(level, DesertFestivalCookService.INTERACTION_MIN,
-            DesertFestivalCookService.INTERACTION_MAX,
-            DesertFestivalCookService.TARGET_ID, DesertFestivalCookService.MARKER_TAG);
-        removeInteraction(level, DesertFestivalSpecialInteractionService.WARPER_TARGET_ID,
-            DesertFestivalSpecialInteractionService.WARPER_INTERACTION_POS);
-        DesertFestivalSpecialInteractionService.spawnWarperInteraction(level);
-        DesertFestivalSpecialInteractionService.spawnWarperDisplay(level);
+        DesertFestivalActors.refresh(level);
         DesertFestivalSpecialInteractionService.syncFestivalTravelingCart(level);
     }
 
@@ -211,17 +222,15 @@ public final class DesertFestivalService {
         if (level == null) {
             return;
         }
-        if (level.getBlockState(EGG_SHOP_INTERACTION_POS).is(ModBlocks.PORTAL_TRIGGER.get())) {
-            level.removeBlock(EGG_SHOP_INTERACTION_POS, false);
-        }
-        removeInteractionArea(level, DesertFestivalRaceService.RACE_MAN_INTERACTION_MIN, DesertFestivalRaceService.RACE_MAN_INTERACTION_MAX);
-        removeInteractionArea(level, DesertFestivalRaceService.SHADY_GUY_INTERACTION_MIN, DesertFestivalRaceService.SHADY_GUY_INTERACTION_MAX);
+        FestivalInteractionBlocks.remove(level, EGG_SHOP_INTERACTION_POS, EGG_SHOP_TARGET_ID);
+        removeInteractionArea(level, DesertFestivalRaceService.RACE_MAN_INTERACTION_MIN, DesertFestivalRaceService.RACE_MAN_INTERACTION_MAX, DesertFestivalRaceService.RACE_MAN_TARGET_ID);
+        removeInteractionArea(level, DesertFestivalRaceService.SHADY_GUY_INTERACTION_MIN, DesertFestivalRaceService.SHADY_GUY_INTERACTION_MAX, DesertFestivalRaceService.SHADY_GUY_TARGET_ID);
         removeInteractionArea(level, DesertFestivalSpecialInteractionService.SCHOLAR_INTERACTION_MIN,
-            DesertFestivalSpecialInteractionService.SCHOLAR_INTERACTION_MAX);
+            DesertFestivalSpecialInteractionService.SCHOLAR_INTERACTION_MAX, DesertFestivalSpecialInteractionService.SCHOLAR_TARGET_ID);
         removeInteraction(level, DesertFestivalWillyFishingService.TARGET_ID,
             DesertFestivalWillyFishingService.INTERACTION_POS);
         removeInteractionArea(level, DesertFestivalCookService.INTERACTION_MIN,
-            DesertFestivalCookService.INTERACTION_MAX);
+            DesertFestivalCookService.INTERACTION_MAX, DesertFestivalCookService.TARGET_ID);
         removeInteraction(level, DesertFestivalCookService.TARGET_ID,
             DesertFestivalCookService.INTERACTION_MIN);
         removeInteraction(level, DesertFestivalSpecialInteractionService.WARPER_TARGET_ID,
@@ -248,44 +257,24 @@ public final class DesertFestivalService {
         return moved;
     }
 
-    private static void configureInteractionArea(ServerLevel level, BlockPos min, BlockPos max, String targetId, String markerTag) {
+    private static void removeInteractionArea(ServerLevel level, BlockPos min, BlockPos max, String targetId) {
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            configureInteraction(level, pos.immutable(), targetId, markerTag);
+            FestivalInteractionBlocks.remove(level, pos, targetId);
         }
     }
 
-    private static void removeInteractionArea(ServerLevel level, BlockPos min, BlockPos max) {
-        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
-            if (level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())) {
-                level.removeBlock(pos, false);
-            }
-        }
-    }
-
-    private static void removeInteraction(ServerLevel level, String targetId, BlockPos fallbackPos) {
-        if (level.getBlockState(fallbackPos).is(ModBlocks.PORTAL_TRIGGER.get())) {
-            level.removeBlock(fallbackPos, false);
-        }
+    private static void removeInteraction(ServerLevel level, String targetId, BlockPos center) {
+        // Older maps placed these triggers at different sites within the venue.
         int range = 96;
-        BlockPos center = fallbackPos;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-range, -4, -range), center.offset(range, 4, range))) {
-            if (!level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())) continue;
-            if (level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity
-                && targetId.equals(blockEntity.getTargetId())) {
-                level.removeBlock(pos, false);
+        for (int cx = (center.getX() - range) >> 4; cx <= (center.getX() + range) >> 4; cx++) {
+            for (int cz = (center.getZ() - range) >> 4; cz <= (center.getZ() + range) >> 4; cz++) {
+                for (BlockPos pos : List.copyOf(level.getChunk(cx, cz).getBlockEntitiesPos())) {
+                    if (Math.abs(pos.getX() - center.getX()) <= range && Math.abs(pos.getZ() - center.getZ()) <= range
+                        && Math.abs(pos.getY() - center.getY()) <= 4) {
+                        FestivalInteractionBlocks.remove(level, pos, targetId);
+                    }
+                }
             }
-        }
-    }
-
-    private static void configureInteraction(ServerLevel level, BlockPos pos, String targetId, String markerTag) {
-        if (level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())
-                && level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity
-                && targetId.equals(blockEntity.getTargetId())) {
-            return;
-        }
-        level.setBlock(pos, ModBlocks.PORTAL_TRIGGER.get().defaultBlockState(), Block.UPDATE_ALL);
-        if (level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity) {
-            blockEntity.configure(targetId, markerTag);
         }
     }
 
@@ -313,21 +302,4 @@ public final class DesertFestivalService {
         return removed;
     }
 
-    private static int removeEggsFromOpenMenu(ServerPlayer player) {
-        if (player.containerMenu == player.inventoryMenu) {
-            return 0;
-        }
-        Item eggItem = ModItems.CALICO_EGG.get();
-        int removed = 0;
-        for (Slot slot : player.containerMenu.slots) {
-            ItemStack stack = slot.getItem();
-            if (stack.isEmpty() || !stack.is(eggItem)) {
-                continue;
-            }
-            removed += stack.getCount();
-            slot.set(ItemStack.EMPTY);
-            slot.setChanged();
-        }
-        return removed;
-    }
 }

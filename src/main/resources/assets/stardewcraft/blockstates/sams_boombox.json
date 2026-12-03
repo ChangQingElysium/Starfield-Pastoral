@@ -1,0 +1,116 @@
+{
+  "variants": {
+    "part=main,facing=north,shake=0": {
+      "model": "stardewcraft:decor/common/sams_boombox",
+      "y": 0
+    },
+    "part=main,facing=north,shake=1": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 0
+    },
+    "part=main,facing=north,shake=2": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 0
+    },
+    "part=main,facing=north,shake=3": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 0
+    },
+    "part=main,facing=north,shake=4": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 0
+    },
+    "part=main,facing=north,shake=5": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 0
+    },
+    "part=main,facing=east,shake=0": {
+      "model": "stardewcraft:decor/common/sams_boombox",
+      "y": 90
+    },
+    "part=main,facing=east,shake=1": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 90
+    },
+    "part=main,facing=east,shake=2": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 90
+    },
+    "part=main,facing=east,shake=3": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 90
+    },
+    "part=main,facing=east,shake=4": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 90
+    },
+    "part=main,facing=east,shake=5": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 90
+    },
+    "part=main,facing=south,shake=0": {
+      "model": "stardewcraft:decor/common/sams_boombox",
+      "y": 180
+    },
+    "part=main,facing=south,shake=1": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 180
+    },
+    "part=main,facing=south,shake=2": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 180
+    },
+    "part=main,facing=south,shake=3": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 180
+    },
+    "part=main,facing=south,shake=4": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 180
+    },
+    "part=main,facing=south,shake=5": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 180
+    },
+    "part=main,facing=west,shake=0": {
+      "model": "stardewcraft:decor/common/sams_boombox",
+      "y": 270
+    },
+    "part=main,facing=west,shake=1": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 270
+    },
+    "part=main,facing=west,shake=2": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 270
+    },
+    "part=main,facing=west,shake=3": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 270
+    },
+    "part=main,facing=west,shake=4": {
+      "model": "stardewcraft:decor/common/sams_boombox_left",
+      "y": 270
+    },
+    "part=main,facing=west,shake=5": {
+      "model": "stardewcraft:decor/common/sams_boombox_right",
+      "y": 270
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/decor/extensions/sams_boombox",
+      "y": 0
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/decor/extensions/sams_boombox",
+      "y": 90
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/decor/extensions/sams_boombox",
+      "y": 180
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/decor/extensions/sams_boombox",
+      "y": 270
+    }
+  }
+}

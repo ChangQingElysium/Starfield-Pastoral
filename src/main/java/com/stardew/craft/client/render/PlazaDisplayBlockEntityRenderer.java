@@ -25,7 +25,7 @@ public final class PlazaDisplayBlockEntityRenderer implements LargeDecorBlockEnt
         pose.mulPose(Axis.YP.rotationDegrees(yaw)); pose.translate(-.5, 0, -.5);
         // Leaf cards already have matching front/back UVs; retain alpha cutout and back-face culling.
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        for (var part : PlazaDisplayModels.parts(TerrainSeasonTextures.currentTextureSet())) {
+        for (var part : PlazaDisplayModels.parts(TerrainSeasonTextures.at(entity))) {
             pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
             for (var quad : part.quads()) PortVertex.putBulkData(consumer, pose.last(), quad, 1, 1, 1, 1, light, overlay);
             pose.popPose();

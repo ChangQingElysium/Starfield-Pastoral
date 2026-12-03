@@ -1,0 +1,134 @@
+{
+  "shots": [
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_0.png",
+      "ticks": 150
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_1.png",
+      "ticks": 100
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_1_over_1_2.png",
+      "ticks": 20
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_1_4.png",
+      "ticks": 8
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3.png",
+      "ticks": 32
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_1_4.png",
+      "ticks": 3
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3.png",
+      "ticks": 3
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_1_4.png",
+      "ticks": 8
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3.png",
+      "ticks": 2
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_7.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_8.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_3_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_6_over_7_9.png",
+      "ticks": 1
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_6.png",
+      "ticks": 69
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_7.png",
+      "ticks": 130
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_8.png",
+      "ticks": 130
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_9.png",
+      "ticks": 130
+    }
+  ],
+  "loves": [
+    "wizard",
+    "abigail",
+    "sebastian",
+    "dwarf",
+    "leah",
+    "sandy",
+    "elliott"
+  ],
+  "dislikes": [
+    "penny",
+    "george",
+    "evelyn",
+    "harvey",
+    "gus",
+    "lewis",
+    "vincent",
+    "kent",
+    "emily",
+    "linus",
+    "jas"
+  ]
+}

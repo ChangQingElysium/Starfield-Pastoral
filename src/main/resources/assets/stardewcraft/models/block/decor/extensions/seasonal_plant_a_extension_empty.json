@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/festival/seasonal_plant_a/spring_particle"
+  },
+  "elements": []
+}

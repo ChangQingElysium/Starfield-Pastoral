@@ -36,6 +36,13 @@ public final class PortVertex {
     private PortVertex() {
     }
 
+    public static void render(net.minecraft.client.model.geom.ModelPart part, PoseStack poses, VertexConsumer vertices,
+                              int light, int overlay, int color) {
+        part.render(poses, vertices, light, overlay, FastColor.ARGB32.red(color) / 255f,
+                FastColor.ARGB32.green(color) / 255f, FastColor.ARGB32.blue(color) / 255f,
+                FastColor.ARGB32.alpha(color) / 255f);
+    }
+
     public static Builder of(VertexConsumer consumer) {
         return new Builder(consumer);
     }

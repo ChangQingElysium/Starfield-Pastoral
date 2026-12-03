@@ -50,8 +50,8 @@ public final class FertilizedSoilGameTests {
             helper.assertTrue(stream != null, "Missing fertilizer manifest");
             var manifest = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
             var names = manifest.getAsJsonArray("names");
-            helper.assertTrue(names.size() == FertilizerType.values().length, "Fertilizer texture count differs from gameplay types");
-            for (FertilizerType type : FertilizerType.values()) helper.assertTrue(names.get(type.ordinal()).getAsString().equals(type.getSerializedName()), "Wrong texture selected for " + type);
+            helper.assertTrue(names.size() == java.util.Arrays.stream(FertilizerType.values()).map(FertilizerType::surface).distinct().count(), "Fertilizer texture count differs from gameplay types");
+            for (FertilizerType type : FertilizerType.values()) helper.assertTrue(names.get(type.surface().ordinal()).getAsString().equals(type.surface().getSerializedName()), "Wrong texture selected for " + type);
         }
         for (String season : new String[]{"spring", "summer", "fall", "winter"}) {
             var atlas = readImage(assets + "textures/block/terrain/fertilized/" + season + ".png");
@@ -60,7 +60,7 @@ public final class FertilizedSoilGameTests {
                 String state = wet ? "wet" : "dry";
                 var base = readImage(assets + "textures/block/terrain/farmland/" + season + "/" + state + ".png");
                 for (FertilizerType type : FertilizerType.values()) {
-                    var painted = readImage(assets + "textures/block/terrain/fertilized/" + season + "/" + type.getSerializedName() + "_" + state + ".png");
+                    var painted = readImage(assets + "textures/block/terrain/fertilized/" + season + "/" + type.surface().getSerializedName() + "_" + state + ".png");
                     int changed = 0;
                     for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) {
                         int pixel = painted.getRGB(x, y);
@@ -68,7 +68,7 @@ public final class FertilizedSoilGameTests {
                             helper.assertTrue(pixel == base.getRGB(x, y), "Fertilizer crossed a tiling seam");
                         if (pixel != base.getRGB(x, y)) changed++;
                         helper.assertTrue(pixel >>> 24 == 255, "Transparent fertilizer surface");
-                        helper.assertTrue(pixel == atlas.getRGB(type.ordinal() * 16 + x, (wet ? 256 : 0) + y), "Wrong atlas wet/dry mapping");
+                        helper.assertTrue(pixel == atlas.getRGB(type.surface().ordinal() * 16 + x, (wet ? 256 : 0) + y), "Wrong atlas wet/dry mapping");
                     }
                     helper.assertTrue(changed > 0 && changed < 64, "Missing fertilizer or excessive coverage");
                 }

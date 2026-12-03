@@ -9,8 +9,13 @@ import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadContext;
 
 @SuppressWarnings("null")
-public record IceFishingHudStatePayload(boolean active, int remainingMs, int fishCaught)
+public record IceFishingHudStatePayload(boolean active, int remainingMs, int fishCaught, java.util.List<Standing> standings)
     implements CustomPacketPayload {
+    public record Standing(String name, int fish) {
+        static final StreamCodec<ByteBuf, Standing> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Standing::name, ByteBufCodecs.VAR_INT, Standing::fish, Standing::new);
+    }
+
     public static final Type<IceFishingHudStatePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "ice_fishing_hud_state"));
 
@@ -22,6 +27,7 @@ public record IceFishingHudStatePayload(boolean active, int remainingMs, int fis
             IceFishingHudStatePayload::remainingMs,
             ByteBufCodecs.VAR_INT,
             IceFishingHudStatePayload::fishCaught,
+            Standing.CODEC.apply(ByteBufCodecs.list()), IceFishingHudStatePayload::standings,
             IceFishingHudStatePayload::new
         );
 
@@ -39,7 +45,7 @@ public record IceFishingHudStatePayload(boolean active, int remainingMs, int fis
         com.stardew.craft.client.hud.StardewTimeHud.setIceFishingHudState(
             payload.active(),
             payload.remainingMs(),
-            payload.fishCaught()
+            payload.fishCaught(), payload.standings()
         );
     }
 }

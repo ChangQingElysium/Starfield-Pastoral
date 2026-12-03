@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/mine_danger_shale_wall",
+        "weight": 4
+      },
+      {
+        "model": "stardewcraft:block/mine_danger_shale_wall_broad",
+        "weight": 3
+      },
+      {
+        "model": "stardewcraft:block/mine_danger_shale_wall_fracture",
+        "weight": 1
+      }
+    ]
+  }
+}

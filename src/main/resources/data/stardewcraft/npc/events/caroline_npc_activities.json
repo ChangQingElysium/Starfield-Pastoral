@@ -1,0 +1,52 @@
+{
+  "event_id": "caroline:npc_activities",
+  "activities": {
+    "read": {
+      "actors": [
+        "caroline"
+      ],
+      "aliases": [
+        "caroline_read"
+      ],
+      "asset": "caroline_read",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.caroline.read_open",
+      "play_clip": "animation.caroline.read_study",
+      "exit_clip": "animation.caroline.read_close",
+      "enter_ticks": 15,
+      "exit_ticks": 15
+    },
+    "exercise": {
+      "actors": [
+        "caroline"
+      ],
+      "aliases": [
+        "caroline_exercise"
+      ],
+      "asset": "caroline_exercise",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "enter_ticks": 2,
+      "exit_ticks": 2,
+      "play_clip": "animation.caroline.exercise_side_steps",
+      "dialogue": "stardewcraft.npc.activity.caroline_exercise"
+    },
+    "sleep": {
+      "actors": [
+        "caroline"
+      ],
+      "aliases": [
+        "caroline_sleep"
+      ],
+      "asset": "caroline_sleep",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.caroline.sleep_enter",
+      "play_clip": "animation.caroline.sleep_play",
+      "exit_clip": "animation.caroline.sleep_exit",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

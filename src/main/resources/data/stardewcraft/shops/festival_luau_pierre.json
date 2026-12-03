@@ -4,6 +4,38 @@
   "owner_dialogue": "stardewcraft.shop.luau.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:wall_palm",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:jungle_decal_a",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:jungle_decal_b",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:jungle_decal_c",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:jungle_decal_d",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:ceiling_leaves_c",
+      "price": 400
+    },
+    {
+      "item": "stardewcraft:ceiling_leaves_d",
+      "price": 400
+    },
+    {
+      "item": "stardewcraft:ceiling_leaves_e",
+      "price": 400
+    },
+    {
       "item": "stardewcraft:luau_totem",
       "price": 1000
     },

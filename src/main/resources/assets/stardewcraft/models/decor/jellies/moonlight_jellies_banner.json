@@ -1,0 +1,104 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/jellies/moonlight_jellies_banner",
+    "particle": "stardewcraft:block/jellies/moonlight_jellies_banner_particle"
+  },
+  "elements": [
+    {
+      "name": "cut face",
+      "from": [
+        0.0,
+        -12,
+        15.65
+      ],
+      "to": [
+        16.0,
+        30,
+        15.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "hanging rod",
+      "from": [
+        0,
+        28,
+        13.55
+      ],
+      "to": [
+        16,
+        30,
+        15.55
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.25,
+            0.0,
+            8.25,
+            0.5
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            0.0,
+            9.0,
+            0.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.25,
+            0.0,
+            13.25,
+            0.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            0.0,
+            14.0,
+            0.5
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            10.75,
+            4.0,
+            11.25
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.25,
+            10.75,
+            8.25,
+            11.25
+          ]
+        }
+      }
+    }
+  ]
+}

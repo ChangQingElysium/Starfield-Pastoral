@@ -104,12 +104,12 @@ public final class NativeRockGolemRenderer extends EntityRenderer<MineRockGolemE
     @Override public void render(MineRockGolemEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
         var model = loaded.get(entity.visualVariant());
-        if (model == null || entity.isInvisible() || entity.deathTime+partialTick>=16) return;
+        if (model == null || entity.isInvisible() || entity.visualDeathTicks(partialTick)>=16) return;
         if (posedModel != model) { posedModel=model;motions.clear(); }
         var motion=motions.computeIfAbsent(entity,e->new NativeRockGolemPlayback(model,entity.isFarmGolem()));
-        motion.sample((entity.level().getGameTime()+(double)partialTick)/20.,entity.moving(),entity.phase(),entity.riseProgress(partialTick),
-                entity.hitTime(partialTick),entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
-        shadowRadius=entity.phase()==2?.28F:0;
+        motion.sample((entity.level().getGameTime()+(double)partialTick)/20.,entity.moving(),entity.visualPhase(),entity.riseProgress(partialTick),
+                entity.hitTime(partialTick),entity.visualDeathTicks(partialTick)/20.);
+        shadowRadius=entity.visualPhase()==2?.28F:0;
         var matrices=motion.pose().matrices();
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(partialTick,entity.yRotO,entity.getYRot())));
@@ -118,8 +118,8 @@ public final class NativeRockGolemRenderer extends EntityRenderer<MineRockGolemE
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
         var consumer=buffers.getBuffer(RenderType.entityCutout(getTextureLocation(entity)));
         for(var quad:model.quads()){
-            if(quad.sourcePart().startsWith("eyes_")&&(entity.phase()==0||entity.riseProgress(partialTick)<.25))continue;
-            if(entity.isFarmGolem() && entity.phase()!=2 && quad.sourcePart().endsWith("_outline"))continue;
+            if(quad.sourcePart().startsWith("eyes_")&&(entity.visualPhase()==0||entity.riseProgress(partialTick)<.25))continue;
+            if(entity.isFarmGolem() && entity.visualPhase()!=2 && quad.sourcePart().endsWith("_outline"))continue;
             normal.set(quad.normal());matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
             for(var v:quad.vertices()){
                 matrices[quad.bone()].transformPosition(vertex.set(v[0],v[1],v[2]));

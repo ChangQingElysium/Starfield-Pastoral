@@ -2,115 +2,116 @@ package com.stardew.craft.client.gui;
 
 import com.stardew.craft.network.payload.DesertFestivalRaceActionPayload;
 import com.stardew.craft.network.payload.DesertFestivalRaceSnapshot;
+import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Single race bet as the original "Race_Guess" question dialogue ({@link SdvQuestionPanel}): the announcer's
+ * question, then one answer per racer and a way back to the booth. Choosing a racer places the guess at once,
+ * like the original response; when guessing is closed or already done, the racer answers stay listed, greyed,
+ * with the reason as hover text and the current pick shown under the question.
+ */
 @SuppressWarnings("null")
-public class DesertFestivalRaceSingleBetScreen extends Screen implements DesertFestivalRaceSnapshotScreen, com.stardew.craft.port.PortScreen {
+public class DesertFestivalRaceSingleBetScreen extends SdvFarmMenuScreen implements DesertFestivalRaceSnapshotScreen {
     private DesertFestivalRaceSnapshot snapshot;
-    private final List<DesertFestivalRaceUi.ButtonHitbox> hitboxes = new ArrayList<>();
-    private int selectedRacer = -1;
+    private final List<Component> answers = new ArrayList<>();
+    private final List<Integer> racers = new ArrayList<>();
 
     public DesertFestivalRaceSingleBetScreen(DesertFestivalRaceSnapshot snapshot) {
-        super(Component.translatable("stardewcraft.desert_festival.race.mode_single"));
+        super(Component.translatable("stardewcraft.desert_festival.race.mode_single"), null);
         this.snapshot = snapshot;
-        this.selectedRacer = snapshot.nextGuess() >= 0 ? snapshot.nextGuess()
-            : snapshot.racers().isEmpty() ? -1 : snapshot.racers().get(0).racerIndex();
     }
 
     @Override
     public void updateSnapshot(DesertFestivalRaceSnapshot snapshot) {
         this.snapshot = snapshot;
+        if (minecraft != null) relayout();
+    }
+
+    private boolean canGuess() {
+        return snapshot.nextGuess() < 0 && snapshot.canGuess() && !DesertFestivalRaceUi.raceInProgress(snapshot);
+    }
+
+    private List<Component> question() {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("stardewcraft.desert_festival.race.guess_question"));
         if (snapshot.nextGuess() >= 0) {
-            selectedRacer = snapshot.nextGuess();
+            lines.add(Component.translatable("stardewcraft.desert_festival.race.ticket").copy().append(": ")
+                    .append(DesertFestivalRaceUi.racerName(snapshot.nextGuess())));
         }
+        return lines;
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        DesertFestivalRaceUi.backdrop(graphics, width, height);
-    }
-
-    @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        hitboxes.clear();
-        super.render(graphics, mouseX, mouseY, partialTick);
-        DesertFestivalRaceUi.Layout layout = DesertFestivalRaceUi.layout(width, height, 470, 226);
-        DesertFestivalRaceUi.panel(graphics, layout.x(), layout.y(), layout.w(), layout.h());
-        DesertFestivalRaceUi.menuTitle(graphics, font, Component.translatable("stardewcraft.desert_festival.race.mode_single"), layout.x(), layout.y(), layout.w());
-
-        int racerCount = Math.max(1, snapshot.racers().size());
-        int cardW = 406 / racerCount;
-        int cardX = 32;
+    private void buildAnswers() {
+        answers.clear();
+        racers.clear();
         for (DesertFestivalRaceSnapshot.RacerEntry racer : snapshot.racers()) {
-            renderRacerCard(graphics, mouseX, mouseY, layout, cardX, 52, cardW - 8, 90, racer);
-            cardX += cardW;
+            answers.add(DesertFestivalRaceUi.racerName(racer.racerIndex()));
+            racers.add(racer.racerIndex());
         }
-
-        boolean canConfirm = selectedRacer >= 0 && snapshot.nextGuess() < 0 && snapshot.canGuess() && !DesertFestivalRaceUi.raceInProgress(snapshot);
-        addButton(graphics, mouseX, mouseY, layout, 32, 160, 406, 28, "guess", Component.translatable("stardewcraft.desert_festival.race.confirm_guess"), canConfirm);
-        addButton(graphics, mouseX, mouseY, layout, 32, 194, 406, 24, "back", Component.translatable("gui.back"), true);
-    }
-
-    private void renderRacerCard(GuiGraphics graphics, int mouseX, int mouseY, DesertFestivalRaceUi.Layout layout,
-                                 int x, int y, int w, int h, DesertFestivalRaceSnapshot.RacerEntry racer) {
-        boolean selected = racer.racerIndex() == selectedRacer;
-        DesertFestivalRaceUi.ButtonHitbox hitbox = DesertFestivalRaceUi.hitbox(layout, x, y, w, h, "select", racer.racerIndex(), 0, "");
-        DesertFestivalRaceUi.menuRow(graphics, font, mouseX, mouseY,
-            hitbox, Component.empty(), true, selected);
-        int iconSize = Math.min(layout.w(48), Math.max(16, hitbox.w() - layout.w(30)));
-        DesertFestivalRaceUi.drawRacerIconSize(graphics, racer.racerIndex(), hitbox.x() + hitbox.w() / 2 - iconSize / 2, hitbox.y() + layout.h(10), iconSize);
-        Component name = DesertFestivalRaceUi.racerName(racer.racerIndex());
-        DesertFestivalRaceUi.drawCentered(graphics, font, name, hitbox.x() + layout.w(8), hitbox.y() + layout.h(62), hitbox.w() - layout.w(16), layout.h(14), DesertFestivalRaceUi.DARK_TEXT, false);
-        if (snapshot.nextGuess() == racer.racerIndex()) {
-            DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.selected_badge"), hitbox.x() + layout.w(8), hitbox.y() + layout.h(8), hitbox.w() - layout.w(16), layout.h(12), DesertFestivalRaceUi.GOLD, false, 0.65f);
-        }
-        hitboxes.add(hitbox);
-    }
-
-    private void addButton(GuiGraphics graphics, int mouseX, int mouseY, DesertFestivalRaceUi.Layout layout,
-                           int x, int y, int w, int h, String action, Component label, boolean enabled) {
-        DesertFestivalRaceUi.ButtonHitbox hitbox = DesertFestivalRaceUi.hitbox(layout, x, y, w, h, action, selectedRacer, 0, "");
-        DesertFestivalRaceUi.button(graphics, font, mouseX, mouseY, hitbox, label, enabled);
-        if (enabled) hitboxes.add(hitbox);
+        answers.add(Component.translatable("gui.back"));
+        racers.add(-1);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        for (DesertFestivalRaceUi.ButtonHitbox hitbox : hitboxes) {
-            if (!hitbox.contains((int) mouseX, (int) mouseY)) continue;
-            switch (hitbox.action()) {
-                case "select" -> {
-                    DesertFestivalRaceUi.playButton();
-                    selectedRacer = hitbox.racerIndex();
-                }
-                case "guess" -> {
-                    DesertFestivalRaceUi.play(com.stardew.craft.sound.ModSounds.COIN);
-                    PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload("guess", selectedRacer, 0, ""));
-                    Minecraft.getInstance().setScreen(new DesertFestivalRaceHubScreen(snapshot));
-                }
-                case "back" -> {
-                    DesertFestivalRaceUi.playBack();
-                    Minecraft.getInstance().setScreen(new DesertFestivalRaceHubScreen(snapshot));
-                }
-                default -> {
-                }
-            }
-            return true;
+    protected int preferredWidth() {
+        return SdvQuestionPanel.WIDTH;
+    }
+
+    @Override
+    protected int preferredHeight() {
+        buildAnswers();
+        return SdvQuestionPanel.height(question(), answers, false);
+    }
+
+    @Override
+    protected boolean bottomAligned() {
+        return true;
+    }
+
+    @Override
+    protected void layout() {
+        buildAnswers();
+        var question = question();
+        boolean open = canGuess();
+        Component reason = snapshot.nextGuess() >= 0
+                ? Component.translatable("stardewcraft.desert_festival.race.guess_made")
+                : Component.translatable("stardewcraft.desert_festival.race.bet_closed_short");
+        for (int i = 0; i < answers.size(); i++) {
+            int racer = racers.get(i);
+            boolean active = racer < 0 || open;
+            int ay = SdvQuestionPanel.answerY(question, answers, false, y, i);
+            int ah = SdvQuestionPanel.answerHeight(answers.get(i));
+            int ax = x + SdvQuestionPanel.ANSWER_INDENT, aw = w - SdvQuestionPanel.ANSWER_INDENT * 2;
+            var row = tile(answers.get(i), ax, ay, aw, ah, () -> choose(racer), (g, b) -> {
+                SdvQuestionPanel.paintAnswer(g, b.getMessage(), b.getX(), b.getY(), b.getWidth(), b.getHeight(),
+                        b.isHoveredOrFocused(), b.active);
+                if (b.isHovered() && !b.active) setHover(reason);
+            });
+            row.active = active;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected void paint(GuiGraphics g) {
+        SdvQuestionPanel.paint(g, question(), null, false, x, y, h);
+    }
+
+    private void choose(int racer) {
+        Minecraft mc = Minecraft.getInstance();
+        if (racer < 0) {
+            DesertFestivalRaceUi.playBack();
+        } else {
+            if (!canGuess()) return;
+            DesertFestivalRaceUi.play(ModSounds.COIN);
+            PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload("guess", racer, 0, ""));
+        }
+        mc.setScreen(new DesertFestivalRaceHubScreen(snapshot));
     }
 }

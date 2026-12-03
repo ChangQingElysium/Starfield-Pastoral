@@ -1,0 +1,7 @@
+{
+  "legacy_id": "IceCreamStand",
+  "entries": [
+    { "item": "stardewcraft:ice_cream", "price": 250 }
+  ],
+  "accepted_sell_types": []
+}

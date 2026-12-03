@@ -1,6 +1,7 @@
 {
-  "parent": "stardewcraft:decor/festival/plush_bunny",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/festival/plush_bunny"
+    "layer0": "stardewcraft:item/plush_bunny",
+    "particle": "stardewcraft:item/plush_bunny"
   }
 }

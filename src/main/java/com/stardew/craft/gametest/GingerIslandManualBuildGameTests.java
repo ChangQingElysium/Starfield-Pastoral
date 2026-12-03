@@ -58,7 +58,7 @@ public final class GingerIslandManualBuildGameTests {
     private GingerIslandManualBuildGameTests() {}
 
     @GameTest(templateNamespace = NS, template = "large_empty", timeoutTicks = 200)
-    public static void all133ModelPropsHaveCoherentFootprintsCollisionAndOutsideStandingSpace(GameTestHelper h) {
+    public static void allModelPropsHaveCoherentFootprintsCollisionAndOutsideStandingSpace(GameTestHelper h) {
         clearWithFoundation(h);
         var level = h.getLevel();
         BlockPos bottom = h.absolutePos(new BlockPos(40, 4, 40));
@@ -69,19 +69,36 @@ public final class GingerIslandManualBuildGameTests {
             owners++;
             BlockPos main = bottom.above(block.placementAnchorYOffset());
             for (Direction facing : Direction.Plane.HORIZONTAL) {
-                BlockState state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
                 Set<BlockPos> cells = block.placementPositions(main, facing);
                 for (BlockPos cell : cells) assertInside(h, cell);
-                level.setBlock(main, state, 2 | 16);
-                h.assertTrue(block.placeExtensions(level, main, state), "Model footprint cannot be installed: " + asset.id() + "/" + facing);
+                player.setYRot(facing.getOpposite().toYRot());
+                player.setPos(Vec3.atBottomCenterOf(bottom.north(25)));
+                var hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 1);
+                player.setItemInHand(InteractionHand.MAIN_HAND, hand);
+                var support = GingerIslandPlacementGameTests.installSupport(h, block, main, facing);
+                h.assertTrue(hand.getItem().useOn(GingerIslandPlacementGameTests.placementContext(player, block, bottom, facing))
+                                .consumesAction(), "Model footprint cannot be installed: " + asset.id() + "/" + facing);
+                var state = level.getBlockState(main);
+                h.assertTrue(state.is(block) && state.getValue(MapDecorStaticBlock.FACING) == facing,
+                        "Placement changed the model or its facing: " + asset.id());
                 VoxelShape whole = state.getShape(level, main);
+                boolean localShape = block instanceof com.stardew.craft.block.decor.BedDecorBlock;
+                if (localShape) {
+                    whole = Shapes.empty();
+                    for (BlockPos cell : cells) {
+                        var part = level.getBlockState(cell).getShape(level, cell);
+                        h.assertTrue(!part.isEmpty() && !Shapes.joinIsNotEmpty(part, Shapes.block(), BooleanOp.ONLY_FIRST),
+                                "Bed part must provide a nonempty local shape: " + asset.id());
+                        whole = Shapes.or(whole, part.move(cell.getX() - main.getX(), cell.getY() - main.getY(), cell.getZ() - main.getZ()));
+                    }
+                }
                 assertFinitePositive(h, whole, asset.id());
                 VoxelShape collision = state.getCollisionShape(level, main);
                 h.assertTrue(collision.isEmpty() == asset.passable(), "Collision policy differs from the catalog: " + asset.id());
                 var ownerDrops = Block.getDrops(level.getBlockState(main), level, main, level.getBlockEntity(main));
                 var itemOwner = GingerIslandBlocks.get(asset.catalog_owner() == null || asset.catalog_owner().isBlank()
                         ? asset.id() : asset.catalog_owner()).asItem();
-                h.assertTrue(ownerDrops.size() == 1 && com.stardew.craft.port.PortJava.getFirst(ownerDrops).is(itemOwner)
+                h.assertTrue(itemOwner == net.minecraft.world.item.Items.AIR ? ownerDrops.isEmpty() : ownerDrops.size() == 1 && com.stardew.craft.port.PortJava.getFirst(ownerDrops).is(itemOwner)
                         && com.stardew.craft.port.PortJava.getFirst(ownerDrops).getCount() == 1, "Model owner has no single packed item drop: " + asset.id());
                 for (BlockPos cell : cells) {
                     var part = level.getBlockState(cell);
@@ -89,7 +106,9 @@ public final class GingerIslandManualBuildGameTests {
                             "Occupied cell is not owned by its model: " + asset.id() + "/" + cell);
                     VoxelShape translated = part.getShape(level, cell).move(cell.getX() - main.getX(),
                             cell.getY() - main.getY(), cell.getZ() - main.getZ());
-                    h.assertTrue(!Shapes.joinIsNotEmpty(whole, translated, BooleanOp.NOT_SAME),
+                    var expected = localShape ? Shapes.join(whole, Shapes.block().move(cell.getX() - main.getX(),
+                            cell.getY() - main.getY(), cell.getZ() - main.getZ()), BooleanOp.AND) : whole;
+                    h.assertTrue(!Shapes.joinIsNotEmpty(expected, translated, BooleanOp.NOT_SAME),
                             "MAIN and EXT disagree about world geometry: " + asset.id() + "/" + facing + "/" + cell);
                     h.assertTrue(part.getCollisionShape(level, cell).isEmpty() == asset.passable(),
                             "EXT has another collision policy: " + asset.id() + "/" + cell);
@@ -113,6 +132,9 @@ public final class GingerIslandManualBuildGameTests {
                 double standZ = main.getZ() + (bounds.minZ + bounds.maxZ) / 2;
                 AABB body = new AABB(standX - .3, bottom.getY() + .001, standZ - .3,
                         standX + .3, bottom.getY() + 1.801, standZ + .3);
+                if (support != null && body.intersects(new AABB(support))) {
+                    body = body.move(support.getX() + 1.001 - body.minX, 0, 0);
+                }
                 h.assertTrue(com.stardew.craft.port.PortGameTests.getBounds(h).contains(body.getCenter()) && level.noCollision(body),
                         "Normal player cannot stand next to the model: " + asset.id() + "/" + facing);
                 // Exercise MAIN and EXT removal in different directions rather than
@@ -128,9 +150,10 @@ public final class GingerIslandManualBuildGameTests {
                             "Manual removal left a part or BE: " + asset.id() + "/" + facing + "/" + cell);
                 }
                 h.assertTrue(level.getBlockState(bottom.below()).is(Blocks.STONE), "Removal damaged the building foundation");
+                if (support != null) level.removeBlock(support, false);
             }
         }
-        h.assertTrue(owners == 133, "Model-prop audit omitted registered owners: " + owners);
+        h.assertTrue(owners == 121, "Model-prop audit omitted registered owners: " + owners);
         h.succeed();
     }
 
@@ -148,7 +171,7 @@ public final class GingerIslandManualBuildGameTests {
             Block block = GingerIslandBlocks.get(asset.id());
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                 player.setYRot(direction.toYRot());
-                ItemStack hand = new ItemStack(block, 2);
+                ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 h.assertTrue(hand.getItem().useOn(groundContext(player, pos)).consumesAction(),
                         "Single-cell hand item rejects placement: " + asset.id() + "/" + direction);
@@ -201,7 +224,7 @@ public final class GingerIslandManualBuildGameTests {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 player.setPos(Vec3.atBottomCenterOf(pos.north(3)));
                 player.setYRot(facing.toYRot());
-                ItemStack hand = new ItemStack(block, 2);
+                ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 PortItemData.set(hand, DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("pressed", "true")));
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 h.assertTrue(hand.getItem().useOn(groundContext(player, pos)).consumesAction() && hand.getCount() == 1,
@@ -217,7 +240,7 @@ public final class GingerIslandManualBuildGameTests {
                 h.assertTrue(pressed.getValue(VolcanoFloorSwitchBlock.PRESSED)
                                 && pressed.getCollisionShape(level, pos).max(Direction.Axis.Y) == 2.0 / 16,
                         "Placement normalization disabled the real grounded switch process");
-                h.assertTrue(ItemStack.isSameItemSameTags(new ItemStack(block), block.getCloneItemStack(level, pos, pressed)),
+                h.assertTrue(block.getCloneItemStack(level, pos, pressed).isEmpty(),
                         "Picking a latched switch encodes its gameplay state");
                 level.removeBlock(pos, false);
             }
@@ -355,7 +378,7 @@ public final class GingerIslandManualBuildGameTests {
     }
 
     @GameTest(templateNamespace = NS, template = "large_empty", timeoutTicks = 200)
-    public static void all133ModelHandItemsIgnoreInternalComponentsAndPreserveRealAppearance(GameTestHelper h) {
+    public static void allModelHandItemsIgnoreInternalComponentsAndPreserveRealAppearance(GameTestHelper h) {
         clearWithFoundation(h);
         var level = h.getLevel();
         BlockPos bottom = h.absolutePos(new BlockPos(40, 4, 40));
@@ -369,12 +392,13 @@ public final class GingerIslandManualBuildGameTests {
                     "waterlogged", "true", "lit", "true"));
             if (block instanceof GingerIslandStateDecorBlock decor) properties.put(decor.visualStateProperty(),
                     com.stardew.craft.port.PortJava.getLast(decor.visualStateValues()));
-            ItemStack hand = new ItemStack(block, 2);
+            ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
             var original = new BlockItemStateProperties(properties);
             PortItemData.set(hand, DataComponents.BLOCK_STATE, original);
             player.setItemInHand(InteractionHand.MAIN_HAND, hand);
             BlockPos main = bottom.above(block.placementAnchorYOffset());
-            h.assertTrue(hand.getItem().useOn(groundContext(player, bottom)).consumesAction(),
+            var support = GingerIslandPlacementGameTests.installSupport(h, block, main, Direction.NORTH);
+            h.assertTrue(hand.getItem().useOn(GingerIslandPlacementGameTests.placementContext(player, block, bottom, Direction.NORTH)).consumesAction(),
                     "Internal component prevents a model's real hand placement: " + asset.id());
             var placed = level.getBlockState(main);
             h.assertTrue(placed.is(block) && placed.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
@@ -393,10 +417,11 @@ public final class GingerIslandManualBuildGameTests {
                     "Component application installed an orphan part: " + asset.id());
             MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
             for (BlockPos cell : cells) h.assertTrue(level.isEmptyBlock(cell), "Component cleanup left a part: " + asset.id());
+            if (support != null) level.removeBlock(support, false);
             checked++;
         }
         player.getInventory().clearContent();
-        h.assertTrue(checked == 133, "Component audit skipped a model owner: " + checked);
+        h.assertTrue(checked == 121, "Component audit skipped a model owner: " + checked);
         h.succeed();
     }
 

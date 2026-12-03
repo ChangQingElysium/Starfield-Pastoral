@@ -1,0 +1,9 @@
+{
+  "builder": "stardewcraft:robin",
+  "order": 51,
+  "display_name": "stardewcraft.manager.building.cabin",
+  "description": "stardewcraft.robin.blueprint.cabin.desc",
+  "money": 100,
+  "materials": [],
+  "result_item": "stardewcraft:cabin_blueprint"
+}

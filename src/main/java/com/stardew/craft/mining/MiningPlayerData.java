@@ -9,6 +9,7 @@ public class MiningPlayerData {
     
     private int currentFloor = 0;  // 当前所在层数（0=大厅）
     private int maxFloorReached = 0;  // 最深到达的层数
+    private int timesReachedMineBottom;
     private boolean receivedMineTotem = false; // 是否已领取矿洞图腾
     
     public MiningPlayerData() {
@@ -28,8 +29,12 @@ public class MiningPlayerData {
      * 设置当前层数
      */
     public void setCurrentFloor(int floor) {
+        setCurrentFloor(floor, true);
+    }
+
+    public void setCurrentFloor(int floor, boolean recordPersonalDepth) {
         this.currentFloor = floor;
-        if (floor > maxFloorReached) {
+        if (recordPersonalDepth && floor > maxFloorReached) {
             this.maxFloorReached = floor;
         }
     }
@@ -39,6 +44,14 @@ public class MiningPlayerData {
      */
     public int getMaxFloorReached() {
         return maxFloorReached;
+    }
+
+    public int timesReachedMineBottom() {
+        return timesReachedMineBottom;
+    }
+
+    void recordMineBottomVisit() {
+        timesReachedMineBottom++;
     }
 
     public boolean hasReceivedMineTotem() {
@@ -55,6 +68,7 @@ public class MiningPlayerData {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putInt("currentFloor", currentFloor);
+        tag.putInt("timesReachedMineBottom", timesReachedMineBottom);
         tag.putInt("maxFloorReached", maxFloorReached);
         tag.putBoolean("receivedMineTotem", receivedMineTotem);
         return tag;
@@ -66,6 +80,8 @@ public class MiningPlayerData {
     public void load(CompoundTag tag) {
         this.currentFloor = tag.getInt("currentFloor");
         this.maxFloorReached = tag.getInt("maxFloorReached");
+        this.timesReachedMineBottom = tag.contains("timesReachedMineBottom") ? tag.getInt("timesReachedMineBottom")
+                : maxFloorReached >= 120 ? 1 : 0;
         this.receivedMineTotem = tag.getBoolean("receivedMineTotem");
     }
     

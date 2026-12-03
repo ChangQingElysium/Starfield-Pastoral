@@ -3,6 +3,12 @@
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior] [dialogue:key]\" | {_goto: key} | {_condition: expr}",
 
+  "DesertFestival_1": {
+    "700": "saloon @gus_schedule_01 2 gus_sit_down",
+    "900": "desert @desert_festival_visit_gus 3 dialogue:stardewcraft.npc.schedule.gus.desertfestival_gus",
+    "2440": "saloon @gus_schedule_05 1 gus_sleep"
+  },
+
   "GreenRain": {
     "610": "saloon @gus_schedule_06 2"
   },
@@ -24,6 +30,7 @@
   },
 
   "monday": {
+    "0": "saloon @gus_saloon_room 2",
     "800": "seedshop @gus_schedule_08 0 dialogue:stardewcraft.npc.schedule.gus.mon.000",
     "1100": "saloon @gus_schedule_02 2",
     "1830": "saloon @gus_schedule_03 0",
@@ -36,7 +43,10 @@
   },
 
   "tuesday": {
+    "_condition": "EVENT_SEEN 191393",
+    "_fallback": "spring",
     "800": "saloon @gus_schedule_01 2 gus_sit_down",
+    "830": "communitycenter_restored @gus_center_kitchen 3 square_5_1_3",
     "1230": "saloon @gus_schedule_02 2",
     "1830": "saloon @gus_schedule_03 0",
     "1850": "saloon @gus_schedule_02 2",

@@ -1,0 +1,191 @@
+{
+  "id": "ginger_hut_first_response",
+  "skippable": true,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "anchor": "ginger_island_origin",
+      "x": 229.45,
+      "y": 48.09,
+      "z": 1824.9,
+      "relative": false,
+      "facing": -154
+    },
+    {
+      "cmd": "camera",
+      "anchor": "ginger_island_origin",
+      "x": 230.65,
+      "y": 48.43,
+      "z": 1826.08,
+      "yaw": 172,
+      "pitch": -9,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "camera",
+      "anchor": "ginger_island_origin",
+      "x": 229.65,
+      "y": 48.58,
+      "z": 1825.1,
+      "yaw": -167,
+      "pitch": -20,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "hut_actor_cue",
+      "actor": "curious"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "message",
+      "text": "event.ginger.hut.line1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "hut_actor_cue",
+      "actor": "leo"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "minecraft:entity.parrot.ambient",
+      "pitch": 0.88
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "hut_actor_cue",
+      "actor": "leo"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "minecraft:entity.parrot.ambient",
+      "pitch": 0.98
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "hut_actor_cue",
+      "actor": "parrot"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "minecraft:entity.parrot.ambient",
+      "pitch": 1.2
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "anchor": "ginger_island_origin",
+      "x": 231.6,
+      "y": 48.88,
+      "z": 1826.13,
+      "yaw": 154,
+      "pitch": 6,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "anchor": "ginger_island_origin",
+      "x": 231.48,
+      "y": 48.09,
+      "z": 1824.9,
+      "ticks": 24,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "fake_player",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "message",
+      "text": "event.ginger.hut.line2"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "message",
+      "text": "event.ginger.hut.line3"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 28
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "message",
+      "text": "event.ginger.hut.line4"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

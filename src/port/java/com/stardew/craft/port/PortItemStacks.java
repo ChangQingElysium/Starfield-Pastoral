@@ -26,6 +26,10 @@ public final class PortItemStacks {
     }
 
     /** 1.21 {@code ItemStack.parse(provider, tag)}: empty when the tag does not describe a valid stack. */
+    public static net.minecraft.core.NonNullList<ItemStack> items(net.minecraft.world.SimpleContainer container) {
+        return ((com.stardew.craft.mixin.PortSimpleContainerAccessor) container).stardewcraft$getItems();
+    }
+
     public static Optional<ItemStack> parse(HolderLookup.Provider registries, Tag tag) {
         if (!(tag instanceof CompoundTag compound) || compound.isEmpty()) {
             return Optional.empty();
@@ -99,6 +103,13 @@ public final class PortItemStacks {
      * ({@code PortItemNbt}), so each root key of the source tag replaces the target's (defaults the target got at
      * construction stay unless overridden). 1.21 "removed component" patch entries have no 1.20.1 counterpart.
      */
+    public static ItemStack transmute(ItemStack source, net.minecraft.world.item.Item item, int count) {
+        if (source.isEmpty()) return ItemStack.EMPTY;
+        var stack = new ItemStack(item, count);
+        applyComponentsPatch(stack, source);
+        return stack;
+    }
+
     public static void applyComponentsPatch(ItemStack target, ItemStack source) {
         net.minecraft.nbt.CompoundTag patch = source.getTag();
         if (target.isEmpty() || patch == null || patch.isEmpty()) {

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,ringing=false": {
+      "model": "stardewcraft:block/telephone/telephone"
+    },
+    "facing=north,ringing=true": {
+      "model": "stardewcraft:block/telephone/telephone_ring"
+    },
+    "facing=east,ringing=false": {
+      "model": "stardewcraft:block/telephone/telephone",
+      "y": 90
+    },
+    "facing=east,ringing=true": {
+      "model": "stardewcraft:block/telephone/telephone_ring",
+      "y": 90
+    },
+    "facing=south,ringing=false": {
+      "model": "stardewcraft:block/telephone/telephone",
+      "y": 180
+    },
+    "facing=south,ringing=true": {
+      "model": "stardewcraft:block/telephone/telephone_ring",
+      "y": 180
+    },
+    "facing=west,ringing=false": {
+      "model": "stardewcraft:block/telephone/telephone",
+      "y": 270
+    },
+    "facing=west,ringing=true": {
+      "model": "stardewcraft:block/telephone/telephone_ring",
+      "y": 270
+    }
+  }
+}

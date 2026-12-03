@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/dried_sunflowers/1",
+        "y": 270
+      }
+    }
+  ]
+}

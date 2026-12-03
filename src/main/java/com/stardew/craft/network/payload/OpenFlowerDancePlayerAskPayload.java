@@ -13,16 +13,17 @@ import java.util.List;
 import java.util.UUID;
 
 @SuppressWarnings("null")
-public record OpenFlowerDancePlayerAskPayload(UUID targetPlayerId, String targetName) implements CustomPacketPayload {
+public record OpenFlowerDancePlayerAskPayload(UUID askId, UUID targetPlayerId, String targetName) implements CustomPacketPayload {
     public static final Type<OpenFlowerDancePlayerAskPayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_flower_dance_player_ask"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenFlowerDancePlayerAskPayload> STREAM_CODEC = StreamCodec.of(
         (buf, payload) -> {
+            buf.writeUUID(payload.askId());
             buf.writeUUID(payload.targetPlayerId());
             buf.writeUtf(payload.targetName(), 64);
         },
-        buf -> new OpenFlowerDancePlayerAskPayload(buf.readUUID(), buf.readUtf(64))
+        buf -> new OpenFlowerDancePlayerAskPayload(buf.readUUID(), buf.readUUID(), buf.readUtf(64))
     );
 
     @Override
@@ -48,7 +49,7 @@ public record OpenFlowerDancePlayerAskPayload(UUID targetPlayerId, String target
                     Component.translatable("message.stardewcraft.festival.confirm.yes"),
                     Component.translatable("message.stardewcraft.festival.confirm.no")
                 ),
-                index -> PacketDistributor.sendToServer(new FlowerDancePlayerAskResponsePayload(payload.targetPlayerId(), index == 0)),
+                index -> PacketDistributor.sendToServer(new FlowerDancePlayerAskResponsePayload(payload.askId(), index == 0)),
                 -1
             )
         ));

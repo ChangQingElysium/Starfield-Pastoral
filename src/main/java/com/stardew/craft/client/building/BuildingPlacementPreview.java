@@ -146,6 +146,10 @@ public final class BuildingPlacementPreview {
             return;
         }
         ResourceLocation nextFamily = manager ? ((BuildingManagerItem) stack.getItem()).family() : ((BuildingBlueprintItem) stack.getItem()).family();
+        if (!BuildingBlueprintItem.isMove(stack) && com.stardew.craft.building.runtime.UtilityBuildings.newConstructionPaused(nextFamily)) {
+            held = false; pinned = false; preview = null; target = null;
+            return;
+        }
         if (!manager && !com.stardew.craft.building.runtime.PrefabDefinitions.supported(nextFamily)) {
             preview = null; target = null;
             while (com.stardew.craft.client.ModKeyMappings.BUILDING_ROTATE.consumeClick()) {}

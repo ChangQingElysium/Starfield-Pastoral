@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/carpet/carpet_6",
+  "textures": {
+    "0": "stardewcraft:block/farmhouse/haley_heart_rug",
+    "particle": "stardewcraft:block/farmhouse/haley_rug_particle"
+  }
+}

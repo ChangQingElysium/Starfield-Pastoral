@@ -6,16 +6,6 @@
       "states": [],
       "variants": {}
     },
-    "ginger_dig_ammonite_relief": {
-      "default": "stardewcraft:item/ginger_island/ginger_dig_ammonite_relief",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_dig_fossil_fragments": {
-      "default": "stardewcraft:item/ginger_island/ginger_dig_fossil_fragments",
-      "states": [],
-      "variants": {}
-    },
     "ginger_field_office_fossil_display": {
       "default": "stardewcraft:item/ginger_island/ginger_field_office_fossil_display",
       "states": [],
@@ -46,16 +36,6 @@
       "states": [],
       "variants": {}
     },
-    "ginger_pirate_cannon": {
-      "default": "stardewcraft:item/ginger_island/ginger_pirate_cannon",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_pirate_dartboard": {
-      "default": "stardewcraft:item/ginger_island/ginger_pirate_dartboard",
-      "states": [],
-      "variants": {}
-    },
     "ginger_pirate_round_table": {
       "default": "stardewcraft:item/ginger_island/ginger_pirate_round_table",
       "states": [],
@@ -78,11 +58,6 @@
     },
     "ginger_volcano_femur_in_rock": {
       "default": "stardewcraft:item/ginger_island/ginger_volcano_femur_in_rock",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_volcano_rib_arch": {
-      "default": "stardewcraft:item/ginger_island/ginger_volcano_rib_arch",
       "states": [],
       "variants": {}
     },
@@ -130,33 +105,6 @@
           80
         ],
         "pixel_sha256": "dc21754ba992f91a21fcd30036bf03151acef0725a04ae924d963f684f5aca97"
-      },
-      "gui_scale": [
-        1.0,
-        1.0,
-        1
-      ],
-      "source_kind": "item_menu"
-    },
-    "ginger_tropical_bed": {
-      "default": "stardewcraft:item/ginger_island/original_f_2176",
-      "states": [],
-      "variants": {},
-      "artwork": "original",
-      "source_item": "(F)2176",
-      "texture_size": [
-        64,
-        64
-      ],
-      "original": {
-        "sheet": "TileSheets/furniture.png",
-        "rect": [
-          0,
-          1088,
-          32,
-          64
-        ],
-        "pixel_sha256": "b02354c6159afa72d6e8e7ca59debe51d17b76530756fb66a131079dd63c87c3"
       },
       "gui_scale": [
         1.0,
@@ -495,29 +443,8 @@
       "states": [],
       "variants": {}
     },
-    "ginger_resort_roof": {
-      "default": "stardewcraft:item/ginger_island/ginger_resort_roof_small",
-      "states": [
-        "0",
-        "1"
-      ],
-      "variants": {
-        "0": "stardewcraft:item/ginger_island/ginger_resort_roof_small",
-        "1": "stardewcraft:item/ginger_island/ginger_resort_roof_large"
-      }
-    },
     "ginger_gem_shrine_assembly": {
       "default": "stardewcraft:item/ginger_island/ginger_gem_shrine_unsolved",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_island_shipwreck": {
-      "default": "stardewcraft:item/ginger_island/ginger_island_shipwreck",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_birdie_hut": {
-      "default": "stardewcraft:item/ginger_island/ginger_birdie_hut",
       "states": [],
       "variants": {}
     },
@@ -538,16 +465,6 @@
     },
     "ginger_island_parrot_platform": {
       "default": "stardewcraft:item/ginger_island/ginger_island_parrot_platform",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_captain_cabin_shell": {
-      "default": "stardewcraft:item/ginger_island/ginger_captain_cabin_shell",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_mermaid_performance_rock": {
-      "default": "stardewcraft:item/ginger_island/ginger_mermaid_performance_rock",
       "states": [],
       "variants": {}
     },
@@ -630,16 +547,6 @@
       "states": [],
       "variants": {}
     },
-    "ginger_hut_container_tall": {
-      "default": "stardewcraft:item/ginger_island/ginger_hut_container_tall",
-      "states": [],
-      "variants": {}
-    },
-    "ginger_island_red_cooker": {
-      "default": "stardewcraft:item/ginger_island/ginger_island_red_cooker",
-      "states": [],
-      "variants": {}
-    },
     "ginger_farm_thatch_eave": {
       "default": "stardewcraft:item/ginger_island/ginger_farm_thatch_eave",
       "states": [],
@@ -670,33 +577,6 @@
         "0": "stardewcraft:item/ginger_island/ginger_volcano_canister_174",
         "1": "stardewcraft:item/ginger_island/ginger_volcano_canister_175"
       }
-    },
-    "ginger_lifesaver": {
-      "default": "stardewcraft:item/ginger_island/original_f_2418",
-      "states": [],
-      "variants": {},
-      "artwork": "original",
-      "source_item": "(F)2418",
-      "texture_size": [
-        32,
-        32
-      ],
-      "original": {
-        "sheet": "TileSheets/furniture.png",
-        "rect": [
-          288,
-          1200,
-          16,
-          32
-        ],
-        "pixel_sha256": "e447ea2f0b3ff5b5352b620959d19c75eb02abcab171641153dd025dbd266675"
-      },
-      "gui_scale": [
-        1.0,
-        1.0,
-        1
-      ],
-      "source_kind": "item_menu"
     },
     "ginger_heavy_tapper": {
       "default": "stardewcraft:item/ginger_island/original_bc_264",
@@ -935,33 +815,6 @@
       ],
       "source_kind": "item_menu"
     },
-    "ginger_volcano_magma_cap": {
-      "default": "stardewcraft:item/ginger_island/original_o_851",
-      "states": [],
-      "variants": {},
-      "artwork": "original",
-      "source_item": "(O)851",
-      "texture_size": [
-        16,
-        16
-      ],
-      "original": {
-        "sheet": "Maps/springobjects.png",
-        "rect": [
-          176,
-          560,
-          16,
-          16
-        ],
-        "pixel_sha256": "b58f95db884e92ad70b817fbaee42b1cad2bac208cf4e610b4fb2e857bd6ca9b"
-      },
-      "gui_scale": [
-        1,
-        1,
-        1
-      ],
-      "source_kind": "item_menu"
-    },
     "ginger_island_beached_seaweed": {
       "default": "stardewcraft:item/ginger_island/original_o_152",
       "states": [],
@@ -1126,6 +979,18 @@
         1
       ],
       "source_kind": "item_menu"
+    },
+    "ginger_south_palm_cliff": {
+      "default": "stardewcraft:item/ginger_island/ginger_south_palm_cliff",
+      "states": [],
+      "variants": {}
+    },
+    "ginger_gourmand_cave_plant": {
+      "default": "stardewcraft:item/ginger_island/ginger_gourmand_cave_plant",
+      "states": [],
+      "variants": {},
+      "artwork": "authored",
+      "source": "assets-src/ginger_island/06_west_quests/gourmand_plants/gourmand_cave_plant_icon.png"
     }
   }
 }

@@ -71,6 +71,39 @@ public record CutsceneServerActionPayload(
                 return;
             }
             switch (payload.action) {
+                case "consume_served_item" -> {
+                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation(payload.value));
+                    if (com.stardew.craft.npc.runtime.PennyBedroom.OFFER.equals(payload.eventId)) {
+                        com.stardew.craft.npc.runtime.PennyBedroom.serve(player, item);
+                    } else if (com.stardew.craft.secretnote.SecretNoteStoryTriggerService.EVENT.equals(payload.eventId)
+                            && item instanceof com.stardew.craft.item.misc.IridiumMilkItem) {
+                        com.stardew.craft.item.misc.IridiumMilkItem.applyPermanentReward(player);
+                    } else {
+                        item.getDefaultInstance().finishUsingItem(player.level(), player);
+                    }
+                }
+                case "heard_song" -> {
+                    var answers = com.stardew.craft.npc.runtime.NpcDialogueEventData.get(player.server)
+                            .answeredDialogueIds(player.getUUID());
+                    PlayerDataManager.getPlayerData(player).recordHeardSong(com.stardew.craft.sound.JukeboxTrackRegistry
+                            .cutsceneCue(payload.value, answers));
+                }
+                case "record_dialogue_answer" -> com.stardew.craft.npc.runtime.NpcDialogueEventData
+                        .get(player.server).markDialogueAnswer(player.getUUID(), payload.value);
+                case "add_conversation_topic" -> {
+                    int separator = payload.value.indexOf(':');
+                    if (separator <= 0) return;
+                    int days = Integer.parseInt(payload.value.substring(0, separator));
+                    var topics = com.stardew.craft.npc.runtime.NpcDialogueEventData.get(player.server);
+                    String topic = payload.value.substring(separator + 1);
+                    if (days == 0) topics.startForToday(player.getUUID(), topic);
+                    else if (days > 0) topics.activate(player.getUUID(), topic, days);
+                }
+                case "queue_npc_dialogue" -> {
+                    String[] parts = payload.value.split(":", 2);
+                    if (parts.length == 2) com.stardew.craft.npc.runtime.NpcDialogueEventData
+                            .get(player.server).queueDialogue(player.getUUID(), parts[0], parts[1]);
+                }
                 case "add_quest" -> {
                     QuestManager mgr = QuestManager.of(player);
                     mgr.acceptQuest(payload.value, player);
@@ -100,10 +133,35 @@ public record CutsceneServerActionPayload(
                     }
                 }
                 case "grant_rusty_key" -> {
-                    com.stardew.craft.sewer.SewerService.grantRustyKey(player, false);
+                    com.stardew.craft.sewer.SewerService.grantFarmRustyKey(player);
                 }
                 case "grant_magnifying_glass" -> {
                     com.stardew.craft.secretnote.SecretNoteService.grantMagnifyingGlass(player);
+                }
+                case "fund_alex_project" -> {
+                    var data = PlayerDataManager.getPlayerData(player);
+                    if (data.hasMailFlag("gaveAlexMoney")) return;
+                    if (!com.stardew.craft.player.PlayerStardewDataAPI.removeMoney(player, 5000)) {
+                        com.stardew.craft.cutscene.server.ServerCutsceneTracker.failActiveEvent(player, "project funds no longer available");
+                        com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new AbortCutscenePayload(payload.eventId, payload.sessionId));
+                        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.uncertainty_statue.not_enough_money"), true);
+                        return;
+                    }
+                    data.addMailFlag("gaveAlexMoney");
+                    com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
+                }
+                case "deliver_cave_carrot" -> {
+                    if (!com.stardew.craft.cutscene.server.QuestItemDelivery.CARROT.accept(player)) {
+                        com.stardew.craft.cutscene.server.ServerCutsceneTracker.failActiveEvent(player, "missing cave carrot");
+                    }
+                }
+                case "forest_pylon_prize" -> com.stardew.craft.world.ForestPylon.giveSword(player);
+                case "grant_emily_clothes" -> com.stardew.craft.item.cosmetic.EmilyClothingGift.award(player);
+                case "light_grandpa_candles" -> com.stardew.craft.cutscene.server.ServerCutsceneTracker.lightGrandpaCandles(player);
+                case "learn_fishing_basics" -> {
+                    PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+                    data.learnFishingBasics();
+                    com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
                 }
                 case "grant_bear_knowledge" -> {
                     com.stardew.craft.secretnote.SecretNote23Service.grantBearKnowledge(player);
@@ -123,6 +181,12 @@ public record CutsceneServerActionPayload(
                     com.stardew.craft.mail.MailService.addMail(player, payload.value);
                     PlayerStardewData data = PlayerDataManager.getPlayerData(player);
                     com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
+                }
+                case "host_mail_for_tomorrow" -> {
+                    if (com.stardew.craft.cutscene.server.ServerPreconditionEvaluator.isStoryHost(player)
+                            && !com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, payload.value)) {
+                        com.stardew.craft.mail.MailService.addMailForTomorrow(player, payload.value);
+                    }
                 }
                 case "add_mail_for_tomorrow" -> {
                     com.stardew.craft.mail.MailService.addMailForTomorrow(player, payload.value);
@@ -149,16 +213,8 @@ public record CutsceneServerActionPayload(
                     // value format: "npc_id:points"
                     String[] parts = payload.value.split(":", 2);
                     if (parts.length == 2) {
-                        String npcId = parts[0];
-                        int points = Integer.parseInt(parts[1]);
-                        var fm = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(
-                                (net.minecraft.server.level.ServerLevel) player.level());
-                        var state = fm.getOrCreate(player.getUUID(), npcId);
-                        points = com.stardew.craft.book.BookPowerEffects.applyFriendshipGain(
-                            com.stardew.craft.player.PlayerDataManager.getPlayerData(player), points);
-                        state.addPoints(points, com.stardew.craft.npc.runtime.NpcInteractionService.getMaxFriendshipPointsFor(npcId));
-                        fm.setDirty();
-                        com.stardew.craft.npc.runtime.NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
+                        com.stardew.craft.npc.runtime.NpcInteractionService
+                                .applyScriptFriendship(player, parts[0], Integer.parseInt(parts[1]));
                     }
                 }
                 case "add_item" -> {
@@ -237,11 +293,39 @@ public record CutsceneServerActionPayload(
                         LOGGER.warn("Failed to send cc_interior anchor: {}", e.getMessage());
                     }
                 }
-                case "place_player" -> placePlayer(player, payload.value);
+                case "scene_sam_show" -> com.stardew.craft.cutscene.server.SamConcert.enter(player);
+                case "scene_spouse_porch" -> com.stardew.craft.cutscene.server.FarmArrivalScene.visitSpousePorch(player);
+                case "scene_farm_spawn" -> com.stardew.craft.cutscene.server.FarmArrivalScene.visitPorch(player);
+                case "scene_location" -> {
+                    // Coordinates were matched to this command in the server event manifest.
+                    var feet = payload.value.split(",");
+                    com.stardew.craft.warp.ModTeleport.to(player, player.serverLevel(),
+                            Double.parseDouble(feet[0]), Double.parseDouble(feet[1]), Double.parseDouble(feet[2]),
+                            player.getYRot(), player.getXRot());
+                }
+                case "place_player" -> {
+                    placePlayer(player, payload.value);
+                    if ("wizard_e112".equals(payload.eventId)
+                            || com.stardew.craft.npc.runtime.TownCeremonyAwards.COMMUNITY.equals(payload.eventId)) {
+                        com.stardew.craft.event.InteriorPortalInteractionEvents.clearInteriorState(player);
+                    }
+                }
                 case "egg_festival_award_complete" -> {
                     com.stardew.craft.cutscene.server.ServerCutsceneTracker.markServerMovedPlayer(player);
                     com.stardew.craft.festival.EggFestivalService.onCutsceneCompleted(player, "egg_festival_award");
                 }
+                case "luau_taste" -> com.stardew.craft.festival.LuauFestivalService.onGovernorTaste(player, payload.eventId);
+                case "choose_penny_bedroom" -> com.stardew.craft.npc.runtime.PennyBedroom.choose(player, payload.value);
+                case "choose_marnie_portrait" -> com.stardew.craft.npc.runtime.LeahPaintingLesson.choose(player, Integer.parseInt(payload.value));
+                case "joja_soda_prize" -> com.stardew.craft.npc.runtime.TownCeremonyAwards.sodaMachine(player, payload.eventId);
+                case "stardew_hero_prize" -> com.stardew.craft.npc.runtime.TownCeremonyAwards.heroTrophy(player, payload.eventId, false);
+                case "first_painting_prize" -> com.stardew.craft.npc.runtime.LeahPaintingLesson.prize(player, false);
+                case "sam_boombox_prize" -> com.stardew.craft.npc.runtime.SamComposerGift.premiere(player);
+                case "emily_outfit" -> com.stardew.craft.item.cosmetic.EmilyClothingGift.award(player, payload.sessionId);
+                case "egg_hunt_prize" -> com.stardew.craft.festival.EggFestivalService.claimCutscenePrize(player);
+                case "ice_fishing_prize" -> com.stardew.craft.festival.FestivalOfIceService.claimCutscenePrize(player);
+                case "festival_ready" -> com.stardew.craft.cutscene.server.ServerCutsceneTracker
+                        .arriveAtFestivalGate(player, payload.sessionId, payload.eventId, payload.commandToken, payload.value);
                 case "egg_festival_blackout" -> {
                     com.stardew.craft.cutscene.server.ServerCutsceneTracker.markServerMovedPlayer(player);
                     com.stardew.craft.festival.EggFestivalService.onCutsceneBlackout(player, payload.value);

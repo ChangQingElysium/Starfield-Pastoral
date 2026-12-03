@@ -1,0 +1,105 @@
+{
+  "id": "emily_six_hearts_dance",
+  "legacy_ids": [
+    "917409"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "haleyhouse",
+    "area_min": [
+      -11,
+      23,
+      16
+    ],
+    "area_max": [
+      14,
+      29,
+      42
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "emily_six_hearts_dance"
+    },
+    {
+      "type": "friendship",
+      "npc": "emily",
+      "min": 1500
+    },
+    {
+      "type": "saw_event",
+      "id": "463391"
+    },
+    {
+      "type": "npc_present",
+      "npc": "emily",
+      "area_min": [
+        -11,
+        23,
+        16
+      ],
+      "area_max": [
+        14,
+        29,
+        42
+      ]
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "stop_music"},
+    {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": 9.14, "y": 24, "z": 25.1, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 7.52, "y": 24, "z": 27.27, "facing": 180},
+    {"cmd": "camera", "x": 6.22, "y": 24.86, "z": 26.86, "yaw": -119, "pitch": 18, "ticks": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "skippable"},
+    {"cmd": "move_actor", "actor": "farmer", "x": 7.52, "y": 24, "z": 26.28, "ticks": 13, "relative": false},
+    {"cmd": "move_actor", "actor": "farmer", "x": 8.98, "y": 24, "z": 26.28, "ticks": 18, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 180},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.emily_six_hearts_dance.invite"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "move_actor", "actor": "farmer", "x": 8.98, "y": 24, "z": 25.92, "ticks": 6, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 180},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.emily_six_hearts_dance.intro"},
+    {"cmd": "stop_music"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "move_actor", "actor": "emily", "x": 9.14, "y": 24, "z": 24.13, "ticks": 14, "relative": false},
+    {"cmd": "face_actor", "actor": "emily", "yaw": 180},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 7.45, "y": 24.55, "z": 27.55, "yaw": -153, "pitch": 15, "ticks": 10},
+    {"cmd": "music", "track": "MUSIC_EMILY_DANCE", "loop": false},
+    {"cmd": "emily_dance", "duration_ms": 59810, "cues": [{"ms": 1240, "action": "front"}, {"ms": 4460, "action": "pulse"}, {"ms": 4460, "pose": "dance_warmup"}, {"ms": 10960, "pose": "dance_cross"}, {"ms": 17430, "action": "parrot"}, {"ms": 17830, "action": "lights"}, {"ms": 17830, "pose": "dance_turns"}, {"ms": 17830, "glow": "0000ff", "hold": true}, {"ms": 18830, "glow": "00ffff", "hold": false}, {"ms": 20590, "glow": "0000ff", "hold": false}, {"ms": 22350, "glow": "ff00ff", "hold": false}, {"ms": 24110, "glow": "ffff00", "hold": false}, {"ms": 25870, "glow": "00ffff", "hold": false}, {"ms": 27630, "glow": "00ff00", "hold": false}, {"ms": 29390, "glow": "ff0000", "hold": false}, {"ms": 31150, "glow": "0000ff", "hold": false}, {"ms": 32150, "action": "jump"}, {"ms": 32150, "glow": "ff00ff", "hold": false}, {"ms": 33910, "glow": "0000ff", "hold": false}, {"ms": 35670, "glow": "ff00ff", "hold": false}, {"ms": 37430, "glow": "ffff00", "hold": false}, {"ms": 39190, "glow": "00ffff", "hold": false}, {"ms": 40950, "glow": "00ff00", "hold": false}, {"ms": 42710, "glow": "ff0000", "hold": false}, {"ms": 44470, "glow": "0000ff", "hold": false}, {"ms": 45730, "pose": "dance_cross"}, {"ms": 47490, "glow": "ffff00", "hold": false}, {"ms": 49250, "glow": "ff00ff", "hold": false}, {"ms": 51010, "glow": "00ffff", "hold": false}, {"ms": 52770, "glow": "ff0000", "hold": false}, {"ms": 54530, "glow": "0000ff", "hold": false}, {"ms": 56290, "glow": "00ff00", "hold": false}, {"ms": 58050, "glow": "ff00ff", "hold": false}, {"ms": 59810, "glow": "ff00ff", "hold": false}]},
+    {"cmd": "face_actor", "actor": "emily", "yaw": 0},
+    {"cmd": "emote", "actor": "farmer", "emote": "exclamation"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "emily", "anim": "dance_catch_breath", "loop": true},
+    {"cmd": "pause", "ticks": 32},
+    {"cmd": "question", "npc_id": "emily", "text": "event.emily_six_hearts_dance.question", "choices": [{"text": "event.emily_six_hearts_dance.praise", "commands": [{"cmd": "record_dialogue_answer", "id": "213"}, {"cmd": "add_friendship", "npc": "emily", "points": 25}, {"cmd": "speak", "npc_id": "emily", "text": "stardewcraft.npc.emily.event_dance1"}]}, {"text": "event.emily_six_hearts_dance.awkward", "commands": [{"cmd": "record_dialogue_answer", "id": "213"}, {"cmd": "add_friendship", "npc": "emily", "points": -50}, {"cmd": "speak", "npc_id": "emily", "text": "stardewcraft.npc.emily.event_dance2"}]}, {"text": "event.emily_six_hearts_dance.clap", "commands": [{"cmd": "record_dialogue_answer", "id": "213"}, {"cmd": "add_friendship", "npc": "emily", "points": 25}, {"cmd": "speak", "npc_id": "emily", "text": "stardewcraft.npc.emily.event_dance1"}]}], "skip_default_branch": false},
+    {"cmd": "emote", "actor": "emily", "emote": "sad"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.emily_six_hearts_dance.tired"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "emily", "anim": "idle", "loop": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "emily", "anim": "dance_wipe_brow", "loop": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.emily_six_hearts_dance.sweat"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "emily", "anim": "idle", "loop": true},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.emily_six_hearts_dance.shower"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "emily", "yaw": 0},
+    {"cmd": "queue_npc_dialogue", "npc": "emily", "text": "event.emily_six_hearts_dance.private"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "stop_music"},
+    {"cmd": "remove_actor", "actor": "farmer"},
+    {"cmd": "remove_actor", "actor": "emily"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

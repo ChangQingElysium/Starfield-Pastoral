@@ -19,7 +19,7 @@
 
   "DesertFestival_2": {
     "610": "trailer @pam_trailer_couch 2 pam_sit_down",
-    "900": "desert @desert_festival_visit_pam 0",
+    "900": "desert @desert_festival_visit_pam 0 dialogue:source:Strings/1_6_Strings:DesertFestival_Pam",
     "2430": "trailer @pam_trailer_sleep 2 pam_sleep"
   },
 
@@ -51,9 +51,15 @@
     "2400": "trailer @pam_trailer_sleep 2 pam_sleep"
   },
 
-  "JojaMart_Replacement": {
-    "800": "seedshop @pam_seedshop_replacement 3"
-  },
+  "_point_replacements": [
+    {
+      "event_seen": "191393",
+      "from": "pam_jojamart_visit",
+      "to": "pam_seedshop_replacement",
+      "location": "seedshop",
+      "facing": 3
+    }
+  ],
 
   "default": {
     "_goto": "spring"

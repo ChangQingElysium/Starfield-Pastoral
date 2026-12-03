@@ -46,6 +46,7 @@ public final class PortItemData {
     public static <T> T set(ItemStack stack, DataComponentType<? super T> type, @Nullable T value) {
         DataComponentType<T> typed = (DataComponentType<T>) type;
         T previous = typed.portRead(stack);
+        PortItemProperties.removed(stack, type, value == null);
         if (value == null) {
             typed.portClear(stack);
         } else {
@@ -60,7 +61,8 @@ public final class PortItemData {
         DataComponentType<T> typed = (DataComponentType<T>) type;
         T previous = typed.portRead(stack);
         if (previous != null) {
-            typed.portClear(stack);
+            PortItemProperties.removed(stack, type, true);
+        typed.portClear(stack);
         }
         return previous;
     }

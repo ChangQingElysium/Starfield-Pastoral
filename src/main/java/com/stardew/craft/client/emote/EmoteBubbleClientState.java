@@ -60,7 +60,10 @@ public final class EmoteBubbleClientState {
 			return -1;
 		}
 
-		int elapsed = EMOTE_TOTAL_TICKS - state.ticksLeft;
+		return frameAt(state.baseIndex, EMOTE_TOTAL_TICKS - state.ticksLeft);
+	}
+
+	public static int frameAt(int baseIndex, int elapsed) {
 		if (elapsed < EMOTE_POP_IN_TICKS) {
 			return elapsed;
 		}
@@ -68,7 +71,7 @@ public final class EmoteBubbleClientState {
 		int holdWindow = EMOTE_STABLE_FRAME_COUNT * EMOTE_FRAME_HOLD_TICKS;
 		if (elapsed < EMOTE_POP_IN_TICKS + holdWindow) {
 			int step = (elapsed - EMOTE_POP_IN_TICKS) / EMOTE_FRAME_HOLD_TICKS;
-			return state.baseIndex + Math.min(EMOTE_STABLE_FRAME_COUNT - 1, step);
+			return baseIndex + Math.min(EMOTE_STABLE_FRAME_COUNT - 1, step);
 		}
 
 		int fadeElapsed = elapsed - (EMOTE_POP_IN_TICKS + holdWindow);

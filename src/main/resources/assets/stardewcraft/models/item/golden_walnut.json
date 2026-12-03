@@ -1,6 +1,122 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "stardewcraft:item/golden_walnut"
+    "particle": "stardewcraft:block/ginger_island/golden_walnut_3d_particle"
+  },
+  "base": {
+    "parent": "stardewcraft:block/ginger_island/golden_walnut_3d",
+    "display": {
+      "fixed": {
+        "rotation": [
+          8,
+          24,
+          -34
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.94,
+          0.94,
+          0.94
+        ]
+      },
+      "ground": {
+        "rotation": [
+          8,
+          22,
+          -34
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.45,
+          0.45,
+          0.45
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          12,
+          24,
+          -28
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.48,
+          0.48,
+          0.48
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          12,
+          -24,
+          28
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.48,
+          0.48,
+          0.48
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          6,
+          28,
+          -32
+        ],
+        "translation": [
+          1,
+          1,
+          0
+        ],
+        "scale": [
+          0.55,
+          0.55,
+          0.55
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          6,
+          -28,
+          32
+        ],
+        "translation": [
+          1,
+          1,
+          0
+        ],
+        "scale": [
+          0.55,
+          0.55,
+          0.55
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/golden_walnut"
+      }
+    }
   }
 }

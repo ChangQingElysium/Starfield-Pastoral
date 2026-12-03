@@ -1,0 +1,50 @@
+{
+  "event_id": "alex:npc_activities",
+  "activities": {
+    "football": {
+      "actors": ["alex"],
+      "aliases": ["alex_football"],
+      "asset": "alex_football",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.alex.idle",
+      "play_clip": "animation.alex.daily_ball_toss",
+      "exit_clip": "animation.alex.idle",
+      "enter_ticks": 2,
+      "exit_ticks": 2
+    },
+    "sleep": {
+      "actors": ["alex"],
+      "aliases": ["alex_sleep"],
+      "asset": "alex_sleep",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.alex.sleep",
+      "support": "bed",
+      "enter_ticks": 85,
+      "exit_ticks": 85
+    },
+    "wait_seat": {
+      "actors": ["alex"],
+      "aliases": ["alex_sit_left"],
+      "asset": "alex",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.alex.wait_seat",
+      "support": "chair",
+      "enter_ticks": 23,
+      "exit_ticks": 20
+    },
+    "lift_weights": {
+      "actors": ["alex"],
+      "aliases": ["alex_lift_weights"],
+      "asset": "alex_training",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.alex.weight_wait",
+      "play_clip": "animation.alex.daily_weights",
+      "exit_clip": "animation.alex.weight_wait",
+      "enter_ticks": 2,
+      "exit_ticks": 7,
+      "dialogue": "stardewcraft.npc.activity.alex_lift_weights"
+    }
+  }
+}

@@ -92,7 +92,7 @@ public final class PlaygroundSandModels {
         }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return data.derive().with(CELL, TerrainSeasonTextures.currentTextureSet() * 47
+            return data.derive().with(CELL, TerrainSeasonTextures.at(level,pos) * 47
                     + PlaygroundSandConnections.row(PlaygroundSandConnections.mask(level, pos))).build();
         }
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {

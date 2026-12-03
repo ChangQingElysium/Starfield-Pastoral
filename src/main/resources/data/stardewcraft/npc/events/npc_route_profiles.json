@@ -311,31 +311,33 @@
           "point": "lewis_towngarden"
         }
       ],
-      "communitycenter": [
-        {
-          "mode": "walk",
-          "point": "lewis_communitycenter_stay"
-        }
-      ],
       "fishshop": [
+        {"mode": "walk", "point": "fishshop_outer"},
+        {"mode": "warp", "point": "fishshop_indoor_entry"},
         {
           "mode": "walk",
           "point": "lewis_fishshop_visit"
         }
       ],
       "willyshop": [
+        {"mode": "walk", "point": "fishshop_outer"},
+        {"mode": "warp", "point": "fishshop_indoor_entry"},
         {
           "mode": "walk",
           "point": "lewis_fishshop_visit"
         }
       ],
       "animalshop": [
+        {"mode": "walk", "point": "animalshop_outdoor_door"},
+        {"mode": "warp", "point": "animalshop_indoor_entry"},
         {
           "mode": "walk",
           "point": "lewis_animalshop_visit"
         }
       ],
       "marnieranch": [
+        {"mode": "walk", "point": "animalshop_outdoor_door"},
+        {"mode": "warp", "point": "animalshop_indoor_entry"},
         {
           "mode": "walk",
           "point": "lewis_animalshop_visit"
@@ -844,6 +846,10 @@
       "saloon": [
         {
           "mode": "walk",
+          "point": "saloon_steps_foot"
+        },
+        {
+          "mode": "walk",
           "point": "saloon_outdoor_door"
         },
         {
@@ -893,12 +899,6 @@
         {
           "mode": "walk",
           "point": "george_schedule_05"
-        }
-      ],
-      "desert": [
-        {
-          "mode": "walk",
-          "point": "desert_festival_visit_george"
         }
       ]
     },
@@ -1162,7 +1162,29 @@
         }
       ]
     },
+    "kent": {
+      "desert": [
+        {"mode": "via", "point": "town_willow_lane_junction"},
+        {"mode": "via", "point": "town_west_road_corner"},
+        {"mode": "via", "point": "town_busstop_east_turn"},
+        {"mode": "via", "point": "town_busstop_east_path"},
+        {"mode": "via", "point": "town_busstop_south_gate"},
+        {"mode": "walk", "point": "desert_bus_town_depart"},
+        {"mode": "warp", "point": "desert_bus_arrival"},
+        {"mode": "walk", "point": "desert_festival_visit_kent"}
+      ]
+    },
     "jodi": {
+      "desert": [
+        {"mode": "via", "point": "town_willow_lane_junction"},
+        {"mode": "via", "point": "town_west_road_corner"},
+        {"mode": "via", "point": "town_busstop_east_turn"},
+        {"mode": "via", "point": "town_busstop_east_path"},
+        {"mode": "via", "point": "town_busstop_south_gate"},
+        {"mode": "walk", "point": "desert_bus_town_depart"},
+        {"mode": "warp", "point": "desert_bus_arrival"},
+        {"mode": "walk", "point": "desert_festival_stall_a"}
+      ],
       "samhouse": [
         {
           "mode": "walk",
@@ -1331,12 +1353,6 @@
         {
           "mode": "walk",
           "point": "linus_schedule_16"
-        }
-      ],
-      "desert": [
-        {
-          "mode": "walk",
-          "point": "linus_schedule_18"
         }
       ]
     },
@@ -1873,6 +1889,13 @@
     },
 
     "vincent": {
+      "desert": [
+        {"mode": "via", "point": "town_busstop_east_path"},
+        {"mode": "via", "point": "town_busstop_south_gate"},
+        {"mode": "walk", "point": "desert_bus_town_depart"},
+        {"mode": "warp", "point": "desert_bus_arrival"},
+        {"mode": "walk", "point": "desert_festival_visit_vincent"}
+      ],
       "samhouse": [
         {
           "mode": "walk",
@@ -1953,13 +1976,13 @@
       "forest": [
         {
           "mode": "walk",
-          "point": "willy_forest_walk"
+          "point": "willy_forest_fishing"
         }
       ],
       "town": [
         {
           "mode": "walk",
-          "point": "willy_town_bench"
+          "point": "willy_town_fishing"
         }
       ]
     }

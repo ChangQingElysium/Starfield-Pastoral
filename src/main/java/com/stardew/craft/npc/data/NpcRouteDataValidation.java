@@ -37,6 +37,15 @@ public final class NpcRouteDataValidation {
                     for(String key:Set.of("via_outdoor","via_indoor","reverse_via_outdoor","reverse_via_indoor"))
                         text(edge,key,context,false);
                     mode(edge,Set.of("walk","warp","walk_warp"),context);
+                    if (edge.has("via_points")) {
+                        var points = edge.getAsJsonArray("via_points");
+                        if (points.isEmpty() || !"walk".equalsIgnoreCase(text(edge, "mode", context, true)))
+                            throw new IllegalArgumentException(context+".via_points: walking connection required");
+                        for (var point : points) {
+                            if (!point.isJsonPrimitive() || !point.getAsJsonPrimitive().isString() || point.getAsString().isBlank())
+                                throw new IllegalArgumentException(context+".via_points: expected nonempty point id");
+                        }
+                    }
                 }
             } catch(RuntimeException error) {throw new IllegalArgumentException("location_graph: "+error.getMessage(),error);}
         }
@@ -50,7 +59,7 @@ public final class NpcRouteDataValidation {
                     for(var entry:location.getValue().getAsJsonArray()) {
                         var step=entry.getAsJsonObject();
                         String context=npc.getKey()+"/"+location.getKey()+"["+(index++)+"]";
-                        text(step,"point",context,true);mode(step,Set.of("walk","warp"),context);
+                        text(step,"point",context,true);mode(step,Set.of("walk","via","warp"),context);
                     }
                 }
             } catch(RuntimeException error) {throw new IllegalArgumentException("npc_route_profiles: "+error.getMessage(),error);}

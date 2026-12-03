@@ -124,6 +124,20 @@ public class AnvilBlockEntity extends TimedProductionBlockEntity {
     }
 
     @Override
+    public ItemStack insertFromIslandHopper(ItemStack stack, net.minecraft.world.Container bin,
+                                            net.minecraft.server.level.ServerPlayer player) {
+        var bars = com.stardew.craft.item.ModItems.IRIDIUM_BAR.get();
+        int cost = com.stardew.craft.block.mastery.AnvilBlock.IRIDIUM_BARS_REQUIRED;
+        if (hasPayload() || !com.stardew.craft.item.trinket.StardewTrinketItem.canBeReforged(stack)
+                || bin.countItem(bars) < cost) return stack;
+        ItemStack output = com.stardew.craft.item.trinket.StardewTrinketItem.rerollStats(stack, player, player.getRandom());
+        if (output.isEmpty()) return stack;
+        IslandHopperBlockEntity.consume(bin, bars, cost);
+        startReforge(output);
+        return AutomationStackHelper.remainderAfterInsert(stack, 1);
+    }
+
+    @Override
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
         return stack;
     }

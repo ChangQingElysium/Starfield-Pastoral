@@ -1,0 +1,16 @@
+{
+  "output": "stardewcraft:ginger_heavy_tapper",
+  "output_count": 1,
+  "ingredients": [
+    {
+      "item": "stardewcraft:wood_hard",
+      "count": 30
+    },
+    {
+      "item": "stardewcraft:radioactive_bar",
+      "count": 1
+    }
+  ],
+  "legacy_unlock_condition": "null",
+  "big_craftable": true
+}

@@ -26,6 +26,14 @@ class TranslationVerificationTests(unittest.TestCase):
         (self.directory / "de_de.json").unlink()
         self.assertIn("de_de: missing language file", verify(self.directory))
 
+    def test_spanish_ranch_greeting_requires_both_names(self):
+        key = "stardewcraft.npc.marnie.ranch_greeting.farm"
+        for locale in SUPPORTED_LOCALES:
+            self.write(locale, {key: "%2$s"})
+        self.assertEqual([f"es_es: translation arguments differ: {key}"], verify(self.directory))
+        self.write("es_es", {key: "%1$s %2$s"})
+        self.assertEqual([], verify(self.directory))
+
     def test_missing_empty_extra_and_malformed_arguments_are_rejected(self):
         self.write("fr_fr", {"name": "", "message": "%s", "extra": "Extra"})
         errors = verify(self.directory)

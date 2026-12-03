@@ -5,6 +5,7 @@ import com.stardew.craft.api.v1.agriculture.StardewCropState;
 import com.stardew.craft.api.v1.agriculture.StardewCropTypes;
 import com.stardew.craft.block.crop.StardewCropBlock;
 import com.stardew.craft.block.crop.RiceCropBlock;
+import com.stardew.craft.block.mine.DiggableMineSoilBlock;
 import com.stardew.craft.block.nature.TeaBushBlock;
 import com.stardew.craft.block.animal.AnimalProduceSpotBlock;
 import com.stardew.craft.block.utility.AbstractTwoBlockUtilityBlock;
@@ -108,7 +109,19 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerBlockComponent(FertilizerJadeProvider.INSTANCE, Block.class);
         registration.addTooltipCollectedCallback((box, accessor) -> {
             if (accessor instanceof BlockAccessor blockAccessor) {
-                if (shouldHideItemStorage(blockAccessor.getBlockState().getBlock())) {
+                BlockState state = blockAccessor.getBlockState();
+                if (state.getBlock() instanceof DiggableMineSoilBlock && state.getValue(DiggableMineSoilBlock.DUG)) {
+                    box.remove(Identifiers.CORE_OBJECT_NAME);
+                    box.add(0, Component.translatable("block.stardewcraft.dug_mine_soil"), Identifiers.CORE_OBJECT_NAME);
+                }
+                if (state.getBlock() instanceof com.stardew.craft.gingerisland.FieldSpecimenPot pot) {
+                    var name = pot.plantedName(blockAccessor.getLevel(), blockAccessor.getPosition(), state);
+                    if (name != null) {
+                        box.remove(Identifiers.CORE_OBJECT_NAME);
+                        box.add(0, name, Identifiers.CORE_OBJECT_NAME);
+                    }
+                }
+                if (shouldHideItemStorage(state.getBlock())) {
                     box.remove(Identifiers.UNIVERSAL_ITEM_STORAGE);
                 }
             }

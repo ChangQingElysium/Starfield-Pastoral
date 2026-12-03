@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+  },
+  "children": {
+    "shoulder_9_7": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          -0.195090322016,
+          0.0,
+          0.0,
+          0.980785280403
+        ],
+        "translation": [
+          -0.5,
+          0.0843245194,
+          -0.2700398802
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            0.0,
+            8.0,
+            1.073105692
+          ],
+          "to": [
+            16.0,
+            8.0,
+            14.926894308
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                12.015625,
+                0.039586469,
+                12.265625,
+                0.25
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "throat": {
+      "textures": {
+        "liner": "stardewcraft:block/festival/night_market_submarine/steel",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            4
+          ],
+          "to": [
+            16,
+            16,
+            13
+          ],
+          "faces": {
+            "north": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "south": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "east": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "west": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "up": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            },
+            "down": {
+              "texture": "#liner",
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ]
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

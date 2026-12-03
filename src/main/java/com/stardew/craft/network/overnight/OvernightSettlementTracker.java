@@ -5,6 +5,7 @@ import com.stardew.craft.data.VanillaObjectCatalog;
 import com.stardew.craft.item.artisan.PreserveType;
 import com.stardew.craft.item.artisan.PreservesItem;
 import com.stardew.craft.item.artisan.SmokedFishItem;
+import com.stardew.craft.specialorder.QiChallengeOrders;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -49,7 +50,7 @@ public final class OvernightSettlementTracker extends SavedData {
         PlayerLedger ledger = tracker.ledgerByPlayer.computeIfAbsent(playerId, key -> new PlayerLedger());
         ledger.shippedItems.add(new PendingShippedItem(
             new OvernightSettlementPayload.ShippedItem(copied, classifyCategory(copied), pricePerItem),
-            Math.max(1, availableDay)
+            Math.max(1, availableDay), false
         ));
         tracker.setDirty();
     }
@@ -58,7 +59,22 @@ public final class OvernightSettlementTracker extends SavedData {
         if (player == null) {
             return new OvernightSettlementPayload(List.of(), List.of());
         }
-        return get(player.server).consumeAvailable(player.getUUID(), currentAbsoluteDay());
+        return get(player.server).consumeAvailable(player.server, player.getUUID(), currentAbsoluteDay());
+    }
+
+    public static void settleQiShipments(MinecraftServer server, int currentDay) {
+        var tracker = get(server);
+        for (var entry : tracker.ledgerByPlayer.entrySet()) {
+            var items = entry.getValue().shippedItems;
+            for (int i = 0; i < items.size(); i++) {
+                var pending = items.get(i);
+                if (!pending.qiCounted() && pending.availableDay() <= currentDay) {
+                    tracker.countQiShipment(server, entry.getKey(), pending);
+                    items.set(i, new PendingShippedItem(pending.item(), pending.availableDay(), true));
+                    tracker.setDirty();
+                }
+            }
+        }
     }
 
     /** Persist the final menu payload before it is sent to the client. */
@@ -100,7 +116,7 @@ public final class OvernightSettlementTracker extends SavedData {
         tracker.setDirty();
     }
 
-    private OvernightSettlementPayload consumeAvailable(UUID playerId, int currentDay) {
+    private OvernightSettlementPayload consumeAvailable(MinecraftServer server, UUID playerId, int currentDay) {
         PlayerLedger ledger = ledgerByPlayer.get(playerId);
         if (ledger == null || ledger.shippedItems.isEmpty()) {
             return new OvernightSettlementPayload(List.of(), List.of());
@@ -109,6 +125,7 @@ public final class OvernightSettlementTracker extends SavedData {
         List<OvernightSettlementPayload.ShippedItem> ready = new ArrayList<>();
         ledger.shippedItems.removeIf(entry -> {
             if (entry.availableDay() <= currentDay) {
+                if (!entry.qiCounted()) countQiShipment(server, playerId, entry);
                 ready.add(entry.item());
                 return true;
             }
@@ -123,6 +140,11 @@ public final class OvernightSettlementTracker extends SavedData {
         }
 
         return new OvernightSettlementPayload(List.copyOf(ready), List.of());
+    }
+
+    private void countQiShipment(MinecraftServer server, UUID player, PendingShippedItem pending) {
+        var item = pending.item();
+        QiChallengeOrders.recordShipment(server, player, item.stack(), item.pricePerItem(), pending.availableDay() - 1);
     }
 
     public static OvernightSettlementTracker get(MinecraftServer server) {
@@ -155,7 +177,7 @@ public final class OvernightSettlementTracker extends SavedData {
                 int availableDay = itemTag.contains("AvailableDay", Tag.TAG_INT) ? itemTag.getInt("AvailableDay") : 1;
                 ledger.shippedItems.add(new PendingShippedItem(
                     new OvernightSettlementPayload.ShippedItem(stack, category, pricePerItem),
-                    Math.max(1, availableDay)
+                    Math.max(1, availableDay), itemTag.getBoolean("QiCounted")
                 ));
             }
             if (playerTag.contains("PendingSettlement", Tag.TAG_COMPOUND)) {
@@ -185,6 +207,7 @@ public final class OvernightSettlementTracker extends SavedData {
                 itemTag.putInt("Category", item.category());
                 itemTag.putInt("PricePerItem", item.pricePerItem());
                 itemTag.putInt("AvailableDay", pending.availableDay());
+                if (pending.qiCounted()) itemTag.putBoolean("QiCounted", true);
                 items.add(itemTag);
             }
             if (!items.isEmpty() || playerEntry.getValue().pendingSettlement != null) {
@@ -241,7 +264,7 @@ public final class OvernightSettlementTracker extends SavedData {
         };
     }
 
-    private record PendingShippedItem(OvernightSettlementPayload.ShippedItem item, int availableDay) {
+    private record PendingShippedItem(OvernightSettlementPayload.ShippedItem item, int availableDay, boolean qiCounted) {
     }
 
     private static final class PlayerLedger {
@@ -291,6 +314,15 @@ public final class OvernightSettlementTracker extends SavedData {
         contextTag.putInt("NewDay", context.newDay());
         contextTag.putInt("NewSeason", context.newSeason());
         contextTag.putInt("NewYear", context.newYear());
+        contextTag.putBoolean("BoatRepair", context.boatRepair());
+        contextTag.putBoolean("LeoTreehouse", context.treehouse());
+        contextTag.putInt("GoldenParrotBags", context.goldenParrotBags());
+        contextTag.putString("BoulderScene", context.boulderScene());
+        contextTag.putString("BridgeScene", context.bridgeScene());
+        contextTag.putString("MinecartScene", context.minecartScene());
+        contextTag.putString("BusScene", context.busScene());
+        contextTag.putBoolean("AbandonedStrike", context.abandonedStrike());
+        contextTag.putString("GreenhouseScene", context.greenhouseScene());
         contextTag.putString("PreviousWeather", context.previousWeather());
         tag.put("Context", contextTag);
         return tag;
@@ -339,7 +371,7 @@ public final class OvernightSettlementTracker extends SavedData {
                         rawContext.getInt("NewDay"),
                         rawContext.getInt("NewSeason"),
                         rawContext.getInt("NewYear"),
-                        rawContext.getString("PreviousWeather")
+                        rawContext.getString("PreviousWeather"), rawContext.getBoolean("BoatRepair"), rawContext.getBoolean("LeoTreehouse"), rawContext.getInt("GoldenParrotBags"), rawContext.getString("BoulderScene"), rawContext.getString("BridgeScene"), rawContext.getString("MinecartScene"), rawContext.getString("BusScene"), rawContext.getString("GreenhouseScene"), rawContext.getBoolean("AbandonedStrike")
                 );
         return new OvernightSettlementPayload(
                 List.copyOf(shipped),

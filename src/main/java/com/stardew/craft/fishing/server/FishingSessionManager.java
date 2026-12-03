@@ -1,5 +1,8 @@
 package com.stardew.craft.fishing.server;
 
+import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
+import com.stardew.craft.gingerisland.StardropPool;
+import com.stardew.craft.gingerisland.IslandFishingWalnuts;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.Config;
 import com.stardew.craft.fishing.TreasureChestMenu;
@@ -96,7 +99,8 @@ public final class FishingSessionManager {
 	}
 
 	public boolean start(ServerPlayer player, float castPower01) {
-		if (festivalBlocksFishing(player) || railroadWinterBlocksFishing(player)) {
+		if (festivalBlocksFishing(player) || railroadWinterBlocksFishing(player)
+                || (NightMarketSubmarineService.inOpenCabin(player) && !NightMarketSubmarineService.fishingAllowed(player.serverLevel()))) {
 			return false;
 		}
 		if (!com.stardew.craft.festival.fair.FairFishingGameService.canStartFishingCast(player)) {
@@ -185,6 +189,9 @@ public final class FishingSessionManager {
 			}
 			return ItemStack.EMPTY;
 		}
+		if (com.stardew.craft.festival.FestivalOfIceService.isFishingContestActive(player)) {
+			return com.stardew.craft.festival.FestivalOfIceService.isUsableFishingContestRod(player, main) ? main : ItemStack.EMPTY;
+		}
 		return FishingRodItem.findRod(player);
 	}
 
@@ -208,9 +215,18 @@ public final class FishingSessionManager {
 			return false;
 		}
 
-		// SV: non-fish catchables don't trigger the minigame.
-		if (session.skipMinigame()) {
-			finishInstantCatch(player, session);
+		// Resolve the shared quota on the server at the accepted reel, so two bites can compete for the fifth.
+		var walnut = StardropPool.Catch.EMPTY;
+		boolean pool = session.stardropPoolBite();
+		if (!com.stardew.craft.festival.ActiveFestivalHandlers.isParticipant(player)) {
+			walnut = pool ? StardropPool.reel(player, session.bobberPos()) : IslandFishingWalnuts.reel(player, session.bobberPos());
+		}
+		if (walnut == StardropPool.Catch.DROPPED || pool && walnut == StardropPool.Catch.EMPTY) {
+			retrieve(player);
+			return true;
+		}
+		if (session.skipMinigame() || walnut == StardropPool.Catch.CAUGHT) {
+			finishInstantCatch(player, session, walnut == StardropPool.Catch.CAUGHT);
 			return true;
 		}
 		if (!Config.ENABLE_FISHING_MINIGAME.get()) {
@@ -373,19 +389,24 @@ public final class FishingSessionManager {
 	}
 
 	@SuppressWarnings("null")
-	private void finishInstantCatch(ServerPlayer player, FishingSession session) {
+	private void finishInstantCatch(ServerPlayer player, FishingSession session, boolean islandWalnut) {
 		// Mirror the "caught" branch but without minigame, treasure, or tackle durability consumption.
 		ItemStack rod = getRodFromPlayer(player);
 		boolean fairFishingGame = com.stardew.craft.festival.fair.FairFishingGameService.isFishingGameActive(player);
 		boolean iceFishingContest = com.stardew.craft.festival.FestivalOfIceService.isFishingContestActive(player);
 		boolean festivalFishingGame = fairFishingGame || iceFishingContest;
-		ItemStack caughtStack = session.plannedCatch();
+		ItemStack caughtStack = islandWalnut ? new ItemStack(com.stardew.craft.item.ModItems.GOLDEN_WALNUT.get())
+				: session.plannedCatch();
 		if (caughtStack == null || caughtStack.isEmpty()) {
 			caughtStack = new ItemStack(com.stardew.craft.item.ModItems.TRASH.get());
 		}
 
-		if (!festivalFishingGame) {
-			giveOrDrop(player, caughtStack);
+		if (!festivalFishingGame && !islandWalnut) {
+			if (caughtStack.getItem() instanceof com.stardew.craft.gingerisland.CalderaPaintingItem painting) {
+				painting.receiveFromLake(player, caughtStack);
+			} else {
+				giveOrDrop(player, caughtStack);
+			}
 		}
 
 		player.playNotifySound(ModSounds.PULL_ITEM_FROM_WATER.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -396,7 +417,7 @@ public final class FishingSessionManager {
 		if (fairFishingGame) {
 			com.stardew.craft.festival.fair.FairFishingGameService.onFishingCatch(player, false, 0, false);
 		} else if (iceFishingContest) {
-			com.stardew.craft.festival.FestivalOfIceService.onFishingCatch(player, false);
+			com.stardew.craft.festival.FestivalOfIceService.onFishingCatch(player, session.bobberPos(), false);
 		} else {
 			spawnVanillaExperienceOrb(player, vanillaInstantCatchExperience(session.difficulty()));
 			// SV: non-fish items grant 3 fishing XP.
@@ -412,6 +433,12 @@ public final class FishingSessionManager {
 		session.finish();
 		sessionsByPlayer.remove(player.getUUID());
 		clearAllRodCastFlags(player);
+	}
+
+	public boolean isResolvingCatch(ServerPlayer player) {
+		var state = getState(player);
+		return state == FishingSession.State.HOOKED_ANIM || state == FishingSession.State.MINIGAME
+				|| pendingTreasureByPlayer.containsKey(player.getUUID());
 	}
 
 	public FishingSession.State getState(ServerPlayer player) {
@@ -593,7 +620,7 @@ public final class FishingSessionManager {
 						perfect
 					);
 				} else if (iceFishingContest) {
-					com.stardew.craft.festival.FestivalOfIceService.onFishingCatch(player, true);
+					com.stardew.craft.festival.FestivalOfIceService.onFishingCatch(player, session.bobberPos(), true);
 				} else {
 					FishingCatchProgress.record(player, fish, finalNumCaught);
 				}
@@ -933,16 +960,22 @@ public final class FishingSessionManager {
 		int luckBuffLevel = Math.max(0, PlayerStardewDataAPI.getLuckBuffLevel(player));
 		dailyLuck += 0.01D * luckBuffLevel;
 
-		java.util.List<ItemStack> loot = lootMgr.generateTreasure(
-				fishingLevel,
-				session.isGoldenTreasure(),
-				player.getRandom(),
-				session.waterDepth(),
-				dailyLuck,
-				player
-		);
-		com.stardew.craft.fishing.data.FishingTreasurePoolData.appendLoot(
-				loot, player, fishingLevel, session.isGoldenTreasure(), session.waterDepth(), player.getRandom());
+		java.util.List<ItemStack> loot;
+		if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.shouldForceGoldenBobberTreasure(player)) {
+			loot = new java.util.ArrayList<>();
+			loot.add(com.stardew.craft.item.ModItems.GOLDEN_BOBBER.get().getDefaultInstance());
+		} else {
+			loot = lootMgr.generateTreasure(
+					fishingLevel,
+					session.isGoldenTreasure(),
+					player.getRandom(),
+					session.waterDepth(),
+					dailyLuck,
+					player
+			);
+			com.stardew.craft.fishing.data.FishingTreasurePoolData.appendLoot(
+					loot, player, fishingLevel, session.isGoldenTreasure(), session.waterDepth(), player.getRandom());
+		}
 		com.stardew.craft.book.BookPowerEffects.tryAddRoeTreasure(
 				PlayerDataManager.getPlayerData(player), loot, session.plannedCatch(), player.getRandom());
 		com.stardew.craft.book.BookAcquisitionService.recordFishingTreasureAndMaybeAddRoeBook(

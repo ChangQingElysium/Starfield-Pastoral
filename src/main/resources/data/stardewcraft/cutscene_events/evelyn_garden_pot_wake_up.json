@@ -2,7 +2,7 @@
   "id": "evelyn_garden_pot_wake_up",
   "legacy_ids": ["900553"],
   "skippable": true,
-  "trigger": { "type": "wake_up" },
+  "trigger": { "type": "stardewcraft:farm_arrival" },
   "preconditions": [
     { "type": "not_saw_event", "id": "evelyn_garden_pot_wake_up" },
     { "type": "time", "min": 600, "max": 1130 },
@@ -16,37 +16,34 @@
     { "cmd": "lock_player" },
     { "cmd": "fade", "mode": "out", "ticks": 10 },
 
-    { "cmd": "warp", "actor": "player", "x": 0, "y": 0, "z": 0, "anchor": "farm_spawn" },
-    { "cmd": "face_actor", "actor": "player", "yaw": 90 },
+    { "cmd": "scene_farm_spawn" },
+    { "cmd": "hide_npc", "npc_id": "*" },
     { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 0, "y": 0, "z": 0, "facing": 90, "anchor": "farm_spawn" },
+      "anchor": "farm_spawn", "target_anchor": "farm_visit_guest" },
     { "cmd": "spawn_actor", "actor": "evelyn", "npc_id": "evelyn",
-      "x": -2, "y": 0, "z": 0, "facing": -90, "anchor": "farm_spawn" },
-
-    { "cmd": "camera", "x": -2.432, "y": 0.378, "z": 2.928,
-      "yaw": -141.4, "pitch": 13.5, "anchor": "farm_spawn" },
-    { "cmd": "skippable" },
+      "anchor": "farm_visit_guest", "target_anchor": "farm_spawn" },
+    { "cmd": "camera", "anchor": "farm_visit_camera", "target_anchor": "farm_visit_focus" },
     { "cmd": "fade", "mode": "in", "ticks": 20 },
     { "cmd": "pause", "ticks": 30 },
 
     { "cmd": "speak", "npc_id": "evelyn", "text": "event.evelyn_garden_pot.greeting" },
     { "cmd": "pause", "ticks": 10 },
-    { "cmd": "face_actor", "actor": "evelyn", "yaw": 90 },
+    { "cmd": "face_actor", "actor": "evelyn", "yaw": -90, "relative": true },
     { "cmd": "pause", "ticks": 10 },
-    { "cmd": "face_actor", "actor": "evelyn", "yaw": 0 },
+    { "cmd": "face_actor", "actor": "evelyn", "yaw": -90, "relative": true },
     { "cmd": "speak", "npc_id": "evelyn", "text": "event.evelyn_garden_pot.farm" },
     { "cmd": "pause", "ticks": 10 },
-    { "cmd": "face_actor", "actor": "evelyn", "yaw": 90 },
-    { "cmd": "face_actor", "actor": "evelyn", "yaw": 180 },
+    { "cmd": "face_actor", "actor": "evelyn", "yaw": 90, "relative": true },
+    { "cmd": "face_actor", "actor": "evelyn", "face_actor": "fake_player" },
     { "cmd": "pause", "ticks": 10 },
     { "cmd": "speak", "npc_id": "evelyn", "text": "event.evelyn_garden_pot.gift" },
     { "cmd": "pause", "ticks": 16 },
 
     { "cmd": "simultaneous", "commands": [
-      { "cmd": "hold_item", "actor": "evelyn", "item": "stardewcraft:garden_pot", "ticks": 66 },
-      { "cmd": "play_sound", "sound": "stardewcraft:reward", "volume": 1.0, "pitch": 1.0 }
+      { "cmd": "hold_item", "actor": "fake_player", "item": "stardewcraft:garden_pot", "ticks": 66, "offset_y": -0.62 },
+      { "cmd": "play_sound", "sound": "stardewcraft:get_new_special_item", "volume": 1.0, "pitch": 1.0 }
     ] },
-    { "cmd": "add_item_if_missing", "item": "stardewcraft:garden_pot", "count": 1 },
+    { "cmd": "add_item", "if_missing_on_skip": true, "item": "stardewcraft:garden_pot", "count": 1 },
     { "cmd": "pause", "ticks": 4 },
     { "cmd": "message", "text": "event.evelyn_garden_pot.received" },
     { "cmd": "pause", "ticks": 16 },
@@ -55,7 +52,7 @@
     { "cmd": "pause", "ticks": 10 },
     { "cmd": "speak", "npc_id": "evelyn", "text": "event.evelyn_garden_pot.recipe" },
     { "cmd": "pause", "ticks": 4 },
-    { "cmd": "play_sound", "sound": "stardewcraft:reward", "volume": 1.0, "pitch": 1.0 },
+    { "cmd": "play_sound", "sound": "stardewcraft:get_new_special_item", "volume": 1.0, "pitch": 1.0 },
     { "cmd": "add_recipe", "recipe": "garden_pot" },
     { "cmd": "pause", "ticks": 10 },
     { "cmd": "message", "text": "event.evelyn_garden_pot.learned" },
@@ -65,6 +62,7 @@
 
     { "cmd": "remove_actor", "actor": "evelyn" },
     { "cmd": "remove_actor", "actor": "fake_player" },
+    { "cmd": "show_npc", "npc_id": "*" },
     { "cmd": "unlock_player" },
     { "cmd": "end" }
   ]

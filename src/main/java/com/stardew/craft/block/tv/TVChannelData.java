@@ -22,6 +22,7 @@ public final class TVChannelData {
     public static final int CHANNEL_COOKING = 5;
     public static final int CHANNEL_FISHING = 6;
     public static final int CHANNEL_CURSED = 666;
+    public static final int CHANNEL_STATIC = 9999;
 
     private TVChannelData() {}
 
@@ -42,7 +43,7 @@ public final class TVChannelData {
         boolean tipsAvailable = dayOfWeek == 0 || dayOfWeek == 3;  // Mon/Thu
         boolean cookingAvailable = isCookingAvailable(daysPlayed, dayOfWeek);
         boolean fishingAvailable = data.hasMailFlag("pamNewChannel");
-        boolean cursedAvailable = false;  // original: Fall 26 + childrenTurnedToDoves + !cursed_doll
+        boolean cursedAvailable = canWatchCursed(data, currentSeason, currentDay);
 
         // --- Fortune opening variant (matches TV.cs getFortuneTellerOpening random) ---
         // Original uses Game1.random.Next(5) — non-deterministic per open
@@ -64,13 +65,18 @@ public final class TVChannelData {
 
         return new OpenTVScreenPayload(
                 tipsAvailable, cookingAvailable, fishingAvailable, cursedAvailable,
-                tomorrowWeather,
+                com.stardew.craft.weather.WeatherManager.isGreenRainAt(player.serverLevel(),
+                        new net.minecraft.core.BlockPos(blockX, blockY, blockZ)), tomorrowWeather,
                 dailyLuck, fortuneOpeningVariant,
                 tipIndex,
                 whichWeek, cookingRecipeId, cookingAlreadyKnown, isRerun,
                 currentDay, currentSeason, daysPlayed,
                 blockX, blockY, blockZ
         );
+    }
+
+    public static boolean canWatchCursed(PlayerStardewData data, int season, int day) {
+        return season == 2 && day == 26 && data.getStat("childrenTurnedToDoves") > 0 && !data.hasMailFlag("cursed_doll");
     }
 
     public static String getCookingRecipeIdForDay(ServerPlayer player, int daysPlayed, int dayOfWeek) {

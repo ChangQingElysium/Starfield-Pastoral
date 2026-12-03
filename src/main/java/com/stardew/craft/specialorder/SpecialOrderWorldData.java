@@ -1,5 +1,7 @@
 package com.stardew.craft.specialorder;
 
+import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.festival.desert.CalicoEggs;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -32,6 +34,53 @@ public final class SpecialOrderWorldData extends SavedData {
         ServerLevel overworld = level.getServer().getLevel(Level.OVERWORLD);
         ServerLevel storageLevel = overworld == null ? level : overworld;
         return storageLevel.getDataStorage().computeIfAbsent(com.stardew.craft.port.PortSavedData.loader(factory()), com.stardew.craft.port.PortSavedData.constructor(factory()), DATA_NAME);
+    }
+
+    /** Scan actual deposits and queued returns. Qi deposits retain their original components. */
+    public static boolean anyDeposit(ServerLevel level, java.util.function.BiPredicate<UUID, net.minecraft.world.item.ItemStack> matches) {
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer());
+        var town = get(level);
+        for (var entry : town.returnedDonations.entrySet()) {
+            var farm = farms.getFarmForPlayer(entry.getKey());
+            for (var stack : SpecialOrderManager.donatedStacks(entry.getValue()))
+                if (matches.test(farm == null ? null : farm.getInstanceId(), stack)) return true;
+        }
+        for (var order : town.active) {
+            var farm = order.participants().isEmpty() ? null : farms.getFarmForPlayer(com.stardew.craft.port.PortJava.getFirst(order.participants()));
+            for (var stack : SpecialOrderManager.donatedStacks(order.donatedItems()))
+                if (matches.test(farm == null ? null : farm.getInstanceId(), stack)) return true;
+        }
+        for (var board : QiChallengeData.get(level).boards().entrySet())
+            for (var order : board.getValue().active)
+                for (var tag : order.qiDonations()) {
+                    var stack = PortItemStacks.parseOptional(level.registryAccess(), tag);
+                    if (matches.test(board.getKey(), stack)) return true;
+                }
+        return false;
+    }
+
+    public static void removeFestivalItems(ServerLevel level) {
+        var town = get(level);
+        if (town.removeCalicoEggs()) town.setDirty();
+        var teams = QiChallengeData.get(level);
+        for (var board : teams.boards().values()) if (board.removeCalicoEggs()) teams.setDirty();
+    }
+
+    private boolean removeCalicoEggs() {
+        boolean changed = false;
+        for (var returns : returnedDonations.values()) changed |= returns.removeIf(item -> CalicoEggs.ID.equals(item.itemId()));
+        for (var order : active) {
+            changed |= order.donatedItems().removeIf(item -> CalicoEggs.ID.equals(item.itemId()));
+            var it = order.qiDonations().listIterator();
+            while (it.hasNext()) {
+                var tag = it.next();
+                if (CalicoEggs.ID.equals(tag.getString("id"))) {
+                    it.remove();
+                    changed = true;
+                } else if (CalicoEggs.removePackedContents(tag) > 0) changed = true;
+            }
+        }
+        return changed;
     }
 
     public List<SpecialOrderInstance> available() { return available; }
@@ -78,7 +127,7 @@ public final class SpecialOrderWorldData extends SavedData {
         return tag;
     }
 
-    private static SpecialOrderWorldData load(CompoundTag tag, HolderLookup.Provider provider) {
+    static SpecialOrderWorldData load(CompoundTag tag, HolderLookup.Provider provider) {
         SpecialOrderWorldData data = new SpecialOrderWorldData();
         for(var flag:tag.getList("SharedSpecialDropFlags",8))data.sharedSpecialDropFlags.add(flag.getAsString());
         ListTag availableList = tag.getList("Available", 10);

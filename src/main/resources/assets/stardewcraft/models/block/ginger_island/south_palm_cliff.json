@@ -1,0 +1,3244 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+    "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+    "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+    "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+  },
+  "children": {
+    "0": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.0,
+            0.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            7.0,
+            13.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.0625,
+                0.0625,
+                0.375,
+                0.28125
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                0.4375,
+                0.0625,
+                0.75,
+                0.28125
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                0.8125,
+                0.0625,
+                1.125,
+                0.28125
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                1.1875,
+                0.0625,
+                1.5,
+                0.28125
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                1.5625,
+                0.0625,
+                1.875,
+                0.375
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                1.9375,
+                0.0625,
+                2.25,
+                0.375
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "1": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.5,
+            10.5,
+            3.5
+          ],
+          "to": [
+            12.5,
+            30.5,
+            12.5
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                2.3125,
+                0.0625,
+                2.59375,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                2.65625,
+                0.0625,
+                2.9375,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                3.0,
+                0.0625,
+                3.28125,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                3.34375,
+                0.0625,
+                3.625,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                3.6875,
+                0.0625,
+                3.96875,
+                0.34375
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                4.03125,
+                0.0625,
+                4.3125,
+                0.34375
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              10.5,
+              8
+            ],
+            "axis": "z",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "2": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            2.1421400000000013,
+            8.142140000000001,
+            4.0
+          ],
+          "to": [
+            10.142140000000001,
+            30.142139999999998,
+            12.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                4.375,
+                0.0625,
+                4.625,
+                0.75
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                4.6875,
+                0.0625,
+                4.9375,
+                0.75
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                5.0,
+                0.0625,
+                5.25,
+                0.75
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                5.3125,
+                0.0625,
+                5.5625,
+                0.75
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                5.625,
+                0.0625,
+                5.875,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                5.9375,
+                0.0625,
+                6.1875,
+                0.3125
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              6.142140000000001,
+              8.142140000000001,
+              8
+            ],
+            "axis": "z",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "3": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            10.56117,
+            11.967489999999998,
+            4.0
+          ],
+          "to": [
+            18.561169999999997,
+            31.967489999999998,
+            12.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                6.25,
+                0.0625,
+                6.5,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                6.5625,
+                0.0625,
+                6.8125,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                6.875,
+                0.0625,
+                7.125,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                7.1875,
+                0.0625,
+                7.4375,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                7.5,
+                0.0625,
+                7.75,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                7.8125,
+                0.0625,
+                8.0625,
+                0.3125
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          2.0,
+          0.0
+        ]
+      }
+    },
+    "4": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            4.0,
+            0.15,
+            4.0
+          ],
+          "to": [
+            12.0,
+            8.15,
+            12.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                10.1875,
+                0.0625,
+                10.4375,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                10.5,
+                0.0625,
+                10.75,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                10.8125,
+                0.0625,
+                11.0625,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                11.125,
+                0.0625,
+                11.375,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                11.4375,
+                0.0625,
+                11.6875,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                11.75,
+                0.0625,
+                12.0,
+                0.3125
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              0.15,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "5": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            11.56117,
+            -3.8825100000000035,
+            5.0
+          ],
+          "to": [
+            17.561169999999997,
+            16.117490000000004,
+            11.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                15.4375,
+                0.0625,
+                15.625,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                15.6875,
+                0.0625,
+                15.875,
+                0.6875
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                0.0625,
+                0.8125,
+                0.25,
+                1.4375
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                0.3125,
+                0.8125,
+                0.5,
+                1.4375
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                0.5625,
+                0.8125,
+                0.75,
+                1.0
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                0.8125,
+                0.8125,
+                1.0,
+                1.0
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              -3.8825100000000035,
+              8
+            ],
+            "axis": "y",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          3.0,
+          0.0
+        ]
+      }
+    },
+    "6": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.0,
+            0.0,
+            3.0
+          ],
+          "to": [
+            13.0,
+            2.0,
+            13.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                11.1875,
+                7.0625,
+                11.5,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                11.5625,
+                7.0625,
+                11.875,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                11.9375,
+                7.0625,
+                12.25,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                12.3125,
+                7.0625,
+                12.625,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                12.6875,
+                7.0625,
+                13.0,
+                7.375
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                13.0625,
+                7.0625,
+                13.375,
+                7.375
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              -5.5,
+              8
+            ],
+            "axis": "z",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "7": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.0,
+            12.0,
+            3.1
+          ],
+          "to": [
+            13.0,
+            14.0,
+            13.1
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                13.4375,
+                7.0625,
+                13.75,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                13.8125,
+                7.0625,
+                14.125,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                14.1875,
+                7.0625,
+                14.5,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                14.5625,
+                7.0625,
+                14.875,
+                7.125
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                14.9375,
+                7.0625,
+                15.25,
+                7.375
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                15.3125,
+                7.0625,
+                15.625,
+                7.375
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              8,
+              -5.5,
+              8
+            ],
+            "axis": "z",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    },
+    "8": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            1.6421400000000013,
+            3.6421399999999977,
+            3.35
+          ],
+          "to": [
+            10.642140000000001,
+            5.642139999999998,
+            12.35
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.0625,
+                8.0,
+                0.34375,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                0.40625,
+                8.0,
+                0.6875,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                0.75,
+                8.0,
+                1.03125,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                1.09375,
+                8.0,
+                1.375,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                1.4375,
+                8.0,
+                1.71875,
+                8.28125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                1.78125,
+                8.0,
+                2.0625,
+                8.28125
+              ],
+              "texture": "#0"
+            }
+          },
+          "rotation": {
+            "origin": [
+              6.142140000000001,
+              -7.857859999999999,
+              8
+            ],
+            "axis": "z",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          2.0,
+          0.0
+        ]
+      }
+    },
+    "9": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            10.06117,
+            14.467489999999998,
+            3.65
+          ],
+          "to": [
+            19.061169999999997,
+            16.467489999999998,
+            12.65
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                2.125,
+                8.0,
+                2.40625,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                2.4375,
+                8.0,
+                2.71875,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                2.75,
+                8.0,
+                3.03125,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                3.0625,
+                8.0,
+                3.34375,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                3.375,
+                8.0,
+                3.65625,
+                8.28125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                3.6875,
+                8.0,
+                3.96875,
+                8.28125
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          2.0,
+          0.0
+        ]
+      }
+    },
+    "10": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            10.06117,
+            7.467489999999998,
+            3.5
+          ],
+          "to": [
+            19.061169999999997,
+            9.467489999999998,
+            12.5
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                4.0,
+                8.0,
+                4.28125,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                4.3125,
+                8.0,
+                4.59375,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                4.625,
+                8.0,
+                4.90625,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                4.9375,
+                8.0,
+                5.21875,
+                8.0625
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                5.25,
+                8.0,
+                5.53125,
+                8.28125
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                5.5625,
+                8.0,
+                5.84375,
+                8.28125
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          3.0,
+          0.0
+        ]
+      }
+    },
+    "11": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.5,
+            6.5,
+            3.5
+          ],
+          "to": [
+            12.5,
+            10.5,
+            12.5
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.0625,
+                8.625,
+                0.34375,
+                8.75
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                0.40625,
+                8.625,
+                0.6875,
+                8.75
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                0.75,
+                8.625,
+                1.03125,
+                8.75
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                1.09375,
+                8.625,
+                1.375,
+                8.75
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                1.4375,
+                8.625,
+                1.71875,
+                8.90625
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                1.78125,
+                8.625,
+                2.0625,
+                8.90625
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "12": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            10.06117,
+            10.967489999999998,
+            3.5
+          ],
+          "to": [
+            19.061169999999997,
+            18.967489999999998,
+            12.5
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                8.125,
+                0.0625,
+                8.40625,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                8.46875,
+                0.0625,
+                8.75,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                8.8125,
+                0.0625,
+                9.09375,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                9.15625,
+                0.0625,
+                9.4375,
+                0.3125
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                9.5,
+                0.0625,
+                9.78125,
+                0.34375
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                9.84375,
+                0.0625,
+                10.125,
+                0.34375
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          3.0,
+          0.0
+        ]
+      }
+    },
+    "13": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            0.967489999999998,
+            6.0
+          ],
+          "to": [
+            28.561169999999997,
+            0.967489999999998,
+            24.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                0.0625,
+                0.0625,
+                0.9375,
+                0.625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                1.0,
+                0.625,
+                1.875,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              0.967489999999998,
+              24
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          -1.0
+        ]
+      }
+    },
+    "14": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            7.855789999999999,
+            8.370170000000002
+          ],
+          "to": [
+            28.561169999999997,
+            7.855789999999999,
+            24.37017
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                1.9375,
+                0.0625,
+                2.8125,
+                0.5625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                2.875,
+                0.5625,
+                3.75,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              7.855789999999999,
+              23.37017
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          -2.0
+        ]
+      }
+    },
+    "15": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            2.1155399999999958,
+            9.511980000000001
+          ],
+          "to": [
+            28.561169999999997,
+            2.1155399999999958,
+            26.51198
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                3.8125,
+                0.0625,
+                4.6875,
+                0.59375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                4.75,
+                0.59375,
+                5.625,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              2.1155399999999958,
+              25.51198
+            ],
+            "axis": "x",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          -3.0
+        ]
+      }
+    },
+    "16": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            14.56117,
+            15.56749,
+            -6.0
+          ],
+          "to": [
+            31.561169999999997,
+            15.56749,
+            22.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                5.6875,
+                0.0625,
+                6.21875,
+                0.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                6.28125,
+                0.9375,
+                6.8125,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              15.56749,
+              8
+            ],
+            "axis": "z",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          3.0,
+          0.0
+        ]
+      }
+    },
+    "17": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            13.267119999999998,
+            6.07311,
+            -6.0
+          ],
+          "to": [
+            29.26712,
+            6.07311,
+            22.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                6.875,
+                0.0625,
+                7.375,
+                0.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                7.4375,
+                0.9375,
+                7.9375,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.267119999999998,
+              6.07311,
+              8
+            ],
+            "axis": "z",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "18": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            11.125320000000002,
+            0.3328599999999966,
+            -6.0
+          ],
+          "to": [
+            28.125320000000002,
+            0.3328599999999966,
+            22.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                8.0,
+                0.0625,
+                8.53125,
+                0.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                8.59375,
+                0.9375,
+                9.125,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              12.125320000000002,
+              0.3328599999999966,
+              8
+            ],
+            "axis": "z",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          3.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "19": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            1.2674899999999951,
+            8.0
+          ],
+          "to": [
+            28.561169999999997,
+            1.2674899999999951,
+            27.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                9.1875,
+                0.0625,
+                10.0625,
+                0.65625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                10.125,
+                0.65625,
+                11.0,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              1.2674899999999951,
+              8
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "20": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            8.538480000000007,
+            8.553709999999999
+          ],
+          "to": [
+            28.561169999999997,
+            8.538480000000007,
+            25.553710000000002
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                11.0625,
+                0.0625,
+                11.9375,
+                0.59375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                12.0,
+                0.59375,
+                12.875,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              8.538480000000007,
+              9.553709999999999
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          1.0
+        ]
+      }
+    },
+    "21": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.5611700000000006,
+            2.415539999999993,
+            7.33578
+          ],
+          "to": [
+            28.561169999999997,
+            2.415539999999993,
+            24.33578
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                12.9375,
+                0.0625,
+                13.8125,
+                0.59375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                13.875,
+                0.59375,
+                14.75,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              2.415539999999993,
+              8.33578
+            ],
+            "axis": "x",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          2.0
+        ]
+      }
+    },
+    "22": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            14.56117,
+            0.2674899999999951,
+            -5.0
+          ],
+          "to": [
+            30.56117,
+            0.2674899999999951,
+            21.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                14.8125,
+                0.0625,
+                15.3125,
+                0.875
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                15.375,
+                0.875,
+                15.875,
+                0.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              30.56117,
+              0.2674899999999951,
+              8
+            ],
+            "axis": "z",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "23": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.7791,
+            6.390420000000006,
+            -5.0
+          ],
+          "to": [
+            16.7791,
+            6.390420000000006,
+            21.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                0.0625,
+                1.0,
+                0.5625,
+                1.8125
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                0.625,
+                1.8125,
+                1.125,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              15.7791,
+              6.390420000000006,
+              8
+            ],
+            "axis": "z",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "24": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            3.9208999999999996,
+            0.6501700000000028,
+            -5.0
+          ],
+          "to": [
+            18.9209,
+            0.6501700000000028,
+            21.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                1.1875,
+                1.0,
+                1.65625,
+                1.8125
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                1.71875,
+                1.8125,
+                2.1875,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              17.9209,
+              0.6501700000000028,
+              8
+            ],
+            "axis": "z",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          -1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "25": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -11.43883,
+            3.0674900000000065,
+            -13.0
+          ],
+          "to": [
+            19.561169999999997,
+            3.0674900000000065,
+            18.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                2.25,
+                1.0,
+                3.21875,
+                1.96875
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                3.28125,
+                1.96875,
+                4.25,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              -1.4388299999999994,
+              3.0674900000000065,
+              8
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "26": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -0.125119999999999,
+            7.397059999999996,
+            -6.452500000000001
+          ],
+          "to": [
+            29.874879999999997,
+            7.397059999999996,
+            23.5475
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                4.3125,
+                1.0,
+                5.25,
+                1.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                5.3125,
+                1.9375,
+                6.25,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              9.874879999999997,
+              7.397059999999996,
+              13.5475
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          -1.0
+        ]
+      }
+    },
+    "27": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -5.518520000000002,
+            3.338089999999994,
+            -0.251730000000002
+          ],
+          "to": [
+            24.481480000000005,
+            3.338089999999994,
+            29.74827
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                6.3125,
+                1.0,
+                7.25,
+                1.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                7.3125,
+                1.9375,
+                8.25,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              4.481479999999998,
+              3.338089999999994,
+              19.748269999999998
+            ],
+            "axis": "x",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          3.0,
+          4.0,
+          -2.0
+        ]
+      }
+    },
+    "28": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -10.43883,
+            2.267489999999995,
+            -1.0
+          ],
+          "to": [
+            18.561169999999997,
+            2.267489999999995,
+            28.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                8.3125,
+                1.0,
+                9.21875,
+                1.90625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                9.28125,
+                1.90625,
+                10.1875,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              -1.4388299999999994,
+              2.267489999999995,
+              8
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "29": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -0.8322299999999991,
+            6.326459999999997,
+            -8.20078
+          ],
+          "to": [
+            29.167769999999997,
+            6.326459999999997,
+            21.79922
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                10.25,
+                1.0,
+                11.1875,
+                1.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                11.25,
+                1.9375,
+                12.1875,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              9.167769999999997,
+              6.326459999999997,
+              1.7992199999999983
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          1.0
+        ]
+      }
+    },
+    "30": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -6.225630000000002,
+            2.267489999999995,
+            1.59844
+          ],
+          "to": [
+            22.774370000000005,
+            2.267489999999995,
+            30.598439999999997
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                12.25,
+                1.0,
+                13.15625,
+                1.90625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                13.21875,
+                1.90625,
+                14.125,
+                1.0
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              3.7743699999999976,
+              2.267489999999995,
+              11.59844
+            ],
+            "axis": "x",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          3.0,
+          4.0,
+          1.0
+        ]
+      }
+    },
+    "31": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -6.438829999999999,
+            3.667490000000001,
+            -2.0
+          ],
+          "to": [
+            24.561169999999997,
+            3.667490000000001,
+            29.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                14.1875,
+                1.0,
+                15.15625,
+                1.96875
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                0.0625,
+                3.0,
+                1.03125,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              3.667490000000001,
+              8
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "32": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -0.75254,
+            7.997060000000005,
+            -7.547499999999999
+          ],
+          "to": [
+            29.24746,
+            7.997060000000005,
+            22.4525
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                1.09375,
+                2.03125,
+                2.03125,
+                2.96875
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                2.09375,
+                2.96875,
+                3.03125,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              19.24746,
+              7.997060000000005,
+              2.4525000000000006
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          1.0
+        ]
+      }
+    },
+    "33": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -11.35914,
+            3.9380900000000025,
+            -13.748270000000002
+          ],
+          "to": [
+            18.64086,
+            3.9380900000000025,
+            16.251730000000002
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                3.09375,
+                2.03125,
+                4.03125,
+                2.96875
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                4.09375,
+                2.96875,
+                5.03125,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              8.64086,
+              3.9380900000000025,
+              -3.7482700000000015
+            ],
+            "axis": "x",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          2.0
+        ]
+      }
+    },
+    "34": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -5.438829999999999,
+            4.267489999999995,
+            -12.0
+          ],
+          "to": [
+            23.561169999999997,
+            4.267489999999995,
+            17.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                5.09375,
+                2.03125,
+                6.0,
+                2.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                6.0625,
+                2.9375,
+                6.96875,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              4.267489999999995,
+              8
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "35": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            0.95457,
+            8.326459999999997,
+            -4.799219999999998
+          ],
+          "to": [
+            29.95457,
+            8.326459999999997,
+            24.20078
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                7.03125,
+                2.03125,
+                7.9375,
+                2.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                8.0,
+                2.9375,
+                8.90625,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              19.95457,
+              8.326459999999997,
+              14.20078
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          -1.0
+        ]
+      }
+    },
+    "36": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            -8.94493,
+            4.538089999999997,
+            2.0548399999999987
+          ],
+          "to": [
+            20.05507,
+            4.538089999999997,
+            31.05484
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                8.96875,
+                2.03125,
+                9.875,
+                2.9375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                9.9375,
+                2.9375,
+                10.84375,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              10.05507,
+              4.538089999999997,
+              21.05484
+            ],
+            "axis": "x",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          -2.0
+        ]
+      }
+    },
+    "37": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            8.56117,
+            3.667490000000001,
+            12.0
+          ],
+          "to": [
+            20.561169999999997,
+            3.667490000000001,
+            24.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                10.90625,
+                2.03125,
+                11.28125,
+                2.40625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                11.34375,
+                2.40625,
+                11.71875,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              3.667490000000001,
+              24
+            ],
+            "axis": "x",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          -1.0
+        ]
+      }
+    },
+    "38": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            8.56117,
+            12.152770000000004,
+            5.5147200000000005
+          ],
+          "to": [
+            20.561169999999997,
+            12.152770000000004,
+            16.51472
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                11.78125,
+                2.03125,
+                12.15625,
+                2.375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                12.21875,
+                2.375,
+                12.59375,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              12.152770000000004,
+              15.51472
+            ],
+            "axis": "x",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          -1.0
+        ]
+      }
+    },
+    "39": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            14.56117,
+            4.0674900000000065,
+            2.0
+          ],
+          "to": [
+            26.561169999999997,
+            4.0674900000000065,
+            14.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                12.65625,
+                2.03125,
+                13.03125,
+                2.40625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                13.09375,
+                2.40625,
+                13.46875,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              4.0674900000000065,
+              8
+            ],
+            "axis": "z",
+            "angle": 45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "40": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            6.04645,
+            12.552769999999995,
+            2.0
+          ],
+          "to": [
+            16.04645,
+            12.552769999999995,
+            14.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                13.53125,
+                2.03125,
+                13.84375,
+                2.40625
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                13.90625,
+                2.40625,
+                14.21875,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              7.04645,
+              12.552769999999995,
+              8
+            ],
+            "axis": "z",
+            "angle": 22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          2.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "41": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            8.56117,
+            4.5674900000000065,
+            8.0
+          ],
+          "to": [
+            20.561169999999997,
+            4.5674900000000065,
+            19.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                14.28125,
+                2.03125,
+                14.65625,
+                2.375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                14.71875,
+                2.375,
+                15.09375,
+                2.03125
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              4.5674900000000065,
+              8
+            ],
+            "axis": "x",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "42": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            8.56117,
+            12.345659999999995,
+            14.77817
+          ],
+          "to": [
+            20.561169999999997,
+            12.345659999999995,
+            24.77817
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                15.15625,
+                2.03125,
+                15.53125,
+                2.34375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                0.0625,
+                3.375,
+                0.4375,
+                3.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              12.345659999999995,
+              15.77817
+            ],
+            "axis": "x",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "43": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            4.561170000000001,
+            3.467489999999998,
+            2.0
+          ],
+          "to": [
+            14.56117,
+            3.467489999999998,
+            14.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                0.5,
+                3.0625,
+                0.8125,
+                3.4375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                0.875,
+                3.4375,
+                1.1875,
+                3.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              14.56117,
+              3.467489999999998,
+              8
+            ],
+            "axis": "z",
+            "angle": -45,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          1.0,
+          4.0,
+          0.0
+        ]
+      }
+    },
+    "44": {
+      "parent": "minecraft:block/block",
+      "textures": {
+        "0": "stardewcraft:block/ginger_island/south_palm_cliff_0",
+        "1": "stardewcraft:block/ginger_island/south_palm_cliff_1",
+        "2": "stardewcraft:block/ginger_island/south_palm_cliff_2",
+        "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "from": [
+            14.4901,
+            10.538560000000004,
+            2.0
+          ],
+          "to": [
+            24.4901,
+            10.538560000000004,
+            14.0
+          ],
+          "faces": {
+            "up": {
+              "uv": [
+                1.25,
+                3.0625,
+                1.5625,
+                3.4375
+              ],
+              "texture": "#2"
+            },
+            "down": {
+              "uv": [
+                1.625,
+                3.4375,
+                1.9375,
+                3.0625
+              ],
+              "texture": "#2"
+            }
+          },
+          "rotation": {
+            "origin": [
+              23.4901,
+              10.538560000000004,
+              8
+            ],
+            "axis": "z",
+            "angle": -22.5,
+            "rescale": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0.0,
+          4.0,
+          0.0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          2,
+          0,
+          2
+        ],
+        "to": [
+          14,
+          11,
+          14
+        ]
+      },
+      {
+        "from": [
+          4.5,
+          7,
+          3
+        ],
+        "to": [
+          18.5,
+          21,
+          13
+        ]
+      },
+      {
+        "from": [
+          11.5,
+          14,
+          3
+        ],
+        "to": [
+          25.5,
+          28,
+          13
+        ]
+      },
+      {
+        "from": [
+          18,
+          22.5,
+          3.5
+        ],
+        "to": [
+          30.5,
+          36,
+          12.5
+        ]
+      },
+      {
+        "from": [
+          22.5,
+          32.5,
+          3.5
+        ],
+        "to": [
+          35,
+          46.5,
+          12.5
+        ]
+      },
+      {
+        "from": [
+          26,
+          43,
+          3
+        ],
+        "to": [
+          35,
+          65,
+          13
+        ]
+      }
+    ],
+    "policy": "compound_palm_trunk"
+  }
+}

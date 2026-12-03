@@ -1,0 +1,180 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "flame": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_off_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "flame": "1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/classic_lamp_on_1",
+        "y": 270
+      }
+    }
+  ]
+}

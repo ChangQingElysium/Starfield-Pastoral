@@ -1,0 +1,164 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+  },
+  "children": {
+    "tower_86_2": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "translation": [
+          -0.46875,
+          -0.25,
+          0.15625
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            7.5,
+            0.0,
+            7.5
+          ],
+          "to": [
+            8.5,
+            16.0,
+            8.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#shell",
+              "uv": [
+                6.5,
+                1.40625,
+                6.515625,
+                1.65625
+              ]
+            },
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                6.53125,
+                1.40625,
+                6.546875,
+                1.65625
+              ]
+            },
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                6.5625,
+                1.40625,
+                6.578125,
+                1.65625
+              ]
+            },
+            "west": {
+              "texture": "#shell",
+              "uv": [
+                6.59375,
+                1.40625,
+                6.609375,
+                1.65625
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "tower_86_3": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/steel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "translation": [
+          -0.46875,
+          0.46875,
+          0.15625
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            7.5,
+            4.5,
+            7.5
+          ],
+          "to": [
+            8.5,
+            11.5,
+            8.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#shell",
+              "uv": [
+                6.5,
+                1.296875,
+                6.515625,
+                1.40625
+              ]
+            },
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                6.53125,
+                1.296875,
+                6.546875,
+                1.40625
+              ]
+            },
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                6.5625,
+                1.296875,
+                6.578125,
+                1.40625
+              ]
+            },
+            "west": {
+              "texture": "#shell",
+              "uv": [
+                6.59375,
+                1.296875,
+                6.609375,
+                1.40625
+              ]
+            },
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                6.625,
+                1.296875,
+                6.640625,
+                1.3125
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

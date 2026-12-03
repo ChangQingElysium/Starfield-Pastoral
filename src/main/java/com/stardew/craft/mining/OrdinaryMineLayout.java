@@ -13,7 +13,7 @@ import java.util.*;
 /** Approved architecture and original 2D tile semantics; never infer spawn tiles from wall blocks. */
 public final class OrdinaryMineLayout {
     public record Cell(int x, int z, boolean reachable, boolean candidate, boolean solid,
-                       boolean diggable, int back, String type) {}
+                       boolean diggable, int back, int buildings, boolean front, String type) {}
     public final String name;
     public final JsonObject metadata;
     public final Vec3i size;
@@ -35,8 +35,11 @@ public final class OrdinaryMineLayout {
     private static final Map<ServerLevel,Map<String,OrdinaryMineLayout>> CACHE=new WeakHashMap<>();
     public static void clearCache() { CACHE.clear(); }
     public static OrdinaryMineLayout load(ServerLevel level, int floor) {
+        return load(level, MineFloorAddress.normal(floor));
+    }
+    public static OrdinaryMineLayout load(ServerLevel level, MineFloorAddress floor) {
         var data=MineFloorDataManager.get(level).getFloorData(floor);
-        return loadNamed(level,data!=null && !data.getLayoutName().isEmpty()?data.getLayoutName():nameForFloor(floor));
+        return loadNamed(level,data!=null && !data.getLayoutName().isEmpty()?data.getLayoutName():nameForFloor(floor.number()));
     }
     public static OrdinaryMineLayout loadNamed(ServerLevel level, String name) {
         var cache=CACHE.computeIfAbsent(level,k->new HashMap<>());
@@ -59,9 +62,11 @@ public final class OrdinaryMineLayout {
             var c = entry.getAsJsonObject(); var t = c.getAsJsonArray("tile"); var layers = c.getAsJsonObject("source_tiles");
             String type = c.has("back_type") && !c.get("back_type").isJsonNull() ? c.get("back_type").getAsString() : "";
             Cell cell = new Cell(t.get(0).getAsInt(), t.get(1).getAsInt(), bool(c,"reachable"), bool(c,"static_object_candidate"),
-                    bool(c,"ground_open"), bool(c,"diggable") || type.equals("Dirt"), layers.get("Back").getAsInt(), type);
+                    bool(c,"ground_open"), bool(c,"diggable") || type.equals("Dirt"), layers.get("Back").getAsInt(),
+                    layers.has("Buildings") && !layers.get("Buildings").isJsonNull() ? layers.get("Buildings").getAsInt() : -1,
+                    layers.has("Front") && !layers.get("Front").isJsonNull() && layers.get("Front").getAsInt() >= 0, type);
             list.add(cell); byTile.put(key(cell.x,cell.z),cell);
-            if (layers.has("Buildings") && !layers.get("Buildings").isJsonNull() && layers.get("Buildings").getAsInt() >= 0) sightWalls.add(key(cell.x,cell.z));
+            if (cell.buildings() >= 0) sightWalls.add(key(cell.x,cell.z));
         }
         // MineShaft.populateLevel iterates X outside, Y inside.
         list.sort(Comparator.comparingInt(Cell::x).thenComparingInt(Cell::z)); cells = List.copyOf(list);
@@ -71,11 +76,16 @@ public final class OrdinaryMineLayout {
     public boolean blocksSight(int x,int z) { return sightWalls.contains(key(x,z)); }
     public Cell cell(int x, int z) { return byTile.get(key(x,z)); }
     public BlockPos origin(int floor) {
-        int z = floor == 0 ? 0 : floor * MiningCoordinates.FLOOR_SPACING + 14;
-        return new BlockPos(-(int)Math.floor(spawn.x), MiningCoordinates.FIXED_Y - tileY, z - (int)Math.floor(spawn.z));
+        return origin(MineFloorAddress.normal(floor));
+    }
+    public BlockPos origin(MineFloorAddress floor) {
+        int z = floor.number() == 0 ? 0 : floor.number() * MiningCoordinates.FLOOR_SPACING + 14;
+        return new BlockPos(floor.x()-(int)Math.floor(spawn.x), MiningCoordinates.FIXED_Y - tileY, z - (int)Math.floor(spawn.z));
     }
     public BlockPos position(int floor, int x, int z) { return origin(floor).offset(tileX+x,tileY,tileZ+z); }
     public Vec3 spawn(int floor) { return Vec3.atLowerCornerOf(origin(floor)).add(spawn); }
+    public BlockPos position(MineFloorAddress floor, int x, int z) { return origin(floor).offset(tileX+x,tileY,tileZ+z); }
+    public Vec3 spawn(MineFloorAddress floor) { return Vec3.atLowerCornerOf(origin(floor)).add(spawn); }
     public double distanceFromEntry(int x, int z) {
         var t = metadata.getAsJsonArray("entry_tile");
         double distance = Math.hypot(x-t.get(0).getAsInt(),z-t.get(1).getAsInt());

@@ -15,19 +15,24 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 import java.util.List;
 
 @SuppressWarnings("null")
-public record OpenFairSlingshotGamePayload(int starTokens, boolean startImmediately)
+public record OpenFairSlingshotGamePayload(int phase, int score, int hits, int shots, int reward, int balance)
     implements CustomPacketPayload {
     public static final Type<OpenFairSlingshotGamePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_fair_slingshot_game"));
 
     public static final StreamCodec<ByteBuf, OpenFairSlingshotGamePayload> STREAM_CODEC =
         StreamCodec.composite(
-            ByteBufCodecs.INT,
-            OpenFairSlingshotGamePayload::starTokens,
-            ByteBufCodecs.BOOL,
-            OpenFairSlingshotGamePayload::startImmediately,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::phase,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::score,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::hits,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::shots,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::reward,
+            ByteBufCodecs.VAR_INT, OpenFairSlingshotGamePayload::balance,
             OpenFairSlingshotGamePayload::new
         );
+
+    public static OpenFairSlingshotGamePayload prompt() {return new OpenFairSlingshotGamePayload(0,0,0,0,0,0);}
+    public static OpenFairSlingshotGamePayload enter() {return new OpenFairSlingshotGamePayload(1,0,0,0,0,0);}
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
@@ -44,7 +49,7 @@ public record OpenFairSlingshotGamePayload(int starTokens, boolean startImmediat
         if (mc.player == null) {
             return;
         }
-        if (!payload.startImmediately()) {
+        if (payload.phase()==0) {
             StardewQuestionDialogSpec spec = StardewQuestionDialogSpec.of(
                 Component.translatable("stardewcraft.fair.slingshot.prompt"),
                 List.of(
@@ -54,8 +59,7 @@ public record OpenFairSlingshotGamePayload(int starTokens, boolean startImmediat
                 index -> {
                     if (index == 0) {
                         PacketDistributor.sendToServer(new FairSlingshotGameActionPayload(
-                            FairSlingshotGameActionPayload.ACTION_START,
-                            0
+                            FairSlingshotGameActionPayload.ACTION_START
                         ));
                     }
                 },
@@ -64,8 +68,7 @@ public record OpenFairSlingshotGamePayload(int starTokens, boolean startImmediat
             mc.setScreen(StardewConfirmDialogScreen.createQuestionDialog(spec));
             return;
         }
-        mc.setScreen(new com.stardew.craft.client.gui.festival.FairSlingshotGameScreen(
-            payload.starTokens()
-        ));
+        com.stardew.craft.client.festival.FairGalleryInput.setActive(payload.phase()==1);
+        if (payload.phase()==2) mc.setScreen(new com.stardew.craft.client.gui.festival.FairSlingshotGameScreen(payload));
     }
 }

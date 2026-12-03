@@ -1,0 +1,123 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "foliage": "stardewcraft:block/decor/festival/seasonal_plant_a/spring",
+    "particle": "stardewcraft:block/decor/festival/seasonal_plant_a/spring_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        3.2,
+        0.6000000000000014,
+        11.7
+      ],
+      "to": [
+        8.2,
+        6.300000000000001,
+        11.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            2.25,
+            2.5,
+            3.0,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            3.125,
+            2.5,
+            3.875,
+            3.625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.7,
+          6.300000000000001,
+          11.7
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        8,
+        1.4499999999999993,
+        11.65
+      ],
+      "to": [
+        13,
+        6.25,
+        11.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            0.0,
+            2.5,
+            1.0,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            1.125,
+            2.5,
+            2.125,
+            3.625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          6.25,
+          11.65
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5.2,
+        1.3999999999999986,
+        14.3
+      ],
+      "to": [
+        10.2,
+        6.0,
+        14.3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            5.75,
+            2.5,
+            6.375,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            6.5,
+            2.5,
+            7.125,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

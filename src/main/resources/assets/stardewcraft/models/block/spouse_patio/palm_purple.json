@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/spouse_patio/palm_green",
+  "textures": {
+    "leaf": "stardewcraft:block/spouse_patio/palm_purple",
+    "particle": "stardewcraft:block/spouse_patio/palm_purple_particle"
+  }
+}

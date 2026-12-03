@@ -1,0 +1,47 @@
+{
+  "event_id": "emily:npc_activities",
+  "activities": {
+    "patio_meditate": {
+      "actors": ["emily"],
+      "aliases": ["emily_patio_meditate"],
+      "asset": "emily",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.emily.dream_meditate",
+      "enter_ticks": 8,
+      "exit_ticks": 8
+    },
+    "exercise": {
+      "actors": [
+        "emily"
+      ],
+      "asset": "emily",
+      "bind_asset_name": false,
+      "aliases": [
+        "emily_exercise"
+      ],
+      "enter_clip": "animation.emily.exercise_pose",
+      "play_clip": "animation.emily.exercise",
+      "exit_clip": "animation.emily.exercise_pose",
+      "transition": "clips",
+      "enter_ticks": 2,
+      "exit_ticks": 2,
+      "dialogue": "stardewcraft.npc.activity.emily_exercise"
+    },
+    "sleep": {
+      "actors": [
+        "emily"
+      ],
+      "asset": "emily",
+      "bind_asset_name": false,
+      "aliases": [
+        "emily_sleep"
+      ],
+      "clip_prefix": "animation.emily.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 93,
+      "exit_ticks": 93
+    }
+  }
+}

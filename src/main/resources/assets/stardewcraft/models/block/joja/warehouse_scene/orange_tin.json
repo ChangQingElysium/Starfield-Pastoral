@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "0": "stardewcraft:block/joja/packaged_goods/packaged_goods_reused",
+    "particle": "stardewcraft:block/joja/packaged_goods/particles/orange_tin"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        0,
+        7.0
+      ],
+      "to": [
+        9.0,
+        2,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5625,
+            8.75,
+            0.6875,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            8.75,
+            0.875,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.1875,
+            8.75,
+            1.3125,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1.875,
+            8.75,
+            2.0,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.875,
+            2.25,
+            8.75,
+            2.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.875,
+            2.3125,
+            8.75,
+            2.4375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

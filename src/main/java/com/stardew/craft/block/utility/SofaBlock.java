@@ -2,7 +2,12 @@ package com.stardew.craft.block.utility;
 
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.entity.seat.SofaSeatEntity;
+import com.stardew.craft.item.UpholsteredSeatItem;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionResult;
@@ -35,18 +40,32 @@ public class SofaBlock extends Block implements PortBlockInteraction {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LEFT_CONNECTED = BooleanProperty.create("left_connected");
     public static final BooleanProperty RIGHT_CONNECTED = BooleanProperty.create("right_connected");
-    public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, WoodenChestColorPalette.size() - 1);
+    public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, WoodenChestColorPalette.LAST_SOFA_FINISH);
 
     private static final VoxelShape FALLBACK_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final Map<String, VoxelShape> SHAPE_CACHE = new ConcurrentHashMap<>();
+    private final Map<String, VoxelShape> shapes = new ConcurrentHashMap<>();
 
     public SofaBlock(Properties properties) {
+        this(properties, WoodenChestColorPalette.defaultColorIndex());
+    }
+
+    public SofaBlock(Properties properties, int defaultColor) {
         super(properties);
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.NORTH)
             .setValue(LEFT_CONNECTED, false)
             .setValue(RIGHT_CONNECTED, false)
-            .setValue(COLOR, WoodenChestColorPalette.defaultColorIndex()));
+            .setValue(COLOR, defaultColor));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return UpholsteredSeatItem.fromState(state);
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return List.of(UpholsteredSeatItem.fromState(state));
     }
 
     @Override
@@ -64,13 +83,17 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         return getModelShape(state);
     }
 
-    private static VoxelShape getModelShape(BlockState state) {
+    private VoxelShape getModelShape(BlockState state) {
         String variant = "facing=" + state.getValue(FACING).getSerializedName()
             + ",left_connected=" + state.getValue(LEFT_CONNECTED)
             + ",right_connected=" + state.getValue(RIGHT_CONNECTED);
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        return SHAPE_CACHE.computeIfAbsent(variant, key -> {
+        return shapes.computeIfAbsent(variant, key -> {
             VoxelShape shape = ModelVoxelShapeCache.variantShape(blockId, key);
+            if (shape.isEmpty()) {
+                // Upholstery variants share the geometry of the factory finish.
+                shape = ModelVoxelShapeCache.variantShape(blockId, key + ",color=" + defaultBlockState().getValue(COLOR));
+            }
             return shape.isEmpty() ? FALLBACK_SHAPE : shape;
         });
     }
@@ -78,9 +101,9 @@ public class SofaBlock extends Block implements PortBlockInteraction {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction facing = context.getHorizontalDirection().getOpposite();
-        int color = WoodenChestColorPalette.defaultColorIndex();
+        int color = defaultBlockState().getValue(COLOR);
         BlockState hitState = context.getLevel().getBlockState(context.getClickedPos());
-        if (hitState.getBlock() instanceof SofaBlock) {
+        if (hitState.is(this)) {
             color = hitState.getValue(COLOR);
         }
         BlockState placed = defaultBlockState().setValue(FACING, facing).setValue(COLOR, color);
@@ -171,7 +194,7 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         super.onRemove(state, level, pos, newState, isMoving);
     }
 
-    private static BlockState updateConnections(LevelAccessor level, BlockPos pos, BlockState state) {
+    private BlockState updateConnections(LevelAccessor level, BlockPos pos, BlockState state) {
         Direction facing = state.getValue(FACING);
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
@@ -191,7 +214,7 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         return state.setValue(LEFT_CONNECTED, leftConnected).setValue(RIGHT_CONNECTED, rightConnected);
     }
 
-    private static boolean hasLeftCornerConnection(LevelAccessor level, BlockPos pos, Direction facing) {
+    private boolean hasLeftCornerConnection(LevelAccessor level, BlockPos pos, Direction facing) {
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
 
@@ -204,7 +227,7 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         return isSofaWithFacing(back, right);
     }
 
-    private static boolean hasRightCornerConnection(LevelAccessor level, BlockPos pos, Direction facing) {
+    private boolean hasRightCornerConnection(LevelAccessor level, BlockPos pos, Direction facing) {
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
 
@@ -217,19 +240,19 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         return isSofaWithFacing(back, left);
     }
 
-    private static boolean isSofaWithFacing(BlockState state, Direction facing) {
-        return state.getBlock() instanceof SofaBlock && state.getValue(FACING) == facing;
+    private boolean isSofaWithFacing(BlockState state, Direction facing) {
+        return state.is(this) && state.getValue(FACING) == facing;
     }
 
-    private static void refreshNeighbors(Level level, BlockPos pos) {
+    private void refreshNeighbors(Level level, BlockPos pos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             refreshNeighbor(level, pos.relative(direction));
         }
     }
 
-    private static void refreshNeighbor(Level level, BlockPos neighborPos) {
+    private void refreshNeighbor(Level level, BlockPos neighborPos) {
         BlockState neighborState = level.getBlockState(neighborPos);
-        if (!(neighborState.getBlock() instanceof SofaBlock)) {
+        if (!neighborState.is(this)) {
             return;
         }
         BlockState updated = updateConnections(level, neighborPos, neighborState);
@@ -238,11 +261,11 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         }
     }
 
-    private static void reorientIsolatedNeighbors(Level level, BlockPos placedPos, Direction placedFacing) {
+    private void reorientIsolatedNeighbors(Level level, BlockPos placedPos, Direction placedFacing) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos neighborPos = placedPos.relative(direction);
             BlockState neighborState = level.getBlockState(neighborPos);
-            if (!(neighborState.getBlock() instanceof SofaBlock)) {
+            if (!neighborState.is(this)) {
                 continue;
             }
             if (countAdjacentSofas(level, neighborPos) != 1) {
@@ -261,10 +284,10 @@ public class SofaBlock extends Block implements PortBlockInteraction {
         }
     }
 
-    private static int countAdjacentSofas(LevelAccessor level, BlockPos pos) {
+    private int countAdjacentSofas(LevelAccessor level, BlockPos pos) {
         int count = 0;
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (level.getBlockState(pos.relative(direction)).getBlock() instanceof SofaBlock) {
+            if (level.getBlockState(pos.relative(direction)).is(this)) {
                 count++;
             }
         }

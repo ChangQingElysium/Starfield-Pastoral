@@ -9,10 +9,11 @@ import java.util.*;
 
 /** Shared Monster.MovePosition cardinal chase, corner scoots, trajectory and source tile path. */
 public final class SourceGroundMovement {
-    private final StardewMonsterEntity mob;private final double sourceSpeed;private double slipperiness;
+    private final StardewMonsterEntity mob;private double sourceSpeed;private double slipperiness;
     private List<SourceTilePath.Tile> path=List.of();private int pathIndex,direction=-1,facing=2,skip;
     private double slideX,slideZ,lastX,lastZ,pathPaused,pathX,pathZ;
     public SourceGroundMovement(StardewMonsterEntity mob,double speed,double slipperiness){this.mob=mob;sourceSpeed=speed;this.slipperiness=slipperiness;}
+    public void speed(double value){sourceSpeed=value;}
     public void slipperiness(double value){slipperiness=value;}
     public boolean hasPath(){return !path.isEmpty();}
     public void clearPath(){path=List.of();}

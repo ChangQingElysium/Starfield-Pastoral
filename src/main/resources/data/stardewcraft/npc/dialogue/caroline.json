@@ -1,5 +1,32 @@
 {
   "npc_id": "caroline",
+  "next_interaction": {
+    "GreenRain_2": "stardewcraft.npc.caroline.greenrain_2.tea"
+  },
+  "interactions": {
+    "Introduction": {"count": 2},
+    "Mon8": {"count": 2, "first_time_flag": "Caroline23"},
+    "Tue": {"count": 2},
+    "Wed": {"count": 3},
+    "Thu": {"count": 3, "first_time_flag": "Caroline1"},
+    "Fri": {"count": 3},
+    "Sat": {"count": 2},
+    "Sat6": {"count": 2, "first_time_flag": "Caroline12"},
+    "Sun": {"count": 2},
+    "Wed6": {"count": 2},
+    "summer_Mon": {"count": 2},
+    "summer_Tue": {"count": 2},
+    "summer_Wed": {"count": 3},
+    "summer_Sat": {"count": 2},
+    "summer_Sun": {"count": 2},
+    "fall_Tue": {"count": 2},
+    "fall_Sat": {"count": 2},
+    "fall_Wed6": {"count": 2},
+    "winter_Tue": {"count": 2},
+    "winter_Fri": {"count": 2},
+    "winter_Sat": {"count": 2},
+    "winter_Wed6": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.caroline.introduction",
     "AcceptBirthdayGift_Positive": "stardewcraft.npc.caroline.acceptbirthdaygift_positive",
@@ -9,7 +36,7 @@
     "cropMatured_815": "stardewcraft.npc.caroline.cropmatured_815",
     "dating_Abigail_memory_oneday": "stardewcraft.npc.caroline.dating_abigail_memory_oneday",
     "GreenRain": "stardewcraft.npc.caroline.greenrain",
-    "GreenRain_2": "stardewcraft.npc.caroline.greenrain_2",
+    "GreenRain_2": "stardewcraft.npc.caroline.greenrain_2.greeting",
     "movieTheater_memory_oneweek": "stardewcraft.npc.caroline.movietheater_memory_oneweek",
     "married_Abigail": "stardewcraft.npc.caroline.married_abigail",
     "wonGrange": "stardewcraft.npc.caroline.wongrange",

@@ -1,0 +1,441 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/crushed_cans",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        2,
+        13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.5,
+            0.0,
+            5.5,
+            0.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            2.125,
+            0.0,
+            3.375,
+            0.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            5.625,
+            0.0,
+            6.875,
+            0.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            7.0,
+            0.0,
+            9.0,
+            1.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            9.125,
+            0.0,
+            11.125,
+            1.25
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        3
+      ],
+      "to": [
+        7,
+        7,
+        8
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            12.875,
+            0.0,
+            13.625,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            11.25,
+            0.0,
+            12.0,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            12.125,
+            0.0,
+            12.75,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            13.75,
+            0.0,
+            14.375,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            14.5,
+            0.0,
+            15.25,
+            0.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            0.0,
+            1.375,
+            0.75,
+            2.0
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          4.0,
+          4.5,
+          5.5
+        ]
+      }
+    },
+    {
+      "from": [
+        7,
+        2,
+        5
+      ],
+      "to": [
+        15,
+        5,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.0,
+            1.375,
+            4.0,
+            1.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            0.875,
+            1.375,
+            1.875,
+            1.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            2.0,
+            1.375,
+            2.875,
+            1.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            4.125,
+            1.375,
+            5.0,
+            1.75
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            5.125,
+            1.375,
+            6.125,
+            2.25
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            6.25,
+            1.375,
+            7.25,
+            2.25
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 22.5,
+        "origin": [
+          11.0,
+          3.5,
+          8.5
+        ]
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        8,
+        2,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.625,
+            1.375,
+            9.375,
+            1.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            7.375,
+            1.375,
+            8.125,
+            1.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            8.25,
+            1.375,
+            8.5,
+            1.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            9.5,
+            1.375,
+            9.75,
+            1.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            9.875,
+            1.375,
+            10.625,
+            1.625
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            10.75,
+            1.375,
+            11.5,
+            1.625
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        5,
+        6
+      ],
+      "to": [
+        13,
+        6,
+        10
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.0,
+            1.375,
+            13.625,
+            1.5
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            11.625,
+            1.375,
+            12.25,
+            1.5
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            12.375,
+            1.375,
+            12.875,
+            1.5
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            13.75,
+            1.375,
+            14.25,
+            1.5
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            14.375,
+            1.375,
+            15.0,
+            1.875
+          ],
+          "texture": "#skin",
+          "forge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            15.125,
+            1.375,
+            15.75,
+            1.875
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

@@ -16,16 +16,16 @@
 			"y": 270
 		},
 		"part=extension,facing=north": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+			"model": "stardewcraft:block/decor/extensions/telescope_extension_empty"
 		},
 		"part=extension,facing=east": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+			"model": "stardewcraft:block/decor/extensions/telescope_extension_empty"
 		},
 		"part=extension,facing=south": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+			"model": "stardewcraft:block/decor/extensions/telescope_extension_empty"
 		},
 		"part=extension,facing=west": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+			"model": "stardewcraft:block/decor/extensions/telescope_extension_empty"
 		}
 	}
 }

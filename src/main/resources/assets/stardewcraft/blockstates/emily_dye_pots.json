@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "stardewcraft:block/emily_dye_pots_0",
+      "y": 270
+    },
+    "part=1": {
+      "model": "stardewcraft:block/emily_dye_pots_1",
+      "y": 270
+    },
+    "part=2": {
+      "model": "stardewcraft:block/emily_dye_pots_2",
+      "y": 270
+    }
+  }
+}

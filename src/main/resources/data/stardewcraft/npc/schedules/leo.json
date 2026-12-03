@@ -1,0 +1,37 @@
+{
+  "npc_id": "leo",
+  "override_vanilla": true,
+  "rain": {
+    "600": "islandhut @leo_island_home 2",
+    "900": "islandhut @leo_island_perch 0",
+    "1100": "islandeast @leo_island_landing 2",
+    "1400": "islandhut @leo_island_mats 2 square_3_3",
+    "1700": "islandhut @leo_island_pot 0",
+    "1900": "islandhut @leo_island_west_wall 0",
+    "2100": "islandhut @leo_island_nest 1 leo_sleep"
+  },
+  "Tue": {
+    "600": "islandhut @leo_island_home 2",
+    "900": "islandhut @leo_island_perch 0",
+    "1030": "islandsouth @leo_island_east_beach 2",
+    "1330": "islandeast @leo_island_ferns 2",
+    "1700": "islandnorth @leo_island_north_clearing 2",
+    "2000": "islandhut @leo_island_nest 1 leo_sleep"
+  },
+  "Sun": {
+    "600": "islandhut @leo_island_home 2",
+    "900": "islandhut @leo_island_perch 0",
+    "930": "islandshrine @leo_island_shrine 2",
+    "1400": "islandeast @leo_island_landing 2",
+    "1700": "islandhut @leo_island_pot 0",
+    "2100": "islandhut @leo_island_nest 1 leo_sleep"
+  },
+  "spring": {
+    "600": "islandhut @leo_island_home 2",
+    "900": "islandhut @leo_island_perch 0",
+    "1030": "islandeast @leo_island_landing 2",
+    "1200": "islandsouth @leo_island_south_path 2",
+    "1500": "islandnorth @leo_island_volcano_bank 0",
+    "2000": "islandhut @leo_island_nest 1 leo_sleep"
+  }
+}

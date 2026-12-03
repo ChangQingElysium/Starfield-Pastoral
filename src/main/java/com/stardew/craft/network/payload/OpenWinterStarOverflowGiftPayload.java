@@ -22,7 +22,15 @@ public record OpenWinterStarOverflowGiftPayload(String itemId, int count) implem
 
     @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static void handleClient(OpenWinterStarOverflowGiftPayload payload) {
-        net.minecraft.client.Minecraft.getInstance().setScreen(
+        var minecraft = net.minecraft.client.Minecraft.getInstance();
+        if (payload.count() == 0) {
+            com.stardew.craft.client.festival.WinterStarCutsceneContext.giftDelivered();
+            if (minecraft.screen instanceof com.stardew.craft.client.gui.festival.WinterStarOverflowGiftScreen) {
+                minecraft.setScreen(null);
+            }
+            return;
+        }
+        minecraft.setScreen(
             new com.stardew.craft.client.gui.festival.WinterStarOverflowGiftScreen(payload.itemId(), payload.count()));
     }
 }

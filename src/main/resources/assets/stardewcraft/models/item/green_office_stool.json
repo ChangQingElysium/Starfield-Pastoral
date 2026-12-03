@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:item/office_stool",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/office_stool"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "forge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/green_office_stool",
+        "particle": "stardewcraft:block/decor/common/office_stool_base"
+      }
+    }
+  }
+}

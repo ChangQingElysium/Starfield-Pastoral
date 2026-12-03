@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_lower"
+    },
+    "part=1": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_upper"
+    },
+    "part=2": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_sill"
+    },
+    "part=3": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_off"
+    },
+    "part=4": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_on"
+    },
+    "part=5": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_bridge_step"
+    },
+    "part=6": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_2_0"
+    },
+    "part=7": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_2_1"
+    },
+    "part=8": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_2_2"
+    },
+    "part=9": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_3_0"
+    },
+    "part=10": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_3_1"
+    },
+    "part=11": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_3_2"
+    },
+    "part=12": {
+      "model": "stardewcraft:block/ginger_island/volcano_return_gate_panel_3_3"
+    }
+  }
+}

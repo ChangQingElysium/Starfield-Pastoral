@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/misc/void_ghost_pendant",
+    "particle": "stardewcraft:item/misc/void_ghost_pendant"
+  }
+}

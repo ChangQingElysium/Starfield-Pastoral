@@ -23,55 +23,43 @@
       "price": 200
     },
     {
+      "item": "stardewcraft:luau_torch",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:stump_torch",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:clouds_banner",
+      "price": 1000
+    },
+    {
       "item": "stardewcraft:seasonal_decor",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_1",
+      "item": "stardewcraft:seasonal_plant_a",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_2",
+      "item": "stardewcraft:seasonal_plant_b",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_3",
+      "item": "stardewcraft:seasonal_plant_c",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_4",
+      "item": "stardewcraft:seasonal_plant_e",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_5_wall",
+      "item": "stardewcraft:seasonal_plant_f",
       "price": 500
     },
     {
-      "item": "stardewcraft:bonsai_bush",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_1",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_2",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_3",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_4",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_5",
-      "price": 500
-    },
-    {
-      "item": "stardewcraft:potted_plant_6",
+      "item": "stardewcraft:seasonal_plant_d",
       "price": 500
     }
   ],

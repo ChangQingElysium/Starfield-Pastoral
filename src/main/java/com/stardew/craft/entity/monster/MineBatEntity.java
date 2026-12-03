@@ -116,7 +116,7 @@ public final class MineBatEntity extends StardewMonsterEntity {
         return player.isAlive() && !player.isCreative() && !player.isSpectator()
                 && !player.hasEffect(ModMobEffects.AVOID_MONSTERS.get())
                 && (monsterState().context().generation() == null
-                    || com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(player.blockPosition()) == monsterState().context().floor());
+                    || monsterState().context().isOnFloor(player.blockPosition()));
     }
     @Override protected void customServerAiStep() {
         if (!initialized()) initialize(MonsterSpawnContext.capture((ServerLevel) level(), MonsterSpawnContext.Source.WORLD, 1));

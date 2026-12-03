@@ -1,0 +1,63 @@
+{
+  "id": "shane_farm_recovery",
+  "legacy_ids": [
+    "2118991"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:farm_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "shane_farm_recovery"
+    },
+    {
+      "type": "saw_event",
+      "id": "3910975"
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 800
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 9},
+    {"cmd": "scene_farm_spawn"},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},
+    {"cmd": "camera", "anchor": "farm_door_camera", "target_anchor": "farm_door_focus"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "skippable"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.porch"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "shane", "yaw": 90, "relative": true},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.apology"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "question", "text": "", "skip_default_branch": false, "choices": [{"text": "event.shane.six.farm_option1", "commands": [{"cmd": "add_friendship", "npc": "shane", "points": 10}, {"cmd": "speak", "npc_id": "shane", "text": "stardewcraft.npc.shane.event_apologize1"}]}, {"text": "event.shane.six.farm_option2", "commands": [{"cmd": "add_friendship", "npc": "shane", "points": -10}, {"cmd": "speak", "npc_id": "shane", "text": "stardewcraft.npc.shane.event_apologize2"}]}, {"text": "event.shane.six.farm_option3", "commands": [{"cmd": "add_friendship", "npc": "shane", "points": 10}, {"cmd": "speak", "npc_id": "shane", "text": "stardewcraft.npc.shane.event_apologize3"}]}]},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "shane", "yaw": 90, "relative": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.counselor"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.thanks"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "shane", "yaw": 90, "relative": true},
+    {"cmd": "pause", "ticks": 1},
+    {"cmd": "face_actor", "actor": "shane", "yaw": 90, "relative": true},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "shane", "anim": "ranch_regret", "loop": true},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "card": "stardewcraft:block/event/sebastian/solarion_card",
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "elements": [
+    {
+      "name": "scenario_card",
+      "from": [
+        6,
+        5,
+        7.92
+      ],
+      "to": [
+        10,
+        11,
+        8.08
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0,
+            7.5,
+            15
+          ],
+          "texture": "#card"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            0,
+            15.5,
+            15
+          ],
+          "texture": "#card"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            2,
+            6.0,
+            3
+          ],
+          "texture": "#card"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            13,
+            6.0,
+            14
+          ],
+          "texture": "#card"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            2,
+            1.0,
+            13
+          ],
+          "texture": "#card"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            2,
+            6.5,
+            13
+          ],
+          "texture": "#card"
+        }
+      }
+    }
+  ]
+}

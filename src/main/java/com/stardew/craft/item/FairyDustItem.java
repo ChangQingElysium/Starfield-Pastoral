@@ -1,8 +1,8 @@
 package com.stardew.craft.item;
 
-import com.stardew.craft.block.utility.AbstractTwoBlockUtilityBlock;
 import com.stardew.craft.blockentity.FairyDustAcceleratable;
 import com.stardew.craft.blockentity.TapperBlockEntity;
+import com.stardew.craft.capability.UtilityAutomationCapabilities;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,8 +28,11 @@ public class FairyDustItem extends SimpleStardewItem {
         Level level = context.getLevel();
         BlockPos clickedPos = context.getClickedPos();
         BlockState clickedState = level.getBlockState(clickedPos);
-        BlockPos targetPos = resolveMainPos(clickedPos, clickedState);
+        BlockPos targetPos = UtilityAutomationCapabilities.resolveMainPos(level, clickedPos, clickedState);
         BlockState targetState = level.getBlockState(targetPos);
+        if (targetState.getBlock() != clickedState.getBlock()) {
+            return InteractionResult.PASS;
+        }
         BlockEntity be = level.getBlockEntity(targetPos);
 
         if (be instanceof TapperBlockEntity tapper) {
@@ -60,12 +63,5 @@ public class FairyDustItem extends SimpleStardewItem {
         }
 
         return InteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    private static BlockPos resolveMainPos(BlockPos pos, BlockState state) {
-        if (state.getBlock() instanceof AbstractTwoBlockUtilityBlock<?>) {
-            return AbstractTwoBlockUtilityBlock.getMainPos(pos, state);
-        }
-        return pos;
     }
 }

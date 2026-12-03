@@ -1,0 +1,124 @@
+{
+  "id": "shane_gridball_invitation",
+  "legacy_ids": [
+    "2128292"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:farm_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "shane_gridball_invitation"
+    },
+    {
+      "type": "saw_event",
+      "id": "3900074"
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 630
+    },
+    {
+      "type": "friendship",
+      "npc": "shane",
+      "min": 2500
+    },
+    {
+      "type": "dating",
+      "npc": "shane"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 9
+    },
+    {
+      "cmd": "scene_farm_spawn"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "anchor": "farm_door_farmer",
+      "target_anchor": "farm_door_guest"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "shane",
+      "npc_id": "shane",
+      "anchor": "farm_door_guest",
+      "target_anchor": "farm_door_farmer"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "farm_door_camera",
+      "target_anchor": "farm_door_focus"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "skippable"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.shane.gridball_invitation.hello"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.shane.gridball_invitation.tickets"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.shane.gridball_invitation.bus"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

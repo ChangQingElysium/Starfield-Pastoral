@@ -1,5 +1,8 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.farm.FarmInstanceRegistry;
+import com.stardew.craft.item.ModItems;
+import com.stardew.craft.mining.GoldenWalnutData;
 import com.stardew.craft.network.ItemPickupHudPacket;
 import com.stardew.craft.network.payload.GeodeCrackResultPayload;
 import com.stardew.craft.player.PlayerDataManager;
@@ -23,7 +26,8 @@ public class GeodeLootService {
      * Pending treasure per player — SDV only gives treasure when geodeAnimationTimer <= 0.
      * Stored here until the client sends GeodeClaimPayload after animation finishes.
      */
-    private static final Map<UUID, ItemStack> pendingTreasure = new ConcurrentHashMap<>();
+    private record PendingGeode(ItemStack stack, boolean firstCoconut, Optional<UUID> farm) {}
+    private static final Map<UUID, PendingGeode> pendingTreasure = new ConcurrentHashMap<>();
 
     public static void handleGeodeCrack(ServerPlayer player, int slot) {
         if (pendingTreasure.containsKey(player.getUUID())) return;
@@ -47,8 +51,18 @@ public class GeodeLootService {
         var effects = new ArrayList<com.stardew.craft.api.v1.action.StardewAction>();
         // GeodeMenu increments GeodesCracked before the treasure is rolled, so the roll sees the post-increment value.
         int crackedAfter = crackedCount(player) + 1;
-        ItemStack treasure = getTreasureFromGeode(geodeType, player, seededRandom(geodeType, player, crackedAfter),
-                effects::add, Map.of(STAT_GEODES_CRACKED_KEY, (double) crackedAfter));
+        boolean box = "stardewcraft:mystery_box".equals(geodeType) || "stardewcraft:golden_mystery_box".equals(geodeType);
+        long rollCounter = box ? (long) PlayerDataManager.getPlayerData(player).getStat(STAT_MYSTERY_BOXES_OPENED) + 1 : crackedAfter;
+        var rollStats = box ? Map.of(STAT_GEODES_CRACKED_KEY, (double) crackedAfter, "stat:" + STAT_MYSTERY_BOXES_OPENED, (double) rollCounter)
+                : Map.of(STAT_GEODES_CRACKED_KEY, (double) crackedAfter);
+        boolean coconut = "stardewcraft:golden_coconut".equals(geodeType);
+        var farm = coconut ? Optional.ofNullable(FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID()))
+                .map(com.stardew.craft.farm.FarmInstance::getInstanceId) : Optional.<UUID>empty();
+        boolean firstCoconut = coconut && !GoldenWalnutData.firstCoconutOpened(player.server, farm)
+                && pendingTreasure.values().stream().noneMatch(p -> p.firstCoconut() && p.farm().equals(farm));
+        ItemStack treasure = firstCoconut ? new ItemStack(ModItems.GOLDEN_WALNUT.get())
+                : getTreasureFromGeode(geodeType, player, seededRandom(player, rollCounter),
+                effects::add, rollStats);
         if (treasure.isEmpty()) return;
         PlayerDataManager.getPlayerData(player).incrementStat(STAT_GEODES_CRACKED, 1);
 
@@ -62,7 +76,7 @@ public class GeodeLootService {
         // SDV: treasure is given to player ONLY when geodeAnimationTimer <= 0 in update().
         // Store pending treasure — the client will send GeodeClaimPayload after animation finishes.
         if (!treasure.isEmpty()) {
-            pendingTreasure.put(player.getUUID(), treasure.copy());
+            pendingTreasure.put(player.getUUID(), new PendingGeode(treasure.copy(), firstCoconut, farm));
         }
 
         // Sync the geode consumption to client (geode stack shrunk above).
@@ -80,27 +94,28 @@ public class GeodeLootService {
      * Matches SDV: Game1.player.addItemToInventoryBool(geodeTreasure) at timer <= 0.
      */
     public static void handleGeodeClaim(ServerPlayer player) {
-        ItemStack treasure = pendingTreasure.remove(player.getUUID());
-        if (treasure != null && !treasure.isEmpty()) {
-            ItemStack hudStack = treasure.copy();
-            if (!player.getInventory().add(treasure)) {
-                player.drop(treasure, false);
-            }
-            ItemPickupHudPacket.sendTo(player, hudStack, hudStack.getCount(), false);
-            player.inventoryMenu.broadcastChanges();
-        }
+        deliverPending(player, true);
     }
 
-    /**
-     * Clean up pending treasure on player disconnect.
-     * If the player had a pending geode treasure, give it back so it's not lost.
-     */
     public static void onPlayerLogout(ServerPlayer player) {
-        ItemStack treasure = pendingTreasure.remove(player.getUUID());
-        if (treasure != null && !treasure.isEmpty()) {
-            if (!player.getInventory().add(treasure)) {
-                player.drop(treasure, false);
-            }
+        deliverPending(player, false);
+    }
+
+    private static void deliverPending(ServerPlayer player, boolean showHud) {
+        PendingGeode pending = pendingTreasure.remove(player.getUUID());
+        if (pending == null) return;
+        ItemStack treasure = pending.stack();
+        ItemStack hud = treasure.copy();
+        if (pending.firstCoconut()) {
+            pending.farm().map(id -> GoldenWalnutData.get(player.server, id))
+                    .orElseGet(() -> GoldenWalnutData.get(player.server)).finishFirstCoconut();
+            com.stardew.craft.mining.WalnutFeedback.collect(player, pending.farm(), 1, false, showHud);
+        } else if (!player.getInventory().add(treasure)) {
+            player.drop(treasure, false);
+        }
+        if (showHud) {
+            if (!pending.firstCoconut()) ItemPickupHudPacket.sendTo(player, hud, hud.getCount(), false);
+            player.inventoryMenu.broadcastChanges();
         }
     }
 
@@ -109,7 +124,7 @@ public class GeodeLootService {
      */
     private static ItemStack getTreasureFromGeode(String geodeType, ServerPlayer player) {
         // Geode Crusher: Utility.getTreasureFromGeode without a GeodesCracked increment.
-        return getTreasureFromGeode(geodeType, player, seededRandom(geodeType, player, crackedCount(player)),
+        return getTreasureFromGeode(geodeType, player, seededRandom(player, crackedCount(player)),
                 action -> {}, Map.of());
     }
 
@@ -123,9 +138,20 @@ public class GeodeLootService {
         }
 
         ResourceLocation id = ResourceLocation.tryParse(geodeType);
+        if (id != null && player != null && isOrdinaryGeode(id)
+                && r.nextDouble() < 0.10
+                && PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")) {
+            return com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, r.nextDouble() < 0.25 ? 5 : 1);
+        }
         return id == null ? ItemStack.EMPTY : GeodeDropData.roll(id, player, r, effects, parameters).orElse(ItemStack.EMPTY);
     }
 
+    private static boolean isOrdinaryGeode(ResourceLocation id) {
+        return id.getNamespace().equals("stardewcraft") && switch (id.getPath()) {
+            case "geode", "frozen_geode", "magma_geode", "omni_geode", "golden_coconut", "artifact_trove" -> true;
+            default -> false;
+        };
+    }
     private static final String STAT_GEODES_CRACKED = "GeodesCracked";
     private static final String STAT_GEODES_CRACKED_KEY = "stat:" + STAT_GEODES_CRACKED;
     private static final String STAT_MYSTERY_BOXES_OPENED = "MysteryBoxesOpened";
@@ -138,10 +164,7 @@ public class GeodeLootService {
      * Utility.getTreasureFromGeode seeds its generator from the cracked-geode counter (the mystery box counter for
      * mystery boxes), the world and the player, so the result is reproducible across save and reload.
      */
-    private static Random seededRandom(String geodeType, ServerPlayer player, int geodesCracked) {
-        long counter = geodeType.contains("mystery_box") && player != null
-                ? PlayerDataManager.getPlayerData(player).getStat(STAT_MYSTERY_BOXES_OPENED)
-                : geodesCracked;
+    private static Random seededRandom(ServerPlayer player, long counter) {
         long worldHalf = player == null ? 0L : player.serverLevel().getSeed() / 2L;
         long playerHalf = player == null ? 0L : player.getUUID().getLeastSignificantBits() / 2L;
         long seed = counter * 0x9E3779B97F4A7C15L;

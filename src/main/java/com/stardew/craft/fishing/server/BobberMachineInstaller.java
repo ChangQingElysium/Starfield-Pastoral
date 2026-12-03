@@ -7,7 +7,6 @@ import com.stardew.craft.core.ModDimensions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
@@ -41,7 +40,8 @@ public final class BobberMachineInstaller extends SavedData {
     @Override public CompoundTag save(CompoundTag tag){ net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();tag.putBoolean("Completed",completed);tag.putInt("PlacementVersion",placementVersion);return tag;}
     public static boolean canInstall(BlockGetter level){
         return level.getBlockState(POSITION).isAir()&&level.getBlockState(POSITION.above()).isAir()
-                &&BuiltInRegistries.BLOCK.getKey(level.getBlockState(POSITION.below()).getBlock()).toString().equals("stardewcraft:flooring_block");
+                && (level.getBlockState(POSITION.below()).is(ModBlocks.FLOORING_BLOCK.get())
+                    || level.getBlockState(POSITION.below()).is(ModBlocks.FISH_SHOP_FLOOR.get()));
     }
     @SubscribeEvent public static void tick(LevelTickEvent.Post event){
         if(!(event.getLevel() instanceof ServerLevel level)||level.dimension()!=ModDimensions.STARDEW_VALLEY||level.getGameTime()%20!=0||!level.hasChunkAt(POSITION))return;

@@ -1,0 +1,381 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_1": "stardewcraft:block/cinema/marquee/lamp_1",
+    "lamp_0": "stardewcraft:block/cinema/marquee/lamp_0"
+  },
+  "elements": [
+    {
+      "name": "Lower return 1",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        19,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.3125,
+            1.21875,
+            6.8125,
+            1.28125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.84375,
+            1.21875,
+            7.34375,
+            1.28125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.375,
+            1.21875,
+            7.875,
+            1.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lower channel 1",
+      "from": [
+        4,
+        2,
+        3
+      ],
+      "to": [
+        20,
+        8,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.53125,
+            1.59375,
+            1.03125,
+            1.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.0625,
+            1.59375,
+            1.5625,
+            1.65625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1.59375,
+            1.59375,
+            2.09375,
+            1.65625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Socket 0-1",
+      "from": [
+        3,
+        3,
+        2
+      ],
+      "to": [
+        7,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5625,
+            5.65625,
+            9.6875,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            9.71875,
+            5.65625,
+            9.75,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.78125,
+            5.65625,
+            9.8125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            9.84375,
+            5.65625,
+            9.96875,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            5.65625,
+            10.125,
+            5.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 0-1",
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        7,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_1",
+          "forge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_1",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_1",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_1",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_1",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "Socket 0-2",
+      "from": [
+        12,
+        3,
+        2
+      ],
+      "to": [
+        16,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.71875,
+            5.65625,
+            10.84375,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.875,
+            5.65625,
+            10.90625,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.9375,
+            5.65625,
+            10.96875,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            5.65625,
+            11.125,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.15625,
+            5.65625,
+            11.28125,
+            5.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 0-2",
+      "from": [
+        13,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_0",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

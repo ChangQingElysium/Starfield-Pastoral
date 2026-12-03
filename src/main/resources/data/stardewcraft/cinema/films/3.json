@@ -1,0 +1,56 @@
+{
+  "shots": [
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_0.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_1.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_2.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_3.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_7.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_4.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_5.png",
+      "ticks": 92
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/3_6.png",
+      "ticks": 60
+    }
+  ],
+  "loves": [
+    "alex",
+    "pierre",
+    "gus",
+    "sam",
+    "vincent",
+    "maru",
+    "demetrius",
+    "dwarf",
+    "shane",
+    "jas",
+    "sandy"
+  ],
+  "dislikes": [
+    "krobus",
+    "wizard",
+    "caroline",
+    "haley",
+    "linus"
+  ]
+}

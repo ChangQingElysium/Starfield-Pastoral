@@ -1,0 +1,34 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/rug_particle"
+  },
+  "elements": [
+    {
+      "name": "摊内红毯",
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        1.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.90625,
+            12.71875,
+            8.40625,
+            13.21875
+          ]
+        }
+      }
+    }
+  ]
+}

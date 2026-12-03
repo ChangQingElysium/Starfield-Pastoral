@@ -12,6 +12,7 @@
   "world": {
     "location": "Forest",
     "map_overlay": "Forest-IceFestival",
+    "shops": ["Festival_FestivalOfIce_TravelingMerchant"],
     "mechanic_id": "ice_fishing_contest"
   }
 }

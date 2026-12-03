@@ -1,6 +1,7 @@
 package com.stardew.craft.npc.runtime;
 
 import com.stardew.craft.cutscene.data.EventRegistry;
+import com.stardew.craft.npc.data.NpcDialoguePart;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public final class NpcDialogueEventData extends SavedData {
     private static final String DATA_NAME = "stardew_npc_dialogue_events";
     private static final int DEFAULT_DURATION = 4;
+    private static final String WEDDING_CONGRATULATIONS = "stardewcraft.marriage.lewis_congratulations";
 
     private final Map<UUID, PlayerState> players = new LinkedHashMap<>();
 
@@ -70,9 +72,26 @@ public final class NpcDialogueEventData extends SavedData {
         return state == null ? List.of() : state.activeKeys(npcId);
     }
 
+    public void removeRelationshipTopic(UUID playerId, String topic) {
+        PlayerState state = players.get(playerId);
+        if (state == null) return;
+        state.previous.remove(topic);
+        state.active.keySet().removeIf(key -> key.equals(topic) || key.startsWith(topic + "_memory_"));
+        // NPC.checkForNewCurrentDialogue keeps each villager's already-heard mail key.
+        setDirty();
+    }
+
     public boolean isActive(UUID playerId, String key) {
         PlayerState state = players.get(playerId);
         return state != null && state.active.containsKey(key);
+    }
+
+    /** Original events such as DesertMakeover can be started again after the next morning. */
+    public boolean startForToday(UUID playerId, String key) {
+        PlayerState state = players.computeIfAbsent(playerId, ignored -> new PlayerState());
+        if (state.active.putIfAbsent(key, 0) != null) return false;
+        setDirty();
+        return true;
     }
 
     public void markConsumed(UUID playerId, String npcId, String key) {
@@ -90,6 +109,61 @@ public final class NpcDialogueEventData extends SavedData {
         return state == null ? Set.of() : Set.copyOf(state.answeredDialogueIds);
     }
 
+    /** Event.end dialogue replaces this NPC's next conversation for the current day. */
+    public void queueDialogue(UUID playerId, String npcId, String text) {
+        players.computeIfAbsent(playerId, ignored -> new PlayerState()).queuedDialogue.put(npcId, text);
+        setDirty();
+    }
+
+    /** Event.end wedding pushes one congratulation onto this viewer's Lewis dialogue stack. */
+    public void witnessedWedding(UUID viewer) {
+        players.computeIfAbsent(viewer, ignored -> new PlayerState()).weddingsAttendedToday++;
+        setDirty();
+    }
+
+    public String peekQueuedDialogue(UUID playerId, String npcId) {
+        var state = players.get(playerId);
+        if (state == null) return "";
+        if ("lewis".equals(npcId) && state.weddingsAttendedToday > 0) return WEDDING_CONGRATULATIONS;
+        return state.queuedDialogue.getOrDefault(npcId, "");
+    }
+
+    public void clearQueuedDialogue(UUID playerId, String npcId) {
+        var state = players.get(playerId);
+        if (state != null && state.queuedDialogue.remove(npcId) != null) setDirty();
+    }
+
+    /** A proposal or breakup replaces the entire current conversation, including an unfinished gift reply. */
+    void replaceCurrentDialogue(UUID player, String npc, String first) {
+        clearQueuedDialogue(player, "gift:" + npc);
+        if (first == null) clearQueuedDialogue(player, npc);
+        else queueDialogue(player, npc, first);
+    }
+
+    // NPC.CurrentDialogue pushes a gift reply above any unfinished everyday conversation.
+    public void queueGiftDialogue(UUID playerId, String npcId, String text) {
+        queueDialogue(playerId, "gift:" + npcId, text);
+    }
+
+    public String takeQueuedDialogue(UUID playerId, String npcId) {
+        var state = players.get(playerId);
+        if (state == null) return "";
+        String giftKey = "gift:" + npcId;
+        if ("lewis".equals(npcId) && state.weddingsAttendedToday > 0 && !state.queuedDialogue.containsKey(giftKey)) {
+            state.weddingsAttendedToday--;
+            setDirty();
+            return WEDDING_CONGRATULATIONS;
+        }
+        String key = state.queuedDialogue.containsKey(giftKey) ? giftKey : npcId;
+        String text = state.queuedDialogue.remove(key);
+        if (text == null) return "";
+        var current = NpcDialoguePart.parse(text);
+        var next = current == null ? null : current.next();
+        if (next != null) state.queuedDialogue.put(key, next.reference());
+        setDirty();
+        return text;
+    }
+
     public void markDialogueAnswer(UUID playerId, String answerId) {
         if (playerId == null || answerId == null || answerId.isBlank()) {
             return;
@@ -103,8 +177,8 @@ public final class NpcDialogueEventData extends SavedData {
     /** Mirrors the active/previous event section of Farmer.dayupdate. */
     public void onNewDay() {
         boolean changed = false;
-        for (PlayerState state : players.values()) {
-            changed |= state.onNewDay();
+        for (var player : players.entrySet()) {
+            changed |= player.getValue().onNewDay(() -> PennyBedroom.hasSpouseBed(player.getKey()));
         }
         if (changed) {
             setDirty();
@@ -153,6 +227,8 @@ public final class NpcDialogueEventData extends SavedData {
         final LinkedHashMap<String, Integer> previous = new LinkedHashMap<>();
         final Set<String> consumed = new LinkedHashSet<>();
         final Set<String> answeredDialogueIds = new LinkedHashSet<>();
+        int weddingsAttendedToday;
+        final Map<String, String> queuedDialogue = new LinkedHashMap<>();
 
         boolean activate(String key, int duration) {
             if (active.containsKey(key) || previous.containsKey(key)) {
@@ -172,9 +248,12 @@ public final class NpcDialogueEventData extends SavedData {
             return List.copyOf(keys);
         }
 
-        boolean onNewDay() {
+        boolean onNewDay(java.util.function.BooleanSupplier hasSpouseBed) {
+            boolean cleared = weddingsAttendedToday > 0 || !queuedDialogue.isEmpty();
+            weddingsAttendedToday = 0;
+            queuedDialogue.clear();
             if (active.isEmpty() && previous.isEmpty()) {
-                return false;
+                return cleared;
             }
             Iterator<Map.Entry<String, Integer>> activeIterator = active.entrySet().iterator();
             while (activeIterator.hasNext()) {
@@ -183,7 +262,9 @@ public final class NpcDialogueEventData extends SavedData {
                     previous.putIfAbsent(entry.getKey(), 0);
                 }
                 int remaining = entry.getValue() - 1;
-                if (remaining < 0) {
+                if (remaining < 0 && PennyBedroom.TOPIC.equals(entry.getKey()) && !hasSpouseBed.getAsBoolean()) {
+                    entry.setValue(0);
+                } else if (remaining < 0) {
                     activeIterator.remove();
                 } else {
                     entry.setValue(remaining);
@@ -203,6 +284,7 @@ public final class NpcDialogueEventData extends SavedData {
 
         CompoundTag save() {
             CompoundTag tag = new CompoundTag();
+            if (weddingsAttendedToday > 0) tag.putInt("WeddingsAttendedToday", weddingsAttendedToday);
             tag.put("Active", saveMap(active));
             tag.put("Previous", saveMap(previous));
             ListTag consumedList = new ListTag();
@@ -219,11 +301,20 @@ public final class NpcDialogueEventData extends SavedData {
                 answeredList.add(entry);
             }
             tag.put("AnsweredDialogueIds", answeredList);
+            CompoundTag queued = new CompoundTag();
+            queuedDialogue.forEach(queued::putString);
+            tag.put("QueuedDialogue", queued);
             return tag;
         }
 
         static PlayerState load(CompoundTag tag) {
             PlayerState state = new PlayerState();
+            state.weddingsAttendedToday = Math.max(0, tag.getInt("WeddingsAttendedToday"));
+            CompoundTag queued = tag.getCompound("QueuedDialogue");
+            for (String npc : queued.getAllKeys()) {
+                String text = queued.getString(npc);
+                if (!npc.isBlank() && !text.isBlank()) state.queuedDialogue.put(npc, text);
+            }
             loadMap(tag.getList("Active", Tag.TAG_COMPOUND), state.active);
             loadMap(tag.getList("Previous", Tag.TAG_COMPOUND), state.previous);
             ListTag consumedList = tag.getList("Consumed", Tag.TAG_COMPOUND);

@@ -81,7 +81,7 @@ public final class ExternalStardewFoodService {
         }
 
         boolean meagerMeals = DesertFestivalMineService.isInFestivalSkullCavern(player)
-                && DesertFestivalMineService.meagerMealsActive(player.serverLevel());
+                && DesertFestivalMineService.meagerMealsActive(player);
         applyStardewEffects(player,
                 scalePositiveEffect(data.energy(), meagerMeals),
                 scalePositiveEffect(data.health(), meagerMeals));

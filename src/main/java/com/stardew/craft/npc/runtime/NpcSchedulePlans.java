@@ -10,10 +10,7 @@ import java.util.WeakHashMap;
 final class NpcSchedulePlans {
     private static final Map<JsonObject,List<NpcScheduleCompiler.Node>> PLANS=new WeakHashMap<>();
     static List<NpcScheduleCompiler.Node> nodes(JsonObject day) {
-        return PLANS.computeIfAbsent(day,source->{
-            JsonObject wrapper=new JsonObject(); wrapper.add("day",source);
-            return NpcScheduleCompiler.compile(wrapper).get("day");
-        });
+        return PLANS.computeIfAbsent(day, source -> NpcScheduleCompiler.compileDay("day", source));
     }
     static void clear() { PLANS.clear(); }
 }

@@ -1,0 +1,123 @@
+{
+  "id": "haley_cushions",
+  "legacy_ids": ["11"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "haleyhouse",
+    "area_min": [-11, 23, 16],
+    "area_max": [14, 29, 42],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "haley_cushions"},
+    {"type": "friendship", "npc": "haley", "min": 500},
+    {
+      "type": "npc_present",
+      "npc": "haley",
+      "area_min": [-11, 23, 16],
+      "area_max": [14, 29, 42]
+    },
+    {
+      "type": "npc_present",
+      "npc": "emily",
+      "area_min": [-11, 23, 16],
+      "area_max": [14, 29, 42]
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "x": -6.42, "y": 24, "z": 32.45, "facing": -90, "relative": false},
+    {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": -3.49, "y": 24, "z": 32.45, "facing": 90, "relative": false},
+    {"cmd": "camera", "x": -4.02, "y": 24.73, "z": 37.72, "yaw": 168.11, "pitch": 12.86, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_50S"},
+    {"cmd": "fade", "mode": "in", "ticks": 14},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "shake_actor", "actor": "haley", "ticks": 10, "amplitude": 0.026, "background": true},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_cushions.last_week"},
+    {"cmd": "emote", "actor": "emily", "emote": "angry"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.chores"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": -9.68, "y": 24, "z": 40.35, "facing": 180, "relative": false},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "emily", "face_actor": "fake_player"}]},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_cushions.new_farmer"},
+    {"cmd": "face_actor", "actor": "emily", "face_actor": "haley"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.has_name"},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -9.68, "y": 24, "z": 35.65, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -8.48, "y": 24, "z": 35.65, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -8.48, "y": 24, "z": 33.53, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -6.42, "y": 24, "z": 33.53, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "emily", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"}, {"cmd": "camera", "x": -3.02, "y": 24.62, "z": 36.85, "yaw": 139.79, "pitch": 14.97, "ticks": 12, "relative": false}]},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_cushions.my_side"},
+    {"cmd": "emote", "actor": "fake_player", "emote": "question"},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.cushions"},
+    {"cmd": "face_actor", "actor": "haley", "face_actor": "emily"},
+    {
+      "cmd": "question",
+      "npc_id": "haley",
+      "text": "event.haley_cushions.question",
+      "choices": [
+        {
+          "text": "event.haley_cushions.stop",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "46"},
+            {"cmd": "add_friendship", "npc": "haley", "points": -50},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_clean2"},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 32.45, "relative": false},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.08, "relative": false},
+            {"cmd": "face_actor", "actor": "haley", "yaw": 180},
+            {"cmd": "emote", "actor": "haley", "emote": "angry"},
+            {"cmd": "face_actor", "actor": "emily", "yaw": -90},
+            {"cmd": "emote", "actor": "emily", "emote": "sad"},
+            {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.sigh"}
+          ]
+        },
+        {
+          "text": "event.haley_cushions.weekly",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "45"},
+            {"cmd": "add_friendship", "npc": "haley", "points": 30},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_clean1"},
+            {"cmd": "stop_music"},
+            {"cmd": "face_actor", "actor": "haley", "yaw": 90},
+            {"cmd": "emote", "actor": "haley", "emote": "angry"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "face_actor", "actor": "haley", "face_actor": "emily"},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_cushions.agreement"},
+            {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+            {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.thanks"}
+          ]
+        },
+        {
+          "text": "event.haley_cushions.emily_clean",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "46"},
+            {"cmd": "add_friendship", "npc": "haley", "points": -30},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_clean3"},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 32.45, "relative": false},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.08, "relative": false},
+            {"cmd": "face_actor", "actor": "haley", "yaw": 180},
+            {"cmd": "emote", "actor": "haley", "emote": "angry"},
+            {"cmd": "face_actor", "actor": "emily", "yaw": -90},
+            {"cmd": "emote", "actor": "emily", "emote": "sad"},
+            {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.sigh"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

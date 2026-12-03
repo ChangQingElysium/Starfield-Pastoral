@@ -25,11 +25,17 @@ public class ClientOvernightHandler {
     private static final Set<Integer> LOCAL_OVERNIGHT_PROFESSIONS = new HashSet<>();
     private static final Deque<Screen> PENDING_SCREENS = new ArrayDeque<>();
     private static boolean sequenceActive;
+    private static boolean awaitingBoat;
+
+    private static int goldenParrotBags;
+    public static int goldenParrotBags() { return goldenParrotBags; }
 
     public static void beginSequence() {
         LOCAL_OVERNIGHT_PROFESSIONS.clear();
         PENDING_SCREENS.clear();
         sequenceActive = false;
+        awaitingBoat = false;
+        goldenParrotBags = 0;
     }
 
     /** Clears menu/fade state on disconnect or an aborted settlement. */
@@ -37,6 +43,8 @@ public class ClientOvernightHandler {
         LOCAL_OVERNIGHT_PROFESSIONS.clear();
         PENDING_SCREENS.clear();
         sequenceActive = false;
+        awaitingBoat = false;
+        goldenParrotBags = 0;
         com.stardew.craft.cutscene.runtime.EventScreenFade.clear();
     }
 
@@ -75,20 +83,27 @@ public class ClientOvernightHandler {
         StardewCraft.LOGGER.info("[OVERNIGHT_CLIENT] Settlement sequence completed by {}", source);
         PENDING_SCREENS.clear();
         sequenceActive = false;
+        awaitingBoat = false;
+        goldenParrotBags = 0;
         PacketDistributor.sendToServer(new PlayerWokeUpPayload());
         Minecraft.getInstance().setScreen(null);
     }
 
+    public static void resumeAfterBoat() {
+        if (!awaitingBoat || !sequenceActive) return;
+        awaitingBoat = false;
+        goldenParrotBags = 0;
+        com.stardew.craft.cutscene.runtime.EventScreenFade.startFadeFromBlack(10);
+        openNextScreen("returned_from_boat");
+    }
+
     public static void startSequence(OvernightSettlementPayload payload) {
         beginSequence();
-        // Game1.NewDay keeps the screen black while the new-day task runs, then
-        // fades back in over the end-of-night menus.
+        var minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof net.minecraft.client.gui.screens.InBedChatScreen
+                || minecraft.screen instanceof OvernightCollapseScreen) minecraft.setScreen(null);
+        if (com.stardew.craft.npc.runtime.FamilyNightWindow.Client.deferSettlement(payload)) return;
         com.stardew.craft.cutscene.runtime.EventScreenFade.startFadeFromBlack(12);
-
-        // 如果玩家正在睡觉（原版 InBedChatScreen），关闭该界面
-        if (Minecraft.getInstance().screen instanceof net.minecraft.client.gui.screens.InBedChatScreen) {
-            Minecraft.getInstance().setScreen(null);
-        }
 
         StardewCraft.LOGGER.info("[OVERNIGHT_CLIENT] startSequence: hasPassOut={}, passOutType={}, moneyLost={}, levelUps={}, shippedItems={}",
             payload.hasPassOut(), payload.passOutType(), payload.passOutMoneyLost(),
@@ -125,6 +140,12 @@ public class ClientOvernightHandler {
         sequenceActive = true;
         StardewCraft.LOGGER.info("[OVERNIGHT_CLIENT] Screen chain size={}, opening first screen: {}",
             PENDING_SCREENS.size(), PENDING_SCREENS.peekFirst().getClass().getSimpleName());
-        openNextScreen("start");
+        if (payload.context().hasNightScene()) {
+            awaitingBoat = true;
+            goldenParrotBags = payload.context().goldenParrotBags();
+            Minecraft.getInstance().setScreen(null);
+            com.stardew.craft.cutscene.runtime.EventScreenFade.holdBlack();
+            PacketDistributor.sendToServer(new com.stardew.craft.gingerisland.WillyDockNetwork.NightRequest(0));
+        } else openNextScreen("start");
     }
 }

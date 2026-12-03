@@ -1,0 +1,71 @@
+{
+  "event_id": "harvey:npc_activities",
+  "activities": {
+    "radio": {
+      "actors": [
+        "harvey"
+      ],
+      "aliases": [
+        "harvey_radio"
+      ],
+      "asset": "harvey",
+      "bind_asset_name": false,
+      "support": "chair",
+      "enter_clip": "animation.harvey.radio_call",
+      "play_clip": "animation.harvey.radio_call",
+      "exit_clip": "animation.harvey.radio_call",
+      "enter_ticks": 21,
+      "exit_ticks": 19,
+      "dialogue": "stardewcraft.npc.activity.harvey_radio"
+    },
+    "examine_left": {
+      "actors": [
+        "harvey"
+      ],
+      "aliases": [
+        "harvey_examine_left"
+      ],
+      "asset": "harvey_exam",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.harvey.exam_draw",
+      "play_clip": "animation.harvey.exam_listen",
+      "exit_clip": "animation.harvey.exam_lower",
+      "enter_ticks": 20,
+      "exit_ticks": 15,
+      "dialogue": "stardewcraft.npc.activity.harvey_examine_left"
+    },
+    "read": {
+      "actors": [
+        "harvey"
+      ],
+      "aliases": [
+        "harvey_read"
+      ],
+      "asset": "harvey_read",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.harvey.read_raise",
+      "play_clip": "animation.harvey.read_pages",
+      "exit_clip": "animation.harvey.read_lower",
+      "enter_ticks": 17,
+      "exit_ticks": 15
+    },
+    "sleep": {
+      "actors": [
+        "harvey"
+      ],
+      "aliases": [
+        "harvey_sleep"
+      ],
+      "asset": "harvey",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.harvey.sleep_enter",
+      "play_clip": "animation.harvey.sleep_play",
+      "exit_clip": "animation.harvey.sleep_exit",
+      "enter_ticks": 89,
+      "exit_ticks": 89
+    }
+  }
+}

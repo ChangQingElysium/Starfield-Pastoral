@@ -74,6 +74,8 @@ public final class PlayerMagnetHandler {
 
     private static boolean canAttract(ServerPlayer player, ItemEntity item) {
         if (item.getItem().isEmpty() || item.hasPickUpDelay()) return false;
+        if (item.getItem().is(com.stardew.craft.item.ModItems.GOLDEN_WALNUT.get())
+                && com.stardew.craft.gingerisland.WalnutDebris.owner(item.getItem()).isPresent()) return false;
         if (com.stardew.craft.port.PortEntities.getTarget(item) != null && !com.stardew.craft.port.PortEntities.getTarget(item).equals(player.getUUID())) return false;
         return player.getInventory().getFreeSlot() >= 0
                 || player.getInventory().getSlotWithRemainingSpace(item.getItem()) >= 0;

@@ -22,6 +22,7 @@ public final class MineBugEntity extends StardewMonsterEntity {
     public static final float WIDTH=1.3F, HEIGHT=.85F;
     public static final double FLIGHT_LIFT=.65; // MC adaptation: body center about 1.15 blocks above the patrol floor.
     public static final double STEP=2.0/64; // Source speed 2, three 60 Hz updates per MC tick.
+    private static final EntityDataAccessor<Boolean> ASSASSIN=SynchedEntityData.defineId(MineBugEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> FACING=SynchedEntityData.defineId(MineBugEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> HIT_START=SynchedEntityData.defineId(MineBugEntity.class,EntityDataSerializers.LONG);
     private double slideX,slideZ,flightLift;
@@ -43,20 +44,26 @@ public final class MineBugEntity extends StardewMonsterEntity {
     @Override protected ResourceLocation definitionId() { return new ResourceLocation("stardewcraft:"+variant()); }
     @Override protected void configureSpawn(MonsterDefinition definition,MonsterSpawnContext context) {
         var resolved=MonsterStatResolver.base(definition,context,random);
-        setInitialHealth(armored?150:resolved.initialHealth());
+        if (assassin()) setSourceMaximumAndRefill(500);
+        else setInitialHealth(armored?150:resolved.initialHealth());
         var stats=resolved.combat();
-        if(armored)stats=com.stardew.craft.combat.MonsterStats.builder().damage(stats.getDamage()*2).resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience()).build();
+        if(armored || assassin())stats=com.stardew.craft.combat.MonsterStats.builder().damage(assassin()?50:stats.getDamage()*2).resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience()).build();
         replaceCombatStats(stats);
         raiseFlight();
         setPatrolFacing(Math.floorMod(Math.round((getYRot()+180)/90),4));
+    }
+    @Override protected void onDangerousSpawn(MonsterSpawnContext context) {
+        setPatrolFacing(Math.abs((patrolFacing()+random.nextInt(-1,2))%4));
     }
     private void raiseFlight() {
         setPos(getX(),getY()+FLIGHT_LIFT-flightLift,getZ());
         flightLift=FLIGHT_LIFT;
     }
     @Override protected void defineSynchedData() {
-        super.defineSynchedData();this.entityData.define(FACING,2);this.entityData.define(HIT_START,-100L);
+        super.defineSynchedData();this.entityData.define(FACING,2);this.entityData.define(ASSASSIN,false);this.entityData.define(HIT_START,-100L);
     }
+    public void enableFestivalVariant() { addTag("sd_mob_assassin_bug"); entityData.set(ASSASSIN,true); }
+    public boolean assassin() { return entityData.get(ASSASSIN); }
     public boolean armored() { return armored; }
     public String variant() { return armored?"armored_bug":"bug"; }
     public void stunFor(int ms) { stunMilliseconds=Math.max(stunMilliseconds,ms); }
@@ -95,8 +102,9 @@ public final class MineBugEntity extends StardewMonsterEntity {
             }
             if (!retryPatrol) { contactPlayers(); continue; }
             int direction=patrolFacing();
-            double dx=direction==1?STEP:direction==3?-STEP:0;
-            double dz=direction==2?STEP:direction==0?-STEP:0;
+            double step=assassin()?3.0/64:STEP;
+            double dx=direction==1?step:direction==3?-step:0;
+            double dz=direction==2?step:direction==0?-step:0;
             if(!tryStep(dx,dz)) {
                 var next=getBoundingBox().move(dx,0,dz);
                 // Source collision callback explicitly does not reverse into a farmer.
@@ -113,7 +121,7 @@ public final class MineBugEntity extends StardewMonsterEntity {
     private void contactPlayers() {
         for(var player:((ServerLevel)level()).players()) {
             if(!player.isAlive()||player.isCreative()||player.isSpectator()||!getBoundingBox().intersects(player.getBoundingBox()))continue;
-            if(monsterState().context().generation()!=null&&com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(player.blockPosition())!=monsterState().context().floor())continue;
+            if(monsterState().context().generation()!=null&&!monsterState().context().isOnFloor(player.blockPosition()))continue;
             var attack=MonsterDamageSource.contact(this);player.hurt(attack,attack.baseDamage());
         }
     }
@@ -126,7 +134,7 @@ public final class MineBugEntity extends StardewMonsterEntity {
         if(!MonsterSpace.loaded(this,box)||!level().noCollision(this,box)||level().containsAnyLiquid(box))return false;
         var floor=net.minecraft.core.BlockPos.containing(point.x,point.y-flightLift-.05,point.z);
         if(!level().getFluidState(floor).isEmpty()||!level().getFluidState(floor.above()).isEmpty())return false;
-        return monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(net.minecraft.core.BlockPos.containing(point))==monsterState().context().floor();
+        return monsterState().context().generation()==null||monsterState().context().isOnFloor(net.minecraft.core.BlockPos.containing(point));
     }
     private boolean resolveInitialPatrolSpace() {
         if(validPatrolSpace(position()))return true;
@@ -183,10 +191,10 @@ public final class MineBugEntity extends StardewMonsterEntity {
         if(level() instanceof ServerLevel server)server.sendParticles(new DustParticleOptions(new Vector3f(.93F,.51F,.93F),.7F),getX(),getY()+.5,getZ(),18,.25,.15,.25,.03);
     }
     @Override public void addAdditionalSaveData(CompoundTag tag) {
-        super.addAdditionalSaveData(tag);tag.putInt("BugStun",stunMilliseconds);tag.putInt("BugFacing",patrolFacing());tag.putDouble("BugSlideX",slideX);tag.putDouble("BugSlideZ",slideZ);tag.putDouble("BugFlightLift",flightLift);
+        super.addAdditionalSaveData(tag);if (assassin()) tag.putBoolean("CalicoAssassin",true);tag.putInt("BugStun",stunMilliseconds);tag.putInt("BugFacing",patrolFacing());tag.putDouble("BugSlideX",slideX);tag.putDouble("BugSlideZ",slideZ);tag.putDouble("BugFlightLift",flightLift);
     }
     @Override public void readAdditionalSaveData(CompoundTag tag) {
-        super.readAdditionalSaveData(tag);setNoGravity(true);checkPatrolPlacement=true;patrolRetryTicks=0;stunMilliseconds=tag.getInt("BugStun");
+        super.readAdditionalSaveData(tag);if(tag.getBoolean("CalicoAssassin") || getTags().contains("sd_mob_assassin_bug"))enableFestivalVariant();setNoGravity(true);checkPatrolPlacement=true;patrolRetryTicks=0;stunMilliseconds=tag.getInt("BugStun");
         setPatrolFacing(tag.contains("BugFacing")?tag.getInt("BugFacing"):Math.round((getYRot()+180)/90));
         slideX=tag.getDouble("BugSlideX");slideZ=tag.getDouble("BugSlideZ");
         flightLift=tag.getDouble("BugFlightLift");raiseFlight();

@@ -1,6 +1,7 @@
 {
   "event_id": "npc_birthdays",
   "birthdays": {
+    "leo": {"season": "summer", "day": 26},
     "abigail": {
       "season": "fall",
       "day": 13
@@ -61,6 +62,7 @@
       "season": "fall",
       "day": 11
     },
+    "kent": {"season": "spring", "day": 4, "min_year": 2},
     "leah": {
       "season": "winter",
       "day": 23

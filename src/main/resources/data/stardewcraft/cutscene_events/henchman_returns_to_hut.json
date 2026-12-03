@@ -1,0 +1,16 @@
+{
+  "id": "henchman_returns_to_hut",
+  "skippable": false,
+  "trigger": {"type": "manual"},
+  "preconditions": [],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "spawn_actor", "actor": "guard", "npc_id": "henchman", "x": 51.5, "y": 48, "z": -234.5, "relative": false, "facing": 0},
+    {"cmd": "text_above_head", "actor": "guard", "text": "stardewcraft.npc.henchman.6", "background": true, "ticks": 42},
+    {"cmd": "move_actor", "actor": "guard", "x": 51.5, "y": 48, "z": -242.5, "relative": false, "ticks": 92},
+    {"cmd": "remove_actor", "actor": "guard"},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

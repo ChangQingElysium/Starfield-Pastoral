@@ -5,12 +5,12 @@ import java.util.UUID;
 
 public final class FlowerDanceCutsceneClientState {
     private static List<DancePair> pairs = List.of();
-    private static List<Partner> spectators = List.of();
+    private static List<Spectator> spectators = List.of();
 
     private FlowerDanceCutsceneClientState() {
     }
 
-    public static void set(List<DancePair> newPairs, List<Partner> newSpectators) {
+    public static void set(List<DancePair> newPairs, List<Spectator> newSpectators) {
         pairs = newPairs == null ? List.of() : List.copyOf(newPairs);
         spectators = newSpectators == null ? List.of() : List.copyOf(newSpectators);
     }
@@ -19,9 +19,11 @@ public final class FlowerDanceCutsceneClientState {
         return pairs;
     }
 
-    public static List<Partner> spectators() {
+    public static List<Spectator> spectators() {
         return spectators;
     }
+
+    public record Spectator(Partner actor, int tileX, int tileZ, int facing) {}
 
     public record DancePair(Partner femaleSide, Partner maleSide) {
     }

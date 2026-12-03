@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/harvey/plane_shelf"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/harvey/empty_plane_shelf"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/harvey/plane_shelf",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/harvey/empty_plane_shelf"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/harvey/plane_shelf",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/harvey/empty_plane_shelf"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/harvey/plane_shelf",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/harvey/empty_plane_shelf"
+    }
+  }
+}

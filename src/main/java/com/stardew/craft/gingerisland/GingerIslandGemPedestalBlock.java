@@ -48,7 +48,7 @@ public final class GingerIslandGemPedestalBlock extends GingerIslandStateDecorBl
     @Override public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
                                                         BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (state.getValue(PART) == Part.EXTENSION) return super.useItemOn(stack, state, level, pos, player, hand, hit);
-        if (player instanceof ServerPlayer actor && !IslandContext.canModifyAt(actor, pos)) return ItemInteractionResult.FAIL;
+        if (player instanceof ServerPlayer actor && (!IslandContext.canModifyAt(actor, pos) || GemBirdShrine.locked(level, pos))) return ItemInteractionResult.FAIL;
         if (!(level.getBlockEntity(pos) instanceof GingerIslandGemPedestalBlockEntity pedestal))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         // As in ItemPedestal: clicking an occupied stand retrieves its offering,
@@ -57,10 +57,13 @@ public final class GingerIslandGemPedestalBlock extends GingerIslandStateDecorBl
             if (!level.isClientSide) retrieve(level, pos, player, pedestal);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (gemFor(stack) == Gem.EMPTY) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!GingerIslandGemPedestalBlockEntity.accepts(level, pos, stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!level.isClientSide && pedestal.storeOffering(stack)) {
             if (!player.getAbilities().instabuild) stack.shrink(1);
-            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .7F, 1);
+            boolean shrine = GemBirdShrine.isStand(level, pos);
+            level.playSound(null, pos, shrine ? com.stardew.craft.sound.ModSounds.WOODY_STEP.get() : SoundEvents.ITEM_FRAME_ADD_ITEM,
+                    SoundSource.BLOCKS, .7F, 1);
+            if (shrine) GemBirdShrine.evaluate((net.minecraft.server.level.ServerLevel) level);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -68,7 +71,7 @@ public final class GingerIslandGemPedestalBlock extends GingerIslandStateDecorBl
     @Override public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                          Player player, BlockHitResult hit) {
         if (state.getValue(PART) == Part.EXTENSION) return super.useWithoutItem(state, level, pos, player, hit);
-        if (player instanceof ServerPlayer actor && !IslandContext.canModifyAt(actor, pos)) return InteractionResult.FAIL;
+        if (player instanceof ServerPlayer actor && (!IslandContext.canModifyAt(actor, pos) || GemBirdShrine.locked(level, pos))) return InteractionResult.FAIL;
         if (!(level.getBlockEntity(pos) instanceof GingerIslandGemPedestalBlockEntity pedestal)
                 || pedestal.offering().isEmpty()) return InteractionResult.PASS;
         if (!level.isClientSide) retrieve(level, pos, player, pedestal);
@@ -84,8 +87,23 @@ public final class GingerIslandGemPedestalBlock extends GingerIslandStateDecorBl
                 && player.getInventory().getSlotWithRemainingSpace(offering) < 0) return;
         if (player.getInventory().add(offering)) {
             pedestal.clearOffering();
-            level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, .7F, 1);
+            level.playSound(null, pos, GemBirdShrine.isStand(level, pos) ? com.stardew.craft.sound.ModSounds.COIN.get() : SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, .7F, 1);
         }
+    }
+
+    private boolean fixedStand(BlockState state, net.minecraft.world.level.BlockGetter reader, BlockPos pos) {
+        if (!(reader instanceof Level level)) return false;
+        var main = findMainPos(reader, pos, state);
+        return main != null && GemBirdShrine.isStand(level, main);
+    }
+
+    @Override public float getDestroyProgress(BlockState state, Player player, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return fixedStand(state, level, pos) ? 0 : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    @Override public float getExplosionResistance(BlockState state, net.minecraft.world.level.BlockGetter level,
+            BlockPos pos, net.minecraft.world.level.Explosion explosion) {
+        return fixedStand(state, level, pos) ? 3600000F : super.getExplosionResistance(state, level, pos, explosion);
     }
 
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {

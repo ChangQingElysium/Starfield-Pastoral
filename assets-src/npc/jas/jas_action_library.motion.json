@@ -1,0 +1,30 @@
+{
+  "intent": "儿童女孩，原版 Shy/Positive；小步、收拢摆臂，重心柔和而明确。裙摆随承重连续响应。",
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.6291679375,
+  "attentionRig": {
+    "hipHeight": 10,
+    "soleY": 0,
+    "toeDepth": 1.5,
+    "halfStance": 1.58,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.65,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "requiredClips": [
+    "animation.jas.idle",
+    "animation.jas.blink",
+    "animation.jas.read",
+    "animation.jas.jumprope",
+    "animation.jas.sleep"
+  ]
+}

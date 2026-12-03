@@ -1,0 +1,90 @@
+{
+  "join": [
+    {
+      "model": "stardewcraft:block/joja/joja_join_sign_refined_wood_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/joja/joja_join_sign_refined_metal_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "store": [
+    {
+      "model": "stardewcraft:block/building/joja_store_sign",
+      "offset": [
+        16,
+        0,
+        0
+      ]
+    }
+  ],
+  "slogan": [
+    {
+      "model": "stardewcraft:block/building/joja_slogan",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/building/joja_slogan_right",
+      "offset": [
+        16,
+        0,
+        0
+      ]
+    }
+  ],
+  "fresh": [
+    {
+      "model": "stardewcraft:block/joja/joja_fresh_sign_metal_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/joja/joja_fresh_sign_metal_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/joja/joja_fresh_sign_panel_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/joja/joja_fresh_sign_panel_x32",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/joja/joja_fresh_sign_panel_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    }
+  ]
+}

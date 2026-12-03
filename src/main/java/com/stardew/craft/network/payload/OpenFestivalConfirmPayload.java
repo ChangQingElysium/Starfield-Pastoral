@@ -10,10 +10,10 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
-import java.util.Locale;
+import java.util.UUID;
 
 @SuppressWarnings("null")
-public record OpenFestivalConfirmPayload(Action action) implements CustomPacketPayload {
+public record OpenFestivalConfirmPayload(Action action, UUID promptId) implements CustomPacketPayload {
     public enum Action {
         ENTER,
         EXIT,
@@ -24,23 +24,18 @@ public record OpenFestivalConfirmPayload(Action action) implements CustomPacketP
         MOONLIGHT_JELLIES_START,
         FESTIVAL_OF_ICE_START,
         END_CONTEST,
-        FESTIVAL_END;
-
-        static Action parse(String value) {
-            try {
-                return Action.valueOf(value.toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException ex) {
-                return ENTER;
-            }
-        }
+        FESTIVAL_END
     }
 
     public static final Type<OpenFestivalConfirmPayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_festival_confirm"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenFestivalConfirmPayload> STREAM_CODEC = StreamCodec.of(
-        (buf, payload) -> buf.writeUtf(payload.action().name()),
-        buf -> new OpenFestivalConfirmPayload(Action.parse(buf.readUtf(32)))
+        (buf, payload) -> {
+            buf.writeEnum(payload.action());
+            buf.writeUUID(payload.promptId());
+        },
+        buf -> new OpenFestivalConfirmPayload(buf.readEnum(Action.class), buf.readUUID())
     );
 
     @Override
@@ -56,6 +51,10 @@ public record OpenFestivalConfirmPayload(Action action) implements CustomPacketP
     private static void handleClient(OpenFestivalConfirmPayload payload) {
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) {
+            return;
+        }
+        if (payload.action() == Action.LUAU_ADD_SOUP) {
+            mc.setScreen(new com.stardew.craft.client.gui.festival.LuauIngredientScreen(payload.promptId()));
             return;
         }
         Component question = switch (payload.action()) {
@@ -74,10 +73,10 @@ public record OpenFestivalConfirmPayload(Action action) implements CustomPacketP
             com.stardew.craft.client.gui.common.StardewQuestionDialogSpec.of(
                 question,
                 List.of(
-                    Component.translatable("message.stardewcraft.festival.confirm.yes"),
-                    Component.translatable("message.stardewcraft.festival.confirm.no")
+                    Component.translatable(payload.action() == Action.START_CONTEST ? "message.stardewcraft.festival.egg.start_yes" : "message.stardewcraft.festival.confirm.yes"),
+                    Component.translatable(payload.action() == Action.START_CONTEST ? "message.stardewcraft.festival.egg.start_no" : "message.stardewcraft.festival.confirm.no")
                 ),
-                index -> PacketDistributor.sendToServer(new FestivalConfirmPayload(payload.action(), index == 0)),
+                index -> PacketDistributor.sendToServer(new FestivalConfirmPayload(payload.action(), payload.promptId(), index == 0)),
                 -1
             )
         ));

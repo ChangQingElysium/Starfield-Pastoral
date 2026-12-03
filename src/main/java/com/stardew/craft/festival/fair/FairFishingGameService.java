@@ -1,11 +1,14 @@
 package com.stardew.craft.festival.fair;
 
+import com.stardew.craft.port.PortItemStacks;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.festival.FairFestivalService;
+import com.stardew.craft.festival.FairBoothVendor;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.tool.FishingRodItem;
 import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.network.payload.FairGameHudPayload;
 import com.stardew.craft.network.payload.OpenFairFishingResultPayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
@@ -39,13 +42,17 @@ public final class FairFishingGameService {
     private static final String YES_ID = "yes";
     private static final int ENTRY_COST = 50;
     private static final BlockPos FISHING_ROOM_START = new BlockPos(-2, 56, 16);
+    private static final AABB FISHING_ROOM = new AABB(-13, 54, 11, 1, 60, 21);
     private static final float FISHING_ROOM_YAW_WEST = 90.0F;
     private static final float FISHING_ROOM_PITCH = 0.0F;
     private static final int GAME_DURATION_TICKS = 20 * 100;
     private static final int START_DELAY_TICKS = 20;
     private static final int END_DELAY_TICKS = 20;
     private static final Map<UUID, ActiveFishingGame> ACTIVE_GAMES = new HashMap<>();
-    private static final Map<UUID, PendingFishingResult> PENDING_RESULTS = new HashMap<>();
+    private static final String LOAN = "stardewcraft:fair_fishing_loan";
+    private static final String REWARD = "stardewcraft:fair_fishing_reward";
+
+    private static String rodOwner(ServerPlayer player) { return TEMPORARY_ROD_OWNER + "/" + player.getUUID(); }
 
     private FairFishingGameService() {
     }
@@ -58,6 +65,8 @@ public final class FairFishingGameService {
             ObjectDialogueService.show(player, "message.stardewcraft.fair.game.closed");
             return;
         }
+        if (!FairBoothVendor.FISHING.atCounter(player) || isFishingGameActive(player)) return;
+        FairBoothVendor.FISHING.gesture(player.serverLevel());
         PacketDistributor.sendToPlayer(player, new OpenDesertFestivalQuestionPayload(
             QUESTION_CONTEXT,
             0,
@@ -78,6 +87,7 @@ public final class FairFishingGameService {
             ObjectDialogueService.show(player, "message.stardewcraft.fair.game.closed");
             return;
         }
+        if (!FairBoothVendor.FISHING.atCounter(player) || isFishingGameActive(player)) return;
         if (player.server.getLevel(ModDimensions.STARDEW_VALLEY) == null) {
             ObjectDialogueService.show(player, "stardewcraft.warp.farm.unavailable");
             return;
@@ -99,7 +109,7 @@ public final class FairFishingGameService {
         // A cast started before entering the booth otherwise survives into the minigame and makes
         // the temporary rod report "already fishing". The booth always starts from a clean session.
         com.stardew.craft.fishing.server.FishingSessionManager.get(player.server).cancel(player);
-        PENDING_RESULTS.remove(player.getUUID());
+        claimFishingResultReward(player);
         removeTemporaryFishingRods(player);
         ActiveFishingGame game = new ActiveFishingGame(
             player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), GAME_DURATION_TICKS
@@ -112,7 +122,7 @@ public final class FairFishingGameService {
 
     public static boolean canStartFishingCast(ServerPlayer player) {
         ActiveFishingGame game = ACTIVE_GAMES.get(player.getUUID());
-        return game == null || (game.startDelayTicks <= 0 && game.endDelayTicks < 0 && !game.resultsSent);
+        return game == null || (inRoom(player) && game.ticksRemaining > 0 && game.startDelayTicks <= 0 && game.endDelayTicks < 0 && !game.resultsSent);
     }
 
     public static boolean isFishingGameActive(ServerPlayer player) {
@@ -123,7 +133,7 @@ public final class FairFishingGameService {
         if (!isFishingGameActive(player)) {
             return rodStack != null && !rodStack.isEmpty() && rodStack.getItem() instanceof FishingRodItem;
         }
-        return FishingRodItem.isFairTemporaryRod(rodStack, TEMPORARY_ROD_OWNER);
+        return FishingRodItem.isFairTemporaryRod(rodStack, rodOwner(player));
     }
 
     public static void onFishingCatch(ServerPlayer player, boolean fish, int size, boolean perfect) {
@@ -131,7 +141,7 @@ public final class FairFishingGameService {
             return;
         }
         ActiveFishingGame game = ACTIVE_GAMES.get(player.getUUID());
-        if (game == null || game.resultsSent || game.startDelayTicks > 0 || game.endDelayTicks >= 0) {
+        if (game == null || !inRoom(player) || game.resultsSent || game.startDelayTicks > 0 || game.endDelayTicks >= 0) {
             return;
         }
         game.score += size <= 0 ? 1 : size + 5;
@@ -153,11 +163,11 @@ public final class FairFishingGameService {
         if (game == null) {
             return;
         }
-        PlayerStardewDataAPI.restoreEnergy(player, PlayerStardewDataAPI.getMaxEnergy(player));
-        if (!FairFestivalService.canUseFairInteraction(player)) {
+        if (!player.isAlive() || !inRoom(player) || !FairFestivalService.canUseFairInteraction(player)) {
             finishFishingGame(player, game, false);
             return;
         }
+        PlayerStardewDataAPI.restoreEnergy(player, PlayerStardewDataAPI.getMaxEnergy(player));
         if (game.startDelayTicks > 0) {
             game.startDelayTicks--;
             player.setYRot(FISHING_ROOM_YAW_WEST);
@@ -193,6 +203,15 @@ public final class FairFishingGameService {
         }
     }
 
+    private static boolean inRoom(ServerPlayer player) {
+        return player.level().dimension() == ModDimensions.STARDEW_VALLEY && FISHING_ROOM.contains(player.position());
+    }
+
+    public static void exit(ServerPlayer player) {
+        var game = ACTIVE_GAMES.get(player.getUUID());
+        if (game != null) finishFishingGame(player, game, inRoom(player) && FairFestivalService.canUseFairInteraction(player));
+    }
+
     private static boolean shouldWaitForActiveFishingAction(com.stardew.craft.fishing.server.FishingSession.State state) {
         return state == com.stardew.craft.fishing.server.FishingSession.State.HOOKED_ANIM
             || state == com.stardew.craft.fishing.server.FishingSession.State.MINIGAME;
@@ -205,7 +224,7 @@ public final class FairFishingGameService {
         removeTemporaryFishingRods(player);
         restoreDisplacedSelectedItem(player, game);
         ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (stardewLevel != null) {
+        if (stardewLevel == player.level() && player.isAlive()) {
             ModTeleport.to(player, stardewLevel, game.returnX, game.returnY, game.returnZ, game.returnYaw, game.returnPitch);
         }
         if (showResults) {
@@ -214,18 +233,9 @@ public final class FairFishingGameService {
     }
 
     private static void syncFishingHud(ServerPlayer player, ActiveFishingGame game, boolean active) {
-        if (player == null) {
-            return;
-        }
-        int remainingMs = game == null ? 0 : Math.max(0, game.ticksRemaining * 50);
-        int score = game == null ? 0 : Math.max(0, game.score);
-        if (!active) {
-            player.displayClientMessage(Component.empty(), true);
-            return;
-        }
-        int seconds = Math.max(0, (int) Math.ceil(remainingMs / 1000.0D));
-        String time = String.format("%d:%02d", seconds / 60, seconds % 60);
-        player.displayClientMessage(Component.translatable("stardewcraft.fair.fishing.actionbar", time, score), true);
+        var hud = active ? new FairGameHudPayload(FairGameHudPayload.FISHING, game.ticksRemaining, game.score, -1)
+                : FairGameHudPayload.HIDDEN;
+        PacketDistributor.sendToPlayer(player, hud);
     }
 
     private static void sendResults(ServerPlayer player, ActiveFishingGame game) {
@@ -235,7 +245,7 @@ public final class FairFishingGameService {
         game.resultsSent = true;
         int finalScore = calculateFinalScore(game.score, game.fishCaught, game.perfections).score();
         int starTokensWon = calculateStarTokensWon(finalScore);
-        PENDING_RESULTS.put(player.getUUID(), new PendingFishingResult(starTokensWon));
+        player.getPersistentData().putInt(REWARD, starTokensWon);
         PacketDistributor.sendToPlayer(player, new OpenFairFishingResultPayload(
             game.score,
             game.fishCaught,
@@ -248,11 +258,33 @@ public final class FairFishingGameService {
         if (player == null) {
             return;
         }
-        PendingFishingResult pending = PENDING_RESULTS.remove(player.getUUID());
-        if (pending == null || pending.starTokensWon <= 0) {
-            return;
+        var data = player.getPersistentData();
+        int reward = data.getInt(REWARD);
+        data.remove(REWARD);
+        if (reward > 0) PlayerStardewDataAPI.addFairStarTokens(player, reward);
+    }
+
+    @SubscribeEvent
+    public static void logout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var game = ACTIVE_GAMES.get(player.getUUID());
+        if (game != null) finishFishingGame(player, game, false);
+        claimFishingResultReward(player);
+    }
+
+    @SubscribeEvent
+    public static void login(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var data = player.getPersistentData();
+        if (data.contains(LOAN) && !ACTIVE_GAMES.containsKey(player.getUUID())) {
+            var loan = data.getCompound(LOAN);
+            var game = new ActiveFishingGame(loan.getDouble("x"),loan.getDouble("y"),loan.getDouble("z"),
+                    loan.getFloat("yaw"),loan.getFloat("pitch"),0);
+            game.displacedSelectedSlot = loan.getInt("slot");
+            game.displacedSelectedStack = PortItemStacks.parseOptional(player.level().registryAccess(),loan.getCompound("item"));
+            finishFishingGame(player,game,false);
         }
-        PlayerStardewDataAPI.addFairStarTokens(player, pending.starTokensWon);
+        claimFishingResultReward(player);
     }
 
     private static ScoreResult calculateFinalScore(int baseScore, int fishCaught, int perfections) {
@@ -282,7 +314,7 @@ public final class FairFishingGameService {
         // attachments[0]=(O)690 x99, attachments[1]=(O)687.
         FishingRodItem.configureFairTemporaryRod(
             rod,
-            TEMPORARY_ROD_OWNER,
+            rodOwner(player),
             new ItemStack(ModItems.WARP_TOTEM_BEACH.get(), 99),
             new ItemStack(ModItems.DRESSED_SPINNER.get())
         );
@@ -293,11 +325,18 @@ public final class FairFishingGameService {
         ItemStack displaced = player.getInventory().items.get(selected);
         game.displacedSelectedSlot = selected;
         game.displacedSelectedStack = displaced.copy();
+        var loan = new net.minecraft.nbt.CompoundTag();
+        loan.putInt("slot", selected);
+        if (!displaced.isEmpty()) loan.put("item", com.stardew.craft.port.PortItemStacks.save(displaced, player.level().registryAccess()));
+        loan.putDouble("x", game.returnX); loan.putDouble("y", game.returnY); loan.putDouble("z", game.returnZ);
+        loan.putFloat("yaw", game.returnYaw); loan.putFloat("pitch", game.returnPitch);
+        player.getPersistentData().put(LOAN, loan);
         player.getInventory().items.set(selected, rod);
         syncInventory(player);
     }
 
     private static void restoreDisplacedSelectedItem(ServerPlayer player, ActiveFishingGame game) {
+        player.getPersistentData().remove(LOAN);
         if (game.displacedSelectedStack.isEmpty()) {
             return;
         }
@@ -305,8 +344,10 @@ public final class FairFishingGameService {
         if (slot >= 0 && slot < player.getInventory().items.size()
             && player.getInventory().items.get(slot).isEmpty()) {
             player.getInventory().items.set(slot, game.displacedSelectedStack.copy());
-        } else if (!player.getInventory().add(game.displacedSelectedStack.copy())) {
-            player.drop(game.displacedSelectedStack.copy(), false);
+        } else {
+            ItemStack remaining = game.displacedSelectedStack.copy();
+            player.getInventory().add(remaining);
+            if (!remaining.isEmpty()) player.drop(remaining, false);
         }
         game.displacedSelectedStack = ItemStack.EMPTY;
         game.displacedSelectedSlot = -1;
@@ -316,19 +357,19 @@ public final class FairFishingGameService {
     private static void removeTemporaryFishingRods(ServerPlayer player) {
         for (int i = 0; i < player.getInventory().items.size(); i++) {
             ItemStack stack = player.getInventory().items.get(i);
-            if (FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER)) {
+            if ((FishingRodItem.isFairTemporaryRod(stack, rodOwner(player)) || FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER))) {
                 player.getInventory().items.set(i, ItemStack.EMPTY);
             }
         }
         for (int i = 0; i < player.getInventory().offhand.size(); i++) {
             ItemStack stack = player.getInventory().offhand.get(i);
-            if (FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER)) {
+            if ((FishingRodItem.isFairTemporaryRod(stack, rodOwner(player)) || FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER))) {
                 player.getInventory().offhand.set(i, ItemStack.EMPTY);
             }
         }
         syncInventory(player);
         if (player.level() instanceof ServerLevel level) {
-            removeDroppedTemporaryFishingRods(level);
+            removeDroppedTemporaryFishingRods(level, player);
         }
     }
 
@@ -340,10 +381,10 @@ public final class FairFishingGameService {
         }
     }
 
-    private static void removeDroppedTemporaryFishingRods(ServerLevel level) {
+    private static void removeDroppedTemporaryFishingRods(ServerLevel level, ServerPlayer player) {
         AABB cleanupBox = AABB.ofSize(FISHING_ROOM_START.getCenter(), 16.0D, 8.0D, 16.0D);
         for (ItemEntity itemEntity : level.getEntitiesOfClass(ItemEntity.class, cleanupBox)) {
-            if (FishingRodItem.isFairTemporaryRod(itemEntity.getItem(), TEMPORARY_ROD_OWNER)) {
+            if (FishingRodItem.isFairTemporaryRod(itemEntity.getItem(), rodOwner(player))) {
                 itemEntity.discard();
             }
         }
@@ -378,9 +419,6 @@ public final class FairFishingGameService {
     }
 
     private record ScoreResult(int score, int perfectionBonus) {
-    }
-
-    private record PendingFishingResult(int starTokensWon) {
     }
 
     private static OpenDesertFestivalQuestionPayload.ResponseOption response(String id, Component label, ServerPlayer player) {

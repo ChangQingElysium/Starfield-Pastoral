@@ -957,29 +957,30 @@ public final class StardewProgressRegistry {
             ServerPlayer player,
             ResourceLocation id
     ) {
-        SpecialOrderWorldData data = SpecialOrderWorldData.get(player.serverLevel());
-        for (SpecialOrderInstance order : data.active()) {
+        SpecialOrderDefinition definition = SpecialOrderDataLoader.snapshot().definitions().get(id);
+        SpecialOrderWorldData data = definition != null && definition.qiChallenge()
+                ? com.stardew.craft.specialorder.QiChallengeOrders.stateFor(player).orElse(null)
+                : SpecialOrderWorldData.get(player.serverLevel());
+        for (SpecialOrderInstance order : data == null ? List.<SpecialOrderInstance>of() : data.active()) {
             if (specialOrderKey(order.orderId()).id().equals(id)) {
                 return specialOrderSnapshot(player, order, null);
             }
         }
-        for (SpecialOrderInstance order : data.available()) {
-            if (specialOrderKey(order.orderId()).id().equals(id)) {
+        for (SpecialOrderInstance order : data == null ? List.<SpecialOrderInstance>of() : data.available()) {
+            if (specialOrderKey(order.orderId()).id().equals(id) &&
+                    com.stardew.craft.specialorder.SpecialOrderManager.availableToFarmer(player, order)) {
                 return specialOrderSnapshot(
                         player, order, StardewProgressPhase.AVAILABLE);
             }
         }
         StardewProgressKey key = new StardewProgressKey(
                 StardewProgressDomains.SPECIAL_ORDER, id);
-        boolean known = SpecialOrderDataLoader.snapshot().definitions().containsKey(id);
-        SpecialOrderDefinition definition =
-                known ? SpecialOrderDataLoader.snapshot().definitions().get(id) : null;
-        if (definition != null && data.completedOrderIds().contains(definition.id())) {
+        if (definition != null && data != null && data.completedOrderIds().contains(definition.id())) {
             return emptySnapshot(
                     key, StardewProgressScope.TEAM,
                     StardewProgressPhase.COMPLETED, true);
         }
-        if (known) {
+        if (definition != null) {
             return emptySnapshot(
                     key, StardewProgressScope.TEAM,
                     StardewProgressPhase.NOT_STARTED, true);

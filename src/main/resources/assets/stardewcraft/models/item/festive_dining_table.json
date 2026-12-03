@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/winter_star/festive_dining_table"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:table_finish": 1
+      },
+      "model": "stardewcraft:item/dining_tables/painted"
+    },
+    {
+      "predicate": {
+        "stardewcraft:table_finish": 11
+      },
+      "model": "stardewcraft:item/dining_tables/festive"
+    },
+    {
+      "predicate": {
+        "stardewcraft:table_finish": 12
+      },
+      "model": "stardewcraft:item/dining_tables/painted"
+    },
+    {
+      "predicate": {
+        "stardewcraft:table_finish": 21
+      },
+      "model": "stardewcraft:item/dining_tables/winter"
+    }
+  ]
+}

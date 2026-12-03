@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/plants/sunflower_pot",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/terracotta"
+  }
+}

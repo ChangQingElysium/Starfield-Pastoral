@@ -1,0 +1,90 @@
+{
+  "shots": [
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_0.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_1.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_2.png",
+      "ticks": 94
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_3.png",
+      "ticks": 100
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_4.png",
+      "ticks": 124
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_5.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_6.png",
+      "ticks": 100
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_7.png",
+      "ticks": 20
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_8.png",
+      "ticks": 10,
+      "columns": 4,
+      "rows": 3,
+      "frames": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_9.png",
+      "ticks": 60,
+      "columns": 8,
+      "rows": 8,
+      "frames": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_10.png",
+      "ticks": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_11.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_12.png",
+      "ticks": 60
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/clip_5_13.png",
+      "ticks": 10
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/5_8.png",
+      "ticks": 130
+    }
+  ],
+  "loves": [
+    "evelyn",
+    "harvey",
+    "gus",
+    "emily",
+    "dwarf",
+    "marnie",
+    "sandy"
+  ],
+  "dislikes": [
+    "krobus",
+    "wizard",
+    "abigail",
+    "sam",
+    "vincent",
+    "sebastian",
+    "demetrius",
+    "linus",
+    "shane"
+  ]
+}

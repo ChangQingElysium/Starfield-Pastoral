@@ -1,9 +1,11 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.portal.PortalTriggerBlock;
 import com.stardew.craft.tree.prefab.PrefabTreeInstance;
 import com.stardew.craft.tree.prefab.PrefabTreeRegistry;
+import com.stardew.craft.floor.SurfaceFloorData.Cover;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -34,11 +36,15 @@ public record FestivalMapPatch(
     private static final int CONNECTED_TREE_VERTICAL_RADIUS = 64;
 
     public static FestivalMapPatch buildFromRuntimeBase(ServerLevel level, FestivalMapOverlayDefinition definition) {
-        SchematicSnapshot festival = SchematicSnapshot.load(definition.festivalSchematicPath());
+        return buildFromRuntimeBase(level, definition, com.stardew.craft.time.StardewTimeManager.get().getCurrentYear());
+    }
+
+    static FestivalMapPatch buildFromRuntimeBase(ServerLevel level, FestivalMapOverlayDefinition definition, int year) {
+        SchematicSnapshot festival = SchematicSnapshot.loadFestival(definition, year, level.getServer().getResourceManager());
         if (festival.isEmpty()) {
             return null;
         }
-        if (!matchesBounds(definition, festival)) {
+        if (!matchesBounds(definition, festival, year)) {
             return null;
         }
 
@@ -46,28 +52,42 @@ public record FestivalMapPatch(
         for (int localY = 0; localY < festival.height(); localY++) {
             for (int localZ = 0; localZ < festival.length(); localZ++) {
                 for (int localX = 0; localX < festival.width(); localX++) {
+                    BlockState festivalState = festival.block(localX, localY, localZ);
+                    // A structure void in a festival schematic leaves the world as it is (e.g. a roof the overlay box reaches).
+                    var floor = festival.floor(localX, localY, localZ);
+                    boolean preserveHost = festivalState.is(Blocks.STRUCTURE_VOID);
+                    if ((preserveHost && floor == null)
+                            || ("DesertFestival".equals(definition.overlayId()) && festivalState.is(ModBlocks.BUS.get()))) {
+                        // The permanent bus uses its own atomic legacy repair. It owns its renderer
+                        // and must not be snapshotted or replaced by the seasonal decorations.
+                        continue;
+                    }
                     BlockPos worldPos = definition.origin().offset(localX, localY, localZ);
                     BlockState baseState = level.getBlockState(worldPos);
                     if (baseState.getBlock() instanceof PortalTriggerBlock) {
                         continue;
                     }
-                    BlockState festivalState = festival.block(localX, localY, localZ);
                     CompoundTag baseBlockEntity = saveBlockEntity(level, worldPos);
-                    CompoundTag festivalBlockEntity = festival.blockEntity(localX, localY, localZ);
-                    if (!Objects.equals(baseState, festivalState) || !tagEquals(baseBlockEntity, festivalBlockEntity)) {
+                    if (preserveHost) {
+                        if (!com.stardew.craft.floor.SurfaceFloorItem.supports(level, worldPos, baseState)) continue;
+                        festivalState = baseState;
+                    }
+                    CompoundTag festivalBlockEntity = preserveHost ? baseBlockEntity : festival.blockEntity(localX, localY, localZ);
+                    if (floor != null || !Objects.equals(baseState, festivalState) || !tagEquals(baseBlockEntity, festivalBlockEntity)) {
                         addPending(pendingEntries, new PendingPatchEntry(
                             worldPos,
                             baseState,
                             festivalState,
                             copyOrNull(baseBlockEntity),
-                            copyOrNull(festivalBlockEntity)
+                            copyOrNull(festivalBlockEntity),
+                            floor
                         ));
                     }
                 }
             }
         }
 
-        Set<BlockPos> treeClearancePositions = collectTreeClearancePositions(level, definition);
+        Set<BlockPos> treeClearancePositions = collectTreeClearancePositions(level, definition, year);
         for (BlockPos worldPos : treeClearancePositions) {
             if (pendingEntries.containsKey(worldPos)) {
                 continue;
@@ -81,7 +101,7 @@ public record FestivalMapPatch(
                 baseState,
                 Blocks.AIR.defaultBlockState(),
                 copyOrNull(saveBlockEntity(level, worldPos)),
-                null
+                null, null
             ));
         }
 
@@ -96,8 +116,16 @@ public record FestivalMapPatch(
     }
 
     public static FestivalMapPatch build(FestivalMapOverlayDefinition definition) {
+        return build(definition, com.stardew.craft.time.StardewTimeManager.get().getCurrentYear());
+    }
+
+    static FestivalMapPatch build(FestivalMapOverlayDefinition definition, int year) {
+        return build(definition, year, null);
+    }
+
+    static FestivalMapPatch build(FestivalMapOverlayDefinition definition, int year, net.minecraft.server.packs.resources.ResourceManager resources) {
         SchematicSnapshot base = SchematicSnapshot.load(definition.baseSchematicPath());
-        SchematicSnapshot festival = SchematicSnapshot.load(definition.festivalSchematicPath());
+        SchematicSnapshot festival = SchematicSnapshot.loadFestival(definition, year, resources);
         if (!base.hasSameSize(festival)) {
             StardewCraft.LOGGER.error("[FESTIVAL_OVERLAY] Cannot build patch {}: base/festival size mismatch ({}x{}x{} vs {}x{}x{})",
                 definition.overlayId(), base.width(), base.height(), base.length(), festival.width(), festival.height(), festival.length());
@@ -110,15 +138,20 @@ public record FestivalMapPatch(
                 for (int localX = 0; localX < base.width(); localX++) {
                     BlockState baseState = base.block(localX, localY, localZ);
                     BlockState festivalState = festival.block(localX, localY, localZ);
+                    if (festivalState.is(Blocks.STRUCTURE_VOID)) {
+                        continue;
+                    }
                     CompoundTag baseBlockEntity = base.blockEntity(localX, localY, localZ);
                     CompoundTag festivalBlockEntity = festival.blockEntity(localX, localY, localZ);
-                    if (!Objects.equals(baseState, festivalState) || !tagEquals(baseBlockEntity, festivalBlockEntity)) {
+                    var floor = festival.floor(localX, localY, localZ);
+                    if (floor != null || !Objects.equals(baseState, festivalState) || !tagEquals(baseBlockEntity, festivalBlockEntity)) {
                         entries.add(new FestivalMapPatchEntry(
                             new BlockPos(localX, localY, localZ),
                             baseState,
                             festivalState,
                             copyOrNull(baseBlockEntity),
-                            copyOrNull(festivalBlockEntity)
+                            copyOrNull(festivalBlockEntity),
+                            floor
                         ));
                     }
                 }
@@ -126,6 +159,19 @@ public record FestivalMapPatch(
         }
         StardewCraft.LOGGER.info("[FESTIVAL_OVERLAY] Built patch {} with {} changed blocks", definition.overlayId(), entries.size());
         return new FestivalMapPatch(definition.overlayId(), definition.origin(), base.width(), base.height(), base.length(), List.copyOf(entries));
+    }
+
+    FestivalMapPatch captureBase(ServerLevel level) {
+        List<FestivalMapPatchEntry> captured = new ArrayList<>(entries.size());
+        for (FestivalMapPatchEntry entry : entries) {
+            BlockPos pos = origin.offset(entry.relativePos());
+            BlockState current = level.getBlockState(pos);
+            if (!(current.getBlock() instanceof PortalTriggerBlock)) {
+                captured.add(new FestivalMapPatchEntry(entry.relativePos(), current, entry.festivalState(),
+                    saveBlockEntity(level, pos), entry.festivalBlockEntityTag(), entry.festivalFloor()));
+            }
+        }
+        return new FestivalMapPatch(overlayId, origin, width, height, length, List.copyOf(captured));
     }
 
     public boolean isEmpty() {
@@ -149,11 +195,21 @@ public record FestivalMapPatch(
 
     static FestivalMapPatch load(CompoundTag tag) {
         int[] originArray = tag.getIntArray("Origin");
-        BlockPos origin = originArray.length >= 3 ? new BlockPos(originArray[0], originArray[1], originArray[2]) : BlockPos.ZERO;
+        if (originArray.length != 3 || tag.getInt("Width") <= 0 || tag.getInt("Height") <= 0
+            || tag.getInt("Length") <= 0 || !(tag.get("Entries") instanceof ListTag savedEntries)
+            || (!savedEntries.isEmpty() && savedEntries.getElementType() != Tag.TAG_COMPOUND)) {
+            throw new IllegalArgumentException("Incomplete festival patch");
+        }
+        BlockPos origin = new BlockPos(originArray[0], originArray[1], originArray[2]);
         List<FestivalMapPatchEntry> entries = new ArrayList<>();
-        ListTag entryList = tag.getList("Entries", Tag.TAG_COMPOUND);
-        for (int index = 0; index < entryList.size(); index++) {
-            entries.add(FestivalMapPatchEntry.load(entryList.getCompound(index)));
+        for (int index = 0; index < savedEntries.size(); index++) {
+            var entry = FestivalMapPatchEntry.load(savedEntries.getCompound(index));
+            var pos = entry.relativePos();
+            if (pos.getX() < 0 || pos.getX() >= tag.getInt("Width") || pos.getY() < 0 || pos.getY() >= tag.getInt("Height")
+                || pos.getZ() < 0 || pos.getZ() >= tag.getInt("Length")) {
+                throw new IllegalArgumentException("Festival patch entry outside saved bounds at " + pos);
+            }
+            entries.add(entry);
         }
         return new FestivalMapPatch(
             tag.getString("OverlayId"),
@@ -176,7 +232,7 @@ public record FestivalMapPatch(
         return tag == null || tag.isEmpty() ? null : tag.copy();
     }
 
-    private static boolean matchesBounds(FestivalMapOverlayDefinition definition, SchematicSnapshot snapshot) {
+    private static boolean matchesBounds(FestivalMapOverlayDefinition definition, SchematicSnapshot snapshot, int year) {
         int expectedWidth = Math.abs(definition.boundsMax().getX() - definition.boundsMin().getX()) + 1;
         int expectedHeight = Math.abs(definition.boundsMax().getY() - definition.boundsMin().getY()) + 1;
         int expectedLength = Math.abs(definition.boundsMax().getZ() - definition.boundsMin().getZ()) + 1;
@@ -184,7 +240,7 @@ public record FestivalMapPatch(
             return true;
         }
         StardewCraft.LOGGER.error("[FESTIVAL_OVERLAY] Schematic {} size mismatch for {}: expected {}x{}x{}, got {}x{}x{}",
-            definition.festivalSchematicPath(), definition.overlayId(), expectedWidth, expectedHeight, expectedLength,
+            definition.festivalSchematicPath(year), definition.overlayId(), expectedWidth, expectedHeight, expectedLength,
             snapshot.width(), snapshot.height(), snapshot.length());
         return false;
     }
@@ -198,7 +254,28 @@ public record FestivalMapPatch(
         pendingEntries.put(entry.worldPos().immutable(), entry.withImmutablePos());
     }
 
-    private static Set<BlockPos> collectTreeClearancePositions(ServerLevel level, FestivalMapOverlayDefinition definition) {
+    private static Set<BlockPos> collectTreeClearancePositions(ServerLevel level, FestivalMapOverlayDefinition definition, int year) {
+        if ("Forest-IceFestival".equals(definition.overlayId())) {
+            var trees = PrefabTreeRegistry.get(level);
+            Set<PrefabTreeInstance> touched = new HashSet<>();
+            for (var foot : IceFestivalForest.forYear(year).clearance) {
+                for (int dy = 0; dy <= 9; dy++) {
+                    var tree = trees.getByMember(foot.above(dy));
+                    if (tree != null && !tree.felled()) touched.add(tree);
+                }
+            }
+            Set<BlockPos> members = new HashSet<>();
+            for (var tree : touched) addNonAirMembers(level, tree.members(), members);
+            var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+            for (var tree : IceFestivalForest.forYear(year).trees) {
+                String prefix = "stardewcraft:" + tree.species() + "_";
+                if (!blocks.getKey(level.getBlockState(tree.root()).getBlock()).toString().equals(prefix + "root")) continue;
+                var allowed = Set.of(prefix + "root", prefix + "log", prefix + "branch", prefix + "leaves");
+                for (var cell : tree.members())
+                    if (allowed.contains(blocks.getKey(level.getBlockState(cell).getBlock()).toString())) members.add(cell);
+            }
+            return members;
+        }
         FestivalMapOverlayDefinition.TreeClearance clearance = definition.treeClearance();
         if (clearance == null || !clearance.enabled()) {
             return Set.of();
@@ -287,10 +364,11 @@ public record FestivalMapPatch(
         BlockState baseState,
         BlockState festivalState,
         CompoundTag baseBlockEntityTag,
-        CompoundTag festivalBlockEntityTag
+        CompoundTag festivalBlockEntityTag,
+        Cover floor
     ) {
         PendingPatchEntry withImmutablePos() {
-            return new PendingPatchEntry(worldPos.immutable(), baseState, festivalState, baseBlockEntityTag, festivalBlockEntityTag);
+            return new PendingPatchEntry(worldPos.immutable(), baseState, festivalState, baseBlockEntityTag, festivalBlockEntityTag, floor);
         }
 
         FestivalMapPatchEntry toEntry(BlockPos patchOrigin) {
@@ -303,7 +381,8 @@ public record FestivalMapPatch(
                 baseState,
                 festivalState,
                 baseBlockEntityTag,
-                festivalBlockEntityTag
+                festivalBlockEntityTag,
+                floor
             );
         }
     }

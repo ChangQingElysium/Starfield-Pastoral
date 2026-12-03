@@ -5,6 +5,8 @@ import com.stardew.craft.monster.*;
 import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.combat.equipment.EquipmentResolver;
 import com.stardew.craft.effect.ModMobEffects;
+import com.stardew.craft.gingerisland.IslandTigerGrove;
+import com.stardew.craft.mining.OrdinaryMineSpecialLoot;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -102,10 +104,19 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
     }
 
     public SlimeVariant variant() {
+        if (getType() == com.stardew.craft.entity.ModEntities.TIGER_SLIME.get()) return SlimeVariant.TIGER;
         return getType() == com.stardew.craft.entity.ModEntities.FROST_JELLY.get() ? SlimeVariant.FROST
                 : getType() == com.stardew.craft.entity.ModEntities.SLUDGE.get() ? SlimeVariant.SLUDGE : SlimeVariant.GREEN;
     }
     public boolean frostRush() { return entityData.get(FROST_RUSH); }
+
+    @Override public void tick() {
+        if (IslandTigerGrove.expired(this)) {
+            discard();
+            return;
+        }
+        super.tick();
+    }
     public float frostGlow(float partialTick) {
         if (!frostRush()) return 0;
         double step = ((level().getGameTime() - entityData.get(FROST_RUSH_START) + partialTick) * 3) % 14;
@@ -116,6 +127,11 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
         return offspringDefinition != null ? offspringDefinition : new ResourceLocation("stardewcraft", variant().id());
     }
     void initializeOffspring(MonsterSpawnContext context, int color) {
+        if (variant() == SlimeVariant.TIGER) {
+            offspringColor = 0xffffff;
+            initialize(context);
+            return;
+        }
         offspringColor = color;
         offspringDefinition = new ResourceLocation("stardewcraft", SlimeVariant.offspringStats(color).id());
         initialize(context);
@@ -138,10 +154,10 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
         breeding.initialize();
         boolean offspring = context.source() == MonsterSpawnContext.Source.OFFSPRING;
         entityData.set(COLOR, offspring ? offspringColor : variant().rollColor(random, floor));
-        marked = !offspring && !variant().skull(floor) && random.nextDouble() < .01 && GreenSlimeRules.canBeMarked(floor);
+        marked = !offspring && !variant().skull(floor) && random.nextDouble() < .01 && GreenSlimeRules.canBeMarked(variant() == SlimeVariant.TIGER ? 0 : floor);
         if (marked) {
             entityData.set(COLOR, variant().markedColor());
-            addTag(com.stardew.craft.mining.OrdinaryMineSpecialLoot.TAG);
+            addTag(OrdinaryMineSpecialLoot.TAG);
         }
         if (variant() == SlimeVariant.FROST) addTag("sd_tier_2");
         if (variant() == SlimeVariant.SLUDGE) addTag("sd_tier_3");
@@ -151,10 +167,19 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
             while (random.nextDouble() < .08) monsterState().addBornDrop(new ResourceLocation("stardewcraft:iridium_ore"));
             if (random.nextDouble() < .009) monsterState().addBornDrop(new ResourceLocation("stardewcraft:iridium_bar"));
         }
-        setInitialHealth(GreenSlimeRules.health(health, marked, male));
-        replaceCombatStats(MonsterStats.builder().damage(GreenSlimeRules.damage(damage, marked, male))
+        setInitialHealth(variant() == SlimeVariant.TIGER ? health : GreenSlimeRules.health(health, marked, male));
+        replaceCombatStats(MonsterStats.builder().damage(variant() == SlimeVariant.TIGER ? damage : GreenSlimeRules.damage(damage, marked, male))
                 .resilience(resilience).missChance(miss).experience(definition.experience()).build());
         syncAntenna();
+    }
+    @Override protected void onDangerousSpawn(MonsterSpawnContext context) {
+        int floor=context.floor();
+        int color;
+        if (floor<40) color=(random.nextInt(40,70)<<16)|(random.nextInt(100,190)<<8)|255;
+        else if (floor<80) color=0x00b478;
+        else if (floor<120) color=(random.nextInt(180,250)<<16)|0x1478;
+        else color=(random.nextInt(120,180)<<16)|0x14ff;
+        entityData.set(COLOR,color);
     }
     void setSourceStats(int health, int damage, int resilience) {
         setInitialHealth(health);
@@ -164,7 +189,23 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
     }
     boolean male() { return male; }
     public int antenna() { return entityData.get(ANTENNA); }
-    void syncAntenna() { entityData.set(ANTENNA, GreenSlimeRules.antenna(male, marked, breeding.adult())); }
+    @Override public boolean addTag(String tag) {
+        boolean added = super.addTag(tag);
+        if (added && OrdinaryMineSpecialLoot.TAG.equals(tag)) syncAntenna();
+        return added;
+    }
+
+    @Override public boolean removeTag(String tag) {
+        boolean removed = super.removeTag(tag);
+        if (removed && OrdinaryMineSpecialLoot.TAG.equals(tag)) syncAntenna();
+        return removed;
+    }
+
+    void syncAntenna() {
+        // Both the slime constructor and the room can award the special item.
+        // Only the constructor roll changes the body color and combat stats.
+        entityData.set(ANTENNA, GreenSlimeRules.antenna(male, getTags().contains(OrdinaryMineSpecialLoot.TAG), breeding.adult()));
+    }
     SlimeBreeding breeding() { return breeding; }
     void growth(float value) { entityData.set(GROWTH, value); }
     public float growth() { return entityData.get(GROWTH); }
@@ -175,7 +216,7 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
     void startChild() {
         marked = focused = false;
         firstGeneration = false; specialNumber = 0;
-        removeTag(com.stardew.craft.mining.OrdinaryMineSpecialLoot.TAG);
+        removeTag(OrdinaryMineSpecialLoot.TAG);
         breeding.child();
         syncAntenna();
         slipperiness = 8;
@@ -190,7 +231,7 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
         var nearest = level().getNearestPlayer(getX(), getY(), getZ(), focused ? 64 : 4,
                 p -> p instanceof net.minecraft.world.entity.player.Player player && player.isAlive()
                         && !player.isCreative() && !player.isSpectator() && !player.hasEffect(ModMobEffects.AVOID_MONSTERS.get())
-                        && hasLineOfSight(player));
+                        && sharesVolcanoRoom(player) && hasLineOfSight(player));
         if (nearest != null && (!nearest.isAlive() || nearest.isCreative() || nearest.isSpectator()
                 || nearest.hasEffect(ModMobEffects.AVOID_MONSTERS.get()))) nearest = null;
         setTarget(nearest);
@@ -301,6 +342,7 @@ public final class GreenSlimeEntity extends StardewMonsterEntity {
     @Override protected void onFinalDeath(DamageSource source) {
         breeding.stop();
         particles(24, .7F);
+        IslandTigerGrove.onFinalDeath(this, source);
     }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.MONSTER_SLIME_HIT.get(); }
     @Override protected SoundEvent getDeathSound() { return ModSounds.SLIMEDEAD.get(); }

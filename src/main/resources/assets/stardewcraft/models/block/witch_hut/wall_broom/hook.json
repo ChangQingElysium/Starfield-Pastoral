@@ -1,0 +1,151 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/witch_hut/wall_broom/broom",
+  "particle": "stardewcraft:block/surface_floor/straw_floor_particle"
+ },
+ "elements": [
+  {
+   "name": "peg",
+   "from": [
+    7,
+    2,
+    14
+   ],
+   "to": [
+    9,
+    4,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      15.5,
+      1.875,
+      15.75,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      5.0,
+      0.25,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.375,
+      5.0,
+      0.625,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.75,
+      5.0,
+      1.0,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      1.125,
+      5.0,
+      1.375,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      1.5,
+      5.0,
+      1.75,
+      5.25
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "loop",
+   "from": [
+    6,
+    2,
+    11
+   ],
+   "to": [
+    10,
+    4,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.875,
+      5.0,
+      2.375,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.5,
+      5.0,
+      2.875,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      5.0,
+      3.5,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      3.625,
+      5.0,
+      4.0,
+      5.25
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.125,
+      5.0,
+      4.625,
+      5.375
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      4.75,
+      5.0,
+      5.25,
+      5.375
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

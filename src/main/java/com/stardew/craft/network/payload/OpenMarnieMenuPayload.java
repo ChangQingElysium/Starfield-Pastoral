@@ -16,14 +16,19 @@ import java.util.List;
  * after the source-game unlock condition has been met.
  */
 @SuppressWarnings("null")
-public record OpenMarnieMenuPayload(boolean canAdoptPets) implements CustomPacketPayload {
+public record OpenMarnieMenuPayload(boolean canAdoptPets, Access access) implements CustomPacketPayload {
+
+    public enum Access { STAFFED, CATALOGUE, MONEY_BOX }
 
     public static final Type<OpenMarnieMenuPayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_marnie_menu"));
 
     public static final StreamCodec<FriendlyByteBuf, OpenMarnieMenuPayload> STREAM_CODEC = StreamCodec.of(
-        (buf, payload) -> buf.writeBoolean(payload.canAdoptPets()),
-        buf -> new OpenMarnieMenuPayload(buf.readBoolean())
+        (buf, payload) -> {
+            buf.writeBoolean(payload.canAdoptPets());
+            buf.writeEnum(payload.access());
+        },
+        buf -> new OpenMarnieMenuPayload(buf.readBoolean(), buf.readEnum(Access.class))
     );
 
     @Override
@@ -40,16 +45,31 @@ public record OpenMarnieMenuPayload(boolean canAdoptPets) implements CustomPacke
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player == null) return;
 
+        if (payload.access() != Access.STAFFED) {
+            String key = payload.access() == Access.MONEY_BOX ? "money_box" : "catalogue";
+            var note = new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
+                    List.of(Component.translatable("stardewcraft.npc.marnie.counter." + key)));
+            mc.setScreen(note.withAfterClose(() -> {
+                if (payload.access() == Access.MONEY_BOX) PacketDistributor.sendToServer(new MarnieMenuChoicePayload(0));
+                else showChoices(mc, payload.canAdoptPets());
+            }));
+            return;
+        }
+        showChoices(mc, payload.canAdoptPets());
+    }
+
+    @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
+    private static void showChoices(net.minecraft.client.Minecraft mc, boolean canAdoptPets) {
         java.util.ArrayList<Component> choices = new java.util.ArrayList<>();
         choices.add(Component.translatable("stardewcraft.npc.marnie.menu.supplies"));
         choices.add(Component.translatable("stardewcraft.npc.marnie.menu.purchase"));
-        if (payload.canAdoptPets()) choices.add(Component.translatable("pet.stardewcraft.adopt"));
+        if (canAdoptPets) choices.add(Component.translatable("pet.stardewcraft.adopt"));
         choices.add(Component.translatable("stardewcraft.npc.marnie.menu.leave"));
-        int adoptionChoice = payload.canAdoptPets() ? 2 : -1;
+        int adoptionChoice = canAdoptPets ? 2 : -1;
 
         mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createQuestionDialog(
             com.stardew.craft.client.gui.common.StardewQuestionDialogSpec.of(
-                Component.translatable("stardewcraft.npc.marnie.menu.question"),
+                Component.empty(),
                 List.copyOf(choices),
                 index -> {
                     if (index == 0 || index == 1) PacketDistributor.sendToServer(new MarnieMenuChoicePayload(index));

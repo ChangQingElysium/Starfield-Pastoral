@@ -59,7 +59,14 @@ public final class ShopStockPolicyService {
                         entry.getKey(), shopId, itemId, exception);
             }
         }
-        return DEFAULT;
+        if (("Saloon".equals(shopId) && SaloonService.isDailyDish(player, itemId))
+                || ("Traveler".equals(shopId) && !ShopRegistry.isPersonalTravelingCartItem(itemId))) {
+            return new Policy(StardewShopStockRule.Scope.FARM, StardewShopStockRule.Reset.DAY);
+        }
+        // Every finite rotating-vendor row in Shops.json uses FarmerTeam's Global stock.
+        return com.stardew.craft.festival.desert.DesertFestivalVendorService.isRotatingVendorShop(shopId)
+                ? new Policy(StardewShopStockRule.Scope.FARM, StardewShopStockRule.Reset.DAY)
+                : DEFAULT;
     }
 
     public record Policy(

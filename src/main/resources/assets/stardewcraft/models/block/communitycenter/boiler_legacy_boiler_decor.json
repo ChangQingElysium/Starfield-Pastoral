@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/common/boiler_decor",
+  "textures": {
+    "particle": "stardewcraft:block/communitycenter/boiler_particle"
+  }
+}

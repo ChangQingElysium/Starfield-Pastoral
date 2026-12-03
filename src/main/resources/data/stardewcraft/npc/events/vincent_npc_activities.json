@@ -1,0 +1,68 @@
+{
+  "event_id": "vincent:npc_activities",
+  "activities": {
+    "museum_read": {
+      "actors": [
+        "vincent"
+      ],
+      "aliases": [
+        "vincent_read_right"
+      ],
+      "bind_asset_name": false,
+      "asset": "vincent_read_right",
+      "play_clip": "animation.vincent.read_right",
+      "enter_ticks": 18,
+      "exit_ticks": 18,
+      "transition": "clips",
+      "dialogue": "stardewcraft.npc.activity.vincent_read_right",
+      "support": "cushion",
+      "enter_clip": "animation.vincent.read_right",
+      "exit_clip": "animation.vincent.read_right"
+    },
+    "sleep": {
+      "actors": [
+        "vincent"
+      ],
+      "aliases": [
+        "vincent_sleep"
+      ],
+      "bind_asset_name": false,
+      "asset": "vincent_read_right",
+      "play_clip": "animation.vincent.sleep",
+      "enter_clip": "animation.vincent.sleep",
+      "exit_clip": "animation.vincent.sleep",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "support": "bed",
+      "transition": "clips"
+    },
+    "play": {
+      "actors": [
+        "vincent"
+      ],
+      "aliases": [
+        "vincent_play"
+      ],
+      "bind_asset_name": false,
+      "asset": "vincent_read_right",
+      "play_clip": "animation.vincent.play",
+      "enter_ticks": 12,
+      "exit_ticks": 12,
+      "transition": "blend"
+    },
+    "beach": {
+      "actors": [
+        "vincent"
+      ],
+      "aliases": [
+        "vincent_beach"
+      ],
+      "bind_asset_name": false,
+      "asset": "vincent_read_right",
+      "play_clip": "animation.vincent.beach",
+      "enter_ticks": 12,
+      "exit_ticks": 12,
+      "transition": "blend"
+    }
+  }
+}

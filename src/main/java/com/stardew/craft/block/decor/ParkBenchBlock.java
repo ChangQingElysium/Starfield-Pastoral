@@ -4,6 +4,7 @@ import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.entity.seat.SofaSeatEntity;
+import com.stardew.craft.npc.runtime.NpcSupportTarget;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
@@ -124,6 +125,7 @@ public final class ParkBenchBlock extends MapDecorStaticBlock {
         BlockPos mainPos = findMainPos(level, pos, state);
         if (mainPos == null) return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (NpcSupportTarget.occupied((ServerLevel) level, mainPos)) return InteractionResult.CONSUME;
         // Vanilla subtracts the 0.6 vehicle attachment; humanoid hips are 12/16 above the feet.
         double seatOffset = 10.0 / 16.0 - 12.0 / 16.0 + PortEntities.PLAYER_VEHICLE_ATTACHMENT.y;
         SofaSeatEntity seat = SofaSeatEntity.getOrCreate((ServerLevel) level, mainPos, seatOffset);

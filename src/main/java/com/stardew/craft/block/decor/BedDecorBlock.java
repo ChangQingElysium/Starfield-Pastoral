@@ -1,7 +1,27 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
 import net.minecraft.core.BlockPos;
+import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.storage.loot.LootParams;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -42,11 +62,19 @@ public class BedDecorBlock extends MapDecorStaticBlock {
         Block.box(0.0D, 8.0D, 13.0D, 16.0D, 14.0D, 16.0D)
     ).optimize();
 
+    private record BedCell(Direction facing, CellOffset offset) {}
+    private final Map<BedCell, VoxelShape> cellShapes = new ConcurrentHashMap<>();
     private final boolean doubleBed;
+    private final boolean modelCollision;
 
     public BedDecorBlock(Properties properties, String modelId, boolean doubleBed) {
+        this(properties, modelId, doubleBed, false);
+    }
+
+    public BedDecorBlock(Properties properties, String modelId, boolean doubleBed, boolean modelCollision) {
         super(properties, modelId);
         this.doubleBed = doubleBed;
+        this.modelCollision = modelCollision;
         registerDefaultState(defaultBlockState()
             .setValue(DYED, false)
             .setValue(COLOR, WoodenChestColorPalette.defaultColorIndex()));
@@ -110,18 +138,149 @@ public class BedDecorBlock extends MapDecorStaticBlock {
         return mainPos == null ? pos : mainPos;
     }
 
-    protected boolean usesAuthoredShape() { return false; }
+    protected boolean usesAuthoredShape() { return modelCollision; }
+
+    @Override
+    protected VoxelShape shapeForPart(Direction facing, CellOffset offset) {
+        return cellShapes.computeIfAbsent(new BedCell(facing, offset), cell ->
+                Shapes.join(super.shapeForPart(cell.facing(), cell.offset()), Shapes.block(), BooleanOp.AND));
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state,level,pos,old,moved);
+        if (doubleBed && level instanceof net.minecraft.server.level.ServerLevel server
+                && server.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && mainBedCell(state) && !mainBedCell(old))
+            com.stardew.craft.farm.FarmhouseBedLocations.forDoubleBeds(server).placed(pos);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState next, boolean moved) {
+        if (doubleBed && level instanceof net.minecraft.server.level.ServerLevel server
+                && server.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && mainBedCell(state) && !mainBedCell(next))
+            com.stardew.craft.farm.FarmhouseBedLocations.forDoubleBeds(server).removed(pos);
+        super.onRemove(state,level,pos,next,moved);
+    }
+
+    private boolean mainBedCell(BlockState state) {
+        return state.is(this) && state.getValue(PART) == Part.MAIN;
+    }
+
+    public boolean isDoubleBed() { return doubleBed; }
+
+    public static boolean isPlayerBed(BlockState state) {
+        return state.getBlock() instanceof net.minecraft.world.level.block.BedBlock
+                || state.getBlock() instanceof BedDecorBlock;
+    }
+
+    @Override
+    public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, net.minecraft.world.entity.Entity sleeper) {
+        return isPlayerBed(state);
+    }
+
+    @Override
+    public Direction getBedDirection(BlockState state, LevelReader level, BlockPos pos) {
+        return state.getValue(FACING).getOpposite();
+    }
+
+    @Override
+    public void setBedOccupied(BlockState state, Level level, BlockPos pos, LivingEntity sleeper, boolean occupied) {
+        // Each sleeper already stores its chosen pillow. Two people can use opposite pillows.
+    }
+
+    @Override
+    public Optional<net.minecraft.world.phys.Vec3> getRespawnPosition(BlockState state, EntityType<?> type,
+            LevelReader level, BlockPos pos, float yaw, LivingEntity sleeper) {
+        if (!isPlayerBed(state) || !level.dimensionType().bedWorks()) return Optional.empty();
+        return BedBlock.findStandUpPosition(type, level, pos, getBedDirection(state, level, pos), yaw);
+    }
+
+    @Override
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        // The valley uses farm permissions, the overnight vote and the Stardew calendar.
+        if (level.dimension() != Level.OVERWORLD || !isPlayerBed(state)) {
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        BlockPos pillow = sleepAnchor(level, pos, state);
+        if (pillowInUse(level, pillow)) {
+            player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
+        } else {
+            player.startSleepInBed(pillow).ifLeft(problem -> {
+                if (problem.getMessage() != null) player.displayClientMessage(problem.getMessage(), true);
+            });
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    public static boolean hasSleepingPlayer(Level level, BlockPos pillow) {
+        return !level.getEntitiesOfClass(Player.class, new AABB(pillow).inflate(2),
+                player -> player.getSleepingPos().filter(pillow::equals).isPresent()).isEmpty();
+    }
+
+    public boolean pillowInUse(Level level, BlockPos pillow) {
+        if (hasSleepingPlayer(level, pillow)) return true;
+        var nearby = new AABB(pillow).inflate(2);
+        return this instanceof ChildBedBlock && !level.getEntitiesOfClass(
+                com.stardew.craft.npc.runtime.CribInfant.class, nearby, child -> child.reservesChildBed(pillow)).isEmpty();
+    }
 
     public double sleepYOffset() { return SLEEP_Y_OFFSET; }
 
-    /** The clicked lane selects a sleeper in double beds; all cells share one main block. */
+    public net.minecraft.world.phys.Vec3 sleepPosition(BlockPos pos, BlockState state) {
+        return net.minecraft.world.phys.Vec3.atBottomCenterOf(pos).add(0, sleepYOffset(), 0);
+    }
+
+    protected int pillowRow() { return 1; }
+    protected int secondPillowColumn() { return doubleBed ? -1 : 0; }
+
+    /** Shared by player clicks and the spouse sleep action. Coordinates rotate with the placed bed. */
+    public BlockPos pillowCell(BlockPos main, Direction facing, boolean second) {
+        var offset = new CellOffset(second ? secondPillowColumn() : 0, 0, pillowRow()).rotateY(facing);
+        return main.offset(offset.dx(), 0, offset.dz());
+    }
+
     public BlockPos sleepAnchor(BlockGetter level, BlockPos pos, BlockState state) {
-        BlockPos main = resolveMainPos(level, pos, state);
-        Direction facing = state.getValue(FACING);
-        CellOffset clicked = new CellOffset(pos.getX() - main.getX(), 0, pos.getZ() - main.getZ()).unrotateY(facing);
-        CellOffset head = new CellOffset(doubleBed && clicked.dx() < 0 ? -1 : 0, 0, 1).rotateY(facing);
-        BlockPos target = main.offset(head.dx(), head.dy(), head.dz());
-        return level.getBlockState(target).is(this) ? target : main;
+        var main = resolveMainPos(level,pos,state);
+        var facing = state.getValue(FACING);
+        var clicked = new CellOffset(pos.getX()-main.getX(),0,pos.getZ()-main.getZ()).unrotateY(facing);
+        int column = secondPillowColumn();
+        boolean second = column < 0 ? clicked.dx() <= column : column > 0 && clicked.dx() >= column;
+        var target = pillowCell(main,facing,second);
+        var head = level.getBlockState(target);
+        return head.is(this) && head.getValue(FACING)==facing && main.equals(findMainPos(level,target,head)) ? target : main;
+    }
+
+    private ItemStack packed(BlockState state) {
+        ItemStack item = new ItemStack(this);
+        if (state.getValue(DYED)) {
+            PortItemData.set(item, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(DYED, state).with(COLOR, state));
+        }
+        return item;
+    }
+
+    public static int itemColorIndex(ItemStack stack) {
+        var properties = PortItemData.getOrDefault(stack, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        if (!Boolean.TRUE.equals(properties.get(DYED))) return -1;
+        Integer color = properties.get(COLOR);
+        return color == null ? WoodenChestColorPalette.defaultColorIndex() : color;
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        return packed(level.getBlockState(resolveMainPos(level, pos, state)));
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return state.getValue(PART) == Part.MAIN ? List.of(packed(state)) : List.of();
+    }
+
+    @Override
+    protected ItemStack extensionRemovalDrop(Level level, BlockPos root) {
+        return packed(level.getBlockState(root));
     }
 
     public int currentColor(BlockGetter level, BlockPos pos, BlockState state) {

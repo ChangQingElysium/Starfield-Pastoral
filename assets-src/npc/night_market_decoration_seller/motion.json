@@ -1,0 +1,16 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.2,
+  "durationMin": 0.15,
+  "durationMax": 0.19,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.65,
+  "requiredClips": [
+    "animation.night_market_decoration_seller.idle",
+    "animation.night_market_decoration_seller.blink",
+    "animation.night_market_decoration_seller.unpack",
+    "animation.night_market_decoration_seller.rise",
+    "animation.night_market_decoration_seller.show"
+  ]
+}

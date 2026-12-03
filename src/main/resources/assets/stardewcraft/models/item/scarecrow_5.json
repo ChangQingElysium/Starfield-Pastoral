@@ -1,3 +1,7 @@
 {
-  "parent": "stardewcraft:block/scarecrow/5"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/scarecrow_5",
+    "particle": "stardewcraft:item/scarecrow_5"
+  }
 }

@@ -143,6 +143,11 @@ public final class OptionalIntegrationCheck {
     }
 
     private static void checkDoorRendererFields() throws Exception {
+        String map = EMB + "render/chunk/map/";
+        require(findMethod(node(map + "ChunkTrackerHolder"), "get", "(Lnet/minecraft/client/multiplayer/ClientLevel;)L" + map + "ChunkTracker;") != null, "Missing remote chunk tracker");
+        for (String method : List.of("onChunkStatusAdded", "onChunkStatusRemoved")) {
+            require(findMethod(node(map + "ChunkTracker"), method, "(III)V") != null, "Missing tracker method " + method);
+        }
         require(findMethod(node(EMB + "world/WorldRendererExtended"), "sodium$getWorldRenderer", "()L" + EMB + "render/SodiumWorldRenderer;") != null, "Missing world renderer extension");
         require(findMethod(node(EMB + "render/SodiumWorldRenderer"), "scheduleTerrainUpdate", "()V") != null, "Missing terrain dirty hook");
         field(node(EMB + "render/SodiumWorldRenderer"), "renderSectionManager", "L" + EMB + "render/chunk/RenderSectionManager;");

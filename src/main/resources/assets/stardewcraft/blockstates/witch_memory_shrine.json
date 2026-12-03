@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/shrine"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/shrine",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/shrine",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/shrine",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    }
+  }
+}

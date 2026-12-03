@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 
 public class SkyBlueTableclothItem extends SimpleStardewItem {
     public SkyBlueTableclothItem(Properties properties) {
-        super("stardewcraft.type.furniture", -1, properties);
+        super("stardewcraft.type.furniture_accessory", -1, properties);
     }
 
     @Override

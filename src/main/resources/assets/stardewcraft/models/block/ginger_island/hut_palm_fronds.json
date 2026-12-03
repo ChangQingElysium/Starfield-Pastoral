@@ -1,0 +1,21 @@
+{
+  "parent": "stardewcraft:block/ginger_island/island_broadleaf_rosette",
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/island_broadleaf_rosette_particle"
+  },
+  "transform": {
+    "origin": [
+      0.5,
+      0,
+      0.5
+    ],
+    "rotation": {
+      "z": 14
+    },
+    "translation": [
+      0,
+      0.37,
+      0
+    ]
+  }
+}

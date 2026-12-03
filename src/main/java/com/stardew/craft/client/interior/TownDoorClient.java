@@ -36,8 +36,15 @@ public final class TownDoorClient {
 
     private TownDoorClient() {}
 
+    public static boolean isPamHouseInstalled() {
+        return doors.stream().anyMatch(door ->
+                TownDoorDefinitions.isPamHouseConnection(door.id(), door.connection()));
+    }
+
     public static void register(IEventBus bus) {
         bus.addListener(TownDoorComposite::registerReloadListener);
+        // A slow frame can span several movement ticks, including the entire door threshold.
+        MinecraftForge.EVENT_BUS.addListener((com.stardew.craft.port.net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> checkCrossing());
         TownDoorNetwork.receiveState = state -> {
             ClientLevel current = Minecraft.getInstance().level;
             if (current != level) resetLevel(current);
@@ -56,6 +63,7 @@ public final class TownDoorClient {
 
             for (TownDoorNetwork.DoorState old : doors) {
                 TownDoorNetwork.DoorState next = incoming.get(old.id());
+                if (next == null && TownDoorDefinitions.isFarmhouse(old.id())) LAST_REVISIONS.remove(old.id());
                 if (next == null || !old.equals(next)) RENDERER.invalidateDoor(old.id());
             }
             for (TownDoorNetwork.DoorState door : state.doors()) {
@@ -69,11 +77,15 @@ public final class TownDoorClient {
                 applyDoorBlockState(current, door);
             }
             doors = state.doors();
+            if (doors.stream().noneMatch(door -> door.open() && TownDoorDefinitions.isCabin(door.id())))
+                CabinChunkRenderHooks.release();
             if (doors.stream().noneMatch(TownDoorNetwork.DoorState::open)) previousFeet = null;
         };
         TownDoorNetwork.receiveAck = ack -> {
             PENDING.removeIf(id -> id <= ack.sequence());
-            if (!ack.accepted()) {
+            if (ack.accepted()) {
+                com.stardew.craft.client.sound.StardewMusicManager.leaveSamBoombox();
+            } else {
                 PENDING.clear();
                 previousFeet = null;
                 awaitingCorrection = true;
@@ -102,10 +114,11 @@ public final class TownDoorClient {
     /** Applies the authoritative pair state immediately, closing the gap before block packets arrive. */
     private static void applyDoorBlockState(ClientLevel current, TownDoorNetwork.DoorState door) {
         if (current == null) return;
-        TownDoorDefinitions.Definition definition = TownDoorDefinitions.ALL.stream()
-                .filter(candidate -> candidate.id() == door.id())
-                .findFirst().orElse(null);
+        TownDoorDefinitions.Definition definition = TownDoorDefinitions.forConnection(door.id(), door.connection());
         if (definition == null) return;
+        if (current.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION)
+            definition = definition.translated(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(current,
+                    net.minecraft.core.BlockPos.containing(door.connection().outside())));
         for (net.minecraft.core.BlockPos pos : definition.outsideDoors()) applyDoorHalf(current, pos, door.open());
         for (net.minecraft.core.BlockPos pos : definition.insideDoors()) applyDoorHalf(current, pos, door.open());
     }
@@ -118,32 +131,32 @@ public final class TownDoorClient {
     private static void applyDoorState(ClientLevel level, net.minecraft.core.BlockPos pos, boolean open) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DoorBlock)) return;
-        BlockState updated = state.setValue(DoorBlock.OPEN, open).setValue(DoorBlock.POWERED, false);
+        BlockState updated = state.setValue(DoorBlock.OPEN, open);
         if (updated != state) level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
 
     /** Runs before the outer render updates its camera and visibility state. */
     public static void beforeRender(DeltaTracker delta) {
         if (suppressBlockOverlayFrames > 0) suppressBlockOverlayFrames--;
-        beforeCamera(delta);
+        checkCrossing();
     }
 
     /** Allocates and clears the stencil immediately before the outer world starts drawing. */
     public static void prepareFrame() {
         Minecraft mc = Minecraft.getInstance();
         if (!doors.isEmpty() && mc.player != null && mc.level != null
-                && mc.level.dimension().equals(ModDimensions.STARDEW_VALLEY)) {
+                && (com.stardew.craft.gingerisland.VolcanoPassages.portalWorld(mc.level) || mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD)) {
             RENDERER.prepareFrame(doors);
         }
     }
 
     /** Pre-camera traversal order adapted from Immersive Portals (Apache-2.0). */
-    private static void beforeCamera(DeltaTracker delta) {
+    private static void checkCrossing() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != level) resetLevel(mc.level);
         if (mc.player == null || doors.isEmpty() || awaitingCorrection
                 || mc.isPaused() || mc.getCameraEntity() != mc.player || mc.player.isPassenger() || mc.player.isVehicle()
-                || !mc.level.dimension().equals(ModDimensions.STARDEW_VALLEY)) {
+                || !(com.stardew.craft.gingerisland.VolcanoPassages.portalWorld(mc.level) || mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD)) {
             previousFeet = null;
             return;
         }
@@ -158,16 +171,20 @@ public final class TownDoorClient {
                     if (!(entering ? door.enter() : door.exit())) continue;
                     if (!door.connection().crosses(previousFeet, physical,
                             player.getBbWidth(), player.getBbHeight(), entering)) continue;
-                    Vec3 destination = door.connection().movementDestination(mc.level, player, physical, entering);
-                    if (destination == null) continue;
-                    Vec3 shift = destination.subtract(physical);
+                    var target = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(door.connection().destination(entering)));
+                    boolean needsSync = TownDoorDefinitions.isCabin(door.id())
+                            && mc.level.getChunkSource().getChunk(target.x,target.z,false)==null;
+                    Vec3 destination = needsSync ? null : door.connection().movementDestination(mc.level, player, physical, entering);
+                    if (destination == null && !needsSync) continue;
                     int id = ++sequence;
                     PacketDistributor.sendToServer(new TownDoorNetwork.Cross(id, door.id(), door.revision(),
-                            entering, previousFeet, physical));
+                            entering, previousFeet, physical, needsSync));
                     PENDING.addLast(id);
-                    player.setPos(physical.add(shift));
-                    player.xo += shift.x; player.yo += shift.y; player.zo += shift.z;
-                    player.xOld += shift.x; player.yOld += shift.y; player.zOld += shift.z;
+                    if (needsSync) {
+                        awaitingCorrection = true;
+                        break crossing;
+                    }
+                    door.connection().movePlayer(player, destination, entering);
                     suppressBlockOverlayFrames = 5;
                     RENDERER.onClientTeleport(door.id());
                     physical = destination;
@@ -189,7 +206,7 @@ public final class TownDoorClient {
         if (suppressBlockOverlayFrames > 0) return true;
         Minecraft mc = Minecraft.getInstance();
         if (doors.isEmpty() || mc.player == null || mc.level == null
-                || !mc.level.dimension().equals(ModDimensions.STARDEW_VALLEY)) return false;
+                || !(com.stardew.craft.gingerisland.VolcanoPassages.portalWorld(mc.level) || mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD)) return false;
         Vec3 eye = mc.player.getEyePosition(com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(true));
         for (TownDoorNetwork.DoorState door : doors) {
             if (!door.open()) continue;
@@ -197,8 +214,8 @@ public final class TownDoorClient {
                 boolean entering = side == 0;
                 Vec3 center = door.connection().origin(entering);
                 if (Math.abs(door.connection().distance(eye, entering)) <= .35
-                        && Math.abs(eye.x - center.x) <= door.connection().width() * .5 + .2
-                        && Math.abs(eye.y - center.y) <= 1.2) return true;
+                        && Math.abs(door.connection().lateralOffset(eye, center, entering)) <= door.connection().width() * .5 + .2
+                        && Math.abs(eye.y - center.y) <= door.connection().halfHeight() + .2) return true;
             }
         }
         return false;
@@ -214,24 +231,24 @@ public final class TownDoorClient {
         Vec3 crossing = from.lerp(to, portal.fraction());
         if (hit.getType() != net.minecraft.world.phys.HitResult.Type.MISS
                 && hit.getLocation().distanceToSqr(from) < crossing.distanceToSqr(from) - 1e-5) return hit;
-        Vec3 shift = portal.door().connection().translation(portal.entering());
-        Vec3 start = crossing.add(shift).add(to.subtract(from).normalize().scale(.001));
-        var remote = world.clip(new net.minecraft.world.level.ClipContext(start, to.add(shift),
+        var link = portal.door().connection();
+        boolean entering = portal.entering();
+        Vec3 start = link.mapPoint(crossing.add(to.subtract(from).normalize().scale(.001)), entering);
+        var remote = world.clip(new net.minecraft.world.level.ClipContext(start, link.mapPoint(to, entering),
                 net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE,
                 Minecraft.getInstance().player));
-        Vec3 translated = remote.getLocation().subtract(shift);
+        Vec3 translated = link.mapPoint(remote.getLocation(), !entering);
         return remote.getType() == net.minecraft.world.phys.HitResult.Type.MISS
                 ? net.minecraft.world.phys.BlockHitResult.miss(translated, remote.getDirection(), remote.getBlockPos())
                 : new net.minecraft.world.phys.BlockHitResult(translated, remote.getDirection(), remote.getBlockPos(), remote.isInside());
     }
 
-    public static Vec3 cameraPosition(Vec3 camera) {
+    public static CameraCrossing thirdPersonCrossing(Vec3 camera) {
         Minecraft mc = Minecraft.getInstance();
         if (doors.isEmpty() || mc.player == null || mc.options.getCameraType().isFirstPerson()
-                || mc.getCameraEntity() != mc.player) return camera;
+                || mc.getCameraEntity() != mc.player) return null;
         Vec3 eye = mc.player.getEyePosition(com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(true));
-        CameraCrossing portal = nearestCameraCrossing(eye, camera);
-        return portal == null ? camera : camera.add(portal.door().connection().translation(portal.entering()));
+        return nearestCameraCrossing(eye, camera);
     }
 
     private static CameraCrossing nearestCameraCrossing(Vec3 from, Vec3 to) {
@@ -255,8 +272,8 @@ public final class TownDoorClient {
         if (before <= 0 || after >= 0) return Double.NaN;
         double fraction = before / (before - after);
         Vec3 point = from.lerp(to, fraction), center = door.connection().origin(entering);
-        return Math.abs(point.x - center.x) <= door.connection().width() * .5
-                && Math.abs(point.y - center.y) <= 1 ? fraction : Double.NaN;
+        return Math.abs(door.connection().lateralOffset(point, center, entering)) <= door.connection().width() * .5
+                && Math.abs(point.y - center.y) <= door.connection().halfHeight() ? fraction : Double.NaN;
     }
 
     public static void renderPortal(DeltaTracker delta, long finishNanoTime, Camera camera,
@@ -264,7 +281,7 @@ public final class TownDoorClient {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != level) resetLevel(mc.level);
         if (!doors.isEmpty() && mc.player != null && mc.level != null
-                && mc.level.dimension().equals(ModDimensions.STARDEW_VALLEY)) {
+                && (com.stardew.craft.gingerisland.VolcanoPassages.portalWorld(mc.level) || mc.level.dimension() == net.minecraft.world.level.Level.OVERWORLD)) {
             RENDERER.render(delta, finishNanoTime, camera, view, projection);
         }
     }
@@ -277,5 +294,5 @@ public final class TownDoorClient {
         RENDERER.close();
     }
 
-    private record CameraCrossing(TownDoorNetwork.DoorState door, boolean entering, double fraction) {}
+    public record CameraCrossing(TownDoorNetwork.DoorState door, boolean entering, double fraction) {}
 }

@@ -1,12 +1,96 @@
 {
-  "variants": {
-    "part=main,facing=north": { "model": "stardewcraft:decor/common/computer_1" },
-    "part=main,facing=east": { "model": "stardewcraft:decor/common/computer_1", "y": 90 },
-    "part=main,facing=south": { "model": "stardewcraft:decor/common/computer_1", "y": 180 },
-    "part=main,facing=west": { "model": "stardewcraft:decor/common/computer_1", "y": 270 },
-    "part=extension,facing=north": { "model": "stardewcraft:block/decor/extensions/computer_1_extension_empty" },
-    "part=extension,facing=east": { "model": "stardewcraft:block/decor/extensions/computer_1_extension_empty" },
-    "part=extension,facing=south": { "model": "stardewcraft:block/decor/extensions/computer_1_extension_empty" },
-    "part=extension,facing=west": { "model": "stardewcraft:block/decor/extensions/computer_1_extension_empty" }
-  }
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/computer_reuse",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "mousepad": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/mousepad",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/computer_reuse",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "mousepad": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/mousepad",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/computer_reuse",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "mousepad": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/mousepad",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/computer_reuse",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "mousepad": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/mousepad",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/joja/computer_extension_empty"
+      }
+    }
+  ]
 }

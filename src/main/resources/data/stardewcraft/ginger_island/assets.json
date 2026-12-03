@@ -75,13 +75,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_hut_container_tall",
-      "model": "stardewcraft:block/ginger_island/hut_container_tall",
-      "kind": "decor",
-      "type": "furniture",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_hut_grass_bedding",
       "model": "stardewcraft:block/ginger_island/hut_grass_bedding",
       "kind": "decor",
@@ -114,20 +107,6 @@
       "kind": "decor",
       "type": "natural_rock",
       "placement_mode": "floor"
-    },
-    {
-      "id": "ginger_dig_ammonite_relief",
-      "model": "stardewcraft:block/ginger_island/dig_ammonite_relief",
-      "kind": "decor",
-      "type": "natural_rock",
-      "placement_mode": "wall"
-    },
-    {
-      "id": "ginger_dig_fossil_fragments",
-      "model": "stardewcraft:block/ginger_island/dig_fossil_fragments",
-      "kind": "decor",
-      "type": "natural_rock",
-      "placement_mode": "wall"
     },
     {
       "id": "ginger_field_office_fossil_backing",
@@ -270,13 +249,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_island_red_cooker",
-      "model": "stardewcraft:block/ginger_island/island_red_cooker",
-      "kind": "kitchen",
-      "type": "utility",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_stove_fireplace",
       "model": "stardewcraft:block/ginger_island/stove_fireplace",
       "kind": "fireplace",
@@ -354,13 +326,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_birdie_hut",
-      "model": "stardewcraft:block/ginger_island/birdie_hut",
-      "kind": "decor",
-      "type": "building",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_buried_pebble_ring",
       "model": "stardewcraft:block/ginger_island/buried_pebble_ring",
       "kind": "decor",
@@ -402,13 +367,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_island_sand_cross",
-      "model": "stardewcraft:block/ginger_island/island_sand_cross",
-      "kind": "decor",
-      "type": "natural_ground",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_island_sand_dots",
       "model": "stardewcraft:block/ginger_island/island_sand_dots",
       "kind": "decor",
@@ -431,16 +389,9 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_captain_cabin_shell",
-      "model": "stardewcraft:block/ginger_island/captain_cabin_shell",
-      "kind": "decor",
-      "type": "building",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_crystal_cave_brazier",
       "model": "stardewcraft:block/ginger_island/crystal_cave_brazier",
-      "kind": "decor",
+      "kind": "puzzle_brazier",
       "type": "furniture",
       "placement_mode": "floor"
     },
@@ -476,13 +427,6 @@
       "model": "stardewcraft:block/ginger_island/sand_duggy_hole",
       "kind": "decor",
       "type": "natural_ground",
-      "placement_mode": "floor"
-    },
-    {
-      "id": "ginger_island_shipwreck",
-      "model": "stardewcraft:block/ginger_island/island_shipwreck",
-      "kind": "decor",
-      "type": "building",
       "placement_mode": "floor"
     },
     {
@@ -578,13 +522,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_mermaid_performance_rock",
-      "model": "stardewcraft:block/ginger_island/mermaid_performance_rock",
-      "kind": "decor",
-      "type": "natural_rock",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_pirate_bar_assembly",
       "model": "stardewcraft:block/ginger_island/pirate_bar_assembly",
       "kind": "decor",
@@ -604,20 +541,6 @@
       "kind": "decor",
       "type": "furniture",
       "placement_mode": "floor"
-    },
-    {
-      "id": "ginger_pirate_cannon",
-      "model": "stardewcraft:block/ginger_island/pirate_cannon",
-      "kind": "decor",
-      "type": "furniture",
-      "placement_mode": "floor"
-    },
-    {
-      "id": "ginger_pirate_dartboard",
-      "model": "stardewcraft:block/ginger_island/pirate_dartboard",
-      "kind": "decor",
-      "type": "furniture",
-      "placement_mode": "wall"
     },
     {
       "id": "ginger_pirate_skull_flag",
@@ -700,13 +623,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_volcano_rib_arch",
-      "model": "stardewcraft:block/ginger_island/volcano_rib_arch",
-      "kind": "decor",
-      "type": "natural_rock",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_caldera_forge",
       "model": "stardewcraft:block/ginger_island/caldera_forge",
       "kind": "forge",
@@ -766,13 +682,6 @@
       "model": "stardewcraft:block/ginger_island/volcano_dwarf_slab",
       "kind": "decor",
       "type": "building",
-      "placement_mode": "floor"
-    },
-    {
-      "id": "ginger_volcano_magma_cap",
-      "model": "stardewcraft:block/ginger_island/volcano_magma_cap",
-      "kind": "decor",
-      "type": "forage",
       "placement_mode": "floor"
     },
     {
@@ -880,6 +789,13 @@
       "placement_mode": "floor"
     },
     {
+      "id": "ginger_qi_cat",
+      "model": "stardewcraft:block/ginger_island/qi_cat",
+      "kind": "decor",
+      "type": "utility",
+      "placement_mode": "floor"
+    },
+    {
       "id": "ginger_qi_computer_desk",
       "model": "stardewcraft:block/ginger_island/qi_computer_desk",
       "kind": "decor",
@@ -933,13 +849,6 @@
       "model": "stardewcraft:block/ginger_island/foliage_print",
       "kind": "decor",
       "type": "furniture_painting",
-      "placement_mode": "wall"
-    },
-    {
-      "id": "ginger_lifesaver",
-      "model": "stardewcraft:block/ginger_island/lifesaver",
-      "kind": "decor",
-      "type": "furniture",
       "placement_mode": "wall"
     },
     {
@@ -1003,7 +912,7 @@
     {
       "id": "ginger_jungle_torch",
       "model": "stardewcraft:block/ginger_island/jungle_torch",
-      "kind": "decor",
+      "kind": "jungle_torch",
       "type": "furniture",
       "placement_mode": "floor"
     },
@@ -1175,19 +1084,6 @@
       "placement_mode": "floor"
     },
     {
-      "id": "ginger_resort_roof",
-      "model": "stardewcraft:block/ginger_island/resort_roof_state_0",
-      "kind": "state_decor",
-      "type": "building",
-      "state_property": "variant",
-      "state_models": {
-        "0": "stardewcraft:block/ginger_island/resort_roof_state_0",
-        "1": "stardewcraft:block/ginger_island/resort_roof_state_1"
-      },
-      "state_role": "appearance",
-      "placement_mode": "floor"
-    },
-    {
       "id": "ginger_willy_boat",
       "model": "stardewcraft:block/ginger_island/willy_boat_state_false",
       "kind": "state_decor",
@@ -1219,7 +1115,6 @@
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump",
       "kind": "decor",
       "type": "natural_grass",
-      "passable": true,
       "placement_mode": "floor"
     },
     {
@@ -1254,6 +1149,35 @@
         "palm_trapdoor",
         "palm_coconut_block"
       ]
+    },
+    {
+      "id": "ginger_south_palm_cliff",
+      "model": "stardewcraft:block/ginger_island/south_palm_cliff_mount",
+      "kind": "decor",
+      "type": "natural_grass",
+      "placement_mode": "wall"
+    },
+    {
+      "id": "ginger_gourmand_hanging_globe",
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "kind": "state_decor",
+      "type": "furniture",
+      "state_property": "variant",
+      "state_models": {
+        "0": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+        "1": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small"
+      },
+      "state_role": "appearance",
+      "placement_mode": "ceiling",
+      "passable": true
+    },
+    {
+      "id": "ginger_gourmand_cave_plant",
+      "model": "stardewcraft:block/ginger_island/gourmand_cave_plant",
+      "kind": "decor",
+      "type": "natural_grass",
+      "passable": true,
+      "placement_mode": "floor"
     }
   ]
 }

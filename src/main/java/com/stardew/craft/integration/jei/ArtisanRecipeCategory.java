@@ -101,13 +101,13 @@ public final class ArtisanRecipeCategory implements IRecipeCategory<ArtisanJeiRe
 
         for (int i = 0; i < recipe.inputs().size(); i++) {
             int x = i == 0 ? positions.primaryInputX() : positions.auxiliaryInputX();
-            CommonGuiTextures.drawItemSlot18(graphics, x - 1, positions.slotY() - 1, 1.0F);
+            JeiDrawHelper.slot(graphics, x - 1, positions.slotY() - 1, 1.0F);
         }
-        CommonGuiTextures.drawItemSlot18(graphics,
+        JeiDrawHelper.slot(graphics,
                 positions.machineX() - 1, positions.slotY() - 1, 1.0F);
         for (int i = 0; i < recipe.outputs().size(); i++) {
             int x = positions.outputX() + i * 22;
-            CommonGuiTextures.drawItemSlot18(graphics, x - 1, positions.slotY() - 1, 1.0F);
+            JeiDrawHelper.slot(graphics, x - 1, positions.slotY() - 1, 1.0F);
         }
 
         drawFlow(graphics, font, recipe, positions);

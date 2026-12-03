@@ -1,6 +1,7 @@
 {
   "event_id": "location_graph",
   "edges": [
+    { "from": "mountain", "to": "leotreehouse", "via_outdoor": "leo_mountain_arrival", "via_indoor": "leo_tree_inside", "mode": "walk_warp" },
     { "from": "town",              "to": "seedshop",         "via_outdoor": "seedshop_outdoor_door",   "via_indoor": "seedshop_indoor_entry",  "mode": "walk_warp" },
     { "from": "town",              "to": "saloon",            "via_outdoor": "saloon_outdoor_door",     "via_indoor": "saloon_indoor_entry",    "mode": "walk_warp" },
     { "from": "town",              "to": "manorhouse",        "via_outdoor": "manorhouse_outdoor_door", "via_indoor": "manorhouse_indoor_entry","mode": "walk_warp" },
@@ -11,22 +12,26 @@
     { "from": "town",              "to": "joshhouse",         "via_outdoor": "joshhouse_outdoor_door",  "via_indoor": "joshhouse_indoor_entry", "mode": "walk_warp" },
     { "from": "town",              "to": "trailer",           "via_outdoor": "trailer_outdoor_door",    "via_indoor": "trailer_indoor_entry",   "mode": "walk_warp" },
     { "from": "town",              "to": "samhouse",          "via_outdoor": "samhouse_outdoor_door",   "via_indoor": "samhouse_indoor_entry",  "mode": "walk_warp" },
+    { "from": "town",              "to": "communitycenter_restored", "via_outdoor": "communitycenter_outer", "via_indoor": "restored_center_entry", "mode": "walk_warp" },
     { "from": "town",              "to": "communitycenter",   "via_outdoor": "communitycenter_outer",  "via_indoor": "",                      "mode": "walk" },
     { "from": "town",              "to": "beach",             "via_outdoor": "",                       "via_indoor": "",                      "mode": "walk" },
-    { "from": "town",              "to": "busstop",           "via_outdoor": "",                       "via_indoor": "",                      "mode": "walk" },
+    { "from": "town", "to": "busstop", "mode": "walk", "via_points": ["town_west_road_corner", "town_busstop_east_turn", "town_busstop_east_path", "town_busstop_south_gate"] },
     { "from": "town",              "to": "mountain",          "via_outdoor": "",                       "via_indoor": "",                      "mode": "walk" },
     { "from": "town",              "to": "elliotthouse",      "via_outdoor": "elliotthouse_outdoor_door","via_indoor": "elliotthouse_indoor_entry","mode": "walk_warp" },
+    { "from": "mountain", "to": "tent", "mode": "walk", "via_points": ["sciencehouse_outdoor_door", "leo_tree_path"] },
     { "from": "mountain",          "to": "sciencehouse",      "via_outdoor": "sciencehouse_outdoor_door","via_indoor": "sciencehouse_indoor_entry","mode": "walk_warp" },
     { "from": "mountain",          "to": "sebastianroom",     "via_outdoor": "sciencehouse_outdoor_door","via_indoor": "sciencehouse_indoor_entry","mode": "walk_warp" },
     { "from": "mountain",          "to": "adventurer_guild",  "via_outdoor": "adventurer_guild_outdoor_door", "via_indoor": "adventurer_guild_indoor_entry", "mode": "walk_warp" },
+    { "from": "railroad", "to": "bathhouse_menslocker", "mode": "walk", "via_points": ["spa_front_approach", "spa_east_lobby", "spa_east_landing", "spa_gym_door", "spa_gym_aisle"] },
     { "from": "mountain",          "to": "railroad",          "via_outdoor": "",                       "via_indoor": "",                      "mode": "walk" },
-    { "from": "busstop",           "to": "forest",            "via_outdoor": "",                       "via_indoor": "",                      "mode": "walk" },
+    { "from": "town", "to": "forest", "mode": "walk" },
+    { "from": "busstop", "to": "forest", "mode": "walk", "via_points": ["town_busstop_south_gate", "town_busstop_east_path", "town_busstop_east_turn", "town_west_road_corner", "town_willow_lane_junction", "forest_willow_lane_road", "forest_ranch_south_road"] },
     { "from": "forest",            "to": "animalshop",        "via_outdoor": "animalshop_outdoor_door", "via_indoor": "animalshop_indoor_entry","mode": "walk_warp" },
     { "from": "forest",            "to": "leahhouse",         "via_outdoor": "leahhouse_outdoor_door",  "via_indoor": "leahhouse_indoor_entry", "mode": "walk_warp" },
     { "from": "forest",            "to": "wizard_tower",      "via_outdoor": "wizard_tower_outdoor_door", "via_indoor": "wizard_tower_indoor_entry", "mode": "walk_warp" },
     { "from": "town",              "to": "jojamart",          "via_outdoor": "joja_mart_outdoor_door",  "via_indoor": "joja_mart_indoor_entry", "mode": "walk_warp" },
     { "from": "busstop",           "to": "desert",            "via_outdoor": "desert_bus_town_depart",  "via_indoor": "desert_bus_arrival",      "reverse_via_outdoor": "desert_bus_return_depart", "reverse_via_indoor": "desert_bus_town_arrival", "mode": "walk_warp" },
-    { "from": "busstop",           "to": "oasis",             "via_outdoor": "oasis_outdoor_door",      "via_indoor": "oasis_indoor_entry",     "mode": "walk_warp" },
+    { "from": "desert",            "to": "oasis",             "via_outdoor": "oasis_outdoor_door",      "via_indoor": "oasis_indoor_entry",     "mode": "walk_warp" },
     { "from": "beach",             "to": "fishshop",          "via_outdoor": "fishshop_outer",         "via_indoor": "fishshop_indoor_entry",  "mode": "walk_warp" }
   ]
 }

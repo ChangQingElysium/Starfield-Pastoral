@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "stardewcraft:item/ginger_island/original_F_1614",
+    "layer0": "stardewcraft:item/ginger_island/original_f_1614",
     "particle": "stardewcraft:block/ginger_island/basic_window_particle"
   },
   "display": {

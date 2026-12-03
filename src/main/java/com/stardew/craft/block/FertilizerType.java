@@ -16,7 +16,11 @@ public enum FertilizerType implements StringRepresentable {
     DELUXE_RETAINING_SOIL("deluxe_retaining_soil", 0, 1.0f, 0.0f, true),
     SPEED_GRO("speed_gro", 0, 0.0f, 0.10f, true),
     DELUXE_SPEED_GRO("deluxe_speed_gro", 0, 0.0f, 0.25f, true),
-    HYPER_SPEED_GRO("hyper_speed_gro", 0, 0.0f, 0.33f, true);
+    HYPER_SPEED_GRO("hyper_speed_gro", 0, 0.0f, 0.33f, true),
+    TREE_FERTILIZER("tree_fertilizer", 0, 0.0f, 0.0f, true);
+
+    /** The original dirt atlas uses its basic fertilizer sprite for tree fertilizer. */
+    public FertilizerType surface() { return this == TREE_FERTILIZER ? BASIC_FERTILIZER : this; }
 
     private final String name;
     private final int qualityLevel;      // 品质等级 (0-3, 0表示无效果)

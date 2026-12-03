@@ -1,0 +1,200 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaf": "stardewcraft:block/mine/prehistoric/forked_frond",
+    "particle": "stardewcraft:block/mine/prehistoric/leaf_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        8
+      ],
+      "to": [
+        13,
+        16,
+        8
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          0,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.75,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            0.0,
+            5.75,
+            4.0
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        4,
+        7
+      ],
+      "to": [
+        8,
+        14,
+        13
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          4,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            6.0,
+            0.0,
+            7.5,
+            2.5
+          ],
+          "texture": "#leaf"
+        },
+        "west": {
+          "uv": [
+            7.75,
+            0.0,
+            9.25,
+            2.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        0,
+        8
+      ],
+      "to": [
+        8,
+        7,
+        14
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          0,
+          8
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            9.5,
+            0.0,
+            11.0,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "west": {
+          "uv": [
+            11.25,
+            0.0,
+            12.75,
+            1.75
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        7,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            0.0,
+            13.5,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            13.75,
+            0.0,
+            14.0,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            14.25,
+            0.0,
+            14.75,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "west": {
+          "uv": [
+            15.0,
+            0.0,
+            15.25,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            0.25
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.25,
+            0.5,
+            4.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    }
+  ]
+}

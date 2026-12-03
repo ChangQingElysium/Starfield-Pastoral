@@ -1,0 +1,172 @@
+{
+  "unlit": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x0_y0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x0_y32",
+      "offset": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x0_y64",
+      "offset": [
+        0,
+        64,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x32_y0",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x32_y32",
+      "offset": [
+        32,
+        32,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_x32_y64",
+      "offset": [
+        32,
+        64,
+        0
+      ]
+    }
+  ],
+  "lit": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x0_y0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x0_y32",
+      "offset": [
+        0,
+        32,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x0_y64",
+      "offset": [
+        0,
+        64,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x32_y0",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x32_y32",
+      "offset": [
+        32,
+        32,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_burning_x32_y64",
+      "offset": [
+        32,
+        64,
+        0
+      ]
+    }
+  ],
+  "stars0": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_0",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars1": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_1",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars2": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_2",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars3": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_3",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars4": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_4",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars5": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_5",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ],
+  "stars6": [
+    {
+      "model": "stardewcraft:block/communitycenter/fireplace/cc_fireplace_plaque_6",
+      "offset": [
+        24,
+        37,
+        -6
+      ]
+    }
+  ]
+}

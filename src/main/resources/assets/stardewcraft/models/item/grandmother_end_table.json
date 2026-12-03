@@ -1,0 +1,23 @@
+{
+  "parent": "stardewcraft:block/decor/penny/grandmother_end_table",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/grandmother_end_table"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/grandmother_end_table"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/grandmother_end_table_dyed"
+    }
+  ]
+}

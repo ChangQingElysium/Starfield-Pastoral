@@ -1,0 +1,31 @@
+{
+  "id": "haley_cakewalk_invitation",
+  "legacy_ids": ["8675611"],
+  "skippable": false,
+  "trigger": {"type": "stardewcraft:spouse_home_entry", "npc": "haley"},
+  "preconditions": [{"type": "not_saw_event", "id": "8675611"}, {"type": "spouse", "npc": "haley"}, {"type": "saw_event", "id": "6184643"}, {"type": "not_active_dialogue_event", "id": "haleyCakewalk1"}, {"type": "time", "min": 620, "max": 1700}],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "add_quest", "quest_id": "127"},
+    {"cmd": "add_conversation_topic", "id": "haleyCakewalk2", "days": 0},
+    {"cmd": "skippable"},
+    {"cmd": "hide_npc", "npc_id": "haley"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "home_farmer", "target_anchor": "home_spouse"},
+    {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "anchor": "home_spouse", "target_anchor": "home_farmer"},
+    {"cmd": "camera", "anchor": "home_camera", "target_anchor": "home_focus"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley.cake_invitation.haley1"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "farmer", "emote": "question"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley.cake_invitation.haley2"},
+    {"cmd": "question", "text": "event.haley.cake_invitation.question", "skip_default_branch": false, "choices": [{"text": "event.haley.cake_invitation.yes", "commands": [{"cmd": "speak", "npc_id": "haley", "text": "event.haley.cake_invitation.haley3"}, {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "haley", "anim": "darkroom_kiss", "loop": false}, {"cmd": "animate", "actor": "farmer", "anim": "lean_in", "loop": false}, {"cmd": "position_offset", "actor": "haley", "towards_actor": "farmer", "distance": 0.12, "ticks": 8}, {"cmd": "position_offset", "actor": "farmer", "towards_actor": "haley", "distance": 0.12, "ticks": 8}]}]}, {"text": "event.haley.cake_invitation.reluctant", "commands": [{"cmd": "emote", "actor": "haley", "emote": "angry"}, {"cmd": "speak", "npc_id": "haley", "text": "event.haley.cake_invitation.haley4"}]}]},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "queue_npc_dialogue", "npc": "haley", "text": "event.haley.cake_invitation.haley5", "apply_on_skip": false},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

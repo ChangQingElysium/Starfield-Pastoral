@@ -1,0 +1,50 @@
+{
+  "legacy_id": "QiChallenge8",
+  "requester": "qi",
+  "qi_challenge": true,
+  "repeatable": true,
+  "duration": "three_days",
+  "special_rules": [
+    "LEGENDARY_FAMILY"
+  ],
+  "title": "ginger.qi.legendary_family.title",
+  "text": "ginger.qi.legendary_family.description",
+  "objectives": [
+    {
+      "type": "fish",
+      "required_count": 1,
+      "accepted_tags": "item_ms_angler",
+      "text": "item.stardewcraft.ms_angler"
+    },
+    {
+      "type": "fish",
+      "required_count": 1,
+      "accepted_tags": "item_glacierfish_jr",
+      "text": "item.stardewcraft.glacierfish_jr"
+    },
+    {
+      "type": "fish",
+      "required_count": 1,
+      "accepted_tags": "item_son_of_crimsonfish",
+      "text": "item.stardewcraft.son_of_crimsonfish"
+    },
+    {
+      "type": "fish",
+      "required_count": 1,
+      "accepted_tags": "item_radioactive_carp",
+      "text": "item.stardewcraft.radioactive_carp"
+    },
+    {
+      "type": "fish",
+      "required_count": 1,
+      "accepted_tags": "item_legend_ii",
+      "text": "item.stardewcraft.legend_ii"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "gems",
+      "amount": 20
+    }
+  ]
+}

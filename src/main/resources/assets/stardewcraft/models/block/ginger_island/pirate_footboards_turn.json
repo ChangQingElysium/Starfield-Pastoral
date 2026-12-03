@@ -1,0 +1,325 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "stardewcraft:block/ginger_island/pirate_footboards",
+    "particle": "stardewcraft:block/decor/blacksmith_tools/planks_particle"
+  },
+  "elements": [
+    {
+      "name": "板面 4",
+      "from": [
+        -0.5,
+        1,
+        12.5
+      ],
+      "to": [
+        24.5,
+        2,
+        15.5
+      ],
+      "rotation": {
+        "origin": [
+          12,
+          0,
+          16
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            9.0,
+            6.25,
+            9.75
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            9.0,
+            14.25,
+            9.75
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            10.0,
+            6.25,
+            10.25
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            10.0,
+            14.25,
+            10.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            10.75,
+            0.75,
+            11.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            10.75,
+            2.0,
+            11.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "板面 2",
+      "from": [
+        -0.5,
+        1,
+        16.5
+      ],
+      "to": [
+        24.5,
+        2,
+        19.5
+      ],
+      "rotation": {
+        "origin": [
+          12,
+          0,
+          16
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            6.25,
+            3.75
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            8.0,
+            3.0,
+            14.25,
+            3.75
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            6.25,
+            4.25
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            8.0,
+            4.0,
+            14.25,
+            4.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.75,
+            0.75,
+            5.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            4.75,
+            2.0,
+            5.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "底托 1",
+      "from": [
+        4,
+        0,
+        12.0
+      ],
+      "to": [
+        6,
+        1,
+        20.0
+      ],
+      "rotation": {
+        "origin": [
+          12,
+          0,
+          16
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            12.25,
+            2.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.25,
+            2.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            13.0,
+            2.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            13.0,
+            2.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "底托 2",
+      "from": [
+        19,
+        0,
+        12.0
+      ],
+      "to": [
+        21,
+        1,
+        20.0
+      ],
+      "rotation": {
+        "origin": [
+          12,
+          0,
+          16
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            12.25,
+            2.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.25,
+            2.0,
+            12.75
+          ],
+          "texture": "#wood",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            13.0,
+            2.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            13.0,
+            2.0,
+            13.25
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            13.5,
+            0.5,
+            13.75
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

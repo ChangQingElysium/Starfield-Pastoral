@@ -1,0 +1,90 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/night_market/pier_boats/upper_rigging",
+    "particle": "stardewcraft:block/double_swing/winter/swing_cable_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        13.0,
+        13.0,
+        -1.0
+      ],
+      "to": [
+        17.0,
+        14.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            11.25,
+            8.5,
+            11.75,
+            8.75
+          ],
+          "forge_data": {
+            "block_light": 13,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.25,
+            8.5,
+            11.75,
+            8.75
+          ],
+          "forge_data": {
+            "block_light": 13,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            12.0,
+            8.5,
+            12.5,
+            8.75
+          ],
+          "forge_data": {
+            "block_light": 13,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            12.0,
+            8.5,
+            12.5,
+            8.75
+          ],
+          "forge_data": {
+            "block_light": 13,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            0.25,
+            8.5,
+            1.25
+          ],
+          "forge_data": {
+            "block_light": 13,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

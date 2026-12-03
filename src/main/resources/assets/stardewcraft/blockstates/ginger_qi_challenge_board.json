@@ -1,31 +1,59 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "facing=north,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_legacy",
+      "y": 0
+    },
+    "facing=north,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
+    },
+    "facing=north,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board",
       "y": 0
     },
-    "facing=north,part=extension": {
+    "facing=north,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
     },
-    "facing=east,part=main": {
+    "facing=east,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_legacy",
+      "y": 90
+    },
+    "facing=east,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
+    },
+    "facing=east,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board",
       "y": 90
     },
-    "facing=east,part=extension": {
+    "facing=east,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
     },
-    "facing=south,part=main": {
+    "facing=south,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_legacy",
+      "y": 180
+    },
+    "facing=south,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
+    },
+    "facing=south,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board",
       "y": 180
     },
-    "facing=south,part=extension": {
+    "facing=south,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
     },
-    "facing=west,part=main": {
+    "facing=west,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_legacy",
+      "y": 270
+    },
+    "facing=west,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
+    },
+    "facing=west,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board",
       "y": 270
     },
-    "facing=west,part=extension": {
+    "facing=west,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_challenge_board_extension"
     }
   }

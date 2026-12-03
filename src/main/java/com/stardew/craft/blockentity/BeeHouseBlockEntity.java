@@ -315,7 +315,7 @@ public class BeeHouseBlockEntity extends TimedProductionBlockEntity {
 			return false;
 		}
 		StardewTimeManager tm = StardewTimeManager.get();
-		return tm.getCurrentSeason() != 3;
+		return com.stardew.craft.gingerisland.IslandClimate.seasonAt(level, pos, tm.getCurrentSeason()) != 3;
 	}
 
 

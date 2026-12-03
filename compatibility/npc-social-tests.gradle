@@ -5,7 +5,16 @@ allprojects {
             sourceSets.test.java.setSrcDirs([file('compatibility/npc-social')])
             sourceSets.test.resources.setSrcDirs([file('compatibility/npc-social/fixtures')])
             tasks.named('test') {
-                include 'com/stardew/craft/npc/data/NpcSocialRulesTest.class'
+                maxHeapSize = '3g'
+                include 'com/stardew/craft/npc/data/NpcSocialRulesTest.class',
+                        'com/stardew/craft/npc/runtime/NpcGiftParityTest.class',
+                        'com/stardew/craft/npc/runtime/NpcWeddingDateTest.class',
+                        'com/stardew/craft/npc/runtime/MarriageHomeTest.class',
+                        'com/stardew/craft/npc/runtime/JodiSocialTest.class',
+                        'com/stardew/craft/npc/runtime/NpcActivityDialogueTest.class',
+                        'com/stardew/craft/gingerisland/ResortPerformanceTest.class',
+                        'com/stardew/craft/cutscene/server/KentPopcornTest.class',
+                        'com/stardew/craft/cutscene/server/SamMusicTest.class'
                 reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/npc-social')
                 reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/npc-social')
             }

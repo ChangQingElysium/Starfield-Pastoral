@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "source_name": "False Magma Cap",
+  "family": "rock_crab",
+  "health": 290,
+  "damage": 15,
+  "resilience": 3,
+  "miss_chance": 0,
+  "experience": 14,
+  "mine_monster": true,
+  "drops": [
+    {
+      "item": "stardewcraft:magma_cap",
+      "chance": 0.99
+    },
+    {
+      "item": "stardewcraft:cinder_shard",
+      "chance": 0.5
+    },
+    {
+      "item": "stardewcraft:cinder_shard",
+      "chance": 0.2
+    }
+  ]
+}

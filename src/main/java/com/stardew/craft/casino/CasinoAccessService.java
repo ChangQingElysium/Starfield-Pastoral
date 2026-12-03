@@ -4,14 +4,20 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.PowerSpecialItemService;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.MagicWarpFlashPayload;
+import com.stardew.craft.network.payload.EmoteBroadcastPayload;
 import com.stardew.craft.network.payload.NpcVisibilityPayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
+import com.stardew.craft.npc.data.NpcDialoguePart;
+import com.stardew.craft.npc.runtime.NpcDialogueEventData;
+import com.stardew.craft.npc.runtime.NpcInteractionService;
+import com.stardew.craft.npc.runtime.NpcSpawnManager;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -40,10 +46,10 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 import java.util.List;
 
 /**
- * Per-player casino membership gate.
+ * Farm-wide removal of the guard, with an individual Club Card check at the stairs.
  *
  * <p>The Bouncer itself is spawned by the centralized data-driven NPC runtime.
- * This service owns only the player-specific story flag, invisible portal blocks
+ * This service owns the story flag, invisible portal blocks
  * and the small locked threshold in front of the casino.</p>
  */
 @EventBusSubscriber(modid = StardewCraft.MODID)
@@ -54,6 +60,7 @@ public final class CasinoAccessService {
     public static final String EXIT_TARGET_ID = "casino_exit";
     public static final String QI_COIN_MACHINE_TARGET_ID = "casino_qi_coin_machine";
     public static final String QI_COIN_SHOP_TARGET_ID = "casino_qi_coin_shop";
+    public static final String SANDY_MEMBERSHIP_LINE = "stardewcraft.npc.sandy.club_member";
     public static final String QUESTION_CONTEXT = "casino_bouncer";
 
     public static final BlockPos ENTRY_MIN = new BlockPos(-240, 30, -152);
@@ -66,8 +73,10 @@ public final class CasinoAccessService {
     public static final BlockPos QI_COIN_SHOP_MAX = new BlockPos(-222, 38, -170);
     public static final Vec3 BOUNCER_POSITION = new Vec3(-239.0D, 30.0D, -150.5D);
     public static final Vec3 ENTRY_DESTINATION = new Vec3(-239.0D, 33.5D, -155.0D);
-    public static final Vec3 EXIT_DESTINATION = new Vec3(-239.0D, 30.0D, -151.0D);
+    public static final Vec3 EXIT_DESTINATION = new Vec3(-239.0D, 30.0D, -150.5D);
 
+    private static final AABB UPSTAIRS = net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(ENTRY_MIN, ENTRY_MAX));
+    private static final AABB DOWNSTAIRS = net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(EXIT_MIN, EXIT_MAX));
     private static final AABB LOCKED_THRESHOLD =
             new AABB(-241.0D, 30.0D, -155.0D, -237.0D, 35.0D, -151.0D);
     private static final String GATE_ID = "casino_bouncer";
@@ -144,8 +153,19 @@ public final class CasinoAccessService {
         }
         bouncer.facePlayerTemporarily(player, 60, null);
         if (!hasClubCard(player)) {
-            com.stardew.craft.npc.runtime.NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(
-                    BOUNCER_NPC_ID, "stardewcraft.npc.bouncer.members_only", 0));
+            // The guard has one daily line split over five separate approaches.
+            var topics = NpcDialogueEventData.get(player.server);
+            var who = player.getUUID();
+            String next = topics.peekQueuedDialogue(who, BOUNCER_NPC_ID);
+            if ("spent".equals(next)) return InteractionResult.SUCCESS;
+            if (next.isEmpty()) {
+                var first = new NpcDialoguePart("stardewcraft.npc.bouncer.members_only", 0, 5);
+                topics.queueDialogue(who, BOUNCER_NPC_ID, first.reference());
+            }
+            String line = topics.takeQueuedDialogue(who, BOUNCER_NPC_ID);
+            if (topics.peekQueuedDialogue(who, BOUNCER_NPC_ID).isEmpty())
+                topics.queueDialogue(who, BOUNCER_NPC_ID, "spent");
+            NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(BOUNCER_NPC_ID, line, 0));
             return InteractionResult.SUCCESS;
         }
 
@@ -171,10 +191,28 @@ public final class CasinoAccessService {
             return;
         }
 
-        data.addMailFlag(BOUNCER_GONE_FLAG);
-        PlayerDataManager.get().savePlayerData(player.getUUID(), data);
-        PlayerDataEventHandler.syncPlayerData(player, data);
-        PacketDistributor.sendToPlayer(player, new NpcVisibilityPayload(BOUNCER_NPC_ID, true));
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        var farmers = farm == null ? List.of(player.getUUID()) : farm.getAllFarmers();
+        var store = PlayerDataManager.get();
+        for (var farmer : farmers) {
+            var member = store.getOrCreateData(farmer);
+            member.addMailFlag(BOUNCER_GONE_FLAG);
+            store.savePlayerData(farmer, member);
+            var online = player.server.getPlayerList().getPlayer(farmer);
+            if (online != null) {
+                PlayerDataEventHandler.syncPlayerData(online, member);
+                PacketDistributor.sendToPlayer(online, new NpcVisibilityPayload(BOUNCER_NPC_ID, true));
+            }
+        }
+        var sandy = NpcSpawnManager.getTrackedNpc(player.serverLevel(), "sandy");
+        if (sandy != null && sandy.distanceToSqr(BOUNCER_POSITION) < 32 * 32) {
+            float east = Direction.EAST.toYRot();
+            sandy.setYRot(east);
+            sandy.setYHeadRot(east);
+            sandy.setYBodyRot(east);
+            PacketDistributor.sendToPlayersTrackingEntity(sandy, new EmoteBroadcastPayload(sandy.getId(), 16));
+            NpcDialogueEventData.get(player.server).queueDialogue(player.getUUID(), "sandy", SANDY_MEMBERSHIP_LINE);
+        }
         PacketDistributor.sendToPlayer(player, new MagicWarpFlashPayload((byte) 0));
         player.playNotifySound(ModSounds.EXPLOSION.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         player.setDeltaMovement(Vec3.ZERO);
@@ -253,8 +291,17 @@ public final class CasinoAccessService {
                 || !ModDimensions.STARDEW_VALLEY.equals(player.serverLevel().dimension())) {
             return;
         }
-        boolean locked = !canUseEntrance(player)
-                && LOCKED_THRESHOLD.intersects(player.getBoundingBox());
+        var bounds = player.getBoundingBox();
+        boolean admitted = canUseEntrance(player);
+        if (!player.isSpectator() && admitted) {
+            String target = UPSTAIRS.intersects(bounds) ? ENTRY_TARGET_ID
+                    : DOWNSTAIRS.intersects(bounds) ? EXIT_TARGET_ID : null;
+            if (target != null) {
+                com.stardew.craft.event.InteriorPortalInteractionEvents.handlePortalInteraction(player, target);
+                return;
+            }
+        }
+        boolean locked = !admitted && LOCKED_THRESHOLD.intersects(bounds);
         PlayerAreaEvictionService.enforce(
                 player,
                 GATE_ID,

@@ -3,12 +3,75 @@
   "owner_dialogue": "stardewcraft.festival.winter25.dialogue.pierre",
   "entries": [
     {
+      "item": "random:winter_star_1",
+      "price": 2500,
+      "stock": 1
+    },
+    {
+      "item": "random:winter_star_2",
+      "price": 2500,
+      "stock": 1
+    },
+    {
+      "item": "random:winter_star_3",
+      "price": 500,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:winter_banner",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:large_light_string",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:small_pine",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:ornate_window",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:winter_holly_planter",
+      "price": 700
+    },
+    {
+      "item": "stardewcraft:winter_dining_table",
+      "price": 3000
+    },
+    {
       "item": "stardewcraft:carpet_17",
       "price": 1000
     },
     {
+      "item": "stardewcraft:decorative_axe",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:wood_panel",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:log_panel",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:flower_log_panel",
+      "price": 700
+    },
+    {
       "item": "stardewcraft:winter_star_tree",
       "price": 5000
+    },
+    {
+      "item": "stardewcraft:manicured_pine",
+      "price": 800
+    },
+    {
+      "item": "wallpaper:MoreWalls:19",
+      "price": 500
     }
   ],
   "accepted_sell_types": []

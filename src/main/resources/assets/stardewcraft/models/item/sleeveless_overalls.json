@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/sleeveless_overalls",
+    "layer1": "stardewcraft:item/sleeveless_overalls_dye"
+  }
+}

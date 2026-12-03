@@ -17,7 +17,7 @@ public enum ChestVariant {
     public final ChestMenuLayout layout;
     ChestVariant(String id, int capacity, int columns, boolean dyeable) {
         this.id = id; this.capacity = capacity; this.dyeable = dyeable;
-        this.layout = capacity == 36 ? ChestMenuLayout.NORMAL : new ChestMenuLayout(columns, capacity, 0);
+        this.layout = ChestMenuLayout.forCapacity(capacity);
     }
     public Block block() {
         return switch (this) {

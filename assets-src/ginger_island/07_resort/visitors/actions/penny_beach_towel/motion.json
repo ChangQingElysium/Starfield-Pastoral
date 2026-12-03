@@ -1,0 +1,90 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.8431678125,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.5,
+    "halfStance": 2.16,
+    "rightZ": 0.12,
+    "leftZ": -0.2,
+    "rightYaw": -3,
+    "leftYaw": 4,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "gait": {
+    "id": "penny",
+    "revision": "character-articulated-3",
+    "rootMean": 0.42400000000000004,
+    "groundOffset": -0.0,
+    "sides": {
+      "right": {
+        "hip": [
+          -2.0,
+          12.0,
+          0.0
+        ],
+        "knee": 6.0,
+        "ankle": 1.5,
+        "sole": 0.0,
+        "heel": 2.5,
+        "toe": -2.5
+      },
+      "left": {
+        "hip": [
+          2.0,
+          12.0,
+          0.0
+        ],
+        "knee": 6.0,
+        "ankle": 1.5,
+        "sole": 0.0,
+        "heel": 2.5,
+        "toe": -2.5
+      }
+    },
+    "bodyPitch": -1.8,
+    "headPitch": 1.15,
+    "halfStance": 2.16,
+    "stride": 13.490685,
+    "reachMargin": 0.05001,
+    "legLengthStride": 21.0,
+    "approvedBaseStride": 21.0,
+    "stance": 0.59,
+    "bob": 0.26239999999999997,
+    "sway": 0.42,
+    "rootYaw": 1.5,
+    "bodyYaw": 4.0,
+    "armSwing": 13.8,
+    "armPhase": 0.048,
+    "footLift": 0.2632,
+    "swingPeak": 0.52,
+    "elbowBase": 12,
+    "bodyRoll": 0.7,
+    "strideScale": 0.97,
+    "intent": "\u5e74\u8f7b\u5973\u6027\u3001\u5bb3\u7f9e\uff1b\u5c0f\u800c\u660e\u786e\u7684\u6446\u81c2\uff0c\u627f\u91cd\u7a0d\u4e45\uff0c\u52a8\u4f5c\u67d4\u548c\uff0c\u88d9\u6446\u4e0d\u5288\u817f\u3002",
+    "bodyLag": 0.078,
+    "headLag": 0.113,
+    "headYawLag": 0.063,
+    "headNod": 0.45,
+    "heelPitch": 5.6,
+    "toePitch": 9.799999999999999,
+    "previewSpeed": 0.769318,
+    "levelWalk": true
+  },
+  "requiredClips": [
+    "animation.penny.idle",
+    "animation.penny.blink",
+    "animation.penny.walk",
+    "animation.penny.beach_towel_enter",
+    "animation.penny.beach_towel_play",
+    "animation.penny.beach_towel_exit"
+  ]
+}

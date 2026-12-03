@@ -8,6 +8,7 @@ import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.npc.data.NpcCapabilityProfile;
 import com.stardew.craft.npc.data.NpcDataRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -65,6 +66,8 @@ public final class NpcSpawnManager {
     // Valley and mining levels share the same game clock, so they cannot share
     // one entity list without occasionally reading entities from the wrong level.
     private static final Map<ServerLevel, EntityScanCache> ENTITY_SCAN_CACHES = new IdentityHashMap<>();
+    private static boolean cachedKentReturned;
+    private static boolean cachedLeoRecruited;
     private static Set<String> cachedImplementedIds = Set.of();
     private static Map<String, NpcCapabilityProfile> cachedImplementedCapabilities = Map.of();
 
@@ -116,12 +119,18 @@ public final class NpcSpawnManager {
     /**
      * Returns cached implemented NPC IDs, refreshed when NpcDataRegistry changes.
      */
-    private static Set<String> getCachedImplementedIds() {
+    private static Set<String> getCachedImplementedIds(ServerLevel level) {
         Map<String, NpcCapabilityProfile> capabilities = NpcDataRegistry.capabilities();
-        if (capabilities != cachedImplementedCapabilities) {
+        boolean kentReturned = com.stardew.craft.time.StardewTimeManager.get().getCurrentYear() >= 2;
+        boolean leoRecruited = com.stardew.craft.gingerisland.HutFirstParrot.leoLivesOnIsland(level)
+                && (!com.stardew.craft.gingerisland.LeoIslandHeartEvents.awayToday(level)
+                || com.stardew.craft.gingerisland.LeoMainlandArrival.hasDeparted(level));
+        if (capabilities != cachedImplementedCapabilities || kentReturned != cachedKentReturned || leoRecruited != cachedLeoRecruited) {
+            cachedLeoRecruited = leoRecruited;
+            cachedKentReturned = kentReturned;
             Set<String> ids = new HashSet<>();
             for (Map.Entry<String, NpcCapabilityProfile> entry : capabilities.entrySet()) {
-                if (entry.getValue().implemented()) {
+                if (entry.getValue().implemented() && (leoRecruited || !"leo".equals(entry.getValue().npcId())) && (kentReturned || !"kent".equals(entry.getValue().npcId()))) {
                     ids.add(canonicalNpcId(entry.getValue().npcId()));
                 }
             }
@@ -140,6 +149,30 @@ public final class NpcSpawnManager {
             return;
         }
         FORCE_SPAWN_IDS.add(canonicalId);
+    }
+
+    /** Original v precondition: a villager in another room or unloaded chunk still counts. */
+    public static boolean isVisibleInWorld(ServerLevel level, String npcId) {
+        String id = canonicalNpcId(npcId);
+        if (id == null || !getCachedImplementedIds(level).contains(id) || SUPPRESSED_SPAWN_IDS.contains(id)) return false;
+        var state = NpcRuntimeDataManager.get(level).states().get(id);
+        return state == null || !state.isHiddenOnDay(com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+    }
+
+    /** End invisibleWarpOut in the original event script. Normal schedules resume next morning. */
+    public static void hideForToday(ServerLevel level, String npcId) {
+        var data = NpcRuntimeDataManager.get(level);
+        data.getOrCreate(npcId).hideForDay(com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+        data.setDirty();
+        UUID tracked = TRACKED_NPC_UUIDS.remove(npcId);
+        if (tracked != null && level.getEntity(tracked) instanceof StardewNpcEntity actor) {
+            discardWithReason(actor, "event_warp_out");
+        }
+        for (var actor : getCachedAllNpcs(level)) {
+            if (!actor.isRemoved() && npcId.equals(canonicalNpcId(actor.getNpcId()))) discardWithReason(actor, "event_warp_out");
+        }
+        LAST_SPAWN_GAME_TIME.remove(npcId);
+        TRACKED_MISS_COUNTS.remove(npcId);
     }
 
     public static void temporarilyRemoveNpc(ServerLevel level, String npcId) {
@@ -215,7 +248,7 @@ public final class NpcSpawnManager {
         NpcScheduleRuntimeService.invalidateCache();
         NpcScheduleRuntimeService.tick(level);
 
-        Set<String> implementedIds = getCachedImplementedIds();
+        Set<String> implementedIds = getCachedImplementedIds(level);
         Map<String, StardewNpcEntity> loadedByNpcId = collectAndDeduplicateLoaded(level, implementedIds);
         Map<String, NpcRuntimeState> runtimeStates = NpcRuntimeDataManager.get(level).states();
         Vec3 sharedSpawn = Vec3.atCenterOf(level.getSharedSpawnPos());
@@ -224,7 +257,7 @@ public final class NpcSpawnManager {
         int skipped = 0;
         for (Map.Entry<String, NpcCapabilityProfile> entry : NpcDataRegistry.capabilities().entrySet()) {
             NpcCapabilityProfile profile = entry.getValue();
-            if (profile == null || !profile.implemented()) {
+            if (profile == null || !implementedIds.contains(profile.npcId())) {
                 continue;
             }
 
@@ -268,6 +301,17 @@ public final class NpcSpawnManager {
                 continue;
             }
 
+            // A sleeper already at their real bed can get up and walk to the new day's first stop.
+            var activity = npc.getScheduleActivityEvent();
+            if ("bed".equals(activity.getString("support"))) {
+                var bed = NpcSupportTarget.resolve(level, activity.getString("point"), npcId);
+                if (bed != null && bed.block().asLong() == activity.getLong("block")
+                        && npc.position().distanceToSqr(bed.approach()) < .25) {
+                    skipped++;
+                    continue;
+                }
+            }
+
             NpcChunkForceManager.ensureRouteTargetChunkForced(level, npcId, target.position());
             moveNpcToScheduleTarget(level, npc, target.position(), state);
             TRACKED_NPC_UUIDS.put(npcId, npc.getUUID());
@@ -287,10 +331,10 @@ public final class NpcSpawnManager {
      */
     public static void onPlayerEntered(ServerLevel level) {
         ENTITY_SCAN_CACHES.remove(level);
-        Set<String> implementedIds = getCachedImplementedIds();
+        Set<String> implementedIds = getCachedImplementedIds(level);
         Map<String, StardewNpcEntity> loadedByNpcId = collectAndDeduplicateLoaded(level, implementedIds);
         for (NpcCapabilityProfile profile : NpcDataRegistry.capabilities().values()) {
-            if (profile == null || !profile.implemented()) {
+            if (profile == null || !implementedIds.contains(profile.npcId())) {
                 continue;
             }
             String npcId = canonicalNpcId(profile.npcId());
@@ -325,7 +369,7 @@ public final class NpcSpawnManager {
         ensureServerContext(level);
 
         String npcId = canonicalNpcId(npc.getNpcId());
-        if (npcId == null || npcId.isBlank()) {
+        if (npcId == null || npcId.isBlank() || (("kent".equals(npcId) || "leo".equals(npcId)) && !getCachedImplementedIds(level).contains(npcId))) {
             return true;
         }
         // Joja NPCs 完全由 JojaNpcEvents 管理 —— 不进老追踪系统。
@@ -335,7 +379,7 @@ public final class NpcSpawnManager {
             return false;
         }
 
-        if (isKrobus(npcId)) {
+        if (isSewerResident(level, npcId)) {
             enforceKrobusFixedPosition(npc);
         }
 
@@ -387,7 +431,7 @@ public final class NpcSpawnManager {
         if (spawnRoot != null && spawnRoot.has("spawns") && spawnRoot.get("spawns").isJsonObject()) {
             spawns = spawnRoot.getAsJsonObject("spawns");
         }
-        Set<String> implementedIds = getCachedImplementedIds();
+        Set<String> implementedIds = getCachedImplementedIds(level);
 
         tickCounter++;
 
@@ -414,9 +458,11 @@ public final class NpcSpawnManager {
 
         Map<String, StardewNpcEntity> loadedByNpcId = collectAndDeduplicateLoaded(level, implementedIds);
 
+        var runtimeStates = NpcRuntimeDataManager.get(level).states();
+        int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         for (Map.Entry<String, NpcCapabilityProfile> entry : NpcDataRegistry.capabilities().entrySet()) {
             NpcCapabilityProfile profile = entry.getValue();
-            if (!profile.implemented()) {
+            if (!implementedIds.contains(profile.npcId())) {
                 continue;
             }
             String npcId = canonicalNpcId(profile.npcId());
@@ -424,9 +470,11 @@ public final class NpcSpawnManager {
             if (MINING_DIM_NPC_IDS.contains(npcId)) {
                 continue;
             }
-            if (SUPPRESSED_SPAWN_IDS.contains(npcId)) {
+            var runtimeState = runtimeStates.get(npcId);
+            if (SUPPRESSED_SPAWN_IDS.contains(npcId) || (runtimeState != null && runtimeState.isHiddenOnDay(today))) {
                 FORCE_SPAWN_IDS.remove(npcId);
-                StardewNpcEntity existing = getTrackedNpc(level, npcId);
+                StardewNpcEntity existing = loadedByNpcId.get(npcId);
+                if (existing == null) existing = getTrackedNpc(level, npcId);
                 if (existing != null) {
                     discardWithReason(existing, "suppressed_spawn_tick");
                 }
@@ -458,7 +506,8 @@ public final class NpcSpawnManager {
                 }
             }
 
-            if (isKrobus(npcId)) {
+            boolean sewerResident = isSewerResident(level, npcId);
+            if (sewerResident) {
                 x = KROBUS_FIXED_X;
                 y = KROBUS_FIXED_Y;
                 z = KROBUS_FIXED_Z;
@@ -480,26 +529,12 @@ public final class NpcSpawnManager {
             double spawnY = y;
             double spawnZ = z;
             boolean desertFestivalMarlon = NpcScheduleRuntimeService.isDesertFestivalMarlonOverride(npcId);
-            boolean troutDerbyWilly = NpcScheduleRuntimeService.isTroutDerbyWillyOverride(npcId);
-            boolean squidFestWilly = NpcScheduleRuntimeService.isSquidFestWillyOverride(npcId);
             if (desertFestivalMarlon) {
                 NpcScheduleRuntimeService.TargetPoint target = NpcScheduleRuntimeService.resolveDesertFestivalMarlonTarget();
                 spawnX = target.position().x;
                 spawnY = target.position().y;
                 spawnZ = target.position().z;
                 yaw = yawFromSdvFacing(NpcScheduleRuntimeService.desertFestivalMarlonFacing());
-            } else if (troutDerbyWilly) {
-                Vec3 target = com.stardew.craft.festival.trout.TroutDerbyService.willyPosition();
-                spawnX = target.x;
-                spawnY = target.y;
-                spawnZ = target.z;
-                yaw = yawFromSdvFacing(com.stardew.craft.festival.trout.TroutDerbyService.WILLY_FACING);
-            } else if (squidFestWilly) {
-                Vec3 target = com.stardew.craft.festival.squid.SquidFestService.willyPosition();
-                spawnX = target.x;
-                spawnY = target.y;
-                spawnZ = target.z;
-                yaw = yawFromSdvFacing(com.stardew.craft.festival.squid.SquidFestService.WILLY_FACING);
             }
             FestivalSpawnTarget festivalTarget = FESTIVAL_SPAWN_TARGETS.get(npcId);
             if (festivalTarget != null) {
@@ -516,6 +551,9 @@ public final class NpcSpawnManager {
             // hasTrackedNpc so that serialised-but-unloaded entities become visible
             // to UUID / getEntitiesOfClass lookups, preventing false misses that
             // would otherwise trigger duplicate spawns.
+            // Leo reappears when a player streams his island. Do not acquire a ticking ticket to spawn him.
+            if ("leo".equals(npcId) && NpcChunkForceManager.playerStreamsLeo(level,npcId,new Vec3(spawnX,spawnY,spawnZ))
+                    && !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(spawnX,spawnY,spawnZ))) continue;
             var liveNpc = getTrackedNpc(level,npcId);
             if (liveNpc != null && isRetiredSpawnPosition(pos,liveNpc.position())
                     && liveNpc.position().distanceToSqr(new Vec3(spawnX,spawnY,spawnZ))>4
@@ -538,13 +576,7 @@ public final class NpcSpawnManager {
                 if (desertFestivalMarlon) {
                     enforceDesertFestivalMarlonPosition(level, getTrackedNpc(level, npcId));
                 }
-                if (troutDerbyWilly) {
-                    enforceTroutDerbyWillyPosition(level, getTrackedNpc(level, npcId));
-                }
-                if (squidFestWilly) {
-                    enforceSquidFestWillyPosition(level, getTrackedNpc(level, npcId));
-                }
-                if (isKrobus(npcId)) {
+                if (sewerResident) {
                     enforceKrobusFixedPosition(getTrackedNpc(level, npcId));
                 }
                 TRACKED_MISS_COUNTS.put(npcId, 0);
@@ -557,13 +589,7 @@ public final class NpcSpawnManager {
                 if (desertFestivalMarlon) {
                     enforceDesertFestivalMarlonPosition(level, existing);
                 }
-                if (troutDerbyWilly) {
-                    enforceTroutDerbyWillyPosition(level, existing);
-                }
-                if (squidFestWilly) {
-                    enforceSquidFestWillyPosition(level, existing);
-                }
-                if (isKrobus(npcId)) {
+                if (sewerResident) {
                     enforceKrobusFixedPosition(existing);
                 }
                 TRACKED_NPC_UUIDS.put(npcId, existing.getUUID());
@@ -577,16 +603,6 @@ public final class NpcSpawnManager {
                 TRACKED_MISS_COUNTS.remove(npcId);
                 forced = true;
             }
-            if (troutDerbyWilly) {
-                TRACKED_NPC_UUIDS.remove(npcId);
-                TRACKED_MISS_COUNTS.remove(npcId);
-                forced = true;
-            }
-            if (squidFestWilly) {
-                TRACKED_NPC_UUIDS.remove(npcId);
-                TRACKED_MISS_COUNTS.remove(npcId);
-                forced = true;
-            }
             if (!forced) {
                 // If a tracked UUID still exists for this NPC but the entity wasn't
                 // found above, give it a short grace window for chunk reload.
@@ -594,7 +610,7 @@ public final class NpcSpawnManager {
                 // missing and self-heal by clearing the stale tracked UUID.
                 UUID stillTracked = TRACKED_NPC_UUIDS.get(npcId);
                 if (stillTracked != null) {
-                    if (isKrobus(npcId)) {
+                    if (sewerResident) {
                         TRACKED_NPC_UUIDS.remove(npcId, stillTracked);
                     } else if (!promoteStaleTrackedNpcToMissing(level, npcId, stillTracked, false)) {
                         continue;
@@ -624,8 +640,9 @@ public final class NpcSpawnManager {
 
             npc.setNpcId(npcId);
             npc.moveTo(spawnX, spawnY, spawnZ, yaw, 0.0F);
+            NpcActorPersistence.restoreOutfit(level,npc,NpcRuntimeDataManager.get(level).states().get(npcId));
             npc.setCustomNameVisible(false);
-            if (isKrobus(npcId)) {
+            if (sewerResident) {
                 enforceKrobusFixedPosition(npc);
             } else {
                 // Snap to block surface (fixes floating on slabs/stairs)
@@ -930,6 +947,13 @@ public final class NpcSpawnManager {
         TRACKED_MISS_COUNTS.put(canonicalNpcId, 0);
     }
 
+    /** Checks the resident's actual tile, including maps with a relocated schedule point. */
+    public static StardewNpcEntity getTrackedNpcAtPoint(ServerLevel level, String npcId, String pointId) {
+        var resident = getTrackedNpc(level, npcId);
+        var point = resident == null ? null : NpcRoutePlanner.pointFromConfig(level, pointId, null);
+        return point != null && resident.blockPosition().equals(BlockPos.containing(point)) ? resident : null;
+    }
+
     public static StardewNpcEntity getTrackedNpc(ServerLevel level, String npcId) {
         if (level == null || npcId == null || npcId.isBlank()) {
             return null;
@@ -961,6 +985,58 @@ public final class NpcSpawnManager {
         }
 
         return npc;
+    }
+
+    private record FestivalHome(Vec3 position, float yaw) {}
+    private static final String LAST_FESTIVAL_RETURN = "stardewcraft_last_npc_festival_return";
+
+    private static FestivalHome festivalHome(ServerLevel level, String id) {
+        if ("leo".equals(id)) {
+            if (com.stardew.craft.gingerisland.LeoMainlandArrival.hasMovedIn(level)) {
+                var home = NpcRoutePlanner.pointFromConfig(level, "leo_tree_bed", null);
+                return home == null ? null : new FestivalHome(home, 0);
+            }
+            if (com.stardew.craft.gingerisland.LeoMainlandArrival.hasDeparted(level)) return null;
+        }
+        var defaults = NpcDataRegistry.events().get("default_spawns");
+        var spawn = defaults == null ? null : resolveSpawnPos(defaults.getAsJsonObject("spawns"), id, id);
+        var home = resolveConfiguredHome(level, spawn);
+        return home == null ? null : new FestivalHome(home, spawn.has("yaw") ? spawn.get("yaw").getAsFloat() : 0);
+    }
+
+    /** Event.exitEvent sends the town's residents home, including those outside the festival cast. */
+    public static void finishFestivalEvening(ServerLevel level) {
+        var data = NpcRuntimeDataManager.get(level);
+        int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+        for (String id : getCachedImplementedIds(level)) {
+            if (isMiningDimensionNpc(id) || com.stardew.craft.joja.JojaNpcEvents.isJojaMartNpc(id)
+                    || SUPPRESSED_SPAWN_IDS.contains(id) || festivalHome(level, id) == null) continue;
+            var state = data.getOrCreate(id);
+            if (state.isHiddenOnDay(today)) continue;
+            state.restAfterFestival(today);
+            var npc = getTrackedNpc(level, id);
+            if (npc != null) returnFestivalResident(level, npc, today);
+        }
+        data.setDirty();
+    }
+
+    static void returnFestivalResident(ServerLevel level, StardewNpcEntity npc, int today) {
+        if (npc.getPersistentData().getInt(LAST_FESTIVAL_RETURN) == today) return;
+        String id = canonicalNpcId(npc.getNpcId());
+        var home = festivalHome(level, id);
+        if (home == null) return;
+        npc.prepareForNpcRelocation();
+        NpcCentralMovementService.resetMovementPlan(id);
+        NpcChunkForceManager.ensureRouteTargetChunkForced(level, id, home.position());
+        npc.moveTo(home.position().x, home.position().y, home.position().z, home.yaw(), 0);
+        npc.setYBodyRot(home.yaw());
+        npc.setYHeadRot(home.yaw());
+        npc.setBeachAttire(false);
+        npc.setWalking(false);
+        npc.setDeltaMovement(Vec3.ZERO);
+        NpcCentralMovementService.snapToSurface(level, npc);
+        rememberRelocatedPosition(level, npc);
+        npc.getPersistentData().putInt(LAST_FESTIVAL_RETURN, today);
     }
 
     public static boolean snapNpcToCurrentSchedule(ServerLevel level, String npcId) {
@@ -1027,6 +1103,9 @@ public final class NpcSpawnManager {
         if (NpcDataRegistry.schedules().get(canonicalId) == null) {
             return false;
         }
+
+        var saved = NpcRuntimeDataManager.get(level).states().get(canonicalId);
+        if (saved != null && saved.isHiddenOnDay(com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay())) return false;
 
         NpcScheduleRuntimeService.invalidateCache();
         NpcScheduleRuntimeService.tick(level);
@@ -1097,13 +1176,21 @@ public final class NpcSpawnManager {
         if (state == null) {
             return null;
         }
-        var actual=state.actualPosition();
+        if (state.restsAfterFestival(com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay())) {
+            var home = festivalHome(level, npcId);
+            return home == null ? null : home.position();
+        }
+        var actual=NpcActorPersistence.currentDayPosition(level,state);
         var defaults=NpcDataRegistry.events().get("default_spawns");
         var spawn=defaults==null?null:resolveSpawnPos(defaults.getAsJsonObject("spawns"),npcId,npcId);
-        if (actual!=null && !isRetiredSpawnPosition(spawn,new Vec3(actual.x(),actual.y(),actual.z()))
-                && actual.day()==com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay()
-                && actual.dimension().equals(level.dimension().location().toString()))
-            return new Vec3(actual.x(),actual.y(),actual.z());
+        if (actual != null) {
+            var savedPosition = new Vec3(actual.x(), actual.y(), actual.z());
+            if (!NpcChunkForceManager.playerStreamsLeo(level,npcId,savedPosition) && !isRetiredSpawnPosition(spawn,savedPosition))
+                return savedPosition;
+        }
+        if ("island".equals(state.activeScheduleKey()) && "islandsouth".equals(state.locationName())) {
+            return resolveConfiguredHome(level,spawn);
+        }
         Vec3 sharedSpawn = Vec3.atCenterOf(level.getSharedSpawnPos());
         NpcScheduleRuntimeService.TargetPoint target = NpcScheduleRuntimeService.resolveWorldTarget(level, state, sharedSpawn);
         if (target == null || target.position() == null) {
@@ -1121,6 +1208,7 @@ public final class NpcSpawnManager {
     private static void moveNpcToScheduleTarget(ServerLevel level, StardewNpcEntity npc, Vec3 target, NpcRuntimeState state) {
         npc.prepareForNpcRelocation();
         npc.moveTo(target.x, target.y, target.z, yawFromSdvFacing(state.facing()), 0.0F);
+        if (!com.stardew.craft.gingerisland.IslandClimate.contains(level.dimension(),npc.blockPosition())) npc.setBeachAttire(false);
         NpcCentralMovementService.snapToSurface(level, npc);
         npc.setDeltaMovement(Vec3.ZERO);
         npc.hasImpulse = false;
@@ -1150,7 +1238,7 @@ public final class NpcSpawnManager {
         var data=NpcRuntimeDataManager.get(level);
         if(data.getOrCreate(npc.getNpcId()).rememberPosition(new NpcRuntimeState.ActualPosition(
                 level.dimension().location().toString(),npc.getX(),npc.getY(),npc.getZ(),npc.getYRot(),
-                com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay()))) data.setDirty();
+                com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(),npc.wearsBeachAttire()))) data.setDirty();
     }
 
     private static void applyScheduleFacing(StardewNpcEntity npc, NpcRuntimeState state) {
@@ -1182,42 +1270,6 @@ public final class NpcSpawnManager {
         NpcCentralMovementService.resetMovementPlan("marlon");
     }
 
-    private static void enforceTroutDerbyWillyPosition(ServerLevel level, StardewNpcEntity npc) {
-        if (level == null || npc == null || npc.isRemoved() || !npc.isAlive()) {
-            return;
-        }
-        if(!NpcExecutionCoordinator.autonomous(npc) || npc.isFacingOverrideActive() || npc.isNativeActivityMovementLocked()) return;
-        Vec3 pos = com.stardew.craft.festival.trout.TroutDerbyService.willyPosition();
-        float yaw = yawFromSdvFacing(com.stardew.craft.festival.trout.TroutDerbyService.WILLY_FACING);
-        npc.prepareForNpcRelocation();
-        npc.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
-        npc.setYRot(yaw);
-        npc.setYHeadRot(yaw);
-        npc.setYBodyRot(yaw);
-        npc.setDeltaMovement(Vec3.ZERO);
-        npc.hasImpulse = false;
-        npc.setWalking(false);
-        NpcCentralMovementService.resetMovementPlan(com.stardew.craft.festival.trout.TroutDerbyService.WILLY_NPC_ID);
-    }
-
-    private static void enforceSquidFestWillyPosition(ServerLevel level, StardewNpcEntity npc) {
-        if (level == null || npc == null || npc.isRemoved() || !npc.isAlive()) {
-            return;
-        }
-        if(!NpcExecutionCoordinator.autonomous(npc) || npc.isFacingOverrideActive() || npc.isNativeActivityMovementLocked()) return;
-        Vec3 pos = com.stardew.craft.festival.squid.SquidFestService.willyPosition();
-        float yaw = yawFromSdvFacing(com.stardew.craft.festival.squid.SquidFestService.WILLY_FACING);
-        npc.prepareForNpcRelocation();
-        npc.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
-        npc.setYRot(yaw);
-        npc.setYHeadRot(yaw);
-        npc.setYBodyRot(yaw);
-        npc.setDeltaMovement(Vec3.ZERO);
-        npc.hasImpulse = false;
-        npc.setWalking(false);
-        NpcCentralMovementService.resetMovementPlan(com.stardew.craft.festival.squid.SquidFestService.WILLY_NPC_ID);
-    }
-
     private static float yawFromSdvFacing(int facing) {
         return switch (facing) {
             case 0 -> 180.0F;
@@ -1238,6 +1290,10 @@ public final class NpcSpawnManager {
 
     private static boolean isKrobus(String npcId) {
         return KROBUS_NPC_ID.equals(canonicalNpcId(npcId));
+    }
+
+    private static boolean isSewerResident(ServerLevel level, String npcId) {
+        return isKrobus(npcId) && com.stardew.craft.farm.SpouseResidence.of(level, npcId) == null;
     }
 
     private static void enforceKrobusFixedPosition(StardewNpcEntity npc) {

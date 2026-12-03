@@ -1,0 +1,20 @@
+{
+  "parent": "stardewcraft:block/decor/modern_bench/held_dyed",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/modern_bench/held_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/modern_bench_frame",
+        "layer1": "stardewcraft:item/modern_bench_panel"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/modern_bench_particle"
+  }
+}

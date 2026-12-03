@@ -1,0 +1,12 @@
+{
+  "intervalMin": 4,
+  "intervalMax": 6,
+  "durationMin": 0.15,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.85,
+  "requiredClips": [
+    "concert_rest"
+  ]
+}

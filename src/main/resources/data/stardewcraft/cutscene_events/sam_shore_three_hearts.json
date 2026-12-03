@@ -1,0 +1,661 @@
+{
+  "id": "sam_shore_three_hearts",
+  "legacy_ids": [
+    "733330"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "beach",
+    "area_min": [
+      -18,
+      54,
+      92
+    ],
+    "area_max": [
+      173,
+      90,
+      185
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sam_shore_three_hearts"
+    },
+    {
+      "type": "friendship",
+      "npc": "sam",
+      "min": 750
+    },
+    {
+      "type": "year",
+      "year": 1
+    },
+    {
+      "type": "not_season",
+      "season": "winter"
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    },
+    {
+      "type": "time",
+      "min": 700,
+      "max": 1500
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "scene_location",
+      "x": 50.5,
+      "y": 60,
+      "z": 121.5,
+      "visible_blocks": [
+        [
+          49,
+          59,
+          112
+        ],
+        [
+          50,
+          59,
+          121
+        ],
+        [
+          52,
+          59,
+          125
+        ],
+        [
+          55,
+          59,
+          125
+        ]
+      ]
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "sam_beach_coral",
+      "block": "minecraft:air",
+      "x": 54,
+      "y": 60,
+      "z": 125,
+      "replaces": "minecraft:dead_tube_coral"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "sam",
+      "npc_id": "sam",
+      "x": 50.5,
+      "y": 60,
+      "z": 121.5,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "vincent",
+      "npc_id": "vincent",
+      "x": 52.5,
+      "y": 60,
+      "z": 125.5,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 49.5,
+      "y": 60,
+      "z": 112.5,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "sam_beach_stage",
+      "x": 53.5,
+      "y": 60,
+      "z": 125.4
+    },
+    {
+      "cmd": "camera",
+      "x": 47,
+      "y": 62.2,
+      "z": 116,
+      "yaw": -25,
+      "pitch": 22,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_OCEAN_AMBIENCE"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "vincent",
+      "anim": "beach_sand_play",
+      "loop": true
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 49.5,
+      "y": 60,
+      "z": 121.5,
+      "ticks": 108,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 90
+    },
+    {
+      "cmd": "camera",
+      "x": 48.2,
+      "y": 60.05,
+      "z": 124.5,
+      "yaw": -142.5,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.1"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "x": 50.5,
+      "y": 60.05,
+      "z": 124.5,
+      "yaw": 180,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.2"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 34
+    },
+    {
+      "cmd": "camera",
+      "x": 50.5,
+      "y": 60.05,
+      "z": 124.5,
+      "yaw": 180,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.3"
+    },
+    {
+      "cmd": "jump",
+      "actor": "vincent",
+      "strength": 0.34
+    },
+    {
+      "cmd": "animate",
+      "actor": "vincent",
+      "anim": "idle"
+    },
+    {
+      "cmd": "animate",
+      "actor": "vincent",
+      "anim": "idle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "vincent",
+      "x": 52.5,
+      "y": 60,
+      "z": 121.5,
+      "ticks": 48,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "vincent",
+      "yaw": 90
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "vincent",
+      "x": 51.5,
+      "y": 60,
+      "z": 121.5,
+      "ticks": 12,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "vincent",
+      "yaw": 90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_DESOLATE"
+    },
+    {
+      "cmd": "camera",
+      "x": 49.6,
+      "y": 59.8,
+      "z": 119.4,
+      "yaw": -42,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "vincent",
+      "text": "event.sam.three_hearts.4"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "camera",
+      "x": 49.6,
+      "y": 59.8,
+      "z": 119.4,
+      "yaw": -42,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "vincent",
+      "text": "event.sam.three_hearts.5"
+    },
+    {
+      "cmd": "emote",
+      "actor": "sam",
+      "emote": "sad"
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "beach_concern"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "x": 53.1,
+      "y": 60.05,
+      "z": 123.6,
+      "yaw": 129,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.6"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "camera",
+      "x": 49.6,
+      "y": 59.8,
+      "z": 119.4,
+      "yaw": -42,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "vincent",
+      "text": "event.sam.three_hearts.7"
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "beach_reassure"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "camera",
+      "x": 53.1,
+      "y": 60.05,
+      "z": 123.6,
+      "yaw": 129,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.8"
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "idle"
+    },
+    {
+      "cmd": "camera",
+      "x": 53.1,
+      "y": 60.05,
+      "z": 123.6,
+      "yaw": 129,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.9"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_OCEAN_AMBIENCE"
+    },
+    {
+      "cmd": "camera",
+      "x": 49.6,
+      "y": 59.8,
+      "z": 119.4,
+      "yaw": -42,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "vincent",
+      "text": "event.sam.three_hearts.10"
+    },
+    {
+      "cmd": "jump",
+      "actor": "vincent",
+      "strength": 0.34
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "vincent",
+      "x": 52.5,
+      "y": 60,
+      "z": 121.5,
+      "ticks": 12,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "vincent",
+      "yaw": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "idle"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "vincent",
+      "x": 52.5,
+      "y": 60,
+      "z": 125.5,
+      "ticks": 48,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "vincent",
+      "yaw": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "vincent",
+      "anim": "beach_sand_play",
+      "loop": true
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:sandy_step",
+      "volume": 0.8,
+      "pitch": 1
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "camera",
+      "x": 50.5,
+      "y": 60.05,
+      "z": 124.5,
+      "yaw": 180,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.11"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "question",
+      "text": "",
+      "choices": [
+        {
+          "text": "event.sam.three_hearts.choice_0",
+          "commands": [
+            {
+              "cmd": "emote",
+              "actor": "sam",
+              "emote": "pause"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.three_hearts.answer_0"
+            }
+          ]
+        },
+        {
+          "text": "event.sam.three_hearts.choice_1",
+          "commands": [
+            {
+              "cmd": "emote",
+              "actor": "sam",
+              "emote": "pause"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.three_hearts.answer_1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 48.2,
+      "y": 60.05,
+      "z": 124.5,
+      "yaw": -142.5,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.three_hearts.12"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 20
+    },
+    {
+      "cmd": "sam_beach_stage",
+      "visible": false
+    },
+    {
+      "cmd": "restore_temporary_block",
+      "id": "sam_beach_coral"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "vincent"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/wood/oak_planks"
+  },
+  "children": {
+    "part0": {
+      "textures": {
+        "0": "stardewcraft:block/festival/fair_fortune_counter",
+        "particle": "stardewcraft:block/wood/oak_planks"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "arm_r",
+          "from": [
+            7.5,
+            0,
+            12.5
+          ],
+          "to": [
+            9.5,
+            29,
+            14.5
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                15.1875,
+                2.1875,
+                15.3125,
+                4.0
+              ],
+              "texture": "#0"
+            },
+            "east": {
+              "uv": [
+                15.375,
+                2.1875,
+                15.5,
+                4.0
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                15.5625,
+                2.1875,
+                15.6875,
+                4.0
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                15.75,
+                2.1875,
+                15.875,
+                4.0
+              ],
+              "texture": "#0"
+            },
+            "up": {
+              "uv": [
+                0.0,
+                4.0625,
+                0.125,
+                4.1875
+              ],
+              "texture": "#0"
+            },
+            "down": {
+              "uv": [
+                0.1875,
+                4.0625,
+                0.3125,
+                4.1875
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0.0,
+          0.0,
+          -0.0625
+        ]
+      }
+    }
+  }
+}

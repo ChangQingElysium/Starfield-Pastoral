@@ -41,6 +41,8 @@ public final class LivestockDayState {
         var staged=new LivestockDayState(level,animal,products);var definition=animal.species().definition();
         boolean leftOut=outside;
         if(definition!=null) {
+            // OnDayStarted also runs when loading a save; repair old zero-feed records before settlement.
+            staged.state=AnimalDayReducer.applyDayStarted(staged.state,definition.grassEatAmount());
             var begin=AnimalDayReducer.begin(new AnimalDayReducer.BeginInput(definition,staged.state,outside?AnimalDayReducer.HomeSituation.OUTSIDE_DOOR_CLOSED:sheltered?AnimalDayReducer.HomeSituation.INSIDE_DOOR_CLOSED:AnimalDayReducer.HomeSituation.INSIDE_DOOR_OPEN,2600));
             staged.state=begin.state();leftOut=begin.wasLeftOutLastNight();
         }
@@ -64,7 +66,7 @@ public final class LivestockDayState {
                         public double nextDouble(){return random.nextDouble();}
                         public int nextInt(int bound){return random.nextInt(bound);}
                     });
-            staged.state=finish.state();
+            staged.state=AnimalDayReducer.applyDayStarted(finish.state(),definition.grassEatAmount());
             if(finish.production()!=null){var extra=staged.record.extra();extra.remove("HeldProduce");staged.record=staged.record.extra(extra);}
             if(finish.production()!=null&&finish.production().delivery()==AnimalDayReducer.Delivery.DROP_OVERNIGHT)
                 staged.product(LivestockProducts.stack(finish.production().itemId().toString(),1,finish.production().quality()),true);

@@ -7,6 +7,7 @@ import com.stardew.craft.npc.data.NpcContentFilter;
 import com.stardew.craft.npc.data.NpcDataManager;
 import com.stardew.craft.npc.data.NpcDataRegistry;
 import com.stardew.craft.npc.data.NpcLocationAnchor;
+import com.stardew.craft.npc.data.NpcRoutePoints;
 import com.stardew.craft.api.v1.world.StardewWorldAnchor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,35 @@ public final class NpcSystemAuditProbe {
     public static void main(String[] args) throws Exception {
         Path resources = Path.of(args[0]);
         Map<String, Object> observations = new LinkedHashMap<>();
+
+        JsonObject activitySchedule = JsonParser.parseString("""
+                {"900":"Workshop @toolbench 1 addon:repair dialogue:addon.schedule.toolbench",
+                 "1030":"Workshop @chair 3 dialogue:addon.schedule.wait addon:sit",
+                 "1200":"Workshop @hall 2 dialogue:addon.schedule.hall"}
+                """).getAsJsonObject();
+        var activityNodes = NpcSchedulePlans.nodes(activitySchedule);
+        if (!activityNodes.getFirst().behavior().equals("addon:repair dialogue:addon.schedule.toolbench")
+                || !activityNodes.get(1).behavior().equals("addon:sit dialogue:addon.schedule.wait")
+                || !activityNodes.getLast().behavior().equals("dialogue:addon.schedule.hall")) {
+            throw new AssertionError("The runtime day plan must retain action and arrival dialogue keys");
+        }
+        JsonObject fixturePoints = JsonParser.parseString("""
+                {"points":{"toolbench":{"x":0,"y":65,"z":0,
+                "activity_target":{"x":0,"y":64,"z":0,"surface_y":1,"block":"stone"}}}}
+                """).getAsJsonObject();
+        var compiledTarget = NpcRoutePoints.compile(Map.of("npc_route_points", fixturePoints))
+                .get("stardewcraft:toolbench").getAsJsonObject("activity_target");
+        if (!compiledTarget.get("block").getAsString().equals("minecraft:stone")) {
+            throw new AssertionError("Activity targets must use the same block IDs as the runtime registry");
+        }
+        fixturePoints.getAsJsonObject("points").getAsJsonObject("toolbench")
+                .getAsJsonObject("activity_target").addProperty("block", "invalid block");
+        try {
+            NpcRoutePoints.compile(Map.of("npc_route_points", fixturePoints));
+            throw new AssertionError("Invalid activity target block must fail at load time");
+        } catch (IllegalArgumentException expected) {
+            if (!expected.getMessage().contains("Invalid activity target block")) throw expected;
+        }
 
         Method signature = method(NpcCentralMovementService.class, "buildPlanSignature",
                 NpcRuntimeState.class, NpcRoutePlanner.NpcRouteContext.class);
@@ -55,8 +85,14 @@ public final class NpcSystemAuditProbe {
 
         Map<String, JsonObject> events = new HashMap<>();
         JsonObject points = JsonParser.parseString("""
-                {"points":{"landing":{"x":10,"y":39,"z":10}}}
+                {"points":{"landing":{"x":10,"y":39,"z":10},
+                "personal_seat":{"x":4,"y":3,"z":45,"relative_to":"community_center"}}}
                 """).getAsJsonObject();
+        var fixtureAnchors = projectAnchors(points);
+        if (!fixtureAnchors.containsKey(ResourceLocation.fromNamespaceAndPath("stardewcraft", "landing"))
+                || fixtureAnchors.containsKey(ResourceLocation.fromNamespaceAndPath("stardewcraft", "personal_seat"))) {
+            throw new AssertionError("Only absolute route points can be projected into global anchors");
+        }
         events.put("npc_route_points", points);
         events.put("location_graph", JsonParser.parseString("""
                 {"edges":[{"from":"town","to":"room","via_outdoor":"missing_door",

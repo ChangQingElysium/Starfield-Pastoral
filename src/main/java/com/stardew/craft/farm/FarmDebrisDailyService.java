@@ -191,25 +191,26 @@ public final class FarmDebrisDailyService {
         }
     }
 
-    private static List<BlockPos> collectFarmObjects(ServerLevel level, FarmInstance farm) {
+    static List<BlockPos> collectFarmObjects(ServerLevel level, FarmInstance farm) {
         List<BlockPos> objects = new ArrayList<>();
         BlockPos min = farm.getFarmBoundsMin();
         BlockPos max = farm.getFarmBoundsMax();
+        // Most farm columns have no object. Skip unloaded chunks and start at the highest non-air cell.
         for (int x = min.getX(); x <= max.getX(); x++) {
-            for (int z = min.getZ(); z <= max.getZ(); z++) {
-                BlockPos top = findTopBlock(level, x, z, min.getY(), max.getY());
-                if (top == null) {
-                    continue;
-                }
-                BlockState state = level.getBlockState(top);
-                Block block = state.getBlock();
-                // These are the project equivalents of SDV's Object collection.
-                // Crops/trees/terrain are intentionally excluded, since SDV stores
-                // those in terrainFeatures instead of objects.
-                if (isSpreadSource(state)
-                        || block instanceof FenceBlock
-                        || level.getBlockEntity(top) != null) {
-                    objects.add(top.immutable());
+            for (int cz = min.getZ() >> 4; cz <= max.getZ() >> 4; cz++) {
+                var chunk = level.getChunkSource().getChunkNow(x >> 4, cz);
+                if (chunk == null) continue;
+                int z0 = cz << 4;
+                for (int z = Math.max(min.getZ(), z0); z <= Math.min(max.getZ(), z0 + 15); z++) {
+                    int top = chunk.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+                    for (int y = Math.min(top, max.getY()); y >= min.getY(); y--) {
+                        var pos = new BlockPos(x, y, z);
+                        var state = chunk.getBlockState(pos);
+                        if (state.isAir()) continue;
+                        if (isSpreadSource(state) || state.getBlock() instanceof FenceBlock || level.getBlockEntity(pos) != null)
+                            objects.add(pos);
+                        break;
+                    }
                 }
             }
         }
@@ -242,21 +243,7 @@ public final class FarmDebrisDailyService {
         return null;
     }
 
-    @Nullable
-    private static BlockPos findTopBlock(ServerLevel level, int x, int z, int minY, int maxY) {
-        for (int y = maxY; y >= minY; y--) {
-            BlockPos pos = new BlockPos(x, y, z);
-            if (!level.isLoaded(pos)) {
-                return null;
-            }
-            if (!level.getBlockState(pos).isAir()) {
-                return pos;
-            }
-        }
-        return null;
-    }
-
-    private static boolean isSpreadSource(BlockState state) {
+    static boolean isSpreadSource(BlockState state) {
         Block block = state.getBlock();
         return block instanceof WildWeedsBlock
                 || isFarmStone(block)

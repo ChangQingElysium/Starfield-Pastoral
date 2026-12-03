@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    {
+      "item": "stardewcraft:stripped_palm_wood"
+    }
+  ],
+  "result": {
+    "item": "stardewcraft:palm_planks",
+    "count": 4
+  }
+}

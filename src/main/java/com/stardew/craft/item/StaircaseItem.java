@@ -27,14 +27,9 @@ public final class StaircaseItem extends SimpleStardewItem {
         if (player == null || level.dimension() != ModMiningDimensions.STARDEW_MINING) {
             return InteractionResult.PASS;
         }
-        int floor = OrdinaryMineRuntime.floorAt(pos);
-        MineBuildingTheme theme = null;
-        for (var candidate : MineBuildingTheme.values()) {
-            if (candidate.rank(level.getBlockState(pos)) > 0) {
-                theme = candidate;
-                break;
-            }
-        }
+        var address = MineFloorAddress.at(pos);
+        int floor = address.number();
+        var theme = MineBuildingTheme.forStaircaseGround(level.getBlockState(pos));
         if (theme == null || floor <= 0 || floor == 120
                 || pos.getY() != MiningCoordinates.FIXED_Y - 1
                 || !player.mayBuild() || !level.mayInteract(player, pos)
@@ -45,8 +40,9 @@ public final class StaircaseItem extends SimpleStardewItem {
         }
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
         var manager = MineFloorDataManager.get(serverPlayer.serverLevel());
-        var data = manager.getFloorData(floor);
-        if (data == null || MiningDataManager.getPlayerData(serverPlayer).getCurrentFloor() != floor) {
+        var data = manager.getFloorData(address);
+        if (data == null || !MineFloorAddress.at(serverPlayer.blockPosition()).equals(address)
+                || !DangerousMines.canUseRoom(serverPlayer,address) || MiningDataManager.getPlayerData(serverPlayer).getCurrentFloor() != floor) {
             return InteractionResult.FAIL;
         }
         var state = ModBlocks.MINE_LADDER.get().defaultBlockState()
@@ -54,11 +50,7 @@ public final class StaircaseItem extends SimpleStardewItem {
                 .setValue(MineLadderBlock.FACING, context.getHorizontalDirection().getOpposite())
                 .setValue(MineLadderBlock.SHAFT, false);
         if (!level.setBlock(pos, state, 3)) return InteractionResult.FAIL;
-        // Crafted stairs do not consume the stone-discovery roll or roll a Skull Cavern shaft.
-        data.setLadderFound(true);
-        data.setLadderPos(pos.immutable());
-        manager.setFloorData(floor, data);
-        SkullCavernSessionManager.recordCraftedStaircasePlaced(serverPlayer);
+        // The placement event records the ladder and run count after the item use succeeds.
         com.stardew.craft.port.PortItemStacks.consume(context.getItemInHand(), 1, player);
         player.awardStat(Stats.ITEM_USED.get(this));
         level.playSound(null, pos, ModSounds.HOE_HIT.get(), SoundSource.BLOCKS, 1, 1);

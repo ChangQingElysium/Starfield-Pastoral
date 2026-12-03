@@ -1,0 +1,27 @@
+{
+  "intervalMin": 3.8,
+  "intervalMax": 7.2,
+  "durationMin": 0.95,
+  "durationMax": 1.15,
+  "doubleChance": 0.08,
+  "groundOffset": 0.35,
+  "walkStride": 0.8865751875,
+  "attentionRig": {
+    "hipHeight": 13,
+    "soleY": -0.35,
+    "toeDepth": 2.35,
+    "halfStance": 2.12,
+    "rightZ": 0.12,
+    "leftZ": -0.18,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.7,
+    "lean": 1.2,
+    "armSwing": 3
+  },
+  "requiredClips": [
+    "animation.sebastian.idle",
+    "animation.sebastian.walk",
+    "animation.sebastian.blink"
+  ]
+}

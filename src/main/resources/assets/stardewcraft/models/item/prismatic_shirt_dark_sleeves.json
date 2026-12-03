@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/prismatic_shirt_dark_sleeves",
+    "layer1": "stardewcraft:item/prismatic_shirt_dark_sleeves_dye"
+  }
+}

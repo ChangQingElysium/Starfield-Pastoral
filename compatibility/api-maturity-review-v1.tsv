@@ -54,7 +54,7 @@ com.stardew.craft.api.v1.combat.StardewCombatKillContext	keep_experimental	yes	n
 com.stardew.craft.api.v1.combat.StardewCombatKillListener	keep_experimental	no	no	no	no	core_runtime_reference_missing
 com.stardew.craft.api.v1.communitycenter.StardewBundleDefinition	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.communitycenter.StardewBundleIngredient	keep_experimental	no	no	no	yes	core_runtime_reference_missing
-com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterActions	keep_experimental	yes	no	no	yes	independent_sample_reference_missing
+com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterActions	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterPersistentData	keep_experimental	yes	yes	yes	yes	real_network_and_second_consumer_evidence_pending
 com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterProgress	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterRewards	keep_experimental	no	yes	yes	yes	core_runtime_reference_missing
@@ -81,7 +81,7 @@ com.stardew.craft.api.v1.economy.StardewCosts	keep_experimental	yes	yes	yes	yes	
 com.stardew.craft.api.v1.economy.StardewCurrencies	keep_experimental	yes	yes	yes	yes	real_network_and_second_consumer_evidence_pending
 com.stardew.craft.api.v1.economy.StardewCurrency	keep_experimental	yes	yes	no	yes	direct_test_reference_missing
 com.stardew.craft.api.v1.economy.StardewCurrencyCost	keep_experimental	yes	yes	yes	yes	real_network_and_second_consumer_evidence_pending
-com.stardew.craft.api.v1.economy.StardewCurrencyHandler	keep_experimental	no	yes	no	yes	core_runtime_reference_missing
+com.stardew.craft.api.v1.economy.StardewCurrencyHandler	keep_experimental	yes	yes	no	yes	direct_test_reference_missing
 com.stardew.craft.api.v1.economy.StardewItemCost	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.economy.StardewPaymentReceipt	keep_experimental	no	no	no	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.economy.StardewPaymentResult	keep_experimental	yes	no	no	yes	independent_sample_reference_missing
@@ -123,7 +123,7 @@ com.stardew.craft.api.v1.festival.StardewFestivalActivityHandler	keep_experiment
 com.stardew.craft.api.v1.festival.StardewFestivalActivityRegistration	keep_experimental	no	no	no	no	core_runtime_reference_missing
 com.stardew.craft.api.v1.festival.StardewFestivalActivityResult	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.festival.StardewFestivalClientSessionSnapshot	keep_experimental	yes	no	no	yes	independent_sample_reference_missing
-com.stardew.craft.api.v1.festival.StardewFestivalClientSessions	keep_experimental	no	no	no	yes	core_runtime_reference_missing
+com.stardew.craft.api.v1.festival.StardewFestivalClientSessions	keep_experimental	yes	no	no	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.festival.StardewFestivalMapOverlay	keep_experimental	yes	no	no	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.festival.StardewFestivalMapOverlays	keep_experimental	no	no	no	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.festival.StardewFestivalMechanicCapability	keep_experimental	no	yes	yes	yes	core_runtime_reference_missing
@@ -261,17 +261,17 @@ com.stardew.craft.api.v1.reward.StardewRewardPreviews	keep_experimental	no	yes	y
 com.stardew.craft.api.v1.shop.StardewShopCostContext	keep_experimental	yes	no	yes	no	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopCostProvider	keep_experimental	no	no	no	no	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopCostRule	keep_experimental	yes	no	no	no	independent_sample_reference_missing
-com.stardew.craft.api.v1.shop.StardewShopCosts	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
+com.stardew.craft.api.v1.shop.StardewShopCosts	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopInventories	keep_experimental	no	yes	yes	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopInventorySnapshot	keep_experimental	no	yes	no	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductContext	keep_experimental	yes	no	yes	no	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductDecision	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductGrant	keep_experimental	no	no	no	no	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductHandler	keep_experimental	no	no	no	no	core_runtime_reference_missing
-com.stardew.craft.api.v1.shop.StardewShopProductPreparation	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
+com.stardew.craft.api.v1.shop.StardewShopProductPreparation	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductRequirementProvider	keep_experimental	no	no	no	no	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopProductRule	keep_experimental	yes	no	no	no	independent_sample_reference_missing
-com.stardew.craft.api.v1.shop.StardewShopProducts	keep_experimental	no	no	yes	yes	core_runtime_reference_missing
+com.stardew.craft.api.v1.shop.StardewShopProducts	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopRowKey	keep_experimental	no	yes	yes	yes	core_runtime_reference_missing
 com.stardew.craft.api.v1.shop.StardewShopStockRule	keep_experimental	yes	no	no	no	independent_sample_reference_missing
 com.stardew.craft.api.v1.tree.StardewTreeRuntime	keep_experimental	yes	no	yes	yes	independent_sample_reference_missing

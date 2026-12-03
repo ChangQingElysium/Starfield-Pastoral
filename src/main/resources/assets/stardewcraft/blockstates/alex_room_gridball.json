@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/farmhouse/empty_alex_room_gridball"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/farmhouse/resting_gridball"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/farmhouse/resting_gridball",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/farmhouse/resting_gridball",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/farmhouse/resting_gridball",
+      "y": 270
+    }
+  }
+}

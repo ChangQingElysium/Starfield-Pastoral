@@ -1,0 +1,225 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/ice_festival/winter_dining_table",
+    "particle": "stardewcraft:block/ice_festival/winter_dining_table_particle"
+  },
+  "elements": [
+    {
+      "name": "整幅桌面",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.0625,
+            0.0,
+            7.0625,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            0.1875,
+            5.0,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.0625,
+            1.1875,
+            10.0625,
+            2.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "前长垂边",
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.125,
+            0.1875,
+            11.125,
+            0.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            2.25,
+            5.0,
+            2.9375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            15.1875,
+            0.1875,
+            15.25,
+            0.875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.1875,
+            2.25,
+            10.1875,
+            2.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "右短垂边",
+      "from": [
+        15,
+        3,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.9375,
+            4.9375,
+            2.875,
+            5.625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.9375,
+            4.9375,
+            1.875,
+            5.625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.875,
+            5.875,
+            3.9375,
+            6.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "右前橡木脚",
+      "from": [
+        11,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.5,
+            4.9375,
+            6.6875,
+            5.8125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            4.9375,
+            7.1875,
+            5.8125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            7.25,
+            4.9375,
+            7.4375,
+            5.8125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.75,
+            4.9375,
+            6.9375,
+            5.8125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.5,
+            4.9375,
+            7.6875,
+            5.125
+          ]
+        }
+      }
+    }
+  ]
+}

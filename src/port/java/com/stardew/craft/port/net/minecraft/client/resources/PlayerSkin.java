@@ -1,6 +1,10 @@
 package com.stardew.craft.port.net.minecraft.client.resources;
 
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.DefaultPlayerSkin;
+import net.minecraft.client.resources.SkinManager;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 
@@ -13,6 +17,18 @@ import javax.annotation.Nullable;
  */
 public record PlayerSkin(ResourceLocation texture, @Nullable String textureUrl, @Nullable ResourceLocation capeTexture,
                          @Nullable ResourceLocation elytraTexture, Model model, boolean secure) {
+
+    public static PlayerSkin account(SkinManager manager, GameProfile profile) {
+        var images = manager.getInsecureSkinInformation(profile);
+        var skin = images.get(MinecraftProfileTexture.Type.SKIN);
+        var cape = images.get(MinecraftProfileTexture.Type.CAPE);
+        var elytra = images.get(MinecraftProfileTexture.Type.ELYTRA);
+        String model = skin == null ? DefaultPlayerSkin.getSkinModelName(profile.getId()) : skin.getMetadata("model");
+        return new PlayerSkin(manager.getInsecureSkinLocation(profile), null,
+                cape == null ? null : manager.registerTexture(cape, MinecraftProfileTexture.Type.CAPE),
+                elytra == null ? null : manager.registerTexture(elytra, MinecraftProfileTexture.Type.ELYTRA),
+                Model.byName(model), false);
+    }
 
     public static PlayerSkin of(AbstractClientPlayer player) {
         return new PlayerSkin(player.getSkinTextureLocation(), null, player.getCloakTextureLocation(),

@@ -1,0 +1,29 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.877505625,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.0,
+    "halfStance": 2.18,
+    "rightZ": 0.18,
+    "leftZ": -0.18,
+    "rightYaw": -4,
+    "leftYaw": 4,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "requiredClips": [
+    "animation.alex.idle",
+    "animation.alex.blink",
+    "animation.alex.sleep_enter",
+    "animation.alex.sleep_play",
+    "animation.alex.sleep_exit"
+  ]
+}

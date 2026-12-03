@@ -1,0 +1,180 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "machine": "stardewcraft:block/emily_sewing",
+    "particle": "minecraft:block/polished_blackstone"
+  },
+  "elements": [
+    {
+      "name": "overarm",
+      "from": [
+        0,
+        4.5,
+        7
+      ],
+      "to": [
+        6,
+        6.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.875,
+            4.25,
+            15.625,
+            4.5
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            0.125,
+            5.875,
+            0.875,
+            6.125
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            1.125,
+            5.875,
+            1.875,
+            6.25
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            2.125,
+            5.875,
+            2.875,
+            6.25
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "needle head",
+      "from": [
+        6,
+        3,
+        6
+      ],
+      "to": [
+        9,
+        7,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            5.875,
+            3.375,
+            6.375
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            5.875,
+            3.875,
+            6.375
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            5.875,
+            4.5,
+            6.375
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            4.625,
+            5.875,
+            5.125,
+            6.375
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            5.25,
+            5.875,
+            5.625,
+            6.375
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            5.75,
+            5.875,
+            6.125,
+            6.375
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "needle bar",
+      "from": [
+        7.5,
+        0,
+        7.5
+      ],
+      "to": [
+        8.5,
+        3,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.25,
+            5.875,
+            6.375,
+            6.25
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            5.875,
+            6.625,
+            6.25
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            5.875,
+            6.875,
+            6.25
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            5.875,
+            7.125,
+            6.25
+          ],
+          "texture": "#machine"
+        }
+      }
+    }
+  ]
+}

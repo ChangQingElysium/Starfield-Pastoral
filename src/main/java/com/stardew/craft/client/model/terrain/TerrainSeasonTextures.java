@@ -2,6 +2,8 @@ package com.stardew.craft.client.model.terrain;
 
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.desert.DesertConstants;
+import com.stardew.craft.gingerisland.IslandClimate;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
@@ -45,11 +47,21 @@ public final class TerrainSeasonTextures {
         return textureSet(currentSeason);
     }
 
+    public static int at(BlockAndTintGetter view, BlockPos pos) {
+        return IslandClimate.contains(GrassTransitionModels.dimension(view), pos) ? IslandClimate.SUMMER : currentTextureSet();
+    }
+
+    public static int at(net.minecraft.world.level.block.entity.BlockEntity entity) {
+        return entity.getLevel() == null ? currentTextureSet() : at(entity.getLevel(),entity.getBlockPos());
+    }
+
     public static int sandTextureSet(int season, ResourceKey<Level> dimension, BlockPos pos) {
+        if (IslandClimate.contains(dimension,pos)) return IslandClimate.SUMMER;
         return DesertConstants.isInDesertRegion(dimension, pos) ? 0 : textureSet(season);
     }
 
     public static int textureSetAt(int season, ResourceKey<Level> dimension, BlockPos pos, BlockState state) {
+        if (IslandClimate.contains(dimension,pos)) return IslandClimate.SUMMER;
         return state.is(ModBlocks.SAND.get()) || state.is(ModBlocks.SANDY_FARMLAND.get())
                 ? sandTextureSet(season, dimension, pos) : textureSet(season);
     }

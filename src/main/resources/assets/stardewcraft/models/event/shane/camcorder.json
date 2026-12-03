@@ -1,0 +1,372 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "camera": "stardewcraft:block/event/shane/camcorder",
+    "particle": "stardewcraft:block/event/shane/camcorder_alloy"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        4
+      ],
+      "to": [
+        10,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.25,
+            1.5
+          ],
+          "texture": "#camera"
+        },
+        "south": {
+          "uv": [
+            1.5,
+            0.0,
+            2.75,
+            1.5
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            0.0,
+            5.75,
+            1.5
+          ],
+          "texture": "#camera"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.0,
+            8.75,
+            1.5
+          ],
+          "texture": "#camera"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            0.0,
+            10.25,
+            2.75
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            0.0,
+            11.75,
+            2.75
+          ],
+          "texture": "#camera"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        6,
+        1
+      ],
+      "to": [
+        9.5,
+        10,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            13.0,
+            1.0
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            13.25,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#camera"
+        },
+        "west": {
+          "uv": [
+            14.25,
+            0.0,
+            15.0,
+            1.0
+          ],
+          "texture": "#camera"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            1.0,
+            3.75
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            1.25,
+            3.0,
+            2.25,
+            3.75
+          ],
+          "texture": "#camera"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5.5,
+        0
+      ],
+      "to": [
+        10,
+        10.5,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            3.0,
+            3.75,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            3.0,
+            4.25,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            3.0,
+            4.75,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            3.0,
+            6.25,
+            3.25
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            3.0,
+            7.75,
+            3.25
+          ],
+          "texture": "#camera"
+        }
+      }
+    },
+    {
+      "from": [
+        5.5,
+        5.5,
+        15
+      ],
+      "to": [
+        9.5,
+        10.5,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.0,
+            3.0,
+            9.0,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            9.25,
+            3.0,
+            9.5,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "west": {
+          "uv": [
+            9.75,
+            3.0,
+            10.0,
+            4.25
+          ],
+          "texture": "#camera"
+        },
+        "up": {
+          "uv": [
+            10.25,
+            3.0,
+            11.25,
+            3.25
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            3.0,
+            12.5,
+            3.25
+          ],
+          "texture": "#camera"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        3,
+        7
+      ],
+      "to": [
+        9,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.75,
+            3.0,
+            13.5,
+            3.5
+          ],
+          "texture": "#camera"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            3.0,
+            14.5,
+            3.5
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            14.75,
+            3.0,
+            15.75,
+            3.5
+          ],
+          "texture": "#camera"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.5,
+            1.0,
+            5.0
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            1.25,
+            4.5,
+            2.0,
+            5.5
+          ],
+          "texture": "#camera"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        8,
+        9
+      ],
+      "to": [
+        12,
+        10,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            4.5,
+            2.75,
+            5.0
+          ],
+          "texture": "#camera"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            4.5,
+            3.5,
+            5.0
+          ],
+          "texture": "#camera"
+        },
+        "east": {
+          "uv": [
+            3.75,
+            4.5,
+            5.0,
+            5.0
+          ],
+          "texture": "#camera"
+        },
+        "up": {
+          "uv": [
+            5.25,
+            4.5,
+            5.75,
+            5.75
+          ],
+          "texture": "#camera"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            4.5,
+            6.5,
+            5.75
+          ],
+          "texture": "#camera"
+        }
+      }
+    }
+  ]
+}

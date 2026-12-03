@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.client.hud.StardewTimeHud;
@@ -25,12 +26,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
@@ -49,16 +50,25 @@ public final class WildTreeSeasonModels {
                 "block/tree/" + species + "/" + SEASONS[season] + "/" + part), "standalone");
     }
 
+    private static ModelResourceLocation winterGreenOakBranch(BlockState state) {
+        var section = (IntegerProperty) state.getBlock().getStateDefinition().getProperty("section");
+        return id("green_rain_tree_10", 3, "branch_" + state.getValue(section));
+    }
+
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
+        for (var state : ModBlocks.GREEN_RAIN_TREE_10_BARE_BRANCH.get().getStateDefinition().getPossibleStates()) {
+            event.register(winterGreenOakBranch(state));
+        }
         PineCanopyModels.register(event);
-        for (String species : List.of("blossom", "fine", "pointed"))
+        TreeMossModels.register(event);
+        for (String species : List.of("blossom", "fine", "pointed", "seasonal_blossom"))
             for (int s = 0; s < 4; s++) event.register(id(species, s, "leaves"));
         for (String species : List.of("forest", "broadleaf")) {
             for (int s = 0; s < 4; s++) event.register(id(species, s, "leaves"));
             event.register(id(species, 3, "leaves_sheltered"));
         }
-        for (var tree : WildTrees.ALL) {
+        for (var tree : WildTrees.TIMBER_TREES) {
             for (int s = 0; s < 4; s++) event.register(id(tree.id(), s, "leaves"));
             if (tree != WildTrees.MYSTIC_TREE) event.register(id(tree.id(), 3, "branch"));
         }
@@ -73,6 +83,17 @@ public final class WildTreeSeasonModels {
             for (int s = 0; s < 4; s++) models[s] = Objects.requireNonNull(event.getModels().get(id(names.get(i), s, "leaves")));
             wrap(event, decorative.get(i).get(), models, true);
         }
+        // Builder foliage follows the shared calendar in every dimension, including workshops.
+        BakedModel[] colorful = new BakedModel[4];
+        for (int s = 0; s < 4; s++) colorful[s] = Objects.requireNonNull(event.getModels().get(id("seasonal_blossom", s, "leaves")));
+        Block colorfulBlock = ModBlocks.SEASONAL_BLOSSOM_LEAVES.get();
+        for (BlockState state : colorfulBlock.getStateDefinition().getPossibleStates()) {
+            var location = BlockModelShaper.stateToModelLocation(state);
+            event.getModels().put(location, new SeasonalModel(event.getModels().get(location), colorful, true, null, true));
+        }
+        var colorfulItem = new ModelResourceLocation(new ResourceLocation(StardewCraft.MODID,
+                "seasonal_blossom_leaves"), "inventory");
+        event.getModels().put(colorfulItem, new SeasonalModel(event.getModels().get(colorfulItem), colorful, true, null, true));
         var canopyBlocks = List.of(ModBlocks.FOREST_LEAVES, ModBlocks.BROADLEAF_LEAVES);
         var canopyNames = List.of("forest", "broadleaf");
         for (int i = 0; i < canopyBlocks.size(); i++) {
@@ -81,7 +102,7 @@ public final class WildTreeSeasonModels {
             BakedModel sheltered = Objects.requireNonNull(event.getModels().get(id(canopyNames.get(i), 3, "leaves_sheltered")));
             wrap(event, canopyBlocks.get(i).get(), models, true, sheltered);
         }
-        for (var tree : WildTrees.ALL) {
+        for (var tree : WildTrees.TIMBER_TREES) {
             BakedModel[] leaves = new BakedModel[4];
             for (int s = 0; s < 4; s++) leaves[s] = Objects.requireNonNull(event.getModels().get(id(tree.id(), s, "leaves")));
             if (tree != WildTrees.PINE) wrap(event, tree.modernLeaves().get(), leaves, true);
@@ -93,8 +114,15 @@ public final class WildTreeSeasonModels {
                         Objects.requireNonNull(event.getModels().get(id(tree.id(), 3, "branch")))}, false);
             }
         }
-        // Inventory models retain their normal appearance, including in winter.
+        // Existing tree inventories retain their normal appearance; the new builder leaf follows the calendar.
+        for (var state : ModBlocks.GREEN_RAIN_TREE_10_BARE_BRANCH.get().getStateDefinition().getPossibleStates()) {
+            var key = BlockModelShaper.stateToModelLocation(state);
+            var bare = Objects.requireNonNull(event.getModels().get(key));
+            var snowy = Objects.requireNonNull(event.getModels().get(winterGreenOakBranch(state)));
+            event.getModels().put(key, new SeasonalModel(bare, new BakedModel[]{bare, bare, bare, snowy}, false, bare));
+        }
         PineCanopyModels.bake(event);
+        TreeMossModels.bake(event);
     }
 
     private static void wrap(ModelEvent.ModifyBakingResult event, Block block, BakedModel[] seasons, boolean leaves) {
@@ -105,37 +133,55 @@ public final class WildTreeSeasonModels {
                              boolean leaves, @Nullable BakedModel shelteredWinter) {
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             var location = BlockModelShaper.stateToModelLocation(state);
+            var hedge = com.stardew.craft.block.tree.FestivalOakLeavesBlock.HEDGE;
+            if (state.hasProperty(hedge) && state.getValue(hedge)) {
+                event.getModels().put(location, seasons[1]);
+                continue;
+            }
             event.getModels().put(location, new SeasonalModel(Objects.requireNonNull(event.getModels().get(location)), seasons, leaves, shelteredWinter));
         }
     }
 
-    private static final class SeasonalModel extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class SeasonalModel extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[] seasons;
         private final boolean leaves;
         @Nullable private final BakedModel shelteredWinter;
+        private final boolean calendarEverywhere;
 
         SeasonalModel(BakedModel original, BakedModel[] seasons, boolean leaves, @Nullable BakedModel shelteredWinter) {
+            this(original, seasons, leaves, shelteredWinter, false);
+        }
+
+        SeasonalModel(BakedModel original, BakedModel[] seasons, boolean leaves,
+                      @Nullable BakedModel shelteredWinter, boolean calendarEverywhere) {
             super(original);
+            this.calendarEverywhere = calendarEverywhere;
             this.seasons = seasons;
             this.leaves = leaves;
             this.shelteredWinter = shelteredWinter;
         }
 
-        private BakedModel current() {
+        private boolean seasonal() {
             var level = Minecraft.getInstance().level;
-            return level != null && level.dimension().equals(ModDimensions.STARDEW_VALLEY) && StardewTimeHud.isTimeSynced()
-                    ? seasons[TerrainSeasonTextures.currentTextureSet()] : originalModel;
+            return level != null && (calendarEverywhere || level.dimension().equals(ModDimensions.STARDEW_VALLEY)) && StardewTimeHud.isTimeSynced();
+        }
+
+        private BakedModel current() {
+            return seasonal() ? seasons[TerrainSeasonTextures.currentTextureSet()] : originalModel;
         }
 
         private BakedModel current(ModelData data) {
-            BakedModel model = current();
-            return shelteredWinter != null && model == seasons[3] && Boolean.FALSE.equals(data.get(SNOW_EXPOSED))
+            if (!seasonal()) return originalModel;
+            int set = season(data);
+            BakedModel model = seasons[set];
+            return shelteredWinter != null && set == 3 && Boolean.FALSE.equals(data.get(SNOW_EXPOSED))
                     ? shelteredWinter : model;
         }
 
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return shelteredWinter == null ? super.getModelData(level, pos, state, data)
-                    : data.derive().with(SNOW_EXPOSED, ForestCanopySnow.exposed(level, pos)).build();
+            var parent = super.getModelData(level,pos,state,data);
+            return shelteredWinter == null ? parent
+                    : parent.derive().with(SNOW_EXPOSED, ForestCanopySnow.exposed(level, pos)).build();
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
@@ -146,10 +192,16 @@ public final class WildTreeSeasonModels {
             return current(data).getQuads(state, side, random, data, type);
         }
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
-            return leaves ? ChunkRenderTypeSet.of(RenderType.cutoutMipped()) : current().getRenderTypes(state, random, data);
+            return leaves ? ChunkRenderTypeSet.of(RenderType.cutoutMipped()) : current(data).getRenderTypes(state, random, data);
         }
         @Override public TextureAtlasSprite getParticleIcon() { return current().getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current().getParticleIcon(data); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current(data).getParticleIcon(data); }
+        @Override public BakedModel applyTransform(net.minecraft.world.item.ItemDisplayContext context,
+                com.mojang.blaze3d.vertex.PoseStack pose, boolean leftHand) {
+            if (!calendarEverywhere) return super.applyTransform(context, pose, leftHand);
+            getTransforms().getTransform(context).apply(leftHand, pose);
+            return this; // Keep seasonal quads after GUI/hand/drop transforms resolve.
+        }
         @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
     }
 }

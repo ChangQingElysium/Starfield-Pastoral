@@ -1,5 +1,7 @@
 package com.stardew.craft.warp;
 
+import com.stardew.craft.network.payload.HudHintPayload;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstance;
@@ -42,8 +44,7 @@ public final class ReturnScepterService {
 
         FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
         if (farm == null) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable("message.stardewcraft.totem_no_farm"), true);
+            HudHintPayload.send(player, "message.stardewcraft.totem_no_farm");
             return false;
         }
 

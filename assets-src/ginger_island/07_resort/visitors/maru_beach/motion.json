@@ -1,0 +1,31 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.877937625,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.7,
+    "halfStance": 2.17,
+    "rightZ": 0.16,
+    "leftZ": -0.18,
+    "rightYaw": -4,
+    "leftYaw": 4,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 16,
+    "pitch": 7
+  },
+  "requiredClips": [
+    "animation.maru.idle",
+    "animation.maru.walk",
+    "animation.maru.blink"
+  ]
+}

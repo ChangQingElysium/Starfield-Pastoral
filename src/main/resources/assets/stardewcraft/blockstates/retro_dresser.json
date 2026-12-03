@@ -1,0 +1,180 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0|2|4",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_1_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_1_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_1_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_1_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/original_1_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1|3|5",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/dressers/retro_dresser/painted_1_0",
+    "y": 270
+   }
+  }
+ ]
+}

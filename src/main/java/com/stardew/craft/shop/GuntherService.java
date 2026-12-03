@@ -1,14 +1,13 @@
 package com.stardew.craft.shop;
 
 import com.stardew.craft.entity.npc.StardewNpcEntity;
-import com.stardew.craft.cutscene.server.EventSeenData;
+import com.stardew.craft.sewer.SewerService;
 import com.stardew.craft.museum.MuseumDonationData;
 import com.stardew.craft.museum.MuseumDonationItems;
 import com.stardew.craft.museum.MuseumRewardRegistry;
 import com.stardew.craft.network.MuseumDonationSyncPacket;
 import com.stardew.craft.network.payload.OpenGuntherMenuPayload;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
-import com.stardew.craft.sewer.SewerStoryFlags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -44,14 +43,11 @@ public final class GuntherService {
 
     private GuntherService() {}
 
+    private static final ShopCounterFront CUSTOMER_AREA = new ShopCounterFront(COUNTER_MIN_X, COUNTER_MIN_Y,
+            COUNTER_MIN_Z, COUNTER_MAX_X, COUNTER_MAX_Y, COUNTER_MAX_Z);
+
     public static boolean isPlayerAtCounter(ServerPlayer player) {
-        int px = (int) Math.floor(player.getX());
-        int py = (int) Math.floor(player.getY());
-        int pz = (int) Math.floor(player.getZ());
-        boolean result = px >= COUNTER_MIN_X && px <= COUNTER_MAX_X
-            && py >= COUNTER_MIN_Y && py <= COUNTER_MAX_Y
-            && pz >= COUNTER_MIN_Z && pz <= COUNTER_MAX_Z;
-        return result;
+        return CUSTOMER_AREA.contains(player);
     }
 
     public static InteractionResult handleGuntherInteraction(ServerPlayer player, StardewNpcEntity gunther) {
@@ -135,6 +131,7 @@ public final class GuntherService {
             return;
         }
 
+        SewerService.updateRustyKeyEligibility(player);
         boolean grantedRewards = grantUnclaimedMuseumRewards(player, data);
         if (!grantedRewards) {
             com.stardew.craft.npc.runtime.NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(
@@ -165,7 +162,7 @@ public final class GuntherService {
         boolean anyFailed = false;
         for (MuseumRewardRegistry.MuseumReward reward : claimable) {
             if (MuseumRewardRegistry.RUSTY_KEY_REWARD_ID.equals(reward.id())) {
-                EventSeenData.get(player.serverLevel()).markSeen(playerId, SewerStoryFlags.RUSTY_KEY_EVENT_READY);
+                SewerService.updateRustyKeyEligibility(player);
                 queuedRustyKeyEvent = true;
             }
             var actionContext = com.stardew.craft.api.v1.action.StardewActionContext.forPlayer(player);

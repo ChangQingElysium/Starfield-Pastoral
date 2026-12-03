@@ -5,6 +5,7 @@ import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.client.ClientPlayerDataCache;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
+import com.stardew.craft.client.gui.common.StardewGuiViewport;
 import com.stardew.craft.client.gui.common.TrashCanWidget;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
 import com.stardew.craft.forge.ForgeRuleService;
@@ -14,6 +15,7 @@ import com.stardew.craft.network.payload.EquipmentActionPayload;
 import com.stardew.craft.sound.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import javax.annotation.Nonnull;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -38,8 +40,6 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
     private static final ResourceLocation FORGE_MENU = forge("forge_menu");
     private static final ResourceLocation FORGE_BACKGROUND = forge("background");
     private static final ResourceLocation INGREDIENT_SLOT = forge("ingredient_slot");
-    private static final ResourceLocation START_BUTTON = forge("start_button");
-    private static final ResourceLocation START_BUTTON_ALT = forge("start_button_alt");
     private static final ResourceLocation UNFORGE_BUTTON = forge("unforge");
     private static final ResourceLocation ARROW = forge("arrow");
     private static final ResourceLocation[] COSTS = { forge("cost_10"), forge("cost_15"), forge("cost_20") };
@@ -47,6 +47,8 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
     private static final ResourceLocation RING_EMPTY = forge("ring_empty");
     private static final ResourceLocation CURSORS2 = new ResourceLocation(
             StardewCraft.MODID, "textures/gui/cursors2.png");
+    private static final ResourceLocation ANIMATIONS = new ResourceLocation(
+            StardewCraft.MODID, "textures/gui/overnight/animations.png");
     private static final ResourceLocation OK_BUTTON = new ResourceLocation(
             StardewCraft.MODID, "textures/gui/geode/geode_ok_button.png");
 
@@ -81,16 +83,19 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
     private static final int INV_Y = 444;
 
     private static final int TEXT_COLOR = 0xFF5B2B16;
-    private static final int DIM_TEXT_COLOR = 0x88706060;
-    private static final int CRAFT_ANIMATION_MS = 1600;
+    private static final int DIM_TEXT_COLOR = 0xFF735039;
+    private static final int CRAFT_ANIMATION_MS = ForgeRuleService.CRAFT_TIME_MS;
+    private static final int FORGE_CRYSTAL_SPREAD_MS = 1400;
+    private static final int UNFORGE_CRYSTAL_SPREAD_MS = 1100;
     private static final int SPARKLING_MS = 900;
     private static final int FIRST_CLANK_MS = 300;
     private static final int CLANK_INTERVAL_MS = 450;
     private static final int CRYSTAL_FLIGHT_MS = 260;
-    private static final float SDV_PIXEL_SCALE = 4.0f;
+    private static final float SDV_PIXEL_SCALE = (float) StardewGuiViewport.REFERENCE_SCALE;
 
     private long craftStartMillis;
-    private long sparklingStartMillis;
+    private boolean revealStarted;
+    private final List<PrismaticSpark> prismaticSparks = new ArrayList<>();
     private int lastClankElapsed;
     private int lastCrystalSoundIndex;
     private int pendingCrystalCount;
@@ -98,6 +103,7 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
     private boolean pendingUnforge;
     private boolean pendingPrismaticForge;
     private boolean playedOpenSound;
+    private boolean showUnforgeNoRoom;
     private final TrashCanWidget.Controller trashCan = new TrashCanWidget.Controller();
     private final List<ForgeSprite> tempSprites = new ArrayList<>();
 
@@ -124,7 +130,6 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         }
 
         positionSlotsForCustomLayout();
-        resetAnimation();
         if (!playedOpenSound) {
             playedOpenSound = true;
             playSound(ModSounds.BIG_SELECT.get());
@@ -146,8 +151,9 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         drawPartitions(guiGraphics);
         drawInventory(guiGraphics, mouseX, mouseY);
         drawEquipmentRingSlots(guiGraphics, mouseX, mouseY);
-        drawForgePanel(guiGraphics, mouseX, mouseY);
-        renderDescription(guiGraphics);
+        ForgeRuleService.Preview preview = currentPreview();
+        drawForgePanel(guiGraphics, mouseX, mouseY, preview);
+        renderDescription(guiGraphics, preview);
         drawOkButton(guiGraphics);
         drawTrashCan(guiGraphics, mouseX, mouseY);
     }
@@ -166,6 +172,7 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         if (isBusy()) {
             return true;
         }
+        showUnforgeNoRoom = false;
         if (button == 0 && isInsideSdv(mouseX, mouseY, OK_X, OK_Y, 64, 64)) {
             onClose();
             return true;
@@ -196,7 +203,6 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             } else {
                 playSound(ModSounds.SELL.get());
                 logClientForgeFailure();
-                requestServerForge();
             }
             return true;
         }
@@ -206,7 +212,14 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             ItemStack left = menu.slots.get(MiniForgeMenu.LEFT_SLOT).getItem();
             ItemStack right = menu.slots.get(MiniForgeMenu.RIGHT_SLOT).getItem();
             if (ForgeRuleService.isValidUnforge(left, right)) {
-                startUnforgeAnimation();
+                if (!menu.getCarried().isEmpty()) {
+                    playSound(ModSounds.CANCEL.get());
+                } else if (!menu.hasRoomForUnforge()) {
+                    showUnforgeNoRoom = true;
+                    playSound(ModSounds.CANCEL.get());
+                } else {
+                    startUnforgeAnimation();
+                }
             } else {
                 StardewCraft.LOGGER.warn("[MiniForgeClient] Unforge button blocked locally: left={}, right={}, validTarget={}",
                         stackSummary(left), stackSummary(right), ForgeRuleService.isValidUnforgeTarget(left));
@@ -220,6 +233,8 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (isBusy()) return true;
+        showUnforgeNoRoom = false;
         if (keyCode == InputConstants.KEY_DELETE && !menu.getCarried().isEmpty()) {
             trashCarried();
             return true;
@@ -273,27 +288,28 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         CommonGuiTextures.drawMenuTile(guiGraphics, vpX, topPos + ui(VPART_H + 64), tile, tile, 39);
     }
 
-    private void drawForgePanel(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+    private void drawForgePanel(GuiGraphics guiGraphics, int mouseX, int mouseY, ForgeRuleService.Preview preview) {
         drawTexture(guiGraphics, FORGE_BACKGROUND, 142, 80,
                 leftPos + ui(FORGE_BACKGROUND_X), topPos + ui(FORGE_BACKGROUND_Y), s4(), 1.0f);
 
         drawForgeSlot(guiGraphics, mouseX, mouseY, MiniForgeMenu.LEFT_SLOT, MiniForgeMenu.LEFT_SLOT_X, MiniForgeMenu.LEFT_SLOT_Y);
         drawForgeSlot(guiGraphics, mouseX, mouseY, MiniForgeMenu.RIGHT_SLOT, MiniForgeMenu.RIGHT_SLOT_X, MiniForgeMenu.RIGHT_SLOT_Y);
 
-        ForgeRuleService.CraftState craftState = currentCraftState();
+        ForgeRuleService.CraftState craftState = preview.state();
         float arrowAlpha = craftState == ForgeRuleService.CraftState.MISSING_SHARDS ? 0.5f : 1.0f;
         drawTexture(guiGraphics, ARROW, 17, 17, leftPos + ui(276), topPos + ui(300), s4(), arrowAlpha);
 
-        if (shouldShowForgeCost()) {
-            int costIndex = Math.max(0, Math.min(2, (currentForgeCost() - 10) / 5));
+        if (shouldShowForgeCost(preview)) {
+            int costIndex = Math.max(0, Math.min(2, (preview.cost() - 10) / 5));
             float costAlpha = craftState == ForgeRuleService.CraftState.MISSING_SHARDS ? 0.5f : 1.0f;
                 drawTexture(guiGraphics, COSTS[costIndex], 17, 10,
                     leftPos + ui(344), topPos + ui(320), s4(), costAlpha);
         }
 
         if (craftState == ForgeRuleService.CraftState.VALID && !isBusy()) {
-            ResourceLocation button = (Util.getMillis() / 200L) % 2L == 0L ? START_BUTTON : START_BUTTON_ALT;
-            drawTexture(guiGraphics, button, 13, 14,
+            // ForgeMenu: startTailoringButton frameOffset = ms / 200 % 12 over ForgeMenu (0,80,13,14), a smooth glow pulse.
+            int frame = (int) ((Util.getMillis() / 200L) % 12L);
+            drawTextureRegion(guiGraphics, FORGE_MENU, 159, 112, frame * 13, 80, 13, 14,
                     leftPos + ui(MiniForgeMenu.START_BUTTON_X), topPos + ui(MiniForgeMenu.START_BUTTON_Y), s4(), 1.0f);
         }
 
@@ -304,7 +320,7 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             leftPos + ui(MiniForgeMenu.UNFORGE_BUTTON_X), topPos + ui(MiniForgeMenu.UNFORGE_BUTTON_Y),
             s4(), canUnforge && !isBusy() ? 1.0f : 0.45f);
 
-        ItemStack previewResult = currentPreview().result();
+        ItemStack previewResult = preview.result();
         if (craftState == ForgeRuleService.CraftState.VALID && !previewResult.isEmpty() && !isBusy()) {
             drawResult(guiGraphics, previewResult);
         }
@@ -326,8 +342,8 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             int shakeY = 0;
             if (slotIndex == MiniForgeMenu.LEFT_SLOT && shouldShakeLeftSlot()) {
                 int seed = Math.max(0, elapsedCraftMillis() / 45);
-                shakeX = ui(((seed * 17) % 3) - 1);
-                shakeY = ui(((seed * 31) % 3) - 1);
+                shakeX = ui(4 * ((seed * 17) % 3 - 1));
+                shakeY = ui(4 * ((seed * 31) % 3 - 1));
             }
             CommonGuiTextures.drawItemWithDecorationsCenteredInBox(guiGraphics, font, slot.getItem(), x + shakeX, y + shakeY, size, size, s4());
         }
@@ -357,15 +373,14 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         pendingPrismaticForge = menu.slots.get(MiniForgeMenu.RIGHT_SLOT).getItem().is(com.stardew.craft.item.ModItems.PRISMATIC_SHARD.get());
         pendingCrystalCount = Math.max(1, currentForgeCost());
         craftStartMillis = Util.getMillis();
-        sparklingStartMillis = pendingPrismaticForge ? craftStartMillis : 0L;
+        revealStarted = false;
         lastClankElapsed = 0;
         lastCrystalSoundIndex = -1;
         tempSprites.clear();
         playSound(ModSounds.BIG_SELECT.get());
         queueCinderShardSprites(pendingCrystalCount);
         if (pendingPrismaticForge) {
-            playSound(ModSounds.DISCOVER_MINERAL.get());
-            queuePrismaticStartSprites();
+            queuePrismaticSparks();
         }
     }
 
@@ -374,13 +389,13 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             return;
         }
         int elapsed = elapsedCraftMillis();
+        playCrystalSounds(elapsed, pendingUnforge ? UNFORGE_CRYSTAL_SPREAD_MS : FORGE_CRYSTAL_SPREAD_MS);
         if (pendingUnforge) {
             if (elapsed >= CRAFT_ANIMATION_MS) {
                 finishUnforgeAnimation();
             }
             return;
         }
-        playCrystalSounds(elapsed);
         if (!pendingPrismaticForge && elapsed >= FIRST_CLANK_MS
                 && elapsed - lastClankElapsed >= (lastClankElapsed == 0 ? FIRST_CLANK_MS : CLANK_INTERVAL_MS)
                 && elapsed < CRAFT_ANIMATION_MS) {
@@ -389,14 +404,19 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             playSound(ModSounds.CLANK.get());
             queueClankSparkSprites(elapsed);
         }
-        if (elapsed >= CRAFT_ANIMATION_MS) {
+        if (pendingPrismaticForge && elapsed >= CRAFT_ANIMATION_MS && !revealStarted) {
+            revealStarted = true;
+            playSound(ModSounds.DISCOVER_MINERAL.get());
+        }
+        if (elapsed >= CRAFT_ANIMATION_MS + (pendingPrismaticForge ? SPARKLING_MS : 0)) {
             finishForgeAnimation();
         }
     }
 
-    private void playCrystalSounds(int elapsed) {
-        int duration = Math.max(1, CRAFT_ANIMATION_MS - 200);
-        int index = Mth.clamp((elapsed * pendingCrystalCount) / duration, 0, pendingCrystalCount - 1);
+    private void playCrystalSounds(int elapsed, int spreadMillis) {
+        if (pendingCrystalCount == 0) return;
+        int interval = Math.max(1, spreadMillis / pendingCrystalCount);
+        int index = Math.min(elapsed / interval, pendingCrystalCount - 1);
         while (lastCrystalSoundIndex < index) {
             lastCrystalSoundIndex++;
             playSound(ModSounds.BOULDER_CRACK.get(), 0.7f, 1.0f);
@@ -415,9 +435,9 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         pendingUnforge = true;
         pendingForge = false;
         pendingPrismaticForge = false;
-        pendingCrystalCount = Math.max(1, ForgeRuleService.unforgeForReal(
+        pendingCrystalCount = ForgeRuleService.getForgeCost(
             menu.slots.get(MiniForgeMenu.LEFT_SLOT).getItem(),
-            menu.slots.get(MiniForgeMenu.RIGHT_SLOT).getItem()).cinderShardRefund());
+            menu.slots.get(MiniForgeMenu.RIGHT_SLOT).getItem()) / 2;
         craftStartMillis = Util.getMillis();
         lastClankElapsed = 0;
         lastCrystalSoundIndex = -1;
@@ -456,7 +476,8 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         pendingUnforge = false;
         pendingPrismaticForge = false;
         craftStartMillis = 0L;
-        sparklingStartMillis = 0L;
+        revealStarted = false;
+        prismaticSparks.clear();
         lastClankElapsed = 0;
         lastCrystalSoundIndex = -1;
         pendingCrystalCount = 0;
@@ -479,7 +500,8 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         if (!isBusy()) {
             return false;
         }
-        return elapsed < CRAFT_ANIMATION_MS && (pendingUnforge || elapsed < 300 || elapsed - lastClankElapsed < 160);
+        return elapsed < CRAFT_ANIMATION_MS && (pendingUnforge || elapsed >= FIRST_CLANK_MS
+                && (elapsed - FIRST_CLANK_MS) % CLANK_INTERVAL_MS < 150);
     }
 
     private void drawForgeAnimation(GuiGraphics guiGraphics) {
@@ -497,15 +519,15 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         for (int i = 0; i < crystals; i++) {
             tempSprites.add(new ForgeSprite(FORGE_MENU, 159, 112, 143, 17, 14, 15,
                     276.0f, 300.0f, -4.0f, -4.0f, 0.0f, 0.0f, 4.0f,
-                    1400 * i / Math.max(1, crystals), CRYSTAL_FLIGHT_MS, 1.0f, 0.0f));
+                    FORGE_CRYSTAL_SPREAD_MS / crystals * i, CRYSTAL_FLIGHT_MS, 0, 1.0f, -0.1f));
         }
     }
 
     private void queueUnforgeShardSprites(int crystals) {
+        var random = java.util.concurrent.ThreadLocalRandom.current();
         for (int i = 0; i < crystals; i++) {
-            int seed = i + 1;
-            float motionX = (seed * 17 % 9) - 4;
-            float motionY = (seed * 31 % 9) - 4;
+            float motionX = random.nextInt(-4, 5);
+            float motionY = random.nextInt(-4, 5);
             if (motionX == 0.0f && motionY == 0.0f) {
                 motionX = -4.0f;
                 motionY = -4.0f;
@@ -513,26 +535,41 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             tempSprites.add(new ForgeSprite(FORGE_MENU, 159, 112, 143, 17, 14, 15,
                     MiniForgeMenu.LEFT_SLOT_X, MiniForgeMenu.LEFT_SLOT_Y,
                     motionX, motionY, 0.0f, 0.0f, 4.0f,
-                    1100 * i / Math.max(1, crystals), 500, 0.01f, 0.1f));
+                    UNFORGE_CRYSTAL_SPREAD_MS / crystals * i, 500, 0, 0.01f, 0.1f));
         }
     }
 
     private void queueClankSparkSprites(int elapsed) {
         int baseX = MiniForgeMenu.LEFT_SLOT_X + 16 + Math.floorMod(elapsed / 37, 22);
         int baseY = MiniForgeMenu.LEFT_SLOT_Y + 16 + Math.floorMod(elapsed / 53, 22);
-        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, -1.0f, -10.0f, 0.0f, 0.6f, 4.0f, elapsed, 360, 1.0f, -0.015f));
-        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 0.0f, -8.0f, 0.0f, 0.48f, 4.0f, elapsed, 360, 1.0f, -0.015f));
-        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 1.0f, -10.0f, 0.0f, 0.6f, 4.0f, elapsed, 360, 1.0f, -0.015f));
-        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, -2.0f, -8.0f, 0.0f, 0.6f, 2.0f, elapsed, 360, 1.0f, -0.015f));
-        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 2.0f, -8.0f, 0.0f, 0.6f, 2.0f, elapsed, 360, 1.0f, -0.015f));
+        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, -1.0f, -10.0f, 0.0f, 0.6f, 4.0f, elapsed, 360, 30, 1.0f, -0.015f));
+        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 0.0f, -8.0f, 0.0f, 0.48f, 4.0f, elapsed, 360, 30, 1.0f, -0.015f));
+        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 1.0f, -10.0f, 0.0f, 0.6f, 4.0f, elapsed, 360, 30, 1.0f, -0.015f));
+        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, -2.0f, -8.0f, 0.0f, 0.6f, 2.0f, elapsed, 360, 30, 1.0f, -0.015f));
+        tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 46, 2, 2, baseX, baseY, 2.0f, -8.0f, 0.0f, 0.6f, 2.0f, elapsed, 360, 30, 1.0f, -0.015f));
     }
 
-    private void queuePrismaticStartSprites() {
+    private record PrismaticSpark(int x, int y, int start, int frameMillis, int starRow) {}
+
+    private void queuePrismaticSparks() {
+        var random = ThreadLocalRandom.current();
+        prismaticSparks.clear();
+        // ForgeMenu emits one stream on click and another at each hammer beat.
+        for (int wave = 0; wave < CRAFT_ANIMATION_MS;
+                wave = wave == 0 ? FIRST_CLANK_MS : wave + CLANK_INTERVAL_MS) {
+            int spacing = (wave == 0 ? FIRST_CLANK_MS : CLANK_INTERVAL_MS) / 30;
+            for (int i = 0; i < 30; i++) {
+                prismaticSparks.add(new PrismaticSpark(MiniForgeMenu.RIGHT_SLOT_X + 16 + random.nextInt(32),
+                        MiniForgeMenu.RIGHT_SLOT_Y + 16 + random.nextInt(32), wave + spacing * i,
+                        random.nextInt(20, 40), -1));
+            }
+        }
+        // Utility.sparkleWithinArea offsets the whole left slot by (-32,-32).
+        // Each original 64px frame has its glint near the centre.
         for (int i = 0; i < 6; i++) {
-            tempSprites.add(new ForgeSprite(CURSORS2, 256, 320, 114, 48, 2, 2,
-                    MiniForgeMenu.LEFT_SLOT_X - 32 + Math.floorMod(i * 37, 128),
-                    MiniForgeMenu.LEFT_SLOT_Y - 32 + Math.floorMod(i * 53, 128),
-                    0.0f, 0.0f, 0.0f, 0.0f, 4.0f, i * 80, 1600, 1.0f, -0.004f));
+            prismaticSparks.add(new PrismaticSpark(MiniForgeMenu.LEFT_SLOT_X - 32 + random.nextInt(64),
+                    MiniForgeMenu.LEFT_SLOT_Y - 32 + random.nextInt(64), CRAFT_ANIMATION_MS + i * 80,
+                    100, random.nextInt(10, 12)));
         }
     }
 
@@ -543,22 +580,19 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
     }
 
     private void drawPrismaticSparkles(GuiGraphics guiGraphics, int elapsed) {
-        int sparkleElapsed = sparklingStartMillis == 0L ? elapsed : (int) Math.max(0L, Util.getMillis() - sparklingStartMillis);
-        if (sparkleElapsed > CRAFT_ANIMATION_MS + SPARKLING_MS) {
-            return;
-        }
-        drawSparkleArea(guiGraphics, MiniForgeMenu.LEFT_SLOT_X - 32, MiniForgeMenu.LEFT_SLOT_Y - 32, 128, 128, sparkleElapsed, 6);
-        drawSparkleArea(guiGraphics, MiniForgeMenu.RIGHT_SLOT_X + 16, MiniForgeMenu.RIGHT_SLOT_Y + 16, 32, 32, sparkleElapsed, 30);
-    }
-
-    private void drawSparkleArea(GuiGraphics guiGraphics, int sdvX, int sdvY, int sdvW, int sdvH, int elapsed, int count) {
-        for (int i = 0; i < count; i++) {
-            int localTime = Math.floorMod(elapsed + i * 113, 1600);
-            float progress = localTime / 1600.0f;
-            int x = leftPos + ui(sdvX + Math.floorMod(i * 37, Math.max(1, sdvW))) - Math.round(ui((int) (32 * progress)));
-            int y = topPos + ui(sdvY + Math.floorMod(i * 53, Math.max(1, sdvH))) + Math.round(ui((int) (Mth.sin(progress * Mth.TWO_PI) * 8)));
-            float alpha = 1.0f - progress * 0.5f;
-            drawTextureRegion(guiGraphics, CURSORS2, 256, 320, 114, 48, 2, 2, x, y, s4(), alpha);
+        for (PrismaticSpark spark : prismaticSparks) {
+            int age = elapsed - spark.start();
+            if (age < 0) continue;
+            int frame = age / spark.frameMillis();
+            if (spark.starRow() >= 0) {
+                if (frame < 8) drawTextureRegion(guiGraphics, ANIMATIONS, 640, 3328, 64 * frame,
+                        64 * spark.starRow(), 64, 64, leftPos + ui(spark.x()), topPos + ui(spark.y()), s1(), 1);
+            } else if (frame < 12) {
+                int x = spark.x() - Math.round(4 * age * 60f / 1000f);
+                int y = spark.y() - Math.round(16 * Mth.sin(Mth.TWO_PI * age / 1200f));
+                drawTextureRegion(guiGraphics, CURSORS2, 256, 320, 114 + 2 * frame, 48, 2, 2,
+                        leftPos + ui(x), topPos + ui(y), s4(), 1);
+            }
         }
     }
 
@@ -567,8 +601,13 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         int y = topPos + ui(MiniForgeMenu.RESULT_SLOT_Y);
         String text = Component.translatable("stardewcraft.forge.make_result").getString();
         int centerX = x + ui(32);
-        float textScale = Math.min(0.75f, Math.max(0.55f, (ui(112) / (float) Math.max(1, font.width(text)))));
-        drawScaledText(guiGraphics, text, centerX - Math.round(font.width(text) * textScale / 2.0f), y - Math.round((StardewFonts.lineHeight(font) + 4) * textScale), textScale, TEXT_COLOR);
+        // ForgeMenu.cs:1161: Game1.smallFont, textColor * 0.75 with a Black * 0.2 shadow, native size.
+        var smallFont = StardewFonts.small();
+        int textX = centerX - smallFont.width(text) / 2;
+        int textY = y - StardewFonts.lineHeight(smallFont);
+        guiGraphics.drawString(smallFont, text, textX - 1, textY + 1, 0x33000000, false);
+        guiGraphics.drawString(smallFont, text, textX, textY + 1, 0x33000000, false);
+        guiGraphics.drawString(smallFont, text, textX, textY, (0xBF << 24) | (TEXT_COLOR & 0xFFFFFF), false);
         CommonGuiTextures.drawItemWithDecorationsCenteredInBox(guiGraphics, font, stack, x, y, ui(SDV_SLOT), ui(SDV_SLOT), s4());
     }
 
@@ -591,33 +630,54 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         }
     }
 
-    private void renderDescription(GuiGraphics guiGraphics) {
+    private void renderDescription(GuiGraphics guiGraphics, ForgeRuleService.Preview preview) {
         Component description = isBusy()
             ? Component.translatable(pendingPrismaticForge ? "stardewcraft.forge.enchanting" : "stardewcraft.forge.forging")
-            : Component.translatable(currentCraftState().translationKey());
-        int textX = leftPos + ui(DESC_X);
-        int textY = topPos + ui(DESC_Y);
-        int maxWidth = ui(DESC_WIDTH);
-        int maxHeight = ui(DESC_HEIGHT);
-        float textScale = fitTextScale(description, maxWidth, maxHeight, DESC_FONT_SCALE, MIN_DESC_FONT_SCALE);
-        List<FormattedCharSequence> lines = font.split(description, Math.max(1, Math.round(maxWidth / textScale)));
-        int lineY = textY;
-        int lineStep = Math.max(1, Math.round((StardewFonts.lineHeight(font) + 2) * textScale));
-        int bottom = textY + maxHeight;
-        for (FormattedCharSequence line : lines) {
-            if (lineY + Math.round(StardewFonts.lineHeight(font) * textScale) > bottom) {
-                break;
-            }
-            drawScaledText(guiGraphics, line, textX, lineY, textScale, TEXT_COLOR);
-            lineY += lineStep;
+            : Component.translatable(showUnforgeNoRoom ? "stardewcraft.forge.unforge_no_room" : preview.state().translationKey());
+        int bottom = DESC_Y + DESC_HEIGHT;
+        int costTop = MiniForgeMenu.RESULT_SLOT_Y + SDV_SLOT + 12;
+        boolean showCost = shouldShowForgeCost(preview);
+        int descriptionBottom = showCost ? costTop - 8 : bottom;
+        if (!isBusy() && preview.state() == ForgeRuleService.CraftState.VALID) {
+            // Leave the result caption and its item slot together in the centre.
+            descriptionBottom = MiniForgeMenu.RESULT_SLOT_Y - 44;
         }
+        drawPanelText(guiGraphics, description, DESC_Y, descriptionBottom, DESC_FONT_SCALE, TEXT_COLOR);
+        if (showCost) {
+            Component shards = Component.translatable("stardewcraft.forge.shards_count",
+                    currentCinderShardCount(), preview.cost());
+            drawPanelText(guiGraphics, shards, costTop, bottom, DESC_FONT_SCALE, DIM_TEXT_COLOR);
+        }
+    }
 
-        if (shouldShowForgeCost()) {
-            Component shards = Component.translatable("stardewcraft.forge.shards_count", currentCinderShardCount(), currentForgeCost());
-            int shardY = lineY + ui(8);
-            if (shardY + Math.round(StardewFonts.lineHeight(font) * textScale) <= bottom) {
-                drawScaledText(guiGraphics, shards.getString(), textX, shardY, textScale, DIM_TEXT_COLOR);
+    private void drawPanelText(GuiGraphics graphics, Component text, int top, int bottom, float preferredScale, int color) {
+        // Native-size Stardew text (no fractional scaling): smallFont, or tinyFont when smallFont's wrapped
+        // lines would not fit the panel; anything still beyond the panel is cut with an ellipsis.
+        int width = ui(DESC_WIDTH);
+        int height = ui(bottom) - ui(top);
+        var panelFont = StardewFonts.small();
+        if (panelFont.split(text, width).size() * StardewFonts.lineHeight(panelFont) > height) {
+            panelFont = StardewFonts.tiny();
+        }
+        int x = leftPos + ui(DESC_X);
+        int y = topPos + ui(top);
+        int step = StardewFonts.lineHeight(panelFont);
+        var lines = panelFont.split(text, Math.max(1, width));
+        int maxLines = Math.max(1, height / step);
+        for (int i = 0; i < Math.min(maxLines, lines.size()); i++) {
+            FormattedCharSequence line = lines.get(i);
+            if (i == maxLines - 1 && lines.size() > maxLines) {
+                StringBuilder plain = new StringBuilder();
+                line.accept((index, style, codePoint) -> {
+                    plain.appendCodePoint(codePoint);
+                    return true;
+                });
+                String clipped = panelFont.plainSubstrByWidth(plain.toString(),
+                        Math.max(0, width - panelFont.width("…")));
+                line = FormattedCharSequence.forward(clipped + "…", net.minecraft.network.chat.Style.EMPTY);
             }
+            graphics.drawString(panelFont, line, x, y, color, false);
+            y += step;
         }
     }
 
@@ -640,9 +700,9 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         slot.y = ui(sdvY) + offset;
     }
 
-    private boolean shouldShowForgeCost() {
-        ForgeRuleService.CraftState state = currentCraftState();
-        return currentForgeCost() > 0
+    private static boolean shouldShowForgeCost(ForgeRuleService.Preview preview) {
+        ForgeRuleService.CraftState state = preview.state();
+        return preview.cost() > 0
                 && state != ForgeRuleService.CraftState.MISSING_INGREDIENTS
                 && state != ForgeRuleService.CraftState.INVALID_RECIPE;
     }
@@ -670,35 +730,6 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             return menu.getCinderShardCount();
         }
         return ForgeRuleService.countCinderShards(minecraft.player.getInventory());
-    }
-
-    private float fitTextScale(Component text, int maxWidth, int maxHeight, float preferredScale, float minScale) {
-        float scale = preferredScale;
-        while (scale > minScale) {
-            int wrapWidth = Math.max(1, Math.round(maxWidth / scale));
-            int height = font.split(text, wrapWidth).size() * Math.max(1, Math.round((StardewFonts.lineHeight(font) + 2) * scale));
-            if (height <= maxHeight) {
-                return scale;
-            }
-            scale -= 0.05f;
-        }
-        return minScale;
-    }
-
-    private void drawScaledText(GuiGraphics guiGraphics, String text, int x, int y, float scale, int color) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(x, y, 0);
-        guiGraphics.pose().scale(scale, scale, 1.0f);
-        guiGraphics.drawString(font, text, 0, 0, color, false);
-        guiGraphics.pose().popPose();
-    }
-
-    private void drawScaledText(GuiGraphics guiGraphics, FormattedCharSequence text, int x, int y, float scale, int color) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(x, y, 0);
-        guiGraphics.pose().scale(scale, scale, 1.0f);
-        guiGraphics.drawString(font, text, 0, 0, color, false);
-        guiGraphics.pose().popPose();
     }
 
     private void drawOkButton(GuiGraphics guiGraphics) {
@@ -845,12 +876,13 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
         private final float sdvScale;
         private final int delay;
         private final int duration;
+        private final int frameMillis;
         private final float startAlpha;
         private final float alphaFadePerFrame;
 
         private ForgeSprite(ResourceLocation texture, int textureWidth, int textureHeight, int sourceX, int sourceY,
                 int sourceWidth, int sourceHeight, float startX, float startY, float motionX, float motionY,
-                float accelerationX, float accelerationY, float sdvScale, int delay, int duration,
+                float accelerationX, float accelerationY, float sdvScale, int delay, int duration, int frameMillis,
                 float startAlpha, float alphaFadePerFrame) {
             this.texture = texture;
             this.textureWidth = textureWidth;
@@ -868,13 +900,14 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
             this.sdvScale = sdvScale;
             this.delay = delay;
             this.duration = duration;
+            this.frameMillis = frameMillis;
             this.startAlpha = startAlpha;
             this.alphaFadePerFrame = alphaFadePerFrame;
         }
 
         private void draw(GuiGraphics guiGraphics, int elapsed) {
             int age = elapsed - delay;
-            if (age < 0 || age > duration) {
+            if (age < 0 || age >= duration) {
                 return;
             }
             float frames = age / (1000.0f / 60.0f);
@@ -885,7 +918,7 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> impl
                 return;
             }
             drawTextureRegion(guiGraphics, texture, textureWidth, textureHeight,
-                    sourceX, sourceY, sourceWidth, sourceHeight,
+                    sourceX + (frameMillis > 0 ? age / frameMillis * sourceWidth : 0), sourceY, sourceWidth, sourceHeight,
                     leftPos + ui(Math.round(sdvX)), topPos + ui(Math.round(sdvY)), sdvScale / SDV_PIXEL_SCALE, alpha);
         }
     }

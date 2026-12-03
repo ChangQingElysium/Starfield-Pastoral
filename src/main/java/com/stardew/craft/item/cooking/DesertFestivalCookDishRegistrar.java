@@ -1,5 +1,6 @@
 package com.stardew.craft.item.cooking;
 
+import com.stardew.craft.effect.ModMobEffects;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,7 +10,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.registries.DeferredRegister
 
 public final class DesertFestivalCookDishRegistrar {
     private static final String TYPE_KEY = "stardewcraft.type.festival_food";
-    private static final int DURATION = 600 * 20;
+    public static final int DURATION = 600 * 14; // 600 Stardew minutes at 700 ms per minute.
     private static final int SELL_PRICE = 0;
     private static final int EDIBILITY = 100;
 
@@ -40,6 +41,26 @@ public final class DesertFestivalCookDishRegistrar {
         register(registry, result, "smell_of_the_sea", Buff.fishing(3), Buff.attack(1));
         register(registry, result, "desert_gumbo", Buff.fishing(3), Buff.speed(1));
         return result;
+    }
+
+    public static void clearPrevious(net.minecraft.server.level.ServerPlayer player, Item oldDish, long expires) {
+        if (!(oldDish instanceof CookingDishItem meal)) return;
+        for (var buff : meal.getBuffs()) {
+            var effect = switch (buff.type()) {
+                case DEFENSE -> ModMobEffects.GUARDIAN_BLESSING.get();
+                case MINING -> ModMobEffects.MINER_BLESSING.get();
+                case LUCK -> ModMobEffects.SPIRIT_BLESSING.get();
+                case ATTACK -> ModMobEffects.WARRIOR_BLESSING.get();
+                case FISHING -> ModMobEffects.SEA_KING_BLESSING.get();
+                case SPEED -> ModMobEffects.SPEED.get();
+                default -> throw new IllegalStateException("Unexpected festival dish effect " + buff.type());
+            };
+            var active = player.getEffect(effect);
+            if (active != null && active.getAmplifier() == buff.amount() - 1
+                    && Math.abs(player.level().getGameTime() + active.getDuration() - expires) <= 1) {
+                player.removeEffect(effect);
+            }
+        }
     }
 
     private static void register(DeferredRegister.Items registry, Map<String, DeferredItem<Item>> out,

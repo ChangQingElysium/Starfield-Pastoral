@@ -1,5 +1,6 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.communitycenter.block.CinemaPosterBlock;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -14,13 +15,50 @@ public final class ModBlockEntities {
 	public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
 			DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, StardewCraft.MODID);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CinemaProjectorBlock.Reel>> CINEMA_PROJECTOR_REEL =
+            BLOCK_ENTITIES.register("cinema_projector_reel", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.communitycenter.block.CinemaProjectorBlock.Reel::new, ModBlocks.CINEMA_PROJECTOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.block.decor.FrogTerrariumBlock.Residents>> TERRARIUM_RESIDENTS =
+            BLOCK_ENTITIES.register("terrarium_residents", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.block.decor.FrogTerrariumBlock.Residents::new, ModBlocks.SEBASTIAN_FROG_TERRARIUM.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.QiRoomFixtures.Display>> QI_ROOM_FIXTURE =
+            BLOCK_ENTITIES.register("qi_room_fixture", () -> BlockEntityType.Builder.of(com.stardew.craft.gingerisland.QiRoomFixtures.Display::new,
+                    ModBlocks.QI_WALNUT_DOOR.get(), ModBlocks.QI_GEM_SHOP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrystalCaveBlockEntity>> CRYSTAL_CAVE =
+            BLOCK_ENTITIES.register("crystal_cave", () -> BlockEntityType.Builder.of(CrystalCaveBlockEntity::new,
+                    com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_crystal_cave_statue")).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.EastTentParcel.Parcel>> EAST_TENT_PARCEL =
+            BLOCK_ENTITIES.register("east_tent_parcel", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.gingerisland.EastTentParcel.Parcel::new, ModBlocks.EAST_TENT_PARCEL.get(), ModBlocks.GUILD_BOOK_PARCEL.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.VolcanoTreasureBlock.Treasure>> VOLCANO_TREASURE =
+            BLOCK_ENTITIES.register("volcano_treasure", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.gingerisland.VolcanoTreasureBlock.Treasure::new, ModBlocks.VOLCANO_TREASURE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.WildGingerBlock.Plant>> WILD_GINGER =
+            BLOCK_ENTITIES.register("ginger_island_wild_ginger", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.gingerisland.WildGingerBlock.Plant::new, ModBlocks.WILD_GINGER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.IslandTraderBlock.Merchant>> ISLAND_TRADER =
+            BLOCK_ENTITIES.register("island_trader", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.gingerisland.IslandTraderBlock.Merchant::new, ModBlocks.ISLAND_TRADER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.gingerisland.VolcanoMerchantBlock.Merchant>> VOLCANO_MERCHANT =
+            BLOCK_ENTITIES.register("volcano_merchant", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.gingerisland.VolcanoMerchantBlock.Merchant::new, ModBlocks.VOLCANO_MERCHANT.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MusicCrystalBlockEntity>> MUSIC_CRYSTAL =
+            BLOCK_ENTITIES.register("music_crystal", () -> BlockEntityType.Builder.of(MusicCrystalBlockEntity::new,
+                    com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_music_crystal")).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaShelfBlockEntity>> JOJA_SHELF =
+        BLOCK_ENTITIES.register("joja_shelf", () -> BlockEntityType.Builder.of(JojaShelfBlockEntity::new, ModBlocks.SUPERMARKET_SHELF_1.get(), ModBlocks.SUPERMARKET_SHELF_2.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodSignBlockEntity>> WOOD_SIGN =
             BLOCK_ENTITIES.register("wood_sign", () -> BlockEntityType.Builder.of(WoodSignBlockEntity::new,
                     ModBlocks.WOOD_SIGN.get(), ModBlocks.WOOD_WALL_SIGN.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SkullLobbyLightBlockEntity>> SKULL_LOBBY_LIGHT =
             BLOCK_ENTITIES.register("skull_lobby_light", () -> BlockEntityType.Builder.of(SkullLobbyLightBlockEntity::new,
-                    ModBlocks.SKULL_SHRINE_WALL.get(), ModBlocks.SKULL_SHRINE_ALTAR.get(), ModBlocks.SKULL_WALL_BRAZIER.get()).build(null));
+                    ModBlocks.SKULL_SHRINE_WALL.get(), ModBlocks.SKULL_SHRINE_ALTAR.get(), ModBlocks.SKULL_WALL_BRAZIER.get(),
+                    ModBlocks.MINE_CHALLENGE_SHRINE.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineLampBlockEntity>> MINE_LAMP =
             BLOCK_ENTITIES.register("mine_lamp", () -> BlockEntityType.Builder.of(MineLampBlockEntity::new, ModBlocks.MINE_LAMP.get()).build(null));
@@ -53,6 +91,10 @@ public final class ModBlockEntities {
 					ModBlocks.MAPLE_ROOT.get(), ModBlocks.MAPLE_LOG.get(), ModBlocks.MAPLE_BRANCH.get(),
 					ModBlocks.PINE_ROOT.get(), ModBlocks.PINE_LOG.get(), ModBlocks.PINE_BRANCH.get(),
 					ModBlocks.MAHOGANY_ROOT.get(), ModBlocks.MAHOGANY_LOG.get(), ModBlocks.MAHOGANY_BRANCH.get(),
+					ModBlocks.MUSHROOM_TREE_ROOT.get(), ModBlocks.MUSHROOM_TREE_STEM.get(),
+                    ModBlocks.GREEN_RAIN_TREE_10_ROOT.get(), ModBlocks.GREEN_RAIN_TREE_10_LOG.get(),
+                    ModBlocks.GREEN_RAIN_TREE_11_ROOT.get(), ModBlocks.GREEN_RAIN_TREE_11_LOG.get(),
+                    ModBlocks.GREEN_RAIN_TREE_12_ROOT.get(),
 					ModBlocks.MYSTIC_TREE_ROOT.get(), ModBlocks.MYSTIC_TREE_LOG.get(), ModBlocks.MYSTIC_TREE_BRANCH.get()).build(null));
 
 	@SuppressWarnings("null")
@@ -134,7 +176,7 @@ public final class ModBlockEntities {
 
 	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CoffeeMakerBlockEntity>> COFFEE_MAKER =
-			BLOCK_ENTITIES.register("coffee_maker", () -> BlockEntityType.Builder.of(CoffeeMakerBlockEntity::new, ModBlocks.COFFEE_MAKER.get()).build(null));
+			BLOCK_ENTITIES.register("coffee_maker", () -> BlockEntityType.Builder.of(CoffeeMakerBlockEntity::new, ModBlocks.COFFEE_MAKER.get(), ModBlocks.SODA_MACHINE.get()).build(null));
 
 	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DailyStatueBlockEntity>> DAILY_STATUE =
@@ -182,11 +224,15 @@ public final class ModBlockEntities {
 
 	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WaterLanternBlockEntity>> WATER_LANTERN =
-			BLOCK_ENTITIES.register("water_lantern", () -> BlockEntityType.Builder.of(WaterLanternBlockEntity::new, ModBlocks.WATER_LANTERN.get()).build(null));
+			BLOCK_ENTITIES.register("water_lantern", () -> BlockEntityType.Builder.of(WaterLanternBlockEntity::new, ModBlocks.WATER_LANTERN.get(), ModBlocks.NIGHT_MARKET_FLOATING_LAMP.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WillyBoatBlockEntity>> WILLY_BOAT =
             BLOCK_ENTITIES.register("willy_boat", () -> BlockEntityType.Builder.of(WillyBoatBlockEntity::new,
                     com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_willy_boat")).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BananaShrineBlockEntity>> BANANA_SHRINE =
+            BLOCK_ENTITIES.register("banana_shrine", () -> BlockEntityType.Builder.of(BananaShrineBlockEntity::new,
+                    com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_banana_altar_assembly")).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GingerIslandGemPedestalBlockEntity>> GINGER_GEM_PEDESTAL =
             BLOCK_ENTITIES.register("ginger_gem_pedestal", () -> BlockEntityType.Builder.of(GingerIslandGemPedestalBlockEntity::new,
@@ -200,6 +246,10 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("bookseller_decor", () -> BlockEntityType.Builder.of(BooksellerDecorBlockEntity::new,
                     ModBlocks.BOOKSELLER_STALL.get(), ModBlocks.BOOKSELLER_BALLOON.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EmilyPerchBlockEntity>> EMILY_PERCH =
+            BLOCK_ENTITIES.register("emily_perch", () -> BlockEntityType.Builder.of(EmilyPerchBlockEntity::new,
+                    ModBlocks.EMILY_PARROT_PERCH.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SebastianComputerBlockEntity>> SEBASTIAN_COMPUTER =
             BLOCK_ENTITIES.register("sebastian_computer", () -> BlockEntityType.Builder.of(SebastianComputerBlockEntity::new,
                     ModBlocks.SEBASTIAN_COMPUTER.get()).build(null));
@@ -208,6 +258,13 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlacksmithVentilatorBlockEntity>> BLACKSMITH_VENTILATOR =
             BLOCK_ENTITIES.register("blacksmith_ventilator", () -> BlockEntityType.Builder.of(BlacksmithVentilatorBlockEntity::new,
                     ModBlocks.BLACKSMITH_VENTILATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CommunityCenterClockBlock.Movement>> COMMUNITY_CENTER_CLOCK =
+            BLOCK_ENTITIES.register("community_center_clock", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.communitycenter.block.CommunityCenterClockBlock.Movement::new, ModBlocks.COMMUNITY_CENTER_CLOCK.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CinemaPosterBlock.Display>> CINEMA_POSTER =
+            BLOCK_ENTITIES.register("cinema_poster", () -> BlockEntityType.Builder.of(CinemaPosterBlock.Display::new, ModBlocks.CINEMA_POSTER_CASE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaBillboardBlockEntity>> JOJA_BILLBOARD =
             BLOCK_ENTITIES.register("joja_billboard", () -> BlockEntityType.Builder.of(JojaBillboardBlockEntity::new,
@@ -228,6 +285,13 @@ public final class ModBlockEntities {
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoubleSwingBlockEntity>> DOUBLE_SWING =
             BLOCK_ENTITIES.register("double_swing", () -> BlockEntityType.Builder.of(DoubleSwingBlockEntity::new,
                     ModBlocks.DOUBLE_SWING.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.festival.desert.DesertCactusBlock.Plant>> DESERT_CACTUS =
+            BLOCK_ENTITIES.register("desert_cactus", () -> BlockEntityType.Builder.of(com.stardew.craft.festival.desert.DesertCactusBlock.Plant::new,
+                    ModBlocks.DESERT_CACTUS.get()).build(null));
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.block.decor.FestoonPostBlock.Anchor>> DESERT_FESTOON_POST =
+			BLOCK_ENTITIES.register("desert_festoon_post", () -> BlockEntityType.Builder.of(com.stardew.craft.block.decor.FestoonPostBlock.Anchor::new,
+					ModBlocks.DESERT_FESTOON_POST.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParkFountainBlockEntity>> PARK_FOUNTAIN =
 			BLOCK_ENTITIES.register("park_fountain", () -> BlockEntityType.Builder.of(ParkFountainBlockEntity::new,
@@ -278,7 +342,23 @@ public final class ModBlockEntities {
                     ModBlocks.BIG_CHEST.get(), ModBlocks.BIG_STONE_CHEST.get(), ModBlocks.JUNIMO_CHEST.get()).build(null));
 
 	@SuppressWarnings("null")
-	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FridgeBlockEntity>> FRIDGE =
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<IslandHopperBlockEntity>> ISLAND_HOPPER =
+            BLOCK_ENTITIES.register("ginger_hopper", () -> BlockEntityType.Builder.of(IslandHopperBlockEntity::new,
+                    com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_hopper")).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnricherBlockEntity>> ENRICHER =
+            BLOCK_ENTITIES.register("enricher", () -> BlockEntityType.Builder.of(EnricherBlockEntity::new,
+                    ModBlocks.SPRINKLER.get(), ModBlocks.QUALITY_SPRINKLER.get(), ModBlocks.IRIDIUM_SPRINKLER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.block.utility.TentKitBlock.Camp>> TENT_KIT =
+            BLOCK_ENTITIES.register("tent_kit", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.block.utility.TentKitBlock.Camp::new, ModBlocks.TENT_KIT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.block.utility.CookoutKitBlock.Hearth>> COOKOUT_KIT =
+            BLOCK_ENTITIES.register("cookout_kit", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.block.utility.CookoutKitBlock.Hearth::new, ModBlocks.COOKOUT_KIT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FridgeBlockEntity>> FRIDGE =
 			BLOCK_ENTITIES.register("fridge", () -> BlockEntityType.Builder.of(FridgeBlockEntity::new, ModBlocks.FRIDGE.get()).build(null));
 
 	@SuppressWarnings("null")
@@ -287,6 +367,10 @@ public final class ModBlockEntities {
 					ModBlocks.DRESSER_1.get(),
 					ModBlocks.DRESSER_2.get(),
 					ModBlocks.OAK_BEDSIDE_CABINET.get(),
+					ModBlocks.JUNIMO_DRESSER.get(),
+					ModBlocks.RETRO_DRESSER.get(),
+					ModBlocks.WIZARD_DRESSER.get(),
+					ModBlocks.JOJA_DRESSER.get(),
 					ModBlocks.OAK_DRESSER.get(),
 					ModBlocks.REDWOOD_BEDSIDE_CABINET.get(),
 					ModBlocks.REDWOOD_DRESSER.get(),
@@ -352,6 +436,13 @@ public final class ModBlockEntities {
 					ModBlocks.SQUID_FEST_PROMO_POSTER.get(), ModBlocks.SQUID_FEST_REQUIREMENT_POSTER.get()).build(null));
 
 	@SuppressWarnings("null")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.festival.SpiritEveEffectBlock.Effect>> SPIRIT_EVE_EFFECT =
+            BLOCK_ENTITIES.register("spirit_eve_effect", () -> BlockEntityType.Builder.of(com.stardew.craft.festival.SpiritEveEffectBlock.Effect::new,
+                    ModBlocks.SPIRIT_EVE_EFFECT.get()).build(null));
+
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FairWheelBlockEntity>> FAIR_WHEEL =
+			BLOCK_ENTITIES.register("fair_wheel", () -> BlockEntityType.Builder.of(FairWheelBlockEntity::new,
+					ModBlocks.FAIR_WHEEL.get()).build(null));
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FairStrengthTesterBlockEntity>> FAIR_STRENGTH_TESTER =
 			BLOCK_ENTITIES.register("fair_strength_tester", () -> BlockEntityType.Builder.of(FairStrengthTesterBlockEntity::new,
 					ModBlocks.FAIR_STRENGTH_TESTER.get()).build(null));
@@ -421,9 +512,12 @@ public final class ModBlockEntities {
 			BLOCK_ENTITIES.register("placed_fish", () -> BlockEntityType.Builder.of(PlacedFishBlockEntity::new,
 				ModBlocks.PLACED_FISH.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CommunityFishTankBlockEntity>> COMMUNITY_FISH_TANK =
+        BLOCK_ENTITIES.register("community_fish_tank", () -> BlockEntityType.Builder.of(com.stardew.craft.communitycenter.block.CommunityFishTankBlockEntity::new, ModBlocks.COMMUNITY_FISH_TANK.get()).build(null));
+
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AquariumBlockEntity>> LARGE_FISH_TANK =
 			BLOCK_ENTITIES.register("large_fish_tank", () -> BlockEntityType.Builder.of(AquariumBlockEntity::new,
-				ModBlocks.LARGE_FISH_TANK.get()).build(null));
+				ModBlocks.LARGE_FISH_TANK.get(), ModBlocks.DELUXE_FISH_TANK.get(), ModBlocks.AQUATIC_SANCTUARY.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FishMarketCrateBlockEntity>> FISH_MARKET_CRATE =
 			BLOCK_ENTITIES.register("fish_market_crate", () -> BlockEntityType.Builder.of(FishMarketCrateBlockEntity::new,
@@ -432,7 +526,8 @@ public final class ModBlockEntities {
 	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TableDisplayBlockEntity>> TABLE_DISPLAY =
 			BLOCK_ENTITIES.register("table_display", () -> BlockEntityType.Builder.of(TableDisplayBlockEntity::new,
-				ModBlocks.OUTDOOR_TABLE.get(), ModBlocks.OAK_TABLE.get(), ModBlocks.SPRUCE_TABLE.get(), ModBlocks.BIRCH_TABLE.get(), ModBlocks.SPRUCE_COUNTER.get(), ModBlocks.OAK_ROUND_TABLE.get(), ModBlocks.KITCHEN_COUNTER.get(), ModBlocks.HOSPITAL_COUNTER.get()).build(null));
+				ModBlocks.GRANDMOTHER_END_TABLE.get(), ModBlocks.JOJA_TABLE.get(), ModBlocks.JOJA_COFFEE_TABLE.get(), ModBlocks.JOJA_END_TABLE.get(), ModBlocks.WIZARD_TABLE.get(), ModBlocks.WIZARD_END_TABLE.get(), ModBlocks.JUNIMO_TABLE.get(), ModBlocks.JUNIMO_END_TABLE.get(), ModBlocks.RETRO_TABLE.get(), ModBlocks.RETRO_END_TABLE.get(), ModBlocks.DESERT_END_TABLE.get(), ModBlocks.DESERT_TABLE.get(), ModBlocks.OAK_END_TABLE.get(), ModBlocks.BIRCH_END_TABLE.get(), ModBlocks.WALNUT_END_TABLE.get(), ModBlocks.COFFEE_TABLE.get(), ModBlocks.STONE_SLAB_TABLE.get(), ModBlocks.DARK_TABLE.get(), ModBlocks.LUAU_TABLE.get(), ModBlocks.CANDY_TABLE.get(), ModBlocks.WINTER_TABLE.get(), ModBlocks.PUZZLE_TABLE.get(), ModBlocks.NEOLITHIC_TABLE.get(), ModBlocks.LUXURY_TABLE.get(), ModBlocks.PUB_TABLE.get(), ModBlocks.MODERN_END_TABLE.get(), ModBlocks.MODERN_TEA_TABLE.get(), ModBlocks.MODERN_TABLE.get(), ModBlocks.MOON_TABLE.get(), ModBlocks.SUN_TABLE.get(), ModBlocks.BOUNTIFUL_DINING_TABLE.get(), ModBlocks.MODERN_DINING_TABLE.get(), ModBlocks.MAHOGANY_DINING_TABLE.get(), ModBlocks.OAK_TEA_TABLE.get(), ModBlocks.WALNUT_TABLE.get(), ModBlocks.DIVINER_TABLE.get(),
+                ModBlocks.WINTER_END_TABLE.get(), ModBlocks.WINTER_DINING_TABLE.get(), ModBlocks.FESTIVE_DINING_TABLE.get(), ModBlocks.OUTDOOR_TABLE.get(), ModBlocks.OAK_TABLE.get(), ModBlocks.SPRUCE_TABLE.get(), ModBlocks.FAIR_GRANGE_STAND.get(), ModBlocks.BIRCH_TABLE.get(), ModBlocks.SPRUCE_COUNTER.get(), ModBlocks.OAK_ROUND_TABLE.get(), ModBlocks.KITCHEN_COUNTER.get(), ModBlocks.HOSPITAL_COUNTER.get(), ModBlocks.JOJA_COUNTER.get()).build(null));
 
 	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CookingPlacedFoodBlockEntity>> PLACED_COOKING_FOOD =
@@ -481,6 +576,28 @@ public final class ModBlockEntities {
 			BLOCK_ENTITIES.register("mine_chest", () -> BlockEntityType.Builder.of(MineChestBlockEntity::new, ModBlocks.MINE_CHEST.get()).build(null));
 
 	@SuppressWarnings("null")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaEntryBlockEntity>> JOJA_ENTRY =
+        BLOCK_ENTITIES.register("joja_entry", () -> BlockEntityType.Builder.of(JojaEntryBlockEntity::new,ModBlocks.JOJA_ENTRY.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaSignBlockEntity>> JOJA_SIGN =
+        BLOCK_ENTITIES.register("joja_sign", () -> BlockEntityType.Builder.of(JojaSignBlockEntity::new,ModBlocks.JOJA_JOIN_SIGN.get(),ModBlocks.JOJA_WALL_SIGN.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.VaultSafeBlockEntity>> VAULT_SAFE =
+        BLOCK_ENTITIES.register("vault_safe", () -> BlockEntityType.Builder.of(com.stardew.craft.communitycenter.block.VaultSafeBlockEntity::new,ModBlocks.SAFE_BOX.get(),ModBlocks.BROKEN_SAFE_BOX.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CommunityBoilerBlockEntity>> COMMUNITY_BOILER =
+        BLOCK_ENTITIES.register("community_boiler", () -> BlockEntityType.Builder.of(com.stardew.craft.communitycenter.block.CommunityBoilerBlockEntity::new,ModBlocks.BOILER_DECOR.get(),ModBlocks.BROKEN_BOILER.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.YarnCabinetBlockEntity>> YARN_CABINET =
+        BLOCK_ENTITIES.register("yarn_cabinet", () -> BlockEntityType.Builder.of(com.stardew.craft.communitycenter.block.YarnCabinetBlockEntity::new,ModBlocks.YARN_CABINET.get()).build(null));
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlockEntity>> COMMUNITY_BULLETIN_BOARD =
+            BLOCK_ENTITIES.register("community_bulletin_board", () -> BlockEntityType.Builder.of(
+                com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlockEntity::new, ModBlocks.COMMUNITY_BULLETIN_BOARD.get()).build(null));
+
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CommunityFireplaceBlockEntity>> COMMUNITY_FIREPLACE =
+			BLOCK_ENTITIES.register("community_fireplace", () -> BlockEntityType.Builder.of(
+				com.stardew.craft.communitycenter.block.CommunityFireplaceBlockEntity::new, ModBlocks.COMMUNITY_FIREPLACE.get()).build(null));
+
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.StarPlaqueBlockEntity>> STAR_PLAQUE =
 			BLOCK_ENTITIES.register("star_plaque", () -> BlockEntityType.Builder.of(
 				com.stardew.craft.communitycenter.block.StarPlaqueBlockEntity::new,

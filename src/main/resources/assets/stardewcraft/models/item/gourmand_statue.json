@@ -1,0 +1,123 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/gourmand_statue",
+    "particle": "stardewcraft:block/ginger_island/gourmand_statue_particle"
+  },
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ginger_island/gourmand_statue",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          2,
+          1,
+          0
+        ],
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          2,
+          1,
+          0
+        ],
+        "scale": [
+          0.42,
+          0.42,
+          0.42
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          65,
+          30,
+          0
+        ],
+        "translation": [
+          -2,
+          1,
+          0
+        ],
+        "scale": [
+          0.36,
+          0.36,
+          0.36
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          65,
+          30,
+          0
+        ],
+        "translation": [
+          -2,
+          1,
+          0
+        ],
+        "scale": [
+          0.36,
+          0.36,
+          0.36
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          -2,
+          3,
+          0
+        ],
+        "scale": [
+          0.28,
+          0.28,
+          0.28
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          4,
+          -3,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/gourmand_statue"
+      }
+    }
+  }
+}

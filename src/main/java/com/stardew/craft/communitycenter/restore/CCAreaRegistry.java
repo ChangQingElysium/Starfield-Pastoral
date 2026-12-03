@@ -11,23 +11,17 @@ import java.util.Map;
 /**
  * 社区中心各区域的坐标注册表。
  * <p>
- * 用户提供的绝对坐标（建造世界 F3 坐标）已换算为 schem 相对坐标，
- * 在运行时加上 {@link InteriorSubspaceManager#CC_ORIGIN} 即可得到服务端远坐标。
- * <p>
- * 换算公式: relative = absolute - CC_SCHEM_POS1
- *   其中 CC_SCHEM_POS1 = (-146, 101, -1333)
+ * 室内按原版 {@code CommunityCenter} 地图 1 格 = 1 方块重搭（2026-11-30）：结构内 x = 原版格 x，z = 原版格 y，地面 y = 0，
+ * 所以区域边界、卷轴位置直接用原版 {@code CommunityCenter.getAreaBounds} / {@code getNotePosition} 的格坐标。
+ * 运行时加上 CC 原点即得世界坐标。
  */
 @SuppressWarnings("null")
 public final class CCAreaRegistry {
 
     private CCAreaRegistry() {}
 
-    // ── schem 整体 ──
-    // pos1: (-146, 101, -1333) → relative (0, 0, 0)
-    // pos2: (-124, 108, -1265) → relative (22, 7, 68)
-
-    /** Junimo 小屋入口位置（相对 schem 原点） — 用于 Junimo 搬运动画目的地 */
-    public static final BlockPos JUNIMO_HUT_ENTRANCE_OFFSET = new BlockPos(8, 3, 45);
+    /** Junimo 小屋入口位置（相对结构原点）——原版废墟大厅左上角的小屋，门口一格。 */
+    public static final BlockPos JUNIMO_HUT_ENTRANCE_OFFSET = new BlockPos(25, 1, 11);   // 小屋门在 (25,10)，门前一格
 
     // ── 区域定义 ──
 
@@ -84,45 +78,20 @@ public final class CCAreaRegistry {
     private static final Map<Integer, AreaBounds> AREAS = new HashMap<>();
 
     static {
-        // 0 = 茶水间 (Pantry)
-        // 绝对: (-146,108,-1265) to (-139,103,-1284), note at (-142,104,-1279)
-        // 相对: (0,7,68) to (7,2,49) → min(0,2,49), max(7,7,68)
-        AREAS.put(0, new AreaBounds(0,
-            new BlockPos(0, 2, 49), new BlockPos(7, 7, 68),
-            new BlockPos(4, 3, 54)));
+        // 原版 getAreaBounds(x, y, w, h) → 结构内 min (x, 0, y)、max (x + w - 1, 高, y + h - 1)；getNotePosition → (x, 1, y)
+        put(0, 0, 0, 22, 11, 14, 5);     // 茶水间 + 储物间
+        put(1, 0, 12, 21, 17, 14, 23);   // 工艺室
+        put(2, 35, 4, 9, 9, 40, 10);     // 鱼缸（大厅右上）
+        put(3, 52, 9, 16, 12, 63, 15);   // 卷轴在锅炉正前方的空地
+        put(4, 45, 0, 15, 9, 55, 6);     // 金库
+        put(5, 22, 13, 28, 9, 46, 11);   // 布告栏（大厅下半 + 东走廊口）
+    }
 
-        // 1 = 工艺室 (Crafts Room)
-        // 绝对: (-124,101,-1283) to (-134,106,-1270), note at (-131,102,-1275)
-        // 相对: (22,0,50) to (12,5,63) → min(12,0,50), max(22,5,63)
-        AREAS.put(1, new AreaBounds(1,
-            new BlockPos(12, 0, 50), new BlockPos(22, 5, 63),
-            new BlockPos(15, 1, 58)));
-
-        // 2 = 鱼缸 (Fish Tank) — 无独立房间边界
-        // note at (-139,104,-1303) → relative (7,3,30)
-        AREAS.put(2, new AreaBounds(2,
-            null, null,
-            new BlockPos(7, 3, 30)));
-
-        // 3 = 锅炉房 (Boiler Room)
-        // 绝对: (-129,101,-1324) to (-140,106,-1333), note at (-133,102,-1328)
-        // 相对: (17,0,9) to (6,5,0) → min(6,0,0), max(17,5,9)
-        AREAS.put(3, new AreaBounds(3,
-            new BlockPos(6, 0, 0), new BlockPos(17, 5, 9),
-            new BlockPos(13, 1, 5)));
-
-        // 4 = 金库 (Vault)
-        // 绝对: (-137,103,-1309) to (-146,108,-1323), note at (-141,104,-1318)
-        // 相对: (9,2,24) to (0,7,10) → min(0,2,10), max(9,7,24)
-        AREAS.put(4, new AreaBounds(4,
-            new BlockPos(0, 2, 10), new BlockPos(9, 7, 24),
-            new BlockPos(5, 3, 15)));
-
-        // 5 = 布告栏 (Bulletin Board) — 无独立房间边界
-        // note at (-135,104,-1308) → relative (11,3,25)
-        AREAS.put(5, new AreaBounds(5,
-            null, null,
-            new BlockPos(11, 3, 25)));
+    private static void put(int area, int x, int y, int w, int h, int noteX, int noteY) {
+        AREAS.put(area, new AreaBounds(area,
+            new BlockPos(x, 0, y),
+            new BlockPos(x + w - 1, InteriorSubspaceManager.CC_HEIGHT - 1, y + h - 1),
+            new BlockPos(noteX, 1, noteY)));
     }
 
     public static final Map<Integer, AreaBounds> ALL_AREAS = Collections.unmodifiableMap(AREAS);
@@ -138,8 +107,8 @@ public final class CCAreaRegistry {
         int rx = worldPos.getX() - origin.getX();
         int ry = worldPos.getY() - origin.getY();
         int rz = worldPos.getZ() - origin.getZ();
-        return rx >= 0 && rx <= 22
-            && ry >= 0 && ry <= 7
-            && rz >= 0 && rz <= 68;
+        return rx >= 0 && rx < InteriorSubspaceManager.CC_WIDTH
+            && ry >= 0 && ry < InteriorSubspaceManager.CC_HEIGHT
+            && rz >= 0 && rz < InteriorSubspaceManager.CC_LENGTH;
     }
 }

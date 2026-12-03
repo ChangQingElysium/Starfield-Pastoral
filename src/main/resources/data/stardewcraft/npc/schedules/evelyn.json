@@ -16,6 +16,12 @@
     "0": "joshhouse @evelyn_schedule_07 2"
   },
 
+  "DesertFestival_3": {
+    "610": "joshhouse @evelyn_schedule_01 0 square_3_1_0",
+    "802": "desert @desert_festival_visit_evelyn 0 dialogue:stardewcraft.npc.schedule.evelyn.desert_festival",
+    "2250": "joshhouse @evelyn_schedule_06 1 evelyn_sleep"
+  },
+
   "2": {
     "800": "joshhouse @evelyn_schedule_01 0 square_3_1_0",
     "1030": "hospital @evelyn_schedule_09 3 dialogue:stardewcraft.npc.schedule.evelyn.2.000 evelyn_sit_left",
@@ -54,9 +60,11 @@
   },
 
   "thursday": {
+    "_condition": "EVENT_SEEN 191393",
+    "_fallback": "spring",
     "800": "joshhouse @evelyn_schedule_01 0 square_3_1_0",
     "1040": "joshhouse @evelyn_schedule_02 3",
-    "1210": "joshhouse @evelyn_schedule_03 2",
+    "1210": "communitycenter_restored @evelyn_center_seat 2 dialogue:stardewcraft.npc.schedule.evelyn.thu.000 evelyn_sit_left",
     "1630": "joshhouse @evelyn_schedule_04 0 square_3_1_0",
     "1900": "joshhouse @evelyn_schedule_05 0",
     "2130": "joshhouse @evelyn_schedule_06 1 evelyn_sleep"

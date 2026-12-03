@@ -1,0 +1,144 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/wall_return",
+    "particle": "minecraft:block/deepslate_tiles"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.125,
+            0.0,
+            6.125,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            2.125,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            6.25,
+            0.0,
+            8.125,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            0.0,
+            10.25,
+            1.875
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            10.375,
+            0.0,
+            12.375,
+            1.875
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        15
+      ],
+      "to": [
+        15,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            2.125,
+            1.875,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            12.5,
+            0.0,
+            14.375,
+            1.875
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            14.5,
+            0.0,
+            14.625,
+            1.875
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            2.125,
+            2.125,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            2.125,
+            4.125,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            4.25,
+            2.125,
+            6.125,
+            2.25
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

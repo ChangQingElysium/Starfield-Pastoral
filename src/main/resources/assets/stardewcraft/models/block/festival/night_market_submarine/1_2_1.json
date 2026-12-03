@@ -1,0 +1,101 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+  },
+  "children": {
+    "shoulder_8_6": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.195090322016,
+          0.0,
+          0.0,
+          0.980785280403
+        ],
+        "translation": [
+          -0.5,
+          0.0843245194,
+          0.2700398802
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            0.0,
+            8.0,
+            1.073105692
+          ],
+          "to": [
+            16.0,
+            8.0,
+            14.926894308
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                10.75,
+                0.0,
+                11.0,
+                0.210413531
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "tower_99_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.382683432365,
+          0.0,
+          0.923879532511
+        ],
+        "translation": [
+          -0.375,
+          0.21875,
+          -0.4375
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            3.757359313,
+            7.5,
+            8.0
+          ],
+          "to": [
+            12.242640687,
+            8.5,
+            8.0
+          ],
+          "faces": {
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                11.796875,
+                1.609375,
+                11.921875,
+                1.625
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

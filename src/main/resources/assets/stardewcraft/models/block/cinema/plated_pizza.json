@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/cooking/pizza",
+  "textures": {
+    "particle": "minecraft:block/quartz_block_side"
+  }
+}

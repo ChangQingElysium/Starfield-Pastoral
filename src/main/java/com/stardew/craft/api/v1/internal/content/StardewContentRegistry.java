@@ -1224,7 +1224,7 @@ public final class StardewContentRegistry {
                                             + rawItem);
                         }
                     }
-                    case "mail", "not_mail" ->
+                    case "mail", "not_mail", "farm_owner_or_local_mail" ->
                             addMailReference(
                                     references,
                                     nodeIssues,

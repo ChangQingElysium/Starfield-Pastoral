@@ -41,7 +41,7 @@ public final class LuckyPurpleShortsWorldEvents {
     public static final String MARNIE_PICKED_FLAG = "foundMayorShorts";
     public static final String LEWIS_BASEMENT_EXIT_TARGET = "lewis_basement_exit";
 
-    private static final BlockPos MARNIE_SHORTS_POS = new BlockPos(-86, 34, 12);
+    public static final BlockPos MARNIE_SHORTS_POS = new BlockPos(-86, 34, 12);
     private static final BlockPos BASEMENT_SHORTS_POS = new BlockPos(81, 44, 32);
     private static final BlockPos BASEMENT_EXIT_PORTAL_POS = new BlockPos(68, 44, 20);
     private static final AABB LEWIS_BASEMENT_BOUNDS = new AABB(64, 43, 19, 84, 49, 36);
@@ -155,7 +155,7 @@ public final class LuckyPurpleShortsWorldEvents {
             return InteractionResult.CONSUME;
         }
 
-        giveShorts(player);
+        if (!giveShorts(player)) return InteractionResult.CONSUME;
         data.addMailFlag(MARNIE_PICKED_FLAG);
         PlayerDataEventHandler.syncPlayerData(player, data);
         syncVisibility(player);
@@ -168,7 +168,7 @@ public final class LuckyPurpleShortsWorldEvents {
             return InteractionResult.CONSUME;
         }
 
-        giveShorts(player);
+        if (!giveShorts(player)) return InteractionResult.CONSUME;
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (data != null) {
             data.recordBasementShortsStolen();
@@ -192,13 +192,15 @@ public final class LuckyPurpleShortsWorldEvents {
         player.serverLevel().addFreshEntity(monster);
     }
 
-    private static void giveShorts(ServerPlayer player) {
+    private static boolean giveShorts(ServerPlayer player) {
         ItemStack shorts = new ItemStack(ModItems.LUCKY_PURPLE_SHORTS.get());
-        if (!player.getInventory().add(shorts)) {
-            player.drop(shorts, false);
+        if (!player.getInventory().add(shorts.copy())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.forge.no_room"), true);
+            return false;
         }
         ItemPickupHudPacket.sendTo(player, shorts, 1, false);
         com.stardew.craft.quest.StardewQuestEvents.fireItemReceived(player, "stardewcraft:lucky_purple_shorts", 1);
+        return true;
     }
 
     private static boolean canSeeMarnieShorts(ServerPlayer player) {

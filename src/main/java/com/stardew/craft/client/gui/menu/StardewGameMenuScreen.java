@@ -1,5 +1,8 @@
 package com.stardew.craft.client.gui.menu;
 
+import com.stardew.craft.npc.runtime.ChildSocialOverview;
+import com.stardew.craft.npc.runtime.FarmerSocialOverview;
+import com.stardew.craft.npc.runtime.SocialRelationship;
 import com.stardew.craft.client.gui.common.StardewGuiViewport;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -34,7 +37,6 @@ import com.stardew.craft.item.misc.StardropItem;
 import com.stardew.craft.leaderboard.LeaderboardMetric;
 import com.stardew.craft.leaderboard.LeaderboardPeriod;
 import com.stardew.craft.item.ModItems;
-import com.stardew.craft.item.equipment.CombinedRingData;
 import com.stardew.craft.mastery.MasteryProgress;
 import com.stardew.craft.mail.MailTextSyntax;
 import com.stardew.craft.menu.StardewGameMenu;
@@ -74,6 +76,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -176,7 +180,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             "gold_bar", "ancient_fruit_seeds", "wild_seeds_spring", "wild_seeds_summer",
             "wild_seeds_fall", "wild_seeds_winter", "fiber_seeds", "warp_totem_farm",
             "warp_totem_mountain", "warp_totem_beach", "warp_totem_desert", "rain_totem",
-            "treasure_totem", "field_snack", "statue_of_blessings", "statue_of_dwarf_king",
+            "treasure_totem", "cookout_kit", "tent_kit", "field_snack", "statue_of_blessings", "statue_of_dwarf_king",
             "spirit_eve_jack_o_lantern", "bait", "deluxe_bait", "challenge_bait", "magnet",
             "spinner", "dressed_spinner", "trap_bobber", "sonar_bobber", "cork_bobber",
             "treasure_hunter", "barbed_hook", "oil_of_garlic", "life_elixir", "crab_pot",
@@ -287,6 +291,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private float upButtonScale = 1.0f;
     private float downButtonScale = 1.0f;
     private final TrashCanWidget.Controller trashCan = new TrashCanWidget.Controller();
+    final FarmerSocialPortraits farmerPortraits = new FarmerSocialPortraits();
     private int socialScroll;
     private boolean socialScrolling;
     private int animalScroll;
@@ -607,9 +612,9 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         };
     }
 
-    private int socialTuneVerticalLineStartY(int target) {
-        // SocialPage.rowPosition(-1) when no multiplayer farmer rows precede NPCs.
-        return menuY + ui(92 - LIST_CONTENT_TOP_TRIM_SDV);
+    private int socialPartitionStartY() {
+        int visibleFarmers = Math.max(0, FarmerSocialOverview.shown().size() - socialScroll);
+        return visibleFarmers == 0 ? menuY + ui(28) : socialClickableRowPosition(visibleFarmers);
     }
 
     private int socialTuneTargetAt(double mouseX, double mouseY) {
@@ -670,7 +675,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             case SOCIAL_TUNE_TARGET_VLINE_LEFT, SOCIAL_TUNE_TARGET_VLINE_MIDDLE, SOCIAL_TUNE_TARGET_VLINE_RIGHT -> {
                 int pad = ui(4);
                 x = socialTuneVerticalLineX(target) - pad;
-                y = socialTuneVerticalLineStartY(target);
+                y = socialPartitionStartY();
                 w = unit16 + pad * 2;
                 h = Math.max(0, menuHeight - ui(128));
             }
@@ -944,29 +949,39 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                     optionContains(mouseX, mouseY, optionsLeaderboardBackX(), optionsLeaderboardBackY(), optionsLeaderboardBackWidth(), optionsLeaderboardBackHeight()));
             return;
         }
-        graphics.drawString(font,Component.translatable("stardewcraft.game_menu.options.title"),optionsRowX()+6,menuY+20,MenuPageArt.INK,false);
-        String[] labels={"client_settings","hud_position","leaderboard"};
-        String[] icons={"settings","layout","trophy"};
-        String[] desc={"stardewcraft.menu_pages.settings_desc","stardewcraft.game_menu.options.hud_position_desc","stardewcraft.menu_pages.leaderboard_desc"};
-        for(int i=0;i<3;i++) {
-            int x=optionsRowX(), y=optionsRowY(i), w=optionsRowWidth(), h=optionsRowHeight();
-            boolean hovered=optionContains(mouseX,mouseY,x,y,w,h);
-            if(hovered)MenuPageArt.box(graphics,"row_selected",x,y,w,h);
-            else if(i>0)graphics.fill(x+58,y-4,x+w-8,y-3,0x50AE8256);
-            MenuPageArt.sprite(graphics,icons[i],x+8,y+(h-40)/2,40,40);
-            int tx=x+60,tw=w-84;
-            Component label=Component.translatable("stardewcraft.game_menu.options."+labels[i]);
-            var titleLines=font.split(label,tw);
-            var description=font.split(Component.translatable(desc[i]),tw);
-            int lh=StardewFonts.lineHeight(font), titleCount=Math.min(Math.max(1,(h-6)/(lh+2)),Math.min(2,titleLines.size()));
-            int descriptionCount=Math.max(0,Math.min(2,(h-16-titleCount*(lh+2)-4)/(lh+2)));
-            int textY=y+(h-(titleCount+Math.min(descriptionCount,description.size()))*(lh+2)-4)/2;
-            for(int n=0;n<titleCount;n++)graphics.drawString(font,titleLines.get(n),tx,textY+n*(lh+2),MenuPageArt.INK,false);
-            for(int n=0;n<Math.min(descriptionCount,description.size());n++)graphics.drawString(font,description.get(n),tx,textY+titleCount*(lh+2)+4+n*(lh+2),MenuPageArt.MUTED,false);
-            CommonGuiTextures.drawForwardArrow(graphics,x+w-20,y+(h-11)/2,1f);
-            if(hovered && (titleLines.size()>titleCount || description.size()>descriptionCount))
-                menuPageTooltip=label.copy().append("\n").append(Component.translatable(desc[i]));
+        // Original OptionsPage slots: a section heading and OptionsButtons; descriptions stay as hover text.
+        Component tooltip = optionsEntry().render(graphics, mouseX, mouseY);
+        if (tooltip != null) menuPageTooltip = tooltip;
+    }
+
+    private com.stardew.craft.client.gui.common.sdv.SdvOptionsList optionsEntryList;
+
+    private com.stardew.craft.client.gui.common.sdv.SdvOptionsList optionsEntry() {
+        if (optionsEntryList == null) {
+            var list = new com.stardew.craft.client.gui.common.sdv.SdvOptionsList();
+            list.add(com.stardew.craft.client.gui.common.sdv.SdvOption.header(
+                    Component.translatable("stardewcraft.game_menu.options.title")));
+            list.add(new com.stardew.craft.client.gui.common.sdv.SdvOptionsButton(
+                    Component.translatable("stardewcraft.game_menu.options.client_settings"),
+                    () -> this.minecraft.setScreen(new StardewSettingsScreen(this)))
+                    .tooltip(Component.translatable("stardewcraft.menu_pages.settings_desc")));
+            list.add(new com.stardew.craft.client.gui.common.sdv.SdvOptionsButton(
+                    Component.translatable("stardewcraft.game_menu.options.hud_position"),
+                    () -> this.minecraft.setScreen(new StardewHudLayoutEditorScreen(this)))
+                    .tooltip(Component.translatable("stardewcraft.game_menu.options.hud_position_desc")));
+            list.add(new com.stardew.craft.client.gui.common.sdv.SdvOptionsButton(
+                    Component.translatable("stardewcraft.game_menu.options.leaderboard"),
+                    () -> {
+                        currentOptionsPage = OPTIONS_PAGE_LEADERBOARD;
+                        leaderboardScroll = 0;
+                        leaderboardLastMetricVisible = -1;
+                        requestLeaderboard();
+                    })
+                    .tooltip(Component.translatable("stardewcraft.menu_pages.leaderboard_desc")));
+            optionsEntryList = list;
         }
+        optionsEntryList.layout(menuX, menuY, menuWidth, menuHeight, this.height);
+        return optionsEntryList;
     }
 
 
@@ -975,16 +990,6 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         CommonGuiTextures.drawBackArrow(graphics,x+5,y+(height-11)/2,1f);
         graphics.drawString(font,ellipsize(label.getString(),width-25),x+21,y+(height-StardewFonts.lineHeight(font))/2,MenuPageArt.INK,false);
     }
-
-    private int optionsRowWidth() { return menuWidth - 32; }
-
-    private int optionsRowX() {
-        return menuX + (menuWidth - optionsRowWidth()) / 2;
-    }
-
-    private int optionsRowHeight() { return MenuPageLayout.optionRowHeight(menuHeight); }
-
-    private int optionsRowY(int index) { return menuY + 44 + index * (optionsRowHeight() + 4); }
 
     private int optionsButtonHeight() { return StardewFonts.lineHeight(font) + (menuHeight<210?8:12); }
 
@@ -995,7 +1000,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private MenuPageLayout.Leaderboard leaderboardLayout() {
         return MenuPageLayout.leaderboard(menuX,menuY,menuWidth,menuHeight,StardewFonts.lineHeight(font),
-                font.width(Component.translatable("stardewcraft.leaderboard.refresh")));
+                font.width(Component.translatable("stardewcraft.leaderboard.refresh")),leaderboardPeriodLabelsWidth());
+    }
+
+    private int leaderboardPeriodLabelsWidth() {
+        int sum=0;
+        for(var period:LeaderboardPeriod.values())sum+=font.width(Component.translatable(period.titleKey()));
+        return sum;
     }
 
     private int optionsLeaderboardBackX() { return leaderboardLayout().metricX(); }
@@ -1015,33 +1026,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             return handleLeaderboardClick((int) mouseX, (int) mouseY);
         }
 
-        int rowX = optionsRowX();
-        int rowWidth = optionsRowWidth();
-        int rowHeight = optionsRowHeight();
-        int settingsY = optionsRowY(0);
-        if (optionContains(mouseX, mouseY, rowX, settingsY, rowWidth, rowHeight)) {
-            playUiSound(ModSounds.BIG_SELECT.get(), 1.0F, 1.0F);
-            this.minecraft.setScreen(new StardewSettingsScreen(this));
-            return true;
-        }
-
-        int editorY = optionsRowY(1);
-        if (optionContains(mouseX, mouseY, rowX, editorY, rowWidth, rowHeight)) {
-            playUiSound(ModSounds.BIG_SELECT.get(), 1.0F, 1.0F);
-            this.minecraft.setScreen(new StardewHudLayoutEditorScreen(this));
-            return true;
-        }
-
-        int leaderboardY = optionsRowY(2);
-        if (optionContains(mouseX, mouseY, rowX, leaderboardY, rowWidth, rowHeight)) {
-            currentOptionsPage = OPTIONS_PAGE_LEADERBOARD;
-            leaderboardScroll = 0;
-            leaderboardLastMetricVisible = -1;
-            requestLeaderboard();
-            playUiSound(ModSounds.BIG_SELECT.get(), 1.0F, 1.0F);
-            return true;
-        }
-        return false;
+        return optionsEntry().mouseClicked(mouseX, mouseY);
     }
 
     // ============ Tab 8: Leaderboard Page (排行榜) ============
@@ -1110,20 +1095,19 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         drawLeaderboardTooltips(graphics, layout, mouseX, mouseY);
     }
 
+    // Leaderboard visuals use original parts only: text at scale 1 with Utility.drawTextWithShadow, the
+    // LoadGameMenu slot (384,396,15,15) for selection, OptionsButton frames, CarpenterMenu arrows, quality
+    // stars for the podium and the OptionsPage runner / thumb.
     private void drawLeaderboardHeader(GuiGraphics graphics, MenuPageLayout.Leaderboard layout) {
-        float scale=MenuPageLayout.leaderboardTitleScale(menuHeight);
-        String title=ellipsize(Component.translatable(leaderboardMetric.titleKey()).getString(),
-                (int)((layout.contentW()-4)/scale));
-        graphics.pose().pushPose();
-        graphics.pose().translate(layout.contentX()+2,layout.titleY()+1,0);
-        graphics.pose().scale(scale,scale,1);
-        graphics.drawString(font,title,0,0,0xFF713E36,false);
-        graphics.pose().popPose();
+        String title=ellipsize(Component.translatable(leaderboardMetric.titleKey()).getString(),layout.contentW()-4);
+        int titleH=layout.metricY()-4-layout.titleY();
+        SdvMenuParts.text(graphics,font,Component.literal(title),layout.contentX()+2,
+                layout.titleY()+Math.max(0,(titleH-StardewFonts.lineHeight(font))/2)+1,SdvMenuParts.TEXT);
     }
 
     private void drawLeaderboardListPanel(GuiGraphics graphics, MenuPageLayout.Leaderboard layout) {
         if(layout.headerY()<layout.listY()) {
-            MenuPageArt.box(graphics,"heading",layout.contentX(),layout.headerY()-3,layout.contentW()-8,layout.listY()-layout.headerY()+1);
+            SdvMenuParts.partition(graphics,layout.contentX()-4,layout.listY()-9,layout.contentW());
         }
     }
 
@@ -1131,7 +1115,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         int line=StardewFonts.lineHeight(font);
         for(var b:leaderboardMetricButtonBounds(layout)) {
             boolean active=b.metric()==leaderboardMetric,hovered=inside(mouseX,mouseY,b.x(),b.y(),b.w(),b.h());
-            if(active||hovered)MenuPageArt.box(graphics,active?"heading":"tab_hover",b.x(),b.y(),b.w(),b.h());
+            if(active||hovered)SdvMenuParts.slot(graphics,b.x(),b.y(),b.w(),b.h(),active);
             drawLeaderboardMetricIcon(graphics,b.metric(),b.x()+2,b.y(),16,b.h());
             int textW = Math.max(1, b.w() - 24);
             var lines = font.getSplitter().splitLines(Component.translatable(b.metric().shortKey()), textW, net.minecraft.network.chat.Style.EMPTY);
@@ -1139,27 +1123,31 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             for (int i = 0; i < count; i++) {
                 String label = lines.get(i).getString();
                 if (i == count - 1 && lines.size() > count) label = ellipsize(label + "...", textW);
-                graphics.drawString(font, label, b.x() + 21, ty + i * line, active ? 0xFFFFE9B9 : MenuPageArt.INK, false);
+                SdvMenuParts.text(graphics, font, Component.literal(label), b.x() + 21, ty + i * line + 1, SdvMenuParts.TEXT);
             }
         }
         var bar=MenuPageLayout.metricScrollbar(layout,LEADERBOARD_METRICS.length,leaderboardMetricTabScroll);
         if(bar.maxScroll()>0) {
-            graphics.fill(bar.x()+2,bar.y(),bar.x()+4,bar.y()+bar.height(),0xFFC5AB84);
-            MenuPageArt.box(graphics,"button",bar.x(),bar.thumbY(),bar.width(),bar.thumbHeight());
+            SdvUi.textureBox(graphics,403,383,6,bar.x(),bar.y(),6,bar.height(),false,1F);
+            SdvUi.cursors(graphics,bar.x(),Math.min(bar.y()+bar.height()-10,bar.thumbY()+(bar.thumbHeight()-10)/2),435,463,6,10);
         }
         int last=Math.min(LEADERBOARD_METRICS.length,leaderboardMetricTabScroll+layout.metricVisible());
         String range=(leaderboardMetricTabScroll+1)+"-"+last+"/"+LEADERBOARD_METRICS.length;
-        graphics.drawString(font,range,layout.metricX()+(layout.metricW()-8-font.width(range))/2,
-                menuY+menuHeight-8-line,MenuPageArt.MUTED,false);
+        SdvMenuParts.text(graphics,font,Component.literal(range),layout.metricX()+(layout.metricW()-8-font.width(range))/2,
+                menuY+menuHeight-8-line,SdvMenuParts.MUTED);
     }
 
     private void drawLeaderboardPeriodButtons(GuiGraphics graphics,MenuPageLayout.Leaderboard layout,int mouseX,int mouseY) {
         for(var b:leaderboardPeriodButtonBounds(layout)) {
             boolean enabled=leaderboardMetric.supportsPeriod(b.period()),active=b.period()==leaderboardPeriod;
-            if(active)MenuPageArt.box(graphics,"tab_selected",b.x(),b.y(),b.w(),b.h());
-            else if(enabled&&inside(mouseX,mouseY,b.x(),b.y(),b.w(),b.h()))MenuPageArt.box(graphics,"tab_hover",b.x(),b.y(),b.w(),b.h());
-            String label=ellipsize(Component.translatable(b.period().titleKey()).getString(),b.w()-4);
-            graphics.drawString(font,label,b.x()+(b.w()-font.width(label))/2,b.y()+(b.h()-StardewFonts.lineHeight(font))/2,enabled?MenuPageArt.INK:0xFFA59379,false);
+            boolean hovered=enabled&&inside(mouseX,mouseY,b.x(),b.y(),b.w(),b.h());
+            if(active)SdvMenuParts.slot(graphics,b.x(),b.y(),b.w(),b.h(),true);
+            else if(hovered)com.stardew.craft.client.gui.common.CommonGuiTextures.drawOptionHighlightBox(graphics,b.x(),b.y(),b.w(),b.h(),1);
+            String label=ellipsize(Component.translatable(b.period().titleKey()).getString(),b.w()-2);
+            int color=enabled?SdvMenuParts.TEXT:SdvUi.alpha(SdvMenuParts.TEXT,SdvUi.GREYED);
+            int lx=b.x()+(b.w()-font.width(label))/2,ly=b.y()+(b.h()-StardewFonts.lineHeight(font))/2+1;
+            if(enabled)SdvMenuParts.text(graphics,font,Component.literal(label),lx,ly,color);
+            else graphics.drawString(font,label,lx,ly,color,false);
         }
     }
 
@@ -1167,10 +1155,10 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         Component label = Component.translatable("stardewcraft.leaderboard.refresh");
         boolean hovered = inside(mouseX, mouseY, layout.refreshX(), layout.refreshY(), layout.refreshW(), layout.refreshH());
         drawLeaderboardButtonBg(graphics, layout.refreshX(), layout.refreshY(), layout.refreshW(), layout.refreshH(), hovered, true);
-        String shownLabel = ellipsize(label.getString(), Math.max(1, layout.refreshW() - ui(12)));
-        graphics.drawString(this.font, Component.literal(shownLabel),
+        String shownLabel = ellipsize(label.getString(), Math.max(1, layout.refreshW() - 8));
+        SdvMenuParts.text(graphics, this.font, Component.literal(shownLabel),
                 layout.refreshX() + (layout.refreshW() - this.font.width(shownLabel)) / 2,
-                layout.refreshY() + (layout.refreshH() - StardewFonts.lineHeight(font)) / 2, 0xFF582A11, false);
+                layout.refreshY() + (layout.refreshH() - StardewFonts.lineHeight(font)) / 2 + 1, SdvMenuParts.TEXT);
     }
 
     private void drawLeaderboardPageControls(GuiGraphics graphics, MenuPageLayout.Leaderboard layout, int mouseX, int mouseY) {
@@ -1178,26 +1166,27 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         int pageCount = leaderboardPageCount();
         boolean canPrev = leaderboardPage > 0 && !LeaderboardClientCache.isLoading(leaderboardMetric.id(), leaderboardPeriod.id(), leaderboardPage);
         boolean canNext = leaderboardPage + 1 < pageCount && !LeaderboardClientCache.isLoading(leaderboardMetric.id(), leaderboardPeriod.id(), leaderboardPage);
-        drawLeaderboardPageButton(graphics, controls.prevX(), controls.y(), controls.buttonW(), controls.h(), Component.literal("<"), canPrev,
+        drawLeaderboardPageButton(graphics, controls.prevX(), controls.y(), controls.buttonW(), controls.h(), false, canPrev,
                 inside(mouseX, mouseY, controls.prevX(), controls.y(), controls.buttonW(), controls.h()));
         Component page = Component.translatable("stardewcraft.leaderboard.page", leaderboardPage + 1, pageCount);
         String pageText = ellipsize(page.getString(), Math.max(1, controls.labelW() - ui(6)));
-        graphics.drawString(this.font, Component.literal(pageText),
+        SdvMenuParts.text(graphics, this.font, Component.literal(pageText),
                 controls.labelX() + (controls.labelW() - this.font.width(pageText)) / 2,
-                controls.y() + (controls.h() - StardewFonts.lineHeight(font)) / 2, 0xFF582A11, false);
-        drawLeaderboardPageButton(graphics, controls.nextX(), controls.y(), controls.buttonW(), controls.h(), Component.literal(">"), canNext,
+                controls.y() + (controls.h() - StardewFonts.lineHeight(font)) / 2 + 1, SdvMenuParts.TEXT);
+        drawLeaderboardPageButton(graphics, controls.nextX(), controls.y(), controls.buttonW(), controls.h(), true, canNext,
                 inside(mouseX, mouseY, controls.nextX(), controls.y(), controls.buttonW(), controls.h()));
     }
 
-    private void drawLeaderboardPageButton(GuiGraphics graphics, int x, int y, int w, int h, Component label, boolean enabled, boolean hovered) {
-        drawLeaderboardButtonBg(graphics, x, y, w, h, hovered, enabled);
-        int textColor = enabled ? 0xFF582A11 : 0xFF8D6E63;
-        graphics.drawString(this.font, label, x + (w - this.font.width(label)) / 2,
-                y + (h - StardewFonts.lineHeight(font)) / 2, textColor, false);
+    /** CarpenterMenu back (352,495) / forward (365,495) arrows; hover grows them like the original's scale-up. */
+    private void drawLeaderboardPageButton(GuiGraphics graphics, int x, int y, int w, int h, boolean next, boolean enabled, boolean hovered) {
+        int ax = x + (w - 12) / 2, ay = y + (h - 11) / 2;
+        float alpha = enabled ? 1F : 0.5F;
+        if (enabled && hovered) com.stardew.craft.client.gui.common.CommonGuiTextures.drawOptionHighlightBox(graphics, x, y, w, h, 1);
+        SdvUi.cursors(graphics, ax, ay, next ? 365 : 352, 495, 12, 11, alpha);
     }
 
     private void drawLeaderboardButtonBg(GuiGraphics graphics,int x,int y,int w,int h,boolean hovered,boolean enabled) {
-        MenuPageArt.box(graphics,!enabled?"button_disabled":hovered?"button_hover":"button",x,y,w,h);
+        SdvMenuParts.button(graphics,x,y,w,h,enabled,hovered);
     }
 
     private void drawLeaderboardRows(GuiGraphics graphics, MenuPageLayout.Leaderboard layout, List<LeaderboardSyncPayload.Entry> rows, int mouseX, int mouseY) {
@@ -1216,8 +1205,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         if (selfEntry == null) {
             Component text = Component.translatable("stardewcraft.leaderboard.no_self");
             String shown = ellipsize(text.getString(), layout.contentW() - ui(36));
-            graphics.drawString(this.font, Component.literal(shown), layout.contentX() + ui(18),
-                    layout.selfY() + (layout.rowH() - StardewFonts.lineHeight(font)) / 2, 0x8D6E63, false);
+            SdvMenuParts.text(graphics, this.font, Component.literal(shown), layout.contentX() + ui(18),
+                    layout.selfY() + (layout.rowH() - StardewFonts.lineHeight(font)) / 2 + 1, SdvMenuParts.MUTED);
             return;
         }
         drawLeaderboardRow(graphics, layout, selfEntry, layout.selfY(), selfEntry.rank() - 1, -1, -1, true);
@@ -1227,35 +1216,39 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                                     int rowY, int index, int mouseX, int mouseY, boolean selfRow) {
         int x = layout.contentX(), w = layout.contentW() - 8, h = layout.rowH() - 2;
         int line = StardewFonts.lineHeight(font);
-        if (row.self() || selfRow) MenuPageArt.box(graphics, "row_selected", x, rowY, w, h);
-        else if (inside(mouseX, mouseY, x, rowY, w, h)) MenuPageArt.box(graphics, "row", x, rowY, w, h);
-        else if (index % 2 == 0) graphics.fill(x + 2, rowY, x + w - 2, rowY + h, 0x18AD8256);
+        // LoadGameMenu slots: the player's own row stays wheat, a hovered row gets the plain slot.
+        boolean hovered = inside(mouseX, mouseY, x, rowY, w, h);
+        if (row.self() || selfRow || hovered) SdvMenuParts.slot(graphics, x, rowY, w, h, row.self() || selfRow);
 
         int nx = leaderboardNameX(layout), right = leaderboardValueRightX(layout);
-        int ty = rowY + (h - line) / 2, rx = leaderboardRankX(layout);
-        if (!selfRow) graphics.fill(nx, rowY + h - 1, x + w - 5, rowY + h, 0x35BA9A6B);
+        int ty = rowY + (h - line) / 2 + 1, rx = leaderboardRankX(layout);
+        String rank = ellipsize(Integer.toString(row.rank()), layout.stackedRows() ? 18 : 28);
         if (row.rank() >= 1 && row.rank() <= 3) {
-            MenuPageArt.sprite(graphics, "medal_" + row.rank(), rx - 3, rowY + (h - 16) / 2, 16, 16);
+            // Item quality stars for the podium: iridium, gold, silver.
+            int u = row.rank() == 2 ? 346 : row.rank() == 3 ? 338 : 346, v = row.rank() == 1 ? 392 : 400;
+            if (layout.stackedRows()) SdvUi.cursors(graphics, rx + 1, rowY + (h - 8) / 2, u, v, 8, 8);
+            else {
+                SdvUi.cursors(graphics, rx - 4, rowY + (h - 8) / 2, u, v, 8, 8);
+                SdvMenuParts.text(graphics, font, Component.literal(rank), rx + 6, ty, SdvMenuParts.TEXT);
+            }
         } else {
-            String rank = ellipsize(Integer.toString(row.rank()), layout.stackedRows() ? 18 : 28);
-            graphics.drawString(font, rank, rx + 5 - font.width(rank) / 2, ty, MenuPageArt.INK, false);
+            SdvMenuParts.text(graphics, font, Component.literal(rank), rx + 5 - font.width(rank) / 2, ty, SdvMenuParts.TEXT);
         }
+        int nameColor = row.online() ? SdvMenuParts.TEXT : SdvMenuParts.MUTED;
         String fullValue = Component.translatable(leaderboardMetric.valueKey(), row.value()).getString();
         String fullName = selfRow ? Component.translatable("stardewcraft.menu_pages.your_rank").getString() : row.playerName();
         if (layout.stackedRows()) {
             int textW = Math.max(1, right - nx);
             int nameY = rowY + (h - line * 2) / 2;
             String name = ellipsize(fullName, textW), value = ellipsize(fullValue, textW);
-            graphics.fill(nx - 3, nameY + 3, nx - 1, nameY + 5, row.online() ? 0xFF667C43 : 0xFFAB9672);
-            graphics.drawString(font, name, nx, nameY, MenuPageArt.INK, false);
-            graphics.drawString(font, value, right - font.width(value), nameY + line, MenuPageArt.MUTED, false);
+            SdvMenuParts.text(graphics, font, Component.literal(name), nx, nameY + 1, nameColor);
+            SdvMenuParts.text(graphics, font, Component.literal(value), right - font.width(value), nameY + line + 1, SdvMenuParts.MUTED);
         } else {
             String value = ellipsize(fullValue, Math.max(36, w * 2 / 5));
             int vx = right - font.width(value);
             String name = ellipsize(fullName, Math.max(1, vx - nx - 14));
-            graphics.fill(nx - 8, ty + 3, nx - 5, ty + 6, row.online() ? 0xFF667C43 : 0xFFAB9672);
-            graphics.drawString(font, name, nx, ty, MenuPageArt.INK, false);
-            graphics.drawString(font, value, vx, ty, MenuPageArt.INK, false);
+            SdvMenuParts.text(graphics, font, Component.literal(name), nx, ty, nameColor);
+            SdvMenuParts.text(graphics, font, Component.literal(value), vx, ty, SdvMenuParts.TEXT);
         }
     }
 
@@ -1263,20 +1256,17 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         if (rowCount <= layout.visibleRows()) {
             return;
         }
-        int barX = layout.contentX() + layout.contentW() - ui(6);
-        int barTotalH = layout.visibleRows() * layout.rowH();
-        int thumbH = Math.max(ui(20), barTotalH * layout.visibleRows() / rowCount);
+        // OptionsPage runner (403,383) and thumb (435,463) at the right edge of the list.
+        int barX = layout.contentX() + layout.contentW() - 6;
+        int barTotalH = Math.max(10, layout.visibleRows() * layout.rowH() - 2);
         int maxScroll = Math.max(1, rowCount - layout.visibleRows());
-        int thumbY = layout.listY() + (barTotalH - thumbH) * leaderboardScroll / maxScroll;
-        graphics.fill(barX, layout.listY(), barX + ui(3), layout.listY() + barTotalH, 0x22000000);
-        graphics.fill(barX, thumbY, barX + ui(3), thumbY + thumbH, 0x66582A11);
+        int thumbY = layout.listY() + (barTotalH - 10) * leaderboardScroll / maxScroll;
+        SdvUi.textureBox(graphics, 403, 383, 6, barX, layout.listY(), 6, barTotalH, false, 1F);
+        SdvUi.cursors(graphics, barX, thumbY, 435, 463, 6, 10);
     }
 
     private void drawLeaderboardTableRule(GuiGraphics graphics, MenuPageLayout.Leaderboard layout, int y) {
-        int x = layout.contentX() + ui(4);
-        int w = layout.contentW() - ui(12);
-        int h = Math.max(1, ui(2));
-        graphics.fill(x, y, x + w, y + h, 0x668D6E63);
+        SdvMenuParts.partition(graphics, layout.contentX() - 4, y - 7, layout.contentW());
     }
 
     private int leaderboardSelfRuleY(MenuPageLayout.Leaderboard layout) {
@@ -1306,7 +1296,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         }
         if(inside(mouseX,mouseY,layout.contentX(),layout.titleY(),layout.contentW(),layout.metricY()-layout.titleY())) {
             Component title=Component.translatable(leaderboardMetric.titleKey());
-            if(font.width(title)*MenuPageLayout.leaderboardTitleScale(menuHeight)>layout.contentW()-4)menuPageTooltip=title;
+            if(font.width(title)>layout.contentW()-4)menuPageTooltip=title;
             return;
         }
         LeaderboardMetric hoveredMetric=hoveredLeaderboardMetric(layout,mouseX,mouseY);
@@ -1338,7 +1328,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         String shown = ellipsize(message.getString(), layout.contentW() - ui(36));
         int x = layout.contentX() + layout.contentW() / 2 - this.font.width(shown) / 2;
         int y = layout.listY() + (layout.listBottom() - layout.listY()) / 2 - StardewFonts.lineHeight(font) / 2;
-        graphics.drawString(this.font, Component.literal(shown), x, y, 0x8D6E63, false);
+        SdvMenuParts.text(graphics, this.font, Component.literal(shown), x, y, SdvMenuParts.MUTED);
     }
 
     private boolean handleLeaderboardClick(int mouseX, int mouseY) {
@@ -1453,8 +1443,25 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         return inside(mouseX,mouseY,layout.metricX(),layout.metricY(),layout.metricW(),layout.metricVisible()*layout.metricH());
     }
     private List<LeaderboardPeriodButtonBounds> leaderboardPeriodButtonBounds(MenuPageLayout.Leaderboard layout) {
-        var result=new ArrayList<LeaderboardPeriodButtonBounds>();int cell=layout.contentW()/4;
-        for(var period:LeaderboardPeriod.values())result.add(new LeaderboardPeriodButtonBounds(period,layout.contentX()+period.ordinal()*cell,layout.periodY(),cell-1,layout.refreshH()));
+        var result=new ArrayList<LeaderboardPeriodButtonBounds>();
+        var periods=LeaderboardPeriod.values();
+        if(layout.periodRows()>1) {
+            // 2x2 grid: labels too long for one row keep their full text instead of "Sea...".
+            int cell=layout.contentW()/2;
+            for(var period:periods)result.add(new LeaderboardPeriodButtonBounds(period,
+                    layout.contentX()+(period.ordinal()%2)*cell,layout.periodY()+(period.ordinal()/2)*(layout.refreshH()+1),
+                    cell-1,layout.refreshH()));
+            return result;
+        }
+        // One row: each tab is its label + padding, the leftover width shared evenly.
+        int[] widths=new int[periods.length];int sum=0;
+        for(int i=0;i<periods.length;i++){widths[i]=font.width(Component.translatable(periods[i].titleKey()))+MenuPageLayout.PERIOD_PAD;sum+=widths[i];}
+        int extra=Math.max(0,layout.contentW()-sum),x=layout.contentX();
+        for(int i=0;i<periods.length;i++) {
+            int w=widths[i]+extra/periods.length+(i<extra%periods.length?1:0);
+            result.add(new LeaderboardPeriodButtonBounds(periods[i],x,layout.periodY(),w-1,layout.refreshH()));
+            x+=w;
+        }
         return result;
     }
 
@@ -1469,9 +1476,9 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             case MONEY -> ModItems.GOLD_BAR.get();
             case MINE_DEPTH -> ModItems.MINE_LADDER.get();
             case MINE_BLOCKS_BROKEN -> ModItems.GOLD_PICKAXE.get();
-            case MINE_STONES_BROKEN -> Items.STONE;
-            case MINE_ORES_BROKEN -> Items.IRON_ORE;
-            case MINE_GEM_ORES_BROKEN -> Items.DIAMOND_ORE;
+            case MINE_STONES_BROKEN -> ModItems.STONE.get();
+            case MINE_ORES_BROKEN -> ModItems.IRON_ORE.get();
+            case MINE_GEM_ORES_BROKEN -> ModItems.DIAMOND.get();
             case MINE_MINERAL_NODES_BROKEN -> ModItems.THUNDER_EGG.get();
             case MINE_BLOCKS_BOMBED -> ModItems.MEGA_BOMB.get();
             case FISH_CAUGHT -> ModItems.FISHING_ROD.get();
@@ -1535,12 +1542,12 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     // ============ Tab 3: Farm Management Page (农场管理) ============
 
     private void drawFarmManagementPage(GuiGraphics graphics, int mouseX, int mouseY) {
-        farmManagement.render(graphics, font, menuX + 18, menuY + 12, menuWidth - 36, menuHeight - 24, mouseX, mouseY);
+        farmManagement.render(graphics, font, menuX, menuY, menuWidth, menuHeight, this.height, mouseX, mouseY);
         menuPageTooltip=farmManagement.hoveredTooltip();
     }
     private boolean handleFarmMgmtClick(int mouseX, int mouseY) {
-        boolean handled = farmManagement.click(mouseX, mouseY, font);
-        if (handled) playUiSound(ModSounds.SMALL_SELECT.get(), 1f, .45f);
+        boolean handled = farmManagement.click(mouseX, mouseY);
+        // Option elements play their own original cues (shwip / drumkit6).
         return handled;
     }
 
@@ -1604,7 +1611,10 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         30, 29, 27, 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 0
     };
 
-    private record PowerEntry(int iconIndex, String mailFlag, String specialItemId, String tooltipItemId) {
+    private record PowerEntry(int iconIndex, String mailFlag, String specialItemId, String tooltipItemId, String statKey) {
+        PowerEntry(int iconIndex, String mailFlag, String specialItemId, String tooltipItemId) {
+            this(iconIndex, mailFlag, specialItemId, tooltipItemId, null);
+        }
     }
 
     private static final PowerEntry[] POWER_ENTRIES = new PowerEntry[] {
@@ -1620,7 +1630,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         new PowerEntry(9, SecretNoteStoryFlags.BEAR_KNOWLEDGE,
             SecretNote23Service.SPECIAL_ITEM_ID, SecretNote23Service.SPECIAL_ITEM_ID),
         new PowerEntry(10, "HasSpringOnionMastery", "stardewcraft:spring_onion_mastery", "stardewcraft:spring_onion_mastery"),
-        new PowerEntry(11, "HasTownKey", "stardewcraft:key_to_the_town", "stardewcraft:key_to_the_town")
+        new PowerEntry(11, "HasTownKey", "stardewcraft:key_to_the_town", "stardewcraft:key_to_the_town"),
+        new PowerEntry(12, null, null, "stardewcraft:book_price_catalogue", "Book_PriceCatalogue")
     };
 
     private String getFarmerTitle() {
@@ -1655,7 +1666,24 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             return false;
         }
         String language = this.minecraft.getLanguageManager().getSelected();
-        return "ru_ru".equalsIgnoreCase(language) || "it_it".equalsIgnoreCase(language);
+        // Vanilla widens the page for Russian and Italian; skill names are now native-size smallFont, so any
+        // language whose longest name would run into the portrait panel gets the wide page too.
+        return "ru_ru".equalsIgnoreCase(language) || "it_it".equalsIgnoreCase(language)
+                || skillNameMaxWidth() > skillNameAvailableWidth(false, menuWidth);
+    }
+
+    private int skillNameMaxWidth() {
+        int max = 0;
+        for (String key : SKILL_NAME_KEYS) max = Math.max(max, this.font.width(Component.translatable(key)));
+        return max;
+    }
+
+    /** Room between the portrait panel's right edge (plus a 2-unit overlap) and the right-aligned skill names. */
+    private int skillNameAvailableWidth(boolean wide, int pageWidth) {
+        int drawX = wide ? pageWidth - ui(448 + 48) + ui(4) : ui(BORDER_WIDTH) + ui(96) + ui(256 - 8);
+        int nameRight = drawX + ui(4) - ui(64);
+        int panelRight = ui(64) - ui(8) + ui(131);
+        return nameRight - panelRight + ui(8);
     }
 
     private boolean usesRussianSkillsLayout() {
@@ -1664,7 +1692,10 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private int skillsPageWidth() {
-        return menuWidth + (usesWideSkillsLayout() ? ui(64) : 0);
+        if (!usesWideSkillsLayout()) return menuWidth;
+        // Vanilla's extra 64 px, or more when the longest native-size name still needs it.
+        int shortfall = skillNameMaxWidth() - skillNameAvailableWidth(true, menuWidth + ui(64));
+        return menuWidth + ui(64) + Math.max(0, shortfall);
     }
 
     /**
@@ -1740,39 +1771,23 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             // Player name (centered under the panel)
             String playerName = ClientPlayerDataCache.getPlayerDisplayName(mc.player.getName().getString());
             Component boldPlayerName = Component.literal(playerName);
-            float nameScale = sdvTextScale();
-            int nameRawW = this.font.width(boldPlayerName);
-            float nameEffScale = nameScale;
-            int namePanelW = ui(128);
-            if (nameRawW * nameEffScale > namePanelW) {
-                nameEffScale = (float) namePanelW / nameRawW;
-            }
-            int nameScaledW = Math.round(nameRawW * nameEffScale);
-            int nameX = playerPanelX + ui(64) - nameScaledW / 2;
+            // SkillsPage: name in dialogueFont, title in smallFont, both at native size (integer scale 1);
+            // a long name falls back to smallFont, then ellipsis, inside the portrait column.
+            int namePanelW = bgW + ui(24);
+            Font nameFont = com.stardew.craft.client.gui.common.sdv.SdvUi.fitting(boldPlayerName, namePanelW,
+                    StardewFonts.dialogue(), StardewFonts.small());
+            Component shownName = com.stardew.craft.client.gui.common.GuiText.ellipsize(nameFont, boldPlayerName, namePanelW);
+            int nameX = playerPanelX + ui(64) - nameFont.width(shownName) / 2;
             int nameY = playerPanelY + ui(192 - 17);
-            graphics.pose().pushPose();
-            graphics.pose().translate(nameX, nameY, 0);
-            graphics.pose().scale(nameEffScale, nameEffScale, 1.0f);
-            graphics.drawString(this.font, boldPlayerName, 0, 0, 0xFF5B3A1A, false);
-            graphics.pose().popPose();
+            graphics.drawString(nameFont, shownName, nameX, nameY, 0xFF5B3A1A, false);
 
             // Player title (centered below name)
             String playerTitle = getFarmerTitle();
-            float titleScale = sdvTextScale() * 0.85f;
-            Component boldTitle = Component.literal(playerTitle);
-            int titleRawW = this.font.width(boldTitle);
-            float titleEffScale = titleScale;
-            if (titleRawW * titleEffScale > namePanelW) {
-                titleEffScale = (float) namePanelW / titleRawW;
-            }
-            int titleScaledW = Math.round(titleRawW * titleEffScale);
-            int titleX = playerPanelX + ui(64) - titleScaledW / 2;
-            int titleY = playerPanelY + ui(256 - 32 - 19);
-            graphics.pose().pushPose();
-            graphics.pose().translate(titleX, titleY, 0);
-            graphics.pose().scale(titleEffScale, titleEffScale, 1.0f);
-            graphics.drawString(this.font, boldTitle, 0, 0, 0xFF5B3A1A, false);
-            graphics.pose().popPose();
+            Component boldTitle = com.stardew.craft.client.gui.common.GuiText.ellipsize(this.font,
+                    Component.literal(playerTitle), namePanelW);
+            int titleX = playerPanelX + ui(64) - this.font.width(boldTitle) / 2;
+            int titleY = Math.max(playerPanelY + ui(256 - 32 - 19), nameY + StardewFonts.lineHeight(nameFont));
+            graphics.drawString(this.font, boldTitle, titleX, titleY, 0xFF5B3A1A, false);
         }
 
         // --- Horizontal separator ---
@@ -1804,24 +1819,14 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 if (i == 0) {
                     String skillName = Component.translatable(SKILL_NAME_KEYS[j]).getString();
                     Component boldSkillName = Component.literal(skillName);
-                    float skillNameScale = sdvTextScale() * (usesWideSkillsLayout() ? 1.0f : 0.9f);
-                    int skillNameRawW = this.font.width(boldSkillName);
-                    // Vanilla gives Russian and Italian an extra 64 px page column and draws
-                    // skill names at normal small-font size. Use that space instead of crushing
-                    // long localized names into the normal 100 px label area.
-                    int skillNameMaxW = ui(usesWideSkillsLayout() ? 156 : 100);
-                    float skillNameEffScale = skillNameScale;
-                    if (skillNameRawW * skillNameEffScale > skillNameMaxW) {
-                        skillNameEffScale = (float) skillNameMaxW / skillNameRawW;
-                    }
-                    int skillNameScaledW = Math.round(skillNameRawW * skillNameEffScale);
-                    int nameX = drawX - skillNameScaledW + ui(4) - ui(64);
+                    // smallFont at native size; the page widens (usesWideSkillsLayout / skillsPageWidth)
+                    // until the longest name fits beside the portrait panel.
+                    int skillNameMaxW = skillNameAvailableWidth(usesWideSkillsLayout(), skillsPageWidth());
+                    Component shownSkillName = com.stardew.craft.client.gui.common.GuiText.ellipsize(
+                            this.font, boldSkillName, skillNameMaxW);
+                    int nameX = drawX - this.font.width(shownSkillName) + ui(4) - ui(64);
                     int nameY = drawY + ui(4) + j * verticalSpacing;
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(nameX, nameY, 0);
-                    graphics.pose().scale(skillNameEffScale, skillNameEffScale, 1.0f);
-                    graphics.drawString(this.font, boldSkillName, 0, 0, 0xFF5B3A1A, false);
-                    graphics.pose().popPose();
+                    graphics.drawString(this.font, shownSkillName, nameX, nameY, 0xFF5B3A1A, false);
 
                     // Skill icon - shadow first, then normal
                     int iconShadowX = drawX - ui(56);
@@ -1985,13 +1990,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
             int xHouseOffset = 0;
             String houseText = Component.translatable("stardewcraft.skills_page.house_level", 1).getString();
-            if (Math.round(this.font.width(houseText) * sdvTextScale() * guiScale()) > 120) {
+            if (Math.round(this.font.width(houseText) * guiScale()) > 120) {
                 xHouseOffset -= ui(20);
             }
             y += ui(108);
             x += ui(28);
             CommonGuiTextures.drawSkillsHouseIcon(graphics, x + xHouseOffset + ui(20), y - ui(4), s4, 0.7f);
-            drawScaledSdvTextWithShadow(graphics, houseText, x + xHouseOffset + ui(72), y, sdvTextScale(), SDV_TEXT_COLOR);
+            drawScaledSdvTextWithShadow(graphics, houseText, x + xHouseOffset + ui(72), y, 1.0F, SDV_TEXT_COLOR);
 
             x += ui(180);
             y -= ui(8);
@@ -2003,7 +2008,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             }
             CommonGuiTextures.drawSkillsMineIcon16(graphics, x + ui(8), y, lowestLevel != 0, s4, 0.7f);
             if (lowestLevel != 0) {
-                drawScaledSdvTextWithShadow(graphics, Integer.toString(lowestLevel), x + ui(72) + (drawSkull ? ui(8) : 0), y + ui(8), sdvTextScale(), SDV_TEXT_COLOR);
+                drawScaledSdvTextWithShadow(graphics, Integer.toString(lowestLevel), x + ui(72) + (drawSkull ? ui(8) : 0), y + ui(8), 1.0F, SDV_TEXT_COLOR);
             }
             if (drawSkull) {
                 CommonGuiTextures.drawSkillsSkullIcon16(graphics, x + ui(40), y + ui(24), s4, 0.7f);
@@ -2014,7 +2019,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             CommonGuiTextures.drawSkillsStardropIcon16(graphics, x + ui(32), y - ui(4), stardropsFound > 0, s4, 0.7f);
             if (stardropsFound > 0) {
                 int stardropColor = stardropsFound >= 7 ? 0xFFA01EEB : SDV_TEXT_COLOR;
-                drawScaledSdvTextWithShadow(graphics, "x " + stardropsFound, x + ui(88), y + ui(8), sdvTextScale(), stardropColor);
+                drawScaledSdvTextWithShadow(graphics, "x " + stardropsFound, x + ui(88), y + ui(8), 1.0F, stardropColor);
             }
 
             drawWinterStarSecretFriendReminder(graphics, x, y);
@@ -2067,7 +2072,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             masteryText = masteryText.substring(0, masteryText.length() - 1);
         }
 
-        float textScale = sdvTextScale();
+        float textScale = 1.0F;
         int masteryTextWidthSdv = Math.round(this.font.width(masteryText) * textScale * guiScale());
         int xOffsetSdv = masteryTextWidthSdv - 64;
 
@@ -2346,14 +2351,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private void drawSecretNotesCollection(GuiGraphics graphics, int mouseX, int mouseY) {
-        if (!hasMagnifyingGlass()) {
-            return;
-        }
         int hovered = -1;
-        for (int number = SecretNoteItem.FIRST_DISPLAY_NOTE;
-             number <= SecretNoteItem.LAST_DISPLAY_NOTE;
-             number++) {
-            int local = number - SecretNoteItem.FIRST_DISPLAY_NOTE;
+        List<Integer> visibleNotes = visibleSecretNoteNumbers();
+        int pageCount = Math.max(1, (visibleNotes.size() + COLLECTION_PAGE_SIZE - 1) / COLLECTION_PAGE_SIZE);
+        currentCollectionPage = Mth.clamp(currentCollectionPage, 0, pageCount - 1);
+        int first = currentCollectionPage * COLLECTION_PAGE_SIZE;
+        for (int local = 0; local < COLLECTION_PAGE_SIZE && first + local < visibleNotes.size(); local++) {
+            int number = visibleNotes.get(first + local);
             int x = collectionBaseX() + local % COLLECTION_COLUMNS * ui(68);
             int y = collectionBaseY() + local / COLLECTION_COLUMNS * ui(68);
             boolean isHovered = contains(mouseX, mouseY, x, y, ui(64), ui(64));
@@ -2361,7 +2365,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             hoverScale = stepScale(hoverScale, isHovered ? 1.025F : 1.0F, 0.01F);
             collectionHoverScale[local] = hoverScale;
 
-            ItemStack icon = SecretNoteItem.createCreativeVariant(number);
+            ItemStack icon = number >= StardewSecretNoteDefinition.JOURNAL_INDEX
+                    ? new ItemStack(ModItems.JOURNAL_SCRAP.get()) : SecretNoteItem.createCreativeVariant(number);
             float itemScale = mapping.s4() * hoverScale;
             int itemSize = CommonGuiTextures.itemSize(itemScale);
             int itemX = x + (ui(64) - itemSize) / 2;
@@ -2377,6 +2382,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             }
         }
 
+        drawCollectionPageArrows(graphics, pageCount);
         if (hovered > 0) {
             if (hasSeenSecretNote(hovered)) {
                 drawSecretNoteTooltip(graphics, mouseX, mouseY, hovered);
@@ -2389,7 +2395,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private void drawSecretNoteTooltip(GuiGraphics graphics, int mouseX, int mouseY, int noteNumber) {
         ResourceLocation id = SecretNoteRegistry.byDisplayNumber(noteNumber);
         StardewSecretNoteDefinition definition = id == null ? null : SecretNoteRegistry.get(id);
-        String title = Component.translatable("stardewcraft.secret_note.title", noteNumber).getString();
+        String title = SecretNoteItem.pageTitle(noteNumber).getString();
         if (definition == null) {
             graphics.renderTooltip(tooltipFont(), Component.literal(title), mouseX, mouseY);
             return;
@@ -2562,13 +2568,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private int secretNoteAt(double mouseX, double mouseY) {
-        if (currentCollectionTab != COLLECTION_SECRET_NOTES || !hasMagnifyingGlass()) {
+        if (currentCollectionTab != COLLECTION_SECRET_NOTES) {
             return -1;
         }
-        for (int number = SecretNoteItem.FIRST_DISPLAY_NOTE;
-             number <= SecretNoteItem.LAST_DISPLAY_NOTE;
-             number++) {
-            int local = number - SecretNoteItem.FIRST_DISPLAY_NOTE;
+        List<Integer> visibleNotes = visibleSecretNoteNumbers();
+        int first = currentCollectionPage * COLLECTION_PAGE_SIZE;
+        for (int local = 0; local < COLLECTION_PAGE_SIZE && first + local < visibleNotes.size(); local++) {
+            int number = visibleNotes.get(first + local);
             int x = collectionBaseX() + local % COLLECTION_COLUMNS * ui(68);
             int y = collectionBaseY() + local / COLLECTION_COLUMNS * ui(68);
             if (contains(mouseX, mouseY, x, y, ui(64), ui(64))) {
@@ -2606,6 +2612,14 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private boolean hasSecretNotesCollection() {
         return !ClientPlayerDataCache.getSecretNotesSeen().isEmpty();
+    }
+
+    private List<Integer> visibleSecretNoteNumbers() {
+        boolean mainland = hasMagnifyingGlass();
+        boolean journals = hasSeenSecretNote(StardewSecretNoteDefinition.JOURNAL_INDEX + 1);
+        return SecretNoteRegistry.orderedNotes().stream().map(Map.Entry::getValue)
+                .filter(note -> note.isJournalScrap() ? journals : mainland)
+                .map(StardewSecretNoteDefinition::displayNumber).toList();
     }
 
     private boolean hasMagnifyingGlass() {
@@ -2662,14 +2676,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         return new ItemStack(item);
     }
 
-    private ItemStack stackFromEquipmentId(String itemId) {
-        if (CombinedRingData.isEncodedEquipmentSlot(itemId)) {
-            return CombinedRingData.stackFromEquipmentSlot(itemId);
-        }
-        return powerTooltipStack(itemId);
-    }
-
     private boolean isPowerUnlocked(PowerEntry entry) {
+        if (entry.statKey() != null) return ClientPlayerDataCache.getStat(entry.statKey()) > 0;
         return ClientPlayerDataCache.hasMailFlag(entry.mailFlag())
             || ClientPlayerDataCache.hasSpecialItem(entry.specialItemId());
     }
@@ -2857,15 +2865,15 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         ItemStack leftRing = ClientPlayerDataCache.getEquippedLeftRingStack();
         ItemStack rightRing = ClientPlayerDataCache.getEquippedRightRingStack();
         ItemStack boots = ClientPlayerDataCache.getEquippedBootsStack();
-        String hatId = ClientPlayerDataCache.getEquippedHat();
-        String shirtId = ClientPlayerDataCache.getEquippedShirt();
-        String pantsId = ClientPlayerDataCache.getEquippedPants();
+        ItemStack hat = ClientPlayerDataCache.getEquippedHatStack();
+        ItemStack shirt = ClientPlayerDataCache.getEquippedShirtStack();
+        ItemStack pants = ClientPlayerDataCache.getEquippedPantsStack();
         drawInvEquipSlot(graphics, 0, leftRing, mouseX, mouseY);
         drawInvEquipSlot(graphics, 1, rightRing, mouseX, mouseY);
         drawInvEquipSlot(graphics, 2, boots, mouseX, mouseY);
-        drawInvCosmeticSlot(graphics, 4, hatId, mouseX, mouseY);
-        drawInvCosmeticSlot(graphics, 5, shirtId, mouseX, mouseY);
-        drawInvCosmeticSlot(graphics, 6, pantsId, mouseX, mouseY);
+        drawInvCosmeticSlot(graphics, 4, hat, mouseX, mouseY);
+        drawInvCosmeticSlot(graphics, 5, shirt, mouseX, mouseY);
+        drawInvCosmeticSlot(graphics, 6, pants, mouseX, mouseY);
         if (ClientPlayerDataCache.getUnlockedTrinketSlots() > 0) {
             drawInvTrinketSlot(graphics, ClientPlayerDataCache.getEquippedTrinket(), mouseX, mouseY);
         }
@@ -2902,6 +2910,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 com.stardew.craft.communitycenter.network.BundleClientData.INSTANCE;
         if (!cd.canReadJunimoText()) return false;
         if (ClientPlayerDataCache.hasMailFlag("JojaMember")) return false;
+        if (ClientPlayerDataCache.hasMailFlag("abandonedJojaMartAccessible") && !cd.isAreaComplete(6)
+                && !ClientPlayerDataCache.hasMailFlag("ccMovieTheater")) return true;
         // Consider CC complete only if every area (0..5) is marked complete on the client cache.
         boolean allComplete = true;
         for (int area = 0; area < 6; area++) {
@@ -3082,21 +3092,18 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         }
     }
 
-    private void drawInvCosmeticSlot(GuiGraphics graphics, int slotType, String itemId,
+    private void drawInvCosmeticSlot(GuiGraphics graphics, int slotType, ItemStack stack,
                                      int mouseX, int mouseY) {
         int x = menuX + ui(INV_PAGE_COSMETIC_X);
         int y = invEquipSlotY(slotType - 4);
         int size = ui(INV_PAGE_EQUIP_SIZE);
-        boolean hasItem = !itemId.isEmpty();
+        boolean hasItem = !stack.isEmpty();
         boolean hovered = mouseX >= x && mouseX < x + size
                 && mouseY >= y && mouseY < y + size;
 
         if (hasItem) {
             CommonGuiTextures.drawMenuTile(graphics, x, y, size, size, 10);
-            ItemStack stack = stackFromEquipmentId(itemId);
-            if (!stack.isEmpty()) {
-                CommonGuiTextures.drawItemCenteredInBox(graphics, stack, x, y, size, size, mapping.s4());
-            }
+            CommonGuiTextures.drawItemCenteredInBox(graphics, stack, x, y, size, size, mapping.s4());
         } else {
             int placeholderTile = switch (slotType) {
                 case 4 -> EMPTY_HAT_TILE;
@@ -3332,24 +3339,14 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 case 0 -> ClientPlayerDataCache.getEquippedLeftRingStack();
                 case 1 -> ClientPlayerDataCache.getEquippedRightRingStack();
                 case 2 -> ClientPlayerDataCache.getEquippedBootsStack();
+                case 4 -> ClientPlayerDataCache.getEquippedHatStack();
+                case 5 -> ClientPlayerDataCache.getEquippedShirtStack();
+                case 6 -> ClientPlayerDataCache.getEquippedPantsStack();
                 default -> ItemStack.EMPTY;
             };
             if (!equippedStack.isEmpty()) {
                 graphics.renderTooltip(tooltipFont(), equippedStack, mouseX, mouseY);
                 return;
-            }
-            String itemId = switch (equipSlot) {
-                case 4 -> ClientPlayerDataCache.getEquippedHat();
-                case 5 -> ClientPlayerDataCache.getEquippedShirt();
-                case 6 -> ClientPlayerDataCache.getEquippedPants();
-                default -> "";
-            };
-            if (!itemId.isEmpty()) {
-                ItemStack stack = stackFromEquipmentId(itemId);
-                if (!stack.isEmpty()) {
-                    graphics.renderTooltip(tooltipFont(), stack, mouseX, mouseY);
-                    return;
-                }
             }
             Component label = switch (equipSlot) {
                 case 0 -> Component.translatable("stardewcraft.equipment.slot.left_ring");
@@ -3393,7 +3390,9 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private void drawSocialPage(GuiGraphics graphics, int mouseX, int mouseY) {
         List<NpcFriendshipClientCache.Entry> all = visibleSocialEntries();
-        int total = all.size();
+        var farmers = FarmerSocialOverview.shown();
+        var children = ChildSocialOverview.shown();
+        int total = farmers.size() + all.size() + children.size();
         socialScroll = Mth.clamp(socialScroll, 0, socialMaxScroll(total));
 
         // Exact vanilla separator style for SocialPage: small horizontal + small vertical partitions.
@@ -3409,23 +3408,54 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
         drawSocialVerticalPartitions(graphics);
 
-        if (!all.isEmpty()) {
+        if (total > 0) {
             int toIndex = Math.min(total, socialScroll + SOCIAL_MAX_VISIBLE);
             for (int i = socialScroll; i < toIndex; i++) {
                 int visibleRow = i - socialScroll;
-                drawSocialRow(graphics, all.get(i), visibleRow);
+                if (i < farmers.size()) drawFarmerSocialRow(graphics, farmers.get(i), visibleRow);
+                else if (i < farmers.size() + all.size()) drawSocialRow(graphics, all.get(i - farmers.size()), visibleRow);
+                else drawChildSocialRow(graphics, children.get(i - farmers.size() - all.size()), visibleRow);
             }
         }
 
         drawSocialScrollControls(graphics, total);
     }
 
+    private static final ResourceLocation CHILD_MUGSHOTS = new ResourceLocation(
+            "stardewcraft","textures/gui/social/children.png");
+
+    private void drawChildSocialRow(GuiGraphics graphics, ChildSocialOverview.Row child, int row) {
+        int y = socialRowPosition(row);
+        int stage = com.stardew.craft.port.PortJava.clamp(child.stage(),0,3);
+        int col = (stage == 3 && !child.boy() ? 2 : 0) + (child.dark() ? 1 : 0);
+        int w = stage == 3 ? 16 : 22;
+        int h = stage == 0 || stage == 2 ? 16 : 24;
+        graphics.blit(CHILD_MUGSHOTS,socialPortraitX(),y,ui(w*4),ui(h*4),col*22,stage*24,w,h,88,96);
+        drawScaledCenteredDialogueText(graphics,child.name(),socialNameCenterX(),y+ui(28)+socialLocalizedNameOffsetY(),
+                sdvTextScale(),socialNameWidth(),0xFF56160C);
+        drawSocialHearts(graphics,child.points(),com.stardew.craft.port.PortJava.clamp(child.points()/250,0,10),10,false,y);
+    }
+
+    private int socialRowCount() {
+        return FarmerSocialOverview.shown().size() + visibleSocialEntries().size() + ChildSocialOverview.shown().size();
+    }
+
+    private void drawFarmerSocialRow(GuiGraphics graphics, FarmerSocialOverview.Row farmer, int row) {
+        int y = socialRowPosition(row);
+        farmerPortraits.draw(graphics, farmer.id(), socialPortraitX(), y, ui(64), ui(92));
+        int width = socialNameWidth();
+        drawScaledCenteredDialogueText(graphics, farmer.name(), socialNameCenterX(), y + ui(24) + socialLocalizedNameOffsetY(),
+                sdvTextScale(), width, 0xFF56160C);
+        drawScaledCenteredDialogueText(graphics, Component.translatable(farmer.status().label(farmer.male())).getString(), socialNameCenterX(),
+                y + ui(52), sdvTextScale(), width, 0xFF56160C);
+        drawSocialRelationshipItem(graphics, y, farmer.status(), farmer.dating(), true);
+    }
+
     private void drawSocialVerticalPartitions(GuiGraphics graphics) {
         // Game1.drawDialogueBox fills from y + 28 through y + height - 36.
-        // This port has no farmer rows above the NPC list, so SocialPage's
-        // multiplayer-only scissor must not shorten either endpoint.
-        int startY = menuY + ui(28);
+        int startY = socialPartitionStartY();
         int endY = menuY + menuHeight - ui(36);
+        if (startY >= endY) return;
         StardewGuiUtil.drawVerticalPartitionSmallSpan(
                 graphics, socialVerticalLeftX(), startY, endY, mapping.s4());
         StardewGuiUtil.drawVerticalPartitionSmallSpan(
@@ -3444,28 +3474,26 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         drawSocialPortrait(graphics, entry.npcId(), socialPortraitX(), y);
         int nameY = y + ui(datable ? 24 : 28) + socialLocalizedNameOffsetY();
         drawScaledCenteredDialogueText(graphics, name, socialNameCenterX(), nameY,
-                sdvTextScale(), socialLeftColumnEndX() - socialLeftColumnStartX(), 0xFF56160C);
+                sdvTextScale(), socialNameWidth(), 0xFF56160C);
 
-        if (datable) {
-            int gender = socialNpcGender(entry.npcId());
-            String key = gender == 0
-                    ? "stardewcraft.game_menu.social.single_male"
-                    : "stardewcraft.game_menu.social.single_female";
+        if (datable || entry.relationship() == SocialRelationship.HOUSEMATE) {
             drawScaledCenteredText(graphics, StardewFonts.small(),
-                    Component.translatable(key).getString(), menuX + ui(200), y + ui(64),
-                    sdvTextScale(), ui(180), 0xFF56160C);
+                    Component.translatable(entry.relationship().label(socialNpcGender(entry.npcId()) == 0)).getString(),
+                    socialNameCenterX(), y + ui(64), sdvTextScale(), socialNameWidth(), 0xFF56160C);
         }
 
         drawSocialHearts(graphics, entry, y);
-        drawSocialGiftAndTalkMarkers(graphics, entry, y);
+        if (!entry.married()) drawSocialGiftAndTalkMarkers(graphics, entry, y);
+        drawSocialRelationshipItem(graphics, y, entry.relationship(), entry.dating(), false);
     }
 
-    private int socialLeftColumnStartX() {
-        return menuX + ui(SOCIAL_BORDER_WIDTH_SDV);
-    }
-
-    private int socialLeftColumnEndX() {
-        return socialVerticalLeftX();
+    private void drawSocialRelationshipItem(GuiGraphics graphics, int rowY, SocialRelationship status, boolean dating, boolean farmer) {
+        var item = switch (status) {
+            case HOUSEMATE -> ModItems.VOID_GHOST_PENDANT.get();
+            case MARRIED -> farmer ? ModItems.WEDDING_RING.get() : ModItems.MERMAIDS_PENDANT.get();
+            default -> dating ? ModItems.BOUQUET.get() : null;
+        };
+        if (item != null) CommonGuiTextures.drawItem(graphics, item.getDefaultInstance(), menuX + ui(304), rowY, ui(32) / 16F);
     }
 
     private int socialHeartsColumnStartX() {
@@ -3510,8 +3538,11 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private void drawSocialHearts(GuiGraphics graphics, NpcFriendshipClientCache.Entry entry, int rowY) {
         int fullHearts = Math.max(0, Math.min(14, entry.hearts()));
-        int maxHearts = Math.max(10, fullHearts);
-        boolean datableLocked = isDatableHeartLocked(entry);
+        int maxHearts = entry.married() ? 14 : 10;
+        drawSocialHearts(graphics,entry.points(),fullHearts,maxHearts,isDatableHeartLocked(entry),rowY);
+    }
+
+    private void drawSocialHearts(GuiGraphics graphics,int points,int fullHearts,int maxHearts,boolean datableLocked,int rowY) {
         for (int hearts = 0; hearts < maxHearts; hearts++) {
             boolean isLockedHeart = datableLocked && hearts >= 8;
             boolean filled = hearts < fullHearts || isLockedHeart;
@@ -3530,7 +3561,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 CommonGuiTextures.drawSocialHeartTint(graphics, drawX, drawY, filled, mapping.s4(), 1.0f, 1.0f, 1.0f, 1.0f);
             }
         }
-        drawSocialHeartPartialFill(graphics, rowY, Math.max(0, entry.points()), fullHearts, maxHearts);
+        drawSocialHeartPartialFill(graphics, rowY, Math.max(0, points), fullHearts, maxHearts);
     }
 
     /** Mod extension: show progress inside the next heart without changing unlock rules. */
@@ -3567,6 +3598,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     // ─── Vanilla-derived absolute positions (relative to menuX/menuY) ───
     // Match original SocialPage column cuts directly: 268, 620, 752.
     private int socialPortraitX() { return menuX + ui(SOCIAL_BORDER_WIDTH_SDV + 4); }
+
+    private int socialNameWidth() {
+        int center = socialNameCenterX();
+        int left = socialPortraitX() + ui(68);
+        int right = socialVerticalLeftX() - ui(4);
+        return 2 * Math.min(center - left, right - center);
+    }
 
     private int socialNameCenterX() { return menuX + ui(200); }
 
@@ -3804,7 +3842,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private boolean isDatableHeartLocked(NpcFriendshipClientCache.Entry entry) {
-        return isDatableNpc(entry.npcId());
+        return !entry.dating() && isDatableNpc(entry.npcId());
     }
 
     static boolean isDatableNpc(String npcId) {
@@ -5131,7 +5169,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
             if (currentTab == TAB_SOCIAL) {
                 List<NpcFriendshipClientCache.Entry> socialEntries = visibleSocialEntries();
-                int total = socialEntries.size();
+                int farmerCount = FarmerSocialOverview.shown().size();
+                int total = farmerCount + socialEntries.size() + ChildSocialOverview.shown().size();
                 int maxScroll = socialMaxScroll(total);
 
                 if (socialUpButtonContains(mouseX, mouseY) && socialScroll > 0) {
@@ -5158,10 +5197,12 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 }
                 for (int visibleRow = 0; visibleRow < SOCIAL_MAX_VISIBLE; visibleRow++) {
                     int index = socialScroll + visibleRow;
-                    if (index >= socialEntries.size()) break;
+                    if (index >= total) break;
                     int rowY = socialClickableRowPosition(visibleRow);
                     if (contains(mouseX, mouseY, menuX, rowY, socialPageWidth(), ui(SOCIAL_ROW_HEIGHT_SDV))) {
                         // SocialPage.isCharacterSlotClickable: only met characters open a profile.
+                        if (index < farmerCount || index >= farmerCount + socialEntries.size()) return true;
+                        index -= farmerCount;
                         if (!socialEntries.get(index).met()) {
                             return true;
                         }
@@ -5224,26 +5265,26 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                     return true;
                 }
 
-                if (currentCollectionTab != COLLECTION_SECRET_NOTES) {
-                    int entryCount = currentCollectionTab == COLLECTION_LETTERS
-                            ? letterCollectionEntries().size()
-                            : collectionEntries(currentCollectionTab).size();
-                    int pageCount = Math.max(1,
-                            (entryCount + COLLECTION_PAGE_SIZE - 1) / COLLECTION_PAGE_SIZE);
-                    if (currentCollectionPage > 0
-                            && contains(mouseX, mouseY, collectionBackX(), collectionArrowY(),
-                                    ui(48), ui(44))) {
-                        currentCollectionPage--;
-                        playUiSound(ModSounds.SHWIP.get(), 1.0F, 1.0F);
-                        return true;
-                    }
-                    if (currentCollectionPage + 1 < pageCount
-                            && contains(mouseX, mouseY, collectionForwardX(), collectionArrowY(),
-                                    ui(48), ui(44))) {
-                        currentCollectionPage++;
-                        playUiSound(ModSounds.SHWIP.get(), 1.0F, 1.0F);
-                        return true;
-                    }
+                int entryCount = switch (currentCollectionTab) {
+                    case COLLECTION_SECRET_NOTES -> visibleSecretNoteNumbers().size();
+                    case COLLECTION_LETTERS -> letterCollectionEntries().size();
+                    default -> collectionEntries(currentCollectionTab).size();
+                };
+                int pageCount = Math.max(1,
+                        (entryCount + COLLECTION_PAGE_SIZE - 1) / COLLECTION_PAGE_SIZE);
+                if (currentCollectionPage > 0
+                        && contains(mouseX, mouseY, collectionBackX(), collectionArrowY(),
+                                ui(48), ui(44))) {
+                    currentCollectionPage--;
+                    playUiSound(ModSounds.SHWIP.get(), 1.0F, 1.0F);
+                    return true;
+                }
+                if (currentCollectionPage + 1 < pageCount
+                        && contains(mouseX, mouseY, collectionForwardX(), collectionArrowY(),
+                                ui(48), ui(44))) {
+                    currentCollectionPage++;
+                    playUiSound(ModSounds.SHWIP.get(), 1.0F, 1.0F);
+                    return true;
                 }
 
                 String mailId = letterAt(mouseX, mouseY);
@@ -5371,7 +5412,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         }
 
         if (currentTab == TAB_SOCIAL) {
-            int total = visibleSocialEntries().size();
+            int total = socialRowCount();
             int maxScroll = Math.max(0, total - SOCIAL_MAX_VISIBLE);
             if (maxScroll <= 0) {
                 return true;
@@ -5449,6 +5490,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (currentTab == 3 && button == 0 && farmManagement.drag(mouseX, mouseY)) return true;
         if(showingLeaderboardPage() && leaderboardMetricDragging && button==0) {
             var layout=leaderboardLayout();
             leaderboardMetricTabScroll=MenuPageLayout.metricScrollbar(layout,LEADERBOARD_METRICS.length,leaderboardMetricTabScroll).scrollAt(mouseY,leaderboardMetricGrabOffset);
@@ -5466,7 +5508,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
         if (currentTab == TAB_SOCIAL && socialScrolling && button == 0) {
             int before = socialScroll;
-            setSocialScrollFromMouse(mouseY, visibleSocialEntries().size());
+            setSocialScrollFromMouse(mouseY, socialRowCount());
             if (before != socialScroll) {
                 playUiSound(ModSounds.SHWIP.get(), 1.0f, 1.0f);
             }
@@ -5492,6 +5534,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (currentTab == 3 && button == 0 && farmManagement.release(mouseX, mouseY)) return true;
         if (button == 0) {
             leaderboardMetricDragging=false;
             socialScrolling = false;
@@ -5508,6 +5551,11 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        // Farm permissions: the option list gets the keys first (OptionsDropDown keyboard behaviour: arrows move
+        // focus / step the choice, Enter opens or commits, Escape closes an open drop-down before the menu).
+        if (currentTab == 3 && farmManagement.key(keyCode, scanCode, modifiers)) {
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || ModKeyMappings.GAME_MENU.matches(keyCode, scanCode)) {
             closeWithSound();
             return true;
@@ -5518,7 +5566,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         }
 
         if (currentTab == TAB_SOCIAL) {
-            int total = visibleSocialEntries().size();
+            int total = socialRowCount();
             int maxScroll = Math.max(0, total - SOCIAL_MAX_VISIBLE);
             if (keyCode == 265) {
                 int before = socialScroll;

@@ -1,0 +1,60 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall"
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "y": 90
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 90
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 90,
+        "y": 90
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 90,
+        "y": 180
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 90,
+        "y": 270
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 180
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 180,
+        "y": 90
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 270
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 270,
+        "y": 90
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 270,
+        "y": 180
+      },
+      {
+        "model": "stardewcraft:block/mine_prehistoric_wall",
+        "x": 270,
+        "y": 270
+      }
+    ]
+  }
+}

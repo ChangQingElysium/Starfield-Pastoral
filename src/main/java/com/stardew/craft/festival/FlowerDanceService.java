@@ -2,10 +2,8 @@ package com.stardew.craft.festival;
 
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.festival.client.FlowerDanceCutsceneClientState;
-import com.stardew.craft.network.TimeSyncPacket;
+import com.stardew.craft.festival.client.FlowerDanceCutsceneClientState.Partner;
 import com.stardew.craft.network.payload.FlowerDanceCutsceneStatePayload;
 import com.stardew.craft.network.payload.FestivalHudStatePayload;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
@@ -13,10 +11,7 @@ import com.stardew.craft.network.payload.OpenFlowerDancePlayerAskPayload;
 import com.stardew.craft.network.payload.OpenFlowerDancePlayerInvitePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
 import com.stardew.craft.network.payload.OpenFlowerDanceInvitePayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
@@ -26,7 +21,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -43,14 +37,12 @@ public final class FlowerDanceService {
     public static final String FESTIVAL_ID = "spring24";
     private static final String OVERLAY_ID = "Forest-FlowerFestival";
     private static final String MAIN_EVENT_CUTSCENE_ID = "flower_dance_main_event";
-    private static final int FESTIVAL_START_MINUTE = 9 * 60;
-    private static final int FESTIVAL_END_MINUTE = 22 * 60;
-    private static final long PLAYER_INVITE_TIMEOUT_TICKS = 1200L;
     private static final AABB ENTRY_TRIGGER_BOUNDS = inclusiveBox(new BlockPos(-56, 80, 3), new BlockPos(-283, 58, 157)).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final BlockPos ENTRY_POS = new BlockPos(-176, 64, 106);
-    private static final float WEST_YAW = 90.0F;
-    private static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(-224, 63, 135), new BlockPos(-219, 59, 137));
-    private static final String SHOP_ID = "Festival_FlowerDance_Pierre";
+    // spring24 set-up "farmer 76 17 1": inside the ribboned arrival pen on the east bank, facing east.
+    private static final BlockPos ENTRY_POS = new BlockPos(-195, 64, 115);
+    private static final float EAST_YAW = -90.0F;
+    // Customers stand on the path south of the counter (Forest-FlowerFestival (27..30,37) -> -223..-220, z 130).
+    static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(-224, 63, 131), new BlockPos(-219, 59, 132));
     private static final Set<String> DANCEABLE_NPC_IDS = Set.of(
         "abigail", "alex", "elliott", "emily", "haley", "harvey",
         "leah", "maru", "penny", "sam", "sebastian", "shane"
@@ -66,27 +58,23 @@ public final class FlowerDanceService {
         new DefaultDancePair("penny", "sam"),
         new DefaultDancePair("abigail", "sebastian")
     );
-    private static final int MAX_DANCE_PAIRS = 18;
-    private static final int MAX_SPECTATORS = 10;
 
     private static final String TAG_PARTICIPATING = "stardewcraft_flower_dance_participating";
     private static final String TAG_HUD_HIDDEN = "stardewcraft_flower_dance_hud_hidden";
 
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(FlowerDanceService::onPlayerConfirmed);
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, PartnerSelection> DANCE_PARTNERS = new LinkedHashMap<>();
-    private static final Map<UUID, Set<String>> FESTIVAL_DIALOGUE_SEEN = new LinkedHashMap<>();
+    private static FlowerDanceRound round = new FlowerDanceRound();
+    private static FestivalSessionState boundSession;
+    private static ServerLevel cleanedInactiveLevel;
+    private static final Map<UUID, DanceAsk> pendingAsks = new LinkedHashMap<>();
     private static final Map<UUID, PendingPlayerInvite> PENDING_PLAYER_INVITES = new LinkedHashMap<>();
     private static final Set<UUID> START_DANCE_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.START_DANCE);
     private static final Set<UUID> START_DANCE_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.START_DANCE);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
-    private static Integer frozenMinute;
     private static MainEventPhase mainEventPhase = MainEventPhase.FREE;
-    private static boolean mainEventStagePrepared;
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_PARTICIPANTS = new LinkedHashSet<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_DONE = new LinkedHashSet<>();
 
     private FlowerDanceService() {
     }
@@ -97,17 +85,26 @@ public final class FlowerDanceService {
         }
         boolean activeDay = isActiveFlowerDanceDay();
         if (!activeDay) {
-            clearRuntimeState(level);
+            if (cleanedInactiveLevel != level) {
+                clearRuntimeState(level);
+                cleanedInactiveLevel = level;
+            }
             return;
         }
-        if (!hasCurrentSessionParticipant(level)) {
-            stopTimeFreeze();
+        cleanedInactiveLevel = null;
+        bindVisit(level);
+        if (boundSession != null && (boundSession.unreadableFlowerDance()
+            || (boundSession.phase() == FestivalSessionPhase.MAIN_EVENT && round.maleCast.isEmpty()))
+            && hasOnlineParticipant(level)) {
+            finishFestival(level);
+            return;
         }
-        expirePlayerInvites(level);
+        // proposals have no time limit (FarmerTeam): they end on an answer, a cancel or a departure
         tickMainEvent(level);
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
+        advanceCompletedCutscene(level);
     }
 
     public static void tickNpcActors(ServerLevel level) {
@@ -122,40 +119,8 @@ public final class FlowerDanceService {
         boolean overlayApplied = FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
         boolean venueActive = overlayApplied
             && (FestivalService.isActiveFestivalEntryOpen(level, FESTIVAL_ID) || hasOnlineParticipant(level))
-            && (mainEventPhase != MainEventPhase.MAIN_EVENT || !mainEventStagePrepared);
+            && (mainEventPhase != MainEventPhase.MAIN_EVENT || !round.staged);
         FlowerDanceNpcService.tick(level, venueActive);
-    }
-
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || !hasCurrentSessionParticipant(level)) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
-    }
-
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null && hasOnlineParticipant(stardewLevel);
-    }
-
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.START_DANCE, OpenFestivalConfirmPayload.Action.EXIT),
-            FlowerDanceService::isParticipant,
-            FlowerDanceService::isActiveFlowerDanceDay
-        );
     }
 
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
@@ -163,14 +128,12 @@ public final class FlowerDanceService {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             }
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.START_DANCE) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.START_DANCE);
             if (!isParticipant(player)) {
                 return;
             }
@@ -185,7 +148,7 @@ public final class FlowerDanceService {
         if (action != OpenFestivalConfirmPayload.Action.EXIT) {
             return;
         }
-        CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
+
         if (!isParticipant(player)) {
             return;
         }
@@ -198,7 +161,7 @@ public final class FlowerDanceService {
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        return player != null && player.getPersistentData().getBoolean(TAG_PARTICIPATING);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static boolean canAskNpcToDance(String npcId) {
@@ -206,7 +169,7 @@ public final class FlowerDanceService {
     }
 
     public static boolean hasDancePartner(ServerPlayer player) {
-        return player != null && DANCE_PARTNERS.containsKey(player.getUUID());
+        return player != null && round.partners.containsKey(player.getUUID());
     }
 
     public static boolean isMainEventCutsceneActive() {
@@ -224,73 +187,106 @@ public final class FlowerDanceService {
         return true;
     }
 
+    /**
+     * Debug only (stardew festival flowerdance force [partner]): enter the venue, optionally take a villager
+     * partner, and start the main event at once, skipping the entry prompt and the start vote.
+     */
+    public static boolean debugForceDance(ServerPlayer player, String partnerNpc) {
+        if (player == null) return false;
+        if (!isParticipant(player)) enterFestival(player);
+        if (!isParticipant(player) || mainEventPhase != MainEventPhase.FREE) return false;
+        if (partnerNpc != null && !partnerNpc.isBlank() && !hasDancePartner(player)) {
+            setNpcDancePartner(player, partnerNpc);
+        }
+        startMainEventCutscene(player.serverLevel());
+        return mainEventPhase == MainEventPhase.MAIN_EVENT;
+    }
+
     public static boolean tryOpenPlayerDanceAsk(ServerPlayer sender, ServerPlayer target) {
-        if (!canOpenPlayerDanceAsk(sender, target)) {
+        // Farmer.checkAction: the question is offered only while the asker has no partner; the target's
+        // state is checked when the proposal arrives (FarmerTeam: a busy farmer answers Proposal_PlayerBusy).
+        if (!canOpenPlayerDanceAsk(sender, target) || hasDancePartner(sender)) {
             return false;
         }
-        if (hasDancePartner(sender)) {
-            sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.already_have_partner"), true);
-            return true;
-        }
-        if (hasDancePartner(target)) {
-            sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.target_has_partner",
-                    com.stardew.craft.player.PlayerDisplayName.get(target)), true);
-            return true;
-        }
+        var ask = openAsk(sender, Partner.player(target.getUUID()));
         PacketDistributor.sendToPlayer(sender, new OpenFlowerDancePlayerAskPayload(
-                target.getUUID(), com.stardew.craft.player.PlayerDisplayName.get(target)));
+                ask.id(), target.getUUID(), com.stardew.craft.player.PlayerDisplayName.get(target)));
         return true;
     }
 
     public static boolean canOpenPlayerDanceAsk(ServerPlayer sender, ServerPlayer target) {
-        return sender != null
+        return mainEventPhase == MainEventPhase.FREE && sender != null
             && target != null
             && !sender.getUUID().equals(target.getUUID())
             && isParticipant(sender)
             && isParticipant(target);
     }
 
-    public static void handlePlayerDanceAskResponse(ServerPlayer sender, UUID targetPlayerId, boolean confirmed) {
-        if (sender == null || targetPlayerId == null || !confirmed) {
+    public static void handlePlayerDanceAskResponse(ServerPlayer sender, UUID askId, boolean confirmed) {
+        var targetPartner = consumeAsk(sender, askId, Partner.Kind.PLAYER);
+        if (targetPartner == null || !confirmed) {
             return;
         }
-        ServerPlayer target = sender.server.getPlayerList().getPlayer(targetPlayerId);
-        if (target == null || !isParticipant(sender) || !isParticipant(target)) {
+        ServerPlayer target = sender.server.getPlayerList().getPlayer(targetPartner.playerId());
+        if (!canOpenPlayerDanceAsk(sender, target)) {
             sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_unavailable"), true);
             return;
         }
         if (hasDancePartner(sender)) {
-            sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.already_have_partner"), true);
             return;
         }
-        if (hasDancePartner(target)) {
-            sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.target_has_partner",
+        if (hasDancePartner(target) || hasPendingPlayerInvite(target.getUUID())) {
+            sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_busy",
                     com.stardew.craft.player.PlayerDisplayName.get(target)), true);
             return;
         }
 
         cancelPendingPlayerInvitesFor(sender.getUUID());
-        cancelPendingPlayerInvitesFor(target.getUUID());
         UUID inviteId = UUID.randomUUID();
         PendingPlayerInvite invite = new PendingPlayerInvite(inviteId, sender.getUUID(), target.getUUID(), sender.serverLevel().getGameTime());
         PENDING_PLAYER_INVITES.put(inviteId, invite);
         PacketDistributor.sendToPlayer(target, new OpenFlowerDancePlayerInvitePayload(
                 inviteId, com.stardew.craft.player.PlayerDisplayName.get(sender)));
-        sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_sent",
-                com.stardew.craft.player.PlayerDisplayName.get(target)), true);
+        // PendingProposalDialog: the asker waits, and may cancel, until the other farmer answers
+        PacketDistributor.sendToPlayer(sender, new com.stardew.craft.network.payload.FlowerDanceProposalPayload(inviteId, true));
+    }
+
+    /** The asker cancels from the waiting window: the proposal is withdrawn and the other farmer's question closes. */
+    public static void cancelPlayerDanceProposal(ServerPlayer sender, UUID inviteId) {
+        if (sender == null || inviteId == null) return;
+        PendingPlayerInvite invite = PENDING_PLAYER_INVITES.get(inviteId);
+        if (invite == null || !sender.getUUID().equals(invite.senderId())) return;
+        PENDING_PLAYER_INVITES.remove(inviteId);
+        closeProposal(sender.server, invite);
+    }
+
+    private static boolean hasPendingPlayerInvite(UUID playerId) {
+        return PENDING_PLAYER_INVITES.values().stream()
+            .anyMatch(invite -> playerId.equals(invite.senderId()) || playerId.equals(invite.targetId()));
+    }
+
+    private static void closeProposal(net.minecraft.server.MinecraftServer server, PendingPlayerInvite invite) {
+        if (server == null) return;
+        var close = new com.stardew.craft.network.payload.FlowerDanceProposalPayload(invite.inviteId(), false);
+        for (UUID id : new UUID[]{invite.senderId(), invite.targetId()}) {
+            ServerPlayer player = server.getPlayerList().getPlayer(id);
+            if (player != null) PacketDistributor.sendToPlayer(player, close);
+        }
     }
 
     public static void handlePlayerDanceInviteResponse(ServerPlayer target, UUID inviteId, boolean accepted) {
         if (target == null || inviteId == null) {
             return;
         }
-        PendingPlayerInvite invite = PENDING_PLAYER_INVITES.remove(inviteId);
+        PendingPlayerInvite invite = PENDING_PLAYER_INVITES.get(inviteId);
         if (invite == null || !target.getUUID().equals(invite.targetId())) {
             target.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_expired"), true);
             return;
         }
+        PENDING_PLAYER_INVITES.remove(inviteId);
+        closeProposal(target.server, invite);           // the asker's waiting window closes with the answer
         ServerPlayer sender = target.server.getPlayerList().getPlayer(invite.senderId());
-        if (sender == null || !isParticipant(sender) || !isParticipant(target)) {
+        if (!canOpenPlayerDanceAsk(sender, target)) {
             target.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_unavailable"), true);
             return;
         }
@@ -304,8 +300,9 @@ public final class FlowerDanceService {
             target.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_unavailable"), true);
             return;
         }
-        DANCE_PARTNERS.put(sender.getUUID(), PartnerSelection.player(target.getUUID()));
-        DANCE_PARTNERS.put(target.getUUID(), PartnerSelection.player(sender.getUUID()));
+        round.partners.put(sender.getUUID(), Partner.player(target.getUUID()));
+        round.partners.put(target.getUUID(), Partner.player(sender.getUUID()));
+        changed(sender.serverLevel());
         cancelPendingPlayerInvitesFor(sender.getUUID());
         cancelPendingPlayerInvitesFor(target.getUUID());
         sender.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.player_invite_accepted",
@@ -319,6 +316,16 @@ public final class FlowerDanceService {
             return;
         }
         UUID playerId = player.getUUID();
+        Partner departing = Partner.player(playerId);
+        pendingAsks.entrySet().removeIf(entry -> entry.getKey().equals(playerId) || entry.getValue().target().equals(departing));
+        if (isParticipant(player) && mainEventPhase == MainEventPhase.FREE && player.server.isRunning()) {
+            var partner = round.partners.get(playerId);
+            if (partner != null && partner.kind() == Partner.Kind.PLAYER) {
+                round.partners.remove(playerId);
+                round.partners.remove(partner.playerId());
+                changed(player.serverLevel());
+            }
+        }
         cancelPendingPlayerInvitesFor(playerId);
         CONFIRM_STATE.clearPlayer(playerId);
         LAST_OUTSIDE_ENTRY.remove(playerId);
@@ -339,28 +346,17 @@ public final class FlowerDanceService {
             clearFlowerDanceClientStateIfNeeded(player);
             return;
         }
-        boolean sessionParticipant = FestivalWorldData.get(level).getSession(FESTIVAL_ID)
-            .filter(session -> session.year() == StardewTimeManager.get().getCurrentYear()
-                && session.season() == StardewTimeManager.get().getCurrentSeason()
-                && session.day() == StardewTimeManager.get().getCurrentDay())
-            .filter(session -> session.phase() != FestivalSessionPhase.ENDING
-                && session.phase() != FestivalSessionPhase.RESTORING_MAP
-                && session.phase() != FestivalSessionPhase.CLOSED)
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
-        if (sessionParticipant) {
-            player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
-        }
         if (!isParticipant(player)) {
             clearFlowerDanceClientStateIfNeeded(player);
             return;
         }
-        startTimeFreeze(level);
+
+        bindVisit(level);
+        player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         forceSyncHud(player, true);
-        if (mainEventPhase == MainEventPhase.MAIN_EVENT) {
-            MAIN_EVENT_CUTSCENE_PARTICIPANTS.add(player.getUUID());
-            MAIN_EVENT_CUTSCENE_DONE.remove(player.getUUID());
-            sendCutsceneState(List.of(player));
+        if (mainEventPhase == MainEventPhase.MAIN_EVENT && FestivalCutsceneBarrier.needsPlayback(
+            player.getUUID(), round.maleCast.keySet(), round.completed)) {
+            PacketDistributor.sendToPlayer(player, cutsceneState());
             ActiveFestivalHandlers.startCutsceneOrRecover(
                     player, MAIN_EVENT_CUTSCENE_ID);
         }
@@ -380,7 +376,7 @@ public final class FlowerDanceService {
         if (player == null) {
             return false;
         }
-        Set<String> seen = FESTIVAL_DIALOGUE_SEEN.get(player.getUUID());
+        Set<String> seen = round.greetings.get(player.getUUID());
         return seen != null && seen.contains(canonical(npcId));
     }
 
@@ -388,7 +384,9 @@ public final class FlowerDanceService {
         if (player == null || npcId == null || npcId.isBlank()) {
             return;
         }
-        FESTIVAL_DIALOGUE_SEEN.computeIfAbsent(player.getUUID(), ignored -> new LinkedHashSet<>()).add(canonical(npcId));
+        if (!isParticipant(player)) return;
+        bindVisit(player.serverLevel());
+        if (round.greetings.computeIfAbsent(player.getUUID(), ignored -> new LinkedHashSet<>()).add(canonical(npcId))) changed(player.serverLevel());
     }
 
     public static boolean tryOpenNpcDanceInvite(ServerPlayer player, String npcId) {
@@ -398,56 +396,75 @@ public final class FlowerDanceService {
         if (!hasFestivalDialogueSeen(player, npcId)) {
             return false;
         }
-        if (hasDancePartner(player)) {
-            player.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.already_have_partner"), true);
-            return true;
+        // Event.cs: an ex-spouse never offers the dance question.
+        var friendship = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(player.serverLevel())
+                .get(player.getUUID(), canonical(npcId));
+        if (friendship != null && friendship.isDivorced()) {
+            return false;
         }
-        PacketDistributor.sendToPlayer(player, new OpenFlowerDanceInvitePayload(canonical(npcId)));
+        // Event.checkAction: with a partner already, the villager just talks (no question, no message)
+        if (hasDancePartner(player) || mainEventPhase != MainEventPhase.FREE) return false;
+        var ask = openAsk(player, Partner.npc(canonical(npcId)));
+        PacketDistributor.sendToPlayer(player, new OpenFlowerDanceInvitePayload(ask.id(), ask.target().npcId()));
         return true;
     }
 
-    public static boolean isNpcDancePartnerTaken(String npcId) {
-        String canonicalNpcId = canonical(npcId);
-        if (canonicalNpcId.isBlank()) {
-            return false;
-        }
-        for (PartnerSelection selection : DANCE_PARTNERS.values()) {
-            if (selection.kind() == PartnerKind.NPC && canonicalNpcId.equals(selection.npcId())) {
-                return true;
-            }
+    private record DanceAsk(UUID id, Partner target) {}
+
+    private static DanceAsk openAsk(ServerPlayer player, Partner partner) {
+        var ask = new DanceAsk(UUID.randomUUID(), partner);
+        pendingAsks.put(player.getUUID(), ask);
+        return ask;
+    }
+
+    private static Partner consumeAsk(ServerPlayer player, UUID askId, Partner.Kind kind) {
+        if (player == null || mainEventPhase != MainEventPhase.FREE || !isParticipant(player)) return null;
+        var ask = pendingAsks.get(player.getUUID());
+        if (ask == null || !ask.id().equals(askId) || ask.target().kind() != kind) return null;
+        pendingAsks.remove(player.getUUID());
+        return ask.target();
+    }
+
+    public static String consumeNpcOffer(ServerPlayer player, UUID askId) {
+        var partner = consumeAsk(player, askId, Partner.Kind.NPC);
+        return partner == null ? "" : partner.npcId();
+    }
+
+    public static boolean isNpcDancePartnerTaken(ServerPlayer viewer, String npcId) {
+        var npc = Partner.npc(canonical(npcId));
+        for (var entry : round.partners.entrySet()) {
+            if (!entry.getValue().equals(npc)) continue;
+            var dancer = viewer.server.getPlayerList().getPlayer(entry.getKey());
+            if (dancer != null && !dancer.hasDisconnected() && isParticipant(dancer)) return true;
         }
         return false;
     }
 
     public static boolean setNpcDancePartner(ServerPlayer player, String npcId) {
-        if (player == null || !isParticipant(player) || hasDancePartner(player) || !canAskNpcToDance(npcId) || isNpcDancePartnerTaken(npcId)) {
+        if (mainEventPhase != MainEventPhase.FREE || player == null || !isParticipant(player) || hasDancePartner(player) || !canAskNpcToDance(npcId) || isNpcDancePartnerTaken(player, npcId)) {
             return false;
         }
-        DANCE_PARTNERS.put(player.getUUID(), PartnerSelection.npc(canonical(npcId)));
+        var partner = Partner.npc(canonical(npcId));
+        // An absent farmer keeps their invitation until an eligible guest takes the vacant place.
+        round.partners.values().removeIf(partner::equals);
+        round.partners.put(player.getUUID(), partner);
+        changed(player.serverLevel());
         cancelPendingPlayerInvitesFor(player.getUUID());
         return true;
     }
 
-    public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || !PIERRE_SHOP_ZONE.contains(player.position())) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return true;
-        }
-        int money = PlayerStardewDataAPI.getMoney(player);
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            money,
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
+    public static boolean claimDanceFriendship(ServerPlayer player, String npcId) {
+        if (!Partner.npc(canonical(npcId)).equals(round.partners.get(player.getUUID()))) return false;
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return true;
+        if (boundSession == null) return false;
+        var rewardId = new net.minecraft.resources.ResourceLocation("stardewcraft", "flower_dance/" + canonical(npcId));
+        if (!boundSession.addRewardClaim(rewardId, player.getUUID())) return false;
+        FestivalWorldData.get(player.serverLevel()).setDirty();
         return true;
+    }
+
+    public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
+        return ActiveFestivalShop.FLOWER.open(player);
     }
 
     public static void startDebugFestival(ServerLevel level) {
@@ -455,13 +472,11 @@ public final class FlowerDanceService {
             return;
         }
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
-        DANCE_PARTNERS.clear();
-        FESTIVAL_DIALOGUE_SEEN.clear();
-        PENDING_PLAYER_INVITES.clear();
+        resetVisit();
         for (ServerPlayer player : level.players()) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
             syncHud(player, true);
@@ -481,12 +496,12 @@ public final class FlowerDanceService {
     public static String debugStatus(ServerLevel level) {
         int participants = level == null ? 0 : onlineParticipants(level).size();
         return "Flower Dance: participants=" + participants
-            + " partners=" + DANCE_PARTNERS.size()
+            + " partners=" + round.partners.size()
             + " pendingPlayerInvites=" + PENDING_PLAYER_INVITES.size()
             + " mainEventPhase=" + mainEventPhase.name()
-            + " cutsceneDone=" + MAIN_EVENT_CUTSCENE_DONE.size() + "/" + MAIN_EVENT_CUTSCENE_PARTICIPANTS.size()
+            + " cutsceneDone=" + round.completed.size() + "/" + round.maleCast.size()
             + " overlayApplied=" + (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID))
-            + " freeze=" + (frozenMinute == null ? "none" : frozenMinute)
+            + " freeze=" + FestivalService.isVenueClockPaused(FESTIVAL_ID)
             + "\n" + FlowerDanceNpcService.debugStatus(level);
     }
 
@@ -502,11 +517,12 @@ public final class FlowerDanceService {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.flower_dance.unavailable"), true);
             return;
         }
-        startTimeFreeze(player.serverLevel());
+
+        bindVisit(player.serverLevel());
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         syncHud(player, true);
         Vec3 target = safeInsideEntryTarget(player, Vec3.atBottomCenterOf(ENTRY_POS));
-        ModTeleport.to(player, player.serverLevel(), target.x, target.y, target.z, WEST_YAW, 0.0F);
+        ModTeleport.to(player, player.serverLevel(), target.x, target.y, target.z, EAST_YAW, 0.0F);
         LAST_INSIDE_ENTRY.put(player.getUUID(), target);
     }
 
@@ -612,11 +628,18 @@ public final class FlowerDanceService {
             }
             return;
         }
+        bindVisit(level);
         mainEventPhase = MainEventPhase.MAIN_EVENT;
-        mainEventStagePrepared = false;
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        MAIN_EVENT_CUTSCENE_DONE.clear();
+        round.staged = false;
+        round.maleCast.clear();
+        for (var participant : participants) {
+            round.maleCast.put(participant.getUUID(), PlayerStardewDataAPI.getData(participant).isMale());
+            if (level.getServer().isSingleplayerOwner(participant.getGameProfile())) round.host = participant.getUUID();
+        }
+        round.leoPresent = com.stardew.craft.gingerisland.LeoMainlandArrival.hasMovedIn(level);
+        pendingAsks.clear();
+        changed(level);
+        round.completed.clear();
         CONFIRM_STATE.clearDialog(OpenFestivalConfirmPayload.Action.START_DANCE);
         CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.START_DANCE);
         PENDING_PLAYER_INVITES.clear();
@@ -633,23 +656,29 @@ public final class FlowerDanceService {
         if (player == null || stage == null || !"main".equals(stage)) {
             return;
         }
-        if (mainEventPhase != MainEventPhase.MAIN_EVENT || mainEventStagePrepared) {
+        if (mainEventPhase != MainEventPhase.MAIN_EVENT || round.staged) {
             return;
         }
-        mainEventStagePrepared = true;
+        round.staged = true;
+        changed(player.serverLevel());
         FlowerDanceNpcService.restore(player.serverLevel());
     }
 
     public static void onCutsceneCompleted(ServerPlayer player, String eventId) {
-        if (player == null || !MAIN_EVENT_CUTSCENE_ID.equals(eventId)) {
+        if (player == null || eventId == null) {
             return;
         }
-        MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-        List<ServerPlayer> participants = onlineSnapshotParticipants(player.serverLevel(), MAIN_EVENT_CUTSCENE_PARTICIPANTS);
+        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId) && mainEventPhase == MainEventPhase.MAIN_EVENT
+            && round.maleCast.containsKey(player.getUUID())) {
+            if (round.completed.add(player.getUUID())) changed(player.serverLevel());
+        }
+    }
+
+    private static void advanceCompletedCutscene(ServerLevel level) {
         if (mainEventPhase == MainEventPhase.MAIN_EVENT
-            && (participants.isEmpty() || containsAllOnlineParticipants(MAIN_EVENT_CUTSCENE_DONE, participants))) {
+            && FestivalCutsceneBarrier.ready(level, round.maleCast.keySet(), round.completed, FlowerDanceService::isParticipant)) {
             mainEventPhase = MainEventPhase.ENDING;
-            finishFestival(player.serverLevel());
+            finishFestival(level);
         }
     }
 
@@ -729,51 +758,22 @@ public final class FlowerDanceService {
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
         setSessionPhase(level, FestivalSessionPhase.ENDING);
-        jumpToFestivalEndTime(level, participants);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             syncHud(participant, false);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         CONFIRM_STATE.clearAll();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
-        mainEventStagePrepared = false;
-        mainEventPhase = MainEventPhase.FREE;
-        stopTimeFreeze();
+        resetVisit();
         FlowerDanceNpcService.restore(level);
         FestivalService.endFestival(level, FESTIVAL_ID);
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        if (level == null) {
-            return;
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
-        }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
-        }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     private static void setSessionPhase(ServerLevel level, FestivalSessionPhase phase) {
@@ -849,18 +849,6 @@ public final class FlowerDanceService {
             .toList();
     }
 
-    private static boolean containsAllOnlineParticipants(Set<UUID> done, List<ServerPlayer> participants) {
-        if (participants.isEmpty()) {
-            return false;
-        }
-        for (ServerPlayer participant : participants) {
-            if (!done.contains(participant.getUUID())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static void tickMainEvent(ServerLevel level) {
         if (mainEventPhase != MainEventPhase.MAIN_EVENT) {
             return;
@@ -871,7 +859,7 @@ public final class FlowerDanceService {
             }
             return;
         }
-        if (onlineSnapshotParticipants(level, MAIN_EVENT_CUTSCENE_PARTICIPANTS).isEmpty()) {
+        if (onlineSnapshotParticipants(level, round.maleCast.keySet()).isEmpty()) {
             if (!hasCurrentSessionParticipant(level)) {
                 finishFestival(level);
             }
@@ -879,35 +867,28 @@ public final class FlowerDanceService {
     }
 
     private static void sendCutsceneState(List<ServerPlayer> participants) {
-        DanceFormation formation = buildDanceFormation(participants);
-        FlowerDanceCutsceneStatePayload payload = new FlowerDanceCutsceneStatePayload(formation.pairs(), formation.spectators());
+        var payload = cutsceneState();
         for (ServerPlayer participant : participants) {
             PacketDistributor.sendToPlayer(participant, payload);
         }
     }
 
-    private static DanceFormation buildDanceFormation(List<ServerPlayer> participants) {
-        Map<UUID, ServerPlayer> byId = new LinkedHashMap<>();
-        for (ServerPlayer participant : participants) {
-            byId.put(participant.getUUID(), participant);
-        }
-        List<ServerPlayer> sourcePlayers = participants.stream()
-            .sorted(Comparator.comparing(player -> player.getUUID().toString()))
-            .toList();
+    private static FlowerDanceCutsceneStatePayload cutsceneState() {
+
+        var sourcePlayers = round.maleCast.keySet().stream().sorted(Comparator.comparing(UUID::toString)).toList();
         List<FlowerDanceCutsceneClientState.DancePair> sourcePairs = new ArrayList<>();
         Set<UUID> pairedPlayers = new LinkedHashSet<>();
         Set<String> occupiedNpcs = new LinkedHashSet<>();
 
-        for (ServerPlayer player : sourcePlayers) {
-            UUID playerId = player.getUUID();
+        for (UUID playerId : sourcePlayers) {
             if (pairedPlayers.contains(playerId)) {
                 continue;
             }
-            PartnerSelection selection = DANCE_PARTNERS.get(playerId);
+            Partner selection = round.partners.get(playerId);
             if (selection == null) {
                 continue;
             }
-            if (selection.kind() == PartnerKind.NPC) {
+            if (selection.kind() == Partner.Kind.NPC) {
                 String npcId = canonical(selection.npcId());
                 if (!canAskNpcToDance(npcId) || occupiedNpcs.contains(npcId)) {
                     continue;
@@ -918,7 +899,7 @@ public final class FlowerDanceService {
                 continue;
             }
             UUID partnerId = selection.playerId();
-            if (partnerId == null || pairedPlayers.contains(partnerId) || !byId.containsKey(partnerId)) {
+            if (partnerId == null || pairedPlayers.contains(partnerId) || !round.maleCast.containsKey(partnerId)) {
                 continue;
             }
             pairedPlayers.add(playerId);
@@ -926,11 +907,16 @@ public final class FlowerDanceService {
             sourcePairs.add(pairForPlayers(playerId, partnerId));
         }
 
+        // Stardew assigns the host farmer number 1 when centering the player pairs.
+        if (round.host != null) {
+            sourcePairs.sort(Comparator.comparing(pair -> !round.host.equals(pair.femaleSide().playerId())
+                && !round.host.equals(pair.maleSide().playerId())));
+        }
         List<DefaultDancePair> availableDefaultPairs = DEFAULT_DANCE_PAIRS.stream()
             .filter(defaultPair -> !occupiedNpcs.contains(defaultPair.femaleNpcId()) && !occupiedNpcs.contains(defaultPair.maleNpcId()))
             .toList();
         for (DefaultDancePair defaultPair : availableDefaultPairs) {
-            if (sourcePairs.size() >= MAX_DANCE_PAIRS) {
+            if (sourcePairs.size() >= DEFAULT_DANCE_PAIRS.size()) {
                 break;
             }
             occupiedNpcs.add(defaultPair.femaleNpcId());
@@ -942,33 +928,12 @@ public final class FlowerDanceService {
         }
 
         List<FlowerDanceCutsceneClientState.DancePair> displayPairs = sourceOrderedDisplayPairs(sourcePairs);
-        if (displayPairs.size() > MAX_DANCE_PAIRS) {
-            displayPairs = List.copyOf(displayPairs.subList(0, MAX_DANCE_PAIRS));
-        }
-        List<FlowerDanceCutsceneClientState.Partner> spectators = new ArrayList<>();
-        for (ServerPlayer participant : participants) {
-            if (spectators.size() >= MAX_SPECTATORS) {
-                break;
-            }
-            if (!pairedPlayers.contains(participant.getUUID())) {
-                spectators.add(FlowerDanceCutsceneClientState.Partner.player(participant.getUUID()));
-            }
-        }
-        for (DefaultDancePair defaultPair : DEFAULT_DANCE_PAIRS) {
-            if (spectators.size() >= MAX_SPECTATORS) {
-                break;
-            }
-            if (!occupiedNpcs.contains(defaultPair.femaleNpcId())) {
-                spectators.add(FlowerDanceCutsceneClientState.Partner.npc(defaultPair.femaleNpcId()));
-            }
-            if (spectators.size() >= MAX_SPECTATORS) {
-                break;
-            }
-            if (!occupiedNpcs.contains(defaultPair.maleNpcId())) {
-                spectators.add(FlowerDanceCutsceneClientState.Partner.npc(defaultPair.maleNpcId()));
-            }
-        }
-        return new DanceFormation(displayPairs, spectators);
+        var farmerOrder = new ArrayList<>(sourcePlayers);
+        if (round.host != null && farmerOrder.remove(round.host)) farmerOrder.add(0, round.host);
+        int year = boundSession != null ? boundSession.year() : StardewTimeManager.get().getCurrentYear();
+        var audience = FlowerDancePositions.audience(year, round.leoPresent,
+            occupiedNpcs, farmerOrder, pairedPlayers);
+        return new FlowerDanceCutsceneStatePayload(displayPairs, audience);
     }
 
     private static List<FlowerDanceCutsceneClientState.DancePair> sourceOrderedDisplayPairs(List<FlowerDanceCutsceneClientState.DancePair> sourcePairs) {
@@ -995,7 +960,7 @@ public final class FlowerDanceService {
     }
 
     private static FlowerDanceCutsceneClientState.DancePair pairForPlayers(UUID firstPlayerId, UUID secondPlayerId) {
-        if (firstPlayerId.toString().compareTo(secondPlayerId.toString()) <= 0) {
+        if (round.maleCast.get(secondPlayerId)) {
             return new FlowerDanceCutsceneClientState.DancePair(
                 FlowerDanceCutsceneClientState.Partner.player(firstPlayerId),
                 FlowerDanceCutsceneClientState.Partner.player(secondPlayerId)
@@ -1061,25 +1026,37 @@ public final class FlowerDanceService {
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
-        DANCE_PARTNERS.clear();
-        FESTIVAL_DIALOGUE_SEEN.clear();
-        PENDING_PLAYER_INVITES.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
-        mainEventStagePrepared = false;
-        mainEventPhase = MainEventPhase.FREE;
-        stopTimeFreeze();
+        resetVisit();
+
         FlowerDanceNpcService.restore(level);
     }
 
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
+    private static void resetVisit() {
+        round = new FlowerDanceRound();
+        boundSession = null;
+        mainEventPhase = MainEventPhase.FREE;
+        PENDING_PLAYER_INVITES.clear();
+        pendingAsks.clear();
+    }
+
+    private static void bindVisit(ServerLevel level) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
+        var session = currentFlowerDanceSession(level).orElse(null);
+        if (session == boundSession) return;
+        resetVisit();
+        CONFIRM_STATE.clearAll();
+        boundSession = session;
+        if (session != null && session.flowerDance() != null) {
+            round = session.flowerDance();
+            if (session.phase() == FestivalSessionPhase.MAIN_EVENT) mainEventPhase = MainEventPhase.MAIN_EVENT;
         }
     }
 
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
+    private static void changed(ServerLevel level) {
+        if (boundSession != null && !boundSession.unreadableFlowerDance()) {
+            boundSession.setFlowerDance(round);
+            FestivalWorldData.get(level).setDirty();
+        }
     }
 
     private static boolean isActiveFlowerDanceDay() {
@@ -1092,43 +1069,22 @@ public final class FlowerDanceService {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static void expirePlayerInvites(ServerLevel level) {
-        if (level == null || PENDING_PLAYER_INVITES.isEmpty()) {
-            return;
-        }
-        long now = level.getGameTime();
-        PENDING_PLAYER_INVITES.entrySet().removeIf(entry -> now - entry.getValue().createdTick() > PLAYER_INVITE_TIMEOUT_TICKS);
-    }
-
     private static void cancelPendingPlayerInvitesFor(UUID playerId) {
         if (playerId == null || PENDING_PLAYER_INVITES.isEmpty()) {
             return;
         }
-        PENDING_PLAYER_INVITES.entrySet().removeIf(entry -> playerId.equals(entry.getValue().senderId()) || playerId.equals(entry.getValue().targetId()));
-    }
-
-    private enum PartnerKind {
-        NPC,
-        PLAYER
-    }
-
-    private record PartnerSelection(PartnerKind kind, String npcId, UUID playerId) {
-        private static PartnerSelection npc(String npcId) {
-            return new PartnerSelection(PartnerKind.NPC, npcId, null);
-        }
-
-        private static PartnerSelection player(UUID playerId) {
-            return new PartnerSelection(PartnerKind.PLAYER, "", playerId);
-        }
+        var server = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+        PENDING_PLAYER_INVITES.entrySet().removeIf(entry -> {
+            boolean involved = playerId.equals(entry.getValue().senderId()) || playerId.equals(entry.getValue().targetId());
+            if (involved) closeProposal(server, entry.getValue());
+            return involved;
+        });
     }
 
     private record PendingPlayerInvite(UUID inviteId, UUID senderId, UUID targetId, long createdTick) {
     }
 
     private record DefaultDancePair(String femaleNpcId, String maleNpcId) {
-    }
-
-    private record DanceFormation(List<FlowerDanceCutsceneClientState.DancePair> pairs, List<FlowerDanceCutsceneClientState.Partner> spectators) {
     }
 
     private enum MainEventPhase {

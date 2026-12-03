@@ -1,0 +1,83 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/trout_derby/pavilion",
+    "particle": "minecraft:block/green_wool"
+  },
+  "elements": [
+    {
+      "name": "roof_west_2",
+      "from": [
+        -2.6366,
+        2,
+        -1
+      ],
+      "to": [
+        32,
+        3,
+        23
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.125,
+            2.34375,
+            1.875,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.90625,
+            2.34375,
+            3.0,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.03125,
+            2.34375,
+            3.78125,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.8125,
+            2.34375,
+            4.90625,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.9375,
+            2.34375,
+            6.03125,
+            3.09375
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          32,
+          2.5,
+          -1
+        ]
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/maru/device",
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "border=false": [
+      {
+        "model": "stardewcraft:block/cinema/carpet_pile",
+        "weight": 5
+      },
+      {
+        "model": "stardewcraft:block/cinema/carpet_star",
+        "weight": 2
+      },
+      {
+        "model": "stardewcraft:block/cinema/carpet_flecks",
+        "weight": 2
+      }
+    ],
+    "border=true,facing=north": {
+      "model": "stardewcraft:block/cinema/carpet_edge",
+      "y": 0
+    },
+    "border=true,facing=east": {
+      "model": "stardewcraft:block/cinema/carpet_edge",
+      "y": 90
+    },
+    "border=true,facing=south": {
+      "model": "stardewcraft:block/cinema/carpet_edge",
+      "y": 180
+    },
+    "border=true,facing=west": {
+      "model": "stardewcraft:block/cinema/carpet_edge",
+      "y": 270
+    }
+  }
+}

@@ -23,15 +23,15 @@ import javax.annotation.Nonnull;
  * <p>规则（完全照抄 SDV Mountain.cs:238-321）：
  * <ul>
  *   <li>每天尝试次数：N = min(16, 5 + year × 2)</li>
- *   <li>每次尝试随机抽一个 tile，必须 Y=-12 为砂土（coarse_dirt）且 Y=-11 为空气</li>
+ *   <li>每次尝试随机抽一个 tile，必须 落在露出的采石场土面且上方为空</li>
  *   <li>概率级联（按顺序判定，首个命中即放置并跳出）：
  *     <ol>
  *       <li>6% → 树苗（随机 oak / maple 的 SAPLING1）</li>
  *       <li>2% → 矿物节点：内 10% 神秘石，90% 宝石原矿（7 种均分）</li>
  *       <li>4% → 远古斑点（SDV 内有 15% 种子斑点子分支，使用独立地表标记）</li>
  *       <li>15% → 大矿脉：0.1% 铱 / 10% 金 / 33% 铁 / 其余 铜（使用对应地表矿石节点）</li>
- *       <li>10% → 煤矿（BasicCoalNode0）</li>
- *       <li>兜底 → 普通石头（343 / 450 两种地表石）</li>
+ *       <li>10% → 煤矿（两种等概率）</li>
+ *       <li>兜底 → 普通石头（32、38、40、42、668、670 等概率）</li>
  *     </ol>
  *   </li>
  * </ul>
@@ -60,6 +60,9 @@ public final class QuarrySpawnService {
     public static void onNewDay(ServerLevel level, int year) {
         if (!level.dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)) return;
 
+        QuarryInitData data = level.getDataStorage().computeIfAbsent(com.stardew.craft.port.PortSavedData.loader(QuarryInitData.factory()), com.stardew.craft.port.PortSavedData.constructor(QuarryInitData.factory()), INIT_DATA_ID);
+        int day = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+        if (data.lastSpawnDay == day) return;
         int n = dailyAttempts(year);
         java.util.List<long[]> forced = forceQuarryChunks(level);
         int placed = 0;
@@ -71,6 +74,8 @@ public final class QuarrySpawnService {
         } finally {
             releaseQuarryChunks(level, forced);
         }
+        data.lastSpawnDay = day;
+        data.setDirty();
         StardewCraft.LOGGER.info("[QUARRY] onNewDay year={} attempts={} placed={}", year, n, placed);
     }
 
@@ -118,9 +123,8 @@ public final class QuarrySpawnService {
         int czMin = AREA_MIN_Z >> 4, czMax = AREA_MAX_Z >> 4;
         for (int cx = cxMin; cx <= cxMax; cx++) {
             for (int cz = czMin; cz <= czMax; cz++) {
-                level.setChunkForced(cx, cz, true);
+                if (level.setChunkForced(cx, cz, true)) forced.add(new long[]{cx, cz});
                 level.getChunk(cx, cz);
-                forced.add(new long[]{cx, cz});
             }
         }
         return forced;
@@ -154,8 +158,17 @@ public final class QuarrySpawnService {
 
         // 其他方块（石头/矿石/树苗等）放在 coarse dirt 顶面上方。
         if (!isReplaceableAbove(level, above)) return false;
-        level.setBlock(above, toPlace.defaultBlockState(), Block.UPDATE_ALL);
-        return true;
+        var state = toPlace.defaultBlockState();
+        if (toPlace instanceof com.stardew.craft.block.mine.MineStoneBlock stone) {
+            int health = switch (stone.sourceId()) {
+                case "46" -> 12;
+                case "2", "290" -> 5;
+                case "32", "38", "40", "42" -> 2;
+                default -> state.getValue(com.stardew.craft.block.mine.MineStoneBlock.STONE_HEALTH);
+            };
+            state = state.setValue(com.stardew.craft.block.mine.MineStoneBlock.STONE_HEALTH, health);
+        }
+        return level.setBlock(above, state, Block.UPDATE_ALL);
     }
 
     /** 在指定 Y 范围内找裸露的采石场土面。 */
@@ -177,7 +190,7 @@ public final class QuarrySpawnService {
 
     private static boolean isReplaceableAbove(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.isAir() || state.canBeReplaced();
+        return state.isAir() && level.isUnobstructed(null, net.minecraft.world.phys.shapes.Shapes.block().move(pos.getX(),pos.getY(),pos.getZ()));
     }
 
     // ======================== 概率级联（SDV parity） ========================
@@ -214,10 +227,12 @@ public final class QuarrySpawnService {
 
     public static class QuarryInitData extends SavedData {
         private int initializedVersion;
+        private int lastSpawnDay = -1;
 
         public QuarryInitData() {}
 
         private QuarryInitData(CompoundTag tag) {
+            if (tag.contains("LastSpawnDay")) lastSpawnDay = tag.getInt("LastSpawnDay");
             if (tag.contains("InitializedVersion")) {
                 this.initializedVersion = tag.getInt("InitializedVersion");
             } else if (tag.contains("Initialized")) {
@@ -242,6 +257,7 @@ public final class QuarrySpawnService {
         @Override
         @Nonnull
         public CompoundTag save(@Nonnull CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
+            tag.putInt("LastSpawnDay",lastSpawnDay);
             tag.putInt("InitializedVersion", initializedVersion);
             return tag;
         }

@@ -48,13 +48,14 @@ public record OpenSecretNotePayload(
                     payload.displayNumber(), payload.imageIndex()));
             return;
         }
+        boolean journal = payload.displayNumber() >= com.stardew.craft.api.v1.secretnote.StardewSecretNoteDefinition.JOURNAL_INDEX;
         minecraft.setScreen(new com.stardew.craft.client.gui.LetterViewerScreen(
                 new OpenMailPayload(
                         "secret_note:" + payload.noteId(),
                         payload.text(),
                         "",
-                        1,
-                        "gray",
+                        journal ? 0 : 1,
+                        journal ? "" : "gray",
                         List.of(),
                         0,
                         "",

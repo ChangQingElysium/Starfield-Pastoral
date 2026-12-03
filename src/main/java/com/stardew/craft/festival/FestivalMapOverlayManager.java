@@ -2,6 +2,8 @@ package com.stardew.craft.festival;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.floor.SurfaceFloorData;
+import com.stardew.craft.floor.SurfaceFloorItem;
 import com.stardew.craft.block.portal.PortalTriggerBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -11,15 +13,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
 
 public final class FestivalMapOverlayManager {
     private static final int BLOCKS_PER_TICK = 1500;
     private static final int BULK_REPLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-    private static final Map<String, FestivalMapPatch> PATCH_CACHE = new HashMap<>();
     private static final Set<String> MISSING_RECOVERY_WARNINGS =
             new HashSet<>();
 
@@ -39,6 +38,16 @@ public final class FestivalMapOverlayManager {
         }
         FestivalWorldData data = FestivalWorldData.get(level);
         FestivalMapOverlayState state = data.getOrCreateOverlayState(definition.overlayId());
+        if (state.hasUnreadablePatch()) {
+            warnMissingRecovery(state);
+            return false;
+        }
+        if ((state.phase() == FestivalMapOverlayPhase.APPLIED || state.phase() == FestivalMapOverlayPhase.APPLYING)
+                && !state.coversDate(festival, year, season, day)) {
+            // Do not adopt a different visit's backup. An expired visit must finish restoring first.
+            if (state.year() != year || state.season() != season || state.day() != day) beginRestore(level, state.overlayId());
+            return false;
+        }
         if (state.phase() == FestivalMapOverlayPhase.APPLIED) {
             ActiveFestivalHandlers.onMapOverlayApplied(level, state.overlayId());
             notifyPassiveOverlayApplied(level, state);
@@ -48,9 +57,17 @@ public final class FestivalMapOverlayManager {
             notifyPassiveOverlayApplyStarted(level, state);
             return true;
         }
-        FestivalMapPatch patch = patch(level, definition, state);
+        if (state.phase() == FestivalMapOverlayPhase.RESTORING) {
+            return false;
+        }
+        FestivalMapPatch patch = definition.usesRuntimeBase()
+            ? FestivalMapPatch.buildFromRuntimeBase(level, definition, year)
+            : FestivalMapPatch.build(definition, year, level.getServer().getResourceManager());
         if (patch == null || patch.width() <= 0 || patch.height() <= 0 || patch.length() <= 0) {
             return false;
+        }
+        if (!definition.usesRuntimeBase()) {
+            patch = patch.captureBase(level);
         }
         state.begin(festival.id(), year, season, day, FestivalMapOverlayPhase.APPLYING);
         // Persist the exact applied patch even for fixed-base overlays. This
@@ -58,7 +75,6 @@ public final class FestivalMapOverlayManager {
         // while its festival map is still active.
         state.setRuntimePatch(patch);
         notifyPassiveOverlayApplyStarted(level, state);
-        forceChunks(level, patch, true);
         data.setDirty();
         return true;
     }
@@ -70,28 +86,17 @@ public final class FestivalMapOverlayManager {
         FestivalWorldData data = FestivalWorldData.get(level);
         FestivalMapOverlayState state = data.getOverlayState(overlayId)
                 .orElse(null);
-        if (state == null
-                || state.phase() != FestivalMapOverlayPhase.APPLIED) {
+        if (state == null) {
             return false;
         }
-        FestivalMapOverlayDefinition definition =
-                FestivalMapOverlayRegistry.get(
-                        level, overlayId).orElse(null);
-        FestivalMapPatch patch = state.runtimePatch();
-        if (patch == null && definition != null) {
-            patch = patch(level, definition, state);
+        if (state.phase() == FestivalMapOverlayPhase.RESTORING) {
+            return true;
         }
-        if (patch == null) {
-            warnMissingRecovery(state);
+        if (state.phase() != FestivalMapOverlayPhase.APPLIED && state.phase() != FestivalMapOverlayPhase.APPLYING) {
             return false;
         }
-        clearMissingRecoveryWarning(state);
-        if (patch == null || patch.width() <= 0 || patch.height() <= 0 || patch.length() <= 0) {
-            return false;
-        }
-        state.begin(state.festivalId(), state.year(), state.season(), state.day(), FestivalMapOverlayPhase.RESTORING);
+        state.beginRestore();
         notifyPassiveOverlayRestoreStarted(level, state);
-        forceChunks(level, patch, true);
         data.setDirty();
         return true;
     }
@@ -127,32 +132,35 @@ public final class FestivalMapOverlayManager {
                     FestivalMapOverlayRegistry.get(
                             level, state.overlayId()).orElse(null);
             FestivalMapPatch patch = state.runtimePatch();
-            if (patch == null && definition != null) {
-                patch = patch(level, definition, state);
+            if (patch == null && !state.hasUnreadablePatch() && definition != null && !definition.usesRuntimeBase()) {
+                // Legacy fixed templates predate persisted snapshots. Never recapture a live venue mid-operation.
+                patch = FestivalMapPatch.build(definition, state.year(), level.getServer().getResourceManager());
+                if (patch.width() > 0 && patch.height() > 0 && patch.length() > 0) {
+                    state.setRuntimePatch(patch);
+                } else {
+                    patch = null;
+                }
             }
             if (patch == null) {
                 warnMissingRecovery(state);
                 continue;
             }
             clearMissingRecoveryWarning(state);
-            applyBatch(level, state, patch);
+            applyBatch(level, state, patch, BLOCKS_PER_TICK);
             data.setDirty();
         }
     }
 
-    private static void applyBatch(ServerLevel level, FestivalMapOverlayState state, FestivalMapPatch patch) {
-        if (patch.isEmpty()) {
-            state.setPhase(state.phase() == FestivalMapOverlayPhase.APPLYING ? FestivalMapOverlayPhase.APPLIED : FestivalMapOverlayPhase.RESTORED);
-            if (state.phase() == FestivalMapOverlayPhase.RESTORED) {
-                state.clearRuntimePatch();
-            }
-            forceChunks(level, patch, false);
-            return;
-        }
-        int end = Math.min(state.cursor() + BLOCKS_PER_TICK, patch.entries().size());
+    static void applyBatch(ServerLevel level, FestivalMapOverlayState state, FestivalMapPatch patch, int batchSize) {
+        int limit = state.entryLimit(patch.entries().size());
+        int start = Math.min(state.cursor(), limit);
+        int end = start + Math.min(batchSize, limit - start);
         boolean applying = state.phase() == FestivalMapOverlayPhase.APPLYING;
-        MapDecorStaticBlock.runWithDropsSuppressed(() -> {
-            for (int index = state.cursor(); index < end; index++) {
+        boolean removeExpiredEggs = !applying && com.stardew.craft.festival.desert.CalicoEggExpiry.snapshotExpired(
+            level, state.year(), state.season(), state.day());
+        var floors = SurfaceFloorData.get(level);
+        floors.batchSync(level, () -> MapDecorStaticBlock.runWithDropsSuppressed(() -> {
+            for (int index = start; index < end; index++) {
                 FestivalMapPatchEntry entry = patch.entries().get(index);
                 BlockPos worldPos = patch.origin().offset(entry.relativePos());
                 if (level.getBlockState(worldPos).getBlock() instanceof PortalTriggerBlock) {
@@ -160,24 +168,66 @@ public final class FestivalMapOverlayManager {
                 }
                 BlockState targetState = applying ? entry.festivalState() : entry.baseState();
                 CompoundTag targetBlockEntity = applying ? entry.festivalBlockEntityTag() : entry.baseBlockEntityTag();
-                level.removeBlockEntity(worldPos);
-                level.setBlock(worldPos, targetState, BULK_REPLACE_FLAGS);
-                applyBlockEntity(level, worldPos, targetBlockEntity);
+                if (removeExpiredEggs && targetBlockEntity != null) {
+                    targetBlockEntity = targetBlockEntity.copy();
+                    com.stardew.craft.festival.desert.CalicoEggs.removeStoredItems(
+                        targetBlockEntity.contains("Data", Tag.TAG_COMPOUND) ? targetBlockEntity.getCompound("Data") : targetBlockEntity);
+                }
+                // Normal block replacement drops an unsupported cover. Keep it in the same saved operation as its support.
+                if (applying) {
+                    var cover = floors.at(worldPos);
+                    if (cover != null && (entry.festivalFloor() != null || !SurfaceFloorItem.supports(level, worldPos, targetState))) {
+                        state.rememberFloor(index, cover);
+                        floors.remove(level, worldPos, false);
+                    }
+                } else if (entry.festivalFloor() != null && entry.festivalFloor().equals(floors.at(worldPos))) {
+                    floors.remove(level, worldPos, false);
+                }
+                // Painting an otherwise unchanged host must preserve its live block entity.
+                if (entry.festivalFloor() == null || entry.baseState() != entry.festivalState()
+                        || !java.util.Objects.equals(entry.baseBlockEntityTag(), entry.festivalBlockEntityTag())
+                        || removeExpiredEggs && targetBlockEntity != null) {
+                    level.removeBlockEntity(worldPos);
+                    MapDecorStaticBlock.replaceStructureCell(level, worldPos, targetState, BULK_REPLACE_FLAGS);
+                    applyBlockEntity(level, worldPos, targetBlockEntity);
+                }
+                var targetFloor = applying ? entry.festivalFloor() : state.displacedFloor(index);
+                if (targetFloor != null && SurfaceFloorItem.supports(level, worldPos, level.getBlockState(worldPos))) {
+                    floors.restore(level, worldPos, targetFloor);
+                }
             }
-        });
+        }));
         state.setCursor(end);
-        if (end >= patch.entries().size()) {
+        if (end == limit) {
             state.setPhase(applying ? FestivalMapOverlayPhase.APPLIED : FestivalMapOverlayPhase.RESTORED);
+            if ("BeachNightMarket".equals(state.overlayId())) {
+                var lighting = new NightMarketLighting(level);
+                for (var entry : patch.entries().subList(0, limit)) {
+                    lighting.changed(patch.origin().offset(entry.relativePos()), entry.baseState(), entry.festivalState());
+                }
+                lighting.send();
+            }
             if (!applying) {
                 state.clearRuntimePatch();
             }
-            forceChunks(level, patch, false);
-            StardewCraft.LOGGER.info("[FESTIVAL_OVERLAY] {} overlay {} ({} blocks)", applying ? "Applied" : "Restored", state.overlayId(), patch.entries().size());
+            StardewCraft.LOGGER.info("[FESTIVAL_OVERLAY] {} overlay {} ({} blocks)", applying ? "Applied" : "Restored", state.overlayId(), limit);
             if (applying) {
                 ActiveFestivalHandlers.onMapOverlayApplied(level, state.overlayId());
                 notifyPassiveOverlayApplied(level, state);
             } else {
+                if ("Beach-Luau".equals(state.overlayId())) {
+                    com.stardew.craft.npc.runtime.EastBeachBridge.refreshAfterLuau(level);
+                }
                 notifyPassiveOverlayRestored(level, state);
+                if (state.takeWinterCarpetRefresh()) {
+                    var time = com.stardew.craft.time.StardewTimeManager.get();
+                    if (time.getCurrentYear() == state.year() && time.getCurrentSeason() == state.season()
+                            && time.getCurrentDay() == state.day()
+                            && !FestivalService.isActiveFestivalEntryClosedForToday(level, state.festivalId())) {
+                        FestivalRegistry.get(state.festivalId()).ifPresent(festival ->
+                                beginApply(level, festival, state.year(), state.season(), state.day()));
+                    }
+                }
             }
         }
     }
@@ -206,7 +256,13 @@ public final class FestivalMapOverlayManager {
         if (definition == null) {
             return;
         }
-        FestivalSessionState session = FestivalWorldData.get(level).getOrCreateSession(definition, state.year(), state.season(), state.day());
+        FestivalWorldData data = FestivalWorldData.get(level);
+        // The map backup can predate the session that is opening now.
+        FestivalSessionState session = data.getSession(definition.id()).orElseGet(() ->
+                data.getOrCreateSession(definition, state.year(), state.season(), state.day()));
+        if (state.coversDate(definition, session.year(), session.season(), session.day())) {
+            session.setMapOverlayPhase(state.phase());
+        }
         switch (event) {
             case APPLY_STARTED -> PassiveFestivalHandlers.onMapOverlayApplyStarted(level, definition, session);
             case APPLIED -> PassiveFestivalHandlers.onMapOverlayApplied(level, definition, session);
@@ -224,7 +280,16 @@ public final class FestivalMapOverlayManager {
 
     private static void applyBlockEntity(ServerLevel level, BlockPos pos, CompoundTag rawTag) {
         if (rawTag == null || rawTag.isEmpty()) {
-            level.removeBlockEntity(pos);
+            // A schematic may omit data for an empty container. Same-state writes
+            // can also skip the vanilla block placement callback.
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof net.minecraft.world.level.block.EntityBlock block
+                && level.getBlockEntity(pos) == null) {
+                BlockEntity empty = block.newBlockEntity(pos, state);
+                if (empty != null) {
+                    level.setBlockEntity(empty);
+                }
+            }
             return;
         }
         CompoundTag normalized = rawTag.contains("Data", Tag.TAG_COMPOUND)
@@ -252,45 +317,6 @@ public final class FestivalMapOverlayManager {
         }
     }
 
-    private static FestivalMapPatch patch(FestivalMapOverlayDefinition definition) {
-        String cacheKey = definition.overlayId()
-                + "|" + definition.origin()
-                + "|" + definition.baseSchematicPath()
-                + "|" + definition.festivalSchematicPath();
-        return PATCH_CACHE.computeIfAbsent(
-                cacheKey, ignored -> FestivalMapPatch.build(definition));
-    }
-
-    private static FestivalMapPatch patch(ServerLevel level, FestivalMapOverlayDefinition definition, FestivalMapOverlayState state) {
-        FestivalMapPatch runtimePatch = state.runtimePatch();
-        if (runtimePatch != null) {
-            return runtimePatch;
-        }
-        if (!definition.usesRuntimeBase()) {
-            return patch(definition);
-        }
-        if (state.phase() == FestivalMapOverlayPhase.APPLIED || state.phase() == FestivalMapOverlayPhase.RESTORING) {
-            StardewCraft.LOGGER.warn("[FESTIVAL_OVERLAY] Runtime backup for overlay {} is missing", definition.overlayId());
-            return null;
-        }
-        return FestivalMapPatch.buildFromRuntimeBase(level, definition);
-    }
-
-    private static void forceChunks(ServerLevel level, FestivalMapPatch patch, boolean forced) {
-        if (patch.width() <= 0 || patch.length() <= 0) {
-            return;
-        }
-        int minChunkX = patch.origin().getX() >> 4;
-        int minChunkZ = patch.origin().getZ() >> 4;
-        int maxChunkX = (patch.origin().getX() + patch.width() - 1) >> 4;
-        int maxChunkZ = (patch.origin().getZ() + patch.length() - 1) >> 4;
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                level.setChunkForced(chunkX, chunkZ, forced);
-            }
-        }
-    }
-
     private static void warnMissingRecovery(
             FestivalMapOverlayState state
     ) {
@@ -298,7 +324,7 @@ public final class FestivalMapOverlayManager {
         if (MISSING_RECOVERY_WARNINGS.add(key)) {
             StardewCraft.LOGGER.warn(
                     "[FESTIVAL_OVERLAY] Paused overlay {} in phase {}: "
-                            + "definition and persisted patch are unavailable",
+                            + "no usable recovery patch is available",
                     state.overlayId(), state.phase());
         }
     }

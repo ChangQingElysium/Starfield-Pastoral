@@ -1,0 +1,38 @@
+{
+  "event_id": "elliott:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["elliott"],
+      "aliases": ["elliott_sleep"],
+      "asset": "elliott",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.elliott.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    },
+    "read": {
+      "actors": ["elliott"],
+      "aliases": ["elliott_read"],
+      "asset": "elliott_reading",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.elliott.novel_open",
+      "play_clip": "animation.elliott.novel_read",
+      "exit_clip": "animation.elliott.novel_close",
+      "enter_ticks": 10,
+      "exit_ticks": 11
+    },
+    "drink": {
+      "actors": ["elliott"],
+      "aliases": ["elliott_drink"],
+      "asset": "elliott",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.elliott.saloon_sip",
+      "enter_ticks": 4,
+      "exit_ticks": 5
+    }
+  }
+}

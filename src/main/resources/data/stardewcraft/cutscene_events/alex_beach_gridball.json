@@ -1,0 +1,453 @@
+{
+  "id": "alex_beach_gridball",
+  "legacy_ids": [
+    "20"
+  ],
+  "trigger": {
+    "type": "enter_area",
+    "location": "beach",
+    "area_min": [
+      -18,
+      54,
+      92
+    ],
+    "area_max": [
+      173,
+      90,
+      185
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "alex_beach_gridball"
+    },
+    {
+      "type": "friendship",
+      "npc": "alex",
+      "min": 500
+    },
+    {
+      "type": "not_season",
+      "season": "winter"
+    },
+    {
+      "type": "npc_present",
+      "npc": "alex",
+      "area_min": [
+        -18,
+        54,
+        92
+      ],
+      "area_max": [
+        173,
+        90,
+        185
+      ]
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "alex",
+      "npc_id": "alex",
+      "x": 62.5,
+      "y": 60,
+      "z": 105.5,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "x": 64.5,
+      "y": 60,
+      "z": 95.5,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "gridball_practice",
+      "loop": true
+    },
+    {"cmd": "skippable"},
+    {
+      "cmd": "alex_gridball"
+    },
+    {
+      "cmd": "camera",
+      "x": 67.35,
+      "y": 62.65,
+      "z": 110.8,
+      "yaw": 155.8,
+      "pitch": 11.3,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_PLAYFUL"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 64.5,
+      "y": 60,
+      "z": 105.5,
+      "ticks": 96,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "gridball_hold",
+      "loop": true
+    },
+    {
+      "cmd": "camera",
+      "x": 65.1,
+      "y": 61.84,
+      "z": 108.48,
+      "yaw": 148.59,
+      "pitch": 11.34,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.hello"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "pause"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.name"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.weather"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.go_long"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 64.9,
+      "y": 62.04,
+      "z": 112.05,
+      "yaw": -176.51,
+      "pitch": 7.47,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 66.5,
+      "y": 60,
+      "z": 105.5,
+      "ticks": 20,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "gridball_throw",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "alex_gridball",
+      "launch": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.nice_try"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 64.5,
+      "y": 60,
+      "z": 105.5,
+      "ticks": 20,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 0
+    },
+    {
+      "cmd": "camera",
+      "x": 64.35,
+      "y": 61.82,
+      "z": 107.68,
+      "yaw": 142.29,
+      "pitch": 12.19,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_gridball.ambition"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.alex_gridball.believe",
+          "commands": [
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_gridball.thanks"
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "alex",
+              "x": 63.5,
+              "y": 60,
+              "z": 105.5,
+              "ticks": 11,
+              "relative": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "queue_npc_dialogue",
+              "npc": "alex",
+              "text": "event.alex_gridball.later"
+            }
+          ]
+        },
+        {
+          "text": "event.alex_gridball.arrogant",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 90
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "angry"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_gridball.jealous"
+            },
+            {
+              "cmd": "camera",
+              "x": 67.35,
+              "y": 62.65,
+              "z": 110.8,
+              "yaw": 155.8,
+              "pitch": 11.3,
+              "ticks": 0,
+              "relative": false
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "move_actor",
+                  "actor": "alex",
+                  "x": 62.5,
+                  "y": 60,
+                  "z": 90.5,
+                  "ticks": 141,
+                  "relative": false
+                },
+                {
+                  "cmd": "speak",
+                  "npc_id": "alex",
+                  "text": "event.alex_gridball.leave"
+                }
+              ]
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": 180
+            },
+            {
+              "cmd": "queue_npc_dialogue",
+              "npc": "alex",
+              "text": "event.alex_gridball.angry_later"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "place_player",
+      "x": 64.5,
+      "y": 60,
+      "z": 105.5,
+      "yaw": 0,
+      "pitch": 0
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

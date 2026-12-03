@@ -11,7 +11,8 @@ public final class NativeNpcCloth {
     private final float depthSign;
     private final NativeNpcModel.Cloth settings;
     private final float attachmentFalloff,envelopeFalloff;
-    private final NativeNpcSkin hipSkin;
+    private final NativeNpcSkin contactSkin;
+    private final boolean armContact;
     private final int bone,right,left,control,rows;
     private final int[] legSide;
     private final float[][] rest,legs,otherLeg,shape,envelope,influence;
@@ -28,14 +29,18 @@ public final class NativeNpcCloth {
         float length=settings.anchorY()-settings.hemY();
         attachmentFalloff=length<=4?length*.08F:1.4F;
         envelopeFalloff=length<=4?length*.08F:1.2F;
-        hipSkin=model.quads().stream().anyMatch(q->hipBound(model,q))?new NativeNpcSkin(model):null;
+        armContact=settings.contactArm()!=null;
+        contactSkin=armContact || model.quads().stream().anyMatch(q->hipBound(model,q))?new NativeNpcSkin(model):null;
         // Solve a front apron in mirrored depth space using the same connected-panel constraints.
         depthSign=settings.kind().equals("apron")?-1:1;
         bone=index(settings.bone());right=index("leg_right");left=index("leg_left");control=index("cloth_motion");
+        int arm=armContact?index(settings.contactArm()):-1;
         legSide=new int[model.bones().size()];
         for(int i=0;i<legSide.length;i++) {
             int parent=model.bones().get(i).parent();
-            legSide[i]=i==right?1:i==left?2:parent>=0?legSide[parent]:0;
+            int inherited=parent>=0?legSide[parent]:0;
+            if (armContact) legSide[i]=i==arm?1:(i==right || i==left?2:inherited);
+            else legSide[i]=i==right?1:i==left?2:inherited;
         }
         rows=(int)Math.ceil((settings.anchorY()-settings.hemY())/STEP)+1;
         rest=new float[rows][4];legs=new float[rows][4];otherLeg=new float[rows][4];shape=new float[rows][4];envelope=new float[rows][4];
@@ -60,7 +65,16 @@ public final class NativeNpcCloth {
             if(nearest<0)throw new IllegalArgumentException("Empty garment surface");
             System.arraycopy(rest[nearest],0,rest[i],0,4);
         }
-        if(settings.kind().equals("skirt")) {
+        if(armContact) {
+            // An open mantle occupies only part of a sleeve's circumference. Use the
+            // neutral sleeve as the inside of the fold even where the loose edge ends.
+            for(var quad:model.quads()) if(legSide[quad.bone()]==1) for(var v:quad.vertices())
+                for(var row:rest) {
+                    row[0]=Math.min(row[0],v[0]);row[1]=Math.max(row[1],v[0]);
+                    row[2]=Math.min(row[2],v[2]);row[3]=Math.max(row[3],v[2]);
+                }
+        }
+        if(settings.kind().equals("skirt") && !settings.preserveTaper()) {
             // Front/back panels can end lower than the side panels. Their shorter hem must not
             // be mistaken for a narrow tube and stretched sideways into a flared lip.
             float minX=Float.POSITIVE_INFINITY,maxX=Float.NEGATIVE_INFINITY;
@@ -97,16 +111,23 @@ public final class NativeNpcCloth {
     }
     private void legSection(float[][] bounds,Vector3f[] v) {
         for(int row=0;row<rows;row++) {
-            float y=liftedHeight(height(row));var b=bounds[row];
+            float top=liftedHeight(height(row));
+            float bottom=settings.hemLiftSide()==0?top:height(row);
+            var b=bounds[row];
             for(int edge=0;edge<4;edge++) {
                 var a=v[edge];var z=v[(edge+1)%4];
-                float t=Math.abs(a.y-z.y)<.0001F?0:Math.max(0,Math.min(1,(y-a.y)/(z.y-a.y)));
-                // Extremes of position +/- vertical distance occur at an endpoint or the
-                // plane intersection. Keeping all three avoids losing support near a level edge.
-                for(int candidate=0;candidate<3;candidate++) {
-                    float sample=candidate==0?0:candidate==1?t:1;
+                // A gathered row spans multiple heights. Include both intersections and both endpoints.
+                int candidates = top == bottom ? 3 : 4;
+                for (int candidate = 0; candidate < candidates; candidate++) {
+                    float sample = candidate;
+                    if (candidate >= 2) {
+                        float height = candidate == 2 ? top : bottom;
+                        float deltaY = z.y - a.y;
+                        sample = Math.abs(deltaY) < .0001F ? 0 : com.stardew.craft.port.PortJava.clamp((height - a.y) / deltaY, 0F, 1F);
+                    }
                     float x=a.x+(z.x-a.x)*sample,depth=a.z+(z.z-a.z)*sample;
-                    float dy=a.y+(z.y-a.y)*sample-y;
+                    float y=a.y+(z.y-a.y)*sample;
+                    float dy=Math.max(bottom-y,Math.max(0,y-top));
                     // Round the corner crossing a garment row so articulated knees do not
                     // introduce a sharp contact derivative when an edge becomes horizontal.
                     float distance=1.5F*((float)Math.sqrt(dy*dy+.04F)-.2F);
@@ -133,7 +154,7 @@ public final class NativeNpcCloth {
 
     /** Returns world/model-space vertices only for cloth quads; arrays are reused until the next update. */
     public float[][][] update(Matrix4f[] transforms) {
-        var hipSurface=hipSkin==null?null:hipSkin.update(transforms,null);
+        var contactSurface=contactSkin==null?null:contactSkin.update(transforms,null);
         inverse.set(transforms[bone]).invert();clear(legs);clear(otherLeg);
         relative.set(inverse).mul(transforms[control]);relative.transformPosition(motion.set(0,0,0));
         // Optional activity-authored fold: preserve row order and solve contacts at lifted heights.
@@ -143,11 +164,13 @@ public final class NativeNpcCloth {
             var q=model.quads().get(qi);
             relative.set(inverse).mul(transforms[q.bone()]);
             for(int k=0;k<4;k++) {
-                if(hipBound(model,q))inverse.transformPosition(corners[k].set(hipSurface[qi][k]));
+                if(armContact?q.skin()!=null:hipBound(model,q))inverse.transformPosition(corners[k].set(contactSurface[qi][k]));
                 else relative.transformPosition(corners[k].set(q.vertices()[k][0],q.vertices()[k][1],q.vertices()[k][2]));
             }
             for(var corner:corners)corner.z*=depthSign;
-            legSection(blend>0 && legSide[q.bone()]==2?otherLeg:legs,corners);
+            if(armContact && legSide[q.bone()]==2)legSection(otherLeg,corners);
+            else if(armContact)section(legs,corners);
+            else legSection(blend>0 && legSide[q.bone()]==2?otherLeg:legs,corners);
         }
         // An ankle-length hem sees both feet pass one another. Blend their contact bounds
         // before spreading them down the garment, so the leading foot cannot switch sharply.
@@ -163,7 +186,7 @@ public final class NativeNpcCloth {
         // must clear independently; a rear-only cape would push the front through the arm.
         boolean skirt=settings.kind().equals("skirt") || settings.kind().equals("mantle");
         float contactMargin=settings.margin();
-        if(skirt) {
+        if(skirt && !armContact) {
             float swing=0,firstHipY=Float.NaN;
             for(int leg:new int[]{right,left}) {
                 relative.set(inverse).mul(transforms[leg]);
@@ -184,6 +207,7 @@ public final class NativeNpcCloth {
             // Use neighbouring slices as well: generated strips must clear the leg between their end rows.
             for(int j=Math.max(0,row-2);j<=Math.min(rows-1,row+2);j++) {
                 float[] l=legs[j];float margin=contactMargin;
+                if(armContact && !valid(l))continue;
                 if(skirt) {
                     s[0]=-contactMaximum(-s[0],-l[0]+settings.margin());s[1]=contactMaximum(s[1],l[1]+settings.margin());
                     s[2]=-contactMaximum(-s[2],-l[2]+margin);s[3]=contactMaximum(s[3],l[3]+margin);
@@ -249,8 +273,30 @@ public final class NativeNpcCloth {
                         }
                     } else {point.x+=sx-rx;point.z+=sz-rz;}
                 }
+                if (armContact && point.y<settings.anchorY()) {
+                    // The inner returns hang next to the hip. Only cloth overlapping
+                    // the thigh laterally needs to clear its front or back surface.
+                    float thighLeft=lerp(otherLeg,low,high,t,0);
+                    float thighRight=lerp(otherLeg,low,high,t,1);
+                    float outside=Math.max(thighLeft-point.x,point.x-thighRight);
+                    float side=smooth((1.35F-outside)/1.05F);
+                    float sign=Math.signum(v[2]);
+                    float depth=sign>0?lerp(otherLeg,low,high,t,3):-lerp(otherLeg,low,high,t,2);
+                    if (side>0 && Float.isFinite(depth)) {
+                        float along=sign*point.z;
+                        float clearance=depth+.30F-along;
+                        if (clearance>0) point.z+=sign*side*clearance*1.02F;
+                    }
+                }
                 point.z*=depthSign;
-                point.y=liftedHeight(point.y);
+                float lift=liftedHeight(point.y)-point.y;
+                if (settings.hemLiftSide()!=0 && lift>0) {
+                    float leftEdge=lerp(rest,low,high,t,0);
+                    float width=lerp(rest,low,high,t,1)-leftEdge;
+                    float across=(v[0]-leftEdge)/Math.max(.001F,width);
+                    lift*=smooth(settings.hemLiftSide()>0?across:1-across);
+                }
+                point.y+=lift;
                 transforms[bone].transformPosition(point);
                 vertices[i][k][0]=point.x;vertices[i][k][1]=point.y;vertices[i][k][2]=point.z;
             }

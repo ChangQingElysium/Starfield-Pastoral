@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:event/leah/painting/frame",
+  "textures": {
+    "picture": "stardewcraft:event/leah/painting/marnie_classic_held"
+  }
+}

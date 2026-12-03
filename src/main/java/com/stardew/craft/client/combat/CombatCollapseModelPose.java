@@ -1,5 +1,6 @@
 package com.stardew.craft.client.combat;
 
+import com.stardew.craft.client.model.PlayerSkinLayers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -18,7 +19,18 @@ public final class CombatCollapseModelPose {
     public static CombatCollapsePose.Frame frame(LivingEntity entity,float partialTick) {
         if(entity instanceof AbstractClientPlayer player && CombatCollapseClientState.isCollapsing(player))
             return CombatCollapsePose.fall(CombatCollapseClientState.collapseTime(partialTick));
+        if (entity instanceof AbstractClientPlayer player) {
+            var baby = InfantPlayPose.frame(player,partialTick);
+            if (baby != null) return baby;
+            var kiss = FarmerKissPose.frame(player, partialTick);
+            if (kiss != null) return kiss;
+        }
         if(entity instanceof EventPlayerActorEntity actor) {
+            if (actor.isBathing()) return CombatCollapsePose.treadWater(actor.tickCount + partialTick, actor.waterKissWeight(partialTick));
+            var device = MaruDevicePose.sample(actor, partialTick);
+            if (device != null) return device;
+            float telescope = actor.telescopeWeight(partialTick);
+            if(telescope>0) return CombatCollapsePose.telescope(telescope);
             if(actor.isInHospitalBedScene()) return HospitalBedPose.sample(actor.hospitalBedTime(partialTick)).frame();
             if(actor.isCollapsed()) return CombatCollapsePose.PRONE;
             float recovery=actor.recoveryTime(partialTick);
@@ -35,10 +47,8 @@ public final class CombatCollapseModelPose {
         rotate(model.head,frame.head());
         rotate(model.leftArm,frame.leftArm());rotate(model.rightArm,frame.rightArm());
         rotate(model.leftLeg,frame.leftLeg());rotate(model.rightLeg,frame.rightLeg());
-        model.hat.copyFrom(model.head);model.jacket.copyFrom(model.body);
-        model.leftSleeve.copyFrom(model.leftArm);model.rightSleeve.copyFrom(model.rightArm);
-        model.leftPants.copyFrom(model.leftLeg);model.rightPants.copyFrom(model.rightLeg);
         if(model instanceof CollapsePlayerModel<?> articulated) articulated.bend(frame);
+        PlayerSkinLayers.follow(model);
     }
     private static void rotate(ModelPart part,CombatCollapsePose.Rotation r) {
         part.setRotation((float)Math.toRadians(r.x()),(float)Math.toRadians(r.y()),(float)Math.toRadians(r.z()));
@@ -79,7 +89,7 @@ public final class CombatCollapseModelPose {
         var minimum=new MinimumY();
         // Actual rendered vertices include inflated hat/sleeves/pants and both skin widths.
         model.renderToBuffer(support,minimum,0,0,1,1,1,1); // PORT(1.20.1): 1.21 default color -1 (opaque white)
-        float weight=com.stardew.craft.port.PortJava.clamp(frame.pitch()/13,0,1);
+        float weight=com.stardew.craft.port.PortJava.clamp(Math.abs(frame.pitch())/13,0,1);
         return (-minimum.y+.012f)*weight;
     }
     private static final class MinimumY implements VertexConsumer {

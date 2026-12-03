@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "panel=0": {
+      "model": "stardewcraft:block/fish_shop/floor_0"
+    },
+    "panel=1": {
+      "model": "stardewcraft:block/fish_shop/floor_1"
+    },
+    "panel=2": {
+      "model": "stardewcraft:block/fish_shop/floor_2"
+    },
+    "panel=3": {
+      "model": "stardewcraft:block/fish_shop/floor_3"
+    }
+  }
+}

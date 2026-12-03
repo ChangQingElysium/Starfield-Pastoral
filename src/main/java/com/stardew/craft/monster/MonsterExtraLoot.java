@@ -27,11 +27,26 @@ public final class MonsterExtraLoot {
             result.add(new ItemStack(ModItems.PRISMATIC_JELLY.get()));
             return result;
         }
-        if (monster instanceof GreenSlimeEntity slime) {
+        if (player != null && PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
+                && random.nextDouble() < (tags.contains("sd_mob_dust_sprite") ? 0.02 : 0.05)) {
+            result.add(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
+        }
+        if (monster instanceof GreenSlimeEntity slime && slime.variant() == com.stardew.craft.entity.monster.SlimeVariant.TIGER) {
+            if (player != null && slime.specialNumber() == 1) {
+                var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+                var host = farm == null ? player.getUUID() : farm.getOwnerUUID();
+                if (PlayerDataManager.getPlayerData(host).hasMailFlag("slimeHutchBuilt")) add(result,"857",1);
+            }
+            if (random.nextDouble() < .001) add(result,"stardewcraft:tiger_hat",1);
+            if (random.nextDouble() < .1) addTigerSeeds(result,"831",random);
+            else if (random.nextDouble() < .1) add(result,"829",1);
+            else if (random.nextDouble() < .02) addTigerSeeds(result,"833",random);
+            else if (random.nextDouble() < .006) add(result,"835",1);
+        } else if (monster instanceof GreenSlimeEntity slime) {
             double x = slime.getX(), z = slime.getZ();
             if (MonsterFactory.ownedFloor(slime) != null) {
-                var layout = OrdinaryMineLayout.load((net.minecraft.server.level.ServerLevel) slime.level(), slime.sourceFloor());
-                var origin = layout.origin(slime.sourceFloor()); x -= origin.getX() + layout.tileX + .5; z -= origin.getZ() + layout.tileZ + .5;
+                var layout = OrdinaryMineLayout.load((net.minecraft.server.level.ServerLevel) slime.level(), slime.monsterState().context().address());
+                var origin = layout.origin(slime.monsterState().context().address()); x -= origin.getX() + layout.tileX + .5; z -= origin.getZ() + layout.tileZ + .5;
             }
             var positional = StardewDeterministicRandom.createFromDoubles(x * 64 * 777, z * 64 * 77,
                     StardewTimeManager.get().getAbsoluteDay(), 0, 0).asMinecraftSource();
@@ -48,6 +63,11 @@ public final class MonsterExtraLoot {
         if ((tags.contains("sd_mob_serpent") || tags.contains("sd_mob_royal_serpent") || tags.contains("sd_mob_mummy"))
                 && random.nextDouble() < .002) add(result, "485", 1);
         if (tags.contains("sd_mob_skeleton") && random.nextDouble() < .04) result.add(new ItemStack(ModItems.BONE_SWORD.get()));
+        if (monster instanceof com.stardew.craft.entity.monster.HauntedSkullEntity
+                && monster.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            result.addAll(HauntedSkullLoot.roll(level, player,
+                    StardewTimeManager.get().getCurrentSeason() == 3, random));
+        }
         if (tags.contains("sd_mob_armored_bug") && random.nextDouble() <= .1) add(result, "874", 1);
         if (tags.contains("sd_mob_ghost") && random.nextDouble() < .095 && player != null
                 && SpecialOrderManager.hasActiveIncompleteOrder(player.serverLevel(), "Wizard")
@@ -58,9 +78,20 @@ public final class MonsterExtraLoot {
             for (var drop : FarmGolemRules.extraDrops(golem.isIridium(), time.getCurrentSeason(), time.getCurrentDay(), luck, random))
                 add(result, drop.id(), drop.count());
         }
+        if (monster instanceof com.stardew.craft.entity.monster.MineBigSlimeEntity slime
+                && slime.recoveryCandidate() && player != null) {
+            ItemStack heart = com.stardew.craft.specialorder.QiSkullEndurance.recoveryLoot(player);
+            if (!heart.isEmpty()) {
+                result.add(heart);
+                return result;
+            }
+        }
         String held = monster.getPersistentData().getString("StardewMonsterHeldLoot");
         if (!held.isBlank()) add(result, held, 1);
         return result;
+    }
+    private static void addTigerSeeds(List<ItemStack> drops, String id, RandomSource random) {
+        do { add(drops,id,1); } while (random.nextBoolean());
     }
     private static void add(List<ItemStack> out, String id, int count) {
         var stack = MonsterSourceLoot.item(id, count); if (!stack.isEmpty()) out.add(stack);
@@ -68,7 +99,11 @@ public final class MonsterExtraLoot {
     /** GameLocation common rewards occur after Book_Void duplication, not inside it. */
     public static List<ItemStack> common(ServerPlayer player, LivingEntity monster, RandomSource random) {
         var out = new ArrayList<ItemStack>(); var data = PlayerDataManager.getPlayerData(player);
-        double luck = ArtifactDropService.averageDailyLuck(player);
+        double luck = monster.level() instanceof net.minecraft.server.level.ServerLevel level
+                && com.stardew.craft.gingerisland.VolcanoPassages.room(level, monster.blockPosition())
+                ? com.stardew.craft.gingerisland.VolcanoPassages.onlineFarmers(level, monster.blockPosition()).stream()
+                        .mapToDouble(PlayerStardewDataAPI::getDailyLuck).average().orElse(0)
+                : ArtifactDropService.averageDailyLuck(player);
         int day = StardewTimeManager.get().getAbsoluteDay();
         if (data.hasMastery(SkillType.FARMING) && random.nextDouble() < .0015 * (1 + luck)) out.add(new ItemStack(ModItems.GOLDEN_ANIMAL_CRACKER.get()));
         if (day > 2 && random.nextDouble() < .003) { var item = ArtifactDropService.rollCosmetic(random); if (!item.isEmpty()) out.add(item); }

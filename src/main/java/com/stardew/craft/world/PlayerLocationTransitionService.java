@@ -4,6 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.world.StardewLocationTransitionRegistry;
 import com.stardew.craft.api.v1.world.StardewLocationTransition;
 import com.stardew.craft.api.v1.world.StardewLocations;
+import com.stardew.craft.npc.runtime.NpcDialogueTopicService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -92,6 +93,7 @@ public final class PlayerLocationTransitionService {
         if (!dimensionChanged && !locationChanged) {
             return;
         }
+        NpcDialogueTopicService.onLocationEntered(player, locationId);
         // Game1.ShouldDismountOnWarp: going from an outdoor location to an indoor one drops a rider off the horse.
         if (player.getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse
                 && isIndoor(locationId) && !isIndoor(previous.locationId())) {

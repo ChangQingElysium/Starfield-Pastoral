@@ -13,7 +13,8 @@
     "id": "fall_3_1",
     "text": "stardewcraft.mail.fall_3_1",
     "background": 0,
-    "questId": "106"
+    "questId": "106",
+    "offer_quest": true
   },
   {
     "id": "fall_6_1",
@@ -24,7 +25,8 @@
     "id": "fall_8_1",
     "text": "stardewcraft.mail.fall_8_1",
     "background": 0,
-    "questId": "107"
+    "questId": "107",
+    "offer_quest": true
   },
   {
     "id": "fall_12_1",
@@ -72,12 +74,14 @@
     "id": "fall_6_2",
     "text": "stardewcraft.mail.fall_6_2",
     "background": 0,
-    "questId": "121"
+    "questId": "121",
+    "offer_quest": true
   },
   {
     "id": "fall_19_2",
     "text": "stardewcraft.mail.fall_19_2",
     "background": 0,
-    "questId": "122"
+    "questId": "122",
+    "offer_quest": true
   }
 ]

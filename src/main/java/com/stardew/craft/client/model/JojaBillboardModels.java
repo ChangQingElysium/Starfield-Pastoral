@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stardew.craft.StardewCraft;
@@ -23,7 +24,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.data.ModelData;
 
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
@@ -65,10 +65,10 @@ public final class JojaBillboardModels {
             event.getModels().put(key, new ParticleModel(Objects.requireNonNull(event.getModels().get(key)), particles));
         }
     }
-    private static final class ParticleModel extends BakedModelWrapper<BakedModel> {
+    private static final class ParticleModel extends SeasonalBlockModel {
         private final TextureAtlasSprite[] particles;
         ParticleModel(BakedModel original, TextureAtlasSprite[] particles) { super(original); this.particles = particles; }
         @Override public TextureAtlasSprite getParticleIcon() { return particles[TerrainSeasonTextures.currentTextureSet()]; }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return particles[season(data)]; }
     }
 }

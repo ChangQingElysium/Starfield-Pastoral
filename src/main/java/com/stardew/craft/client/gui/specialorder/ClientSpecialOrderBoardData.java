@@ -27,6 +27,10 @@ public final class ClientSpecialOrderBoardData {
         return snapshot.copy();
     }
 
+    public static boolean hasSkullEndurance() {
+        return snapshot.getCompound("QiBoard").getBoolean("SkullNoFood");
+    }
+
     public static boolean hasUnclaimedAvailableOrders() {
         if (!snapshot.getBoolean("Unlocked")) {
             return false;
@@ -57,6 +61,11 @@ public final class ClientSpecialOrderBoardData {
                 continue;
             }
             out.add(new SpecialOrderQuestView(order));
+        }
+        ListTag challenges = snapshot.getCompound("QiBoard").getList("Active", 10);
+        for (int i = challenges.size() - 1; i >= 0; i--) {
+            CompoundTag order = challenges.getCompound(i);
+            if (order.getBoolean("Accepted") && !order.getBoolean("Failed")) out.add(new SpecialOrderQuestView(order));
         }
         return out;
     }

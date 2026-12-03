@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "stardewcraft:block/ginger_island/caldera_crust_slab"
+    },
+    "type=top": {
+      "model": "stardewcraft:block/ginger_island/caldera_crust_slab_top"
+    },
+    "type=double": {
+      "model": "stardewcraft:block/ginger_island/caldera_floor_0"
+    }
+  }
+}

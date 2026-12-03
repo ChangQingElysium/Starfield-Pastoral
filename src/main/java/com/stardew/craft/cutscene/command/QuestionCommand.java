@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.stardew.craft.client.gui.common.StardewConfirmDialogScreen;
 import com.stardew.craft.client.gui.common.StardewQuestionDialogSpec;
+import com.stardew.craft.client.gui.common.StardewNpcDialogueScreen;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
 import net.minecraft.client.Minecraft;
@@ -18,14 +19,22 @@ import java.util.List;
 public class QuestionCommand implements EventCommand {
 
     private final String questionText;
+    private final String speaker;
     private final List<ChoiceBranch> branches;
+    private final boolean skipDefaultBranch;
     private boolean waitingForChoice = true;
     private List<EventCommand> chosenCommands = null;
     private int subIndex = 0;
 
     public QuestionCommand(String questionText, List<ChoiceBranch> branches) {
+        this(questionText, branches, true, null);
+    }
+
+    private QuestionCommand(String questionText, List<ChoiceBranch> branches, boolean skipDefaultBranch, String speaker) {
+        this.speaker = speaker;
         this.questionText = questionText;
         this.branches = branches;
+        this.skipDefaultBranch = skipDefaultBranch;
     }
 
     public record ChoiceBranch(String text, List<EventCommand> commands) {}
@@ -36,6 +45,8 @@ public class QuestionCommand implements EventCommand {
         List<ChoiceBranch> branches = new ArrayList<>();
         for (var el : choicesArr) {
             JsonObject choiceObj = el.getAsJsonObject();
+            if (choiceObj.has("exclude_languages") && choiceObj.getAsJsonArray("exclude_languages").asList().stream()
+                    .anyMatch(language -> language.getAsString().equals(Minecraft.getInstance().getLanguageManager().getSelected()))) continue;
             String choiceText = choiceObj.get("text").getAsString();
             JsonArray cmdsArr = choiceObj.getAsJsonArray("commands");
             List<EventCommand> cmds = new ArrayList<>();
@@ -45,7 +56,9 @@ public class QuestionCommand implements EventCommand {
             }
             branches.add(new ChoiceBranch(choiceText, cmds));
         }
-        return new QuestionCommand(text, branches);
+        return new QuestionCommand(text, branches,
+                !obj.has("skip_default_branch") || obj.get("skip_default_branch").getAsBoolean(),
+                obj.has("npc_id") ? obj.get("npc_id").getAsString() : null);
     }
 
     @Override
@@ -70,7 +83,12 @@ public class QuestionCommand implements EventCommand {
                 -1
         );
 
-        minecraft.setScreen(StardewConfirmDialogScreen.createQuestionDialog(spec));
+        if (speaker != null) {
+            minecraft.setScreen(new StardewNpcDialogueScreen(speaker, spec.question().getString(), 0)
+                    .withCutsceneQuestion(spec));
+        } else {
+            minecraft.setScreen(StardewConfirmDialogScreen.createQuestionDialog(spec));
+        }
     }
 
     private static Component resolveText(String text, String playerName) {
@@ -121,7 +139,13 @@ public class QuestionCommand implements EventCommand {
     @Override
     public void onSkip(EventPlayer player) {
         waitingForChoice = false;
-        if (!branches.isEmpty()) {
+        if (chosenCommands != null) {
+            // The current command has already started. Only finish later state changes.
+            for (int i = subIndex + 1; i < chosenCommands.size(); i++) {
+                EventCommand cmd = chosenCommands.get(i);
+                if (cmd.isStateCommand()) cmd.onSkip(player);
+            }
+        } else if (skipDefaultBranch && !branches.isEmpty()) {
             for (EventCommand cmd : branches.get(0).commands()) {
                 if (cmd.isStateCommand()) {
                     cmd.onSkip(player);

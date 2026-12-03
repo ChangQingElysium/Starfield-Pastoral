@@ -57,7 +57,7 @@ public final class GingerIslandGemPedestalGameTests {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 for (var gem : gems()) {
                     player.getInventory().clearContent();
-                    BlockPos main = place(h, player, bottom, facing, new ItemStack(block(), 2));
+                    BlockPos main = place(h, player, bottom, facing, PlayerFurnitureGameTests.savedBlockStack(h, block(), 2));
                     BlockPos extension = extension(h, main, facing);
                     ItemStack hand = namedGem(gem.item(), 3);
                     ItemStack expected = hand.copyWithCount(1);
@@ -89,7 +89,7 @@ public final class GingerIslandGemPedestalGameTests {
     @GameTest(templateNamespace = TEMPLATE_NS, template = "empty", timeoutTicks = 100)
     public static void creativeDoesNotConsumeAndUnsupportedItemsCannotFillAnEmptyPedestal(GameTestHelper h) {
         var player = player(h, GameType.CREATIVE, "Pedestal creative");
-        BlockPos main = place(h, player, bottom(h), Direction.NORTH, new ItemStack(block()));
+        BlockPos main = place(h, player, bottom(h), Direction.NORTH, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
         try {
             ItemStack hand = new ItemStack(ModItems.AMETHYST.get(), 7);
             player.setItemInHand(InteractionHand.MAIN_HAND, hand);
@@ -117,7 +117,7 @@ public final class GingerIslandGemPedestalGameTests {
     @GameTest(templateNamespace = TEMPLATE_NS, template = "empty", timeoutTicks = 100)
     public static void occupiedPedestalRetrievesInsteadOfExchangingTheHeldItem(GameTestHelper h) {
         var player = player(h, GameType.SURVIVAL, "Pedestal no swap");
-        BlockPos main = place(h, player, bottom(h), Direction.NORTH, new ItemStack(block()));
+        BlockPos main = place(h, player, bottom(h), Direction.NORTH, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
         BlockPos extension = extension(h, main, Direction.NORTH);
         try {
             for (Item incoming : List.of(ModItems.TOPAZ.get(), Items.STICK, Items.DIAMOND_PICKAXE)) {
@@ -145,7 +145,7 @@ public final class GingerIslandGemPedestalGameTests {
     @GameTest(templateNamespace = TEMPLATE_NS, template = "empty", timeoutTicks = 100)
     public static void fullInventoryKeepsTheOfferingAndItsVisualStateUntilThereIsRoom(GameTestHelper h) {
         var player = player(h, GameType.SURVIVAL, "Pedestal full bag");
-        BlockPos main = place(h, player, bottom(h), Direction.NORTH, new ItemStack(block()));
+        BlockPos main = place(h, player, bottom(h), Direction.NORTH, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
         BlockPos extension = extension(h, main, Direction.NORTH);
         AABB area = new AABB(main).inflate(3);
         try {
@@ -186,7 +186,7 @@ public final class GingerIslandGemPedestalGameTests {
     @GameTest(templateNamespace = TEMPLATE_NS, template = "empty", timeoutTicks = 100)
     public static void savedOfferingRetainsComponentsAndReturnedCopiesCannotModifyStorage(GameTestHelper h) {
         var player = player(h, GameType.SURVIVAL, "Pedestal reload");
-        BlockPos main = place(h, player, bottom(h), Direction.NORTH, new ItemStack(block()));
+        BlockPos main = place(h, player, bottom(h), Direction.NORTH, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
         try {
             ItemStack hand = namedGem(ModItems.AQUAMARINE.get(), 4);
             ItemStack expected = hand.copyWithCount(1);
@@ -230,7 +230,7 @@ public final class GingerIslandGemPedestalGameTests {
     public static void twoPlayersSeriallyPutAndRetrieveOnlyOneSharedOffering(GameTestHelper h) {
         var first = player(h, GameType.SURVIVAL, "Pedestal first");
         var second = player(h, GameType.SURVIVAL, "Pedestal second");
-        BlockPos main = place(h, first, bottom(h), Direction.NORTH, new ItemStack(block()));
+        BlockPos main = place(h, first, bottom(h), Direction.NORTH, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
         BlockPos extension = extension(h, main, Direction.NORTH);
         try {
             ItemStack rubies = new ItemStack(ModItems.RUBY.get(), 3);
@@ -270,7 +270,7 @@ public final class GingerIslandGemPedestalGameTests {
         BlockPos bottom = bottom(h);
         try {
             for (var gem : gems()) {
-                ItemStack forged = new ItemStack(block(), 2);
+                ItemStack forged = PlayerFurnitureGameTests.savedBlockStack(h, block(), 2);
                 PortItemData.set(forged, DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("gem", gem.state().toString())));
                 BlockPos main = place(h, player, bottom, Direction.NORTH, forged);
                 h.assertTrue(forged.getCount() == 1 && be(h, main).offering().isEmpty(),
@@ -283,7 +283,7 @@ public final class GingerIslandGemPedestalGameTests {
                 for (boolean breakExtension : new boolean[]{false, true}) {
                     for (GameType mode : new GameType[]{GameType.SURVIVAL, GameType.CREATIVE}) {
                         player.setGameMode(mode);
-                        BlockPos main = place(h, player, bottom, facing, new ItemStack(block()));
+                        BlockPos main = place(h, player, bottom, facing, PlayerFurnitureGameTests.savedBlockStack(h, block(), 1));
                         BlockPos extension = extension(h, main, facing);
                         ItemStack offering = namedGem(ModItems.RUBY.get(), 2);
                         ItemStack expected = offering.copyWithCount(1);
@@ -294,8 +294,7 @@ public final class GingerIslandGemPedestalGameTests {
                         assertEmptyBlockStack(h, block().getCloneItemStack(h.getLevel(), extension,
                                 h.getLevel().getBlockState(extension)));
                         var previewDrops = Block.getDrops(h.getLevel().getBlockState(main), h.getLevel(), main, be(h, main));
-                        h.assertTrue(previewDrops.size() == 1, "MAIN loot did not contain exactly one empty pedestal");
-                        assertEmptyBlockStack(h, com.stardew.craft.port.PortJava.getFirst(previewDrops));
+                        h.assertTrue(previewDrops.isEmpty(), "Map pedestal issued a furniture drop");
                         h.assertTrue(Block.getDrops(h.getLevel().getBlockState(extension), h.getLevel(), extension,
                                 h.getLevel().getBlockEntity(extension)).isEmpty(), "EXTENSION has its own duplicate block loot");
                         var storage = be(h, main);
@@ -322,7 +321,7 @@ public final class GingerIslandGemPedestalGameTests {
                                 returnedOfferings += drop.getCount();
                             }
                         }
-                        h.assertTrue(blocks == (mode == GameType.CREATIVE ? 0 : 1) && returnedOfferings == 1,
+                        h.assertTrue(blocks == 0 && returnedOfferings == 1,
                                 "MAIN/EXT removal lost or duplicated block/contents: " + facing + "/" + breakExtension + "/" + mode);
                         int dropCount = h.getLevel().getEntitiesOfClass(ItemEntity.class, area).size();
                         h.assertTrue(storage.clearOffering().isEmpty(), "Removed storage still held its already-dropped offering");
@@ -431,12 +430,7 @@ public final class GingerIslandGemPedestalGameTests {
     }
 
     private static void assertEmptyBlockStack(GameTestHelper h, ItemStack stack) {
-        var properties = PortItemData.getOrDefault(stack, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        var gem = properties.get(GingerIslandStateDecorBlock.GEM);
-        h.assertTrue(stack.is(block().asItem()) && stack.getCount() == 1
-                        && (gem == null || gem == GingerIslandStateDecorBlock.Gem.EMPTY)
-                        && !PortItemData.has(stack, DataComponents.BLOCK_ENTITY_DATA),
-                "Picking or block loot exposes a free filled pedestal item");
+        h.assertTrue(stack.isEmpty(), "Map pedestal produced an inventory item");
     }
 
     private static int count(FakePlayer player, Item item) {

@@ -1,6 +1,7 @@
 package com.stardew.craft.manager;
 
 import com.stardew.craft.block.tree.WildTreeSaplingBlock;
+import com.stardew.craft.block.tree.MushroomTreeSaplingBlock;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.tree.WildTrees;
 import net.minecraft.core.BlockPos;
@@ -66,7 +67,14 @@ public class TreeGrowthManager extends SavedData {
 		}
 	}
 
-	public void removeSapling(@Nonnull Level level, @Nonnull BlockPos pos) {
+	public void plantSprout(ServerLevel level, BlockPos pos) {
+        if (level.setBlockAndUpdate(pos, com.stardew.craft.block.ModBlocks.WILD_MAHOGANY_SAPLING0.get().defaultBlockState())) {
+            growthStages.put(toGlobalPos(level, pos), 1);
+            setDirty();
+        }
+    }
+
+    public void removeSapling(@Nonnull Level level, @Nonnull BlockPos pos) {
 		if (!(level instanceof ServerLevel)) {
 			return;
 		}
@@ -134,6 +142,39 @@ public class TreeGrowthManager extends SavedData {
 		}
 	}
 
+    /** GameLocation.spawnWeedsAndStones also starts a few ordinary trees on open farm soil. */
+    public boolean plantFarmSeedling(ServerLevel level, BlockPos pos, WildTrees.Def species, int stage) {
+        var seedling = species.sapling0().get().defaultBlockState();
+        if (seedling.hasProperty(com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling.AGE))
+            seedling = seedling.setValue(com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling.AGE, stage);
+        if (!level.isEmptyBlock(pos) || !seedling.canSurvive(level, pos)
+                || !level.setBlock(pos, seedling, Block.UPDATE_ALL)) return false;
+        growthStages.put(toGlobalPos(level, pos), stage);
+        setDirty();
+        return true;
+    }
+
+    /** Tree.onGreenRainDay raises young trees to stage four, then applies three normal growth rolls. */
+    public void growInGreenRain(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (!state.canSurvive(level, pos)) return;
+        int stage = getGrowthStage(level, pos);
+        if (stage >= MATURE_GROWTH_STAGE || stage == 0 && level.random.nextBoolean()) return;
+        if (state.getBlock() instanceof MushroomTreeSaplingBlock) {
+            level.setBlockAndUpdate(pos, state.setValue(MushroomTreeSaplingBlock.AGE, 4));
+        } else if (state.getBlock() instanceof WildTreeSaplingBlock sapling) {
+            growthStages.put(toGlobalPos(level, pos), 4);
+            updateVisualStage(level, pos, sapling, sapling.getDef(), 4);
+            setDirty();
+        } else {
+            return;
+        }
+        for (int i = 0; i < 3; i++) {
+            if (WildTrees.findBySapling(level.getBlockState(pos)) == null) break;
+            processSaplingDay(level, pos, currentSeason());
+        }
+    }
+
 	/** Debug/utility: advance a single sapling by one day using the same growth rules as daily processing. */
 	public void growOneDay(@Nonnull ServerLevel level, @Nonnull BlockPos pos) {
 		addSapling(level, pos);
@@ -155,19 +196,19 @@ public class TreeGrowthManager extends SavedData {
 				return;
 			}
 			BlockState state = level.getBlockState(pos);
-			if (!(state.getBlock() instanceof WildTreeSaplingBlock)) {
+			if (!(state.getBlock() instanceof WildTreeSaplingBlock || state.getBlock() instanceof MushroomTreeSaplingBlock)) {
 				removeSapling(level, pos);
 				return;
 			}
 			GlobalPos globalPos = toGlobalPos(level, pos);
-			int growthStageBefore = growthStages.getOrDefault(globalPos, initialGrowthStage(level, pos));
+			int growthStageBefore = getGrowthStage(level, pos);
 			int season = seasonOfAbsoluteDay(currentAbsoluteDay - days + dayOffset + 1);
 			processSaplingDay(level, pos, season);
 
 			if (!saplingPositions.contains(globalPos)) {
 				return;
 			}
-			int growthStageAfter = growthStages.getOrDefault(globalPos, growthStageBefore);
+			int growthStageAfter = getGrowthStage(level, pos);
 			if (growthStageAfter == growthStageBefore && isPhysicallyBlockedNow(level, pos)) {
 				return;
 			}
@@ -181,7 +222,7 @@ public class TreeGrowthManager extends SavedData {
 	public boolean fertilize(@Nonnull ServerLevel level, @Nonnull BlockPos pos) {
 		addSapling(level, pos);
 		BlockState state = level.getBlockState(pos);
-		if (!(state.getBlock() instanceof WildTreeSaplingBlock)) {
+		if (!(state.getBlock() instanceof WildTreeSaplingBlock || state.getBlock() instanceof MushroomTreeSaplingBlock)) {
 			removeSapling(level, pos);
 			return false;
 		}
@@ -202,6 +243,8 @@ public class TreeGrowthManager extends SavedData {
 	}
 
 	public int getGrowthStage(@Nonnull ServerLevel level, @Nonnull BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MushroomTreeSaplingBlock) return state.getValue(MushroomTreeSaplingBlock.AGE);
 		GlobalPos globalPos = toGlobalPos(level, pos);
 		int growthStage = growthStages.getOrDefault(globalPos, initialGrowthStage(level, pos));
 		return Math.max(0, Math.min(growthStage, MATURE_GROWTH_STAGE));
@@ -213,6 +256,9 @@ public class TreeGrowthManager extends SavedData {
 
 	public boolean isBlockedNow(@Nonnull ServerLevel level, @Nonnull BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MushroomTreeSaplingBlock) {
+            return !canGrowInSeason(level, pos, false, isFertilized(level, pos), currentSeason()) || state.getValue(MushroomTreeSaplingBlock.AGE) >= getMaxGrowthStageHere(level, pos);
+        }
 		if (!(state.getBlock() instanceof WildTreeSaplingBlock saplingBlock)) {
 			return false;
 		}
@@ -222,7 +268,7 @@ public class TreeGrowthManager extends SavedData {
 		if (growthStage >= MATURE_GROWTH_STAGE) {
 			return !canMature(level, pos, def);
 		}
-		if (!canGrowInSeason(level, pos, def, fertilizedSaplings.contains(globalPos), currentSeason())) {
+		if (!canGrowInSeason(level, pos, def.growsInWinter(), fertilizedSaplings.contains(globalPos), currentSeason())) {
 			return true;
 		}
 		return growthStage >= getMaxGrowthStageHere(level, pos);
@@ -230,6 +276,9 @@ public class TreeGrowthManager extends SavedData {
 
 	private boolean isPhysicallyBlockedNow(@Nonnull ServerLevel level, @Nonnull BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MushroomTreeSaplingBlock) {
+            return state.getValue(MushroomTreeSaplingBlock.AGE) >= getMaxGrowthStageHere(level, pos);
+        }
 		if (!(state.getBlock() instanceof WildTreeSaplingBlock saplingBlock)) {
 			return false;
 		}
@@ -245,12 +294,28 @@ public class TreeGrowthManager extends SavedData {
 	private void processSaplingDay(@Nonnull ServerLevel level, @Nonnull BlockPos pos, int season) {
 		GlobalPos globalPos = toGlobalPos(level, pos);
 		BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof MushroomTreeSaplingBlock) {
+            if (!state.canSurvive(level, pos)) return;
+            boolean fertilized = fertilizedSaplings.contains(globalPos);
+            if (!canGrowInSeason(level, pos, false, fertilized, season)) return;
+            int age = state.getValue(MushroomTreeSaplingBlock.AGE);
+            if (age >= getMaxGrowthStageHere(level, pos)) return;
+            if (com.stardew.craft.block.terrain.TerrainSoils.infertile(level.getBlockState(pos.below()))
+                    && level.random.nextFloat() >= .8F) return;
+            if (!fertilized && level.random.nextFloat() >= .2F) return;
+            if (age < 4) {
+                level.setBlockAndUpdate(pos, state.setValue(MushroomTreeSaplingBlock.AGE, age + 1));
+            } else {
+                tryMature(level, pos, WildTrees.MUSHROOM);
+            }
+            return;
+        }
 		if (!(state.getBlock() instanceof WildTreeSaplingBlock saplingBlock)) {
 			removeSapling(level, pos);
 			return;
 		}
 
-        if (!com.stardew.craft.block.terrain.TerrainSoils.treeGround(level.getBlockState(pos.below()))) return;
+        if (!saplingBlock.canSurvive(state, level, pos)) return;
 
 		WildTrees.Def def = Objects.requireNonNull(saplingBlock.getDef(), "def");
 		int growthStage = growthStages.getOrDefault(globalPos, initialGrowthStage(level, pos));
@@ -261,7 +326,7 @@ public class TreeGrowthManager extends SavedData {
 			return;
 		}
 
-		if (!canGrowInSeason(level, pos, def, fertilized, season)) {
+		if (!canGrowInSeason(level, pos, def.growsInWinter(), fertilized, season)) {
 			return;
 		}
 
@@ -300,9 +365,9 @@ public class TreeGrowthManager extends SavedData {
 		}
 	}
 
-	private static boolean canGrowInSeason(@Nonnull ServerLevel level, @Nonnull BlockPos pos, @Nonnull WildTrees.Def def, boolean fertilized, int season) {
+	private static boolean canGrowInSeason(@Nonnull ServerLevel level, @Nonnull BlockPos pos, boolean growsInWinter, boolean fertilized, int season) {
 		// Tree.IsInSeason: winter growth also works where SeedsIgnoreSeasonsHere() (greenhouse).
-		return season != SEASON_WINTER || fertilized || def.growsInWinter()
+		return com.stardew.craft.gingerisland.IslandClimate.seasonAt(level, pos, season) != SEASON_WINTER || fertilized || growsInWinter
 				|| com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos);
 	}
 
@@ -329,6 +394,10 @@ public class TreeGrowthManager extends SavedData {
 	private static void updateVisualStage(@Nonnull ServerLevel level, @Nonnull BlockPos pos, @Nonnull WildTreeSaplingBlock saplingBlock, @Nonnull WildTrees.Def def, int growthStage) {
 		int wantedBlockStage = growthStage >= SAPLING1_GROWTH_STAGE ? 1 : 0;
 		if (saplingBlock.getStage() == wantedBlockStage) {
+            var state = level.getBlockState(pos);
+            var age = com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling.AGE;
+            if (state.hasProperty(age) && state.getValue(age) != growthStage)
+                level.setBlockAndUpdate(pos, state.setValue(age, growthStage));
 			return;
 		}
 		BlockState nextState = (wantedBlockStage == 1 ? def.sapling1().get() : def.sapling0().get()).defaultBlockState();
@@ -349,6 +418,8 @@ public class TreeGrowthManager extends SavedData {
 
 	private static int initialGrowthStage(@Nonnull Level level, @Nonnull BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
+        var age = com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling.AGE;
+        if (state.getBlock() instanceof com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling) return state.getValue(age);
 		if (state.getBlock() instanceof WildTreeSaplingBlock saplingBlock && saplingBlock.getStage() >= 1) {
 			return SAPLING1_GROWTH_STAGE;
 		}

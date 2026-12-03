@@ -3,73 +3,79 @@
   "override_vanilla": true,
   "_format": "time -> \"location @caroline_schedule_NN facing [behavior]\"",
   "GreenRain": {
-    "610": "seedshop @caroline_schedule_06 0"
+    "610": "seedshop @caroline_schedule_06 1"
   },
   "rain": {
     "800": "seedshop @caroline_schedule_01 3",
     "1200": "seedshop @caroline_schedule_02 0",
-    "1330": "seedshop @caroline_schedule_03 0 caroline_read",
-    "1600": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1330": "seedshop @caroline_schedule_03 2 caroline_read",
+    "1600": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "fall_25": {
     "800": "seedshop @caroline_schedule_01 3",
-    "1000": "seedshop @caroline_schedule_07 1",
-    "1200": "hospital @caroline_schedule_13 0",
-    "1330": "hospital @caroline_schedule_14 0",
-    "1600": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1000": "seedshop @caroline_schedule_07 3 dialogue:stardewcraft.npc.schedule.caroline.fall_25.000",
+    "1200": "hospital @caroline_schedule_13 0 dialogue:stardewcraft.npc.schedule.caroline.fall_25.001",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.caroline.fall_25.002",
+    "1600": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
+  },
+  "DesertFestival_1": {
+    "610": "seedshop @caroline_schedule_01 3",
+    "900": "desert @desert_festival_visit_caroline 2 dialogue:stardewcraft.npc.schedule.caroline.desertfestival_caroline",
+    "2450": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "winter_16": {
     "800": "seedshop @caroline_schedule_01 3",
     "1200": "seedshop @caroline_schedule_02 0",
-    "1330": "town @caroline_schedule_19 0",
-    "1600": "beach @caroline_schedule_20 3",
-    "2330": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1330": "town @caroline_schedule_19 2",
+    "1600": "beach @night_market_day2_caroline 3 dialogue:stardewcraft.npc.schedule.caroline.winter_16.000",
+    "2330": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "tuesday": {
-    "800": "seedshop @caroline_schedule_06 0",
-    "1030": "seedshop @caroline_schedule_08 0",
+    "800": "seedshop @caroline_schedule_06 0 dialogue:stardewcraft.npc.schedule.caroline.tue.000",
+    "1030": "seedshop @caroline_schedule_08 3",
     "1300": "seedshop @caroline_schedule_09 0 caroline_exercise",
-    "1600": "seedshop @caroline_schedule_10 0",
-    "1810": "seedshop @caroline_schedule_11 0",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1600": "seedshop @caroline_schedule_10 1 dialogue:stardewcraft.npc.schedule.caroline.tue.001",
+    "1810": "seedshop @caroline_schedule_11 0 dialogue:stardewcraft.npc.schedule.caroline.tue.002",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "friday": {
     "800": "seedshop @caroline_schedule_01 3",
     "1000": "sunroom @caroline_schedule_15 1",
-    "1200": "archaeologyhouse @caroline_schedule_16 0 caroline_read",
-    "1700": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1200": "archaeologyhouse @caroline_schedule_16 2 caroline_read dialogue:stardewcraft.npc.schedule.caroline.fri.000",
+    "1700": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "wednesday": {
     "800": "seedshop @caroline_schedule_01 3",
     "1000": "sunroom @caroline_schedule_15 1",
     "1200": "town @caroline_schedule_17 1",
-    "1700": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1700": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "saturday": {
+    "_condition": "EVENT_SEEN 191393",
     "800": "seedshop @caroline_schedule_01 3",
-    "1100": "communitycenter @communitycenter_outer 0",
-    "1700": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1100": "communitycenter_restored @caroline_center_bookshelf 3",
+    "1700": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "sunday": {
-    "900": "seedshop @caroline_schedule_12 0",
-    "1040": "seedshop @caroline_schedule_03 0",
+    "900": "seedshop @caroline_schedule_12 2",
+    "1040": "seedshop @caroline_schedule_03 3 dialogue:stardewcraft.npc.schedule.caroline.sun.000",
     "1330": "seedshop @caroline_schedule_02 0",
-    "1440": "town @caroline_schedule_18 0",
+    "1440": "town @caroline_schedule_18 2",
     "1830": "seedshop @caroline_schedule_07 1",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "spring": {
     "800": "seedshop @caroline_schedule_01 3",
     "1000": "sunroom @caroline_schedule_15 1",
     "1200": "seedshop @caroline_schedule_02 0",
-    "1330": "town @caroline_schedule_19 0",
-    "1600": "seedshop @caroline_schedule_04 0 square_9_9",
-    "2100": "seedshop @caroline_schedule_05 2 caroline_sleep"
+    "1330": "town @caroline_schedule_19 2",
+    "1600": "seedshop @caroline_schedule_04 2 square_9_9",
+    "2100": "seedshop @caroline_schedule_05 1 caroline_sleep"
   },
   "summer": { "_goto": "spring" },
   "fall": { "_goto": "spring" },

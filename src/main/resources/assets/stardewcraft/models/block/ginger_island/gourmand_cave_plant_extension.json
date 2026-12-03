@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/gourmand_cave_plant_particle"
+  },
+  "elements": []
+}

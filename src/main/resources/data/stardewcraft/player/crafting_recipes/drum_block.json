@@ -1,0 +1,18 @@
+{
+  "output": "stardewcraft:drum_block",
+  "ingredients": [
+    {
+      "item": "stardewcraft:stone",
+      "count": 10
+    },
+    {
+      "item": "stardewcraft:copper_ore",
+      "count": 2
+    },
+    {
+      "item": "stardewcraft:fiber",
+      "count": 20
+    }
+  ],
+  "legacy_unlock_condition": "null"
+}

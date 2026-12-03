@@ -2,6 +2,7 @@ package com.stardew.craft.farm;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModGameRules;
+import com.stardew.craft.item.cosmetic.StartingClothing;
 import com.stardew.craft.interior.CrossDimensionTeleporter;
 import com.stardew.craft.network.payload.OpenFarmJoinInvitePayload;
 import com.stardew.craft.network.payload.FarmJoinPendingStatePayload;
@@ -10,6 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
+import com.stardew.craft.port.net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.Map;
 import java.util.UUID;
@@ -20,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 每个请求者同时只能有一个待处理请求。
  * 请求在 5 分钟后自动过期。
  */
+@EventBusSubscriber(modid = StardewCraft.MODID)
 public final class FarmJoinManager {
 
     private FarmJoinManager() {}
@@ -30,13 +37,18 @@ public final class FarmJoinManager {
     private static final long EXPIRE_TICKS = 6000L; // 5 minutes
 
     public record JoinRequest(UUID requesterUUID, String requesterName,
-                              UUID ownerUUID, long createdTick) {}
+                              UUID ownerUUID, long createdTick, String shirtId, String pantsId) {}
 
     /**
      * 创建加入请求。
      * @return true 成功创建, false 失败（已有待处理请求或农场不存在等）
      */
     public static boolean createRequest(ServerPlayer requester, UUID ownerUUID, MinecraftServer server) {
+        return createRequest(requester, ownerUUID, server, StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS);
+    }
+
+    public static boolean createRequest(ServerPlayer requester, UUID ownerUUID, MinecraftServer server,
+                                        String shirtId, String pantsId) {
         UUID reqUUID = requester.getUUID();
 
         // 清除过期请求
@@ -51,7 +63,7 @@ public final class FarmJoinManager {
         }
 
         // 验证目标农场
-        FarmInstanceRegistry registry = FarmInstanceRegistry.get();
+        FarmInstanceRegistry registry = FarmInstanceRegistry.get(server);
         FarmInstance farm = registry.getFarm(ownerUUID);
         if (farm == null || !farm.isInitialized()) {
                         syncPendingState(requester, false);
@@ -81,7 +93,7 @@ public final class FarmJoinManager {
         long tick = server.getTickCount();
         String requesterName = PlayerDisplayName.get(requester);
         pendingRequests.put(reqUUID, new JoinRequest(reqUUID, requesterName,
-                ownerUUID, tick));
+                ownerUUID, tick, shirtId, pantsId));
 
         // 向农场主人发送加入申请弹窗
         ServerPlayer owner = server.getPlayerList().getPlayer(ownerUUID);
@@ -108,6 +120,7 @@ public final class FarmJoinManager {
      */
     public static boolean handleResponse(ServerPlayer owner, UUID requesterUUID, boolean accept,
                                           MinecraftServer server) {
+        cleanExpired(server);
         JoinRequest request = pendingRequests.get(requesterUUID);
         if (request == null) {
             owner.sendSystemMessage(
@@ -123,12 +136,12 @@ public final class FarmJoinManager {
         }
 
         pendingRequests.remove(requesterUUID);
+        ServerPlayer requester = server.getPlayerList().getPlayer(requesterUUID);
+        if (requester != null) syncPendingState(requester, false);
 
         if (!accept) {
             // 拒绝
-            ServerPlayer requester = server.getPlayerList().getPlayer(requesterUUID);
             if (requester != null) {
-                syncPendingState(requester, false);
                 requester.sendSystemMessage(
                         Component.translatable("stardewcraft.farm.join.rejected",
                                 PlayerDisplayName.get(owner)));
@@ -142,7 +155,7 @@ public final class FarmJoinManager {
         }
 
         // 接受 — 添加成员
-        FarmInstanceRegistry registry = FarmInstanceRegistry.get();
+        FarmInstanceRegistry registry = FarmInstanceRegistry.get(server);
 
         // 再次验证
         if (registry.hasFarm(requesterUUID)) {
@@ -158,6 +171,8 @@ public final class FarmJoinManager {
             return false;
         }
 
+        var data = com.stardew.craft.player.PlayerDataManager.getPlayerData(requesterUUID);
+        StartingClothing.equipOnce(data, request.shirtId(), request.pantsId());
         // 通知双方
         FarmInstance farm = registry.getFarm(owner.getUUID());
         String farmName = farm != null ? farm.getFarmName() : "???";
@@ -166,11 +181,10 @@ public final class FarmJoinManager {
                 Component.translatable("stardewcraft.farm.join.accepted",
                         request.requesterName));
 
-        ServerPlayer requester = server.getPlayerList().getPlayer(requesterUUID);
         if (requester != null) {
-                        syncPendingState(requester, false);
             com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(
-                    requester, com.stardew.craft.player.PlayerDataManager.getPlayerData(requester));
+                    requester, data);
+            com.stardew.craft.player.CosmeticAppearanceSync.broadcast(requester, data);
             requester.sendSystemMessage(
                     Component.translatable("stardewcraft.farm.join.welcome",
                             farmName, PlayerDisplayName.get(owner)));
@@ -250,7 +264,38 @@ public final class FarmJoinManager {
      */
     private static void cleanExpired(MinecraftServer server) {
         long now = server.getTickCount();
-        pendingRequests.entrySet().removeIf(e -> now - e.getValue().createdTick > EXPIRE_TICKS);
+        for (var request : pendingRequests.values()) {
+            if (now - request.createdTick() > EXPIRE_TICKS && pendingRequests.remove(request.requesterUUID(), request)) {
+                var requester = server.getPlayerList().getPlayer(request.requesterUUID());
+                if (requester != null) syncPendingState(requester, false);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void tick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 == 0) cleanExpired(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        cleanExpired(player.server);
+        syncPendingState(player, hasPending(player.getUUID()));
+        var registry = FarmInstanceRegistry.get(player.server);
+        var membership = registry.getFarmForPlayer(player.getUUID());
+        if (membership != null)
+            com.stardew.craft.building.runtime.BuildingWorldData.get(player.server).assignCabins(membership,player.server);
+        var farm = registry.getFarm(player.getUUID());
+        if (farm == null) return;
+        for (var request : pendingRequests.values()) if (request.ownerUUID().equals(player.getUUID())) {
+            sendJoinRequestToOwner(player, request.requesterName(), request.requesterUUID(), farm.getFarmName());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        pendingRequests.clear();
     }
 
         public static void syncPendingState(ServerPlayer player, boolean pending) {

@@ -53,7 +53,7 @@ public final class OstrichIncubatorHomeGameTests {
     private OstrichIncubatorHomeGameTests() {}
 
     @GameTest(templateNamespace = "stardewcraft_buildings", template = "construction_site")
-    public static void ostrichIncubatorUsesTheEffectiveCoopHomeAndRetainsEggOwnershipAndTiming(GameTestHelper helper) {
+    public static void ostrichIncubatorUsesTheSourceBarnHomeAndRetainsEggOwnershipAndTiming(GameTestHelper helper) {
         var level = helper.getLevel();
         var farms = FarmInstanceRegistry.get(level.getServer());
         UUID owner = UUID.randomUUID();
@@ -69,39 +69,39 @@ public final class OstrichIncubatorHomeGameTests {
         player.setPos(actorPos);
         outsider.setPos(actorPos.add(0, 0, 2));
         try {
-            helper.assertTrue(LivestockSpecies.OSTRICH.family().equals(PrefabDefinitions.COOP),
-                    "The shipped explicit ostrich Coop override changed");
+            helper.assertTrue(LivestockSpecies.OSTRICH.family().equals(PrefabDefinitions.BARN),
+                    "Ostriches must live in barns");
             BlockPos coopPos = helper.absolutePos(new BlockPos(12, 2, 16));
             BlockPos barnPos = helper.absolutePos(new BlockPos(34, 2, 16));
             var coop = home(helper, farm, PrefabDefinitions.COOP, coopPos, 2, placed);
             var barn = home(helper, farm, PrefabDefinitions.BARN, barnPos, 1, placed);
             helper.assertTrue(!coop.claim().intersects(barn.claim())
                             && BuildingService.canManage(player, coop) && BuildingService.canManage(player, barn)
-                            && !BuildingService.canManage(outsider, coop),
+                            && !BuildingService.canManage(outsider, barn),
                     "Home fixture claims or real farm permissions are invalid");
             var block = (OstrichIncubatorBlock) GingerIslandBlocks.get("ginger_ostrich_incubator_empty");
             helper.assertTrue(block.asItem() instanceof BlockItem, "Ostrich incubator has no real placeable item");
             var item = (BlockItem) block.asItem();
             outsider.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 2));
-            helper.assertTrue(!item.place(context(outsider, coopPos)).consumesAction()
+            helper.assertTrue(!item.place(context(outsider, barnPos)).consumesAction()
                             && outsider.getMainHandItem().getCount() == 2
-                            && level.isEmptyBlock(coopPos) && level.isEmptyBlock(coopPos.above()),
-                    "An unrelated visitor placed an incubator in the owner's valid Coop");
+                            && level.isEmptyBlock(barnPos) && level.isEmptyBlock(barnPos.above()),
+                    "An unrelated visitor placed an incubator in the owner's valid Barn");
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 2));
-            placed.add(coopPos);
-            placed.add(coopPos.above());
-            helper.assertTrue(item.place(context(player, coopPos)).consumesAction()
+            placed.add(barnPos);
+            placed.add(barnPos.above());
+            helper.assertTrue(item.place(context(player, barnPos)).consumesAction()
                             && player.getMainHandItem().getCount() == 1,
-                    "The owner could not place the ostrich incubator in the effective Coop home");
-            helper.assertTrue(level.getBlockState(coopPos).is(block)
-                            && level.getBlockState(coopPos).getValue(IncubatorBlock.PART) == IncubatorBlock.Part.MAIN
-                            && level.getBlockState(coopPos.above()).is(block)
-                            && level.getBlockState(coopPos.above()).getValue(IncubatorBlock.PART) == IncubatorBlock.Part.EXTENSION
-                            && !(level.getBlockEntity(coopPos.above()) instanceof IncubatorBlockEntity),
+                    "The owner could not place the ostrich incubator in the effective Barn home");
+            helper.assertTrue(level.getBlockState(barnPos).is(block)
+                            && level.getBlockState(barnPos).getValue(IncubatorBlock.PART) == IncubatorBlock.Part.MAIN
+                            && level.getBlockState(barnPos.above()).is(block)
+                            && level.getBlockState(barnPos.above()).getValue(IncubatorBlock.PART) == IncubatorBlock.Part.EXTENSION
+                            && !(level.getBlockEntity(barnPos.above()) instanceof IncubatorBlockEntity),
                     "Real item placement did not create two parts sharing one incubation receipt");
-            var incubator = (IncubatorBlockEntity) level.getBlockEntity(coopPos);
-            helper.assertTrue(incubator != null && incubator.getContainingRuntimeBuilding(level).id().equals(coop.id()),
-                    "The placed incubator did not resolve the real Coop ledger entry");
+            var incubator = (IncubatorBlockEntity) level.getBlockEntity(barnPos);
+            helper.assertTrue(incubator != null && incubator.getContainingRuntimeBuilding(level).id().equals(barn.id()),
+                    "The placed incubator did not resolve the real Barn ledger entry");
             var visitorEggs = new ItemStack(ModItems.OSTRICH_EGG.get(), 3);
             helper.assertTrue(!incubator.tryInsertWithResult(visitorEggs, outsider).inserted()
                             && visitorEggs.getCount() == 3 && !incubator.hasInput(),
@@ -111,7 +111,7 @@ public final class OstrichIncubatorHomeGameTests {
             helper.assertTrue(incubator.tryInsertWithResult(eggs, player).inserted() && eggs.getCount() == 1
                             && incubator.getInput().is(ModItems.OSTRICH_EGG.get()) && incubator.getInput().getCount() == 1
                             && incubator.isWorking() && !incubator.isReady(),
-                    "Valid Coop incubation did not consume exactly one ostrich egg and preserve its input");
+                    "Valid Barn incubation did not consume exactly one ostrich egg and preserve its input");
             var saved = incubator.saveWithoutMetadata();
             int sourceMinutes = LivestockSpecies.OSTRICH.definition().incubationTime();
             int minutes = sourceMinutes > 0 ? sourceMinutes : 9000;
@@ -121,8 +121,8 @@ public final class OstrichIncubatorHomeGameTests {
                             && saved.getBoolean("OnlyCompleteOvernight") && !saved.getBoolean("Ready")
                             && saved.getLong("ReadyAt") == deadline
                             && incubator.getRemainingAbsMinutes() == deadline - now
-                            && level.getBlockState(coopPos).getValue(OstrichIncubatorBlock.LOADED)
-                            && level.getBlockState(coopPos.above()).getValue(OstrichIncubatorBlock.LOADED),
+                            && level.getBlockState(barnPos).getValue(OstrichIncubatorBlock.LOADED)
+                            && level.getBlockState(barnPos.above()).getValue(OstrichIncubatorBlock.LOADED),
                     "Incubation lost its persisted caretaker, receipt, overnight deadline or loaded parts");
             var secondEggs = new ItemStack(ModItems.OSTRICH_EGG.get(), 4);
             helper.assertTrue(!incubator.tryInsertWithResult(secondEggs, player).inserted() && secondEggs.getCount() == 4
@@ -136,22 +136,68 @@ public final class OstrichIncubatorHomeGameTests {
                     "Ordinary chicken-egg incubation in the valid tier-two Coop regressed");
 
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item, 2));
-            helper.assertTrue(!item.place(context(player, barnPos)).consumesAction()
+            helper.assertTrue(!item.place(context(player, coopPos)).consumesAction()
                             && player.getMainHandItem().getCount() == 2
-                            && level.isEmptyBlock(barnPos) && level.isEmptyBlock(barnPos.above()),
-                    "The effective Coop-only ostrich incubator was placed in the owner's valid Barn");
-            put(level, placed, barnPos, block.defaultBlockState());
-            placed.add(barnPos.above());
-            block.setPlacedBy(level, barnPos, level.getBlockState(barnPos), player, ItemStack.EMPTY);
-            var wrongHome = (IncubatorBlockEntity) level.getBlockEntity(barnPos);
-            helper.assertTrue(wrongHome != null && wrongHome.getContainingRuntimeBuilding(level).id().equals(barn.id()),
-                    "World-set Barn incubator did not resolve the real negative-test home");
+                            && level.isEmptyBlock(coopPos) && level.isEmptyBlock(coopPos.above()),
+                    "The Barn-only ostrich incubator was placed in the owner's valid Coop");
+            put(level, placed, coopPos, block.defaultBlockState());
+            placed.add(coopPos.above());
+            block.setPlacedBy(level, coopPos, level.getBlockState(coopPos), player, ItemStack.EMPTY);
+            var wrongHome = (IncubatorBlockEntity) level.getBlockEntity(coopPos);
+            helper.assertTrue(wrongHome != null && wrongHome.getContainingRuntimeBuilding(level).id().equals(coop.id()),
+                    "World-set Coop incubator did not resolve the real negative-test home");
             var beforeRejectedInsert = wrongHome.saveWithoutMetadata();
             var rejectedEggs = new ItemStack(ModItems.OSTRICH_EGG.get(), 3);
             helper.assertTrue(!wrongHome.tryInsertWithResult(rejectedEggs, player).inserted()
                             && rejectedEggs.getCount() == 3 && !wrongHome.hasInput()
                             && beforeRejectedInsert.equals(wrongHome.saveWithoutMetadata()),
                     "The block-entity insertion path accepted the wrong home or mutated its empty receipt");
+            helper.assertTrue(ordinary.insertAutomation(rejectedEggs, true).getCount() == 3
+                            && incubator.insertAutomation(chickenEggs, true).getCount() == 1,
+                    "Incubators must not accept an incompatible egg");
+
+            player.moveTo(barnPos.getCenter());
+            incubator.advanceDays(12);
+            helper.assertTrue(incubator.claimReadyAnimal(player, "Barn hatch") == IncubatorBlockEntity.ClaimResult.SUCCESS,
+                    "Valid barn egg did not hatch through the normal naming handler");
+            var animals = com.stardew.craft.animal.runtime.LivestockWorldData.get(level.getServer());
+            var baby = animals.find(saved.getUUID("NewbornReceipt"));
+            helper.assertTrue(baby != null && baby.home().equals(barn.id()) && baby.baby() && !incubator.hasInput(),
+                    "The chick must occupy one barn slot after naming");
+
+            // Load a second, already incubating receipt at its original pre-migration coop position.
+            var old = saved.copy();
+            var oldId = UUID.randomUUID();
+            old.putUUID("NewbornReceipt", oldId);
+            wrongHome.load(old);
+            wrongHome.advanceDays(12);
+            player.moveTo(coopPos.getCenter());
+            helper.assertTrue(wrongHome.claimReadyAnimal(player, "Old egg") == IncubatorBlockEntity.ClaimResult.SUCCESS
+                            && animals.find(oldId).home().equals(barn.id()) && !wrongHome.hasInput(),
+                    "An old coop egg must become one barn resident, retaining its receipt");
+            // An adult or chick already registered to the former coop keeps its identity and care.
+            animals.put(baby.rehome(coop.id()));
+            com.stardew.craft.animal.runtime.LivestockService.onNewDay(level);
+            var rehoused = animals.find(baby.id());
+            helper.assertTrue(rehoused.home().equals(barn.id()) && rehoused.name().equals(baby.name())
+                            && rehoused.care().equals(baby.care()), "Existing ostrich lost its home, name or care");
+
+            var products = new java.util.ArrayList<com.stardew.craft.animal.runtime.LivestockWorldData.Product>();
+            var fed = rehoused;
+            for (int day = 1; day <= 28; day++) {
+                int morning = rehoused.settledDay() + day;
+                fed = fed.withCare(fed.settledDay(), fed.care().pet(fed.species(), false, false));
+                fed = com.stardew.craft.animal.runtime.LivestockDayState.settle(level, barn, fed, morning, true,
+                        false, false, true, com.stardew.craft.util.StardewDeterministicRandom.create(fed.randomId(), morning, 0),
+                        products, 0);
+                if (day == 6 || day == 7) helper.assertTrue(fed.baby() == (day == 6), "Changed seven-day maturity");
+            }
+            helper.assertTrue(!fed.baby() && !fed.species().pregnancy() && fed.species().interval() == 7
+                            && !products.isEmpty() && products.stream().allMatch(product -> product.home().equals(barn.id())
+                                    && product.item().equals("stardewcraft:ostrich_egg")),
+                    "A mature barn ostrich should lay ostrich eggs through daily care and production");
+            animals.remove(oldId);
+            animals.remove(baby.id());
         } finally {
             BuildingProtection.internal(() -> {
                 for (BlockPos pos : placed) level.setBlock(pos, Blocks.AIR.defaultBlockState(), QUIET_FLAGS);

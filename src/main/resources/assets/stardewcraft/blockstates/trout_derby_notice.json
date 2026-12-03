@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "stardewcraft:block/trout_derby/notice/part_0"
+    },
+    "facing=east,part=0": {
+      "model": "stardewcraft:block/trout_derby/notice/part_0",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "stardewcraft:block/trout_derby/notice/part_0",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "stardewcraft:block/trout_derby/notice/part_0",
+      "y": 270
+    },
+    "facing=north,part=1": {
+      "model": "stardewcraft:block/trout_derby/notice/part_1"
+    },
+    "facing=east,part=1": {
+      "model": "stardewcraft:block/trout_derby/notice/part_1",
+      "y": 90
+    },
+    "facing=south,part=1": {
+      "model": "stardewcraft:block/trout_derby/notice/part_1",
+      "y": 180
+    },
+    "facing=west,part=1": {
+      "model": "stardewcraft:block/trout_derby/notice/part_1",
+      "y": 270
+    },
+    "facing=north,part=2": {
+      "model": "stardewcraft:block/trout_derby/notice/part_2"
+    },
+    "facing=east,part=2": {
+      "model": "stardewcraft:block/trout_derby/notice/part_2",
+      "y": 90
+    },
+    "facing=south,part=2": {
+      "model": "stardewcraft:block/trout_derby/notice/part_2",
+      "y": 180
+    },
+    "facing=west,part=2": {
+      "model": "stardewcraft:block/trout_derby/notice/part_2",
+      "y": 270
+    },
+    "facing=north,part=3": {
+      "model": "stardewcraft:block/trout_derby/notice/part_3"
+    },
+    "facing=east,part=3": {
+      "model": "stardewcraft:block/trout_derby/notice/part_3",
+      "y": 90
+    },
+    "facing=south,part=3": {
+      "model": "stardewcraft:block/trout_derby/notice/part_3",
+      "y": 180
+    },
+    "facing=west,part=3": {
+      "model": "stardewcraft:block/trout_derby/notice/part_3",
+      "y": 270
+    },
+    "facing=north,part=4": {
+      "model": "stardewcraft:block/trout_derby/notice/part_4"
+    },
+    "facing=east,part=4": {
+      "model": "stardewcraft:block/trout_derby/notice/part_4",
+      "y": 90
+    },
+    "facing=south,part=4": {
+      "model": "stardewcraft:block/trout_derby/notice/part_4",
+      "y": 180
+    },
+    "facing=west,part=4": {
+      "model": "stardewcraft:block/trout_derby/notice/part_4",
+      "y": 270
+    },
+    "facing=north,part=5": {
+      "model": "stardewcraft:block/trout_derby/notice/part_5"
+    },
+    "facing=east,part=5": {
+      "model": "stardewcraft:block/trout_derby/notice/part_5",
+      "y": 90
+    },
+    "facing=south,part=5": {
+      "model": "stardewcraft:block/trout_derby/notice/part_5",
+      "y": 180
+    },
+    "facing=west,part=5": {
+      "model": "stardewcraft:block/trout_derby/notice/part_5",
+      "y": 270
+    }
+  }
+}

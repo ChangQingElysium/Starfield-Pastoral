@@ -1,535 +1,399 @@
 {
-	"credit": "Made with Blockbench",
-	"texture_size": [
-		64,
-		64
-	],
-	"textures": {
-		"0": "stardewcraft:block/communitycenter/junimo_note",
-		"particle": "stardewcraft:block/communitycenter/junimo_note"
-	},
-	"elements": [
-		{
-			"from": [
-				0,
-				0.3125,
-				-0.0
-			],
-			"to": [
-				16,
-				1.3125,
-				16.0
-			],
-			"faces": {
-				"up": {
-					"uv": [
-						0.25,
-						0.25,
-						4.25,
-						4.25
-					],
-					"texture": "#0"
-				},
-				"east": {
-					"uv": [
-						0,
-						0.25,
-						0.25,
-						4.25
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						4.5,
-						0.25,
-						8.5,
-						4.25
-					],
-					"texture": "#0"
-				},
-				"west": {
-					"uv": [
-						4.25,
-						0.25,
-						4.5,
-						4.25
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						4.25,
-						0.25,
-						0.25,
-						0
-					],
-					"texture": "#0"
-				},
-				"north": {
-					"uv": [
-						8.25,
-						0,
-						4.25,
-						0.25
-					],
-					"texture": "#0"
-				}
-			}
-		},
-		{
-			"from": [
-				0,
-				1.3825,
-				-0.0
-			],
-			"to": [
-				16,
-				1.3924999999999998,
-				16.0
-			],
-			"faces": {
-				"up": {
-					"uv": [
-						0,
-						4.5,
-						4,
-						8.5
-					],
-					"texture": "#0"
-				},
-				"east": {
-					"uv": [
-						0,
-						4.5,
-						0,
-						8.5
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						4,
-						4.5,
-						8,
-						8.5
-					],
-					"texture": "#0"
-				},
-				"west": {
-					"uv": [
-						4,
-						4.5,
-						4,
-						8.5
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						4,
-						4.5,
-						0,
-						4.5
-					],
-					"texture": "#0"
-				},
-				"north": {
-					"uv": [
-						8,
-						4.5,
-						4,
-						4.5
-					],
-					"texture": "#0"
-				}
-			}
-		},
-		{
-			"from": [
-				16,
-				0,
-				0
-			],
-			"to": [
-				17,
-				2,
-				16
-			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					17,
-					0,
-					8
-				]
-			},
-			"faces": {
-				"north": {
-					"uv": [
-						6.5,
-						0.75,
-						6.75,
-						1.25
-					],
-					"texture": "#0"
-				},
-				"east": {
-					"uv": [
-						0,
-						2.75,
-						4,
-						3.25
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						7.25,
-						1.5,
-						7.5,
-						2
-					],
-					"texture": "#0"
-				},
-				"west": {
-					"uv": [
-						4.25,
-						2.5,
-						8.25,
-						3.5
-					],
-					"texture": "#0"
-				},
-				"up": {
-					"uv": [
-						3,
-						3.5,
-						2.25,
-						0.5
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						5,
-						0.25,
-						4.75,
-						2
-					],
-					"texture": "#0"
-				}
-			}
-		},
-		{
-			"from": [
-				-1,
-				0,
-				0
-			],
-			"to": [
-				0,
-				2,
-				16
-			],
-			"rotation": {
-				"angle": 0,
-				"axis": "y",
-				"origin": [
-					-1,
-					0,
-					8
-				]
-			},
-			"faces": {
-				"north": {
-					"uv": [
-						2.5,
-						3.25,
-						2.25,
-						3.75
-					],
-					"texture": "#0"
-				},
-				"east": {
-					"uv": [
-						8,
-						1.75,
-						4,
-						2.25
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						7.5,
-						3.25,
-						7.25,
-						3.75
-					],
-					"texture": "#0"
-				},
-				"west": {
-					"uv": [
-						4,
-						2.5,
-						0,
-						3
-					],
-					"texture": "#0"
-				},
-				"up": {
-					"uv": [
-						4,
-						4,
-						4.25,
-						0
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						4.25,
-						0,
-						4.5,
-						4
-					],
-					"texture": "#0"
-				}
-			}
-		},
-		{
-			"from": [
-				0.0,
-				0,
-				16.0
-			],
-			"to": [
-				16.0,
-				2,
-				17.0
-			],
-			"faces": {
-				"east": {
-					"uv": [
-						1,
-						2.75,
-						0.75,
-						3.25
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						6.5,
-						2.75,
-						2.5,
-						3.25
-					],
-					"texture": "#0"
-				},
-				"west": {
-					"uv": [
-						5.25,
-						0.5,
-						5,
-						1
-					],
-					"texture": "#0"
-				},
-				"north": {
-					"uv": [
-						4.75,
-						1.25,
-						0.75,
-						1.75
-					],
-					"texture": "#0"
-				},
-				"up": {
-					"uv": [
-						7.5,
-						3,
-						7.5,
-						1
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						7.75,
-						1,
-						8.25,
-						3.25
-					],
-					"texture": "#0"
-				}
-			}
-		},
-		{
-			"from": [
-				0.0,
-				0,
-				-1.0
-			],
-			"to": [
-				16.0,
-				2,
-				-0.0
-			],
-			"faces": {
-				"west": {
-					"uv": [
-						1,
-						0.5,
-						0.75,
-						1
-					],
-					"texture": "#0"
-				},
-				"north": {
-					"uv": [
-						5,
-						0.5,
-						1,
-						1
-					],
-					"texture": "#0"
-				},
-				"east": {
-					"uv": [
-						5.25,
-						0.5,
-						5,
-						1
-					],
-					"texture": "#0"
-				},
-				"south": {
-					"uv": [
-						6,
-						2.25,
-						2,
-						2.75
-					],
-					"texture": "#0"
-				},
-				"up": {
-					"uv": [
-						0.5,
-						3.5,
-						1.25,
-						1.75
-					],
-					"texture": "#0"
-				},
-				"down": {
-					"uv": [
-						6.75,
-						1.25,
-						7.5,
-						3
-					],
-					"texture": "#0"
-				}
-			}
-		}
-	],
-	"display": {
-		"thirdperson_righthand": {
-			"rotation": [
-				75,
-				45,
-				0
-			],
-			"translation": [
-				0,
-				2.5,
-				0
-			],
-			"scale": [
-				0.375,
-				0.375,
-				0.375
-			]
-		},
-		"thirdperson_lefthand": {
-			"rotation": [
-				75,
-				45,
-				0
-			],
-			"translation": [
-				0,
-				2.5,
-				0
-			],
-			"scale": [
-				0.375,
-				0.375,
-				0.375
-			]
-		},
-		"firstperson_righthand": {
-			"rotation": [
-				0,
-				45,
-				0
-			],
-			"scale": [
-				0.4,
-				0.4,
-				0.4
-			]
-		},
-		"firstperson_lefthand": {
-			"rotation": [
-				0,
-				-135,
-				0
-			],
-			"scale": [
-				0.4,
-				0.4,
-				0.4
-			]
-		},
-		"ground": {
-			"translation": [
-				0,
-				3,
-				0
-			],
-			"scale": [
-				0.25,
-				0.25,
-				0.25
-			]
-		},
-		"gui": {
-			"rotation": [
-				30,
-				-135,
-				0
-			],
-			"translation": [
-				0.5,
-				2,
-				0
-			],
-			"scale": [
-				0.54,
-				0.54,
-				0.54
-			]
-		},
-		"fixed": {
-			"scale": [
-				0.5,
-				0.5,
-				0.5
-			]
-		}
-	}
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "0": "stardewcraft:block/communitycenter/junimo_note",
+    "particle": "stardewcraft:block/communitycenter/junimo_note_particle"
+  },
+  "elements": [
+    {
+      "name": "rigid_violet_backing",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          0,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            4.25,
+            0.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.75,
+            0.25,
+            12.75,
+            0.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0.25,
+            8.5,
+            0.5
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            0.75,
+            4.25,
+            1
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            0.75,
+            8.5,
+            4.75
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.75,
+            0.75,
+            12.75,
+            4.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "gold_frame_north",
+      "from": [
+        1,
+        1,
+        1
+      ],
+      "to": [
+        15,
+        2,
+        2
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          1,
+          1
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            5,
+            3.75,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.75,
+            5,
+            8,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4,
+            5,
+            7.5,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            5,
+            8.5,
+            5.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            5,
+            12.25,
+            5.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "gold_frame_south",
+      "from": [
+        1,
+        1,
+        14
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          1,
+          14
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            5.5,
+            3.75,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.75,
+            5.5,
+            8,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4,
+            5.5,
+            7.5,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            5.5,
+            8.5,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            5.5,
+            12.25,
+            5.75
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "gold_frame_west",
+      "from": [
+        1,
+        1,
+        2
+      ],
+      "to": [
+        2,
+        2,
+        14
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1,
+          1,
+          2
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            12.5,
+            5.5,
+            15.5,
+            5.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.25,
+            6,
+            3.25,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            6,
+            3.75,
+            9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "gold_frame_east",
+      "from": [
+        14,
+        1,
+        2
+      ],
+      "to": [
+        15,
+        2,
+        14
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          14,
+          1,
+          2
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            6,
+            7,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.25,
+            6,
+            10.25,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            6,
+            10.75,
+            9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "rune_under_glass",
+      "from": [
+        2,
+        1,
+        2
+      ],
+      "to": [
+        14,
+        1.25,
+        14
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2,
+          1,
+          2
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            6,
+            14,
+            9
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "glass_surface",
+      "from": [
+        2,
+        1.25,
+        2
+      ],
+      "to": [
+        14,
+        1.75,
+        14
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          2,
+          1.25,
+          2
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.25,
+            9.25,
+            3.25,
+            12.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent"
 }

@@ -1,0 +1,31 @@
+{
+  "intent": "儿童男孩，原版 Outgoing/Positive；较主动的前移、轻快抬脚、松弛弯肘，避免成人缩小版和持续蹦跳。",
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.7054965,
+  "attentionRig": {
+    "hipHeight": 9,
+    "soleY": 0,
+    "toeDepth": 1.5,
+    "halfStance": 1.68,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.65,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "requiredClips": [
+    "animation.vincent.idle",
+    "animation.vincent.blink",
+    "animation.vincent.read_right",
+    "animation.vincent.sleep",
+    "animation.vincent.play",
+    "animation.vincent.beach"
+  ]
+}

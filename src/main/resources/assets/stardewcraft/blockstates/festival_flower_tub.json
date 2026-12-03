@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=1": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/upper"
+    },
+    "facing=north,part=2": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=3": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=4": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=5": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=6": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=north,part=7": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower"
+    },
+    "facing=east,part=0": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/upper",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=3": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=4": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=5": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=6": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=east,part=7": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/upper",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=3": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=4": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=5": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=6": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=south,part=7": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/upper",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=3": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=4": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=5": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=6": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    },
+    "facing=west,part=7": {
+      "model": "stardewcraft:block/festival/festival_flower_tub/lower",
+      "y": 270
+    }
+  }
+}

@@ -8,6 +8,8 @@ import com.stardew.craft.blockentity.TapperBlockEntity;
 import com.stardew.craft.blockentity.ModBlockEntities;
 import com.stardew.craft.blockentity.UtilityDropHelper;
 import com.stardew.craft.tree.WildTrees;
+import com.stardew.craft.tree.prefab.PrefabTreeRegistry;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -105,6 +107,10 @@ public class TapperBlock extends Block implements EntityBlock, PortBlockInteract
 		WildTrees.Def def = WildTrees.findTapperSupportDef(level, trunkPos);
 		if (def != null) {
 			BlockPos treeRoot = WildTrees.findTapperTreeRoot(level, trunkPos);
+			if (level instanceof ServerLevel server && treeRoot != null && StardewTimeManager.get().getCurrentSeason() == 1) {
+				var tree = PrefabTreeRegistry.get(server).getByRoot(treeRoot);
+				if (tree != null && tree.isTemporaryGreenRainTree()) return null;
+			}
 			if (treeRoot == null || hasReachedTapperLimit(level, treeRoot, def)) {
 				return null;
 			}
@@ -127,7 +133,7 @@ public class TapperBlock extends Block implements EntityBlock, PortBlockInteract
 		Direction supportDir = state.getValue(FACING);
 		@SuppressWarnings("null")
 		BlockPos supportPos = pos.relative(supportDir);
-		return WildTrees.findTapperSupportDef(level, supportPos) != null
+		return dormantFern(level, supportPos) != null || WildTrees.findTapperSupportDef(level, supportPos) != null
 				|| StardewTreeRuntimeRegistry.findAddonTapperSupport(level, supportPos) != null;
 	}
 
@@ -268,6 +274,14 @@ public class TapperBlock extends Block implements EntityBlock, PortBlockInteract
 	}
 
 	@Nullable
+	private static com.stardew.craft.tree.prefab.PrefabTreeInstance dormantFern(LevelReader level, BlockPos support) {
+		if (!(level instanceof ServerLevel server)
+				|| !level.getBlockState(support).is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get())) return null;
+		var tree = PrefabTreeRegistry.get(server).getByMember(support);
+		return tree != null && tree.isWinterDormant() ? tree : null;
+	}
+
+	@Nullable
 	public static WildTrees.Def findValidProductionDef(LevelReader level, BlockPos pos, BlockState state) {
 		if (!(state.getBlock() instanceof TapperBlock block) || !block.isMainPart(state) || !state.hasProperty(FACING)) {
 			return null;
@@ -276,6 +290,10 @@ public class TapperBlock extends Block implements EntityBlock, PortBlockInteract
 		Direction supportDir = state.getValue(FACING);
 		@SuppressWarnings("null")
 		BlockPos supportPos = pos.relative(supportDir);
+		var dormant = dormantFern(level, supportPos);
+		if (dormant != null) {
+			return isActiveTapper(attachedTappers(level, dormant.members()), pos) ? WildTrees.GREEN_12 : null;
+		}
 		WildTrees.Def def = WildTrees.findTapperSupportDef(level, supportPos);
 		if (def == null) {
 			return null;

@@ -1,0 +1,12 @@
+// Headless native-quad regressions; no client window or local authoring inputs.
+allprojects { afterEvaluate {
+    if (plugins.hasPlugin('java')) {
+        sourceSets.test.java.setSrcDirs([file('compatibility/terrain-surface')])
+        sourceSets.test.resources.setSrcDirs([])
+        tasks.named('test') {
+            include 'com/stardew/craft/client/model/terrain/**'
+            reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/terrain-surface')
+            reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/terrain-surface')
+        }
+    }
+} }

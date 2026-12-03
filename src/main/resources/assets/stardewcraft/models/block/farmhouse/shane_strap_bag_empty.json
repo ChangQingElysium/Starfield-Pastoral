@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "front": "stardewcraft:block/farmhouse/shane_bag_front",
+    "leather": "minecraft:block/brown_terracotta",
+    "trim": "minecraft:block/terracotta",
+    "particle": "minecraft:block/brown_wool"
+  },
+  "elements": []
+}

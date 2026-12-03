@@ -1,0 +1,157 @@
+{
+  "textures": {
+    "canvas": "stardewcraft:block/event/emily_camp/tent_canvas",
+    "gores": "stardewcraft:block/event/emily_camp/tent_gores",
+    "particle": "minecraft:block/purple_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        0.0,
+        -4.125
+      ],
+      "to": [
+        12.0,
+        13.0,
+        -3.625
+      ],
+      "name": "entry_leaf",
+      "faces": {
+        "north": {
+          "uv": [
+            0.875,
+            2.25,
+            1.375,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "east": {
+          "uv": [
+            1.375,
+            2.25,
+            1.40625,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "south": {
+          "uv": [
+            1.40625,
+            2.25,
+            1.90625,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "west": {
+          "uv": [
+            1.90625,
+            2.25,
+            1.9375,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "up": {
+          "uv": [
+            1.9375,
+            2.25,
+            2.4375,
+            2.3125
+          ],
+          "texture": "#canvas"
+        },
+        "down": {
+          "uv": [
+            2.4375,
+            2.25,
+            2.9375,
+            2.3125
+          ],
+          "texture": "#canvas"
+        }
+      }
+    },
+    {
+      "from": [
+        4.0,
+        12.875,
+        -4.125
+      ],
+      "to": [
+        12.0,
+        15.68,
+        -3.625
+      ],
+      "name": "entry_header",
+      "rotation": {
+        "origin": [
+          8.0,
+          13.0,
+          -4.0
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.875,
+            3.5,
+            1.375,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "east": {
+          "uv": [
+            1.375,
+            3.5,
+            1.40625,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            14.375,
+            14.25,
+            14.75
+          ],
+          "texture": "#canvas"
+        },
+        "west": {
+          "uv": [
+            1.90625,
+            3.5,
+            1.9375,
+            3.875
+          ],
+          "texture": "#canvas"
+        },
+        "up": {
+          "uv": [
+            1.9375,
+            2.25,
+            2.4375,
+            2.3125
+          ],
+          "texture": "#canvas"
+        },
+        "down": {
+          "uv": [
+            2.4375,
+            2.25,
+            2.9375,
+            2.3125
+          ],
+          "texture": "#canvas"
+        }
+      }
+    }
+  ]
+}

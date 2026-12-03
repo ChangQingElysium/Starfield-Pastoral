@@ -4,11 +4,10 @@ import com.stardew.craft.client.font.StardewFonts;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.stardew.craft.Config;
-import com.stardew.craft.mining.MiningCoordinates;
+import com.stardew.craft.gingerisland.VolcanoPassages;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModMiningDimensions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -16,26 +15,29 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.RenderGuiEvent;
 
-/**
- * 矿井层数显示 HUD - 显示在左上角
- */
+/** Mine, Skull Cavern and volcano floor number: the original SpriteText floor scroll. */
 @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 public class MiningFloorHud {
     
-    // empty_slot 背景图（16x16）
-    private static final ResourceLocation EMPTY_SLOT = new ResourceLocation(
-        StardewCraft.MODID, "textures/gui/jei/empty_slot.png"
-    );
     private static final int SLOT_SIZE = 32;
+    private static final ResourceLocation CURSORS = new ResourceLocation(
+            StardewCraft.MODID, "textures/gui/cursors.png");
     
     // 客户端缓存的当前层数（由网络包同步）
     private static int currentFloor = 0;
+    // Original MineShaft draws the skull only when mustKillAllMonstersToAdvance().
+    private static boolean mustKillAllMonsters = false;
     
     /**
      * 更新客户端的层数显示
      */
     public static void setCurrentFloor(int floor) {
+        setCurrentFloor(floor, false);
+    }
+
+    public static void setCurrentFloor(int floor, boolean mustKill) {
         currentFloor = floor;
+        mustKillAllMonsters = mustKill;
     }
 
     public static int getCurrentFloor() {
@@ -59,8 +61,9 @@ public class MiningFloorHud {
             return;
         }
         
-        // 只在矿井维度显示
         if (mc.level.dimension() != ModMiningDimensions.STARDEW_MINING) {
+            int volcano = VolcanoPassages.visibleDungeonFloor(mc.level, mc.player.blockPosition());
+            if (volcano != 0) renderVolcanoNumber(event.getGuiGraphics(), volcano);
             return;
         }
 
@@ -69,47 +72,56 @@ public class MiningFloorHud {
         if(currentFloor<0)return;
 
         
-        GuiGraphics guiGraphics = event.getGuiGraphics();
-        Font font = StardewFonts.small();
-        
-        StardewHudLayout.Placement placement = StardewHudLayout.current(
-                Config.HudElement.MINING_FLOOR, guiGraphics.guiWidth(), guiGraphics.guiHeight());
-        int x = 0;
-        int y = 0;
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(placement.x(), placement.y(), 0.0F);
-        guiGraphics.pose().scale(placement.scale(), placement.scale(), 1.0F);
-        
-        // 绘制 empty_slot 背景，放大2倍（32x32）
-        // 使用正确的blit方法：指定屏幕坐标、UV坐标、宽高、纹理总大小
+        int displayFloor = currentFloor > 120 ? currentFloor - 120 : currentFloor;
+        renderFloorScroll(event.getGuiGraphics(), displayFloor, mineColor(currentFloor), mustKillAllMonsters);
+    }
+
+    /** MineShaft.drawAboveAlwaysFrontLayer: the SpriteText colour by getMineArea(), white on dark floors. */
+    static int mineColor(int level) {
+        int area = level > 120 ? 121 : level >= 80 ? 80 : level >= 40 ? 40 : level > 10 && level < 30 ? 10 : 0;
+        boolean dark = level % 40 > 30 && area != 40;
+        if (area == 0 || (dark && area != 121)) return 0xFFFFFFFF;  // SpriteText.color_White
+        return switch (area) {
+            case 10 -> 0xFF32CD32;   // color_Green (LimeGreen)
+            case 40 -> 0xFF00FFFF;   // color_Cyan
+            case 80 -> 0xFFFF0000;   // color_Red
+            default -> 0xFF6E2BFF;   // color_Purple (110, 43, 255)
+        };
+    }
+
+    private static void renderVolcanoNumber(GuiGraphics graphics, int floor) {
+        renderFloorScroll(graphics, floor, 0xFFFF0000, false);
+    }
+
+    /**
+     * SpriteText.drawString(..., drawBGScroll: 2): the dark-metal scroll (Cursors 327/330/333, 281, x17) behind
+     * coloured SpriteText digits, centred in the movable HUD box. Floors that must be cleared of monsters add the Cursors
+     * (192, 324, 7, 10) skull after the number.
+     */
+    private static void renderFloorScroll(GuiGraphics graphics, int floor, int color, boolean skull) {
+        var placement = StardewHudLayout.current(Config.HudElement.MINING_FLOOR,
+                graphics.guiWidth(), graphics.guiHeight());
+        var font = StardewFonts.spriteTextColored();
+        String number = Integer.toString(floor);
+        int textWidth = font.width(number);
+        int middle = textWidth + 1;
+        int scrollWidth = 3 + middle + 3;
+        int skullWidth = skull ? 9 : 0;
+        int x = (SLOT_SIZE - scrollWidth - skullWidth) / 2;
+        int y = (SLOT_SIZE - 17) / 2;
+        graphics.pose().pushPose();
+        graphics.pose().translate(placement.x(), placement.y(), 0);
+        graphics.pose().scale(placement.scale(), placement.scale(), 1);
         RenderSystem.enableBlend();
-        guiGraphics.blit(EMPTY_SLOT, 
-            x, y,           // 屏幕坐标
-            0, 0,           // UV起点
-            SLOT_SIZE, SLOT_SIZE,
-            SLOT_SIZE, SLOT_SIZE);
-        
-        // 层数文本（骷髅矿内部 121 对应第 1 层...）
-        int displayFloor = currentFloor >= 121 ? (currentFloor - 120) : currentFloor;
-        String floorText = String.valueOf(displayFloor);
-        
-        // 栗色（Maroon） RGB(128, 0, 0) = 0x800000
-        int color = 0xFF800000;
-        
-        // 计算文字居中位置
-        // 纹理empty_slot.png是16x16，可显示区域原始是 7,6 到 22,21（宽15 高15）
-        // 放大2倍后：14,12 到 44,42（宽30 高30）
-        // 中心点应该在：x + 14 + 30/2 = x + 29, y + 12 + 30/2 = y + 27
-        @SuppressWarnings("null")
-        int textWidth = font.width(floorText);
-        int textHeight = font.lineHeight;
-        
-        int textX = x + SLOT_SIZE / 2 - textWidth / 2;
-        int textY = y + SLOT_SIZE / 2 - textHeight / 2;
-        
-        // 绘制文字（启用阴影=加粗效果）
-        guiGraphics.drawString(font, floorText, textX, textY, color, false);
-        guiGraphics.pose().popPose();
+        RenderSystem.defaultBlendFunc();
+        graphics.blit(CURSORS, x, y, 3, 17, 327, 281, 3, 17, 704, 2256);
+        graphics.blit(CURSORS, x + 3, y, middle, 17, 330, 281, 1, 17, 704, 2256);
+        graphics.blit(CURSORS, x + 3 + middle, y, 3, 17, 333, 281, 3, 17, 704, 2256);
+        graphics.drawString(font, number, x + 3, y + (17 - StardewFonts.lineHeight(font)) / 2, color, false);
+        if (skull) {
+            graphics.blit(CURSORS, x + scrollWidth + 2, y + 4, 7, 10, 192, 324, 7, 10, 704, 2256);
+        }
         RenderSystem.disableBlend();
+        graphics.pose().popPose();
     }
 }

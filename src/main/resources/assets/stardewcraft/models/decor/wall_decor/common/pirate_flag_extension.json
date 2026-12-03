@@ -1,0 +1,7 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/pirate_flag_particle"
+  },
+  "elements": []
+}

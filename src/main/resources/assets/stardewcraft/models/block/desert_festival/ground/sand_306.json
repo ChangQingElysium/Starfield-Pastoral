@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/desert_festival/ground/sand_306",
+    "side": "stardewcraft:block/desert_race/track/472",
+    "bottom": "stardewcraft:block/desert_race/track/472",
+    "particle": "stardewcraft:block/desert_race/track/472"
+  }
+}

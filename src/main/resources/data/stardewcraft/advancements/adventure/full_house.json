@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "stardewcraft:wedding_ring"
+    },
+    "title": {
+      "translate": "advancement.stardewcraft.full_house"
+    },
+    "description": {
+      "translate": "advancement.stardewcraft.full_house.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "family": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

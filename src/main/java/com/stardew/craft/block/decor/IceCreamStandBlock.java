@@ -1,7 +1,14 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.blockentity.IceCreamStandBlockEntity;
 import com.stardew.craft.time.StardewTimeManager;
+import com.stardew.craft.shop.IceCreamCounter;
+import com.stardew.craft.core.ModDimensions;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -56,6 +63,15 @@ public final class IceCreamStandBlock extends MapDecorStaticBlock implements Ent
         super(properties, "stardewcraft:block/ice_cream_stand/spring/empty");
         registerDefaultState(defaultBlockState().setValue(CELL, 0));
     }
+    @Override
+    public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY && pos.equals(IceCreamCounter.COUNTER)) {
+            if (player instanceof ServerPlayer serverPlayer) IceCreamCounter.interact(serverPlayer);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useWithoutItem(state, level, pos, player, hit);
+    }
+
     public static void updateClientSeason(int season) { clientSeason = com.stardew.craft.port.PortJava.clamp(season, 0, 3); }
     private static int season(BlockGetter level) {
         return level instanceof ServerLevel ? com.stardew.craft.port.PortJava.clamp(StardewTimeManager.get().getCurrentSeason(), 0, 3) : clientSeason;
@@ -100,8 +116,8 @@ public final class IceCreamStandBlock extends MapDecorStaticBlock implements Ent
         return main.is(this) && main.getValue(PART) == Part.MAIN && main.getValue(CELL) == 0
                 && main.getValue(FACING) == state.getValue(FACING) ? new CellOffset(p.getX(), p.getY(), p.getZ()) : null;
     }
-    private VoxelShape shape(BlockState state, BlockGetter level, boolean outline) {
-        int cell = state.getValue(CELL), season = season(level); Direction facing = state.getValue(FACING);
+    private VoxelShape shape(BlockState state, BlockGetter level, BlockPos pos, boolean outline) {
+        int cell = state.getValue(CELL), season = level instanceof Level world ? IslandClimate.seasonAt(world, pos, season(level)) : season(level); Direction facing = state.getValue(FACING);
         int key = (((season * 48 + cell) * 4 + facing.get2DDataValue()) * 2) + (outline ? 1 : 0);
         return shapes.computeIfAbsent(key, ignored -> {
             BlockPos p = localOffset(cell);
@@ -109,8 +125,8 @@ public final class IceCreamStandBlock extends MapDecorStaticBlock implements Ent
             return rotateShapeForFacing(Shapes.join(whole.move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND), facing);
         });
     }
-    @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, true); }
-    @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, false); }
+    @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, pos, true); }
+    @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, pos, false); }
     public AABB renderBounds(BlockState state, BlockPos pos) {
         return rotateShapeForFacing(Block.box(-1, 0, -1, 64, 58, 49), state.getValue(FACING)).bounds().move(pos);
     }

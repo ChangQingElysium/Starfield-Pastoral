@@ -1,5 +1,8 @@
 package com.stardew.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import java.util.ArrayList;
+import java.util.Collection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.world.level.GameRules;
@@ -29,6 +32,18 @@ public abstract class PortGameTestServerParityMixin {
     @Shadow
     @Final
     private static GameRules TEST_GAME_RULES;
+
+    // 1.20.1 sorts the available IDs, putting file packs before vanilla. Later packs win.
+    @ModifyExpressionValue(method = "create", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/packs/repository/PackRepository;getAvailableIds()Ljava/util/Collection;"))
+    private static Collection<String> stardewcraft$prioritizeTestFarm(Collection<String> ids) {
+        String farm = "file/stardewcraft_gametest_farm";
+        if (!ids.contains(farm)) return ids;
+        var ordered = new ArrayList<>(ids);
+        ordered.remove(farm);
+        ordered.add(farm);
+        return ordered;
+    }
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void stardewcraft$applyTestGameRules121(CallbackInfo ci) {

@@ -39,6 +39,10 @@ public record PlayerDataSyncPacket(CompoundTag data) implements CustomPacketPayl
      */
     public static PlayerDataSyncPacket fromPlayerData(PlayerStardewData playerData) {
         CompoundTag nbt = playerData.toNBT();
+        // Account textures are requested once per visible farmer, independently of routine player updates.
+        nbt.remove("PortraitTexture");
+        nbt.remove("PortraitSignature");
+        nbt.remove("PortraitLayers");
         return new PlayerDataSyncPacket(nbt);
     }
     

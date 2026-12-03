@@ -1,6 +1,23 @@
 {
   "parent": "stardewcraft:decor/festival/spirit_eve_jack_o_lantern",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/spirit_eve_jack_o_lantern",
+    "textures": {
+      "particle": "stardewcraft:block/festival/spirit_eve_jack_o_lantern_1"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/spirit_eve_jack_o_lantern"
+      }
+    }
+  },
   "textures": {
     "particle": "stardewcraft:block/festival/spirit_eve_jack_o_lantern_1"
-  }
+  },
+  "gui_light": "front"
 }

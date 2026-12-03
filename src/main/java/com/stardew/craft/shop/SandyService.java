@@ -26,15 +26,30 @@ public final class SandyService {
     private static final int COUNTER_MIN_Z = -148;
     private static final int COUNTER_MAX_Z = -147;
 
+    // RANDOM_ITEMS orders the original shirt table by one System.Random.Next key per entry
+    // before taking the first eligible sale. The first 127 rows are IDs 1000 through 1126.
+    static String dailyShirt(long saveSeed, int absoluteDay) {
+        var random = com.stardew.craft.util.StardewDeterministicRandom.create(absoluteDay, saveSeed / 2, 0);
+        int selected = 1000;
+        int lowest = random.nextInt();
+        for (int id = 1001; id <= 1126; id++) {
+            int rank = random.nextInt();
+            if (rank < lowest) {
+                selected = id;
+                lowest = rank;
+            }
+        }
+        var shirt = com.stardew.craft.item.cosmetic.StardewCosmeticItem.byQualifiedId("(S)" + selected);
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shirt).toString();
+    }
+
     private SandyService() {}
 
+    private static final ShopCounterFront CUSTOMER_AREA = new ShopCounterFront(COUNTER_MIN_X, COUNTER_MIN_Y,
+            COUNTER_MIN_Z, COUNTER_MAX_X, COUNTER_MAX_Y, COUNTER_MAX_Z);
+
     public static boolean isPlayerAtCounter(ServerPlayer player) {
-        int px = (int) Math.floor(player.getX());
-        int py = (int) Math.floor(player.getY());
-        int pz = (int) Math.floor(player.getZ());
-        return px >= COUNTER_MIN_X && px <= COUNTER_MAX_X
-            && py >= COUNTER_MIN_Y && py <= COUNTER_MAX_Y
-            && pz >= COUNTER_MIN_Z && pz <= COUNTER_MAX_Z;
+        return CUSTOMER_AREA.contains(player);
     }
 
     public static InteractionResult handleSandyInteraction(ServerPlayer player, StardewNpcEntity sandy) {

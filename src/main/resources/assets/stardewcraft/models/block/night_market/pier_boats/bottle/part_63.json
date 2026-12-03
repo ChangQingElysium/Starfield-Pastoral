@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/night_market/pier_boats/bottle","particle":"stardewcraft:block/night_market/pier_boats/bottle_wood"},"elements":[{"from":[0.0,3.0,4.218],"to":[0.0,5.0,5.782],"faces":{"east":{"texture":"#art","uv":[8.125,10.9375,8.1875,11.0]}}}]}

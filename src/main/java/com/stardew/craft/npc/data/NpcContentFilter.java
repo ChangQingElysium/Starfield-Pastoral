@@ -66,6 +66,7 @@ public final class NpcContentFilter {
                 if (location == null
                     || isIntegerToken(location)
                     || route.contains(" @")
+                    || key.startsWith("marriage") && "farmhouse".equalsIgnoreCase(location)
                     || knownLocations.contains(location.toLowerCase(Locale.ROOT))) {
                     filtered.addProperty(timeKey, route);
                 } else {

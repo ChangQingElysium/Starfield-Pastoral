@@ -4,8 +4,29 @@
   "owner_dialogue": "stardewcraft.shop.moonlight_jellies.dialogue",
   "entries": [
     {
-      "item": "stardewcraft:water_lantern",
+      "item": "stardewcraft:moonlight_jellies_banner",
       "price": 800
+    },
+    {
+      "item": "stardewcraft:cloud_decal_1687",
+      "price": 1200
+    },
+    {
+      "item": "stardewcraft:cloud_decal_1692",
+      "price": 1200
+    },
+    {
+      "item": "stardewcraft:starport_decal",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:carpet_21",
+      "price": 4000
+    },
+    {
+      "item": "stardewcraft:seafoam_pudding",
+      "price": 5000,
+      "stock": 1
     }
   ],
   "accepted_sell_types": []

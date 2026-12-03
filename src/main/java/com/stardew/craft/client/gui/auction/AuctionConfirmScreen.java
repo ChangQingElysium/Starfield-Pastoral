@@ -23,9 +23,9 @@ public final class AuctionConfirmScreen extends AuctionScreen implements Stardew
     @Override protected int preferredWidth() { return 360; }
     @Override protected int preferredHeight() {
         int w = Math.min(preferredWidth(), width - 12) - 34;
-        int x = w >= 290 ? 96 : 0;
+        int x = w >= 290 ? 40 : 0;
         int textHeight = wrappedHeight(question(), w - x);
-        int bodyHeight = x == 0 ? 76 + textHeight : Math.max(68, textHeight + 8);
+        int bodyHeight = x == 0 ? 40 + textHeight : Math.max(68, textHeight + 8);
         int backW = Math.min((w - 8) / 3, Math.max(56, font.width(tr("picker.cancel")) + 20));
         int actions = Math.max(buttonHeight(Component.translatable(request.rejectKey()), backW),
                 buttonHeight(Component.translatable(request.acceptKey()), w - backW - 10));
@@ -35,8 +35,8 @@ public final class AuctionConfirmScreen extends AuctionScreen implements Stardew
         return Component.translatable(request.questionKey(), request.args().toArray());
     }
     @Override protected void layout() {
-        textX = contentW >= 290 ? 96 : 0;
-        textY = textX == 0 ? 76 : Math.max(4, (68 - wrappedHeight(question(), contentW - textX)) / 2);
+        textX = contentW >= 290 ? 40 : 0;
+        textY = textX == 0 ? 40 : Math.max(4, (68 - wrappedHeight(question(), contentW - textX)) / 2);
         textW = contentW - textX;
         contentHeight = Math.max(68, textY + wrappedHeight(question(), textW)) + 10;
         var reject = footer(Component.translatable(request.rejectKey()), false, false, () -> answer(false));
@@ -44,8 +44,10 @@ public final class AuctionConfirmScreen extends AuctionScreen implements Stardew
         setInitialFocus(reject);
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
-        AuctionUi.illustration(g, cancellation ? "register" : "gavel",
-                textX == 0 ? (contentW - 64) / 2 : 8, 4);
+        // ConfirmationDialog shows the subject in an item frame; the paddle is the auction's own item.
+        int sx = textX == 0 ? (contentW - 32) / 2 : 0;
+        AuctionUi.slot(g, sx, 2, 32, 32);
+        item(g, new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.AUCTION_PADDLE.get()), sx + 8, 10, 1);
         paragraph(g, question(), textX, textY, textW, cancellation ? AuctionUi.ERROR : AuctionUi.INK);
     }
     private void answer(boolean accepted) {

@@ -1,6 +1,11 @@
 package com.stardew.craft.sewer;
 
 import com.stardew.craft.cutscene.server.EventSeenData;
+import com.stardew.craft.cutscene.server.HouseholdFarmVisit;
+import com.stardew.craft.farm.FarmInstanceRegistry;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.museum.MuseumDonationData;
 import com.stardew.craft.network.payload.HoldUpItemPayload;
@@ -13,7 +18,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 public final class SewerService {
-    private static final String RUSTY_KEY_WAKE_UP_EVENT = "gunther_rusty_key_wake_up";
     private static final int RUSTY_KEY_DONATION_THRESHOLD = 60;
 
     private SewerService() {
@@ -52,28 +56,44 @@ public final class SewerService {
         return !alreadyHadKey;
     }
 
-    public static void backfillRustyKeyWakeUpEligibility(ServerPlayer player) {
-        if (player == null) {
+    /** Farm/66 stores the key in the host's wallet; include offline farmhands in the saved award. */
+    public static void grantFarmRustyKey(ServerPlayer viewer) {
+        var farm = FarmInstanceRegistry.get(viewer.server).getFarmForPlayer(viewer.getUUID());
+        var farmers = farm == null ? List.of(viewer.getUUID()) : farm.getAllFarmers();
+        for (var farmer : farmers) syncKey(viewer, farmer);
+    }
+
+    private static void syncKey(ServerPlayer viewer, UUID farmer) {
+        var data = PlayerDataManager.getPlayerData(farmer);
+        if (data.hasMailFlag(SewerStoryFlags.HAS_RUSTY_KEY)
+                && data.hasSpecialItem(SewerStoryFlags.RUSTY_KEY_SPECIAL_ITEM)) return;
+        data.addMailFlag(SewerStoryFlags.HAS_RUSTY_KEY);
+        data.addSpecialItem(SewerStoryFlags.RUSTY_KEY_SPECIAL_ITEM);
+        PlayerDataManager.get().savePlayerData(farmer, data);
+        var online = viewer.server.getPlayerList().getPlayer(farmer);
+        if (online != null) PlayerDataEventHandler.syncPlayerData(online, data);
+    }
+
+    /** Museum displays are per player in MC. Count distinct exhibits across this household for the host reward. */
+    public static void updateRustyKeyEligibility(ServerPlayer player) {
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        var owner = farm == null ? player.getUUID() : farm.getOwnerUUID();
+        if (hasRustyKey(PlayerDataManager.getPlayerData(owner))) {
+            syncKey(player, player.getUUID());
             return;
         }
-
-        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (hasRustyKey(data)) {
-            return;
+        var seen = EventSeenData.get(player.serverLevel());
+        if (seen.hasSeen(owner, HouseholdFarmVisit.GUNTHER) || seen.hasSeen(owner, SewerStoryFlags.RUSTY_KEY_EVENT_READY)) return;
+        var museum = MuseumDonationData.get(player.serverLevel());
+        var farmers = farm == null ? List.of(owner) : farm.getAllFarmers();
+        var distinct = new HashSet<String>();
+        for (var farmer : farmers) {
+            distinct.addAll(museum.getDonatedItems(farmer));
+            if (distinct.size() >= RUSTY_KEY_DONATION_THRESHOLD || seen.hasSeen(farmer, SewerStoryFlags.RUSTY_KEY_EVENT_READY)) {
+                seen.markSeen(owner, SewerStoryFlags.RUSTY_KEY_EVENT_READY);
+                return;
+            }
         }
-
-        EventSeenData seenData = EventSeenData.get(player.serverLevel());
-        if (seenData.hasSeen(player.getUUID(), SewerStoryFlags.RUSTY_KEY_EVENT_READY)
-            || seenData.hasSeen(player.getUUID(), RUSTY_KEY_WAKE_UP_EVENT)) {
-            return;
-        }
-
-        MuseumDonationData museumData = MuseumDonationData.get(player.serverLevel());
-        if (museumData.getDonatedItems(player.getUUID()).size() < RUSTY_KEY_DONATION_THRESHOLD) {
-            return;
-        }
-
-        seenData.markSeen(player.getUUID(), SewerStoryFlags.RUSTY_KEY_EVENT_READY);
     }
 
     public static void markOpenedSewer(ServerPlayer player) {

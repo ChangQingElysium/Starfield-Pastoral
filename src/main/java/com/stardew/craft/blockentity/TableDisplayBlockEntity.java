@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.stardew.craft.block.utility.OakTableBlock;
+import com.stardew.craft.festival.FestivalTableSetting;
 import com.stardew.craft.network.payload.TableClothColorSyncPayload;
 
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -27,6 +28,12 @@ public class TableDisplayBlockEntity extends BlockEntity {
     private static final String TAG_DISPLAY_ITEM = "DisplayItem";
     private static final String TAG_DISPLAY_YAW = "DisplayYaw";
     private static final String TAG_CLOTH_COLOR = "ClothColor";
+
+    private FestivalTableSetting festivalSetting;
+    private int festivalSection;
+
+    public @Nullable FestivalTableSetting getFestivalSetting() { return festivalSetting; }
+    public int getFestivalSection() { return festivalSection; }
 
     private ItemStack displayItem = ItemStack.EMPTY;
     private float displayYawDegrees = 0.0f;
@@ -106,6 +113,10 @@ public class TableDisplayBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(@Nonnull CompoundTag tag) { net.minecraft.core.HolderLookup.Provider provider = com.stardew.craft.port.PortRegistries.lookup();
         super.saveAdditional(tag);
+        if (festivalSetting != null) {
+            tag.putString("FestivalSetting", festivalSetting.id());
+            tag.putInt("FestivalSection", festivalSection);
+        }
         tag.putInt(TAG_CLOTH_COLOR, clothColor);
         tag.putBoolean(TAG_HAS_DISPLAY_ITEM, !displayItem.isEmpty());
         if (!displayItem.isEmpty()) {
@@ -120,9 +131,17 @@ public class TableDisplayBlockEntity extends BlockEntity {
     @Override
     public void load(@Nonnull CompoundTag tag) { net.minecraft.core.HolderLookup.Provider provider = com.stardew.craft.port.PortRegistries.lookup();
         super.load(tag);
+        var previousSetting = festivalSetting;
+        int previousColor = clothColor;
+        festivalSection = tag.getInt("FestivalSection");
+        festivalSetting = FestivalTableSetting.find(tag.getString("FestivalSetting"), festivalSection);
         clothColor = tag.contains(TAG_CLOTH_COLOR, Tag.TAG_INT)
             ? OakTableBlock.normalizeClothColor(tag.getInt(TAG_CLOTH_COLOR))
             : OakTableBlock.DEFAULT_CLOTH_COLOR;
+        if (level != null && level.isClientSide && (previousSetting != festivalSetting || previousColor != clothColor)) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, 11);
+        }
         if (tag.contains(TAG_HAS_DISPLAY_ITEM, Tag.TAG_BYTE)) {
             if (!tag.getBoolean(TAG_HAS_DISPLAY_ITEM)) {
                 displayItem = ItemStack.EMPTY;

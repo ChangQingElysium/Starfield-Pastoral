@@ -1,0 +1,14 @@
+{
+  "intervalMin": 3.4,
+  "intervalMax": 6.2,
+  "durationMin": 0.62,
+  "durationMax": 0.88,
+  "doubleChance": 0.04,
+  "groundOffset": 0,
+  "walkStride": 0.825,
+  "requiredClips": [
+    "animation.henchman.idle",
+    "animation.henchman.blink",
+    "animation.henchman.walk"
+  ]
+}

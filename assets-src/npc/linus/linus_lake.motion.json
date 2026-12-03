@@ -1,0 +1,31 @@
+{
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.4583379375,
+  "attentionRig": {
+    "hipHeight": 8,
+    "soleY": 0,
+    "toeDepth": 2,
+    "halfStance": 2.5,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 22,
+    "pitch": 6
+  },
+  "requiredClips": [
+    "animation.linus.idle",
+    "animation.linus.blink",
+    "animation.linus.lake_rest"
+  ]
+}

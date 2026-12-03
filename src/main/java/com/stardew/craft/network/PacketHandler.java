@@ -92,7 +92,8 @@ public class PacketHandler {
         // Adds per-player daily-info and Robin construction snapshots for HUD addons.
         // Fishing now carries use identities and complete catch stacks plus their world origins.
         // Pet selection now carries namespaced breed IDs and validates the addon catalog before login.
-        final PayloadRegistrar registrar = event.registrar("31");
+        final PayloadRegistrar registrar = event.registrar("40");
+        com.stardew.craft.minigame.rail.RailArcade.register(registrar);
 
         registrar.configurationToClient(com.stardew.craft.pet.PetCatalogHandshake.Offer.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Offer.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Offer::handle);
         registrar.configurationToServer(com.stardew.craft.pet.PetCatalogHandshake.Ack.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Ack.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Ack::handle);
@@ -334,7 +335,7 @@ public class PacketHandler {
             TimeSyncPacket::handle
         );
 
-        registrar.playToClient(MineFogPacket.TYPE, MineFogPacket.STREAM_CODEC, MineFogPacket::handle);
+        registrar.playToClient(MineAtmospherePacket.TYPE, MineAtmospherePacket.STREAM_CODEC, MineAtmospherePacket::handle);
         registrar.playToClient(MineRewardStatePacket.TYPE, MineRewardStatePacket.STREAM_CODEC, MineRewardStatePacket::handle);
         registrar.playToClient(
             MiningFloorSyncPacket.TYPE,
@@ -353,6 +354,14 @@ public class PacketHandler {
             ShaftJumpPacket.STREAM_CODEC,
             ShaftJumpPacket::handle
         );
+
+        com.stardew.craft.network.payload.SkullShrineConfirmation.register(registrar);
+        com.stardew.craft.network.payload.MineShrineConfirmation.register(registrar);
+        com.stardew.craft.network.payload.WizardShrineWindow.register(registrar);
+        com.stardew.craft.network.payload.LavaOfferingVisual.register(registrar);
+        com.stardew.craft.network.payload.NightShrineConfirmation.register(registrar);
+        com.stardew.craft.forest.RaccoonStumpConfirmation.register(registrar);
+        com.stardew.craft.telephone.GuildPhoneMenu.register(registrar);
 
         registrar.playToClient(
             MissingItemHudMessagePacket.TYPE,
@@ -1025,6 +1034,12 @@ public class PacketHandler {
             com.stardew.craft.network.payload.EmoteBroadcastPayload::handle
         );
 
+        registrar.playToClient(
+            com.stardew.craft.network.payload.NpcSpeechBubblePayload.TYPE,
+            com.stardew.craft.network.payload.NpcSpeechBubblePayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.NpcSpeechBubblePayload::handle
+        );
+
         registrar.playToServer(
             com.stardew.craft.network.payload.AnimalQueryActionPayload.TYPE,
             com.stardew.craft.network.payload.AnimalQueryActionPayload.STREAM_CODEC,
@@ -1063,6 +1078,17 @@ public class PacketHandler {
 
         // Generic Shop System
         registrar.playToClient(
+            com.stardew.craft.network.payload.ShopWithNotePayload.TYPE,
+            com.stardew.craft.network.payload.ShopWithNotePayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.ShopWithNotePayload::handle
+        );
+        registrar.versioned("cinema_crane_15").playToClient(com.stardew.craft.network.payload.CinemaCranePayload.TYPE,
+                com.stardew.craft.network.payload.CinemaCranePayload.CODEC, com.stardew.craft.network.payload.CinemaCranePayload::handle);
+        registrar.versioned("cinema_projection_2").playToClient(com.stardew.craft.network.payload.CinemaProjectionPayload.TYPE,
+                com.stardew.craft.network.payload.CinemaProjectionPayload.CODEC, com.stardew.craft.network.payload.CinemaProjectionPayload::handle);
+        registrar.playToClient(com.stardew.craft.network.payload.CinemaSitePayload.TYPE,
+                com.stardew.craft.network.payload.CinemaSitePayload.CODEC, com.stardew.craft.network.payload.CinemaSitePayload::handle);
+        registrar.playToClient(
             com.stardew.craft.network.payload.OpenShopScreenPayload.TYPE,
             com.stardew.craft.network.payload.OpenShopScreenPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenShopScreenPayload::handle
@@ -1073,16 +1099,11 @@ public class PacketHandler {
             com.stardew.craft.network.payload.ShopCostSnapshotPayload::handle
         );
         registrar.playToClient(
-            com.stardew.craft.network.payload.OpenFairStrengthGamePayload.TYPE,
-            com.stardew.craft.network.payload.OpenFairStrengthGamePayload.STREAM_CODEC,
-            com.stardew.craft.network.payload.OpenFairStrengthGamePayload::handle
-        );
-        registrar.playToClient(
             com.stardew.craft.network.payload.OpenFairWheelGamePayload.TYPE,
             com.stardew.craft.network.payload.OpenFairWheelGamePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenFairWheelGamePayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("fair_gallery_3d_1").playToClient(
             com.stardew.craft.network.payload.OpenFairSlingshotGamePayload.TYPE,
             com.stardew.craft.network.payload.OpenFairSlingshotGamePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenFairSlingshotGamePayload::handle
@@ -1107,17 +1128,32 @@ public class PacketHandler {
             com.stardew.craft.network.payload.FairGrangeDisplaySyncPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FairGrangeDisplaySyncPayload::handle
         );
-        registrar.playToServer(
-            com.stardew.craft.network.payload.FairStrengthGameResultPayload.TYPE,
-            com.stardew.craft.network.payload.FairStrengthGameResultPayload.STREAM_CODEC,
-            com.stardew.craft.network.payload.FairStrengthGameResultPayload::handle
+        registrar.versioned("fair_gallery_3d_1").playToClient(
+            com.stardew.craft.network.payload.FairGalleryPosePayload.TYPE,
+            com.stardew.craft.network.payload.FairGalleryPosePayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FairGalleryPosePayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.FairTargetHitPayload.TYPE,
+            com.stardew.craft.network.payload.FairTargetHitPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FairTargetHitPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.FairGameHudPayload.TYPE,
+            com.stardew.craft.network.payload.FairGameHudPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FairGameHudPayload::handle
         );
         registrar.playToServer(
-            com.stardew.craft.network.payload.FairWheelGameResultPayload.TYPE,
-            com.stardew.craft.network.payload.FairWheelGameResultPayload.STREAM_CODEC,
-            com.stardew.craft.network.payload.FairWheelGameResultPayload::handle
+            com.stardew.craft.network.payload.FairStrengthStrikePayload.TYPE,
+            com.stardew.craft.network.payload.FairStrengthStrikePayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FairStrengthStrikePayload::handle
         );
         registrar.playToServer(
+            com.stardew.craft.network.payload.FairWheelWagerPayload.TYPE,
+            com.stardew.craft.network.payload.FairWheelWagerPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FairWheelWagerPayload::handle
+        );
+        registrar.versioned("fair_gallery_3d_1").playToServer(
             com.stardew.craft.network.payload.FairSlingshotGameActionPayload.TYPE,
             com.stardew.craft.network.payload.FairSlingshotGameActionPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FairSlingshotGameActionPayload::handle
@@ -1141,6 +1177,11 @@ public class PacketHandler {
             com.stardew.craft.network.payload.ShopPurchaseRequestPayload.TYPE,
             com.stardew.craft.network.payload.ShopPurchaseRequestPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.ShopPurchaseRequestPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.CloseFestivalShopPayload.TYPE,
+            com.stardew.craft.network.payload.CloseFestivalShopPayload.CODEC,
+            com.stardew.craft.network.payload.CloseFestivalShopPayload::handle
         );
         registrar.playToServer(
             com.stardew.craft.network.payload.ShopCostRequestPayload.TYPE,
@@ -1178,6 +1219,10 @@ public class PacketHandler {
             com.stardew.craft.network.payload.BooksellerActionPayload::handle
         );
 
+        registrar.playToClient(com.stardew.craft.network.payload.RenovationViewPayload.TYPE,
+                com.stardew.craft.network.payload.RenovationViewPayload.CODEC, com.stardew.craft.network.payload.RenovationViewPayload::handle);
+        registrar.playToServer(com.stardew.craft.network.payload.RenovationChoicePayload.TYPE,
+                com.stardew.craft.network.payload.RenovationChoicePayload.CODEC, com.stardew.craft.network.payload.RenovationChoicePayload::handle);
         // Carpenter menu (Robin)
         registrar.playToClient(
             com.stardew.craft.network.payload.OpenRobinMenuPayload.TYPE,
@@ -1292,6 +1337,12 @@ public class PacketHandler {
         registrar.playToClient(
             com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload.TYPE,
             com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload::handle
+        );
+
+        registrar.playToClient(
+            com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload.TENT_TYPE,
+            com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload.TENT_CODEC,
             com.stardew.craft.network.payload.OpenSleepConfirmScreenPayload::handle
         );
 
@@ -1429,6 +1480,21 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
+            com.stardew.craft.cutscene.network.DesertMakeoverPlaybackPayload.TYPE,
+            com.stardew.craft.cutscene.network.DesertMakeoverPlaybackPayload.STREAM_CODEC,
+            com.stardew.craft.cutscene.network.DesertMakeoverPlaybackPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.cutscene.network.WeddingPlaybackPayload.TYPE,
+            com.stardew.craft.cutscene.network.WeddingPlaybackPayload.STREAM_CODEC,
+            com.stardew.craft.cutscene.network.WeddingPlaybackPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.WeddingCalendarPayload.TYPE,
+            com.stardew.craft.network.payload.WeddingCalendarPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.WeddingCalendarPayload::handle
+        );
+        registrar.playToClient(
             com.stardew.craft.network.payload.SyncNpcFriendshipOverviewPayload.TYPE,
             com.stardew.craft.network.payload.SyncNpcFriendshipOverviewPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.SyncNpcFriendshipOverviewPayload::handle
@@ -1500,6 +1566,9 @@ public class PacketHandler {
             com.stardew.craft.network.overnight.OvernightSettlementPayload::handle
         );
 
+        registrar.playToServer(com.stardew.craft.network.payload.TVFinishCursedProgram.TYPE,
+                com.stardew.craft.network.payload.TVFinishCursedProgram.CODEC,
+                com.stardew.craft.network.payload.TVFinishCursedProgram::handle);
         // TV system
         registrar.playToClient(
             com.stardew.craft.network.payload.OpenTVScreenPayload.TYPE,
@@ -1525,6 +1594,11 @@ public class PacketHandler {
             com.stardew.craft.network.ItemPickupHudPacket.STREAM_CODEC,
             com.stardew.craft.network.ItemPickupHudPacket::handle
         );
+
+        registrar.playToClient(com.stardew.craft.specialorder.QiGemFeedback.TYPE, com.stardew.craft.specialorder.QiGemFeedback.CODEC,
+                com.stardew.craft.specialorder.QiGemFeedback::handle);
+        registrar.playToClient(com.stardew.craft.mining.WalnutFeedback.TYPE, com.stardew.craft.mining.WalnutFeedback.CODEC,
+                com.stardew.craft.mining.WalnutFeedback::handle);
 
         // Hold up item animation (S→C)
         registrar.playToClient(
@@ -1559,6 +1633,11 @@ public class PacketHandler {
             com.stardew.craft.network.payload.TotemNamingSubmitPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.TotemNamingSubmitPayload::handle
         );
+
+        registrar.playToClient(com.stardew.craft.horse.HorseNaming.Open.TYPE,
+                com.stardew.craft.horse.HorseNaming.Open.CODEC, com.stardew.craft.horse.HorseNaming.Open::handle);
+        registrar.playToServer(com.stardew.craft.horse.HorseNaming.Submit.TYPE,
+                com.stardew.craft.horse.HorseNaming.Submit.CODEC, com.stardew.craft.horse.HorseNaming.Submit::handle);
 
         registrar.playToClient(
             com.stardew.craft.network.payload.OpenAnimalBirthNamingPayload.TYPE,
@@ -1722,7 +1801,7 @@ public class PacketHandler {
             com.stardew.craft.network.payload.WinterStarGiftSelectionPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.WinterStarGiftSelectionPayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("winter_star_exchange_2").playToClient(
             com.stardew.craft.network.payload.OpenWinterStarRecipientThanksPayload.TYPE,
             com.stardew.craft.network.payload.OpenWinterStarRecipientThanksPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenWinterStarRecipientThanksPayload::handle
@@ -1743,23 +1822,28 @@ public class PacketHandler {
             com.stardew.craft.network.payload.OpenWinterStarOverflowGiftPayload::handle
         );
 
+        registrar.playToClient(com.stardew.craft.network.payload.EmilyOutfitWindow.TYPE,
+                com.stardew.craft.network.payload.EmilyOutfitWindow.CODEC, com.stardew.craft.network.payload.EmilyOutfitWindow::handle);
+        registrar.playToServer(com.stardew.craft.network.payload.EmilyOutfitWindow.Collect.TYPE,
+                com.stardew.craft.network.payload.EmilyOutfitWindow.Collect.CODEC, com.stardew.craft.network.payload.EmilyOutfitWindow.Collect::handle);
+
         // Flower Dance NPC dance invitation (S→C) and response (C→S)
-        registrar.playToClient(
+        registrar.versioned("flower_dance_2").playToClient(
             com.stardew.craft.network.payload.OpenFlowerDanceInvitePayload.TYPE,
             com.stardew.craft.network.payload.OpenFlowerDanceInvitePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenFlowerDanceInvitePayload::handle
         );
-        registrar.playToServer(
+        registrar.versioned("flower_dance_2").playToServer(
             com.stardew.craft.network.payload.FlowerDanceInviteResponsePayload.TYPE,
             com.stardew.craft.network.payload.FlowerDanceInviteResponsePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FlowerDanceInviteResponsePayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("flower_dance_2").playToClient(
             com.stardew.craft.network.payload.OpenFlowerDancePlayerAskPayload.TYPE,
             com.stardew.craft.network.payload.OpenFlowerDancePlayerAskPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenFlowerDancePlayerAskPayload::handle
         );
-        registrar.playToServer(
+        registrar.versioned("flower_dance_2").playToServer(
             com.stardew.craft.network.payload.FlowerDancePlayerAskResponsePayload.TYPE,
             com.stardew.craft.network.payload.FlowerDancePlayerAskResponsePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FlowerDancePlayerAskResponsePayload::handle
@@ -1775,10 +1859,30 @@ public class PacketHandler {
             com.stardew.craft.network.payload.FlowerDancePlayerInviteResponsePayload::handle
         );
         registrar.playToClient(
+            com.stardew.craft.network.payload.FlowerDanceProposalPayload.TYPE,
+            com.stardew.craft.network.payload.FlowerDanceProposalPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FlowerDanceProposalPayload::handle
+        );
+        registrar.playToServer(
+            com.stardew.craft.network.payload.FlowerDanceProposalCancelPayload.TYPE,
+            com.stardew.craft.network.payload.FlowerDanceProposalCancelPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FlowerDanceProposalCancelPayload::handle
+        );
+        registrar.versioned("flower_dance_2").playToClient(
             com.stardew.craft.network.payload.FlowerDanceCutsceneStatePayload.TYPE,
             com.stardew.craft.network.payload.FlowerDanceCutsceneStatePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FlowerDanceCutsceneStatePayload::handle
         );
+
+        com.stardew.craft.gingerisland.WillyDockNetwork.register(registrar);
+        com.stardew.craft.npc.runtime.BeachOffer.register(registrar);
+        com.stardew.craft.npc.runtime.FarmerProposalWindow.register(registrar);
+        com.stardew.craft.npc.runtime.FarmerSocialOverview.register(registrar);
+        com.stardew.craft.npc.runtime.FarmerPortrait.register(registrar);
+        com.stardew.craft.npc.runtime.ChildSocialOverview.register(registrar);
+        com.stardew.craft.npc.runtime.FarmerKiss.register(registrar);
+        com.stardew.craft.npc.runtime.FamilyNightWindow.register(registrar);
+        com.stardew.craft.npc.runtime.MarriageHomePicker.register(registrar);
 
         // Desert bus ride (confirm dialog + fade) — S→C open / C→S confirm / S→C fade
         registrar.playToClient(
@@ -1802,16 +1906,32 @@ public class PacketHandler {
             com.stardew.craft.network.payload.MagicWarpFlashPayload::handle
         );
 
-        // Festival confirm dialogs and HUD state — S→C open / C→S confirm / S→C HUD sync
         registrar.playToClient(
+            com.stardew.craft.network.payload.FarmTotemChantPayload.TYPE,
+            com.stardew.craft.network.payload.FarmTotemChantPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.FarmTotemChantPayload::handle
+        );
+
+        // Festival confirm dialogs and HUD state — S→C open / C→S confirm / S→C HUD sync
+        registrar.versioned("festival_confirm_2").playToClient(
             com.stardew.craft.network.payload.OpenFestivalConfirmPayload.TYPE,
             com.stardew.craft.network.payload.OpenFestivalConfirmPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenFestivalConfirmPayload::handle
         );
-        registrar.playToServer(
+        registrar.versioned("festival_confirm_2").playToServer(
             com.stardew.craft.network.payload.FestivalConfirmPayload.TYPE,
             com.stardew.craft.network.payload.FestivalConfirmPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.FestivalConfirmPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.festival.squid.SquidFestScore.TYPE,
+            com.stardew.craft.festival.squid.SquidFestScore.CODEC,
+            com.stardew.craft.festival.squid.SquidFestScore::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.EggHuntHudPayload.TYPE,
+            com.stardew.craft.network.payload.EggHuntHudPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.EggHuntHudPayload::handle
         );
         registrar.playToClient(
             com.stardew.craft.network.payload.FestivalHudStatePayload.TYPE,
@@ -1853,7 +1973,7 @@ public class PacketHandler {
             com.stardew.craft.network.payload.EggFestivalCutsceneStatePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.EggFestivalCutsceneStatePayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("ice_fishing_award_2").playToClient(
             com.stardew.craft.network.payload.IceFishingCutsceneStatePayload.TYPE,
             com.stardew.craft.network.payload.IceFishingCutsceneStatePayload.STREAM_CODEC,
             com.stardew.craft.network.payload.IceFishingCutsceneStatePayload::handle
@@ -2055,10 +2175,15 @@ public class PacketHandler {
             com.stardew.craft.network.payload.OpenNightMarketMermaidPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenNightMarketMermaidPayload::handle
         );
-        registrar.playToServer(
-            com.stardew.craft.network.payload.NightMarketMermaidActionPayload.TYPE,
-            com.stardew.craft.network.payload.NightMarketMermaidActionPayload.STREAM_CODEC,
-            com.stardew.craft.network.payload.NightMarketMermaidActionPayload::handle
+        registrar.playToClient(
+            com.stardew.craft.network.payload.NightMarketClamFlashPayload.TYPE,
+            com.stardew.craft.network.payload.NightMarketClamFlashPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.NightMarketClamFlashPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.network.payload.NightMarketCoffeePourPayload.TYPE,
+            com.stardew.craft.network.payload.NightMarketCoffeePourPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.NightMarketCoffeePourPayload::handle
         );
         registrar.playToClient(
             com.stardew.craft.network.payload.NightMarketStatePayload.TYPE,
@@ -2099,7 +2224,7 @@ public class PacketHandler {
             com.stardew.craft.network.payload.EquipmentSyncPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.EquipmentSyncPayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("cosmetic_appearance_2").playToClient(
             com.stardew.craft.network.payload.CosmeticAppearanceSyncPayload.TYPE,
             com.stardew.craft.network.payload.CosmeticAppearanceSyncPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.CosmeticAppearanceSyncPayload::handle
@@ -2127,6 +2252,11 @@ public class PacketHandler {
             com.stardew.craft.network.payload.OpenSeenMailPayload.TYPE,
             com.stardew.craft.network.payload.OpenSeenMailPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenSeenMailPayload::handle
+        );
+        registrar.playToServer(
+            com.stardew.craft.network.payload.AcceptMailQuestPayload.TYPE,
+            com.stardew.craft.network.payload.AcceptMailQuestPayload.STREAM_CODEC,
+            com.stardew.craft.network.payload.AcceptMailQuestPayload::handle
         );
         registrar.playToClient(
             com.stardew.craft.network.payload.OpenMailPayload.TYPE,
@@ -2246,11 +2376,13 @@ public class PacketHandler {
         );
 
         // Jukebox
-        registrar.playToClient(
+        registrar.versioned("jukebox_2").playToClient(
             com.stardew.craft.network.payload.OpenJukeboxPayload.TYPE,
             com.stardew.craft.network.payload.OpenJukeboxPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.OpenJukeboxPayload::handle
         );
+        registrar.playToClient(com.stardew.craft.network.payload.SamBoomboxPlayback.TYPE,
+                com.stardew.craft.network.payload.SamBoomboxPlayback.CODEC, com.stardew.craft.network.payload.SamBoomboxPlayback::handle);
         registrar.playToClient(
             com.stardew.craft.network.payload.JukeboxPlayPayload.TYPE,
             com.stardew.craft.network.payload.JukeboxPlayPayload.STREAM_CODEC,
@@ -2334,6 +2466,11 @@ public class PacketHandler {
 
         // ── Cutscene / Event System ──
         registrar.playToClient(
+            com.stardew.craft.cutscene.network.FestivalGateStatusPayload.TYPE,
+            com.stardew.craft.cutscene.network.FestivalGateStatusPayload.STREAM_CODEC,
+            com.stardew.craft.cutscene.network.FestivalGateStatusPayload::handle
+        );
+        registrar.playToClient(
             com.stardew.craft.cutscene.network.SyncEventRegistryPayload.TYPE,
             com.stardew.craft.cutscene.network.SyncEventRegistryPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.SyncEventRegistryPayload::handle
@@ -2348,7 +2485,7 @@ public class PacketHandler {
             com.stardew.craft.cutscene.network.MarkEventSeenPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.MarkEventSeenPayload::handle
         );
-        registrar.playToServer(
+        registrar.playBidirectional(
             com.stardew.craft.cutscene.network.AbortCutscenePayload.TYPE,
             com.stardew.craft.cutscene.network.AbortCutscenePayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.AbortCutscenePayload::handle
@@ -2362,6 +2499,16 @@ public class PacketHandler {
             com.stardew.craft.cutscene.network.TriggerEventPayload.TYPE,
             com.stardew.craft.cutscene.network.TriggerEventPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.TriggerEventPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.cutscene.network.ShrineCandlesPayload.TYPE,
+            com.stardew.craft.cutscene.network.ShrineCandlesPayload.STREAM_CODEC,
+            com.stardew.craft.cutscene.network.ShrineCandlesPayload::handle
+        );
+        registrar.playToClient(
+            com.stardew.craft.cutscene.network.FarmVisitPayload.TYPE,
+            com.stardew.craft.cutscene.network.FarmVisitPayload.STREAM_CODEC,
+            com.stardew.craft.cutscene.network.FarmVisitPayload::handle
         );
         registrar.playToClient(
             com.stardew.craft.cutscene.network.CutsceneAnchorPayload.TYPE,

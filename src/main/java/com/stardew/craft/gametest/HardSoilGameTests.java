@@ -4,7 +4,6 @@ import com.stardew.craft.block.FertilizerType;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.terrain.TerrainFaceConnections;
 import com.stardew.craft.block.utility.SprinklerBlock;
-import com.stardew.craft.block.utility.SprinklerTier;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.tool.WateringCanItem;
 import com.stardew.craft.manager.CropGrowthManager;
@@ -76,9 +75,23 @@ public final class HardSoilGameTests {
         level.setBlock(earth.above(), Blocks.AIR.defaultBlockState(), 3);
         level.setBlock(infertile, ModBlocks.INFERTILE_FARMLAND.get().defaultBlockState(), 3);
         level.setBlock(earth, ModBlocks.FARMLAND.get().defaultBlockState(), 3);
-        for (SprinklerTier tier : SprinklerTier.values()) for (boolean nozzle : new boolean[]{false, true}) {
-            SprinklerBlock.waterNow(level, center, tier, nozzle);
-            h.assertTrue(level.getBlockState(infertile).getValue(FarmBlock.MOISTURE) == 0, "Sprinkler tier watered infertile soil: " + tier);
+        for (var sprinkler : java.util.List.of(ModBlocks.SPRINKLER.get(), ModBlocks.QUALITY_SPRINKLER.get(),
+                ModBlocks.IRIDIUM_SPRINKLER.get())) {
+            var block = (SprinklerBlock) sprinkler;
+            int radius = switch (block.getTier()) { case BASIC -> 1; case QUALITY -> 2; case IRIDIUM -> 3; };
+            BlockPos corner = center.below().offset(radius, 0, radius);
+            for (boolean nozzle : new boolean[]{false, true}) {
+                level.setBlockAndUpdate(center.below(), ModBlocks.FARMLAND.get().defaultBlockState().setValue(FarmBlock.MOISTURE, 0));
+                level.setBlockAndUpdate(center, block.defaultBlockState().setValue(SprinklerBlock.PRESSURE_NOZZLE, nozzle));
+                level.setBlockAndUpdate(corner, ModBlocks.FARMLAND.get().defaultBlockState().setValue(FarmBlock.MOISTURE, 0));
+                SprinklerBlock.waterNow(level, center, block.getTier(), false);
+                h.assertTrue((level.getBlockState(center.below()).getValue(FarmBlock.MOISTURE) == 7) == (nozzle || radius > 1),
+                        "Wrong moisture under sprinkler head");
+                h.assertTrue((level.getBlockState(corner).getValue(FarmBlock.MOISTURE) == 7) == nozzle,
+                        "Wrong range for " + block.getTier() + " nozzle=" + nozzle);
+                h.assertTrue(level.getBlockState(infertile).getValue(FarmBlock.MOISTURE) == 0,
+                        "Sprinkler watered infertile soil: " + block.getTier());
+            }
         }
         h.assertTrue(level.getBlockState(infertile).getValue(FarmBlock.MOISTURE) == 0, "Sprinkler watered infertile soil");
         h.assertTrue(level.getBlockState(earth).getValue(FarmBlock.MOISTURE) == 7, "Sprinkler failed on ordinary farmland");

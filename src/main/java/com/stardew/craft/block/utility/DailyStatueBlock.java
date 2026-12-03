@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.blockentity.DailyStatueBlockEntity;
@@ -82,12 +83,23 @@ public final class DailyStatueBlock extends Block implements EntityBlock, PortBl
         return getShape(state, level, pos, context);
     }
 
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                                      net.minecraft.world.entity.LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (kind == DailyStatueBlockEntity.Kind.PERFECTION && level.getBlockEntity(pos) instanceof DailyStatueBlockEntity statue)
+            statue.setRewardOrigin(stack);
+    }
+
     @Override
     public List<ItemStack> getDrops(BlockState state,
                                       net.minecraft.world.level.storage.loot.LootParams.Builder params) {
-        return List.of(new ItemStack(kind == DailyStatueBlockEntity.Kind.PERFECTION
+        var drop = new ItemStack(kind == DailyStatueBlockEntity.Kind.PERFECTION
                 ? ModBlocks.STATUE_OF_PERFECTION.get()
-                : ModBlocks.STATUE_OF_ENDLESS_FORTUNE.get()));
+                : ModBlocks.STATUE_OF_ENDLESS_FORTUNE.get());
+        var entity = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
+        if (entity instanceof DailyStatueBlockEntity statue && kind == DailyStatueBlockEntity.Kind.PERFECTION)
+            statue.copyRewardOrigin(drop);
+        return List.of(drop);
     }
 
     @Nullable

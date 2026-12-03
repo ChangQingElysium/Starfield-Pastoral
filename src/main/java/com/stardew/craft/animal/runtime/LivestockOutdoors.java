@@ -1,5 +1,6 @@
 package com.stardew.craft.animal.runtime;
 
+import com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.nature.PastureGrassBlock;
 import com.stardew.craft.building.runtime.*;
@@ -30,6 +31,11 @@ public final class LivestockOutdoors {
         return clock.getCurrentTime() < 990 && clock.getCurrentSeason() != 3 && !rain(level)
                 && LivestockWorldData.get(level.getServer()).outdoorsAllowed(home);
     }
+    public static boolean shouldReturn(ServerLevel level, UUID home) {
+        var clock = StardewTimeManager.get();
+        return clock.getCurrentTime() >= 1020 || clock.getCurrentSeason() == 3 || rain(level)
+                || !LivestockWorldData.get(level.getServer()).outdoorsAllowed(home);
+    }
     public static boolean standable(ServerLevel level, FarmInstance farm, BlockPos pos) {
         return standable(level, farm, pos, LivestockSpecies.WHITE_CHICKEN.dimensions(false));
     }
@@ -46,12 +52,22 @@ public final class LivestockOutdoors {
         return reachableOutside(level, farm, home, start, body, true);
     }
     public static BlockPos reachableOutside(ServerLevel level, FarmInstance farm, BuildingRecord home, BlockPos start, net.minecraft.world.entity.EntityDimensions body, boolean grassOnly) {
+        var bounds = LivestockHomes.bounds(home);
+        return reachable(level, farm, home, start, body, pos -> !bounds.contains(pos)
+                && (grassOnly ? level.getBlockState(pos).getBlock() instanceof PastureGrassBlock : level.getBlockState(pos).isAir()));
+    }
+    public static BlockPos reachableHome(ServerLevel level, FarmInstance farm, BuildingRecord home, BlockPos start, net.minecraft.world.entity.EntityDimensions body) {
+        var bounds = LivestockHomes.bounds(home);
+        return reachable(level, farm, home, start, body, pos -> bounds.contains(pos) && standable(level, farm, pos, body));
+    }
+    private static BlockPos reachable(ServerLevel level, FarmInstance farm, BuildingRecord home, BlockPos start,
+            net.minecraft.world.entity.EntityDimensions body, java.util.function.Predicate<BlockPos> target) {
         var queue = new ArrayDeque<BlockPos>(); var visited = new HashSet<BlockPos>();
-        queue.add(start); visited.add(start); var bounds = LivestockHomes.bounds(home);
+        queue.add(start); visited.add(start);
         var buildings = BuildingWorldData.get(level.getServer());
         while (!queue.isEmpty() && visited.size() <= 2048) {
             var pos = queue.removeFirst();
-            if (!bounds.contains(pos) && (grassOnly ? level.getBlockState(pos).getBlock() instanceof PastureGrassBlock : level.getBlockState(pos).isAir())) return pos;
+            if (target.test(pos)) return pos;
             for (var direction : Direction.Plane.HORIZONTAL) for (int dy : new int[]{0, 1, -1}) {
                 var next = pos.relative(direction).offset(0, dy, 0);
                 if (Math.abs(next.getX() - start.getX()) > 24 || Math.abs(next.getZ() - start.getZ()) > 24 || Math.abs(next.getY() - start.getY()) > 8 || visited.contains(next)) continue;
@@ -67,50 +83,132 @@ public final class LivestockOutdoors {
     }
     public static LivestockRecord graze(ServerLevel level, LivestockRecord animal, BlockPos pos) {
         var state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof PastureGrassBlock) || animal.care().fullness() >= 255) return animal;
+        if (!(state.getBlock() instanceof PastureGrassBlock) || animal.care().fullness() >= 255 || animal.species().grassAmount() < 1) return animal;
         boolean blue = state.is(ModBlocks.BLUE_PASTURE_GRASS.get());
         int amount = blue ? animal.species().grassAmount() / 2 : animal.species().grassAmount(); int remaining = state.getValue(PastureGrassBlock.CLUMPS) - amount;
         if (remaining <= 0) level.removeBlock(pos, false);
         else level.setBlock(pos, state.setValue(PastureGrassBlock.CLUMPS, remaining), 3);
-        return animal.withCare(animal.settledDay(), animal.care().graze(blue, !rain(level) && (animal.location() == null || !animal.location().leftOut())));
+        int mood = animal.extra().getInt("MoodMessage");
+        return animal.withCare(animal.settledDay(), animal.care().graze(blue, !rain(level) && mood != 5 && mood != 6 && (animal.location() == null || !animal.location().leftOut())));
     }
     public static LivestockRecord environment(ServerLevel level, BuildingRecord home, LivestockRecord animal, BlockPos pos) {
         var clock = StardewTimeManager.get(); int time = clock.getCurrentTime();
         int stamp = clock.getAbsoluteDay() * 144 + time / 10;
         var previous = animal.location();
         boolean outside = !LivestockHomes.bounds(home).contains(pos);
-        int first = Math.max(previous == null ? stamp : previous.environmentStamp() + 1, clock.getAbsoluteDay() * 144 + 108);
-        var care = animal.care(); boolean winter = clock.getCurrentSeason() == 3;
-        boolean heater = false;
-        if (winter && !outside && first <= stamp) for (var cell : BlockPos.betweenClosed(LivestockHomes.bounds(home).min(), LivestockHomes.bounds(home).maxInclusive())) {
-            var state = level.getBlockState(cell);
-            if (com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.count(level,cell,com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.Role.HEATER)>0) { heater = true; break; }
-        }
-        for (int slot = first; slot <= stamp; slot++) {
-            int drain = animal.species().drain();
-            int change = outside ? (slot - clock.getAbsoluteDay() * 144 > 114 || rain(level) || winter ? -drain : drain) : winter && care.happiness() > 150 ? (heater ? drain : -drain) : 0;
-            care = care.mood(care.happiness() + change);
-        }
+        int dayBase = clock.getAbsoluteDay() * 144;
+        int first = firstEveningSlot(animal, stamp, dayBase);
+        boolean winter = clock.getCurrentSeason() == 3;
+        boolean heater = first <= stamp && winter && !outside && hasHeater(level, home);
+        var care = eveningMood(animal, first, stamp, dayBase, outside, winter, heater, outside && first <= stamp && rain(level));
         return animal.withCare(animal.settledDay(), care).at(new LivestockLocation(pos.immutable(), home.anchor(), outside, stamp, previous != null && previous.leftOut()));
+    }
+
+    private static int firstEveningSlot(LivestockRecord animal, int stamp, int dayBase) {
+        int first = animal.location() == null ? stamp : animal.location().environmentStamp() + 1;
+        int exit = animal.festivalExitStamp();
+        // Dates can be reset by an administrator. Only the current evening owns the skipped interval.
+        if (exit == dayBase + 132 || exit == dayBase + 144) first = Math.max(first, exit + 1);
+        return Math.max(first, dayBase + 108);
+    }
+
+    private static boolean hasHeater(ServerLevel level, BuildingRecord home) {
+        var bounds = LivestockHomes.bounds(home);
+        for (var cell : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) {
+            if (StardewAnimalFacilities.count(level, cell, StardewAnimalFacilities.Role.HEATER) > 0) return true;
+        }
+        return false;
+    }
+
+    private static LivestockCare eveningMood(LivestockRecord animal, int first, int last, int dayBase,
+            boolean outside, boolean winter, boolean heater, boolean raining) {
+        var care = animal.care();
+        int drain = animal.species().drain();
+        for (int slot = first; slot <= last; slot++) {
+            if (outside) {
+                boolean loseMood = slot > dayBase + 114 || raining || winter;
+                care = care.mood(care.happiness() + (loseMood ? -drain : drain));
+            } else if (winter && care.happiness() > 150) {
+                care = care.mood(care.happiness() + (heater ? drain : -drain));
+            }
+        }
+        return care;
+    }
+
+    /** Event.exitEvent calls Farm.timeUpdate once while the pre-fade clock is still active. */
+    public static void onFestivalExit(MinecraftServer server, int destinationMinute) {
+        LivestockService.recover(server);
+        var clock = StardewTimeManager.get();
+        int dayBase = clock.getAbsoluteDay() * 144;
+        int source = dayBase + clock.getCurrentTime() / 10;
+        int destination = dayBase + destinationMinute / 10;
+        var buildings = BuildingWorldData.get(server);
+        var data = LivestockWorldData.get(server);
+        boolean winter = clock.getCurrentSeason() == 3;
+        Map<UUID, Boolean> heaters = new HashMap<>();
+        for (var animal : data.all()) {
+            if (animal.festivalExitStamp() == destination || data.newborn(animal.id()) || !animal.species().hasDefaultBehavior()) continue;
+            var home = buildings.find(animal.home());
+            if (LivestockHomes.suspended(buildings, home) || !home.farmId().equals(animal.farm())
+                    || home.phase() != BuildingRecord.Phase.READY && home.phase() != BuildingRecord.Phase.UPGRADING) continue;
+            var level = LivestockService.level(server, home);
+            if (level == null) continue;
+
+            var location = animal.location();
+            var entity = level.getEntity(animal.id());
+            var position = entity != null ? entity.blockPosition()
+                    : location != null && location.homeAnchor().equals(home.anchor()) ? location.position() : null;
+            boolean outside = position != null && !LivestockHomes.bounds(home).contains(position);
+            if (source >= dayBase + 108) {
+                boolean heater = winter && !outside && heaters.computeIfAbsent(home.id(), id -> hasHeater(level, home));
+                boolean raining = outside && rain(level);
+                // Reconcile ordinary updates owed before entry, then apply the separate festival callback.
+                if (location != null) {
+                    var prior = eveningMood(animal, firstEveningSlot(animal, source, dayBase), source,
+                            dayBase, outside, winter, heater, raining);
+                    animal = animal.withCare(animal.settledDay(), prior);
+                }
+                var result = eveningMood(animal, source, source, dayBase, outside, winter, heater, raining);
+                animal = animal.withCare(animal.settledDay(), result);
+            }
+            data.put(animal.withFestivalExitStamp(destination));
+        }
     }
     public static void simulateUnloaded(MinecraftServer server) {
         var data = LivestockWorldData.get(server); var buildings = BuildingWorldData.get(server);
         for (var animal : data.all()) {
             if (data.newborn(animal.id()) || !animal.species().hasDefaultBehavior()) continue;
-            var home = buildings.find(animal.home()); if (home == null || !PrefabDefinitions.available(home) || home.phase() == BuildingRecord.Phase.MISSING || buildings.transfer(home.id()) != null) continue;
+            var home = buildings.find(animal.home()); if (LivestockHomes.suspended(buildings, home)) continue;
             var farm = farm(server, home); var level = LivestockService.level(server, home); if (farm == null || level == null) continue;
             var entity = level.getEntity(animal.id());
-            if (entity != null && level.isPositionEntityTicking(entity.blockPosition()) || level.players().stream().anyMatch(player -> farm.contains(player.blockPosition()))) continue;
+            if (entity != null && level.isPositionEntityTicking(entity.blockPosition())) continue;
             var bounds = LivestockHomes.bounds(home); LivestockHomes.load(level, bounds);
             BlockPos pos = animal.location() != null && animal.location().homeAnchor().equals(home.anchor()) ? animal.location().position() : LivestockHomes.spawn(level, home, animal.species(), animal.baby());
             if (pos == null) continue;
             var next = animal;
             int stamp = StardewTimeManager.get().getAbsoluteDay() * 144 + StardewTimeManager.get().getCurrentTime() / 10;
+            if (com.stardew.craft.animal.rule.AnimalParityRules.shouldSleep(StardewTimeManager.get().getCurrentTime())) {
+                next = environment(level, home, animal, pos);
+                if (!next.equals(animal)) data.put(next);
+                continue;
+            }
+            // Return decisions also run when weather/door state changes within the same ten-minute slot.
+            if (!bounds.contains(pos) && shouldReturn(level, home.id())) {
+                if (data.outdoorsAllowed(home.id())) {
+                    LivestockHomes.load(level, new BuildingBounds(pos.offset(-24, -1, -24), pos.offset(25, 5, 25)));
+                    var inside = reachableHome(level, farm, home, pos, animal.species().dimensions(animal.baby()));
+                    if (inside != null) pos = inside;
+                }
+                next = environment(level, home, next, pos);
+                if (!next.equals(animal)) data.put(next);
+                if (entity != null && !entity.blockPosition().equals(pos)) entity.discard();
+                continue;
+            }
             if (LivestockTruffles.eligible(level, animal, home, pos) && LivestockTruffles.roll(level, 100)) {
                 LivestockTruffles.dig(level, animal, home, pos); next = data.find(animal.id());
             }
             if (animal.location() != null && animal.location().environmentStamp() == stamp) continue;
-            if (mayLeave(level, home.id()) && animal.care().fullness() < 195) {
+            if (mayLeave(level, home.id()) && animal.species().grassAmount() > 0 && animal.care().fullness() < 195) {
                 // Load a bounded block neighborhood, not an entire farm or new ticking tickets.
                 LivestockHomes.load(level, new BuildingBounds(pos.offset(-24, 0, -24), pos.offset(25, 1, 25)));
                 var grass = reachableGrass(level, farm, home, pos, animal.species().dimensions(animal.baby()));
@@ -119,9 +217,6 @@ public final class LivestockOutdoors {
             if (mayLeave(level, home.id()) && bounds.contains(pos)) {
                 var outside = reachableOutside(level, farm, home, pos, animal.species().dimensions(animal.baby()), false);
                 if (outside != null) pos = outside;
-            }
-            if (StardewTimeManager.get().getCurrentTime() >= 1020 && data.outdoorsAllowed(home.id())) {
-                var inside = LivestockHomes.spawn(level, home, animal.species(), animal.baby()); if (inside != null) pos = inside;
             }
             next = environment(level, home, next, pos);
             if (!next.equals(animal)) data.put(next);

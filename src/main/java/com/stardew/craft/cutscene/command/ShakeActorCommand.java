@@ -8,6 +8,7 @@ public class ShakeActorCommand implements EventCommand {
     private final int totalTicks;
     private final double amplitude;
 
+    private final boolean background;
     private Mob actor;
     private double baseX;
     private double baseZ;
@@ -15,6 +16,11 @@ public class ShakeActorCommand implements EventCommand {
     private boolean done;
 
     public ShakeActorCommand(String actorTag, int ticks, double amplitude) {
+        this(actorTag, ticks, amplitude, false);
+    }
+
+    public ShakeActorCommand(String actorTag, int ticks, double amplitude, boolean background) {
+        this.background = background;
         this.actorTag = actorTag;
         this.totalTicks = Math.max(1, ticks);
         this.amplitude = amplitude;
@@ -24,6 +30,11 @@ public class ShakeActorCommand implements EventCommand {
     public void start(EventPlayer player) {
         actor = player.getActor(actorTag);
         if (actor == null) {
+            done = true;
+            return;
+        }
+        if (background && actor instanceof com.stardew.craft.cutscene.runtime.EventActorEntity npc) {
+            npc.shakeDuringMovement(totalTicks, amplitude);
             done = true;
             return;
         }

@@ -16,6 +16,18 @@ import java.util.UUID;
 public final class PortGameTests {
     private PortGameTests() {}
 
+    public static void setBiome(GameTestHelper helper, net.minecraft.resources.ResourceKey<net.minecraft.world.level.biome.Biome> biome) {
+        var level = helper.getLevel();
+        var bounds = getBounds(helper);
+        var from = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
+        var to = BlockPos.containing(bounds.maxX, bounds.maxY, bounds.maxZ);
+        String command = "fillbiome " + from.getX() + " " + from.getY() + " " + from.getZ() + " "
+                + to.getX() + " " + to.getY() + " " + to.getZ() + " " + biome.location();
+        var server = level.getServer();
+        if (server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withSuppressedOutput(), command) == 0)
+            helper.fail("Failed to set biome for test");
+    }
+
     /** 1.21 public bounds include the authored origin and every complete structure block. */
     public static AABB getBounds(GameTestHelper helper) {
         var blockEntity = helper.getLevel().getBlockEntity(helper.absolutePos(BlockPos.ZERO));

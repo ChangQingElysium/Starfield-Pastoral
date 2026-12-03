@@ -11,7 +11,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
@@ -23,8 +26,17 @@ import javax.annotation.Nonnull;
  */
 public class TVBlock extends MapDecorStaticBlock {
 
+    public static final BooleanProperty SPORTS_BROADCAST = BooleanProperty.create("sports_broadcast");
+
     public TVBlock(Properties properties, String modelId) {
         super(properties, modelId);
+        registerDefaultState(defaultBlockState().setValue(SPORTS_BROADCAST, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(SPORTS_BROADCAST);
     }
 
     @SuppressWarnings("null")
@@ -42,6 +54,7 @@ public class TVBlock extends MapDecorStaticBlock {
         }
 
         ServerLevel serverLevel = (ServerLevel) level;
+        if (state.getValue(SPORTS_BROADCAST)) return InteractionResult.CONSUME;
         StardewTimeManager timeManager = StardewTimeManager.get();
         int currentDay = timeManager.getCurrentDay();
         int currentSeason = timeManager.getCurrentSeason();

@@ -79,7 +79,15 @@ public final class GingerIslandAssetGameTests {
                 && !ids.contains("ginger_construction_chip_3d"), "State/effect pieces still pollute the item catalog");
         for (var asset : GingerIslandAssets.blocks()) {
             if (!asset.kind().equals("state_decor") || GingerIslandBlocks.get(asset.id()) instanceof com.stardew.craft.gingerisland.RetiredPalmBlock) continue;
-            var block = (GingerIslandStateDecorBlock) GingerIslandBlocks.get(asset.id());
+            var registered = GingerIslandBlocks.get(asset.id());
+            if (registered instanceof com.stardew.craft.gingerisland.GingerIslandSurfaceBlock surface) {
+                h.assertTrue(surface.variantCount() == asset.state_models().size(), "Lost surface variants: " + asset.id());
+                for (int i = 0; i < surface.variantCount(); i++)
+                    h.assertTrue(surface.defaultBlockState().setValue(com.stardew.craft.gingerisland.GingerIslandSurfaceBlock.VARIANT, i)
+                            .isCollisionShapeFullBlock(level, pos), "Missing solid cliff face: " + i);
+                continue;
+            }
+            var block = (GingerIslandStateDecorBlock) registered;
             for (var choice : asset.state_models().entrySet()) {
                 var state = new com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties(
                         java.util.Map.of(asset.state_property(), choice.getKey())).apply(block.defaultBlockState());
@@ -127,7 +135,7 @@ public final class GingerIslandAssetGameTests {
         var level = h.getLevel();
         for (var asset : GingerIslandAssets.blocks()) {
             var block = GingerIslandBlocks.get(asset.id());
-            h.assertTrue(block.asItem() != net.minecraft.world.item.Items.AIR, "Missing block item: " + asset.id());
+            h.assertTrue((block.asItem() != net.minecraft.world.item.Items.AIR) == GingerIslandAssets.hasInventoryForm(asset.id()), "Unexpected inventory form: " + asset.id());
             String path = "/assets/stardewcraft/models/" + asset.model().split(":", 2)[1] + ".json";
             h.assertTrue(GingerIslandAssets.class.getResource(path) != null, "Missing packaged model: " + asset.id());
             if (!asset.kind().equals("cube")) {
@@ -142,30 +150,15 @@ public final class GingerIslandAssetGameTests {
         h.succeed();
     }
 
-    @GameTest(templateNamespace = "stardewcraft_ginger_placement", template = "large_empty")
-    public static void cabinPassageAllFacingsAndNoReservedInterior(GameTestHelper h) {
-        prepareAssemblySpace(h);
-        var level = h.getLevel();
-        var cabin = (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_captain_cabin_shell");
-        var main = h.absolutePos(new BlockPos(40, 4, 40)).above(cabin.placementAnchorYOffset());
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            assertFootprintInside(h, cabin, main, facing);
-            var state = cabin.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
-            level.setBlock(main, state, 2 | 16);
-            h.assertTrue(cabin.placeExtensions(level, main, state), "Cabin placement failed: " + facing);
-            for (int y = 1; y < 4; y++) for (int x = 1; x < 5; x++) for (int z = 1; z < 4; z++) {
-                var cell = main.offset(rotate(new BlockPos(x, y, z), facing));
-                h.assertTrue(level.isEmptyBlock(cell), "Interior cell was reserved: " + facing + " " + cell);
-            }
-            for (int y = 1; y <= 2; y++) {
-                var entry = main.offset(rotate(new BlockPos(0, y, 2), facing));
-                h.assertTrue(level.isEmptyBlock(entry), "Cabin entrance blocked: " + facing);
-            }
-            var feet = Vec3.atBottomCenterOf(main.offset(rotate(new BlockPos(0, 1, 2), facing))).add(0, .001, 0);
-            var body = new net.minecraft.world.phys.AABB(feet.x - .3, feet.y, feet.z - .3,
-                    feet.x + .3, feet.y + 1.8, feet.z + .3);
-            h.assertTrue(level.noCollision(body), "Normal player does not fit cabin entry: " + facing);
-            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
+    @GameTest(templateNamespace = NS, template = "empty")
+    public static void retiredWreckStatesRemainReadableWithoutItems(GameTestHelper h) {
+        var registries = h.getLevel().registryAccess();
+        var blocks = registries.registryOrThrow(net.minecraft.core.registries.Registries.BLOCK);
+        for (String name : java.util.List.of("ginger_captain_cabin_shell", "ginger_island_shipwreck")) {
+            var id = new net.minecraft.resources.ResourceLocation("stardewcraft", name);
+            var block = blocks.get(id);
+            h.assertTrue(block instanceof com.stardew.craft.gingerisland.LegacyCaptainRoomBlock, "Missing old state " + id);
+            h.assertTrue(block.asItem() == net.minecraft.world.item.Items.AIR, "Retired item " + id);
         }
         h.succeed();
     }
@@ -210,9 +203,16 @@ public final class GingerIslandAssetGameTests {
         var pos = h.absolutePos(new BlockPos(6, 3, 6));
         var state = fireplace.defaultBlockState();
         level.setBlock(pos, state, 2 | 16);
-        boolean placed = fireplace.placeExtensions(level, pos, state);
-        h.assertTrue(placed, "Fireplace placement failed"
-                + (placed ? "" : "; " + extensionPlacementFailure(level, fireplace, pos, state)));
+        h.assertTrue(fireplace.placeExtensions(level, pos, state), "Fireplace placement failed");
+        h.assertTrue(!fireplace.placementPositions(pos,Direction.NORTH).contains(pos.above(4).east()),
+                "Narrow chimney reserved its empty neighboring cell");
+        var window=GingerIslandBlocks.get("ginger_basic_window");
+        for (var part : MapDecorStaticBlock.Part.values()) {
+            var day=window.defaultBlockState().setValue(MapDecorStaticBlock.PART,part);
+            h.assertTrue(day.getLightEmission(level,pos)==14 && day.setValue(
+                    com.stardew.craft.gingerisland.GingerIslandStateDecorBlock.NIGHT,true).getLightEmission(level,pos)==4,
+                    "Both halves of the window must illuminate without a backing lamp");
+        }
         var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "Fireplace test"));
         var extension = pos.above();
         h.assertTrue(level.getBlockState(extension).is(fireplace), "Missing interactive chimney cell");
@@ -278,6 +278,9 @@ public final class GingerIslandAssetGameTests {
         BlockPos main = h.absolutePos(new BlockPos(40, 4, 40)).above(bed.placementAnchorYOffset());
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             assertFootprintInside(h, bed, main, facing);
+            var cells=bed.placementPositions(main,facing);
+            h.assertTrue(cells.size()==10 && !cells.contains(main.above().offset(rotate(new BlockPos(0,0,1),facing))),
+                    "Bed reserved the aisle or the air over the mattress: "+facing);
             var state = bed.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
             level.setBlock(main, state, 2 | 16);
             boolean placed = bed.placeExtensions(level, main, state);
@@ -295,6 +298,47 @@ public final class GingerIslandAssetGameTests {
             for (BlockPos pos : BlockPos.betweenClosed(main.offset(-5, -1, -5), main.offset(5, 3, 5))) {
                 h.assertTrue(!level.getBlockState(pos).is(bed), "Bed extension remained after removal: " + facing + " " + pos);
             }
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_ginger_placement", template = "large_empty")
+    public static void exoticBedTwoSleepersAndSupport(GameTestHelper h) {
+        prepareAssemblySpace(h);
+        var level = h.getLevel();
+        var bed = com.stardew.craft.block.ModBlocks.EXOTIC_DOUBLE_BED.get();
+        var main = h.absolutePos(new BlockPos(7, 3, 7));
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var left = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "Left sleeper"));
+            var right = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "Right sleeper"));
+            var stack = new net.minecraft.world.item.ItemStack(bed);
+            left.setPos(Vec3.atBottomCenterOf(main.above(4)));
+            left.setYRot(facing.getOpposite().toYRot());
+            left.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            for (int x = 0; x < 3; x++) for (int z = 0; z < 3; z++)
+                level.setBlockAndUpdate(main.offset(rotate(new BlockPos(x, -1, z), facing)), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            var missing = main.offset(rotate(new BlockPos(2, -1, 2), facing));
+            var ctx = new net.minecraft.world.item.context.BlockPlaceContext(left, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    stack, new BlockHitResult(Vec3.atBottomCenterOf(main), Direction.UP, main.below(), false));
+            level.removeBlock(missing, false);
+            h.assertTrue(bed.getStateForPlacement(ctx) == null, "Missing corner support " + facing);
+            level.setBlockAndUpdate(missing, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            h.assertTrue(((net.minecraft.world.item.BlockItem) stack.getItem()).place(ctx).consumesAction(), "Placement " + facing);
+            var leftHead = main.offset(rotate(new BlockPos(0,0,2), facing));
+            var rightHead = main.offset(rotate(new BlockPos(2,0,2), facing));
+            var rightFoot = main.offset(rotate(new BlockPos(2,0,0), facing));
+            h.assertTrue(bed.sleepAnchor(level,main,level.getBlockState(main)).equals(leftHead)
+                    && bed.sleepAnchor(level,rightFoot,level.getBlockState(rightFoot)).equals(rightHead), "Pillow selection " + facing);
+            h.assertTrue(level.isEmptyBlock(main.offset(rotate(new BlockPos(1,1,1), facing))), "Air over the quilt was reserved");
+            left.startSleeping(leftHead);
+            right.startSleeping(rightHead);
+            h.assertTrue(left.isSleeping() && right.isSleeping() && left.distanceToSqr(right) == 4.0
+                    && left.getY() == main.getY() + 14.0/16 && right.getY() == left.getY(), "Two sleepers failed to align " + facing);
+            left.stopSleeping();
+            right.stopSleeping();
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(rightHead.above(), false));
+            for (var cell : bed.placementPositions(main, facing))
+                h.assertTrue(!level.getBlockState(cell).is(bed), "Orphan bed cell " + cell);
         }
         h.succeed();
     }
@@ -442,16 +486,31 @@ public final class GingerIslandAssetGameTests {
             InteriorRegionRegistry.applyFromJson(location(h, pos, "VolcanoDungeon", null, "5"));
             h.assertTrue(!VolcanoCooling.canCool(level, pos), "Fifth floor may not cool");
             InteriorRegionRegistry.applyFromJson(location(h, pos, "VolcanoDungeon", null, "4"));
+            var top = pos.above();
+            var source = Blocks.LAVA.defaultBlockState();
+            level.setBlock(pos.below(), source, 2 | 16);
+            h.assertTrue(!VolcanoCooling.cool(level, pos.below()), "Submerged lava accepted watering");
             h.assertTrue(VolcanoCooling.cool(level, pos), "Dungeon lava did not cool");
-            var stone = level.getBlockState(pos);
-            h.assertTrue(stone.getCollisionShape(level, pos).min(Direction.Axis.Y) == 14.0 / 16.0,
-                    "Cooled surface must preserve the authored thin stone plate");
-            level.setBlock(pos.east(), Blocks.LAVA.defaultBlockState(), 2 | 16);
+            var stone = level.getBlockState(top);
+            h.assertTrue(stone.getValue(CooledLavaBlock.SURFACE)
+                    && stone.getCollisionShape(level, top).max(Direction.Axis.Y) == 1.0 / 16.0,
+                    "Surface stone must be walkable just above the liquid");
+            h.assertTrue(level.getBlockState(pos) == source && level.getBlockState(pos.below()) == source
+                    && !VolcanoCooling.cool(level, pos), "Cooling disturbed the liquid column or repeated");
+            level.setBlock(pos.east(), source, 2 | 16);
             h.assertTrue(VolcanoCooling.cool(level, pos.east()), "Adjacent tile did not cool");
-            h.assertTrue(level.getBlockState(pos).getValue(CooledLavaBlock.NEIGHBORS) == 2
-                    && level.getBlockState(pos.east()).getValue(CooledLavaBlock.NEIGHBORS) == 8, "Shared edge masks did not update");
-            level.removeBlock(pos.east(), false);
-            h.assertTrue(level.getBlockState(pos).getValue(CooledLavaBlock.NEIGHBORS) == 0, "Removed neighbor retained its edge");
+            h.assertTrue(level.getBlockState(top).getValue(CooledLavaBlock.NEIGHBORS) == 2
+                    && level.getBlockState(top.east()).getValue(CooledLavaBlock.NEIGHBORS) == 8, "Shared edge masks did not update");
+            level.setBlockAndUpdate(pos.east(), Blocks.AIR.defaultBlockState());
+            h.assertTrue(level.isEmptyBlock(top.east()) && level.getBlockState(top).getValue(CooledLavaBlock.NEIGHBORS) == 0,
+                    "Draining a source must drop its overlay and update its neighbor");
+            var legacy = stone.getBlock().defaultBlockState();
+            level.setBlockAndUpdate(pos.west(), legacy);
+            h.assertTrue(level.getBlockState(top).getValue(CooledLavaBlock.NEIGHBORS) == 8
+                    && level.getBlockState(pos.west()).getValue(CooledLavaBlock.NEIGHBORS) == 2, "Old save seam failed");
+            level.setBlockAndUpdate(top, Blocks.AIR.defaultBlockState());
+            h.assertTrue(level.getBlockState(pos.west()).getValue(CooledLavaBlock.NEIGHBORS) == 0
+                    && level.getBlockState(pos) == source, "Removing the surface disturbed its source or legacy seam");
             InteriorRegionRegistry.applyFromJson(location(h, pos, "VolcanoDungeon", "invalid-farm", "4"));
             var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "Island visitor"));
             h.assertTrue(IslandContext.isBound(level, pos) && !IslandContext.canModifyAt(player, pos), "Malformed ownership allowed mutation");

@@ -18,7 +18,7 @@ import com.stardew.craft.port.PortBlockInteraction;
 
 /** Runtime-only housing manager; old enclosure/relocation menus cannot alter these buildings. */
 public class ResidenceManagerBlock extends BuildingManagerModelBlock implements PortBlockInteraction {
-    protected ResidenceManagerBlock(Properties properties,String model){super(properties,model);}
+    public ResidenceManagerBlock(Properties properties,String model){super(properties,model);}
     // PORT(1.20.1): replay the 1.21 useItemOn/useWithoutItem dispatch.
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,

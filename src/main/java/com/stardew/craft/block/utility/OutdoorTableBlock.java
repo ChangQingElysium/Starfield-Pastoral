@@ -47,6 +47,13 @@ public final class OutdoorTableBlock extends Block implements EntityBlock, PortB
         for(int i=0;i<8;i++) if(level.getBlockState(pos.offset(OFFSETS[i][0],0,OFFSETS[i][1])).is(this)) mask|=1<<i;
         return state.setValue(CONNECTIONS,canonical(mask));
     }
+    @Override
+    public ItemStack getCloneItemStack(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state) {
+        var table = new ItemStack(this);
+        PortItemData.set(table, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(VARIANT,state));
+        return table;
+    }
+
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         Integer fixed=PortItemData.getOrDefault(context.getItemInHand(), DataComponents.BLOCK_STATE,BlockItemStateProperties.EMPTY).get(VARIANT);
         int variant=fixed==null ? (context.getLevel().isClientSide?0:context.getLevel().random.nextInt(3)):fixed;

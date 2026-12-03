@@ -1,0 +1,47 @@
+{
+  "parent": "stardewcraft:item/framed_movie_poster/0",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.125
+      },
+      "model": "stardewcraft:item/framed_movie_poster/1"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.25
+      },
+      "model": "stardewcraft:item/framed_movie_poster/2"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.375
+      },
+      "model": "stardewcraft:item/framed_movie_poster/3"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.5
+      },
+      "model": "stardewcraft:item/framed_movie_poster/4"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.625
+      },
+      "model": "stardewcraft:item/framed_movie_poster/5"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.75
+      },
+      "model": "stardewcraft:item/framed_movie_poster/6"
+    },
+    {
+      "predicate": {
+        "stardewcraft:poster_film": 0.875
+      },
+      "model": "stardewcraft:item/framed_movie_poster/7"
+    }
+  ]
+}

@@ -13,6 +13,12 @@ public record LivestockRecord(UUID id, UUID owner, UUID farm, UUID home, String 
         this(id, owner, farm, home, name, randomId, day, care, location, species, produce, cracker, reproduction, new CompoundTag());
     }
     public LivestockRecord extra(CompoundTag value) { return new LivestockRecord(id, owner, farm, home, name, randomId, settledDay, care, location, species, produce, cracker, reproduction, value); }
+    int festivalExitStamp() { return extra.getInt("FestivalExitStamp"); }
+    LivestockRecord withFestivalExitStamp(int stamp) {
+        var tag = extra();
+        tag.putInt("FestivalExitStamp", stamp);
+        return extra(tag);
+    }
     public CompoundTag persistentData() { return extra.getCompound("AddonData").copy(); }
     public LivestockRecord persistentData(CompoundTag value) { var tag=extra();tag.put("AddonData",value.copy());return extra(tag); }
     public LivestockRecord(UUID id, UUID owner, UUID farm, UUID home, String name, long randomId, int day, LivestockCare care) { this(id, owner, farm, home, name, randomId, day, care, null, LivestockSpecies.WHITE_CHICKEN, "", false, true); }

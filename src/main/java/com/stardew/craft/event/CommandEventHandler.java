@@ -56,6 +56,7 @@ public class CommandEventHandler {
         CommunityCenterCommand.register(event.getDispatcher());
         CombatExplainCommand.register(event.getDispatcher());
         FarmAdminCommand.register(event.getDispatcher());
+        com.stardew.craft.npc.runtime.MarriageHomeCommand.register(event.getDispatcher());
         FarmDebugCommand.register(event.getDispatcher());
         FestivalDebugCommand.register(event.getDispatcher());
         FriendshipDoorCommand.register(event.getDispatcher());

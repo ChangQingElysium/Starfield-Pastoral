@@ -1,0 +1,16 @@
+{
+  "type": "stardewcraft:stardew_valley",
+  "generator": {
+    "type": "stardewcraft:island_template",
+    "settings": {
+      "layers": [
+        {"block":"minecraft:bedrock","height":1},
+        {"block":"minecraft:stone","height":105},
+        {"block":"minecraft:sand","height":3},
+        {"block":"minecraft:water","height":14}
+      ],
+      "biome":"stardewcraft:stardew_default",
+      "lakes":false, "features":false, "structure_overrides":[]
+    }
+  }
+}

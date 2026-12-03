@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:block/scarecrow/8"
+  "parent": "stardewcraft:block/scarecrow/8",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/scarecrow/8"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/scarecrow_8"
+      }
+    }
+  },
+  "gui_light": "front"
 }

@@ -27,6 +27,14 @@ public final class TemplateInteractionEvents {
             return;
         }
 
+        // The farmhouse uses removable-material templates as fixed wall linings.
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && !player.isCreative()
+                && player.level().dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && com.stardew.craft.gingerisland.IslandFarmhouse.roomBounds(event.getPos())
+                && !com.stardew.craft.gingerisland.IslandFarmhouse.mayFurnish(player,event.getPos())) {
+            event.setUseBlock(net.minecraftforge.eventbus.api.Event.Result.DENY);
+            return;
+        }
         if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof CompositeTemplateBlock roof) {
             roof.interact(event);
             return;

@@ -1,0 +1,28 @@
+{
+  "parent": "stardewcraft:block/decor/country_chair",
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/country_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/country_chair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/country_chair_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/country_chair_dyed"
+    }
+  ]
+}

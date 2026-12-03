@@ -18,6 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 public abstract class TownDoorThirdPersonMixin {
     @Shadow public abstract Vec3 getPosition();
+    @Shadow public abstract float getYRot();
+    @Shadow public abstract float getXRot();
+    @Shadow protected abstract void setRotation(float yaw, float pitch);
     @Shadow protected abstract void setPosition(Vec3 pos);
 
     @Redirect(method = "getMaxZoom", at = @At(value = "INVOKE",
@@ -31,7 +34,12 @@ public abstract class TownDoorThirdPersonMixin {
     private void stardewcraft$moveCameraThroughDoor(BlockGetter level, Entity entity, boolean detached,
                                                   boolean mirrored, float partial, CallbackInfo ci) {
         if (detached && (Object) this == Minecraft.getInstance().gameRenderer.getMainCamera()) {
-            setPosition(TownDoorClient.cameraPosition(getPosition()));
+            var crossing = TownDoorClient.thirdPersonCrossing(getPosition());
+            if (crossing != null) {
+                var link = crossing.door().connection();
+                setPosition(link.mapPoint(getPosition(), crossing.entering()));
+                if (link.turns() != 0) setRotation(getYRot() + link.yawChange(crossing.entering()), getXRot());
+            }
         }
     }
 }

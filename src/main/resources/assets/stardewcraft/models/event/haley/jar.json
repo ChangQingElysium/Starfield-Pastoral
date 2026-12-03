@@ -1,0 +1,147 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "glass": "stardewcraft:block/event/haley/jar",
+    "particle": "stardewcraft:block/event/haley/glass_particle"
+  },
+  "elements": [
+    {
+      "name": "glass_body",
+      "from": [
+        4.0,
+        0.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        6.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.25,
+            2.25,
+            1.75
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            0.25,
+            4.5,
+            1.75
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            0.25,
+            6.75,
+            1.75
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            0.25,
+            9.0,
+            1.75
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            0.25,
+            11.25,
+            2.25
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            0.25,
+            13.5,
+            2.25
+          ],
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "name": "glass_shoulder",
+      "from": [
+        5.0,
+        6.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        7.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            2.75,
+            1.75,
+            3.0
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            2.75,
+            3.5,
+            3.0
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            2.75,
+            5.25,
+            3.0
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            5.5,
+            2.75,
+            7.0,
+            3.0
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            2.75,
+            8.75,
+            4.25
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            9.0,
+            2.75,
+            10.5,
+            4.25
+          ],
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

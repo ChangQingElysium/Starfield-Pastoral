@@ -68,6 +68,7 @@
       "motionType": 3,
       "minFishSize": 12,
       "maxFishSize": 48,
+      "isTutorialFish": true,
       "ignoreFishDataRequirements": true
     },
     {
@@ -78,6 +79,7 @@
       "difficulty": 20,
       "motionType": 0,
       "curiosityLureBuff": 0.02,
+      "skipMinigame": true,
       "ignoreFishDataRequirements": true
     },
     {

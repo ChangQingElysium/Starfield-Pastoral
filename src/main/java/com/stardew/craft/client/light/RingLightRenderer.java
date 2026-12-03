@@ -1,6 +1,7 @@
 package com.stardew.craft.client.light;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.client.gingerisland.FlameGuideRenderer;
 import com.stardew.craft.player.PlayerGlowState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,7 +22,7 @@ import java.util.Set;
 @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 public final class RingLightRenderer {
     private static final long REFRESH_NANOS = 33_333_333L;
-    private static volatile Map<Integer, Source> sources = Map.of();
+    private static volatile Map<Object, Source> sources = Map.of();
     private static ClientLevel lastLevel;
     private static long lastRefresh;
 
@@ -40,7 +41,7 @@ public final class RingLightRenderer {
         if (now - lastRefresh < REFRESH_NANOS) return;
         lastRefresh = now;
 
-        Map<Integer, Source> next = new HashMap<>();
+        Map<Object, Source> next = new HashMap<>();
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         for (var player : minecraft.level.players()) {
             int strength = ((PlayerGlowState) player).stardewcraft$getRingLight();
@@ -52,6 +53,15 @@ public final class RingLightRenderer {
             if (previous != null && previous.strength == strength
                     && previous.position.distanceToSqr(position) < 0.0025) source = previous;
             next.put(player.getId(), source);
+        }
+        // Guide sites and player entity IDs are disjoint keys. Keep lights personal to this viewer.
+        FlameGuideRenderer.forEachLight(minecraft.level, partialTick, (site, position) -> {
+            Source previous = sources.get(site);
+            next.put(site, previous != null && previous.position.distanceToSqr(position) < .0625
+                    ? previous : new Source(position, 5));
+        });
+        if (com.stardew.craft.client.gingerisland.LeoMountainFlock.playing()) {
+            next.put("leo_tree_work_light",new Source(new Vec3(35.5,87,-154.7),12));
         }
         if (sources.equals(next)) return;
 

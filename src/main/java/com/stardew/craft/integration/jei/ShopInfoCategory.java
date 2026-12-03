@@ -121,7 +121,6 @@ public final class ShopInfoCategory implements IRecipeCategory<ShopInfoCategory.
     }
 
     public ShopInfoCategory(IGuiHelper guiHelper) {
-        JeiDrawHelper.initGoldIcon(guiHelper);
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
                 ArtisanRecipeCategory.itemStack("stardewcraft:gold_bar"));
         this.title = Component.translatable("stardewcraft.jei.shop_info");
@@ -176,9 +175,9 @@ public final class ShopInfoCategory implements IRecipeCategory<ShopInfoCategory.
         CommonGuiTextures.drawTextureBoxNoShadow(graphics, 0, 0, WIDTH, HEIGHT, 1.0F);
         drawPortrait(graphics, recipe);
         int outputX = recipe.tradeItem().isEmpty() ? OUTPUT_X : TRADE_OUTPUT_X;
-        CommonGuiTextures.drawItemSlot18(graphics, outputX - 1, SLOT_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, outputX - 1, SLOT_Y - 1, 1.0F);
         if (!recipe.tradeItem().isEmpty()) {
-            CommonGuiTextures.drawItemSlot18(graphics, TRADE_X - 1, SLOT_Y - 1, 1.0F);
+            JeiDrawHelper.slot(graphics, TRADE_X - 1, SLOT_Y - 1, 1.0F);
             CommonGuiTextures.drawForwardArrow(graphics, 70, SLOT_Y + 3, 1.0F);
         }
 
@@ -210,18 +209,15 @@ public final class ShopInfoCategory implements IRecipeCategory<ShopInfoCategory.
         }
     }
 
+    /** Shop owner's face at one unit per portrait pixel inside the page's own texture-box frame. */
     private static void drawPortrait(GuiGraphics graphics, DisplayEntry recipe) {
         String portraitKey = JeiPortraitCache.shopIdToPortraitKey(recipe.shopId());
         if (portraitKey == null) return;
         IDrawable portrait = JeiPortraitCache.get(portraitKey);
         if (portrait == null) return;
-        CommonGuiTextures.drawShopPortraitFrame(graphics, PORTRAIT_X, PORTRAIT_Y, 0.5F);
-        graphics.pose().pushPose();
-        graphics.pose().translate(PORTRAIT_X + 5, PORTRAIT_Y + 5, 0);
-        float scale = JeiPortraitCache.DEFAULT_SIZE / 64.0F;
-        graphics.pose().scale(scale, scale, 1.0F);
-        portrait.draw(graphics, 0, 0);
-        graphics.pose().popPose();
+        int frame = JeiPortraitCache.DEFAULT_SIZE + 8;
+        CommonGuiTextures.drawTextureBoxNoShadow(graphics, PORTRAIT_X, PORTRAIT_Y, frame, frame, 1.0F);
+        portrait.draw(graphics, PORTRAIT_X + 4, PORTRAIT_Y + 4);
     }
 
     private static Component quantityText(DisplayEntry recipe) {
@@ -364,7 +360,7 @@ public final class ShopInfoCategory implements IRecipeCategory<ShopInfoCategory.
             for (ShopItemEntry entry : definition.items()) {
                 boolean recipe = entry.itemId().startsWith("recipe:");
                 String rawItemId = recipe ? entry.itemId().substring("recipe:".length()) : entry.itemId();
-                ItemStack stack = resolveShopOutput(rawItemId, recipe);
+                ItemStack stack = com.stardew.craft.gingerisland.ResortBar.stockStack(shopId, resolveShopOutput(rawItemId, recipe));
                 if (stack.isEmpty()) continue;
                 ItemStack trade = entry.requiresTrade()
                         ? ArtisanRecipeCategory.itemStack(entry.tradeItemId()) : ItemStack.EMPTY;

@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/decor/penny/variegated_house_plant/whole",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/variegated_house_plant/whole"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/variegated_house_plant"
+      }
+    }
+  }
+}

@@ -1,12 +1,15 @@
 package com.stardew.craft.secretnote;
 
 import com.stardew.craft.api.v1.secretnote.StardewSecretNoteDefinition;
+import com.stardew.craft.cutscene.server.EventSeenData;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.network.payload.OpenSecretNotePayload;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.quest.QuestManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -48,9 +51,13 @@ public final class SecretNoteService {
     }
 
     public static List<Map.Entry<ResourceLocation, StardewSecretNoteDefinition>> unseenNotes(ServerPlayer player) {
+        return unseenNotes(player, false);
+    }
+
+    private static List<Map.Entry<ResourceLocation, StardewSecretNoteDefinition>> unseenNotes(ServerPlayer player, boolean journal) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         return SecretNoteRegistry.orderedNotes().stream()
-                .filter(entry -> entry.getValue().obtainable())
+                .filter(entry -> entry.getValue().obtainable() && entry.getValue().isJournalScrap() == journal)
                 .filter(entry -> !data.hasSeenSecretNote(entry.getKey().toString()))
                 .toList();
     }
@@ -60,20 +67,34 @@ public final class SecretNoteService {
      * The caller owns the source-specific outer chance.
      */
     public static ItemStack tryCreateUnseenNote(ServerPlayer player, RandomSource random) {
-		if (player == null || random == null) return ItemStack.EMPTY;
-        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (!hasMagnifyingGlass(data)) return ItemStack.EMPTY;
+        return player == null ? ItemStack.EMPTY : tryCreateUnseenNote(player, random, player.blockPosition());
+    }
 
-        List<Map.Entry<ResourceLocation, StardewSecretNoteDefinition>> unseen = unseenNotes(player);
-        int looseNotes = player.getInventory().countItem(ModItems.SECRET_NOTE.get());
+    public static ItemStack tryCreateUnseenNote(ServerPlayer player, RandomSource random, BlockPos source) {
+        return tryCreateFromSource(player, random, 1.0F, source);
+    }
+
+    public static ItemStack tryCreateFromSource(ServerPlayer player, RandomSource random, float sourceChance) {
+        return player == null ? ItemStack.EMPTY : tryCreateFromSource(player, random, sourceChance, player.blockPosition());
+    }
+
+    public static ItemStack tryCreateFromSource(ServerPlayer player, RandomSource random, float sourceChance, BlockPos source) {
+        if (player == null || random == null) return ItemStack.EMPTY;
+        boolean journal = IslandClimate.contains(player.level().dimension(), source);
+        if (!journal && !hasMagnifyingGlass(PlayerDataManager.getPlayerData(player))) return ItemStack.EMPTY;
+        if (sourceChance < 1.0F && random.nextFloat() >= sourceChance) return ItemStack.EMPTY;
+        if (com.stardew.craft.festival.ActiveFestivalHandlers.isParticipant(player)) return ItemStack.EMPTY;
+        List<Map.Entry<ResourceLocation, StardewSecretNoteDefinition>> unseen = unseenNotes(player, journal);
+        var noteItem = journal ? ModItems.JOURNAL_SCRAP.get() : ModItems.SECRET_NOTE.get();
+        int looseNotes = player.getInventory().countItem(noteItem);
         int totalUnseen = unseen.size() - looseNotes;
         if (totalUnseen <= 0) return ItemStack.EMPTY;
 
         int totalNotes = (int) SecretNoteRegistry.orderedNotes().stream()
-                .filter(entry -> entry.getValue().obtainable())
+                .filter(entry -> entry.getValue().obtainable() && entry.getValue().isJournalScrap() == journal)
                 .count();
-		float chance = generationChance(totalUnseen, totalNotes);
-        return random.nextFloat() < chance ? new ItemStack(ModItems.SECRET_NOTE.get()) : ItemStack.EMPTY;
+        float chance = generationChance(totalUnseen, totalNotes);
+        return random.nextFloat() < chance ? new ItemStack(noteItem) : ItemStack.EMPTY;
     }
 
 	static float generationChance(int totalUnseen, int totalNotes) {
@@ -82,31 +103,26 @@ public final class SecretNoteService {
 				+ (FIRST_SECRET_NOTE_CHANCE - LAST_SECRET_NOTE_CHANCE) * fractionRemaining;
 	}
 
-    public static ItemStack tryCreateFromSource(ServerPlayer player, RandomSource random, float sourceChance) {
-		if (player == null || random == null
-				|| !hasMagnifyingGlass(PlayerDataManager.getPlayerData(player))) {
-			return ItemStack.EMPTY;
-		}
-        if (sourceChance < 1.0F && random.nextFloat() >= sourceChance) return ItemStack.EMPTY;
-        return tryCreateUnseenNote(player, random);
-    }
-
-    /** Resolve and consume one generic note, matching SDV Object.checkForAction for (O)79. */
+    /** Choose the lowest missing journal page or a seeded mainland note when the player reads the stack. */
     public static boolean readOne(ServerPlayer player, ItemStack stack) {
-        List<Map.Entry<ResourceLocation, StardewSecretNoteDefinition>> unseen = unseenNotes(player);
+        boolean journal = stack.is(ModItems.JOURNAL_SCRAP.get());
+        var unseen = unseenNotes(player, journal);
         if (unseen.isEmpty()) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                     "stardewcraft.secret_note.none_unseen"));
             return false;
         }
 
-        long seed = player.serverLevel().getSeed()
-                ^ player.getUUID().getMostSignificantBits()
-                ^ player.getUUID().getLeastSignificantBits()
-                ^ (long) unseen.size() * 777L;
-        RandomSource selectionRandom = RandomSource.create(seed);
-        Map.Entry<ResourceLocation, StardewSecretNoteDefinition> selected =
-                unseen.get(selectionRandom.nextInt(unseen.size()));
+        Map.Entry<ResourceLocation, StardewSecretNoteDefinition> selected;
+        if (journal) {
+            selected = unseen.stream().min(java.util.Comparator.comparingInt(entry -> entry.getValue().vanillaNumber())).orElseThrow();
+        } else {
+            long seed = player.serverLevel().getSeed()
+                    ^ player.getUUID().getMostSignificantBits()
+                    ^ player.getUUID().getLeastSignificantBits()
+                    ^ (long) unseen.size() * 777L;
+            selected = unseen.get(RandomSource.create(seed).nextInt(unseen.size()));
+        }
 
         if (!discover(player, selected.getKey(), selected.getValue())) return false;
 
@@ -177,6 +193,7 @@ public final class SecretNoteService {
                 quests.acceptQuest("30", player);
             }
         } else if (definition.vanillaNumber() == 23
+                && !EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), SecretNoteStoryFlags.BEAR_KNOWLEDGE_EVENT)
                 && !quests.hasQuest("29")
                 && !quests.isQuestCompleted("29")) {
             quests.acceptQuest("29", player);

@@ -24,6 +24,7 @@ public final class MineBigSlimeEntity extends StardewMonsterEntity {
     private static final EntityDataAccessor<Integer> COLOR=SynchedEntityData.defineId(MineBigSlimeEntity.class,EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> MOVING=SynchedEntityData.defineId(MineBigSlimeEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ItemStack> HELD=SynchedEntityData.defineId(MineBigSlimeEntity.class,EntityDataSerializers.ITEM_STACK);
+    private static final EntityDataAccessor<Boolean> RECOVERY=SynchedEntityData.defineId(MineBigSlimeEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> HIT=SynchedEntityData.defineId(MineBigSlimeEntity.class,EntityDataSerializers.LONG);
     private final SourceGroundMovement movement=new SourceGroundMovement(this,2,2);
     private int slipperiness=2,stunMilliseconds;private double fallSpeed,lastTrajectoryX,lastTrajectoryZ;
@@ -52,16 +53,18 @@ public final class MineBigSlimeEntity extends StardewMonsterEntity {
         var base=MonsterStatResolver.base(definition,context,random);int area=BigSlimeRules.area(context.floor());var stats=base.combat();
         setInitialHealth(base.initialHealth()*BigSlimeRules.healthMultiplier(area));replaceCombatStats(MonsterStats.builder().damage(stats.getDamage()*BigSlimeRules.damageMultiplier(area)).resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience()*BigSlimeRules.experienceMultiplier(area)).build());
         entityData.set(COLOR,BigSlimeRules.color(area,random));if(BigSlimeRules.holdsCake(area,random))heldItem(MonsterSourceLoot.item("221",1));
-        random.nextBoolean(); // Source consumes this before testing the disabled SC_NO_FOOD task rule.
+        boolean recoveryRoll = random.nextBoolean();
+        entityData.set(RECOVERY, recoveryRoll && context.floor() > 120);
     }
-    @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(COLOR,0xff8a2be2);this.entityData.define(MOVING,false);this.entityData.define(HELD,ItemStack.EMPTY);this.entityData.define(HIT,-100L);}
+    @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(COLOR,0xff8a2be2);this.entityData.define(MOVING,false);this.entityData.define(HELD,ItemStack.EMPTY);this.entityData.define(RECOVERY,false);this.entityData.define(HIT,-100L);}
     public int color(){return entityData.get(COLOR);}
     public boolean moving(){return entityData.get(MOVING);}
     public ItemStack heldItem(){return entityData.get(HELD);}
+    public boolean recoveryCandidate() { return entityData.get(RECOVERY); }
     public void heldItem(ItemStack item){entityData.set(HELD,item.copy());if(item.isEmpty())getPersistentData().remove("StardewMonsterHeldLoot");else getPersistentData().putString("StardewMonsterHeldLoot",net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).toString());}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public void stunFor(int ms){stunMilliseconds=Math.max(stunMilliseconds,ms);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(com.stardew.craft.effect.ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(com.stardew.craft.effect.ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,121));
         var target=level().getNearestPlayer(getX(),getY(),getZ(),128,e->e instanceof Player p&&valid(p));setTarget(target);double x=getX(),z=getZ();movement.slipperiness(slipperiness);
@@ -83,7 +86,7 @@ public final class MineBigSlimeEntity extends StardewMonsterEntity {
                 var type=context.floor()>79?com.stardew.craft.entity.ModEntities.SLUDGE.get():context.floor()>39?com.stardew.craft.entity.ModEntities.FROST_JELLY.get():com.stardew.craft.entity.ModEntities.GREEN_SLIME.get();var child=type.create(level);if(child==null)continue;
                 child.moveTo(getX(),getY(),getZ(),getYRot(),0);
                 // A normal constructor, not the breeding/offspring-color constructor.
-                child.initialize(new MonsterSpawnContext(context.floor()>120?MonsterSpawnContext.Source.SKULL_CAVERN:MonsterSpawnContext.Source.ORDINARY_MINE,context.floor(),context.bottomReached(),context.generation()));
+                child.initialize(new MonsterSpawnContext(context.source(),context.floor(),context.bottomReached(),context.generation(),context.wing()));
                 double dx=(int)lastTrajectoryX/8+random.nextInt(-2,3),dz=(int)lastTrajectoryZ/8+random.nextInt(-2,3);float scale=.75F+random.nextInt(-5,10)/100F;child.fromBigSlime(scale,dx,dz);MonsterFactory.addOffspring(level,child);
             }
         }}
@@ -96,6 +99,6 @@ public final class MineBigSlimeEntity extends StardewMonsterEntity {
     @Override protected void tickDeath(){super.tickDeath();if(deathTime==2)splash(-.5,0,false);if(deathTime==4)splash(.5,0,false);if(deathTime==6)splash(0,-.5,true);}
     @Override protected SoundEvent getHurtSound(DamageSource source){return ModSounds.MONSTER_BAT_HIT.get();}
     @Override protected SoundEvent getDeathSound(){return ModSounds.SLIMEDEAD.get();}
-    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.putInt("BigSlimeColor",color());if(!heldItem().isEmpty())t.put("BigSlimeHeld",PortItemStacks.save(heldItem(), level().registryAccess()));t.put("BigSlimeMovement",movement.save());t.putInt("BigSlimeSlip",slipperiness);t.putInt("BigSlimeStun",stunMilliseconds);t.putDouble("BigSlimeTrajectoryX",lastTrajectoryX);t.putDouble("BigSlimeTrajectoryZ",lastTrajectoryZ);t.putBoolean("BigSlimeSplit",splitPrepared);}
-    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);entityData.set(COLOR,t.getInt("BigSlimeColor"));heldItem(t.contains("BigSlimeHeld")?PortItemStacks.parseOptional(level().registryAccess(),t.getCompound("BigSlimeHeld")):ItemStack.EMPTY);movement.load(t.getCompound("BigSlimeMovement"));slipperiness=t.contains("BigSlimeSlip")?t.getInt("BigSlimeSlip"):2;stunMilliseconds=t.getInt("BigSlimeStun");lastTrajectoryX=t.getDouble("BigSlimeTrajectoryX");lastTrajectoryZ=t.getDouble("BigSlimeTrajectoryZ");splitPrepared=t.getBoolean("BigSlimeSplit");}
+    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.putInt("BigSlimeColor",color());if(!heldItem().isEmpty())t.put("BigSlimeHeld",PortItemStacks.save(heldItem(), level().registryAccess()));t.putBoolean("BigSlimeRecovery",recoveryCandidate());t.put("BigSlimeMovement",movement.save());t.putInt("BigSlimeSlip",slipperiness);t.putInt("BigSlimeStun",stunMilliseconds);t.putDouble("BigSlimeTrajectoryX",lastTrajectoryX);t.putDouble("BigSlimeTrajectoryZ",lastTrajectoryZ);t.putBoolean("BigSlimeSplit",splitPrepared);}
+    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);entityData.set(COLOR,t.getInt("BigSlimeColor"));heldItem(t.contains("BigSlimeHeld")?PortItemStacks.parseOptional(level().registryAccess(),t.getCompound("BigSlimeHeld")):ItemStack.EMPTY);entityData.set(RECOVERY,t.getBoolean("BigSlimeRecovery"));movement.load(t.getCompound("BigSlimeMovement"));slipperiness=t.contains("BigSlimeSlip")?t.getInt("BigSlimeSlip"):2;stunMilliseconds=t.getInt("BigSlimeStun");lastTrajectoryX=t.getDouble("BigSlimeTrajectoryX");lastTrajectoryZ=t.getDouble("BigSlimeTrajectoryZ");splitPrepared=t.getBoolean("BigSlimeSplit");}
 }

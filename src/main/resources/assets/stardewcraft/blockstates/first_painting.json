@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:event/leah/painting/first_painting"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:event/leah/painting/first_painting",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:event/leah/painting/first_painting",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:event/leah/painting/first_painting",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    }
+  }
+}

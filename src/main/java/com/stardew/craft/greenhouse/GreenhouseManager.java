@@ -114,8 +114,7 @@ public class GreenhouseManager extends SavedData {
         if (Boolean.TRUE.equals(repairedByOwner.get(ownerUUID))) {
             var existing = GreenhouseBuildings.findForFarm(farmLevel, farm.getInstanceId());
             if (existing != null) {
-                // Repair completion is also the recovery path for old saves and moved
-                // greenhouses whose outdoor trigger was lost. Reassert it every time.
+                // Repair completion also recovers the authored entrance in older saves.
                 GreenhouseBuildings.ensurePortal(farmLevel, existing);
                 return;
             }

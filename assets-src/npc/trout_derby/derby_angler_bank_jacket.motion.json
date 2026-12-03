@@ -1,0 +1,14 @@
+{
+  "intervalMin": 4,
+  "intervalMax": 6,
+  "durationMin": 0.1,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "animation.derby_angler_bank_jacket.idle",
+    "animation.derby_angler_bank_jacket.reel",
+    "animation.derby_angler_bank_jacket.blink"
+  ]
+}

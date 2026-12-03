@@ -512,132 +512,260 @@
       "model": "stardewcraft:block/mine/architecture/desert/elevator_button",
       "y": 270
     },
-    "facing=north,part=main,section=0,theme=earth_dark": {
+    "facing=north,part=main,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 0
     },
-    "facing=north,part=main,section=1,theme=earth_dark": {
+    "facing=north,part=main,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 0
+    },
+    "facing=north,part=main,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 0
     },
-    "facing=north,part=main,section=2,theme=earth_dark": {
+    "facing=north,part=main,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 0
+    },
+    "facing=north,part=main,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 0
     },
-    "facing=north,part=main,section=3,theme=earth_dark": {
+    "facing=north,part=main,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 0
+    },
+    "facing=north,part=main,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 0
     },
-    "facing=north,part=extension,section=0,theme=earth_dark": {
+    "facing=north,part=main,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 0
+    },
+    "facing=north,part=extension,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 0
     },
-    "facing=north,part=extension,section=1,theme=earth_dark": {
+    "facing=north,part=extension,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 0
+    },
+    "facing=north,part=extension,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 0
     },
-    "facing=north,part=extension,section=2,theme=earth_dark": {
+    "facing=north,part=extension,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 0
+    },
+    "facing=north,part=extension,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 0
     },
-    "facing=north,part=extension,section=3,theme=earth_dark": {
+    "facing=north,part=extension,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 0
+    },
+    "facing=north,part=extension,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 0
     },
-    "facing=east,part=main,section=0,theme=earth_dark": {
+    "facing=north,part=extension,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 0
+    },
+    "facing=east,part=main,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 90
     },
-    "facing=east,part=main,section=1,theme=earth_dark": {
+    "facing=east,part=main,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 90
+    },
+    "facing=east,part=main,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 90
     },
-    "facing=east,part=main,section=2,theme=earth_dark": {
+    "facing=east,part=main,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 90
+    },
+    "facing=east,part=main,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 90
     },
-    "facing=east,part=main,section=3,theme=earth_dark": {
+    "facing=east,part=main,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 90
+    },
+    "facing=east,part=main,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 90
     },
-    "facing=east,part=extension,section=0,theme=earth_dark": {
+    "facing=east,part=main,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 90
+    },
+    "facing=east,part=extension,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 90
     },
-    "facing=east,part=extension,section=1,theme=earth_dark": {
+    "facing=east,part=extension,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 90
+    },
+    "facing=east,part=extension,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 90
     },
-    "facing=east,part=extension,section=2,theme=earth_dark": {
+    "facing=east,part=extension,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 90
+    },
+    "facing=east,part=extension,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 90
     },
-    "facing=east,part=extension,section=3,theme=earth_dark": {
+    "facing=east,part=extension,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 90
+    },
+    "facing=east,part=extension,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 90
     },
-    "facing=south,part=main,section=0,theme=earth_dark": {
+    "facing=east,part=extension,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 90
+    },
+    "facing=south,part=main,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 180
     },
-    "facing=south,part=main,section=1,theme=earth_dark": {
+    "facing=south,part=main,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 180
+    },
+    "facing=south,part=main,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 180
     },
-    "facing=south,part=main,section=2,theme=earth_dark": {
+    "facing=south,part=main,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 180
+    },
+    "facing=south,part=main,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 180
     },
-    "facing=south,part=main,section=3,theme=earth_dark": {
+    "facing=south,part=main,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 180
+    },
+    "facing=south,part=main,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 180
     },
-    "facing=south,part=extension,section=0,theme=earth_dark": {
+    "facing=south,part=main,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 180
+    },
+    "facing=south,part=extension,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 180
     },
-    "facing=south,part=extension,section=1,theme=earth_dark": {
+    "facing=south,part=extension,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 180
+    },
+    "facing=south,part=extension,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 180
     },
-    "facing=south,part=extension,section=2,theme=earth_dark": {
+    "facing=south,part=extension,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 180
+    },
+    "facing=south,part=extension,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 180
     },
-    "facing=south,part=extension,section=3,theme=earth_dark": {
+    "facing=south,part=extension,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 180
+    },
+    "facing=south,part=extension,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 180
     },
-    "facing=west,part=main,section=0,theme=earth_dark": {
+    "facing=south,part=extension,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 180
+    },
+    "facing=west,part=main,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 270
     },
-    "facing=west,part=main,section=1,theme=earth_dark": {
+    "facing=west,part=main,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 270
+    },
+    "facing=west,part=main,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 270
     },
-    "facing=west,part=main,section=2,theme=earth_dark": {
+    "facing=west,part=main,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 270
+    },
+    "facing=west,part=main,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 270
     },
-    "facing=west,part=main,section=3,theme=earth_dark": {
+    "facing=west,part=main,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 270
+    },
+    "facing=west,part=main,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
       "y": 270
     },
-    "facing=west,part=extension,section=0,theme=earth_dark": {
+    "facing=west,part=main,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
+      "y": 270
+    },
+    "facing=west,part=extension,section=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator",
       "y": 270
     },
-    "facing=west,part=extension,section=1,theme=earth_dark": {
+    "facing=west,part=extension,section=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+      "y": 270
+    },
+    "facing=west,part=extension,section=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_middle",
       "y": 270
     },
-    "facing=west,part=extension,section=2,theme=earth_dark": {
+    "facing=west,part=extension,section=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_middle",
+      "y": 270
+    },
+    "facing=west,part=extension,section=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_upper",
       "y": 270
     },
-    "facing=west,part=extension,section=3,theme=earth_dark": {
+    "facing=west,part=extension,section=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_upper",
+      "y": 270
+    },
+    "facing=west,part=extension,section=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine/architecture/earth_dark/elevator_button",
+      "y": 270
+    },
+    "facing=west,part=extension,section=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine/architecture/danger_shale/elevator_button",
       "y": 270
     },
     "facing=north,part=main,section=0,theme=frost_dark": {

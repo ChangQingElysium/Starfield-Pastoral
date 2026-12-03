@@ -24,13 +24,19 @@ public final class LivestockShop {
         var tag=snapshot(player);PacketDistributor.sendToPlayer(player,new LivestockShopPayload(tag));return tag.getUUID("Nonce");
     }
     private static CompoundTag snapshot(ServerPlayer player) {
+        return snapshot(player, false);
+    }
+    public static void showPhonePrices(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new LivestockShopPayload(snapshot(player, true)));
+    }
+    private static CompoundTag snapshot(ServerPlayer player, boolean phone) {
         var server = player.serverLevel().getServer(); LivestockService.recover(server);
         var buildings = BuildingWorldData.get(server); var animals = LivestockWorldData.get(server);
         var rows = new ListTag(); var ids = new HashSet<UUID>();
         for (var snapshot : buildings.all()) {
             if (!PrefabDefinitions.available(snapshot) || !BuildingService.canManage(player, snapshot)) continue;
             if (snapshot.phase() != BuildingRecord.Phase.READY && snapshot.phase() != BuildingRecord.Phase.UPGRADING) continue;
-            if (buildings.transfer(snapshot.id()) != null) continue;
+            if (LivestockHomes.suspended(buildings, snapshot)) continue;
             var level = LivestockService.level(server, snapshot); if (level == null) continue;
             LivestockHomes.load(level, LivestockHomes.bounds(snapshot));
             if (snapshot.mode() == BuildingRecord.Mode.SELF_BUILT) BuildingResidence.refresh(level, snapshot);
@@ -41,9 +47,16 @@ public final class LivestockShop {
             row.putString("BuildingName",home.displayName()); row.putString("Family", home.family().toString()); row.putInt("Tier", home.tier()); row.putInt("Used", animals.occupancy(home.id())); row.putInt("Capacity", LivestockHomes.capacity(level,home));
             LivestockHomes.describe(row,level,home);rows.add(row); ids.add(home.id());
         }
-        UUID nonce = UUID.randomUUID();
-        SESSIONS.put(player.getUUID(), new Session(nonce, server.getTickCount() + 6000L, ids,com.stardew.craft.animal.model.FarmAnimalDefinitions.generation()));
-        var tag = new CompoundTag(); tag.putUUID("Nonce", nonce); tag.put("Homes", rows);
+        var tag = new CompoundTag();
+        if (phone) {
+            SESSIONS.remove(player.getUUID());
+            tag.putBoolean("PhonePrices", true);
+        } else {
+            UUID nonce = UUID.randomUUID();
+            SESSIONS.put(player.getUUID(), new Session(nonce, server.getTickCount() + 6000L, ids,com.stardew.craft.animal.model.FarmAnimalDefinitions.generation()));
+            tag.putUUID("Nonce", nonce);
+        }
+        tag.put("Homes", rows);
         tag.putInt("Money", PlayerStardewDataAPI.getMoney(player));
         var catalog=new ListTag();
         for(var species:LivestockSpecies.values()) if(species.known() && species.price()>=0) {
@@ -76,7 +89,7 @@ public final class LivestockShop {
         boolean requiredBuilt = session.homes.stream().map(buildings::find)
                 .anyMatch(b -> b != null && LivestockHomes.accepts(b, species) && b.tier() >= species.minimumTier());
         if (!requiredBuilt) return "unavailable";
-        if (buildings.transfer(home.id()) != null) return "unavailable";
+        if (LivestockHomes.suspended(buildings, home)) return "unavailable";
         var level = LivestockService.level(server, home); if (level == null) return "unavailable";
         LivestockHomes.load(level, LivestockHomes.bounds(home));
         if (home.mode() == BuildingRecord.Mode.SELF_BUILT) BuildingResidence.refresh(level, home);

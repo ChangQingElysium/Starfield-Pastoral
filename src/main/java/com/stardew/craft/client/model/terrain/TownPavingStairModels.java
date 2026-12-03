@@ -23,7 +23,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -74,7 +73,7 @@ public final class TownPavingStairModels {
         return new BakedQuad(vertices, source.getTintIndex(), source.getDirection(), target, source.isShade(), source.hasAmbientOcclusion());
     }
 
-    private static final class Seasonal extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final TextureAtlasSprite[][] materials;
         private final List<List<List<BakedQuad>>> quads;
         Seasonal(BakedModel original, TextureAtlasSprite[][] materials) {
@@ -98,9 +97,9 @@ public final class TownPavingStairModels {
             return quads.get(TerrainSeasonTextures.currentTextureSet()).get(side == null ? 6 : side.ordinal());
         }
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                RandomSource random, ModelData data, @Nullable RenderType type) { return getQuads(state, side, random); }
+                RandomSource random, ModelData data, @Nullable RenderType type) { return quads.get(season(data)).get(side == null ? 6 : side.ordinal()); }
         @Override public TextureAtlasSprite getParticleIcon() { return materials[TerrainSeasonTextures.currentTextureSet()][1]; }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return materials[season(data)][1]; }
         @Override public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
             getTransforms().getTransform(context).apply(left, pose); return this;
         }

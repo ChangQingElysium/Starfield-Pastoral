@@ -30,8 +30,20 @@ public final class SlingshotRenderer {
     public static void renderHeld(net.minecraft.world.entity.LivingEntity entity,ItemStack item,ItemDisplayContext context,boolean left,
                                   PoseStack stack,MultiBufferSource buffers,int light){
         var mc=Minecraft.getInstance();float partial=com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false);
+        if (com.stardew.craft.client.festival.FairGalleryInput.holding(entity)) {
+            renderHeld(entity, item, context, left, stack, buffers, light,
+                    com.stardew.craft.client.festival.FairGalleryInput.drawAmount(entity, partial),
+                    com.stardew.craft.client.festival.FairGalleryInput.drawing(entity), ModItems.STONE.toStack());
+            return;
+        }
         float draw=SlingshotPresentation.draw(entity,item,partial);
         boolean drawing=SlingshotPresentation.isDrawing(entity,item);
+        renderHeld(entity,item,context,left,stack,buffers,light,draw,drawing,
+                drawing ? SlingshotItem.ammunition(entity.getUseItem()) : ItemStack.EMPTY);
+    }
+    public static void renderHeld(net.minecraft.world.entity.LivingEntity entity, ItemStack item, ItemDisplayContext context, boolean left,
+                                  PoseStack stack, MultiBufferSource buffers, int light, float draw, boolean drawing, ItemStack ammo) {
+        var mc=Minecraft.getInstance();
         var slingshot=(SlingshotItem)item.getItem();
         String weaponId=slingshot.getWeaponId();
         float anchorX=slingshot.isMaster()?2.84f:4.25f;
@@ -50,7 +62,6 @@ public final class SlingshotRenderer {
         baked(item,weaponId,"frame",frame,stack,buffers,light);baked(item,weaponId,"pouch",pouch,stack,buffers,light);
         var out=buffers.getBuffer(RenderType.entityCutoutNoCull(id("textures/item/weapon/"+weaponId+".png")));
         for(int side:new int[]{-1,1})band(new Vector3f(8+side*anchorX,anchorY,8.5f),new Vector3f(8+side,anchorY,8.5f+7*draw),stack,out,light);
-        ItemStack ammo=SlingshotItem.ammunition(drawing?entity.getUseItem():item);
         if(drawing&&!ammo.isEmpty()){
             // Reuse the item's extruded sprite, above the pouch lip. FIXED applies
             // each item's display scale and previously buried small sprites inside the leather.

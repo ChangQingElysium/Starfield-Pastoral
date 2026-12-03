@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+  "textures": {
+    "1": "stardewcraft:block/ginger_island/gourmand_hanging_globe_1_pulse1",
+    "particle": "stardewcraft:block/ginger_island/gourmand_light_particle"
+  }
+}

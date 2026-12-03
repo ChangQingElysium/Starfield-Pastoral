@@ -1,0 +1,8 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+    "particle": "stardewcraft:block/event/haley/glass_particle"
+  },
+  "elements": []
+}

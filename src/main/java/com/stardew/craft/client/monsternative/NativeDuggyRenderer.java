@@ -29,7 +29,7 @@ import com.stardew.craft.port.PortVertex;
 @SuppressWarnings({"null", "removal"})
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class NativeDuggyRenderer extends EntityRenderer<MineDuggyEntity> {
-    private static final String[] VARIANTS = {"duggy"};
+    private static final String[] VARIANTS = {"duggy","magma_duggy"};
     private static volatile java.util.Map<String, NativeNpcModel> loaded = java.util.Map.of();
     private NativeNpcModel posedModel;
     private final java.util.Map<MineDuggyEntity,NativeDuggyPlayback> motions=new java.util.WeakHashMap<>();
@@ -37,6 +37,7 @@ public final class NativeDuggyRenderer extends EntityRenderer<MineDuggyEntity> {
     private final Matrix3f normalMatrix = new Matrix3f();
     public NativeDuggyRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = 0; }
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.MAGMA_DUGGY.get(), NativeDuggyRenderer::new);
         event.registerEntityRenderer(ModEntities.DUGGY.get(), NativeDuggyRenderer::new);
     }
     @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
@@ -68,7 +69,7 @@ public final class NativeDuggyRenderer extends EntityRenderer<MineDuggyEntity> {
                 for (var v : quad.vertices()) finite(v, 5);
             }
             for (String suffix : new String[]{"warning","emerge","attack","retreat","hit","death"}) {
-                var clip = model.clips().get("animation.duggy." + suffix);
+                var clip = model.clips().get("animation." + variant + "." + suffix);
                 if (clip == null || !Double.isFinite(clip.length()) || clip.length() <= 0) throw new IllegalArgumentException("Missing/invalid " + suffix);
                 for (var track : clip.tracks()) {
                     if (track.bone() < 0 || track.bone() >= model.bones().size() || track.keys().isEmpty()
@@ -98,13 +99,13 @@ public final class NativeDuggyRenderer extends EntityRenderer<MineDuggyEntity> {
     private static ResourceLocation texture(String variant) {
         return new ResourceLocation(StardewCraft.MODID, "textures/entity/monster_native/" + variant + ".png");
     }
-    @Override public ResourceLocation getTextureLocation(MineDuggyEntity entity) { return texture("duggy"); }
+    @Override public ResourceLocation getTextureLocation(MineDuggyEntity entity) { return texture(entity.variantId()); }
     @Override public void render(MineDuggyEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
-        var model = loaded.get("duggy");
+        var model = loaded.get(entity.variantId());
         if (model == null || entity.isInvisible()) return;
         if (posedModel != model) { posedModel=model;motions.clear(); }
-        var motion=motions.computeIfAbsent(entity,e->new NativeDuggyPlayback(model));
+        var motion=motions.computeIfAbsent(entity,e->new NativeDuggyPlayback(model,entity.variantId()));
         motion.sample((entity.level().getGameTime()+(double)partialTick)/20.,entity.cursor(partialTick),entity.hitTime(partialTick),
                 entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
         var matrices=motion.pose().matrices();

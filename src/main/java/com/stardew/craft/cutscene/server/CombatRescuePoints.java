@@ -93,26 +93,20 @@ public final class CombatRescuePoints {
             25.8D, 45.2D, -13.5D, 120.0F, 25.0F,
             "clinic: wide view of pillow, Harvey and bedside exit");
 
-    /*
-     * IslandSouth — Minecraft captures have not been supplied.
-     *
-     * These fallbacks preserve the relative arrangement of the original SDV
-     * tile event (farmer 13,33; rescuer 15,33; viewport centred on 13,33) only
-     * for authoring/debug. Normal gameplay refuses to start this scene until
-     * all three statuses are changed to AUTHOR_CONFIRMED.
-     */
-    public static final Point I01 = pending(
+    // IslandSouth (13,33), (15,33). The straight projection from the authored
+    // dock lands in shallow water. Both resort variants share dry sand three blocks inland.
+    public static final Point I01 = confirmed(
             "I01", Role.PLAYER, ModDimensions.STARDEW_VALLEY,
-            13.0D, 64.0D, 33.0D, 0.0F, 0.0F,
-            "PENDING: SDV IslandSouth farmer tile fallback, not a Minecraft capture");
-    public static final Point I02 = pending(
+            167.5D, 60.0D, 1909.5D, 0.0F, 0.0F,
+            "South beach, west of the dock");
+    public static final Point I02 = confirmed(
             "I02", Role.RESCUER, ModDimensions.STARDEW_VALLEY,
-            15.0D, 64.0D, 33.0D, 90.0F, 0.0F,
-            "PENDING: SDV IslandSouth rescuer tile fallback, not a Minecraft capture");
-    public static final Point I03 = pending(
+            169.5D, 60.0D, 1909.5D, 90.0F, 0.0F,
+            "Two blocks east of the farmer, facing west");
+    public static final Point I03 = confirmed(
             "I03", Role.CAMERA, ModDimensions.STARDEW_VALLEY,
-            13.0D, 66.0D, 37.0D, 180.0F, 20.0F,
-            "PENDING: provisional camera looking at I01/I02, must be recaptured");
+            168.5D, 62.7D, 1914.5D, 180.0F, 22.0F,
+            "From the water towards the farmer and rescuer");
 
     // Desert festival D01 came from the user's point-wand export and has no NPC event.
     public static final Point D01 = confirmed(
@@ -156,20 +150,6 @@ public final class CombatRescuePoints {
             String note
     ) {
         return new Point(id, role, dimension, x, y, z, yaw, pitch, Status.AUTHOR_CONFIRMED, note);
-    }
-
-    private static Point pending(
-            String id,
-            Role role,
-            ResourceKey<Level> dimension,
-            double x,
-            double y,
-            double z,
-            float yaw,
-            float pitch,
-            String note
-    ) {
-        return new Point(id, role, dimension, x, y, z, yaw, pitch, Status.PENDING_AUTHORING, note);
     }
 
     private static Map<String, Point> indexAll() {

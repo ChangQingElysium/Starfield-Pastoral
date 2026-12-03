@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 import javax.annotation.Nonnull;
 
-/** Generic (O)79 secret note; its concrete number is resolved only when used. */
+/** Unnumbered letters resolve their page on use. The creative catalogue also supplies bound mainland notes. */
 public final class SecretNoteItem extends Item implements IStardewItem {
     private static final String TAG_DISPLAY_NUMBER = "SecretNoteDisplayNumber";
     private static final int CREATIVE_VARIANT_MODEL_BASE = 31_000;
@@ -35,7 +35,7 @@ public final class SecretNoteItem extends Item implements IStardewItem {
 
     @Override
     public int getSellPrice(ItemStack stack) {
-        return -1;
+        return stack.is(ModItems.JOURNAL_SCRAP.get()) ? 1 : -1;
     }
 
     public static ItemStack createCreativeVariant(int displayNumber) {
@@ -59,6 +59,7 @@ public final class SecretNoteItem extends Item implements IStardewItem {
     }
 
     public static int getBoundDisplayNumber(ItemStack stack) {
+        if (stack.is(ModItems.JOURNAL_SCRAP.get())) return -1;
         var tag = PortItemData.getOrDefault(stack, DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         int displayNumber = tag.contains(TAG_DISPLAY_NUMBER) ? tag.getInt(TAG_DISPLAY_NUMBER) : -1;
         if (displayNumber >= FIRST_DISPLAY_NOTE && displayNumber <= LAST_DISPLAY_NOTE) {
@@ -78,12 +79,17 @@ public final class SecretNoteItem extends Item implements IStardewItem {
         return displayNumber > 0 ? "note=" + displayNumber : "note=unbound";
     }
 
+    public static Component pageTitle(int displayNumber) {
+        int journalIndex = com.stardew.craft.api.v1.secretnote.StardewSecretNoteDefinition.JOURNAL_INDEX;
+        return displayNumber >= journalIndex
+                ? Component.translatable("stardewcraft.journal_scrap.title", displayNumber - journalIndex)
+                : Component.translatable("stardewcraft.secret_note.title", displayNumber);
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         int displayNumber = getBoundDisplayNumber(stack);
-        return displayNumber > 0
-                ? Component.translatable("stardewcraft.secret_note.title", displayNumber)
-                : super.getName(stack);
+        return displayNumber > 0 ? pageTitle(displayNumber) : super.getName(stack);
     }
 
     @Override

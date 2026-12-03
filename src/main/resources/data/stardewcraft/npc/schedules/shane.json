@@ -1,10 +1,52 @@
 {
+  "DesertFestival_3": {
+    "600": "animalshop @shane_green_rain_family 0",
+    "900": "desert @desert_festival_visit_shane 2 dialogue:source:Strings/1_6_Strings:DesertFestival_Shane",
+    "2430": "animalshop @shane_animalshop_sleep 2"
+  },
+  "marriage_DesertFestival_3": {
+    "800": "desert @desert_festival_visit_shane 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.shane.desertfestival_shane_marriage",
+    "2430": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "animalshop @shane_animalshop_room 2 dialogue:stardewcraft.npc.schedule.shane.marriage_mon.000",
+    "1100": "forest @shane_animalshop_outside 2 dialogue:stardewcraft.npc.schedule.shane.marriage_mon.001",
+    "1700": "farmhouse 0 0 0"
+  },
+  "marriage_Fri": {
+    "_condition": "MAIL shanePK",
+    "_fallback": "marriage_Fri_normal",
+    "830": "town @abigail_town_stay 2 shane_drink dialogue:stardewcraft.npc.schedule.shane.marriage_fri.000",
+    "1300": "seedshop @harvey_seedshop_browse 2 dialogue:stardewcraft.npc.schedule.shane.marriage_fri.001",
+    "1700": "saloon @saloon_arcade_front 0 dialogue:stardewcraft.npc.schedule.shane.marriage_fri.003",
+    "2200": "farmhouse 0 0 0"
+  },
+  "marriage_Fri_normal": {
+    "830": "town @abigail_town_stay 2 shane_drink dialogue:stardewcraft.npc.schedule.shane.marriage_fri.000",
+    "1300": "seedshop @harvey_seedshop_browse 2 dialogue:stardewcraft.npc.schedule.shane.marriage_fri.001",
+    "1700": "saloon @shane_saloon_drink 2 shane_drink dialogue:stardewcraft.npc.schedule.shane.marriage_fri.002",
+    "2200": "farmhouse 0 0 0"
+  },
+  "marriage_Sun": {
+    "_condition": "MAIL saloonSportsRoom",
+    "830": "town @abigail_town_stay 2 shane_drink dialogue:stardewcraft.npc.schedule.shane.marriage_fri.000",
+    "1000": "saloon @shane_saloon_sports 0 dialogue:stardewcraft.npc.schedule.shane.marriage_sun.000",
+    "1500": "saloon @sam_schedule_21 0 dialogue:stardewcraft.npc.schedule.shane.marriage_sun.001",
+    "2000": "farmhouse 0 0 0"
+  },
   "npc_id": "shane",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
 
+  "winter_15": {
+    "700": "animalshop @shane_green_rain_family 0",
+    "1100": "animalshop @shane_animalshop_room 0",
+    "1500": "beach @night_market_day1_shane 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.shane",
+    "2300": "animalshop @shane_animalshop_sleep 1 shane_sleep"
+  },
+
   "GreenRain": {
-    "610": "animalshop @shane_animalshop_room 0"
+    "610": "animalshop @shane_green_rain_family 3"
   },
 
   "rain": {
@@ -14,14 +56,23 @@
   },
 
   "Sat": {
-    "700": "animalshop @shane_animalshop_outside 0",
+    "700": "animalshop @shane_green_rain_family 0",
     "1200": "seedshop @shane_seedshop_browse 0",
     "1700": "saloon @shane_saloon_drink 1",
     "2300": "animalshop @shane_animalshop_sleep 2"
   },
 
   "Sun": {
-    "700": "animalshop @shane_animalshop_outside 0",
+    "_condition": "MAIL saloonSportsRoom",
+    "_fallback": "Sun_normal",
+    "700": "animalshop @shane_green_rain_family 0",
+    "1000": "saloon @shane_saloon_sports 0 dialogue:stardewcraft.npc.schedule.shane.marriage_sun.000",
+    "1500": "saloon @shane_saloon_drink 2 shane_drink",
+    "2400": "animalshop @shane_animalshop_sleep 2"
+  },
+
+  "Sun_normal": {
+    "700": "animalshop @shane_green_rain_family 0",
     "1100": "animalshop @shane_animalshop_chickens 2",
     "1450": "animalshop @shane_animalshop_room 0",
     "1800": "saloon @shane_saloon_drink 1",
@@ -36,7 +87,7 @@
 
   "default": {
     "900": "animalshop @shane_animalshop_outside 0",
-    "1000": "animalshop @shane_animalshop_outside 0",
+    "1000": "animalshop @shane_green_rain_family 0",
     "1100": "animalshop @shane_animalshop_chickens 2",
     "1200": "animalshop @shane_animalshop_room 0",
     "1400": "saloon @shane_saloon_seat 1",

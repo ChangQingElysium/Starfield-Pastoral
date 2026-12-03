@@ -194,7 +194,7 @@ class TemplateModelStateTest {
     @Test void shapedTerrainSourceQueriesCanReenterTheCache() throws Exception {
         BlockState state = Blocks.STONE.defaultBlockState();
         ModelData data = ModelData.builder().with(ShapedMaterialContext.PROPERTY,
-                new ShapedMaterialContext(BlockPos.ZERO, List.of())).build();
+                new ShapedMaterialContext(BlockPos.ZERO, 0, List.of())).build();
         BakedModel[] model = new BakedModel[1];
         boolean[] querying = {false};
         BakedModel source = queryingModel(state, () -> {

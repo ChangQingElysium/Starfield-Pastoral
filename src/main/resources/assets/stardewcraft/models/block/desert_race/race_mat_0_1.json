@@ -1,0 +1,34 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/desert_race/race_mat_and_bag",
+  "particle": "stardewcraft:block/desert_race/race_mat_particle"
+ },
+ "elements": [
+  {
+   "name": "席面_0_1",
+   "from": [
+    0,
+    0.125,
+    0
+   ],
+   "to": [
+    16,
+    0.125,
+    16
+   ],
+   "faces": {
+    "up": {
+     "texture": "#art",
+     "uv": [
+      6.375,
+      0.0,
+      8.375,
+      2.0
+     ]
+    }
+   }
+  }
+ ]
+}

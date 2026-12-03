@@ -44,7 +44,7 @@ public final class WakeUpEventScheduler {
      * event whose preconditions pass and queues it (dedup).
      */
     public static void enqueueAtNightSettlement(ServerPlayer player) {
-        enqueueEligible(player, true);
+        enqueueEligible(player);
     }
 
     /**
@@ -57,15 +57,14 @@ public final class WakeUpEventScheduler {
      */
     public static void syncOnLogin(ServerPlayer player) {
         if (player == null) return;
-        enqueueEligible(player, false);
+        enqueueEligible(player);
         dispatchNext(player);
     }
 
-    private static void enqueueEligible(ServerPlayer player, boolean allowBackfill) {
+    private static void enqueueEligible(ServerPlayer player) {
         if (player == null) return;
-        if (allowBackfill) {
-            com.stardew.craft.sewer.SewerService.backfillRustyKeyWakeUpEligibility(player);
-        }
+        com.stardew.craft.npc.runtime.NpcMarriage.prepareNpcWeddingMorning(player);
+        com.stardew.craft.sewer.SewerService.updateRustyKeyEligibility(player);
 
         ServerLevel level = player.serverLevel();
         WakeUpEventQueueData queue = WakeUpEventQueueData.get(level);
@@ -83,7 +82,9 @@ public final class WakeUpEventScheduler {
                 .toList();
 
         for (EventData event : candidates) {
-            if (seen.hasSeen(uuid, event.id())) continue;
+            if (com.stardew.craft.farm.GrandpaEvaluation.isDream(event.id())) {
+                if (!com.stardew.craft.farm.GrandpaEvaluation.dreamDue(player, event.id())) continue;
+            } else if (seen.hasSeen(uuid, event.id()) && !com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(event.id())) continue;
             if (!ServerPreconditionEvaluator.evaluate(player, level, event.preconditions())) continue;
             if (queue.enqueueUnique(uuid, event.id())) {
                 LOGGER.info("[WAKE_UP] Queued event '{}' for player {}", event.id(), player.getName().getString());
@@ -103,9 +104,19 @@ public final class WakeUpEventScheduler {
         WakeUpEventQueueData queue = WakeUpEventQueueData.get(level);
         UUID uuid = player.getUUID();
 
+        if (WeddingProcession.request(player)) return;
+        // Older saves queued Gunther at the bed. His visit now starts at the farm entrance.
+        queue.remove(uuid, HouseholdFarmVisit.GUNTHER);
         String nextId = queue.peekFirst(uuid);
         if (nextId == null) return;
         if (ServerCutsceneTracker.isActive(uuid)) {
+            return;
+        }
+
+        if (com.stardew.craft.farm.GrandpaEvaluation.isDream(nextId)
+                && !com.stardew.craft.farm.GrandpaEvaluation.dreamDue(player, nextId)) {
+            queue.remove(uuid, nextId);
+            dispatchNext(player);
             return;
         }
 
@@ -125,6 +136,16 @@ public final class WakeUpEventScheduler {
                         spawn.getX() + 0.5,
                         spawn.getY(),
                         spawn.getZ() + 0.5));
+
+        if (com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(nextId)) {
+            if (level.dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) return;
+            if (!com.stardew.craft.npc.runtime.NpcMarriage.canPlayQueuedWedding(player)) {
+                queue.remove(uuid, nextId);
+                dispatchNext(player);
+                return;
+            }
+            return;
+        }
 
         if (!ServerCutsceneTracker.startEvent(player, nextId)) {
             LOGGER.warn("[WAKE_UP] Failed to dispatch '{}' to {}; keeping it queued.",
@@ -146,6 +167,11 @@ public final class WakeUpEventScheduler {
 
         // Pop the matching wake-up event. Completion of any other cutscene is
         // also the retry signal for a queue that was deferred behind it.
+        if (com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(eventId)) {
+            queue.remove(uuid, eventId);
+            dispatchNext(player);
+            return;
+        }
         if (!eventId.equals(queue.peekFirst(uuid))) {
             // A non-wake-up cutscene may have occupied the only active session while
             // this queue was waiting. Its completion is the retry signal.

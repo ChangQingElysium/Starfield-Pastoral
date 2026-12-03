@@ -1,0 +1,46 @@
+{
+  "id": "minecart_repair_junimos",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 128.3,
+      "y": 66.4,
+      "z": 29.9,
+      "yaw": 135,
+      "pitch": 25,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 194
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

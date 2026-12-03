@@ -3,44 +3,56 @@
   "owner_dialogue": "stardewcraft.shop.night_market.magic_boat.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:suit_of_armor",
+      "price": 200
+    },
+    {
+      "item": "stardewcraft:stone_parrot",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:cone_hat",
+      "price": 2500
+    },
+    {
       "item": "stardewcraft:melon_seeds",
-      "price": 40
+      "price": 80
     },
     {
       "item": "stardewcraft:tomato_seeds",
-      "price": 25
-    },
-    {
-      "item": "stardewcraft:blueberry_seeds",
-      "price": 40
-    },
-    {
-      "item": "stardewcraft:hot_pepper_seeds",
-      "price": 20
-    },
-    {
-      "item": "stardewcraft:wheat_seeds",
-      "price": 5
-    },
-    {
-      "item": "stardewcraft:radish_seeds",
-      "price": 20
-    },
-    {
-      "item": "stardewcraft:poppy_seeds",
       "price": 50
     },
     {
+      "item": "stardewcraft:blueberry_seeds",
+      "price": 80
+    },
+    {
+      "item": "stardewcraft:hot_pepper_seeds",
+      "price": 40
+    },
+    {
+      "item": "stardewcraft:wheat_seeds",
+      "price": 10
+    },
+    {
+      "item": "stardewcraft:radish_seeds",
+      "price": 40
+    },
+    {
+      "item": "stardewcraft:poppy_seeds",
+      "price": 100
+    },
+    {
       "item": "stardewcraft:summer_spangle_seeds",
-      "price": 25
+      "price": 50
     },
     {
       "item": "stardewcraft:hops_seeds",
-      "price": 30
+      "price": 60
     },
     {
       "item": "stardewcraft:corn_seeds",
-      "price": 75
+      "price": 150
     },
     {
       "item": "stardewcraft:sunflower_seeds",
@@ -48,8 +60,12 @@
     },
     {
       "item": "stardewcraft:red_cabbage_seeds",
-      "price": 50,
+      "price": 100,
       "min_year": 2
+    },
+    {
+      "item": "stardewcraft:iridium_fireplace",
+      "price": 15000
     },
     {
       "item": "stardewcraft:scarecrow_7",
@@ -58,6 +74,10 @@
     {
       "item": "stardewcraft:scarecrow_8",
       "price": 5000
+    },
+    {
+      "item": "stardewcraft:crystal_chair",
+      "price": 2500
     },
     {
       "item": "stardewcraft:upright_piano",

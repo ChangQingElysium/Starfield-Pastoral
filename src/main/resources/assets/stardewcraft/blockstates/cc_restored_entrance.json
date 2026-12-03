@@ -1,0 +1,148 @@
+{
+ "variants": {
+  "facing=north,segment=0": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_0",
+   "y": 0
+  },
+  "facing=east,segment=0": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_0",
+   "y": 90
+  },
+  "facing=south,segment=0": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_0",
+   "y": 180
+  },
+  "facing=west,segment=0": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_0",
+   "y": 270
+  },
+  "facing=north,segment=1": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_1",
+   "y": 0
+  },
+  "facing=east,segment=1": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_1",
+   "y": 90
+  },
+  "facing=south,segment=1": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_1",
+   "y": 180
+  },
+  "facing=west,segment=1": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_1",
+   "y": 270
+  },
+  "facing=north,segment=2": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_2",
+   "y": 0
+  },
+  "facing=east,segment=2": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_2",
+   "y": 90
+  },
+  "facing=south,segment=2": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_2",
+   "y": 180
+  },
+  "facing=west,segment=2": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_2",
+   "y": 270
+  },
+  "facing=north,segment=3": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_3",
+   "y": 0
+  },
+  "facing=east,segment=3": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_3",
+   "y": 90
+  },
+  "facing=south,segment=3": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_3",
+   "y": 180
+  },
+  "facing=west,segment=3": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_3",
+   "y": 270
+  },
+  "facing=north,segment=4": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_4",
+   "y": 0
+  },
+  "facing=east,segment=4": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_4",
+   "y": 90
+  },
+  "facing=south,segment=4": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_4",
+   "y": 180
+  },
+  "facing=west,segment=4": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_4",
+   "y": 270
+  },
+  "facing=north,segment=5": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_5",
+   "y": 0
+  },
+  "facing=east,segment=5": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_5",
+   "y": 90
+  },
+  "facing=south,segment=5": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_5",
+   "y": 180
+  },
+  "facing=west,segment=5": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_5",
+   "y": 270
+  },
+  "facing=north,segment=6": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_6",
+   "y": 0
+  },
+  "facing=east,segment=6": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_6",
+   "y": 90
+  },
+  "facing=south,segment=6": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_6",
+   "y": 180
+  },
+  "facing=west,segment=6": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_6",
+   "y": 270
+  },
+  "facing=north,segment=7": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_7",
+   "y": 0
+  },
+  "facing=east,segment=7": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_7",
+   "y": 90
+  },
+  "facing=south,segment=7": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_7",
+   "y": 180
+  },
+  "facing=west,segment=7": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_7",
+   "y": 270
+  },
+  "facing=north,segment=8": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_8",
+   "y": 0
+  },
+  "facing=east,segment=8": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_8",
+   "y": 90
+  },
+  "facing=south,segment=8": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_8",
+   "y": 180
+  },
+  "facing=west,segment=8": {
+   "model": "stardewcraft:block/community_center/restored_entrance/section_8",
+   "y": 270
+  }
+ }
+}

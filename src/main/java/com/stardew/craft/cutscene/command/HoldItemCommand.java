@@ -25,11 +25,17 @@ public class HoldItemCommand implements EventCommand {
     private final String itemId;
     private final int durationTicks;
     private final float offsetY;
+    private final boolean useInventoryModel;
 
     private Display.ItemDisplay displayEntity;
     private int elapsed = 0;
 
     public HoldItemCommand(String actorTag, String itemId, int durationTicks, float offsetY) {
+        this(actorTag, itemId, durationTicks, offsetY, false);
+    }
+
+    public HoldItemCommand(String actorTag, String itemId, int durationTicks, float offsetY, boolean useInventoryModel) {
+        this.useInventoryModel = useInventoryModel;
         this.actorTag = actorTag;
         this.itemId = itemId;
         this.durationTicks = durationTicks;
@@ -44,10 +50,6 @@ public class HoldItemCommand implements EventCommand {
         ClientLevel level = mc.level;
         if (level == null) return;
 
-        // Resolve the item
-        ResourceLocation loc = new ResourceLocation(itemId);
-        Item item = BuiltInRegistries.ITEM.get(loc);
-
         // Get actor position
         Mob actor = player.getActor(actorTag);
         if (actor == null) return;
@@ -57,6 +59,13 @@ public class HoldItemCommand implements EventCommand {
             playerActor.setHoldingItemAboveHead(true);
         }
 
+        // The original itemAboveHead without an argument plays only the farmer's pose.
+        if (itemId == null) return;
+
+        // Resolve the item
+        ResourceLocation loc = new ResourceLocation(itemId);
+        Item item = BuiltInRegistries.ITEM.get(loc);
+
         double ax = actor.getX();
         // Position item above the raised hands; lower offsets clip into actor heads.
         double ay = actor.getY() + actor.getBbHeight() + BASE_OFFSET_ABOVE_HEAD + offsetY;
@@ -64,6 +73,11 @@ public class HoldItemCommand implements EventCommand {
 
         // Create client-side item display entity
         displayEntity = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        if (useInventoryModel) {
+            var data = displayEntity.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+            data.putString("item_display", "gui");
+            displayEntity.load(data);
+        }
         displayEntity.setPos(ax, ay, az);
 
         // Set the item via slot access (slot 0 = the displayed item)

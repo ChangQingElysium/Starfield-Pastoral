@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stardewcraft:medical_privacy_screen",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "stardewcraft:medical_privacy_screen",
+              "properties": [
+                "desert"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stardewcraft:medical_privacy_screen",
+                  "properties": {
+                    "desert": "true"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

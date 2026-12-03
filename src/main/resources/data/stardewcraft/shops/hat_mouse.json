@@ -1,0 +1,437 @@
+{
+  "legacy_id": "HatMouse",
+  "owner_dialogue": "stardewcraft.shop.hat_mouse.greeting",
+  "entries": [
+    {
+      "item": "stardewcraft:good_ol_cap",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 0
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:lucky_bow",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 1
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:cool_cap",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 2
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:bowler_hat",
+      "price": 10000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 3
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:sombrero",
+      "price": 25000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 4
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:cowboy_hat",
+      "price": 10000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 5
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:butterfly_bow",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 6
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:mouse_ears",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 7
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:cat_ears",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 9
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:tiara",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 11
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:santa_hat",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 12
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:earmuffs",
+      "price": 4000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 13
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:delicate_bow",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 15
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:plum_chapeau",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 16
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:archers_cap",
+      "price": 4000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 17
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:tropiclip",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 18
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:hunters_cap",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 19
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:daisy",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 20
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:trucker_hat",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 21
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:gnomes_cap",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 22
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:sou_wester",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 24
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:official_cap",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 25
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:eye_patch",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 26
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:watermelon_band",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 27
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:blue_bonnet",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 28
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:polka_bow",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 29
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:chicken_mask",
+      "price": 2000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 30
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:cowpoke_hat",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 31
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:cowgal_hat",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 32
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:goblin_mask",
+      "price": 10000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 34
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:sports_cap",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:prizes_claimed",
+          "data": 11
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:straw_hat",
+      "price": 1000,
+      "mail_flag": "Egg Festival"
+    },
+    {
+      "item": "stardewcraft:sailors_cap",
+      "price": 1000,
+      "mail_flag": "Ice Festival"
+    },
+    {
+      "item": "stardewcraft:chef_hat",
+      "price": 10000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 17
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:junimo_hat",
+      "price": 25000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 44
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:paper_hat",
+      "price": 10000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 40
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:pageboy_cap",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 35
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:jester_hat",
+      "price": 25000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 36
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:blue_ribbon",
+      "price": 1000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 37
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:governors_hat",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 38
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:white_bow",
+      "price": 5000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 39
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:space_helmet",
+      "price": 20000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 41
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:infinity_crown",
+      "price": 20000,
+      "available_when": [
+        {
+          "type": "stardewcraft:achievement",
+          "data": 42
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:elegant_turban",
+      "price": 50000,
+      "available_when": [
+        {
+          "type": "stardewcraft:all_achievements",
+          "data": {}
+        }
+      ]
+    }
+  ],
+  "accepted_sell_types": []
+}

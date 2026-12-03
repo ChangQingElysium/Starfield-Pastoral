@@ -1,0 +1,37 @@
+{
+  "event_id": "maru:npc_activities",
+  "activities": {
+    "bench": {
+      "actors": ["maru"],
+      "aliases": ["maru_sit_down"],
+      "asset": "maru",
+      "bind_asset_name": false,
+      "support": "chair",
+      "clip_prefix": "animation.maru.bench",
+      "transition": "clips",
+      "enter_ticks": 41,
+      "exit_ticks": 41
+    },
+    "tinker": {
+      "actors": ["maru"],
+      "aliases": ["maru_tinker"],
+      "asset": "maru",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.maru.tinker",
+      "transition": "clips",
+      "enter_ticks": 4,
+      "exit_ticks": 4
+    },
+    "sleep": {
+      "actors": ["maru"],
+      "aliases": ["maru_sleep"],
+      "asset": "maru",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.maru.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

@@ -70,18 +70,23 @@ public final class DedicatedLoginGameTests {
         int chunkX = pos.getX() >> 4;
         int chunkZ = pos.getZ() >> 4;
         helper.assertTrue(level.getChunkSource().getChunkNow(chunkX, chunkZ) == null, "Fixture chunk must start unloaded");
-        var vanillaForced = new java.util.HashSet<Long>(level.getForcedChunks());
+        var chunkKey = net.minecraft.world.level.ChunkPos.asLong(chunkX, chunkZ);
+        boolean wasForced = level.getForcedChunks().contains(chunkKey);
         com.stardew.craft.interior.InteriorSubspaceManager.placePortalTriggerArea(
                 level, pos, 2, 1, 1, "sdv_portal_marker:login_probe", "sdv_portal_target:login_probe");
         helper.assertTrue(level.getChunkSource().getChunkNow(chunkX, chunkZ) == null,
                 "Portal restoration loaded a cold chunk synchronously during startup");
+        helper.assertTrue(com.stardew.craft.interior.InteriorSubspaceManager.isPortalPlacementPending(level, pos),
+                "Cold restore bypassed the deferred queue");
         helper.succeedWhen(() -> {
-            com.stardew.craft.interior.InteriorSubspaceManager.tickPendingPortals(level);
-            helper.assertTrue(level.getChunkSource().getChunkNow(chunkX, chunkZ) != null, "Portal chunk not ready yet");
+            helper.assertTrue(!com.stardew.craft.interior.InteriorSubspaceManager.isPortalPlacementPending(level, pos),
+                    "Deferred portal has not completed on a level tick");
+            // The placement lease can expire before this test runs again. Read the saved result.
+            level.getChunkAt(pos);
             helper.assertTrue(level.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.PortalTriggerBlockEntity be
                     && "login_probe".equals(be.getTargetId()), "Deferred portal target missing");
-            helper.assertTrue(vanillaForced.equals(new java.util.HashSet<Long>(level.getForcedChunks())),
-                    "Portal placement modified vanilla forced chunks");
+            helper.assertTrue(wasForced == level.getForcedChunks().contains(chunkKey),
+                    "Portal placement modified the probe chunk's vanilla forceload");
         });
     }
 

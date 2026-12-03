@@ -1,19 +1,17 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
+import com.stardew.craft.festival.MoonlightJelliesRound.Phase;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.level.ChunkPos;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.entity.festival.MoonlightJellyEntity;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
+import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.item.ModItems;
-import com.stardew.craft.network.TimeSyncPacket;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
-import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
@@ -24,18 +22,13 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -44,13 +37,12 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
+@com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber(modid = "stardewcraft")
 public final class MoonlightJelliesFestivalService {
     public static final String FESTIVAL_ID = "summer28";
     private static final String OVERLAY_ID = "Beach-Jellies";
-    private static final String SHOP_ID = "Festival_DanceOfTheMoonlightJellies_Pierre";
     private static final String MAIN_EVENT_CUTSCENE_ID = "moonlight_jellies_main_event";
     private static final String MOVEMENT_OWNER = "moonlight_jellies";
     private static final String ACTOR_TAG = "stardewcraft_moonlight_jellies_actor";
@@ -58,49 +50,72 @@ public final class MoonlightJelliesFestivalService {
     private static final String TAG_PARTICIPATING = "stardewcraft_moonlight_jellies_participating";
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_moonlight_jellies_music_synced";
     private static final String TAG_LEWIS_DIALOGUE_SEEN = "stardewcraft_moonlight_jellies_lewis_dialogue_seen";
+    private static final String LEWIS_LAUNCH = "animation.lewis.jellies_launch";
+    private static final String HALEY_PHOTO = "animation.haley.daily_photo_play";
+    private static final String JODI_KNEEL_CLIP = "animation.jodi.jellies_kneel";
     private static final int STATIC_VERIFY_TICKS = 100;
     private static final int SPAWN_RETRY_TICKS = 100;
-    private static final int FESTIVAL_START_MINUTE = 22 * 60;
-    private static final int FESTIVAL_END_MINUTE = 24 * 60;
-    private static final int BOAT_SAIL_TICKS = 220;
-    private static final int JELLY_FADE_TICKS = 130;
     private static final Method DISPLAY_BRIGHTNESS_METHOD = resolveDisplayBrightnessMethod();
 
     private static final AABB ENTRY_EXIT_BOUNDS = inclusiveBox(new BlockPos(20, 68, 95), new BlockPos(157, 59, 172)).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(27, 63, 98), new BlockPos(33, 60, 102));
+    static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(28, 61, 98), new BlockPos(31, 60, 100));
     private static final AABB JELLY_WATER_BOUNDS = inclusiveBox(new BlockPos(9, 59, 135), new BlockPos(151, 59, 217));
     private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(30.5D, 60.0D, 100.5D);
-    private static final BlockPos BOAT_LANTERN_START = new BlockPos(49, 60, 156);
-    private static final Vec3 BOAT_START = new Vec3(BOAT_LANTERN_START.getX() + 0.5D, BOAT_LANTERN_START.getY(), BOAT_LANTERN_START.getZ() + 0.5D);
-    private static final Vec3 BOAT_END = new Vec3(BOAT_START.x, BOAT_START.y, BOAT_START.z + 8.0D);
-    private static final List<JellySpec> JELLY_SPECS = createJellySpecs();
-    private static final Map<String, FestivalNpcActorRuntime.ActorDefinition> ACTORS = createActors();
-    private static final FestivalNpcActorRuntime NPC_ACTORS = new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
-        "Moonlight Jellies",
-        MOVEMENT_OWNER,
-        ACTOR_TAG,
-        "moonlight_jellies_",
-        ENTRY_EXIT_BOUNDS,
-        STATIC_VERIFY_TICKS,
-        SPAWN_RETRY_TICKS,
-        FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
-        false,
-        ACTORS
-    ));
+    private static final BlockPos BOAT_LANTERN_START = new BlockPos(53, 60, 157);
+    private static final Vec3 BOAT_START = new Vec3(53.15, 60, 157.35);
+    public static final String RESUME_ANCHOR = "moonlight_jellies_sailing_ticks";
+    private static MoonlightJelliesRound round = new MoonlightJelliesRound();
+    private static FestivalSessionState boundSession;
+    private static ServerLevel cleanedInactiveLevel;
+    private static boolean secondYearMap;
+    private static FestivalNpcActorRuntime actors = createRuntime(false, false, false);
+
+    private static FestivalNpcActorRuntime createRuntime(boolean includeLeo, boolean secondYear, boolean includeKent) {
+        return new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
+            "Moonlight Jellies", MOVEMENT_OWNER, ACTOR_TAG, "moonlight_jellies_", ENTRY_EXIT_BOUNDS,
+            STATIC_VERIFY_TICKS, SPAWN_RETRY_TICKS, FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
+            false, createActors(includeLeo, secondYear, includeKent)
+        ), new FestivalNpcActorRuntime.Hooks() {
+            @Override
+            public void onActorBound(ServerLevel level, FestivalNpcActorRuntime.ActorDefinition definition,
+                                     StardewNpcEntity npc, FestivalNpcActorRuntime.ActorRuntime runtime) {
+                if ("jodi".equals(definition.npcId()) && round.kneelStart >= 0) {
+                    npc.setStagedAnimation("jodi_action_library", JODI_KNEEL_CLIP, round.kneelStart);
+                }
+            }
+
+            @Override
+            public void onRestoreNpc(ServerLevel level, String npcId, StardewNpcEntity npc) {
+                if ("lewis".equals(npcId)) npc.clearStagedAnimation(LEWIS_LAUNCH);
+                if ("haley".equals(npcId)) npc.clearStagedAnimation(HALEY_PHOTO);
+                npc.clearStagedAnimation("animation." + npcId + ".jellies_sit");
+                if ("pam".equals(npcId)) npc.clearStagedAnimation("animation.pam.jellies_watch");
+                if ("emily".equals(npcId)) npc.clearStagedAnimation("animation.emily.jellies_wonder");
+                if ("jodi".equals(npcId)) npc.clearStagedAnimation(JODI_KNEEL_CLIP);
+                FestivalNpcActorRuntime.Hooks.super.onRestoreNpc(level, npcId, npc);
+            }
+        });
+    }
+
+    private static void selectRoster(ServerLevel level) {
+        boolean includeLeo = level != null && LeoMainlandArrival.hasMovedIn(level);
+        boolean secondYear = StardewTimeManager.get().getCurrentYear() % 2 == 0;
+        boolean includeKent = StardewTimeManager.get().getCurrentYear() > 1;
+        if (includeKent != actors.actorIds().contains("kent") || includeLeo != actors.actorIds().contains("leo") || secondYear != secondYearMap) {
+            actors.restore(level);
+            actors = createRuntime(includeLeo, secondYear, includeKent);
+            secondYearMap = secondYear;
+        }
+    }
+
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(MoonlightJelliesFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_PARTICIPANTS = new LinkedHashSet<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_DONE = new LinkedHashSet<>();
     private static final Map<Integer, UUID> JELLY_ENTITIES = new LinkedHashMap<>();
-    private static final Set<BlockPos> EVENT_LIGHT_POSITIONS = new LinkedHashSet<>();
-    private static Integer frozenMinute;
-    private static MainEventPhase mainEventPhase = MainEventPhase.FREE;
-    private static int mainEventTick;
     private static UUID boatEntityId;
     private static UUID lanternDisplayEntityId;
 
@@ -112,17 +127,25 @@ public final class MoonlightJelliesFestivalService {
             return;
         }
         if (!isActiveMoonlightJelliesDay() && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
-            clearRuntimeState(level);
+            if (cleanedInactiveLevel != level) {
+                clearRuntimeState(level);
+                cleanedInactiveLevel = level;
+            }
             return;
         }
-        if (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
-            stopTimeFreeze();
+        cleanedInactiveLevel = null;
+        bindVisit(level);
+        if (boundSession != null && boundSession.phase() == FestivalSessionPhase.MAIN_EVENT && round.cast.isEmpty()
+            && !onlineParticipants(level).isEmpty()) {
+            finishFestival(level);
+            return;
         }
         syncParticipantMusic(level);
         tickMainEvent(level);
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
+        advanceCompletedCutscene(level);
     }
 
     public static void tickNpcActors(ServerLevel level) {
@@ -130,10 +153,11 @@ public final class MoonlightJelliesFestivalService {
             return;
         }
         boolean activeDay = isActiveMoonlightJelliesDay();
-        boolean debugActive = NPC_ACTORS.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
+        boolean debugActive = actors.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
         boolean venueActive = activeDay
             && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)
             && (FestivalService.isActiveFestivalEntryOpen(level, FESTIVAL_ID) || hasCurrentSessionParticipant(level));
+        if (venueActive) bindVisit(level);
         tickActors(level, venueActive || debugActive);
     }
 
@@ -141,8 +165,11 @@ public final class MoonlightJelliesFestivalService {
         if (level == null) {
             return;
         }
+        cleanupMainEventEntities(level);
+        clearFestivalState();
+        cleanedInactiveLevel = null;
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
@@ -168,34 +195,27 @@ public final class MoonlightJelliesFestivalService {
     }
 
     public static void requestDebugNpcs(ServerLevel level) {
-        NPC_ACTORS.requestDebugStart(level);
+        selectRoster(level);
+        actors.requestDebugStart(level);
         if (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)) {
             tickActors(level, true);
         }
     }
 
     public static void restoreNpcs(ServerLevel level) {
-        boolean cleanupMainEvent = level != null && mainEventPhase == MainEventPhase.FREE;
-        NPC_ACTORS.restore(level);
+        boolean cleanupMainEvent = level != null && round.phase == Phase.FREE;
+        actors.restore(level);
         if (cleanupMainEvent) {
             cleanupMainEventEntities(level);
         }
     }
 
     public static boolean controlsNpc(String npcId) {
-        return NPC_ACTORS.controlsNpc(npcId);
+        return actors.controlsNpc(npcId);
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
-            return true;
-        }
-        return currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
@@ -206,11 +226,16 @@ public final class MoonlightJelliesFestivalService {
             clearClientStateIfNeeded(player);
             return;
         }
-        if (currentSession(level).map(session -> session.participants().contains(player.getUUID())).orElse(false)) {
+        bindVisit(level);
+        if (isParticipant(player)) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
-            startTimeFreeze(level);
-                syncFestivalMusic(player, FestivalMusicStatePayload.OCEAN_AMBIENCE);
+
+            syncFestivalMusic(player, FestivalMusicStatePayload.OCEAN_AMBIENCE);
             player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
+            if ((round.phase == Phase.READY || round.phase == Phase.SAILING)
+                && FestivalCutsceneBarrier.needsPlayback(player.getUUID(), round.cast, round.completed)) {
+                startPlayback(player);
+            }
             return;
         }
         clearClientStateIfNeeded(player);
@@ -231,29 +256,17 @@ public final class MoonlightJelliesFestivalService {
         }
     }
 
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.EXIT, OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START),
-            MoonlightJelliesFestivalService::isParticipant,
-            MoonlightJelliesFestivalService::isActiveMoonlightJelliesDay
-        );
-    }
-
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
         if (player == null || action == null) {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             }
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
             if (confirmed) {
                 castStartVote(player);
             } else {
@@ -265,7 +278,7 @@ public final class MoonlightJelliesFestivalService {
         if (action != OpenFestivalConfirmPayload.Action.EXIT) {
             return;
         }
-        CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
+
         if (!isParticipant(player)) {
             return;
         }
@@ -285,34 +298,20 @@ public final class MoonlightJelliesFestivalService {
         }
     }
 
+    static boolean atPierreCounter(ServerPlayer player) {
+        return PIERRE_SHOP_ZONE.move(StardewTimeManager.get().getCurrentYear() % 2 == 0 ? 16 : 0, 0, 0).contains(player.position());
+    }
+
     public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (player == null || !PIERRE_SHOP_ZONE.contains(player.position()) || !isParticipant(player)) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return true;
-        }
-        int money = PlayerStardewDataAPI.getMoney(player);
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            money,
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
-        return true;
+        return ActiveFestivalShop.JELLIES.open(player);
     }
 
     public static boolean isMainEventActive() {
-        return mainEventPhase != MainEventPhase.FREE;
+        return round.phase != Phase.FREE;
     }
 
     public static boolean tryStartMainEvent(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventPhase != MainEventPhase.FREE || !player.getPersistentData().getBoolean(TAG_LEWIS_DIALOGUE_SEEN)) {
+        if (player == null || !isParticipant(player) || round.phase != Phase.FREE || !player.getPersistentData().getBoolean(TAG_LEWIS_DIALOGUE_SEEN)) {
             return false;
         }
         if (START_VOTES.contains(player.getUUID())) {
@@ -326,26 +325,95 @@ public final class MoonlightJelliesFestivalService {
     }
 
     public static void onCutsceneStage(ServerPlayer player, String stage) {
-        if (player == null || stage == null || !"release".equals(stage)) {
+        if (!isParticipant(player) || !FestivalCutsceneBarrier.needsPlayback(player.getUUID(), round.cast, round.completed)) {
             return;
         }
-        if (mainEventPhase != MainEventPhase.READY) {
+        if ("jodi_kneel".equals(stage) && round.phase == Phase.SAILING && round.kneelStart < 0) {
+            var level = player.serverLevel();
+            round.kneelStart = level.getGameTime();
+            changed(level);
+            var jodi = actors.findActorEntity(level, "jodi");
+            if (jodi != null) jodi.setStagedAnimation("jodi_action_library", JODI_KNEEL_CLIP, round.kneelStart);
+        }
+        if (round.phase != Phase.READY) {
             return;
         }
-        mainEventPhase = MainEventPhase.SAILING;
-        mainEventTick = 0;
+        if ("gather".equals(stage) && !round.gathered) {
+            round.gathered = true;
+            applyGathering(player.serverLevel());
+            actors.walkToStation("lewis", new FestivalNpcActorRuntime.Waypoint(new Vec3(54.25, 60, 156.7), 35F));
+            changed(player.serverLevel());
+        } else if ("push_boat".equals(stage)) {
+            var lewis = actors.findActorEntity(player.serverLevel(), "lewis");
+            if (lewis != null && !LEWIS_LAUNCH.equals(lewis.getStagedAnimation().getString("clip"))) {
+                lewis.setStagedAnimation("lewis", LEWIS_LAUNCH, player.serverLevel().getGameTime());
+            }
+        } else if ("release".equals(stage)) {
+            round.phase = Phase.SAILING;
+            round.sailingTicks = 0;
+            changed(player.serverLevel());
+        }
+    }
+
+    private static void applyGathering(ServerLevel level) {
+        if (!round.gathered) return;
+        for (var resident : MoonlightBeach.RESIDENTS) {
+            var station = resident.show(secondYearMap);
+            if (station != null) actors.setStation(level, resident.id(), station);
+        }
+        var seats = secondYearMap ? MoonlightBeach.EVEN_VIEWERS : MoonlightBeach.ODD_VIEWERS;
+        var reserved = new java.util.HashSet<BlockPos>();
+        for (var resident : MoonlightBeach.RESIDENTS) {
+            var p = resident.show(secondYearMap);
+            if (p != null) reserved.add(BlockPos.containing(p.position()));
+        }
+        seats.forEach(seat -> reserved.add(BlockPos.containing(seat.position())));
+        int index = 0;
+        for (var id : round.cast) {
+            var seat = index < seats.size() ? seats.get(index) : adjacentSeat(level, com.stardew.craft.port.PortJava.getFirst(seats), reserved);
+            index++;
+            if (seat == null) continue;
+            var viewer = level.getServer().getPlayerList().getPlayer(id);
+            if (viewer == null || viewer.level() != level || round.completed.contains(id)) continue;
+            var at = seat.position();
+            ServerCutsceneTracker.markServerMovedPlayer(viewer);
+            ModTeleport.to(viewer, level, at.x, at.y, at.z, seat.yaw(), 0);
+            var relations = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(level);
+            var spouse = relations.committedPartner(id);
+            if (spouse != null && id.equals(relations.spouseOwner(spouse))) {
+                var partnerSeat = adjacentSeat(level, seat, reserved);
+                if (partnerSeat != null) actors.setStation(level, spouse, partnerSeat);
+            }
+        }
+    }
+
+    private static FestivalNpcActorRuntime.Waypoint adjacentSeat(ServerLevel level, FestivalNpcActorRuntime.Waypoint seat, Set<BlockPos> reserved) {
+        var center = BlockPos.containing(seat.position());
+        for (var pos : BlockPos.withinManhattan(center, 14, 0, 4)) {
+            if (!reserved.contains(pos) && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)
+                    && level.getFluidState(pos).isEmpty() && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                    && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) {
+                reserved.add(pos.immutable());
+                return point(pos.getX(), pos.getY(), pos.getZ(), 'S');
+            }
+        }
+        return null;
     }
 
     public static void onCutsceneCompleted(ServerPlayer player, String eventId) {
-        if (player == null || !MAIN_EVENT_CUTSCENE_ID.equals(eventId)) {
+        if (!isParticipant(player) || eventId == null) {
             return;
         }
-        MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-        List<ServerPlayer> participants = onlineSnapshotParticipants(player.serverLevel(), MAIN_EVENT_CUTSCENE_PARTICIPANTS);
-        if (mainEventPhase != MainEventPhase.FREE
-            && (participants.isEmpty() || containsAllOnlineParticipants(MAIN_EVENT_CUTSCENE_DONE, participants))) {
-            mainEventPhase = MainEventPhase.ENDING;
-            finishFestival(player.serverLevel());
+        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId) && (round.phase == Phase.READY || round.phase == Phase.SAILING)
+            && round.cast.contains(player.getUUID())) {
+            if (round.completed.add(player.getUUID())) changed(player.serverLevel());
+        }
+    }
+
+    private static void advanceCompletedCutscene(ServerLevel level) {
+        if ((round.phase == Phase.READY || round.phase == Phase.SAILING)
+            && FestivalCutsceneBarrier.ready(level, round.cast, round.completed, MoonlightJelliesFestivalService::isParticipant)) {
+            finishFestival(level);
         }
     }
 
@@ -354,8 +422,13 @@ public final class MoonlightJelliesFestivalService {
             return null;
         }
         String canonicalId = canonical(npcId);
-        if (!NPC_ACTORS.actorIds().contains(canonicalId)) {
+        if (!actors.actorIds().contains(canonicalId)) {
             return null;
+        }
+        var relationship = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), canonicalId);
+        if (relationship != null && relationship.isMarried()) {
+            String key = FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, canonicalId + "_spouse");
+            if (key != null) return key;
         }
         return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, canonicalId);
     }
@@ -366,47 +439,24 @@ public final class MoonlightJelliesFestivalService {
         }
     }
 
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || !hasCurrentSessionParticipant(level)) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
-    }
-
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null && hasOnlineParticipant(stardewLevel);
-    }
-
     public static String debugStatus(ServerLevel level) {
         StringBuilder message = new StringBuilder("Moonlight Jellies actors: ")
-            .append(NPC_ACTORS.isActorsActive() ? "ACTIVE" : "INACTIVE")
-            .append(", debugRequested=").append(NPC_ACTORS.isDebugRequested())
-            .append(", tracked=").append(NPC_ACTORS.runtimes().size()).append('/').append(ACTORS.size())
+            .append(actors.isActorsActive() ? "ACTIVE" : "INACTIVE")
+            .append(", debugRequested=").append(actors.isDebugRequested())
+            .append(", tracked=").append(actors.runtimes().size()).append('/').append(actors.actorIds().size())
             .append(", boatLanternStart=").append(BOAT_LANTERN_START.toShortString())
-            .append(", boatEnd=").append(fmt(BOAT_END))
-            .append(", mainEvent=").append(mainEventPhase).append('@').append(mainEventTick)
-            .append(", jellies=").append(JELLY_ENTITIES.size()).append('/').append(JELLY_SPECS.size())
+            .append(", mainEvent=").append(round.phase).append('@').append(round.sailingTicks)
+            .append(", jellies=").append(JELLY_ENTITIES.size()).append('/').append(MoonlightShoal.SWIMMERS.size())
             .append(", jellyWater=").append(fmt(new Vec3(JELLY_WATER_BOUNDS.minX, JELLY_WATER_BOUNDS.minY, JELLY_WATER_BOUNDS.minZ)))
             .append("..").append(fmt(new Vec3(JELLY_WATER_BOUNDS.maxX, JELLY_WATER_BOUNDS.maxY, JELLY_WATER_BOUNDS.maxZ)));
         if (level == null) {
             return message.toString();
         }
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            var npc = NPC_ACTORS.findActorEntity(level, definition.npcId());
+        for (FestivalNpcActorRuntime.ActorDefinition definition : actors.actors().values()) {
+            var npc = actors.findActorEntity(level, definition.npcId());
             message.append('\n').append(definition.npcId())
                 .append(" pos=").append(npc == null ? "<missing>" : fmt(npc.position()))
-                .append(" target=").append(fmt(definition.point().position()));
+                .append(" target=").append(fmt(actors.standingPoint(definition).position()));
         }
         return message.toString();
     }
@@ -423,7 +473,7 @@ public final class MoonlightJelliesFestivalService {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.moonlight_jellies.unavailable"), true);
             return;
         }
-        startTimeFreeze(player.serverLevel());
+
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
         player.getPersistentData().putBoolean(TAG_LEWIS_DIALOGUE_SEEN, false);
@@ -475,15 +525,10 @@ public final class MoonlightJelliesFestivalService {
         CONFIRM_STATE.prompt(player, OpenFestivalConfirmPayload.Action.EXIT);
     }
 
-    private static void moveToLastOutsideEntry(ServerLevel level, ServerPlayer player) {
-        Vec3 target = LAST_OUTSIDE_ENTRY.get(player.getUUID());
-        if (isInsideEntryBounds(target) || target == null) {
-            target = pushOutsideEntry(player.position());
-        }
-        Vec3 safeTarget = FestivalBoundaryReturn.findSafeOutside(player, ENTRY_EXIT_BOUNDS, target);
-        if (safeTarget != null) {
-            target = safeTarget;
-        }
+    static void moveToLastOutsideEntry(ServerLevel level, ServerPlayer player) {
+        Vec3 target = FestivalBoundaryReturn.findDryOutside(player, ENTRY_EXIT_BOUNDS,
+                LAST_OUTSIDE_ENTRY.get(player.getUUID()), new Vec3(30.5, 61, 93.5));
+        if (target == null) return;
         ModTeleport.to(player, level, target.x, target.y, target.z, player.getYRot(), player.getXRot());
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
@@ -561,7 +606,7 @@ public final class MoonlightJelliesFestivalService {
     }
 
     private static void castStartVote(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventPhase != MainEventPhase.FREE) {
+        if (player == null || !isParticipant(player) || round.phase != Phase.FREE) {
             return;
         }
         List<ServerPlayer> online = onlineParticipants(player.serverLevel());
@@ -586,7 +631,7 @@ public final class MoonlightJelliesFestivalService {
 
     private static void startMainEvent(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
-        if (level == null || participants.isEmpty() || mainEventPhase != MainEventPhase.FREE) {
+        if (level == null || participants.isEmpty() || round.phase != Phase.FREE) {
             return;
         }
         if (!participants.stream().allMatch(participant ->
@@ -602,85 +647,89 @@ public final class MoonlightJelliesFestivalService {
             }
             return;
         }
-        mainEventPhase = MainEventPhase.READY;
-        mainEventTick = 0;
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        MAIN_EVENT_CUTSCENE_DONE.clear();
+        bindVisit(level);
+        round.phase = Phase.READY;
+        round.sailingTicks = 0;
+        round.cast.clear();
+        round.cast.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
+        round.completed.clear();
         JELLY_ENTITIES.clear();
         CONFIRM_STATE.clearDialog(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
         CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
+        changed(level);
         setSessionPhase(level, FestivalSessionPhase.MAIN_EVENT);
         cleanupMainEventEntities(level);
         ensureLanternBoatAt(level, BOAT_START);
         for (ServerPlayer participant : participants) {
-            ActiveFestivalHandlers.startCutsceneOrRecover(
-                    participant, MAIN_EVENT_CUTSCENE_ID);
+            startPlayback(participant);
         }
     }
 
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
+        boolean debug = FestivalService.isDebugActiveFestival(FESTIVAL_ID);
         setSessionPhase(level, FestivalSessionPhase.ENDING);
         cleanupMainEventEntities(level);
-        jumpToFestivalEndTime(level, participants);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             participant.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
             participant.getPersistentData().putBoolean(TAG_LEWIS_DIALOGUE_SEEN, false);
             syncFestivalMusic(participant, FestivalMusicStatePayload.RELEASE);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         clearFestivalState();
         restoreNpcs(level);
-        if (level != null) {
+        if (debug) {
+            FestivalService.clearDebugActiveFestival(FESTIVAL_ID);
+            FestivalMapOverlayManager.beginRestore(level, OVERLAY_ID);
+        } else if (level != null) {
             FestivalService.endFestival(level, FESTIVAL_ID);
         }
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        if (level == null) {
-            return;
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
-        }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
-        }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     private static void clearFestivalState() {
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
         CONFIRM_STATE.clearAll();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
+        round = new MoonlightJelliesRound();
+        boundSession = null;
         JELLY_ENTITIES.clear();
-        mainEventPhase = MainEventPhase.FREE;
-        mainEventTick = 0;
         boatEntityId = null;
         lanternDisplayEntityId = null;
-        stopTimeFreeze();
+    }
+
+    private static void startPlayback(ServerPlayer player) {
+        int elapsed = round.phase == Phase.SAILING ? round.sailingTicks : -1;
+        PacketDistributor.sendToPlayer(player, new CutsceneAnchorPayload(RESUME_ANCHOR, elapsed, 0, 0));
+        ActiveFestivalHandlers.startCutsceneOrRecover(player, MAIN_EVENT_CUTSCENE_ID);
+    }
+
+    private static void bindVisit(ServerLevel level) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
+        var session = currentSession(level).orElse(null);
+        if (boundSession == session) return;
+        if (boatEntityId != null || !JELLY_ENTITIES.isEmpty()) cleanupMainEventEntities(level);
+        clearFestivalState();
+        boundSession = session;
+        if (session != null && session.phase() == FestivalSessionPhase.MAIN_EVENT && session.moonlightJellies() != null) {
+            round = session.moonlightJellies();
+            selectRoster(level);
+            applyGathering(level);
+        }
+    }
+
+    private static void changed(ServerLevel level) {
+        if (boundSession != null) {
+            boundSession.setMoonlightJellies(round);
+            FestivalWorldData.get(level).setDirty();
+        }
     }
 
     private static void clearRuntimeState(ServerLevel level) {
@@ -735,66 +784,155 @@ public final class MoonlightJelliesFestivalService {
         }
     }
 
+    private static boolean presentViewer(ServerLevel level, UUID id) {
+        ServerPlayer viewer = level.getServer().getPlayerList().getPlayer(id);
+        return viewer != null && viewer.serverLevel() == level && !viewer.hasDisconnected() && isParticipant(viewer);
+    }
+
     private static void tickMainEvent(ServerLevel level) {
-        if (level == null || mainEventPhase == MainEventPhase.FREE) {
+        if (level == null || round.phase == Phase.FREE) {
             return;
         }
-        if (mainEventPhase == MainEventPhase.READY) {
-            ensureLanternBoatAt(level, BOAT_START);
-            Set<BlockPos> staleLights = beginEventLightRefresh();
-            updateEventLight(level, BlockPos.containing(BOAT_START.x, BOAT_START.y + 1.0D, BOAT_START.z), 12, staleLights);
-            removeStaleEventLights(level, staleLights);
-            return;
+        if (round.cast.stream().noneMatch(id -> presentViewer(level, id))) return;
+        Map<BlockPos, Integer> lights = new LinkedHashMap<>();
+        if (round.phase == Phase.SAILING) {
+            if (round.sailingTicks < Integer.MAX_VALUE) round.sailingTicks++;
+            changed(level);
+            stageResidents(level, round.sailingTicks);
+            updateShoal(level, lights);
         }
-        if (mainEventPhase != MainEventPhase.SAILING) {
-            return;
+        // Original candleBoatMove travels two pixels per 60 Hz update, straight out to sea.
+        Vec3 boat = BOAT_START.add(0, 0, round.sailingTicks * (6.0 / 64.0));
+        if (boat.z < JELLY_WATER_BOUNDS.maxZ) {
+            ensureLanternBoatAt(level, boat);
+            lights.merge(BlockPos.containing(boat.add(0, 1, 0)), 12, Math::max);
+        } else {
+            discardBoat(level);
         }
-        Set<BlockPos> staleLights = beginEventLightRefresh();
-        mainEventTick++;
-        double progress = smoothstep(Math.min(1.0D, mainEventTick / (double) BOAT_SAIL_TICKS));
-        Vec3 boatPos = new Vec3(
-            lerp(BOAT_START.x, BOAT_END.x, progress),
-            BOAT_START.y + Math.sin(mainEventTick * 0.07D) * 0.04D,
-            lerp(BOAT_START.z, BOAT_END.z, progress)
-        );
-        ensureLanternBoatAt(level, boatPos);
-        updateEventLight(level, BlockPos.containing(boatPos.x, boatPos.y + 1.0D, boatPos.z), 12, staleLights);
-        tickMoonlightJellies(level, staleLights);
-        removeStaleEventLights(level, staleLights);
+        FestivalWorldData.get(level).moonlightLights.refresh(level, lights);
+    }
+
+    private static void stageResidents(ServerLevel level, int tick) {
+        if (!secondYearMap && tick == 1) pose(level, "pam", "jellies_watch");
+        if (tick == 18) {
+            var lewis = actors.findActorEntity(level, "lewis");
+            if (lewis != null) lewis.clearStagedAnimation(LEWIS_LAUNCH);
+        }
+        if (secondYearMap) {
+            switch (tick) {
+                case 710 -> emote(level, "robin", 16);
+                case 720 -> emote(level, "jodi", 56);
+                case 730 -> jump(level, "maru");
+                case 740 -> emote(level, "penny", 20);
+                case 765 -> emote(level, "caroline", 16);
+                case 790 -> actors.walkToStation("robin", point(65, 60, 156, 'E'));
+                case 805 -> actors.walkToStation("demetrius", point(67, 60, 156, 'W'));
+                case 845 -> actors.walkToStation("robin", point(65, 60, 156, 'S'));
+                case 860 -> actors.walkToStation("demetrius", point(67, 60, 156, 'S'));
+                case 910 -> actors.walkToStation("willy", point(73, 60, 156, 'S'));
+                case 938 -> pose(level, "willy", "jellies_sit");
+                case 1030 -> actors.walkToStation("jodi", point(37, 60, 159, 'S'));
+                case 1160 -> actors.walkToStation("vincent", point(34, 60, 159, 'S'));
+                case 1200 -> jump(level, "vincent");
+                case 1350 -> actors.walkToStation("lewis", point(55, 60, 156, 'S'));
+                case 1380 -> pose(level, "lewis", "jellies_sit");
+                case 1390 -> actors.walkToStation("demetrius", point(67, 60, 156, 'N'));
+                case 1410 -> actors.walkToStation("caroline", point(74, 60, 154, 'E'));
+                case 1430 -> actors.walkToStation("pierre", point(75, 60, 154, 'W'));
+            }
+        } else {
+            switch (tick) {
+                case 20 -> actors.walkToStation("lewis", point(55, 60, 155, 'S'));
+                case 710 -> emote(level, "jodi", 16);
+                case 726 -> emote(level, "emily", 16);
+                case 740 -> emote(level, "abigail", 56);
+                case 910 -> actors.walkToStation("jas", point(54, 60, 146, 'W'));
+                case 930 -> jump(level, "jas");
+                case 940 -> emote(level, "jas", 20);
+                case 1030 -> actors.walkToStation("caroline", point(34, 60, 142, 'W'));
+                case 1110 -> actors.walkToStation("abigail", point(36, 60, 159, 'S'));
+                case 1140 -> pose(level, "abigail", "jellies_sit");
+                case 1250 -> pose(level, "lewis", "jellies_sit");
+                case 1240 -> pose(level, "haley", "daily_photo_play");
+                case 1360 -> pose(level, "emily", "jellies_wonder");
+                case 1220 -> actors.walkToStation("lewis", point(55, 60, 156, 'S'));
+                case 1420 -> actors.walkToStation("clint", point(81, 60, 156, 'S'));
+            }
+        }
+    }
+
+    private static void pose(ServerLevel level, String id, String action) {
+        var npc = actors.findActorEntity(level, id);
+        if (npc != null) npc.setStagedAnimation(id, "animation." + id + "." + action, level.getGameTime());
+    }
+
+    private static void emote(ServerLevel level, String id, int frame) {
+        var npc = actors.findActorEntity(level, id);
+        if (npc != null) PacketDistributor.sendToPlayersTrackingEntity(npc,
+                new com.stardew.craft.network.payload.EmoteBroadcastPayload(npc.getId(), frame));
+    }
+
+    private static void jump(ServerLevel level, String id) {
+        var npc = actors.findActorEntity(level, id);
+        if (npc != null && npc.onGround()) {
+            npc.setDeltaMovement(npc.getDeltaMovement().add(0, .42, 0));
+            npc.hasImpulse = true;
+        }
     }
 
     private static void ensureLanternBoatAt(ServerLevel level, Vec3 position) {
+        if (!level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(position)))) return;
         Entity boat = boatEntityId == null ? null : level.getEntity(boatEntityId);
-        Display.ItemDisplay lantern = null;
-        Entity displayEntity = lanternDisplayEntityId == null ? null : level.getEntity(lanternDisplayEntityId);
-        if (displayEntity instanceof Display.ItemDisplay itemDisplay) {
-            lantern = itemDisplay;
-        }
-        if (boat == null || boat.isRemoved() || lantern == null || lantern.isRemoved()) {
-            cleanupMainEventEntities(level);
-            boat = EntityType.BOAT.create(level);
-            if (boat == null) {
-                return;
-            }
-            boat.addTag(EVENT_ENTITY_TAG);
+        if (boat == null || boat.isRemoved()) {
+            boat = new Boat(EntityType.BOAT, level) {
+                @Override public boolean shouldBeSaved() { return false; }
+                @Override public net.minecraft.world.InteractionResult interact(net.minecraft.world.entity.player.Player player,
+                        net.minecraft.world.InteractionHand hand) { return net.minecraft.world.InteractionResult.PASS; }
+                @Override protected boolean canAddPassenger(Entity passenger) { return passenger instanceof Display.ItemDisplay; }
+            };
             boat.setInvulnerable(true);
             boat.setNoGravity(true);
-            boat.setGlowingTag(false);
-            level.addFreshEntity(boat);
+            boat.addTag(EVENT_ENTITY_TAG);
+            boat.setPos(position);
+            if (boatEntityId != null) boat.setUUID(boatEntityId);
+            if (!level.addFreshEntity(boat)) return;
             boatEntityId = boat.getUUID();
-
-            lantern = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
+        }
+        Entity display = lanternDisplayEntityId == null ? null : level.getEntity(lanternDisplayEntityId);
+        Display.ItemDisplay lantern;
+        if (display instanceof Display.ItemDisplay existing && !existing.isRemoved()) {
+            lantern = existing;
+        } else {
+            lantern = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level) {
+                @Override public boolean shouldBeSaved() { return false; }
+            };
             lantern.addTag(EVENT_ENTITY_TAG);
             lantern.setInvulnerable(true);
             lantern.setNoGravity(true);
-            lantern.setGlowingTag(false);
             lantern.getSlot(0).set(new ItemStack(ModItems.WATER_LANTERN.get()));
-            setDisplayFullBright(lantern);
-            level.addFreshEntity(lantern);
+            lantern.setPos(position);
+            if (lanternDisplayEntityId != null) lantern.setUUID(lanternDisplayEntityId);
+            if (!level.addFreshEntity(lantern)) return;
             lanternDisplayEntityId = lantern.getUUID();
-            lantern.startRiding(boat, true);
         }
         placeBoatAndLantern(boat, lantern, position);
+    }
+
+    @net.minecraftforge.eventbus.api.SubscribeEvent
+    public static void onLegacyPropLoad(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getLevel() instanceof ServerLevel level
+            && level.dimension() == ModDimensions.STARDEW_VALLEY && event.getEntity().getTags().contains(EVENT_ENTITY_TAG)) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void discardBoat(ServerLevel level) {
+        Entity lantern = lanternDisplayEntityId == null ? null : level.getEntity(lanternDisplayEntityId);
+        Entity boat = boatEntityId == null ? null : level.getEntity(boatEntityId);
+        if (lantern != null) lantern.discard();
+        if (boat != null) boat.discard();
+        lanternDisplayEntityId = null;
+        boatEntityId = null;
     }
 
     private static void placeBoatAndLantern(Entity boat, Display.ItemDisplay lantern, Vec3 position) {
@@ -816,97 +954,41 @@ public final class MoonlightJelliesFestivalService {
         lantern.hasImpulse = false;
     }
 
-    private static void tickMoonlightJellies(ServerLevel level, Set<BlockPos> staleLights) {
-        for (JellySpec spec : JELLY_SPECS) {
-            UUID entityId = JELLY_ENTITIES.get(spec.index());
-            MoonlightJellyEntity jelly = null;
-            Entity existing = entityId == null ? null : level.getEntity(entityId);
-            if (existing instanceof MoonlightJellyEntity moonlightJelly && moonlightJelly.isAlive()) {
-                jelly = moonlightJelly;
-            }
-            if (jelly == null) {
-                jelly = new MoonlightJellyEntity(level, spec.x(), 59.45D, spec.stopZ());
+    private static void updateShoal(ServerLevel level, Map<BlockPos, Integer> lights) {
+        for (int i = 0; i < MoonlightShoal.SWIMMERS.size(); i++) {
+            var spec = MoonlightShoal.SWIMMERS.get(i);
+            long age = (long) round.sailingTicks - MoonlightShoal.ARRIVAL_TICK - spec.delayTicks();
+            if (age < 0) continue;
+            Vec3 pos = spec.beachPosition(age);
+            if (!level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(pos)))) continue;
+            var id = JELLY_ENTITIES.get(i);
+            Entity existing = id == null ? null : level.getEntity(id);
+            MoonlightJellyEntity jelly;
+            if (existing instanceof MoonlightJellyEntity live && live.isAlive()) {
+                jelly = live;
+            } else {
+                jelly = new MoonlightJellyEntity(level, pos.x, pos.y, pos.z);
                 jelly.addTag(EVENT_ENTITY_TAG);
-                jelly.setAlpha(0.0F);
-                level.addFreshEntity(jelly);
-                JELLY_ENTITIES.put(spec.index(), jelly.getUUID());
+                jelly.setFestivalForm(spec.form() == MoonlightShoal.Form.SMALL, spec.form() == MoonlightShoal.Form.GREEN, level.getGameTime() - age);
+                if (id != null) jelly.setUUID(id);
+                if (!level.addFreshEntity(jelly)) continue;
+                JELLY_ENTITIES.put(i, jelly.getUUID());
             }
-            int activeTicks = Math.max(0, mainEventTick - spec.delayTicks());
-            double alpha = smoothstep(Math.min(1.0D, activeTicks / (double) JELLY_FADE_TICKS));
-            double cycle = (mainEventTick + spec.phaseTicks()) / spec.loopTicks() * Math.PI * 2.0D;
-            double wave = Math.sin(cycle);
-            double slowWave = Math.sin(cycle * 0.43D + spec.index() * 0.71D);
-            double x = spec.x() + wave * spec.xRange() + slowWave * 0.08D;
-            double y = 59.45D + Math.sin(cycle * 1.35D + spec.index() * 0.37D) * spec.yRange();
-            double z = spec.stopZ() + Math.cos(cycle * 0.61D + spec.index() * 0.29D) * spec.zRange();
-            jelly.moveTo(x, y, z, 0.0F, 0.0F);
-            jelly.setAlpha((float) alpha);
-            if (alpha > 0.12D) {
-                int lightLevel = 6 + (int) Math.round(alpha * 5.0D);
-                updateEventLight(level, BlockPos.containing(x, y + 1.6D, z), lightLevel, staleLights);
-            }
-            jelly.setDeltaMovement(Vec3.ZERO);
-            jelly.hasImpulse = false;
+            jelly.moveTo(pos.x, pos.y, pos.z, 0, 0);
+            lights.merge(BlockPos.containing(pos.add(0, 1.6, 0)), jelly.green() ? 12 : 9, Math::max);
         }
-    }
-
-    private static Set<BlockPos> beginEventLightRefresh() {
-        Set<BlockPos> staleLights = new LinkedHashSet<>(EVENT_LIGHT_POSITIONS);
-        EVENT_LIGHT_POSITIONS.clear();
-        return staleLights;
-    }
-
-    private static void updateEventLight(ServerLevel level, BlockPos pos, int lightLevel, Set<BlockPos> ownedLightPositions) {
-        if (level == null || pos == null || !level.isLoaded(pos)) {
-            return;
-        }
-        int clampedLight = Math.max(1, Math.min(15, lightLevel));
-        BlockState existing = level.getBlockState(pos);
-        boolean alreadyOwned = ownedLightPositions != null && ownedLightPositions.contains(pos);
-        if (existing.isAir() || (existing.is(Blocks.LIGHT) && alreadyOwned)) {
-            BlockState lightState = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, clampedLight);
-            if (!existing.is(Blocks.LIGHT) || existing.getValue(LightBlock.LEVEL) != clampedLight) {
-                level.setBlock(pos, lightState, 3);
-            }
-            EVENT_LIGHT_POSITIONS.add(pos.immutable());
-        }
-    }
-
-    private static void removeStaleEventLights(ServerLevel level, Set<BlockPos> staleLights) {
-        if (level == null || staleLights == null || staleLights.isEmpty()) {
-            return;
-        }
-        for (BlockPos pos : staleLights) {
-            if (!EVENT_LIGHT_POSITIONS.contains(pos) && level.isLoaded(pos) && level.getBlockState(pos).is(Blocks.LIGHT)) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            }
-        }
-    }
-
-    private static void cleanupEventLights(ServerLevel level) {
-        if (level == null) {
-            EVENT_LIGHT_POSITIONS.clear();
-            return;
-        }
-        for (BlockPos pos : List.copyOf(EVENT_LIGHT_POSITIONS)) {
-            if (level.isLoaded(pos) && level.getBlockState(pos).is(Blocks.LIGHT)) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            }
-        }
-        EVENT_LIGHT_POSITIONS.clear();
     }
 
     private static void cleanupMainEventEntities(ServerLevel level) {
-        if (level != null) {
-            AABB cleanupBounds = JELLY_WATER_BOUNDS.inflate(64.0D, 24.0D, 24.0D);
-            level.getEntitiesOfClass(Entity.class, cleanupBounds, entity -> entity.getTags().contains(EVENT_ENTITY_TAG))
-                .forEach(Entity::discard);
-        }
-        cleanupEventLights(level);
+        if (level == null) return;
+        AABB bounds = JELLY_WATER_BOUNDS.inflate(64, 24, 24);
+        level.getEntitiesOfClass(Entity.class, bounds, entity -> entity.getTags().contains(EVENT_ENTITY_TAG))
+            .forEach(Entity::discard);
+        var lights = FestivalWorldData.get(level).moonlightLights;
+        if (!lights.isEmpty()) lights.refresh(level, Map.of());
         boatEntityId = null;
         lanternDisplayEntityId = null;
         JELLY_ENTITIES.clear();
-        EVENT_LIGHT_POSITIONS.clear();
     }
 
     private static Method resolveDisplayBrightnessMethod() {
@@ -930,10 +1012,14 @@ public final class MoonlightJelliesFestivalService {
     }
 
     private static void tickActors(ServerLevel level, boolean activeRequested) {
-        if (activeRequested && (mainEventPhase == MainEventPhase.FREE || mainEventPhase == MainEventPhase.READY)) {
+        if (activeRequested && (round.phase == Phase.FREE || round.phase == Phase.READY)) {
             ensureLanternBoatAt(level, BOAT_START);
         }
-        NPC_ACTORS.tick(level, activeRequested);
+        if (activeRequested && !actors.isActorsActive()) {
+            selectRoster(level);
+            applyGathering(level);
+        }
+        actors.tick(level, activeRequested,round.phase==Phase.FREE);
     }
 
     private static boolean isActiveMoonlightJelliesDay() {
@@ -948,11 +1034,8 @@ public final class MoonlightJelliesFestivalService {
             .orElse(false);
     }
 
-    private static boolean hasOnlineParticipant(ServerLevel level) {
-        return level != null && level.players().stream().anyMatch(MoonlightJelliesFestivalService::isParticipant);
-    }
-
     private static void setSessionPhase(ServerLevel level, FestivalSessionPhase phase) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
         FestivalDefinition definition = FestivalRegistry.get(FESTIVAL_ID).orElse(null);
         if (level == null || definition == null) {
             return;
@@ -967,16 +1050,6 @@ public final class MoonlightJelliesFestivalService {
         );
         session.setPhase(phase);
         data.setDirty();
-    }
-
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
-        }
-    }
-
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
     }
 
     private static Optional<FestivalSessionState> currentSession(ServerLevel level) {
@@ -1046,15 +1119,6 @@ public final class MoonlightJelliesFestivalService {
         return count;
     }
 
-    private static boolean containsAllOnlineParticipants(Set<UUID> completed, List<ServerPlayer> participants) {
-        for (ServerPlayer participant : participants) {
-            if (!completed.contains(participant.getUUID())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static int exitVoteCount(List<ServerPlayer> voters) {
         int count = 0;
         for (ServerPlayer voter : voters) {
@@ -1075,33 +1139,6 @@ public final class MoonlightJelliesFestivalService {
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
     }
 
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
-    private static double lerp(double start, double end, double progress) {
-        return start + (end - start) * progress;
-    }
-
-    private static double smoothstep(double progress) {
-        double clamped = clamp(progress, 0.0D, 1.0D);
-        return clamped * clamped * (3.0D - 2.0D * clamped);
-    }
-
-    private static FestivalNpcActorRuntime.ActorDefinition actor(String npcId, FestivalNpcActorRuntime.Waypoint point) {
-        return FestivalNpcActorRuntime.actor(npcId, point);
-    }
-
-    private static float yaw(char facing) {
-        return switch (Character.toUpperCase(facing)) {
-            case 'N' -> 180.0F;
-            case 'E' -> -90.0F;
-            case 'W' -> 90.0F;
-            case 'S' -> 0.0F;
-            default -> 0.0F;
-        };
-    }
-
     private static String canonical(String npcId) {
         return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
@@ -1113,87 +1150,13 @@ public final class MoonlightJelliesFestivalService {
         return String.format(Locale.ROOT, "(%.1f,%.1f,%.1f)", position.x, position.y, position.z);
     }
 
-    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors() {
-        List<FestivalNpcActorRuntime.ActorDefinition> definitions = new ArrayList<>();
-        definitions.add(actor("pierre", point(31, 60, 96, 'S')));
-        definitions.add(actor("pam", point(27, 60, 103, 'W')));
-        definitions.add(actor("gus", point(28, 60, 107, 'W')));
-        definitions.add(actor("penny", point(35, 60, 127, 'W')));
-        definitions.add(actor("vincent", point(35, 60, 135, 'W')));
-        definitions.add(actor("sebastian", point(33, 60, 159, 'W')));
-        definitions.add(actor("abigail", point(36, 60, 160, 'S')));
-        definitions.add(actor("sam", point(37, 60, 158, 'E')));
-        definitions.add(actor("haley", point(47, 60, 134, 'S')));
-        definitions.add(actor("alex", point(49, 60, 134, 'S')));
-        definitions.add(actor("marnie", point(55, 60, 129, 'W')));
-        definitions.add(actor("shane", point(54, 60, 142, 'W')));
-        definitions.add(actor("jas", point(54, 60, 145, 'W')));
-        definitions.add(actor("lewis", point(56, 60, 153, 'S')));
-        definitions.add(actor("willy", point(59, 60, 153, 'S')));
-        definitions.add(actor("jodi", point(67, 60, 156, 'S')));
-        definitions.add(actor("emily", point(77, 60, 156, 'S')));
-        definitions.add(actor("clint", point(83, 60, 156, 'S')));
-        definitions.add(actor("elliott", point(86, 60, 154, 'E')));
-        definitions.add(actor("evelyn", point(86, 60, 128, 'S')));
-        definitions.add(actor("george", point(87, 60, 128, 'S')));
-        definitions.add(actor("linus", point(88, 60, 101, 'S')));
-        definitions.add(actor("harvey", point(84, 60, 154, 'E')));
-        definitions.add(actor("maru", point(111, 60, 130, 'S')));
-        definitions.add(actor("robin", point(113, 60, 130, 'S')));
-        definitions.add(actor("demetrius", point(114, 60, 130, 'S')));
-        definitions.add(actor("leah", point(129, 60, 131, 'S')));
-        definitions.add(actor("wizard", point(118, 60, 96, 'S')));
-
+    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors(boolean includeLeo, boolean secondYear, boolean includeKent) {
+        var definitions = new ArrayList<FestivalNpcActorRuntime.ActorDefinition>();
+        for (var resident : MoonlightBeach.RESIDENTS) {
+            var start = resident.setup(secondYear);
+            if (start == null || resident.id().equals("leo") && !includeLeo || resident.id().equals("kent") && !includeKent) continue;
+            definitions.add(MoonlightBeach.setupActor(resident.id(), start, secondYear));
+        }
         return actorMap(definitions);
     }
-
-    private static List<JellySpec> createJellySpecs() {
-        List<JellySpec> specs = new ArrayList<>();
-        double[][] positions = {
-            {26.5D, 176.0D, 0.8D, 70.0D},
-            {34.5D, 172.0D, 0.8D, 70.0D},
-            {42.5D, 182.0D, 0.8D, 70.0D},
-            {52.5D, 168.0D, 0.9D, 64.0D},
-            {63.5D, 184.0D, 0.9D, 64.0D},
-            {75.5D, 173.0D, 0.8D, 70.0D},
-            {88.5D, 189.0D, 0.8D, 70.0D},
-            {101.5D, 170.0D, 0.9D, 64.0D},
-            {112.5D, 196.0D, 0.8D, 70.0D},
-            {124.5D, 180.0D, 0.8D, 70.0D},
-            {137.5D, 203.0D, 0.9D, 64.0D},
-            {18.5D, 197.0D, 0.7D, 76.0D},
-            {48.5D, 201.0D, 0.7D, 76.0D},
-            {94.5D, 205.0D, 0.7D, 76.0D},
-            {145.5D, 199.0D, 0.7D, 76.0D},
-            {58.5D, 158.0D, 1.2D, 54.0D},
-            {70.5D, 160.0D, 1.2D, 54.0D},
-            {82.5D, 164.0D, 1.2D, 54.0D},
-            {96.5D, 162.0D, 1.2D, 54.0D},
-            {110.5D, 165.0D, 1.2D, 54.0D}
-        };
-        for (int index = 0; index < positions.length; index++) {
-            double[] position = positions[index];
-            double depthProgress = clamp((position[1] - 156.0D) / 52.0D, 0.0D, 1.0D);
-            int delayTicks = 20 + (int) Math.round(depthProgress * 280.0D) + (index % 4) * 14;
-            double startZ = position[1];
-            double xRange = position[2] * 0.22D;
-            double yRange = 0.08D + depthProgress * 0.08D;
-            double zRange = 0.05D + depthProgress * 0.08D;
-            int loopTicks = (int) position[3] + (index % 5) * 9;
-            int phaseTicks = index * 31 + (int) Math.round(depthProgress * 45.0D);
-            specs.add(new JellySpec(index, position[0], startZ, position[1], delayTicks, xRange, yRange, zRange, loopTicks, phaseTicks));
-        }
-        return List.copyOf(specs);
-    }
-
-    private record JellySpec(int index, double x, double startZ, double stopZ, int delayTicks, double xRange, double yRange, double zRange, int loopTicks, int phaseTicks) {
-    }
-
-    private enum MainEventPhase {
-        FREE,
-        READY,
-        SAILING,
-        ENDING
-    }
-
 }

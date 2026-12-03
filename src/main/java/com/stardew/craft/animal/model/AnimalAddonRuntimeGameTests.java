@@ -55,6 +55,52 @@ public final class AnimalAddonRuntimeGameTests {
         AnimalDefinitionSnapshot.validateCrossReferences(decoded,AnimalBuildingTierDefinitions.currentSnapshot());
         AnimalDefinitionSnapshot.publish(decoded,AnimalBuildingTierDefinitions.currentSnapshot());
     }
+
+    @GameTest(templateNamespace="stardewcraft_buildings",template="construction_site")
+    public static void zeroGrassAnimalsStayFedWithoutConsumingHay(GameTestHelper h){
+        var previous=FarmAnimalDefinitions.currentSnapshot();var tiers=AnimalBuildingTierDefinitions.currentSnapshot();
+        var level=h.getLevel();var farms=FarmInstanceRegistry.get(level.getServer());var owner=UUID.randomUUID();
+        var farm=farms.createFarm(owner,"NoFeed","NoFeed",FarmType.STANDARD);var id=unique("no_feed").toString();
+        try{
+            var definition=animal(id);definition.addProperty("grass_eat_amount",0);install(definition);
+            var home=home(h,farm);var data=LivestockWorldData.get(level.getServer());int day=StardewTimeManager.get().getAbsoluteDay();
+            var record=new LivestockRecord(UUID.randomUUID(),owner,farm.getInstanceId(),home.id(),"NoFeed",data.allocateRandomId(),day-1,
+                    new LivestockCare(8,8,500,200,0,0,0,true)).species(LivestockSpecies.parse(id));data.put(record);
+            var trough=home.manager().east();((com.stardew.craft.blockentity.FeedTroughBlockEntity)level.getBlockEntity(trough)).setHayPresent(true);
+            LivestockService.onNewDay(level,1020);
+            var settled=data.find(record.id());
+            h.assertTrue(LivestockService.hasHay(level,trough,false),"Zero-grass animal consumed hay");
+            h.assertTrue(settled.care().fullness()==255&&settled.care().friendship()==500&&settled.care().age()==9,"Zero-grass animal was treated as hungry or lost new-day fullness");
+            var products=data.eggs().stream().filter(p->p.animal().equals(record.id())).toList();
+            h.assertTrue(products.size()==1&&com.stardew.craft.port.PortJava.getFirst(products).item().equals("minecraft:diamond"),"Zero-grass animal failed to produce");
+        }finally{AnimalDefinitionSnapshot.publish(previous,tiers);farms.deleteFarm(owner);}
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_buildings",template="construction_site")
+    public static void nonTruffleDigProduceNeverRollsForTruffleCrabs(GameTestHelper h){
+        var level=h.getLevel();var data=LivestockWorldData.get(level.getServer());
+        var farms=FarmInstanceRegistry.get(level.getServer());var owner=UUID.randomUUID();var farm=farms.createFarm(owner,"Digger","Digger",FarmType.STANDARD);
+        int oldTime=StardewTimeManager.get().getCurrentTime(),oldSeason=StardewTimeManager.get().getCurrentSeason();
+        String oldWeather=com.stardew.craft.weather.WeatherManager.getCurrentWeather(level);
+        try{
+            var center=farm.getFarmBoundsMin().offset(20,4,20);var pos=center.east(6);
+            for(var p:BlockPos.betweenClosed(pos.offset(-1,-1,-1),pos.offset(1,-1,1)))level.setBlock(p,Blocks.STONE.defaultBlockState(),3);
+            var home=new BuildingRecord(UUID.randomUUID(),farm.getInstanceId(),farm.getSlotIndex(),PrefabDefinitions.BARN,BuildingRecord.Mode.SELF_BUILT,level.dimension().location(),center,center,Direction.SOUTH,
+                    new BuildingBounds(center.offset(-4,0,-4),center.offset(5,4,5)),BuildingRecord.Phase.READY,1,BuildingRecord.Residence.VALID,0,"");
+            var clock=StardewTimeManager.get();clock.setCurrentSeason(0);clock.setCurrentTime(19*60+30);com.stardew.craft.weather.WeatherManager.setWeather(level,"Sun");
+            long randomId=1;int sourceTime=1930;
+            while(StardewDeterministicRandom.create(randomId/2,clock.getAbsoluteDay(),sourceTime).nextDouble()>=.002)randomId++;
+            var record=new LivestockRecord(UUID.randomUUID(),owner,farm.getInstanceId(),home.id(),"Digger",randomId,clock.getAbsoluteDay(),
+                    new LivestockCare(12,12,500,255,255,0,0,true)).species(LivestockSpecies.PIG).produce("minecraft:diamond");data.put(record);
+            var expected=StardewDeterministicRandom.create(randomId/2,clock.getAbsoluteDay(),sourceTime);
+            h.assertTrue(expected.nextDouble()<500/1500.0,"Non-truffle RNG fixture failed");
+            h.assertTrue(LivestockTruffles.dig(level,record,home,pos),"Awake animal could not dig before 20:00");
+            h.assertTrue(data.eggs().stream().anyMatch(p->p.animal().equals(record.id())&&p.item().equals("minecraft:diamond")),"Non-truffle produce was replaced by a crab");
+            h.assertTrue(!data.find(record.id()).produce().isEmpty(),"Non-truffle dig consumed an extra crab RNG roll");
+        }finally{StardewTimeManager.get().setCurrentTime(oldTime);StardewTimeManager.get().setCurrentSeason(oldSeason);com.stardew.craft.weather.WeatherManager.setWeather(level,oldWeather);farms.deleteFarm(owner);}
+        h.succeed();
+    }
     private static BuildingRecord home(GameTestHelper h,FarmInstance farm){
         var level=h.getLevel();var manager=h.absolutePos(new BlockPos(8,1,8));var bounds=PrefabDefinitions.get(PrefabDefinitions.COOP).selfBounds(manager);
         LivestockHomes.load(level,bounds);

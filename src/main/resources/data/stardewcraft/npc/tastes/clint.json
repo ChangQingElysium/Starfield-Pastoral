@@ -1,55 +1,9 @@
 {
   "npc_id": "clint",
-  "_vanilla_ref": "60=Emerald 62=Aquamarine 64=Ruby 66=Amethyst 68=Topaz 70=Jade 336=GoldBar 337=IridiumBar 605=Artichoke_Dip 649=Fiddlehead_Risotto 749=OmniGeode",
-  "loved": [
-    "stardewcraft:emerald",
-    "stardewcraft:aquamarine",
-    "stardewcraft:ruby",
-    "stardewcraft:amethyst",
-    "stardewcraft:topaz",
-    "stardewcraft:jade",
-    "stardewcraft:gold_bar",
-    "stardewcraft:iridium_bar",
-    "stardewcraft:artichoke_dip",
-    "stardewcraft:fiddlehead_risotto",
-    "stardewcraft:omni_geode"
-  ],
-  "liked": [
-    "stardewcraft:copper_bar",
-    "stardewcraft:iron_bar"
-  ],
-  "neutral": [
-    "stardewcraft:refined_quartz",
-    "stardewcraft:copper_ore",
-    "stardewcraft:iron_ore",
-    "stardewcraft:coal",
-    "stardewcraft:gold_ore",
-    "stardewcraft:iridium_ore",
-    "stardewcraft:cinder_shard",
-    "stardewcraft:bone_fragment",
-    "stardewcraft:radioactive_ore",
-    "stardewcraft:radioactive_bar"
-  ],
-  "disliked": [
-    "stardewcraft:wild_horseradish",
-    "stardewcraft:quartz",
-    "stardewcraft:sweet_pea",
-    "stardewcraft:crocus",
-    "stardewcraft:sunflower",
-    "stardewcraft:tulip",
-    "stardewcraft:summer_spangle",
-    "stardewcraft:fairy_rose",
-    "stardewcraft:blue_jazz",
-    "stardewcraft:poppy"
-  ],
-  "hated": [],
-  "loved_categories": [],
-  "liked_categories": [],
-  "disliked_categories": [],
-  "hated_categories": [],
+  "use_vanilla_tastes": true,
   "loved_msg": "Yes! This is exactly what I've been looking for!",
   "liked_msg": "This is a fun gift. Thanks!",
-  "neutral_msg": "Thanks.",
   "disliked_msg": "*Sigh*...",
-  "hated_msg": "This makes me depressed."
+  "hated_msg": "This makes me depressed.",
+  "neutral_msg": "Thanks."
 }

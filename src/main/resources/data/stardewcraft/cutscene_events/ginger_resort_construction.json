@@ -1,0 +1,47 @@
+{
+  "id": "ginger_resort_construction",
+  "skippable": false,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 26
+    },
+    {
+      "cmd": "camera",
+      "x": 176.5,
+      "y": 67.38,
+      "z": 1910.5,
+      "yaw": -175,
+      "pitch": 24,
+      "ticks": 28
+    },
+    {
+      "cmd": "wait_for_parrot_crew",
+      "site": "RESORT"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 7
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 7
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

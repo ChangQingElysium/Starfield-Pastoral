@@ -368,7 +368,7 @@ public final class MineStoneGameTests {
 
     /** Headless GameTest has no custom dimensions, but ordinary HUD sync reads mine progress. */
     @SuppressWarnings("unchecked")
-    private static void withMiningDataLevel(GameTestHelper h, Runnable action) {
+    static void withMiningDataLevel(GameTestHelper h, Runnable action) {
         try {
             var field = net.minecraft.server.MinecraftServer.class.getDeclaredField("levels");
             field.setAccessible(true);
@@ -896,6 +896,15 @@ public final class MineStoneGameTests {
                     "West snake vertebrae must apply2.5% to mussels and1% to other stones");
             com.stardew.craft.mining.IslandStoneRewards.afterNodeDrop(level,pos,"25",new FixedRandom(0.1));
             h.assertTrue(walnuts.musselDrops()==0,"Walnut strict10% boundary changed");
+            var dropsRule = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS);
+            boolean previousDrops = dropsRule.get();
+            try {
+                dropsRule.set(false, level.getServer());
+                com.stardew.craft.mining.IslandStoneRewards.afterNodeDrop(level,pos,"25",new FixedRandom(0));
+                h.assertTrue(walnuts.musselDrops()==0, "Suppressed drops must leave the lifetime quota available");
+            } finally {
+                dropsRule.set(previousDrops, level.getServer());
+            }
             for(int i=0;i<7;i++) com.stardew.craft.mining.IslandStoneRewards.afterNodeDrop(level,pos,"25",new FixedRandom(0));
             h.assertTrue(walnuts.musselDrops()==5 && walnuts.found()==0 && walnuts.balance()==0,
                     "Lifetime5 quota must be spent at drop time, without crediting uncollected nuts");
@@ -921,6 +930,21 @@ public final class MineStoneGameTests {
                     "849 outside VolcanoDungeon must use default dangerous-mine6HP");
             h.assertTrue(!com.stardew.craft.mining.IslandStoneRewards.isVolcano(
                     com.stardew.craft.api.v1.world.StardewLocations.find(level,pos).orElseThrow()),"Caldera is not VolcanoDungeon");
+            var legacy = new net.minecraft.nbt.CompoundTag();
+            legacy.putInt("MusselStoneDrops", 3);
+            legacy.putInt("VolcanoMiningDrops", 2);
+            legacy.putInt("Found", 9);
+            legacy.putInt("Balance", 4);
+            var limits = new net.minecraft.nbt.CompoundTag();
+            limits.putInt("MusselStone", 2);
+            legacy.put("LimitedDrops", limits);
+            var migrated = com.stardew.craft.mining.GoldenWalnutData.load(legacy, level.registryAccess());
+            h.assertTrue(migrated.limitedDrops("MusselStone")==3 && migrated.limitedDrops("VolcanoMining")==2
+                    && migrated.reserveMusselDrop(), "Old quotas must survive without adding duplicate records");
+            var reopened = com.stardew.craft.mining.GoldenWalnutData.load(
+                    migrated.save(new net.minecraft.nbt.CompoundTag()), level.registryAccess());
+            h.assertTrue(reopened.musselDrops()==4 && reopened.volcanoDrops()==2
+                    && reopened.found()==9 && reopened.balance()==4, "Migration changed quota or credited currency twice");
             var tag=walnuts.save(new net.minecraft.nbt.CompoundTag());
             var restored=com.stardew.craft.mining.GoldenWalnutData.load(tag,level.registryAccess());
             h.assertTrue(!restored.reserveMusselDrop() && !restored.reserveVolcanoDrop() && restored.found()==0,"Reload reset quota or credited drops");

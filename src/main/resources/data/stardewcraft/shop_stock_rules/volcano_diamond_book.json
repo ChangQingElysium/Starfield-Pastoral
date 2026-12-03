@@ -1,0 +1,6 @@
+{
+  "shop": "VolcanoShop",
+  "item": "stardewcraft:book_diamonds",
+  "scope": "world",
+  "reset": "day"
+}

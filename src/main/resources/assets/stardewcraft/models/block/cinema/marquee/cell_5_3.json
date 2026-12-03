@@ -1,0 +1,255 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "reel_left": "stardewcraft:block/cinema/marquee/reel_left",
+    "lamp_3": "stardewcraft:block/cinema/marquee/lamp_3"
+  },
+  "elements": [
+    {
+      "name": "Flange Left reel north 0",
+      "from": [
+        -4,
+        -6,
+        5
+      ],
+      "to": [
+        8,
+        30,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0,
+            3.0,
+            9
+          ],
+          "texture": "#reel_left"
+        }
+      }
+    },
+    {
+      "name": "Flange Left reel south 0",
+      "from": [
+        -4,
+        -6,
+        11
+      ],
+      "to": [
+        8,
+        30,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.0,
+            3.34375,
+            4.375,
+            4.46875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Right Left reel",
+      "from": [
+        7,
+        4,
+        5
+      ],
+      "to": [
+        8,
+        20,
+        11
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9.59375,
+            3.34375,
+            9.78125,
+            3.84375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.8125,
+            3.34375,
+            10.0,
+            3.84375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.03125,
+            3.34375,
+            10.0625,
+            3.53125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.09375,
+            3.34375,
+            10.125,
+            3.53125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel socket Left reel 2",
+      "from": [
+        0,
+        10,
+        3
+      ],
+      "to": [
+        4,
+        14,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.96875,
+            4.5,
+            2.09375,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.125,
+            4.5,
+            2.1875,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.21875,
+            4.5,
+            2.28125,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.3125,
+            4.5,
+            2.4375,
+            4.5625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.46875,
+            4.5,
+            2.59375,
+            4.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel lamp Left reel 2",
+      "from": [
+        1,
+        11,
+        2
+      ],
+      "to": [
+        4,
+        14,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_3",
+          "forge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            5,
+            3
+          ],
+          "texture": "#lamp_3",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#lamp_3",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            5
+          ],
+          "texture": "#lamp_3",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            5
+          ],
+          "texture": "#lamp_3",
+          "forge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

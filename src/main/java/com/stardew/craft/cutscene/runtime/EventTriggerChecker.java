@@ -1,5 +1,6 @@
 package com.stardew.craft.cutscene.runtime;
 
+import com.stardew.craft.client.hud.FestivalHudState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.cutscene.data.EventData;
@@ -39,6 +40,8 @@ public final class EventTriggerChecker {
     private static int joinGraceTicks = JOIN_GRACE_TICKS;
     private static ResourceKey<Level> lastDimension = null;
 
+    private static final java.util.Set<String> occupiedEntryAreas = new java.util.HashSet<>();
+
     private EventTriggerChecker() {}
 
     /**
@@ -67,6 +70,7 @@ public final class EventTriggerChecker {
                 && currentDim != ModMiningDimensions.STARDEW_MINING) {
             // Reset grace whenever we leave Stardew dimensions so re-entry
             // gets the same protection.
+            occupiedEntryAreas.clear();
             lastDimension = currentDim;
             joinGraceTicks = JOIN_GRACE_TICKS;
             return;
@@ -76,6 +80,7 @@ public final class EventTriggerChecker {
         // so dimension changes only need a few real client ticks for the level
         // and player position to settle.
         if (lastDimension != currentDim) {
+            occupiedEntryAreas.clear();
             lastDimension = currentDim;
             joinGraceTicks = JOIN_GRACE_TICKS;
             tickCounter = 0;
@@ -112,28 +117,36 @@ public final class EventTriggerChecker {
         net.minecraft.core.BlockPos playerBlock = localPlayer.blockPosition();
         if (!localLevel.isLoaded(playerBlock)) return;
 
-        checkEnterAreaEvents(localPlayer);
+        if (!FestivalHudState.hidden()) {
+            checkEnterAreaEvents(localPlayer, localLevel);
+        }
     }
 
-    private static void checkEnterAreaEvents(LocalPlayer player) {
+    private static void checkEnterAreaEvents(LocalPlayer player, net.minecraft.client.multiplayer.ClientLevel level) {
+        boolean greenRain = com.stardew.craft.weather.GreenRainView.isActive(level, player.blockPosition());
+        var candidates = new java.util.ArrayList<EventData>();
         for (EventData event : EventRegistry.all()) {
             EventTrigger trigger = event.trigger();
-            if (!"enter_area".equals(trigger.type())) continue;
+            if (!"enter_area".equals(trigger.type()) || trigger.location() == null) continue;
 
-            String location = trigger.location();
-            if (location == null) continue; // ill-formed event, skip
-
-            if (!CutsceneTriggerLocations.contains(player, trigger)) continue;
-
-            // 3) Per-event seen check (server-synced)
-            if (ClientEventSeenCache.hasSeen(event.id())) continue;
-
-            // 4) Preconditions
-            if (!PreconditionEvaluator.evaluate(event.preconditions())) continue;
-
-            PacketDistributor.sendToServer(new NotifyCutsceneStartPayload(event.id()));
+            boolean inside = CutsceneTriggerLocations.contains(player, trigger);
+            if (trigger.raw().has("on_entry") && trigger.raw().get("on_entry").getAsBoolean()) {
+                if (!inside) occupiedEntryAreas.remove(event.id());
+                else if (!occupiedEntryAreas.add(event.id())) continue;
+            }
+            if (inside && !greenRain && !ClientEventSeenCache.hasSeen(event.id())
+                    && PreconditionEvaluator.evaluate(event.preconditions())) candidates.add(event);
+        }
+        if (!candidates.isEmpty()) {
+            candidates.sort(java.util.Comparator.comparingInt(event -> {
+                var raw = event.trigger().raw();
+                return raw.has("entry_order") ? raw.get("entry_order").getAsInt() : 0;
+            }));
+            // The server accepts the first eligible event and holds its session lock.
+            // A farmhand may qualify for a later event when the owner's letter is still unread.
+            for (var event : candidates)
+                PacketDistributor.sendToServer(new NotifyCutsceneStartPayload(event.id()));
             cooldownTicks = 20;
-            return; // only one event at a time
         }
     }
 
@@ -162,5 +175,6 @@ public final class EventTriggerChecker {
         cooldownTicks = 0;
         joinGraceTicks = JOIN_GRACE_TICKS;
         lastDimension = null;
+        occupiedEntryAreas.clear();
     }
 }

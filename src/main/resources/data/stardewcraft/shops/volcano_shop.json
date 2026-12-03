@@ -1,0 +1,53 @@
+{
+  "legacy_id": "VolcanoShop",
+  "owner_npc": "dwarf",
+  "owner_dialogue": "stardewcraft.shop.volcano.line_1",
+  "entries": [
+    {
+      "item": "stardewcraft:cinderclown_shoes",
+      "trade_item": "stardewcraft:cinder_shard",
+      "trade_item_count": 100
+    },
+    {
+      "item": "stardewcraft:book_diamonds",
+      "trade_item": "stardewcraft:diamond",
+      "trade_item_count": 10,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:cherry_bomb",
+      "price": 450
+    },
+    {
+      "item": "stardewcraft:bomb_item",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:mega_bomb",
+      "price": 1600
+    },
+    {
+      "item": "stardewcraft:roots_platter",
+      "price": 1200
+    },
+    {
+      "item": "stardewcraft:super_meal",
+      "price": 1200
+    },
+    {
+      "item": "stardewcraft:pink_bow",
+      "price": 10000
+    },
+    {
+      "item": "recipe:stardewcraft:warp_totem_island",
+      "price": 10000,
+      "stock": 1
+    },
+    {
+      "item": "recipe:stardewcraft:ginger_ale",
+      "price": 1000,
+      "stock": 1
+    }
+  ],
+  "accepted_sell_types": []
+}

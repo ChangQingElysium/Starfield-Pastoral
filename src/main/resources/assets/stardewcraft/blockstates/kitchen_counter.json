@@ -1,31 +1,58 @@
 {
-	"variants": {
-		"part=main,facing=north": {
-			"model": "stardewcraft:decor/common/kitchen_counter"
-		},
-		"part=main,facing=east": {
-			"model": "stardewcraft:decor/common/kitchen_counter",
-			"y": 90
-		},
-		"part=main,facing=south": {
-			"model": "stardewcraft:decor/common/kitchen_counter",
-			"y": 180
-		},
-		"part=main,facing=west": {
-			"model": "stardewcraft:decor/common/kitchen_counter",
-			"y": 270
-		},
-		"part=extension,facing=north": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=east": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=south": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=west": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		}
-	}
+  "variants": {
+    "part=main,facing=north,variant=0": {
+      "model": "stardewcraft:decor/common/kitchen_counter"
+    },
+    "part=extension,facing=north,variant=0": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=north,variant=1": {
+      "model": "stardewcraft:decor/common/kitchen_counter_drawer"
+    },
+    "part=extension,facing=north,variant=1": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=east,variant=0": {
+      "model": "stardewcraft:decor/common/kitchen_counter",
+      "y": 90
+    },
+    "part=extension,facing=east,variant=0": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=east,variant=1": {
+      "model": "stardewcraft:decor/common/kitchen_counter_drawer",
+      "y": 90
+    },
+    "part=extension,facing=east,variant=1": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=south,variant=0": {
+      "model": "stardewcraft:decor/common/kitchen_counter",
+      "y": 180
+    },
+    "part=extension,facing=south,variant=0": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=south,variant=1": {
+      "model": "stardewcraft:decor/common/kitchen_counter_drawer",
+      "y": 180
+    },
+    "part=extension,facing=south,variant=1": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=west,variant=0": {
+      "model": "stardewcraft:decor/common/kitchen_counter",
+      "y": 270
+    },
+    "part=extension,facing=west,variant=0": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=west,variant=1": {
+      "model": "stardewcraft:decor/common/kitchen_counter_drawer",
+      "y": 270
+    },
+    "part=extension,facing=west,variant=1": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    }
+  }
 }

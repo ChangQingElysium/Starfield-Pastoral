@@ -78,7 +78,7 @@ public class SocializeQuest extends StardewQuest {
                         if (!isIntroductionsNpc(entry.getKey(), entry.getValue())) continue;
                         String knownNpc = entry.getKey();
                         NpcFriendshipDataManager.FriendshipState fs = friendshipMgr.getOrCreate(player.getUUID(), knownNpc);
-                        int max = NpcInteractionService.getMaxFriendshipPointsFor(knownNpc);
+                        int max = NpcInteractionService.getMaxFriendshipPointsFor(knownNpc, fs);
                         if (fs.points() < max) {
                             fs.addPoints(com.stardew.craft.book.BookPowerEffects.applyFriendshipGain(
                                     com.stardew.craft.player.PlayerDataManager.getPlayerData(player), 100), max);

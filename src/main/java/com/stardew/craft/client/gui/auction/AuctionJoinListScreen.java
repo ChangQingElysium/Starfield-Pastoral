@@ -19,7 +19,7 @@ public class AuctionJoinListScreen extends AuctionScreen {
     @Override protected int preferredHeight() {
         if (!auctions.isEmpty()) return super.preferredHeight();
         int w = Math.min(preferredWidth(), width - 12) - 34;
-        return Math.max(38, line + 24) + 112 + controlH
+        return Math.max(38, line + 24) + 40 + controlH
                 + wrappedHeight(tr("join_list.empty"), w) + wrappedHeight(tr("join_list.empty_hint"), w);
     }
     @Override protected void layout() {
@@ -29,34 +29,31 @@ public class AuctionJoinListScreen extends AuctionScreen {
             actionArea(0, y, contentW, rowH, narration(a),
                     () -> minecraft.setScreen(new AuctionConsignScreen(a, this)), (g, b) -> {
                 int x = b.getX(), yy = b.getY();
-                if (b.isHoveredOrFocused()) g.fill(x + 60, yy + 1, x + contentW, yy + rowH - 8, 0x33D2AE76);
-                AuctionUi.sprite(g, "date_leaf", x + 6, yy + 5, 40, 48);
+                // LoadGameMenu slot per entry (wheat when hovered); the date sits in an item frame.
+                com.stardew.craft.client.gui.common.sdv.SdvMenuParts.slot(g, x, yy, contentW, rowH - 4, b.isHoveredOrFocused());
+                AuctionUi.slot(g, x + 8, yy + 6, 40, 40);
                 String day = String.valueOf(Math.max(0, a.scheduledDay() - 1) % 28 + 1);
-                number(g, day, x + 26 - font.width(day), yy + 17, 2, AuctionUi.INK);
+                number(g, day, x + 28 - numberWidth(day) / 2, yy + 26 - numberHeight() / 2, AuctionUi.INK);
                 String season = season(a.scheduledDay()).getString();
                 String fitted = font.plainSubstrByWidth(season, 56);
-                g.drawString(font, fitted, x + 26 - font.width(fitted) / 2, yy + 56, AuctionUi.MUTED, false);
+                text(g, Component.literal(fitted), x + 28 - font.width(fitted) / 2, yy + 49, 57, AuctionUi.MUTED);
                 if (b.isHovered()) tooltip(narration(a));
                 int tx = x + 66, tw = contentW - 88;
                 String time = time(a.startMinute());
-                g.drawString(font, time, tx, yy + 4, AuctionUi.GOLD, false);
+                text(g, Component.literal(time), tx, yy + 6, font.width(time) + 1, AuctionUi.INK);
                 Component count = tr("join_list.lots", a.lotCount());
                 String countText = font.plainSubstrByWidth(count.getString(), Math.max(1, tw - font.width(time) - 12));
-                g.drawString(font, countText, x + contentW - 14 - font.width(countText), yy + 4, AuctionUi.MUTED, false);
+                text(g, Component.literal(countText), x + contentW - 20 - font.width(countText), yy + 6, font.width(countText) + 1, AuctionUi.MUTED);
                 int end = paragraph(g, Component.literal(a.name()), tx, yy + line + 13, tw, AuctionUi.INK);
                 String host = tr("join_list.detail_host", a.creatorName()).getString();
-                g.drawString(font, font.plainSubstrByWidth(host, tw), tx, end + 4, AuctionUi.MUTED, false);
-                AuctionUi.rule(g, x + 66, yy + rowH - 3, contentW - 66);
-                // A small forward chevron makes the whole entry's destination explicit.
-                for (int i = 0; i < 4; i++) {
-                    g.fill(x + contentW - 7 + i, yy + rowH / 2 - 4 + i, x + contentW - 5 + i, yy + rowH / 2 - 3 + i, AuctionUi.GOLD);
-                    g.fill(x + contentW - 7 + i, yy + rowH / 2 + 3 - i, x + contentW - 5 + i, yy + rowH / 2 + 4 - i, AuctionUi.GOLD);
-                }
+                text(g, Component.literal(font.plainSubstrByWidth(host, tw)), tx, end + 4, tw, AuctionUi.MUTED);
+                // CarpenterMenu forward arrow: the entry opens its consignment form.
+                com.stardew.craft.client.gui.SdvFarmArt.FORWARD.draw(g, x + contentW - 18, yy + (rowH - 4) / 2 - 5);
             });
             y += rowH + 6;
         }
         contentHeight = auctions.isEmpty() ? wrappedHeight(tr("join_list.empty"), contentW)
-                + wrappedHeight(tr("join_list.empty_hint"), contentW) + 92 : y;
+                + wrappedHeight(tr("join_list.empty_hint"), contentW) + 20 : y;
         footer(tr("picker.cancel"), false, false, this::onClose);
     }
     private Component narration(AuctionSummary a) {
@@ -71,8 +68,7 @@ public class AuctionJoinListScreen extends AuctionScreen {
         });
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
-        if (auctions.isEmpty()) AuctionUi.illustration(g, "register", (contentW - 64) / 2, 2);
-        int y = paragraph(g, tr(auctions.isEmpty() ? "join_list.empty" : "join_list.subtitle"), 0, auctions.isEmpty() ? 80 : 0, contentW, AuctionUi.MUTED);
+        int y = paragraph(g, tr(auctions.isEmpty() ? "join_list.empty" : "join_list.subtitle"), 0, auctions.isEmpty() ? 4 : 0, contentW, AuctionUi.MUTED);
         if (auctions.isEmpty()) paragraph(g, tr("join_list.empty_hint"), 0, y + 10, contentW, AuctionUi.BODY);
     }
 }

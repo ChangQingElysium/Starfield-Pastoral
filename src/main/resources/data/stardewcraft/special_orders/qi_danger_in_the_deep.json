@@ -1,0 +1,19 @@
+{
+  "legacy_id": "QiChallenge9",
+  "requester": "qi",
+  "qi_challenge": true,
+  "repeatable": true,
+  "duration": "week",
+  "special_rules": ["MINE_HARD"],
+  "title": "ginger.qi.danger_in_the_deep.title",
+  "text": "ginger.qi.danger_in_the_deep.description",
+  "objectives": [
+    {
+      "type": "reach_mine_floor",
+      "target": "mines",
+      "required_count": 120,
+      "text": "ginger.qi.danger_in_the_deep.objective"
+    }
+  ],
+  "rewards": [{"type": "gems", "amount": 50}]
+}

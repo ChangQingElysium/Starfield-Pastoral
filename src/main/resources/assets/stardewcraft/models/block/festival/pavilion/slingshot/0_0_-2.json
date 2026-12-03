@@ -1,0 +1,69 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/wood/oak_planks"
+  },
+  "children": {
+    "part0": {
+      "textures": {
+        "0": "stardewcraft:block/festival/fair_slingshot_counter",
+        "particle": "stardewcraft:block/wood/oak_planks"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "right",
+          "from": [
+            8,
+            2,
+            5
+          ],
+          "to": [
+            10,
+            11,
+            13
+          ],
+          "faces": {
+            "east": {
+              "uv": [
+                9.4375,
+                0.0,
+                9.9375,
+                0.5625
+              ],
+              "texture": "#0"
+            },
+            "south": {
+              "uv": [
+                10.0,
+                0.0,
+                10.125,
+                0.5625
+              ],
+              "texture": "#0"
+            },
+            "west": {
+              "uv": [
+                10.1875,
+                0.0,
+                10.6875,
+                0.5625
+              ],
+              "texture": "#0"
+            }
+          }
+        }
+      ],
+      "transform": {
+        "origin": "center",
+        "translation": [
+          0.0,
+          0.0,
+          -0.0625
+        ]
+      }
+    }
+  }
+}

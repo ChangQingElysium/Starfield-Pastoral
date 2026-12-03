@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "item": "stardewcraft:cinema_popcorn",
+      "price": 120
+    },
+    {
+      "item": "stardewcraft:cinema_pizza",
+      "price": 150
+    }
+  ],
+  "accepted_sell_types": []
+}

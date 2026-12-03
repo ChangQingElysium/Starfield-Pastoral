@@ -1,0 +1,376 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/bronze"
+  },
+  "children": {
+    "west_head_93_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/bronze"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.195090322016,
+          0.0,
+          0.0,
+          0.980785280403
+        ],
+        "translation": [
+          -0.5,
+          -0.4254110743,
+          0.0329748664
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            7.0,
+            4.0,
+            6.5
+          ],
+          "to": [
+            9.0,
+            12.0,
+            9.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#shell",
+              "uv": [
+                10.15625,
+                1.296875,
+                10.1875,
+                1.421875
+              ]
+            },
+            "east": {
+              "texture": "#shell",
+              "uv": [
+                10.203125,
+                1.296875,
+                10.25,
+                1.421875
+              ]
+            },
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                10.265625,
+                1.296875,
+                10.296875,
+                1.421875
+              ]
+            },
+            "west": {
+              "texture": "#shell",
+              "uv": [
+                10.3125,
+                1.296875,
+                10.359375,
+                1.421875
+              ]
+            },
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                10.375,
+                1.296875,
+                10.40625,
+                1.34375
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                10.421875,
+                1.296875,
+                10.453125,
+                1.34375
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_258_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.288956843963,
+          -0.645371166328,
+          0.288956843963,
+          0.645371166328
+        ],
+        "translation": [
+          -0.1875,
+          0.34,
+          -0.1672691664
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            2.323693338,
+            8.0,
+            3.495602149
+          ],
+          "to": [
+            13.676306662,
+            8.0,
+            12.504397851
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                0.40625,
+                2.78125,
+                0.586764636,
+                2.921875
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_258_1": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.288956843963,
+          -0.645371166328,
+          0.288956843963,
+          0.645371166328
+        ],
+        "translation": [
+          -0.1875,
+          0.34,
+          0.3547691664
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            5.323693338,
+            8.0,
+            3.495602149
+          ],
+          "to": [
+            10.676306662,
+            8.0,
+            12.504397851
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                0.586764636,
+                2.78125,
+                0.671875,
+                2.921875
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_273_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.281037793366,
+          -0.491918869069,
+          0.507952582682,
+          0.648858812609
+        ],
+        "translation": [
+          -0.4375,
+          -0.0896142318,
+          -0.4103489587
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            4.854737447,
+            8.0,
+            5.166047302
+          ],
+          "to": [
+            11.145262553,
+            8.0,
+            10.833952698
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                2.5,
+                2.78125,
+                2.59375,
+                2.875
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_274_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.39135527589,
+          -0.588932125149,
+          0.39135527589,
+          0.588932125149
+        ],
+        "translation": [
+          -0.4375,
+          -0.01875,
+          0.0
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            2.988432005,
+            8.0,
+            5.418450078
+          ],
+          "to": [
+            13.011567995,
+            8.0,
+            10.581549922
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                2.609375,
+                2.78125,
+                2.765625,
+                2.859375
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_275_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.507952582682,
+          -0.648858812609,
+          0.281037793366,
+          0.491918869069
+        ],
+        "translation": [
+          -0.4375,
+          -0.0896142318,
+          0.4103489587
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            4.854737447,
+            8.0,
+            5.166047302
+          ],
+          "to": [
+            11.145262553,
+            8.0,
+            10.833952698
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                2.78125,
+                2.78125,
+                2.875,
+                2.875
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "west_head_284_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          -0.270598050073,
+          0.270598050073,
+          0.653281482438,
+          0.653281482438
+        ],
+        "translation": [
+          -0.5,
+          -0.5,
+          0.0
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            1.171080438,
+            8.0,
+            1.171080438
+          ],
+          "to": [
+            14.828919562,
+            8.0,
+            14.828919562
+          ],
+          "faces": {
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                3.6875,
+                2.78125,
+                3.90625,
+                3.0
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/mine_exit_ladder/earth_dark/3",
+  "textures": {
+    "0": "stardewcraft:block/mine_exit_ladder/danger_shale",
+    "particle": "stardewcraft:block/mine/particles/exit_danger_shale"
+  }
+}

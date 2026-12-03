@@ -94,7 +94,14 @@ public final class BuildingBlueprintRegistry {
         }
         StardewConditionContext context =
                 StardewConditionContext.forPlayer(player);
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
         return forBuilder(builder).stream()
+                .filter(blueprint -> !com.stardew.craft.building.runtime.UtilityBuildings.newConstructionPaused(blueprint.id()))
+                .filter(blueprint -> !com.stardew.craft.building.runtime.UtilityBuildings.isCabin(blueprint.id())
+                        || com.stardew.craft.building.runtime.BuildingWorldData.get(player.server).canOrderCabin(
+                                farm, player.getUUID(), com.stardew.craft.core.ModGameRules.getMaxFarmersPerFarm(player.server), null))
+                .filter(blueprint -> !com.stardew.craft.building.runtime.UtilityBuildings.STABLE.equals(blueprint.id())
+                        || farm != null && com.stardew.craft.building.runtime.BuildingWorldData.get(player.server).hasStableSlot(farm, null))
                 .filter(blueprint -> !(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(blueprint.definition().resultItem()) instanceof com.stardew.craft.building.runtime.BuildingUpgradePermitItem permit) || permit.availableFor(player))
                 .filter(blueprint -> blueprint.definition()
                         .availableWhen().stream().allMatch(condition ->

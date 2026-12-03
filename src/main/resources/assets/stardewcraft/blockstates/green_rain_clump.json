@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "cell=0,curled=false,shake=0": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_44"
+    },
+    "cell=0,curled=false,shake=1": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_44_shake_1"
+    },
+    "cell=0,curled=false,shake=2": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_44_shake_2"
+    },
+    "cell=0,curled=true,shake=0": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_46"
+    },
+    "cell=0,curled=true,shake=1": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_46_shake_1"
+    },
+    "cell=0,curled=true,shake=2": {
+      "model": "stardewcraft:block/green_rain/green_rain_clump_46_shake_2"
+    },
+    "cell=1": {
+      "model": "stardewcraft:block/green_rain/footprint"
+    },
+    "cell=2": {
+      "model": "stardewcraft:block/green_rain/footprint"
+    },
+    "cell=3": {
+      "model": "stardewcraft:block/green_rain/footprint"
+    }
+  }
+}

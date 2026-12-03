@@ -5,8 +5,45 @@
   "trigger": {
     "type": "enter_area",
     "location": "mountain",
-    "area_min": [23, 68, -159],
-    "area_max": [163, 100, -63]
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -123,
+          69,
+          -104
+        ],
+        "max": [
+          -43,
+          79,
+          -65
+        ]
+      },
+      {
+        "min": [
+          11,
+          81,
+          -151
+        ],
+        "max": [
+          121,
+          93,
+          -80
+        ]
+      },
+      {
+        "min": [
+          155,
+          80,
+          -140
+        ],
+        "max": [
+          194,
+          81,
+          -101
+        ]
+      }
+    ]
   },
   "preconditions": [
     { "type": "not_saw_event", "id": "special_order_linus_trash_cleanup" },
@@ -22,13 +59,17 @@
 
     { "cmd": "hide_npc", "npc_id": "linus" },
     { "cmd": "spawn_actor", "actor": "linus", "npc_id": "linus",
-      "x": 93.5, "y": 81, "z": -120.5, "relative": false, "facing": 0 },
+      "x": 93.5, "y": 79.85, "z": -122.60, "relative": false, "facing": 0 },
 
-    { "cmd": "camera", "x": 93.744, "y": 83.549, "z": -112.711,
-      "yaw": -180.0, "pitch": 34.8, "relative": false },
+    { "cmd": "set_actor_outfit", "actor": "linus", "outfit": "lake" },
+    { "cmd": "hide_shadow", "actor": "linus" },
+    { "cmd": "animate", "actor": "linus", "anim": "lake_rest", "loop": true },
+    { "cmd": "scene_model_prop", "model": "stardewcraft:event/linus/shore_leaf_tunic",
+      "x": 90.38, "y": 81.006, "z": -122.82, "yaw": -23 },
+    { "cmd": "camera", "x": 92.60, "y": 82.76, "z": -118.35,
+      "yaw": 171.4, "pitch": 36.5, "relative": false },
     { "cmd": "music", "track": "spring_day_ambient" },
     { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "skippable" },
 
     { "cmd": "pause", "ticks": 100 },
     { "cmd": "speak", "npc_id": "linus", "text": "event.special_order.linus.feels_good" },

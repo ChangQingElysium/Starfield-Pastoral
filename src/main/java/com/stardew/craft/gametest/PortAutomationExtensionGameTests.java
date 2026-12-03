@@ -110,8 +110,8 @@ public final class PortAutomationExtensionGameTests {
         var level = helper.getLevel();
         var farms = FarmInstanceRegistry.get(level.getServer());
         var family = LivestockSpecies.OSTRICH.family();
-        helper.assertTrue(family.equals(PrefabDefinitions.COOP), "Project ostriches must retain their approved coop family");
-        var farm = farms.createFarm(player.getUUID(), "PortCoop", "Automation coop", FarmType.STANDARD);
+        helper.assertTrue(family.equals(PrefabDefinitions.BARN), "Ostrich incubators require a barn");
+        var farm = farms.createFarm(player.getUUID(), "PortBarn", "Automation barn", FarmType.STANDARD);
         BlockPos manager = origin.north(4);
         var bounds = PrefabDefinitions.get(family).selfBounds(manager);
         List<BlockPos> facilities = new ArrayList<>();
@@ -119,7 +119,7 @@ public final class PortAutomationExtensionGameTests {
         try {
             LivestockHomes.load(level, bounds);
             facilities.add(manager);
-            level.setBlock(manager, ModBlocks.COOP_MANAGER.get().defaultBlockState(), 3);
+            level.setBlock(manager, ModBlocks.BARN_MANAGER.get().defaultBlockState(), 3);
             for (int i = 1; i <= 4; i++) {
                 for (BlockPos trough : List.of(manager.east(i), manager.west(i))) {
                     facilities.add(trough);
@@ -159,7 +159,7 @@ public final class PortAutomationExtensionGameTests {
                     && bounds.contains(origin) && bounds.contains(origin.above())
                     && home.equals(FarmFeed.home(level, origin)) && home.equals(FarmFeed.home(level, origin.above()))
                     && BuildingService.canManage(player, home),
-                    "Ostrich fixture must be a real, valid tier-two coop managed by the placing player");
+                    "Ostrich fixture must be a real, valid tier-two barn managed by the placing player");
             return fixture;
         } catch (RuntimeException exception) {
             fixture.close();

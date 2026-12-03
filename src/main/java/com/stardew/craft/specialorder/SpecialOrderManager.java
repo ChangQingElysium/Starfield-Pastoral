@@ -91,6 +91,7 @@ public final class SpecialOrderManager {
     }
 
     public static void syncState(ServerPlayer player) {
+        QiChallengeOrders.settle(player);
         boolean unlocked = isUnlockedFor(player);
         migrateQueuedDonations(player);
         SpecialOrderWorldData data = SpecialOrderWorldData.get(player.serverLevel());
@@ -108,6 +109,11 @@ public final class SpecialOrderManager {
     }
 
     public static void accept(ServerPlayer player, String orderId) {
+        SpecialOrderDefinition definition = SpecialOrderDefinitions.get(orderId);
+        if (definition != null && definition.qiChallenge()) {
+            QiChallengeOrders.accept(player, orderId);
+            return;
+        }
         var key = StardewProgressRegistry.specialOrderKey(orderId);
         var requirements =
                 StardewProgressRequirements.requirements(
@@ -132,7 +138,7 @@ public final class SpecialOrderManager {
         Optional<SpecialOrderInstance> selected = data.available().stream()
             .filter(order -> order.orderId().equals(orderId))
             .findFirst();
-        if (selected.isEmpty()) {
+        if (selected.isEmpty() || !availableToFarmer(player, selected.get())) {
             sendBoard(player);
             return;
         }
@@ -157,6 +163,11 @@ public final class SpecialOrderManager {
     }
 
     public static void claimReward(ServerPlayer player, String orderId) {
+        var requested = SpecialOrderDefinitions.get(orderId);
+        if (requested != null && requested.qiChallenge()) {
+            QiChallengeOrders.settle(player);
+            return;
+        }
         if (!StardewProgressRequirements.requirements(
                         player,
                         StardewProgressRegistry
@@ -178,7 +189,7 @@ public final class SpecialOrderManager {
         }
         var before = StardewProgressRegistry.specialOrderSnapshot(
                 player, order, null);
-        grantCompletionRewards(player, data, definition, order);
+        grantCompletionRewards(player, data, definition, order, false);
         int money = rewardMoney(definition, order);
         if (money > 0) com.stardew.craft.player.PlayerStardewDataAPI.addMoney(player, money);
         order.markRewardClaimed(player.getUUID());
@@ -197,11 +208,11 @@ public final class SpecialOrderManager {
                 StardewProgressRegistry.specialOrderSnapshot(
                         player, order, StardewProgressPhase.COMPLETED),
                 StardewProgressCauses.REWARD_CLAIM);
-        player.playNotifySound(ModSounds.QUEST_COMPLETE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         syncAll(player.server);
     }
 
     public static void onNewDay(ServerLevel level, List<ServerPlayer> players) {
+        QiChallengeOrders.onNewDay(level);
         SpecialOrderWorldData data = SpecialOrderWorldData.get(level);
         int today = StardewTimeManager.get().getAbsoluteDay();
         migrateLegacyReturnedDonations(level, data);
@@ -231,14 +242,14 @@ public final class SpecialOrderManager {
             data.setDirty();
         }
         boolean unlockedForAnyone = isUnlocked() || players.stream().anyMatch(SpecialOrderManager::isUnlockedFor);
-        refreshAvailableIfNeeded(level, true, unlockedForAnyone, mailFlagsFor(players));
+        refreshAvailableIfNeeded(level, true, unlockedForAnyone, mailFlagsFor(level.getServer(), players));
         for (ServerPlayer player : players) {
             syncState(player);
         }
     }
 
     public static void refreshAvailableIfNeeded(ServerLevel level, boolean forceForWeek) {
-        refreshAvailableIfNeeded(level, forceForWeek, isUnlocked(), mailFlagsFor(level.getServer().getPlayerList().getPlayers()));
+        refreshAvailableIfNeeded(level, forceForWeek, isUnlocked(), mailFlagsFor(level.getServer(), level.getServer().getPlayerList().getPlayers()));
     }
 
     private static void refreshAvailableIfNeeded(ServerLevel level, boolean forceForWeek, boolean unlocked) {
@@ -263,24 +274,21 @@ public final class SpecialOrderManager {
         if (data.lastRefreshDay() == absoluteDay && !data.available().isEmpty()) {
             return;
         }
-        List<SpecialOrderDefinition> candidatesIncludingCompleted = eligibleDefinitions(data, time, mailFlags, true);
-        if (candidatesIncludingCompleted.isEmpty()) {
-            return;
-        }
-        List<SpecialOrderDefinition> candidates = candidatesIncludingCompleted.stream()
+        List<SpecialOrderDefinition> eligible = eligibleDefinitions(data, time, mailFlags);
+        List<SpecialOrderDefinition> candidates = eligible.stream()
             .filter(definition -> !data.completedOrderIds().contains(definition.id()))
             .toList();
-        if (candidates.isEmpty()) {
-            candidates = candidatesIncludingCompleted;
-        }
         Random random = new Random(level.getSeed() ^ (long) absoluteDay * 1300L);
         List<SpecialOrderDefinition> pool = new ArrayList<>(candidates);
         data.available().clear();
         if (forceForWeek || !data.normalOrderAcceptedThisRefresh()) {
             data.setNormalOrderAcceptedThisRefresh(false);
         }
-        for (int i = 0; i < 2 && !pool.isEmpty(); i++) {
+        var remaining = new ArrayList<>(eligible);
+        for (int i = 0; i < 2 && !remaining.isEmpty(); i++) {
+            if (pool.isEmpty()) pool.addAll(remaining);
             SpecialOrderDefinition picked = pool.remove(random.nextInt(pool.size()));
+            remaining.remove(picked);
             int dueDay = dueDayFor(picked.duration(), time);
             SpecialOrderInstance instance = SpecialOrderInstance.create(picked, absoluteDay, dueDay);
             rollRandomElements(instance, picked, random, time, mailFlags);
@@ -292,12 +300,14 @@ public final class SpecialOrderManager {
 
     public static void recordItemReceived(ServerPlayer player, ItemStack stack, int count) {
         progressItem(player, stack, count, Set.of(SpecialOrderDefinition.ObjectiveType.COLLECT));
+        QiChallengeOrders.recordCollected(player, stack, count);
         progressExtensions(player, new SpecialOrderProgressEvent(
                 SpecialOrderProgressEvent.Kind.ITEM_RECEIVED, stack, count, null));
     }
 
     public static void recordFishCaught(ServerPlayer player, ItemStack stack, int count) {
         progressItem(player, stack, count, Set.of(SpecialOrderDefinition.ObjectiveType.FISH));
+        QiChallengeOrders.recordFishCaught(player, stack, count);
         progressExtensions(player, new SpecialOrderProgressEvent(
                 SpecialOrderProgressEvent.Kind.FISH_CAUGHT, stack, count, null));
     }
@@ -382,7 +392,7 @@ public final class SpecialOrderManager {
                 messageKey = objective.messageKey();
                 break;
             }
-            changed |= completeIfReady(player, data, definition, order);
+            changed |= completeIfReady(player, data, definition, order, false);
         }
         if (changed) {
             data.setDirty();
@@ -461,7 +471,7 @@ public final class SpecialOrderManager {
                 if (monsterNames.stream().noneMatch(name -> monsterMatches(name, target))) continue;
                 changed |= addObjectiveProgress(player, order, order.objectives().get(i), 1, false);
             }
-            changed |= completeIfReady(player, data, definition, order);
+            changed |= completeIfReady(player, data, definition, order, false);
         }
         if (changed) {
             data.setDirty();
@@ -511,7 +521,7 @@ public final class SpecialOrderManager {
                     player.playNotifySound(ModSounds.NEW_ARTIFACT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
                 }
             }
-            changed |= completeIfReady(player, data, definition, order);
+            changed |= completeIfReady(player, data, definition, order, false);
         }
         return changed;
     }
@@ -570,13 +580,15 @@ public final class SpecialOrderManager {
         tag.putBoolean("Unlocked", isUnlockedFor(player));
         tag.putInt("AbsoluteDay", StardewTimeManager.get().getAbsoluteDay());
         tag.putBoolean("AcceptedThisRefresh", data.normalOrderAcceptedThisRefresh());
-        tag.put("Available", writeOrderList(player, data.available()));
+        tag.put("Available", writeOrderList(player, data.available().stream().filter(order -> availableToFarmer(player, order)).toList()));
         tag.put("Active", writeOrderList(player, data.active()));
+        tag.put("QiBoard", QiChallengeOrders.snapshot(player));
         return tag;
     }
 
     public static void syncAll(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            QiChallengeOrders.settle(player);
             var data = SpecialOrderWorldData.get(player.serverLevel());
             settleCompletedOrders(player, data);
             SpecialOrderDropBoxService.syncHints(player);
@@ -590,18 +602,30 @@ public final class SpecialOrderManager {
             var definition = SpecialOrderDefinitions.get(order.orderId());
             if (definition == null) continue;
             if (data.completedOrderIds().add(order.orderId())) data.setDirty();
-            grantCompletionRewards(player, data, definition, order);
+            grantCompletionRewards(player, data, definition, order, false);
             if (rewardMoney(definition, order) == 0 && order.markRewardClaimed(player.getUUID())) data.setDirty();
             if (order.allParticipantRewardsClaimed() && data.active().remove(order)) data.setDirty();
         }
     }
 
-    private static Set<String> mailFlagsFor(ServerPlayer player) {
-        return mailFlagsFor(List.of(player));
+    /** The town shares a weekly draw, but a resort notice requires this farm's resort. */
+    public static boolean availableToFarmer(ServerPlayer player, SpecialOrderInstance order) {
+        var definition = SpecialOrderDefinitions.get(order.orderId());
+        if (definition == null) return false;
+        if (!definition.repeatable() && SpecialOrderWorldData.get(player.serverLevel()).completedOrderIds().contains(order.orderId())) return false;
+        if (!definition.requiredTags().contains("mail_Island_Resort")) return true;
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        return farm != null && MailService.hasOrWillReceiveMail(
+                PlayerDataManager.getPlayerData(farm.getOwnerUUID()), "Island_Resort");
     }
 
-    private static Set<String> mailFlagsFor(List<ServerPlayer> players) {
+    private static Set<String> mailFlagsFor(ServerPlayer player) {
+        return mailFlagsFor(player.server, List.of(player));
+    }
+
+    private static Set<String> mailFlagsFor(MinecraftServer server, List<ServerPlayer> players) {
         Set<String> flags = new HashSet<>();
+        if (com.stardew.craft.gingerisland.WillyDockLanding.anyFarmerTookBoat(server)) flags.add("island");
         for (ServerPlayer player : players) {
             flags.addAll(PlayerDataManager.getPlayerData(player).getMailFlags());
             for (String eventId : com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
@@ -609,10 +633,17 @@ public final class SpecialOrderManager {
                 flags.add("event_" + eventId);
             }
         }
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(server);
+        if (farms.getAllFarms().stream().anyMatch(farm -> MailService.hasOrWillReceiveMail(
+                PlayerDataManager.getPlayerData(farm.getOwnerUUID()), "Island_Resort"))) {
+            flags.add("Island_Resort");
+        } else {
+            flags.remove("Island_Resort");
+        }
         return flags;
     }
 
-    private static ListTag writeOrderList(ServerPlayer player, List<SpecialOrderInstance> orders) {
+    static ListTag writeOrderList(ServerPlayer player, List<SpecialOrderInstance> orders) {
         ListTag list = new ListTag();
         for (SpecialOrderInstance order : orders) {
             SpecialOrderDefinition definition = SpecialOrderDefinitions.get(order.orderId());
@@ -620,6 +651,7 @@ public final class SpecialOrderManager {
             CompoundTag tag = new CompoundTag();
             tag.putString("Id", order.orderId());
             tag.putString("Requester", definition.requester());
+            tag.putBoolean("IslandOrder", definition.requiredTags().contains("island"));
             tag.putString("TitleKey", definition.titleKey());
             tag.putString("TextKey", definition.textKey());
             tag.putInt("DueDay", order.dueDay());
@@ -651,6 +683,7 @@ public final class SpecialOrderManager {
             }
             tag.put("Objectives", objectives);
             tag.putInt("RewardMoney", order.hasUnclaimedReward(player.getUUID()) ? rewardMoney(definition, order) : 0);
+            if (definition.qiChallenge()) tag.putInt("QiGems", QiChallengeOrders.rewardGems(definition));
             list.add(tag);
         }
         return list;
@@ -663,13 +696,17 @@ public final class SpecialOrderManager {
             if (!order.accepted() || order.complete() || order.failed()) continue;
             SpecialOrderDefinition definition = SpecialOrderDefinitions.get(order.orderId());
             if (definition == null) continue;
+            if (definition.requiredTags().contains("mail_Island_Resort") && !order.participants().contains(player.getUUID())) {
+                var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+                if (farm == null || order.participants().stream().noneMatch(farm.getAllFarmers()::contains)) continue;
+            }
             for (int i = 0; i < definition.objectives().size(); i++) {
                 SpecialOrderDefinition.ObjectiveDefinition objective = definition.objectives().get(i);
                 if (!types.contains(objective.type())) continue;
                 if (!SpecialOrderContextTagService.matches(stack, objective.acceptedTags(), order)) continue;
                 changed |= addObjectiveProgress(player, order, order.objectives().get(i), count, false);
             }
-            changed |= completeIfReady(player, data, definition, order);
+            changed |= completeIfReady(player, data, definition, order, types.contains(SpecialOrderDefinition.ObjectiveType.SHIP));
         }
         if (changed) {
             data.setDirty();
@@ -700,7 +737,7 @@ public final class SpecialOrderManager {
                         .orElse(0);
                 if (amount > 0) changed |= addObjectiveProgress(player, order, state, amount, false);
             }
-            changed |= completeIfReady(player, data, definition, order);
+            changed |= completeIfReady(player, data, definition, order, event.kind() == SpecialOrderProgressEvent.Kind.ITEM_SHIPPED);
         }
         if (changed) {
             data.setDirty();
@@ -710,7 +747,7 @@ public final class SpecialOrderManager {
     }
 
     private static boolean completeIfReady(ServerPlayer player, SpecialOrderWorldData data,
-                                           SpecialOrderDefinition definition, SpecialOrderInstance order) {
+                                           SpecialOrderDefinition definition, SpecialOrderInstance order, boolean overnightShipment) {
         if (order.complete() || !order.isObjectivesComplete()) {
             return false;
         }
@@ -719,7 +756,7 @@ public final class SpecialOrderManager {
         order.setComplete(true);
         order.addParticipant(player.getUUID());
         data.completedOrderIds().add(order.orderId());
-        grantCompletionRewards(player, data, definition, order);
+        grantCompletionRewards(player, data, definition, order, overnightShipment);
         data.setDirty();
         dispatchProgress(
                 StardewProgressEventType.REWARD_BECAME_AVAILABLE,
@@ -731,7 +768,7 @@ public final class SpecialOrderManager {
         return true;
     }
 
-    private static boolean addObjectiveProgress(ServerPlayer player, SpecialOrderInstance order,
+    static boolean addObjectiveProgress(ServerPlayer player, SpecialOrderInstance order,
                                                 SpecialOrderInstance.ObjectiveState state, int amount,
                                                 boolean suppressJingle) {
         var before = StardewProgressRegistry.specialOrderSnapshot(
@@ -753,7 +790,7 @@ public final class SpecialOrderManager {
         return changed;
     }
 
-    private static void dispatchProgress(
+    static void dispatchProgress(
             StardewProgressEventType type,
             ServerPlayer player,
             com.stardew.craft.api.v1.progress.StardewProgressSnapshot before,
@@ -770,7 +807,7 @@ public final class SpecialOrderManager {
     }
 
     private static void grantCompletionRewards(ServerPlayer player, SpecialOrderWorldData world,
-                                               SpecialOrderDefinition definition, SpecialOrderInstance order) {
+                                               SpecialOrderDefinition definition, SpecialOrderInstance order, boolean overnightShipment) {
         if (order.hasCompletionRewards(player.getUUID())) return;
         cleanupTemporaryOrderState(player.serverLevel(), List.of(player), definition);
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -789,28 +826,56 @@ public final class SpecialOrderManager {
                     data.removeMailFlag("ClintReward2");
                     mailId = "ClintReward2";
                 }
-                if (reward.noLetter()) {
+                if (reward.farmMail()) {
+                    queueFarmRewardMail(player, mailId, reward.noLetter(), overnightShipment);
+                } else if (reward.noLetter()) {
                     MailService.addMailFlagForTomorrow(player, mailId);
                 } else if (reward.host()) {
                     for (ServerPlayer target : player.server.getPlayerList().getPlayers()) {
                         MailService.addMailForTomorrow(target, mailId);
                     }
                 } else {
-                    MailService.addMailForTomorrow(player, mailId);
+                    // Daytime deliveries must survive a same-day reconnect in the tomorrow queue.
+                    MailService.addMailForTomorrow(player, mailId,
+                            overnightShipment ? null : StardewTimeManager.get().getAbsoluteDay());
                 }
             }
             if (reward.type() == SpecialOrderDefinition.RewardType.FRIENDSHIP && reward.amount() != 0) {
                 String npcId = definition.requester().toLowerCase(Locale.ROOT);
                 NpcFriendshipDataManager friendship = NpcFriendshipDataManager.get(player.serverLevel());
                 NpcFriendshipDataManager.FriendshipState state = friendship.getOrCreate(player.getUUID(), npcId);
-                state.addPoints(reward.amount(), NpcInteractionService.getMaxFriendshipPointsFor(npcId));
+                state.addPoints(reward.amount(), NpcInteractionService.getMaxFriendshipPointsFor(npcId, state));
                 friendship.setDirty();
             }
         }
+        data.getQuestManager().recordCompletedQuest(player);
+        player.playNotifySound(ModSounds.QUEST_COMPLETE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         data.addSpecialOrderPrizeTickets(1);
         order.markCompletionRewardsGranted(player.getUUID());
         world.setDirty();
         PlayerDataEventHandler.syncPlayerData(player, data);
+    }
+
+    private static void queueFarmRewardMail(ServerPlayer player, String mailId, boolean silent, boolean overnightShipment) {
+        int day = StardewTimeManager.get().getAbsoluteDay();
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        for (UUID member : farm == null ? List.of(player.getUUID()) : farm.getAllFarmers()) {
+            PlayerStardewData recipient = PlayerDataManager.getPlayerData(member);
+            if (MailService.hasOrWillReceiveMail(recipient, mailId)) continue;
+            ServerPlayer online = player.server.getPlayerList().getPlayer(member);
+            if (silent) {
+                if (overnightShipment) recipient.addMailFlag(mailId);
+                else recipient.addMailFlagForTomorrow(mailId, day);
+                if (online != null) PlayerDataEventHandler.syncPlayerData(online, recipient);
+            } else if (overnightShipment) {
+                if (online != null) MailService.addMail(online, mailId);
+                else recipient.addToMailbox(mailId);
+            } else if (online != null) {
+                MailService.addMailForTomorrow(online, mailId, day);
+            } else {
+                recipient.addMailForTomorrow(mailId, day);
+            }
+        }
     }
 
     private static int rewardMoney(SpecialOrderDefinition definition, SpecialOrderInstance order) {
@@ -832,10 +897,11 @@ public final class SpecialOrderManager {
     }
 
     private static List<SpecialOrderDefinition> eligibleDefinitions(SpecialOrderWorldData data, StardewTimeManager time,
-                                                                    Set<String> mailFlags, boolean includeCompleted) {
+                                                                    Set<String> mailFlags) {
         List<SpecialOrderDefinition> out = new ArrayList<>();
         for (SpecialOrderDefinition definition : SpecialOrderDefinitions.all()) {
-            if (!includeCompleted && !definition.repeatable() && data.completedOrderIds().contains(definition.id())) {
+            if (definition.qiChallenge()) continue;
+            if (!definition.repeatable() && data.completedOrderIds().contains(definition.id())) {
                 continue;
             }
             if (definition.duration() == SpecialOrderDefinition.Duration.MONTH && time.getCurrentDay() >= 16) {
@@ -857,7 +923,7 @@ public final class SpecialOrderManager {
         return out;
     }
 
-    private static int dueDayFor(SpecialOrderDefinition.Duration duration, StardewTimeManager time) {
+    static int dueDayFor(SpecialOrderDefinition.Duration duration, StardewTimeManager time) {
         int absolute = time.getAbsoluteDay();
         int day = time.getCurrentDay();
         int startOfWeek = absolute - Math.floorMod(day - 1, 7);
@@ -865,6 +931,7 @@ public final class SpecialOrderManager {
             case WEEK -> startOfWeek + 7;
             case TWO_WEEKS -> startOfWeek + 14;
             case MONTH -> absolute - (day - 1) + 28;
+            case THREE_DAYS -> absolute + 3;
         };
     }
 
@@ -979,7 +1046,7 @@ public final class SpecialOrderManager {
         data.setDirty();
     }
 
-    private static List<ItemStack> donatedStacks(List<SpecialOrderInstance.DonatedItem> donatedItems) {
+    static List<ItemStack> donatedStacks(List<SpecialOrderInstance.DonatedItem> donatedItems) {
         List<ItemStack> stacks = new ArrayList<>();
         for (SpecialOrderInstance.DonatedItem donated : donatedItems) {
             Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(donated.itemId()));

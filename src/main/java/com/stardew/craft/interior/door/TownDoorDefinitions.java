@@ -1,6 +1,9 @@
 package com.stardew.craft.interior.door;
 
+import com.stardew.craft.gingerisland.QiWalnutRoom;
+import com.stardew.craft.interior.PamHouse;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -25,6 +28,18 @@ public final class TownDoorDefinitions {
             insideDoors = insideDoors.stream().map(BlockPos::immutable).toList();
         }
 
+        public Definition translated(BlockPos by) {
+            return new Definition(id, name, outsideDoors.stream().map(p -> p.offset(by)).toList(),
+                    insideDoors.stream().map(p -> p.offset(by)).toList(),
+                    translate(outsideLegacy, by), translate(insideLegacy, by));
+        }
+
+        private static LegacyArea translate(LegacyArea area, BlockPos by) {
+            return new LegacyArea(area.base.offset(by), area.height, area.xSize, area.zSize, area.targetId);
+        }
+
+        public Direction cabinFacing() { return Direction.byName(name.substring("cabin_".length())); }
+
         public String enterTarget() { return outsideLegacy.targetId(); }
         public String exitTarget() { return insideLegacy.targetId(); }
 
@@ -40,11 +55,23 @@ public final class TownDoorDefinitions {
 
         /** Approximation used before chunks load; runtime replaces it with the actual open aperture. */
         public DoorConnection authoredConnection() {
+            if (id == NIGHT_MARKET_SUBMARINE) return new DoorConnection(center(outsideDoors), center(insideDoors), 1, ENTER_NORTH, EXIT_SOUTH);
+            if (isCabin(id)) {
+                var facing = cabinFacing();
+                return new DoorConnection(center(outsideDoors), center(insideDoors), width(1),
+                        -facing.getAxisDirection().getStep(), 1, 2, facing.getAxis() == Direction.Axis.X,
+                        Math.floorMod(-facing.get2DDataValue(), 4));
+            }
+            if (name.equals("main_farmhouse_west"))
+                return new DoorConnection(center(outsideDoors),center(insideDoors),width(1),1,-1,2,true);
             int leaves = Math.min(outsideDoors.size(), insideDoors.size());
             return new DoorConnection(center(outsideDoors), center(insideDoors), width(leaves),
                     ENTER_NORTH, EXIT_SOUTH);
         }
     }
+
+    public static final int MERMAID_BOAT = 25;
+    public static final int NIGHT_MARKET_SUBMARINE = 26;
 
     public static final List<Definition> ALL = List.of(
             pair(1, "pierre_house", row(27, 65, -8, 2), row(20, 36, -10, 2),
@@ -85,8 +112,64 @@ public final class TownDoorDefinitions {
                     area(72, 64, 9, 2, 2, "trailer_enter"), area(71, 35, 5, 3, 3, "trailer_exit")),
             pair(19, "adventurer_guild", row(106, 81, -143, 1), row(106, 60, -141, 1),
                     area(106, 81, -142, 2, 1, "adventurer_guild_enter"),
-                    area(105, 60, -142, 3, 3, "adventurer_guild_exit"))
+                    area(105, 60, -142, 3, 3, "adventurer_guild_exit")),
+            pair(20, "island_farmhouse", row(133,61,1879,1), row(133,36,1877,1),
+                    area(133,61,1879,0,0,"island_farmhouse_enter"), area(133,36,1877,0,0,"island_farmhouse_exit")),
+            pair(21, "leo_treehouse", row(226,75,1825,1), row(229,48,1828,1),
+                    area(226,75,1825,0,0,"leo_treehouse_enter"), area(229,48,1828,0,0,"leo_treehouse_exit")),
+            pair(22, "leo_mountain_home", row(35,85,-156,1), row(35,71,-158,1),
+                    area(35,85,-156,0,0,"leo_mountain_enter"), area(35,71,-158,0,0,"leo_mountain_exit")),
+            pair(23, "qi_walnut_room", List.of(QiWalnutRoom.OUTSIDE_DOOR), List.of(QiWalnutRoom.INSIDE_DOOR),
+                    area(83,60,1872,0,0,QiWalnutRoom.ENTER), area(83,53,1872,0,0,"qi_walnut_room_exit")),
+            pair(24, "witch_hut", row(51, 48, -244, 1), row(51, 40, -242, 1),
+                    area(51, 48, -243, 2, 1, "witch_hut_enter"), area(51, 40, -242, 2, 1, "witch_hut_exit")),
+            pair(MERMAID_BOAT, "night_market_mermaid_boat", row(105,60,147,1), row(105,50,148,1),
+                    area(105,60,148,2,1,"night_market_mermaid_show"), area(105,50,148,0,0,"night_market_mermaid_exit")),
+            pair(NIGHT_MARKET_SUBMARINE, "night_market_submarine", row(26,60,157,1), row(28,44,163,1),
+                    area(26,60,158,2,1,"night_market_submarine_enter"), area(28,44,162,2,1,"night_market_submarine_exit"))
     );
+
+    static final Definition PAM_HOUSE = pair(18, "trailer", row(72, 64, 8, 2),
+            List.of(PamHouse.INSIDE_DOOR, PamHouse.INSIDE_DOOR.east()),
+            area(72, 64, 9, 2, 2, "trailer_enter"), area(77, 23, 4, 0, 0, "trailer_exit"));
+
+    private static final int FARMHOUSE_FIRST = 1_000_000;
+
+    public static boolean isFarmhouse(int id) {
+        return id >= FARMHOUSE_FIRST || isCabin(id);
+    }
+
+    public static Definition farmhouse(int slot, BlockPos outside, BlockPos inside) {
+        return farmhouse(slot,outside,inside,false);
+    }
+
+    public static Definition farmhouse(int slot, BlockPos outside, BlockPos inside, boolean westFacing) {
+        return pair(FARMHOUSE_FIRST + slot, westFacing ? "main_farmhouse_west" : "main_farmhouse", List.of(outside), List.of(inside),
+                new LegacyArea(outside, 0, 0, 0, "farmhouse_enter"),
+                new LegacyArea(inside, 0, 0, 0, "farmhouse_exit"));
+    }
+
+    public static boolean isCabin(int id) { return id < 0; }
+
+    public static Definition cabin(int slot, BlockPos outside, BlockPos inside, Direction facing) {
+        return pair(-1-slot, "cabin_" + facing.getName(), List.of(outside), List.of(inside),
+                new LegacyArea(outside, 0, 0, 0, "cabin_enter"), new LegacyArea(inside, 0, 0, 0, "cabin_exit"));
+    }
+
+    public static Definition forConnection(int id, DoorConnection connection) {
+        if (isCabin(id)) return cabin(-1-id, BlockPos.containing(connection.outside()).below(),
+                BlockPos.containing(connection.inside()).below(), Direction.from2DDataValue((4-connection.turns()) % 4));
+        if (isFarmhouse(id)) return farmhouse(id - FARMHOUSE_FIRST,
+                BlockPos.containing(connection.outside()).below(), BlockPos.containing(connection.inside()).below(), connection.eastWest());
+        if (isPamHouseConnection(id, connection)) {
+            return PAM_HOUSE;
+        }
+        return ALL.stream().filter(candidate -> candidate.id() == id).findFirst().orElse(null);
+    }
+
+    public static boolean isPamHouseConnection(int id, DoorConnection connection) {
+        return id == PAM_HOUSE.id() && connection.inside().equals(PAM_HOUSE.authoredConnection().inside());
+    }
 
     // Mine, sewer, instanced farm/CC interiors, and non-door travel remain legacy too.
 

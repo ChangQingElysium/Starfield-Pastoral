@@ -39,14 +39,14 @@ public class AuctionConsignScreen extends AuctionScreen {
         submit = footer(tr("consign.submit"), true, true, this::submit);
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
-        AuctionUi.sprite(g, "date_leaf", 4, 2, 40, 48);
+        AuctionUi.slot(g, 4, 2, 40, 40);
         String day = String.valueOf(Math.max(0, target.scheduledDay() - 1) % 28 + 1);
-        number(g, day, 24 - font.width(day), 16, 2, AuctionUi.INK);
+        number(g, day, 24 - numberWidth(day) / 2, 22 - numberHeight() / 2, AuctionUi.INK);
         paragraph(g, Component.literal(target.name()), 60, 0, contentW - 62, AuctionUi.INK);
         text(g, tr("join_list.detail_host", target.creatorName()), 60, hostY, contentW - 62, AuctionUi.MUTED);
         paragraph(g, when(), 60, hostY + line + 5, contentW - 62, AuctionUi.GOLD);
         AuctionUi.rule(g, 0, lotY - 10, contentW);
-        AuctionUi.sprite(g, "pedestal", 20, lotY, 80, 52); item(g, inventory(selectedSlot), 44, lotY + 1, 2);
+        AuctionUi.slot(g, 34, lotY, 52, 52); item(g, inventory(selectedSlot), 44, lotY + 10, 2);
         text(g, inventory(selectedSlot).isEmpty() ? tr("create.item_empty") : inventory(selectedSlot).getHoverName(),
                 rightX, lotY + 4, rightW, AuctionUi.INK);
         paragraph(g, tr("consign.price"), rightX, priceLabelY, rightW, AuctionUi.INK);

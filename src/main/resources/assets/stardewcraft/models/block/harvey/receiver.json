@@ -1,0 +1,12 @@
+{
+  "parent": "stardewcraft:event/harvey/radio",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "transform": {
+    "translation": [
+      0.5,
+      0,
+      0
+    ]
+  }
+}

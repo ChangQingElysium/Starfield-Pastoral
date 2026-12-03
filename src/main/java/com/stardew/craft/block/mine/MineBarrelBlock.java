@@ -157,7 +157,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
         RandomSource r = com.stardew.craft.mining.MineContainerRewards.random(level, pos, floor);
         int effectiveMineLevel = floor == 77377 ? 5000 : floor;
         var extras = com.stardew.craft.mining.MineContainerRewards.roll(player, r, () -> {
-            com.stardew.craft.festival.desert.DesertFestivalMineService.tryAddBarrelEggDrop(level, pos, r);
+            com.stardew.craft.festival.desert.DesertFestivalMineService.tryAddBarrelEggDrop(level, pos, player, r);
             TrinketDropService.trySpawnContainerDrop(level, pos, 1.0 + effectiveMineLevel * 0.001, player);
         });
         for (ItemStack stack : extras.items()) Block.popResource(level, pos, stack);
@@ -168,9 +168,9 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
 
         // 按区段分配掉落
         switch (area) {
-            case 0  -> dropStandard(level, pos, r, floor, reachedMineBottom);
-            case 40 -> dropFrost(level, pos, r, floor, reachedMineBottom);
-            default -> dropDarkDesert(level, pos, r, floor, reachedMineBottom);
+            case 0  -> dropStandard(level, pos, r, floor, reachedMineBottom, player);
+            case 40 -> dropFrost(level, pos, r, floor, reachedMineBottom, player);
+            default -> dropDarkDesert(level, pos, r, floor, reachedMineBottom, player);
         }
 
     }
@@ -183,7 +183,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
             BlockPos pos,
             RandomSource r,
             int floor,
-            boolean reachedMineBottom
+            boolean reachedMineBottom, net.minecraft.server.level.ServerPlayer player
     ) {
         // 65% 普通掉落 ELSE 40% 稀有掉落（SDV 是 if/else if，互斥）
         if (r.nextDouble() < 0.65) {
@@ -218,7 +218,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
                 case 1 -> drop(level, pos, item("topaz"), 1);                 // (O)68
                 case 2 -> drop(level, pos, item("wood_hard"), 1);             // (O)709
                 case 3 -> drop(level, pos, item("geode"), 1);                 // (O)535
-                case 4 -> dropSpecialItem(level, pos, r, floor);              // getSpecialItemForThisMineLevel
+                case 4 -> dropSpecialItem(level, pos, r, floor, player);              // getSpecialItemForThisMineLevel
             }
         }
     }
@@ -231,7 +231,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
             BlockPos pos,
             RandomSource r,
             int floor,
-            boolean reachedMineBottom
+            boolean reachedMineBottom, net.minecraft.server.level.ServerPlayer player
     ) {
         if (r.nextDouble() < 0.65) {
             if (r.nextDouble() < 0.80) {
@@ -262,7 +262,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
                 case 1 -> drop(level, pos, item("jade"), 1);                    // (O)70
                 case 2 -> drop(level, pos, item("wood_hard"), 1 + r.nextInt(3)); // (O)709
                 case 3 -> drop(level, pos, item("frozen_geode"), 1);            // (O)536
-                case 4 -> dropSpecialItem(level, pos, r, floor);
+                case 4 -> dropSpecialItem(level, pos, r, floor, player);
             }
         }
     }
@@ -275,7 +275,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
             BlockPos pos,
             RandomSource r,
             int floor,
-            boolean reachedMineBottom
+            boolean reachedMineBottom, net.minecraft.server.level.ServerPlayer player
     ) {
         if (r.nextDouble() < 0.65) {
             if (r.nextDouble() < 0.80) {
@@ -307,7 +307,7 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
                 case 1 -> drop(level, pos, item("ruby"), 1);                     // (O)64
                 case 2 -> drop(level, pos, item("wood_hard"), 1 + r.nextInt(3)); // (O)709
                 case 3 -> drop(level, pos, item("omni_geode"), 1);                // (O)749
-                case 4 -> dropSpecialItem(level, pos, r, floor);                  // getSpecialItemForThisMineLevel
+                case 4 -> dropSpecialItem(level, pos, r, floor, player);                  // getSpecialItemForThisMineLevel
                 case 5 -> drop(level, pos, item("warp_totem_desert"), 1);         // (O)688
             }
         }
@@ -315,9 +315,9 @@ public class MineBarrelBlock extends com.stardew.craft.block.decor.MapDecorStati
 
     // ======================== Special Item (仿 getSpecialItemForThisMineLevel) ========================
 
-    private static void dropSpecialItem(ServerLevel level, BlockPos pos, RandomSource r, int floor) {
+    private static void dropSpecialItem(ServerLevel level, BlockPos pos, RandomSource r, int floor, net.minecraft.server.level.ServerPlayer player) {
         if (floor > 0 && level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING) {
-            Block.popResource(level,pos,com.stardew.craft.mining.OrdinaryMineSpecialLoot.roll(level,floor,pos));
+            Block.popResource(level,pos,com.stardew.craft.mining.OrdinaryMineSpecialLoot.roll(level,floor,pos,player));
             r.nextInt(4); // Source debris direction; keep the container stream aligned.
             return;
         }

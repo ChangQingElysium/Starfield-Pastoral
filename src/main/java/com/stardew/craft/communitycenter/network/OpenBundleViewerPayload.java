@@ -54,6 +54,7 @@ public record OpenBundleViewerPayload() implements CustomPacketPayload {
     private static int pickDefaultArea(ServerPlayer sp) {
         java.util.UUID uuid = sp.getUUID();
         // SDV parity: open to the first area currently visible on the note map.
+        if (BundleAreaVisibility.shouldNoteAppearInArea(uuid, 6)) return 6;
         for (int area = 0; area < 6; area++) {
             if (BundleAreaVisibility.shouldNoteAppearInArea(uuid, area)) return area;
         }

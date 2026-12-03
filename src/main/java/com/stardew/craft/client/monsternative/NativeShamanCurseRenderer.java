@@ -31,10 +31,12 @@ public final class NativeShamanCurseRenderer extends EntityRenderer<ShamanCurseE
     }catch(Exception ex){throw new IllegalStateException("Cannot load Shaman curse model",ex);}});}
     @Override protected boolean shouldShowName(ShamanCurseEntity e){return false;}@Override public ResourceLocation getTextureLocation(ShamanCurseEntity e){return TEXTURE;}
     public static void draw(PoseStack stack,MultiBufferSource buffers,float alpha){
+        drawGeometry(stack,buffers.getBuffer(NativeGhostRenderTypes.CURSE),alpha);
+    }
+    static void drawGeometry(PoseStack stack,com.mojang.blaze3d.vertex.VertexConsumer consumer,float alpha){
         var m=model;if(m==null)return;
         // Both surfaces use alpha and back-face culling; the reversed hull is behind the opaque core.
-        var c=buffers.getBuffer(NativeGhostRenderTypes.CURSE);
-        for(var q:m.quads())for(var v:q.vertices())PortVertex.of(c).addVertex(stack.last().pose(),v[0],v[1],v[2]).setColor(255,255,255,(int)(255*alpha)).setUv(v[3],v[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(stack.last(),q.normal()[0],q.normal()[1],q.normal()[2]).endVertex();
+        for(var q:m.quads())for(var v:q.vertices())PortVertex.of(consumer).addVertex(stack.last().pose(),v[0],v[1],v[2]).setColor(255,255,255,(int)(255*alpha)).setUv(v[3],v[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(stack.last(),q.normal()[0],q.normal()[1],q.normal()[2]).endVertex();
     }
     @Override public void render(ShamanCurseEntity e,float yaw,float p,PoseStack stack,MultiBufferSource buffers,int light){
         record Dot(Vec3 pos,float alpha){}var dots=new java.util.ArrayList<Dot>();dots.add(new Dot(e.position(),1));int index=0;for(var at:e.tail())dots.add(new Dot(at,Math.max(.1F,.65F-index++*.15F)));

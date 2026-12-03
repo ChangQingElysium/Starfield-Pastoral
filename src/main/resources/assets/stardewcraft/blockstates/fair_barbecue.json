@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/0_1_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/barbecue/1_1_0",
+        "y": 270
+      }
+    }
+  ]
+}

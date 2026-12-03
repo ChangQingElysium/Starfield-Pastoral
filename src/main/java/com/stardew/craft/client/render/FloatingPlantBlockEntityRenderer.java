@@ -27,7 +27,7 @@ public final class FloatingPlantBlockEntityRenderer implements BlockEntityRender
         var level = entity.getLevel(); if (level == null) return;
         var state = entity.getBlockState(); var kind = ((NaturalPlantBlock) state.getBlock()).kind();
         var minecraft = Minecraft.getInstance();
-        var parts = NaturalDecorModels.floatingParts(kind, TerrainSeasonTextures.currentTextureSet());
+        var parts = NaturalDecorModels.floatingParts(kind, TerrainSeasonTextures.at(entity));
         if (parts == null) return;
         double phase = FloatingPlantMotion.phase(kind, entity.getBlockPos(), level.getGameTime(), partialTick);
         double waterline = level.getFluidState(entity.getBlockPos().below()).getHeight(level, entity.getBlockPos().below()) - 1;

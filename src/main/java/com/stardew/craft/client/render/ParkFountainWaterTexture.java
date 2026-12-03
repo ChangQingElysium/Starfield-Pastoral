@@ -12,21 +12,33 @@ import net.minecraft.resources.ResourceLocation;
 
 /** One 256px texture upload per rendered time value, shared by all visible fountains. */
 final class ParkFountainWaterTexture {
-    static final ResourceLocation ID = new ResourceLocation(StardewCraft.MODID, "fountain/water_live");
-    private static DynamicTexture texture;
-    private static int[] base;
-    private static int generation = -1;
-    private static int season = -1;
-    private static double lastTime = Double.NaN;
-    private static List<Region> regions = List.of();
-    private ParkFountainWaterTexture() {}
+    private static final ParkFountainWaterTexture[] SEASONS = {
+            new ParkFountainWaterTexture(0), new ParkFountainWaterTexture(1),
+            new ParkFountainWaterTexture(2), new ParkFountainWaterTexture(3)};
+    private final ResourceLocation id;
+    private final int season;
+    private DynamicTexture texture;
+    private int[] base;
+    private int generation = -1;
+    private double lastTime = Double.NaN;
+    private List<Region> regions = List.of();
+
+    private ParkFountainWaterTexture(int season) {
+        this.season = season;
+        id = new ResourceLocation(StardewCraft.MODID, "fountain/water_live_" + season);
+    }
+
+    static ResourceLocation frame(int season, double seconds) {
+        var atlas = SEASONS[season];
+        atlas.update(seconds);
+        return atlas.id;
+    }
 
     private record Region(boolean jet, boolean reverse, boolean mirror, int u, int v, int w, int h,
                           double x, double z, double top, double along) {}
 
-    static void update(double seconds) {
-        if (generation != ParkFountainModels.generation()
-                || season != com.stardew.craft.client.model.terrain.TerrainSeasonTextures.currentTextureSet()) reload();
+    private void update(double seconds) {
+        if (generation != ParkFountainModels.generation()) reload();
         if (seconds == lastTime) return;
         lastTime = seconds;
         var pixels = texture.getPixels();
@@ -63,10 +75,9 @@ final class ParkFountainWaterTexture {
         return com.stardew.craft.port.PortJava.clamp(r, 0, 255) | com.stardew.craft.port.PortJava.clamp(g, 0, 255) << 8 | com.stardew.craft.port.PortJava.clamp(b, 0, 255) << 16 | a << 24;
     }
 
-    private static void reload() {
+    private void reload() {
         var minecraft = Minecraft.getInstance();
-        season = com.stardew.craft.client.model.terrain.TerrainSeasonTextures.currentTextureSet();
-        if (texture != null) minecraft.getTextureManager().release(ID);
+        if (texture != null) minecraft.getTextureManager().release(id);
         String directory = new String[]{"spring", "summer", "fall", "winter"}[season];
         var resource = new ResourceLocation(StardewCraft.MODID,
                 "textures/block/park_fountain/" + directory + "/water.png");
@@ -79,7 +90,7 @@ final class ParkFountainWaterTexture {
             base = new int[256 * 256];
             for (int y = 0; y < 256; y++) for (int x = 0; x < 256; x++) base[y * 256 + x] = pixels.getPixelRGBA(x, y);
             texture = new DynamicTexture(pixels);
-            minecraft.getTextureManager().register(ID, texture);
+            minecraft.getTextureManager().register(id, texture);
         } catch (IOException exception) { throw new IllegalStateException("Cannot load fountain water texture", exception); }
         List<Region> loaded = new ArrayList<>();
         for (var entry : ParkFountainModels.description().getAsJsonArray("regions")) {

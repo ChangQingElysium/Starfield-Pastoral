@@ -1,0 +1,80 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "paint": "stardewcraft:block/community_center/clock/bronze",
+    "particle": "minecraft:block/exposed_cut_copper"
+  },
+  "elements": [
+    {
+      "name": "Minute lance",
+      "from": [
+        7.0,
+        6,
+        5.75
+      ],
+      "to": [
+        9.0,
+        24,
+        6.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.9375,
+            4.0625,
+            7.0625,
+            5.1875
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            7.0625,
+            4.0625,
+            7.1875,
+            5.1875
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            6.9375,
+            5.1875,
+            7.0,
+            6.3125
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            5.1875,
+            7.0625,
+            6.3125
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            7.1875,
+            4.0625,
+            7.3125,
+            4.125
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            7.1875,
+            4.125,
+            7.3125,
+            4.1875
+          ],
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}

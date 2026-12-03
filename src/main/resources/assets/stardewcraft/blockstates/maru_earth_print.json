@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/farmhouse/maru_earth_print",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/farmhouse/maru_earth_print",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/farmhouse/maru_earth_print",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/farmhouse/maru_earth_print",
+      "y": 270
+    }
+  }
+}

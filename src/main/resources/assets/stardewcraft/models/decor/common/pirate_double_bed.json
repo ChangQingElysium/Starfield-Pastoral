@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/bed_2",
+  "textures": {
+    "fabric_default": "stardewcraft:block/decor/common/pirate_double_bed",
+    "particle": "stardewcraft:block/decor/common/pirate_double_bed_particle"
+  }
+}

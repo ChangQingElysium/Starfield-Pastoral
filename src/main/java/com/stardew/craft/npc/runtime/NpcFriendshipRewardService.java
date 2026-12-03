@@ -6,12 +6,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.npc.StardewNpcFriendshipRewardRegistry;
+import com.stardew.craft.cutscene.network.SyncEventSeenPayload;
+import com.stardew.craft.cutscene.server.EventSeenData;
+import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.mail.MailService;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.player.PlayerStardewDataAPI;
+import com.stardew.craft.weather.WeatherManager;
 import net.minecraft.server.level.ServerPlayer;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -28,12 +33,79 @@ public final class NpcFriendshipRewardService {
     private NpcFriendshipRewardService() {
     }
 
+    /** Evaluate relationship invitations before overnight decay and weekly bonuses. */
+    public static void queueRelationshipMailAtDayEnd(ServerPlayer player) {
+        var friendships = NpcFriendshipDataManager.get(player.serverLevel());
+        if (friendships.getPointsForNpc(player.getUUID(), "abigail") >= 2010) {
+            queueOnce(player, "abbySpiritBoard");
+        }
+        if (friendships.getPointsForNpc(player.getUUID(), "penny") >= 2505) {
+            queueOnce(player, "pennySpa");
+        }
+        int elliottPoints = friendships.getPointsForNpc(player.getUUID(), "elliott");
+        if (elliottPoints >= 2002) {
+            queueOnce(player, "elliottReading");
+        }
+        if (elliottPoints >= 2502) {
+            queueOnce(player, "elliottBoat");
+        }
+        if (friendships.getPointsForNpc(player.getUUID(), "sam") >= 2502) {
+            queueOnce(player, "samMessage");
+        }
+        if (friendships.getPointsForNpc(player.getUUID(), "harvey") >= 2502) {
+            queueOnce(player, "harveyBalloon");
+        }
+        if (friendships.getPointsForNpc(player.getUUID(), "alex") >= 2502) {
+            queueOnce(player, "joshMessage");
+        }
+        var emily = friendships.get(player.getUUID(), "emily");
+        if (emily != null && emily.points() >= 2000) {
+            var seen = EventSeenData.get(player.serverLevel());
+            var playerId = player.getUUID();
+            if (seen.hasSeen(playerId, "917409")) {
+                queueInvitation(player, seen, "EmilyClothingTherapy", "2111194");
+            }
+            if (emily.points() >= 2502 && emily.isDating() && seen.hasSeen(playerId, "2123243")) {
+                var woods = player.serverLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+                if (woods != null && "Sun".equals(WeatherManager.getCurrentWeather(woods))) {
+                    queueInvitation(player, seen, "EmilyCamping", "2111294");
+                }
+            }
+        }
+        if (!MailService.hasOrWillReceiveMail(player, "SeaAmulet")
+                && friendships.getPointsForPlayer(player.getUUID()).entrySet().stream().anyMatch(
+                    entry -> entry.getValue() >= 2500 && NpcInteractionService.isDatableNpc(entry.getKey()))) {
+            queueOnce(player, "SeaAmulet");
+        }
+        if (!com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, "Bouquet")
+                && NpcInteractionService.canBuyBouquet(player)) {
+            queueOnce(player, "Bouquet");
+        }
+    }
+
+    private static void queueInvitation(ServerPlayer player, EventSeenData seen, String letter, String marker) {
+        var playerId = player.getUUID();
+        if (!seen.hasSeen(playerId, marker) && (MailService.hasOrWillReceiveMail(player, letter) || queueOnce(player, letter))) {
+            seen.markSeen(playerId, marker);
+            PacketDistributor.sendToPlayer(player, new SyncEventSeenPayload(List.copyOf(seen.getSeenEvents(playerId))));
+        }
+    }
+
+    private static boolean queueOnce(ServerPlayer player, String mailId) {
+        if (com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, mailId)) return false;
+        com.stardew.craft.mail.MailService.addMailForTomorrow(player, mailId);
+        return com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, mailId);
+    }
+
     public static boolean applyEligibleRewards(ServerPlayer player, String npcId, int points) {
         if (player == null || npcId == null || npcId.isBlank()) {
             return false;
         }
         String normalizedNpc = npcId.trim().toLowerCase(Locale.ROOT);
-        boolean changed = false;
+        boolean changed = points >= 2000 && NpcInteractionService.isDatableNpc(normalizedNpc)
+                && queueOnce(player, "Bouquet");
+        changed |= points >= 2500 && NpcInteractionService.isDatableNpc(normalizedNpc) && queueOnce(player, "SeaAmulet");
+        changed |= NpcFriendshipRecipeMailService.onFriendshipChanged(player, normalizedNpc, points);
         for (RewardRule rule : rules()) {
             if (!rule.npcId().equals(normalizedNpc) || points < rule.points()) {
                 continue;

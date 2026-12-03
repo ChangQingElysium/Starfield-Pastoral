@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Stardew Valley MineShaft.createLitterObject / checkStoneForItems",
-  "note": "Weights are conditional before replacement branches, not final global spawn rates. Never substitute a missing ID. This shipped manifest is checked against the runtime mapping and is not currently a reloadable spawn table. Contexts document the original selection rules; none of these entries automatically enables generation. Quarry/dangerous generation remains deferred.",
+  "note": "Weights are conditional before replacement branches, not final global spawn rates. Never substitute a missing ID. This shipped manifest is checked against the runtime mapping and is not currently a reloadable spawn table. Contexts document the original selection rules; none of these entries automatically enables generation. OrdinaryMinePopulation applies dangerous-mine generation rules. TintedMineStoneBlock applies the original regional colors to eligible nodes. Quarry generation remains deferred.",
   "entries": [
     {
       "source_id": "32",
@@ -51,9 +51,7 @@
           "base_weight": "1/2"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "38",
@@ -103,9 +101,7 @@
           "base_weight": "1/2"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "40",
@@ -142,9 +138,7 @@
           "base_weight": "1/4"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "42",
@@ -181,9 +175,7 @@
           "base_weight": "1/4"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "668",
@@ -220,7 +212,6 @@
         }
       ],
       "deferred_contexts": [
-        "dangerous/tinted appearances",
         "quarry_mine generation"
       ],
       "drop_rule": "rich_stone_668"
@@ -260,7 +251,6 @@
         }
       ],
       "deferred_contexts": [
-        "dangerous/tinted appearances",
         "quarry_mine generation"
       ],
       "drop_rule": "rich_stone_668"
@@ -425,9 +415,7 @@
           "health": 5
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ],
+      "deferred_contexts": [],
       "drop_rule": "random_gem"
     },
     {
@@ -459,9 +447,7 @@
           "base_weight": "1/2"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "36",
@@ -492,9 +478,7 @@
           "base_weight": "1/2"
         }
       ],
-      "deferred_contexts": [
-        "dangerous/tinted appearances"
-      ]
+      "deferred_contexts": []
     },
     {
       "source_id": "48",
@@ -667,9 +651,7 @@
           "health": 5
         }
       ],
-      "deferred_contexts": [
-        "dangerous green-tinted iron appearance HP6"
-      ],
+      "deferred_contexts": [],
       "drop_branch": "GameLocation.breakStone 290: iron1..3 plus addedOres and separate luck/mining bonuses; XP12"
     },
     {
@@ -1096,9 +1078,7 @@
           "health": 1
         }
       ],
-      "deferred_contexts": [
-        "dangerous mine tinted appearance inherits5 or preceding diamond10; tint not represented by this normal model"
-      ],
+      "deferred_contexts": [],
       "drop_branch": "GameLocation.breakStone46: iridium1..3 plus gold1..4,25%prismatic shard; XP150; ignores addedOres/mining luck bonuses; increments MysticStonesCrushed"
     },
     {

@@ -31,6 +31,8 @@ public final class BundleAreaVisibility {
 
         int completeBundles = countCompleteBundles(data, player);
         return switch (area) {
+            case 6 -> com.stardew.craft.communitycenter.state.CCStoryFlags.farmHasFlag(player,
+                    com.stardew.craft.communitycenter.state.CCStoryFlags.ABANDONED_OPEN);
             case 1 -> true;
             case 0, 2 -> completeBundles > 0;
             case 3 -> completeBundles > 1;

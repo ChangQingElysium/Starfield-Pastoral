@@ -22,8 +22,11 @@ public final class CookingPotService {
     @SuppressWarnings("null")
     public static void openForPlayer(ServerPlayer player, BlockPos cookingPotPos) {
         player.getPersistentData().putLong(LAST_COOKING_POT_POS_TAG, cookingPotPos.asLong());
+        var station = player.level().getBlockEntity(cookingPotPos);
         player.openMenu(new SimpleMenuProvider(
-                (containerId, playerInventory, playerEntity) -> new CookingPotMenu(containerId, playerInventory),
+                (containerId, playerInventory, playerEntity) -> station instanceof com.stardew.craft.block.utility.CookoutKitBlock.Hearth hearth
+                        ? new CookingPotMenu(containerId, playerInventory, hearth::canCook)
+                        : new CookingPotMenu(containerId, playerInventory),
                 Component.translatable("stardewcraft.cooking.title")
         ));
         PacketDistributor.sendToPlayer(player, CookingPotIngredientAvailabilityPayload.fromPlayer(player));

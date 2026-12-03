@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.blockentity.PlazaDisplayBlockEntity;
 import com.stardew.craft.time.StardewTimeManager;
 import java.util.LinkedHashSet;
@@ -87,8 +88,8 @@ public final class PlazaDisplayBlock extends MapDecorStaticBlock implements Enti
         return main.is(this) && main.getValue(PART) == Part.MAIN && main.getValue(CELL) == 0
                 && main.getValue(FACING) == state.getValue(FACING) ? new CellOffset(p.getX(), p.getY(), p.getZ()) : null;
     }
-    private VoxelShape shape(BlockState state, BlockGetter level, boolean outline) {
-        int cell = state.getValue(CELL), season = season(level); Direction facing = state.getValue(FACING);
+    private VoxelShape shape(BlockState state, BlockGetter level, BlockPos pos, boolean outline) {
+        int cell = state.getValue(CELL), season = level instanceof Level world ? IslandClimate.seasonAt(world, pos, season(level)) : season(level); Direction facing = state.getValue(FACING);
         int key = (((season * 24 + cell) * 4 + facing.get2DDataValue()) * 2) + (outline ? 1 : 0);
         return shapes.computeIfAbsent(key, ignored -> {
             BlockPos p = localOffset(cell);
@@ -96,8 +97,8 @@ public final class PlazaDisplayBlock extends MapDecorStaticBlock implements Enti
             return rotateShapeForFacing(Shapes.join(whole.move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND), facing);
         });
     }
-    @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, true); }
-    @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, false); }
+    @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, pos, true); }
+    @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return shape(state, level, pos, false); }
     public AABB renderBounds(BlockState state, BlockPos pos) {
         return rotateShapeForFacing(Block.box(0, 0, 0, 32, 64, 48), state.getValue(FACING)).bounds().move(pos);
     }

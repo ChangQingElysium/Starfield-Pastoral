@@ -1,6 +1,7 @@
 package com.stardew.craft.pet;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
@@ -96,7 +97,11 @@ public final class PetService {
     }
     public static void onNewDay(ServerLevel level) {
         var data = PetWorldData.get(level.getServer()); int day = StardewTimeManager.get().getAbsoluteDay();
-        for (var pet : data.all()) {
+        settlePets(level, data, data.all(), day);
+    }
+
+    private static void settlePets(ServerLevel level, PetWorldData data, Collection<PetRecord> pets, int day) {
+        for (var pet : pets) {
             if (pet.settledDay >= day) continue;
             if (!pet.variant.available()) { pet.settledDay = day; data.setDirty(); continue; }
             assignFreeBowl(data, pet);
@@ -113,6 +118,29 @@ public final class PetService {
             data.setDirty();
         }
     }
+    /** NPC.marriageDuties fills all empty bowls on this farm on the first successful visit. */
+    public static boolean fillSpouseBowls(ServerLevel level, UUID farm, int day) {
+        var data = PetWorldData.get(level.getServer());
+        if (data.spouseWatered(farm, day)) return false;
+        var empty = data.bowls().stream().filter(bowl -> bowl.farm().equals(farm) && bowl.wateredDay() != day).toList();
+        if (empty.isEmpty()) return false;
+        // Preserve yesterday's watering until the pets' overnight friendship has been settled.
+        settlePets(level, data, data.forFarm(farm), day);
+        boolean filled = false;
+        for (var bowl : empty) {
+            var pos = bowl.position();
+            if (level.hasChunkAt(pos)) {
+                if (!(level.getBlockState(pos).getBlock() instanceof PetBowlBlock)) continue;
+                PetBowlBlock.water(level, pos);
+            } else {
+                data.bowl(bowl.watered(day));
+            }
+            filled = true;
+        }
+        if (filled) data.markSpouseWatered(farm, day);
+        return filled;
+    }
+
     /** Event.namePet: every farmer of the farm gets the "gotPet" active dialogue topic. */
     public static void gotPet(net.minecraft.server.MinecraftServer server, FarmInstance farm) {
         if (farm == null) return;
@@ -144,7 +172,7 @@ public final class PetService {
             PetBowlBuildings.ensure(level, pos);
             boolean full = bowl.wateredDay() == day;
             if (rain && outdoors) { if (!full) data.bowl(new PetWorldData.Bowl(bowl.farm(), pos, bowl.style(), day, outdoors)); full = true; }
-            var next = state.setValue(PetBowlBlock.FULL, full).setValue(PetBowlBlock.SEASON, season);
+            var next = state.setValue(PetBowlBlock.FULL, full).setValue(PetBowlBlock.SEASON, IslandClimate.seasonAt(level, pos, season));
             if (next != state) level.setBlock(pos, next, 3);
         }
     }

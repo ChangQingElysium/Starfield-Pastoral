@@ -39,22 +39,24 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class WizardBuildingPlacementGameTests {
     @GameTest(templateNamespace="stardewcraft_wizard_placement", template="empty")
-    public static void hutProfileOverridesAutomaticBoundsWithoutClippingAboveGroundGeometry(GameTestHelper h) {
+    public static void hutProfileKeepsThreeByThreeFootprintAcrossSeasons(GameTestHelper h) {
         var kind = WizardBuildingKind.JUNIMO_HUT;
-        var model = kind.model().toString();
-        var geometry = ModelVoxelShapeCache.geoBoundsFromModelId(model);
         var collision = ModelVoxelShapeCache.shapeFromModelId(kind.shapeModelId()).bounds();
-        h.assertTrue(ModelVoxelShapeCache.hasCollisionProfile(kind.shapeModelId())
-                        && collision.equals(ModelVoxelShapeCache.shapeFromModelId(model).bounds()),
-                "Automatic AABB variant ignores the authored collision profile");
-        // Rotated root tips dip below the floor; they must not reserve foundation blocks.
-        h.assertTrue(collision.minY == 0 && geometry != null
-                        && collision.minX <= (geometry.minX() + 8) / 16
-                        && collision.minZ <= (geometry.minZ() + 8) / 16
-                        && collision.maxX >= (geometry.maxX() + 8) / 16
-                        && collision.maxZ >= (geometry.maxZ() + 8) / 16
-                        && collision.maxY >= geometry.maxY() / 16,
-                "Hut collision includes underground cells or clips visible geometry");
+        for (var season : java.util.List.of(0, 3)) {
+            String model = WizardBuildingKind.junimoHutModel(season).toString();
+            var geometry = ModelVoxelShapeCache.geoBoundsFromModelId(model);
+            h.assertTrue(ModelVoxelShapeCache.hasCollisionProfile(model)
+                            && collision.equals(ModelVoxelShapeCache.shapeFromModelId(model).bounds()),
+                    "The seasonal model disagrees with the hut collision profile: " + model);
+            // The stone house and door fit in three by three cells. The seasonal leaf tips overhang all four sides.
+            h.assertTrue(geometry != null && geometry.minX() + 8 < -16 && geometry.maxX() + 8 > 32
+                            && geometry.minZ() + 8 < -16 && geometry.maxZ() + 8 > 32,
+                    "Expected the seasonal crown to extend beyond the building footprint: " + model);
+            h.assertTrue(collision.minX == -1 && collision.minZ == -1 && collision.maxX == 2 && collision.maxZ == 2
+                            && collision.minY == 0 && collision.maxY >= geometry.maxY() / 16
+                            && collision.maxY - geometry.maxY() / 16 < 1.0 / 16,
+                    "Hut collision disagrees with the three-by-three foundation or roof height: " + collision + " / " + geometry);
+        }
         h.succeed();
     }
 

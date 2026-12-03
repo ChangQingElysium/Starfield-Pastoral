@@ -1,5 +1,22 @@
 {
   "npc_id": "sandy",
+  "interactions": {
+    "GreenRain": {"count": 2},
+    "Mon": {"count": 3},
+    "Tue": {"count": 2},
+    "Wed": {"count": 2},
+    "Thu": {"count": 2},
+    "Fri": {"count": 2},
+    "Sat": {"count": 5},
+    "Sun": {"count": 2},
+    "Thu2": {"count": 2},
+    "Thu4": {"count": 2},
+    "Fri4": {"count": 2},
+    "Wed8": {"weekly_alternatives": [{"text": "stardewcraft.npc.sandy.wed8.0", "count": 2}, {"text": "stardewcraft.npc.sandy.wed8.1", "count": 1}]},
+    "Sun8": {"count": 2},
+    "Wed10": {"count": 3},
+    "Tue10": {"count": 2}
+  },
   "entries": {
     "Mon": "stardewcraft.npc.sandy.mon",
     "Tue": "stardewcraft.npc.sandy.tue",
@@ -8,7 +25,7 @@
     "Fri": "stardewcraft.npc.sandy.fri",
     "Sat": "stardewcraft.npc.sandy.sat",
     "Sun": "stardewcraft.npc.sandy.sun",
-    "default": "stardewcraft.npc.sandy.default",
+    "default": "stardewcraft.npc.sandy.mon",
     "accept_866": "stardewcraft.npc.sandy.accept_866",
     "AcceptGift_(O)18": "stardewcraft.npc.sandy.acceptgift_(o)18",
     "AcceptGift_(O)StardropTea": "stardewcraft.npc.sandy.acceptgift_(o)stardroptea",

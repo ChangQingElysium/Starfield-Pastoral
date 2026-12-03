@@ -1,0 +1,14 @@
+{
+  "intervalMin": 3.6,
+  "intervalMax": 6.8,
+  "durationMin": 0.14,
+  "durationMax": 0.19,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.65,
+  "requiredClips": [
+    "animation.welwick.idle",
+    "animation.welwick.blink",
+    "animation.welwick.read"
+  ]
+}

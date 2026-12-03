@@ -1,6 +1,5 @@
 package com.stardew.craft.block.crop;
 
-import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.manager.CropGrowthManager;
@@ -89,23 +88,6 @@ public class BlueJazzCropBlock extends StardewCropBlock {
     }
 
     @SuppressWarnings("null")
-    @Override
-    protected ItemStack applyHarvestItemCustomization(ItemStack stack, BlockState state) {
-        if (state.hasProperty(COLOR)) {
-            @SuppressWarnings("null")
-            int color = state.getValue(COLOR);
-            @SuppressWarnings("null")
-            var customData = PortItemData.getOrDefault(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    com.stardew.craft.port.net.minecraft.world.item.component.CustomData.EMPTY);
-            var tag = customData.copyTag();
-            tag.putInt("FlowerColor", color);
-            PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    com.stardew.craft.port.net.minecraft.world.item.component.CustomData.of(tag));
-            setFlowerVariantModelData(stack, color);
-        }
-        return stack;
-    }
-
     @Override
     protected boolean canRegrow() {
         return false;

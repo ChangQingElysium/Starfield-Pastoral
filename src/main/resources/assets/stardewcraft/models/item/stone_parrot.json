@@ -1,0 +1,94 @@
+{
+  "parent": "stardewcraft:decor/night_market/stone_parrot",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/night_market/stone_parrot",
+    "display": {
+      "gui": {
+        "rotation": [
+          17,
+          163,
+          0
+        ],
+        "translation": [
+          0,
+          -2.0,
+          0
+        ],
+        "scale": [
+          0.66,
+          0.66,
+          0.66
+        ]
+      },
+      "ground": {
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.24,
+          0.24,
+          0.24
+        ]
+      },
+      "fixed": {
+        "translation": [
+          0,
+          -2,
+          0
+        ],
+        "scale": [
+          0.47,
+          0.47,
+          0.47
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          0,
+          -1,
+          0
+        ],
+        "scale": [
+          0.32,
+          0.32,
+          0.32
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          70,
+          135,
+          0
+        ],
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/stone_parrot"
+      }
+    }
+  },
+  "gui_light": "front"
+}

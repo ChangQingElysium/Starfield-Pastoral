@@ -1,0 +1,31 @@
+{
+  "id": "sam_concert_invitation",
+  "legacy_ids": ["47"],
+  "skippable": false,
+  "trigger": { "type": "stardewcraft:farm_arrival" },
+  "preconditions": [
+    { "type": "not_saw_event", "id": "47" },
+    { "type": "saw_event", "id": "44" },
+    { "type": "friendship", "npc": "sam", "min": 2000 },
+    { "type": "time", "min": 600, "max": 800 }
+  ],
+  "commands": [
+    { "cmd": "lock_player" },
+    { "cmd": "fade", "mode": "out", "ticks": 10 },
+    { "cmd": "scene_farm_spawn" },
+    { "cmd": "hide_npc", "npc_id": "sam" },
+    { "cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 0, "y": 0, "z": 0, "facing": 90, "anchor": "farm_spawn" },
+    { "cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "x": -2, "y": 0, "z": 0, "facing": -90, "anchor": "farm_spawn" },
+    { "cmd": "camera", "x": -2.43, "y": 1.81, "z": 3.4, "yaw": -157.2, "pitch": 9.2, "anchor": "farm_spawn" },
+    { "cmd": "fade", "mode": "in", "ticks": 10 },
+    { "cmd": "pause", "ticks": 30 },
+    { "cmd": "speak", "npc_id": "sam", "text": "event.sam.concert.invitation" },
+    { "cmd": "pause", "ticks": 6 },
+    { "cmd": "queue_npc_dialogue", "npc": "sam", "text": "event.sam.concert.after_invitation" },
+    { "cmd": "remove_actor", "actor": "sam" },
+    { "cmd": "remove_actor", "actor": "farmer" },
+    { "cmd": "show_npc", "npc_id": "sam" },
+    { "cmd": "unlock_player" },
+    { "cmd": "end" }
+  ]
+}

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"stardewcraft:block/night_market/pier_boats/floating_lamp"},"facing=east":{"model":"stardewcraft:block/night_market/pier_boats/floating_lamp","y":90},"facing=south":{"model":"stardewcraft:block/night_market/pier_boats/floating_lamp","y":180},"facing=west":{"model":"stardewcraft:block/night_market/pier_boats/floating_lamp","y":270}}}

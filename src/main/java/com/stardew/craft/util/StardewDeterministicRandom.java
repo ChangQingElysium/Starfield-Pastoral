@@ -1,5 +1,7 @@
 package com.stardew.craft.util;
 
+import java.nio.charset.StandardCharsets;
+
 /**
  * Stardew Valley 1.6 parity for Utility.CreateRandom: xxHash32 over five
  * little-endian seed parts, followed by the legacy System.Random algorithm.
@@ -43,6 +45,17 @@ public final class StardewDeterministicRandom {
         inextp = 21;
     }
 
+    private StardewDeterministicRandom(StardewDeterministicRandom other) {
+        System.arraycopy(other.seedArray, 0, seedArray, 0, seedArray.length);
+        inext = other.inext;
+        inextp = other.inextp;
+    }
+
+    /** Resume a deterministic stage without advancing the cached source. */
+    public StardewDeterministicRandom copy() {
+        return new StardewDeterministicRandom(this);
+    }
+
     public static StardewDeterministicRandom create(long seedA, long seedB, long seedC) {
         return create(seedA, seedB, seedC, 0L, 0L);
     }
@@ -59,10 +72,15 @@ public final class StardewDeterministicRandom {
 
     /** Utility.CreateRandom double inputs, including signed remainder and source float-rounded values. */
     public static StardewDeterministicRandom createFromDoubles(double a, double b, double c, double d, double e) {
+        return new StardewDeterministicRandom(createSeedFromDoubles(a, b, c, d, e));
+    }
+
+    /** Utility.CreateRandomSeed for callers which store or reuse the combined seed. */
+    public static int createSeedFromDoubles(double a, double b, double c, double d, double e) {
         byte[] data = new byte[20];
         double[] parts = {a, b, c, d, e};
         for (int i = 0; i < parts.length; i++) writeLittleEndian(data, i * 4, (int) (parts[i] % 2147483647.0));
-        return new StardewDeterministicRandom(xxHash32(data));
+        return xxHash32(data);
     }
 
     /** Adapter for shared loot code; every bounded/float draw consumes the source generator. */
@@ -76,6 +94,16 @@ public final class StardewDeterministicRandom {
             @Override public int nextInt() { return source.nextInt(Integer.MAX_VALUE); }
             @Override public long nextLong() { return ((long)nextInt()<<32)^Integer.toUnsignedLong(nextInt()); }
         };
+    }
+
+    /** Initial state of a seeded System.Random without Utility.CreateRandom's hash step. */
+    public static StardewDeterministicRandom fromSystemSeed(int seed) {
+        return new StardewDeterministicRandom(seed);
+    }
+
+    /** System.Random.Next() returns InternalSample directly, without bounded-draw rounding. */
+    public int nextInt() {
+        return internalSample();
     }
 
     public int nextInt(int maxExclusive) {
@@ -124,6 +152,10 @@ public final class StardewDeterministicRandom {
         data[offset + 1] = (byte) (value >>> 8);
         data[offset + 2] = (byte) (value >>> 16);
         data[offset + 3] = (byte) (value >>> 24);
+    }
+
+    public static int hashString(String value) {
+        return xxHash32(value.getBytes(StandardCharsets.UTF_8));
     }
 
     private static int xxHash32(byte[] data) {

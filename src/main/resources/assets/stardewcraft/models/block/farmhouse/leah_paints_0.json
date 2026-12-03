@@ -1,0 +1,248 @@
+{
+  "textures": {
+    "woodwork": "stardewcraft:block/emily_dye_pots",
+    "particle": "minecraft:block/terracotta"
+  },
+  "elements": [
+    {
+      "from": [
+        2.725,
+        0,
+        5.725
+      ],
+      "to": [
+        7.075,
+        2,
+        10.075
+      ],
+      "name": "bowl purple",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            10.0,
+            9.625,
+            10.375,
+            9.875
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.5,
+            9.625,
+            10.875,
+            9.875
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            11.0,
+            9.625,
+            11.375,
+            9.875
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            11.5,
+            9.625,
+            11.875,
+            9.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2.0,
+        2,
+        5.0
+      ],
+      "to": [
+        7.8,
+        3,
+        10.8
+      ],
+      "name": "rim purple",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            12.0,
+            9.625,
+            12.5,
+            9.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            12.625,
+            9.625,
+            13.125,
+            9.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            13.25,
+            9.625,
+            13.75,
+            9.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            13.875,
+            9.625,
+            14.375,
+            9.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            14.5,
+            9.625,
+            15.0,
+            10.125
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            15.125,
+            9.625,
+            15.625,
+            10.125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.725,
+        0,
+        5.725
+      ],
+      "to": [
+        15.075,
+        2,
+        10.075
+      ],
+      "name": "bowl orange",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            3.125,
+            9.0,
+            3.5,
+            9.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            3.625,
+            9.0,
+            4.0,
+            9.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            4.125,
+            9.0,
+            4.5,
+            9.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            4.625,
+            9.0,
+            5.0,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        10.0,
+        2,
+        5.0
+      ],
+      "to": [
+        15.8,
+        3,
+        10.8
+      ],
+      "name": "rim orange",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            5.125,
+            9.0,
+            5.625,
+            9.125
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.75,
+            9.0,
+            6.25,
+            9.125
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            6.375,
+            9.0,
+            6.875,
+            9.125
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            7.0,
+            9.0,
+            7.5,
+            9.125
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            7.625,
+            9.0,
+            8.125,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            8.25,
+            9.0,
+            8.75,
+            9.5
+          ]
+        }
+      }
+    }
+  ]
+}

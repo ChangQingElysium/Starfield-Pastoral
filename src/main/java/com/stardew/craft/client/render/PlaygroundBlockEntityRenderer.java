@@ -25,7 +25,7 @@ public final class PlaygroundBlockEntityRenderer implements LargeDecorBlockEntit
         if (block.modelName().equals("bird_spring_rider")) {
             double seconds = (entity.getLevel().getGameTime() + partialTick) / 20.0;
             double angle = com.stardew.craft.block.decor.BirdSpringRiderMotion.angle(seconds);
-            for (var part : com.stardew.craft.client.model.BirdSpringRiderModels.parts()) {
+            for (var part : com.stardew.craft.client.model.BirdSpringRiderModels.parts(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(entity))) {
                 pose.pushPose();
                 if (part.flex() > 0) {
                     pose.translate(.5, .5, 15.0 / 16);

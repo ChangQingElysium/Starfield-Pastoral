@@ -26,7 +26,7 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
 
     /** Unknown IDs retain the existing Lewis placeholder, using his current native model. */
     public static String renderId(String id) {
-        String key = NpcModelOwnership.normalize(id);
+        String key = com.stardew.craft.festival.trout.DerbyAnglers.appearance(NpcModelOwnership.normalize(id));
         if (NpcModelOwnership.requiresNative(key) || models.containsKey(key)) return key;
         var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager();
         if (!key.isEmpty() && key.matches("[a-z0-9_./-]+")
@@ -43,7 +43,17 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
     public static NativeNpcModel activity(com.stardew.craft.npc.animation.SamActivity action) {
         return action == null ? null : model(action.asset());
     }
-    public static NativeNpcModel robinConstruction() { return model("robin_construction"); }
+    public static NativeNpcModel robinConstruction(net.minecraft.world.entity.Entity actor) {
+        return seasonalModel(actor, "robin_construction");
+    }
+
+    static NativeNpcModel seasonalModel(net.minecraft.world.entity.Entity actor, String asset) {
+        if (com.stardew.craft.client.NpcSeasonalAppearance.isWinter(actor.level(), actor.blockPosition())) {
+            var winter = model(asset + "_winter");
+            if (winter != null) return winter;
+        }
+        return model(asset);
+    }
     public static NativeNpcModel sam() { return model("sam"); }
     public static NativeNpcModel samGuitar() { return model("sam_guitar"); }
 
@@ -64,8 +74,19 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
                 String id = location.getNamespace().equals(StardewCraft.MODID) ? name : location.getNamespace()+":"+name;
                 try (var reader = resources.openAsReader(location)) {
                     var loaded = new Gson().fromJson(reader,NativeNpcModel.class);
-                    boolean legacyActivity = com.stardew.craft.npc.animation.SamActivity.fromAnimation(id) != null;
-                    validate(loaded,legacyActivity,id);
+                    String validationId = id;
+                    if (id.endsWith("_winter")) {
+                        // Sorted resource IDs put the standard asset before its seasonal counterpart.
+                        String baseId = id.substring(0, id.length() - "_winter".length());
+                        var standard = next.get(baseId);
+                        if (standard != null && !standard.clips().containsKey("animation." + baseId + ".idle")) {
+                            if (!loaded.clips().keySet().containsAll(standard.clips().keySet()))
+                                throw new IllegalArgumentException("Winter activity missing base clips: " + id);
+                            validationId = baseId;
+                        }
+                    }
+                    boolean legacyActivity = com.stardew.craft.npc.animation.SamActivity.fromAnimation(validationId) != null;
+                    validate(loaded,legacyActivity,validationId);
                     var texture = new ResourceLocation(loaded.texture());
                     if (!textures.containsKey(texture)) {
                         try (var input = resources.open(texture)) {
@@ -78,6 +99,13 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
                 }
             });
             NpcModelOwnership.requireComplete(next.keySet());
+            next.forEach((id, model) -> {
+                if (id.endsWith("_action_library_winter")) {
+                    var standard = next.get(id.substring(0, id.length() - "_winter".length()));
+                    if (standard == null || !model.clips().keySet().containsAll(standard.clips().keySet()))
+                        throw new IllegalArgumentException("Winter action library missing base clips: " + id);
+                }
+            });
             // Publish the decoded textures with their models, rather than letting the first
             // visible actor lazily load a changed file or reuse a cached missing texture.
             var manager = net.minecraft.client.Minecraft.getInstance().getTextureManager();
@@ -104,14 +132,39 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
         validate(model, false, "sam");
     }
 
+    private static java.util.Set<String> stageClips(String id) {
+        String prefix = "animation." + id + ".";
+        return switch (id) {
+            case "cove_glider" -> java.util.Set.of(prefix + "glide", prefix + "greet");
+            case "night_market_decoration_seller" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "rise", prefix + "unpack", prefix + "show");
+            case "night_market_coffee_giver" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "pour");
+            case "submarine_captain" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "operate");
+            case "night_market_lupini" -> java.util.Set.of(prefix + "idle", prefix + "present");
+            case "fair_barbecue_guest", "night_market_warper" -> java.util.Set.of(prefix + "idle");
+            case "fair_clown" -> java.util.Set.of(prefix + "perform");
+            case "fair_cheese_admirer", "fair_simon_parent", "fair_simon", "fair_strength_showman" ->
+                java.util.Set.of(prefix + "idle", prefix + "blink");
+            case "fair_town_visitor" -> java.util.Set.of(prefix + "idle",prefix + "blink",prefix + "operate_crane");
+            case "fair_prize_keeper" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "offer");
+            case "fair_fishing_attendant" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "admit");
+            case "fair_slingshot_attendant" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "invite");
+            case "fair_token_seller" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "count_out");
+            case "fair_wheel_operator" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "indicate");
+            case "welwick" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "read");
+            default -> java.util.Set.of();
+        };
+    }
+
     private static void validate(NativeNpcModel model, boolean guitar, String id) {
         if (model == null || model.version() != 1 || model.bones().isEmpty())
             throw new IllegalArgumentException("Unsupported native model");
         new ResourceLocation(model.texture());
         var names=model.bones().stream().map(NativeNpcModel.Bone::name).collect(java.util.stream.Collectors.toSet());
-        if (!names.containsAll(java.util.Set.of("root","body","head","arm_left","arm_right",
-                "leg_left","leg_right")))
-            throw new IllegalArgumentException("Missing attention rig");
+        var requiredBones = "cove_glider".equals(id)
+                ? java.util.Set.of("root", "body", "head", "left_fin", "right_fin", "tail", "tail_rudder")
+                : java.util.Set.of("root", "body", "head", "arm_left", "arm_right", "leg_left", "leg_right");
+        if (!names.containsAll(requiredBones))
+            throw new IllegalArgumentException("Missing model bones for " + id);
         for (int i = 0; i < model.bones().size(); i++) {
             var bone = model.bones().get(i);
             if (bone.parent() < -1 || bone.parent() >= i) throw new IllegalArgumentException("Invalid hierarchy");
@@ -122,6 +175,13 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
                 throw new IllegalArgumentException("Invalid quad");
             finite(quad.normal(), 3);
             for (var vertex : quad.vertices()) finite(vertex, 5);
+            if (quad.eyelid() != null) {
+                var lid = quad.eyelid();
+                if (lid.bone() < 0 || lid.bone() >= model.bones().size()
+                        || !Float.isFinite(lid.top()) || !Float.isFinite(lid.bottom()) || lid.top() <= lid.bottom())
+                    throw new IllegalArgumentException("Invalid eyelid coverage");
+                finite(lid.uv(), 4);
+            }
             if (quad.skin() != null) {
                 var skin=quad.skin();
                 if (skin.upper()<0 || skin.upper()>=model.bones().size()
@@ -150,22 +210,36 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
             }
         }
         var action = com.stardew.craft.npc.animation.SamActivity.fromAnimation(id);
-        var required = "gil".equals(id)
+        String actorId = id.replaceFirst("_(winter|clothing_therapy)$", "");
+        boolean actorOutfit = !actorId.equals(id) && !actorId.endsWith("_action_library");
+        var station = com.stardew.craft.festival.trout.DerbyAnglers.forModel(id);
+        boolean derbyAngler = station != null;
+        boolean derbyAttendant = com.stardew.craft.festival.trout.DerbyAttendant.MODEL.equals(id);
+        var stageClips = stageClips(id);
+        var required = !stageClips.isEmpty() ? stageClips : derbyAttendant
+                ? java.util.Set.of("animation."+id+".idle", "animation."+id+".blink", "animation."+id+".hand_over")
+                : derbyAngler && station.floatColor() < 0
+                ? java.util.Set.of("animation."+id+".idle", "animation."+id+".blink")
+                : derbyAngler
+                ? java.util.Set.of("animation."+id+".idle", "animation."+id+".blink", "animation."+id+".reel")
+                : "gil".equals(id)
                 ? java.util.Set.of("animation.gil.idle")
-                : "robin_construction".equals(id)
+                : "robin_construction".equals(actorId)
                 ? java.util.Set.of("animation.robin.construction", "animation.robin.construction_low")
                 : guitar && action!=null ? java.util.Set.of(action.playClip(),action.holdClip(),"animation.sam.idle")
                 : model.profile()!=null && !model.profile().visibleBlink()
-                ? java.util.Set.of("animation."+id+".idle","animation."+id+".walk")
-                : java.util.Set.of("animation."+id+".idle","animation."+id+".blink","animation."+id+".walk");
+                ? java.util.Set.of("animation."+actorId+".idle","animation."+actorId+".walk")
+                : java.util.Set.of("animation."+actorId+".idle","animation."+actorId+".blink","animation."+actorId+".walk");
         if (guitar && action != null && action.supported()
                 && (!model.clips().containsKey(action.enterClip()) || !model.clips().containsKey(action.exitClip())))
             throw new IllegalArgumentException("Missing support transitions");
-        boolean actorModel = model.clips().containsKey("animation."+id+".idle");
-        if (model.clips().isEmpty() || ((actorModel || guitar || "robin_construction".equals(id))
-                && !model.clips().keySet().containsAll(required)))
-            throw new IllegalArgumentException("Missing character clips");
+        boolean actorModel = actorOutfit || model.clips().containsKey("animation."+actorId+".idle");
         var p = model.profile();
+        boolean staticPose = p != null && p.staticPose();
+        if (staticPose && !model.clips().isEmpty()) throw new IllegalArgumentException("Animated static pose");
+        if ((!staticPose && model.clips().isEmpty()) || ((actorModel || !stageClips.isEmpty() || guitar || derbyAngler || derbyAttendant || "robin_construction".equals(actorId))
+                && !model.clips().keySet().containsAll(required)))
+            throw new IllegalArgumentException("Missing character clips for " + id + ", required " + required);
         if (p!=null && p.blinkMode()!=null && !java.util.Set.of("occluded", "closed").contains(p.blinkMode()))
             throw new IllegalArgumentException("Unsupported blink visibility mode");
         if (p!=null && !p.visibleBlink() && model.clips().keySet().stream().anyMatch(n->n.endsWith(".blink")))
@@ -192,6 +266,8 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
             if(c.contactBlend()!=null && !(Float.isFinite(c.contactBlend())
                     && c.contactBlend()>0 && c.contactBlend()<=2))
                 throw new IllegalArgumentException("Invalid garment contact blend");
+            if (c.hemLiftSide() < -1 || c.hemLiftSide() > 1 || (c.hemLiftSide() != 0 && !c.supportLift()))
+                throw new IllegalArgumentException("Invalid skirt pickup side");
             if(c.standingDepthMargin()!=null && !(Float.isFinite(c.standingDepthMargin())
                     && c.standingDepthMargin()>0 && c.standingDepthMargin()<=c.margin()))
                 throw new IllegalArgumentException("Invalid standing garment margin");

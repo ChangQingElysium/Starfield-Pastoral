@@ -94,6 +94,18 @@ class NpcCutscenePlaybackTest {
         }
     }
 
+    @Test void recoveredTicksDoNotFastForwardLegacyWalking() {
+        var model = simpleModel("""
+                {"animation.example.walk":{"animation_length":1,"bones":{"root":{"position":{"0":[0,0,0],"1":[0,10,0]}}}}}
+                """);
+        var playback = new BlockbenchPlayback(model);
+        var walk = ModelAnimation.loop("walk");
+        playback.sampleNpc("example", walk, 0, 100, 0);
+        playback.sampleNpc("example", walk, .05, 100.05, 0);
+        var pose = playback.sampleNpc("example", walk, .30, 100.07, 0);
+        assertEquals(.7, pose.boneMatrix("root").m31(), 1e-5);
+    }
+
     @Test void qualifiedAliasesPreserveLoopHoldFixedTimeAndInitiallyComplete() {
         var model = simpleModel("""
                 {"animation.example.idle":{"animation_length":1,"bones":{"root":{"position":{"0":[0,0,0],"1":[0,10,0]}}}}}

@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wood_end_table/oak",
+  "display": {
+    "gui": {
+      "rotation": [
+        26,
+        145,
+        0
+      ],
+      "scale": [
+        0.93,
+        0.93,
+        0.93
+      ]
+    }
+  }
+}

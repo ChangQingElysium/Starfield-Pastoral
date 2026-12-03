@@ -27,37 +27,34 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
+import com.stardew.craft.network.ObjectDialogueService;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+import com.stardew.craft.util.StardewDeterministicRandom;
 
 @SuppressWarnings("null")
 public final class DesertFestivalSpecialInteractionService {
     public static final String SCHOLAR_TARGET_ID = "desert_festival_scholar";
     public static final String SCHOLAR_MARKER_TAG = "sdv_festival_marker:desert_scholar";
-    public static final BlockPos SCHOLAR_INTERACTION_MIN = new BlockPos(-196, 64, -210);
-    public static final BlockPos SCHOLAR_INTERACTION_MAX = new BlockPos(-196, 65, -210);
+    public static final BlockPos SCHOLAR_INTERACTION_MIN = DesertFestivalMap.tile(44, 7);
+    public static final BlockPos SCHOLAR_INTERACTION_MAX = DesertFestivalMap.tile(44, 7).above(1);
 
     public static final String WARPER_TARGET_ID = "desert_festival_warper";
     public static final String WARPER_MARKER_TAG = "sdv_festival_marker:desert_warper";
-    public static final BlockPos WARPER_INTERACTION_POS = new BlockPos(-208, 65, -214);
+    public static final BlockPos WARPER_INTERACTION_POS = DesertFestivalMap.tile(36, 5).above(1);
 
     public static final String FESTIVAL_TRAVELING_CART_MARKER_TAG = "stardewcraft_desert_festival_traveling_cart";
     private static final int FESTIVAL_TRAVELING_CART_OPEN_TIME = 1200;
-    private static final double FESTIVAL_TRAVELING_CART_X = -191.0D;
-    private static final double FESTIVAL_TRAVELING_CART_Y = 64.0D;
-    private static final double FESTIVAL_TRAVELING_CART_Z = -198.0D;
+    private static final Vec3 CART_POS = Vec3.atBottomCenterOf(DesertFestivalMap.tile(45, 15));
     private static final float TRAVELING_CART_FACING_YAW = 90.0F;
 
     private static final String WARPER_DISPLAY_TAG = "sdv_festival_marker:desert_warper_display";
-    private static final double WARPER_DISPLAY_X = -207.5D;
-    private static final double WARPER_DISPLAY_Y = 65.6875D;
-    private static final double WARPER_DISPLAY_Z = -213.4375D;
-    private static final Vec3 WARPER_DISPLAY_POS = new Vec3(WARPER_DISPLAY_X, WARPER_DISPLAY_Y, WARPER_DISPLAY_Z);
+    private static final Vec3 WARPER_DISPLAY_POS = Vec3.atBottomCenterOf(DesertFestivalMap.tile(36, 5)).add(0, 1.6875, 0);
 
     private static final String SCHOLAR_YEAR_KEY = "desert_festival_scholar_year";
     private static final String SCHOLAR_STATE_KEY = "desert_festival_scholar_state";
+    private static final String SCHOLAR_DAY_KEY = "desert_festival_scholar_day";
     private static final int SCHOLAR_FAILED = 98;
     private static final int SCHOLAR_DONE = 99;
     private static final int SCHOLAR_QUESTIONS = 4;
@@ -98,17 +95,17 @@ public final class DesertFestivalSpecialInteractionService {
             return;
         }
         if (!DesertFestivalService.isFestivalOpen()) {
-            sendDialogue(player, "scholar", "stardewcraft.desert_festival.scholar.closed");
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.scholar.closed");
             return;
         }
 
-        int state = scholarStateForCurrentYear(player);
+        int state = scholarState(player);
         if (state == SCHOLAR_DONE) {
-            sendDialogue(player, "scholar", "stardewcraft.desert_festival.scholar.done_this_year");
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.scholar.done_this_year");
             return;
         }
         if (state == SCHOLAR_FAILED) {
-            sendDialogue(player, "scholar", "stardewcraft.desert_festival.scholar.failed");
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.scholar.failed");
             return;
         }
         if (state >= 1 && state <= SCHOLAR_QUESTIONS) {
@@ -123,7 +120,7 @@ public final class DesertFestivalSpecialInteractionService {
     }
 
     public static void openWarper(ServerPlayer player) {
-        if (player == null || !DesertFestivalService.isFestivalOpen()) {
+        if (!DesertFestivalService.canReachInteraction(player, WARPER_INTERACTION_POS, WARPER_INTERACTION_POS)) {
             return;
         }
         sendQuestion(player, "warper", -1, "", Component.translatable("stardewcraft.desert_festival.warper.question"), List.of(
@@ -136,8 +133,26 @@ public final class DesertFestivalSpecialInteractionService {
         if (player == null || context == null || choiceId == null) {
             return;
         }
+        if (context.equals("race_prize")) {
+            if (choiceId.equals("ready")) DesertFestivalRaceService.collectPrize(player,questionIndex);
+            return;
+        }
+        if (context.equals("race_offer") || context.equals("race_guess") || context.equals("race_status")) {
+            DesertFestivalRaceService.raceAnswer(player, context, questionIndex, choiceId);
+            return;
+        }
+        if (context.equals("shady_offer") || context.equals("shady_choice")) {
+            DesertFestivalRaceService.shadyAnswer(player, context, questionIndex, choiceId);
+            return;
+        }
+        if (context.startsWith("cactus")) {
+            DesertFestivalCactusGift.answer(player, context, questionIndex, choiceId);
+            return;
+        }
+        if (("scholar_intro".equals(context) || "scholar".equals(context))
+            && (!DesertFestivalService.isFestivalOpen() || !DesertFestivalService.canReachInteraction(player, SCHOLAR_INTERACTION_MIN, SCHOLAR_INTERACTION_MAX))) return;
         if ("scholar_intro".equals(context)) {
-            if (YES_ID.equals(choiceId)) {
+            if (YES_ID.equals(choiceId) && scholarState(player) == 0) {
                 sendScholarQuestion(player, 0, "stardewcraft.desert_festival.scholar.intro2");
             }
             return;
@@ -146,7 +161,7 @@ public final class DesertFestivalSpecialInteractionService {
             handleScholarAnswer(player, questionIndex, choiceId);
             return;
         }
-        if ("warper".equals(context) && YES_ID.equals(choiceId)) {
+        if ("warper".equals(context) && YES_ID.equals(choiceId) && DesertFestivalService.canReachInteraction(player, WARPER_INTERACTION_POS, WARPER_INTERACTION_POS)) {
             handleWarperYes(player);
         }
     }
@@ -202,7 +217,7 @@ public final class DesertFestivalSpecialInteractionService {
         if (level == null) {
             return;
         }
-        if (!isFestivalTravelingCartPresent()) {
+        if (!FestivalService.isPassiveVenuePresent(level, DesertFestivalService.FESTIVAL_ID)) {
             removeFestivalTravelingCart(level);
             return;
         }
@@ -214,7 +229,7 @@ public final class DesertFestivalSpecialInteractionService {
         if (cart == null) {
             return;
         }
-        cart.moveTo(FESTIVAL_TRAVELING_CART_X, FESTIVAL_TRAVELING_CART_Y, FESTIVAL_TRAVELING_CART_Z,
+        cart.moveTo(CART_POS.x, CART_POS.y, CART_POS.z,
             TRAVELING_CART_FACING_YAW, 0.0F);
         cart.setYHeadRot(TRAVELING_CART_FACING_YAW);
         cart.setYBodyRot(TRAVELING_CART_FACING_YAW);
@@ -232,7 +247,7 @@ public final class DesertFestivalSpecialInteractionService {
         if (level == null) {
             return;
         }
-        if (isFestivalTravelingCartPresent()) {
+        if (FestivalService.isPassiveVenuePresent(level, DesertFestivalService.FESTIVAL_ID)) {
             spawnFestivalTravelingCart(level);
         } else {
             removeFestivalTravelingCart(level);
@@ -244,8 +259,8 @@ public final class DesertFestivalSpecialInteractionService {
             return;
         }
         AABB box = new AABB(
-            FESTIVAL_TRAVELING_CART_X - 4.0D, FESTIVAL_TRAVELING_CART_Y - 4.0D, FESTIVAL_TRAVELING_CART_Z - 4.0D,
-            FESTIVAL_TRAVELING_CART_X + 4.0D, FESTIVAL_TRAVELING_CART_Y + 4.0D, FESTIVAL_TRAVELING_CART_Z + 4.0D
+            CART_POS.x - 4.0D, CART_POS.y - 4.0D, CART_POS.z - 4.0D,
+            CART_POS.x + 4.0D, CART_POS.y + 4.0D, CART_POS.z + 4.0D
         );
         level.getEntitiesOfClass(TravelingCartEntity.class, box,
             entity -> entity.getTags().contains(FESTIVAL_TRAVELING_CART_MARKER_TAG))
@@ -264,24 +279,20 @@ public final class DesertFestivalSpecialInteractionService {
 
     private static boolean hasFestivalTravelingCart(ServerLevel level) {
         AABB box = new AABB(
-            FESTIVAL_TRAVELING_CART_X - 4.0D, FESTIVAL_TRAVELING_CART_Y - 4.0D, FESTIVAL_TRAVELING_CART_Z - 4.0D,
-            FESTIVAL_TRAVELING_CART_X + 4.0D, FESTIVAL_TRAVELING_CART_Y + 4.0D, FESTIVAL_TRAVELING_CART_Z + 4.0D
+            CART_POS.x - 4.0D, CART_POS.y - 4.0D, CART_POS.z - 4.0D,
+            CART_POS.x + 4.0D, CART_POS.y + 4.0D, CART_POS.z + 4.0D
         );
         return !level.getEntitiesOfClass(TravelingCartEntity.class, box,
             entity -> entity.getTags().contains(FESTIVAL_TRAVELING_CART_MARKER_TAG)).isEmpty();
     }
 
     public static boolean isFestivalTravelingCartShopOpen() {
-        return isFestivalTravelingCartPresent()
+        return DesertFestivalService.isFestivalOpen()
             && FestivalService.currentTimeOfDay() >= FESTIVAL_TRAVELING_CART_OPEN_TIME;
     }
 
-    private static boolean isFestivalTravelingCartPresent() {
-        return DesertFestivalService.isFestivalOpen();
-    }
-
     private static void handleScholarAnswer(ServerPlayer player, int questionIndex, String choiceId) {
-        int state = scholarStateForCurrentYear(player);
+        int state = scholarState(player);
         if (questionIndex < 0 || questionIndex >= SCHOLAR_QUESTIONS || state != questionIndex + 1) {
             openScholar(player);
             return;
@@ -289,14 +300,14 @@ public final class DesertFestivalSpecialInteractionService {
 
         if (!CORRECT_ID.equals(choiceId)) {
             setScholarState(player, SCHOLAR_FAILED);
-            sendDialogue(player, "scholar", "stardewcraft.desert_festival.scholar.wrong");
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.scholar.wrong");
             return;
         }
 
         if (questionIndex + 1 >= SCHOLAR_QUESTIONS) {
             setScholarState(player, SCHOLAR_DONE);
             DesertFestivalService.giveEggs(player, 50);
-            sendDialogue(player, "scholar", "stardewcraft.desert_festival.scholar.win");
+            ObjectDialogueService.show(player, "stardewcraft.desert_festival.scholar.win");
             return;
         }
 
@@ -308,17 +319,16 @@ public final class DesertFestivalSpecialInteractionService {
             sendDialogue(player, "warper", "stardewcraft.desert_festival.warper.no_money");
             return;
         }
-        PlayerStardewDataAPI.removeMoney(player, 250);
         if (ModItems.WARP_TOTEM_FARM.get() instanceof TeleportTotemItem totem
-            && totem.getTotemType() == TotemType.FARM) {
-            totem.performFreeWarp(player);
+            && totem.getTotemType() == TotemType.FARM && totem.performFreeWarp(player)) {
+            PlayerStardewDataAPI.removeMoney(player, 250);
         }
     }
 
     private static void sendScholarQuestion(ServerPlayer player, int questionIndex, String preDialogueKey) {
         int whichQuestion = scholarVariant(player);
         ScholarQuestion question = SCHOLAR_DATA[questionIndex][whichQuestion];
-        Random random = scholarRandom(player);
+        var random = scholarRandom(player);
         random.nextInt(3);
 
         int optionIndex = 0;
@@ -349,7 +359,7 @@ public final class DesertFestivalSpecialInteractionService {
             }
             responses.add(response(WRONG_ID, Component.translatable(answerKey(question.id(), secondWrong)), player));
         }
-        Collections.shuffle(responses, random);
+        for (int n = responses.size(); n > 1; n--) Collections.swap(responses, n - 1, random.nextInt(n));
         setScholarState(player, questionIndex + 1);
         sendQuestion(player, "scholar", questionIndex, preDialogueKey, questionText, responses);
     }
@@ -360,27 +370,26 @@ public final class DesertFestivalSpecialInteractionService {
         return Math.floorMod(whichQuestion, 3);
     }
 
-    private static Random scholarRandom(ServerPlayer player) {
+    private static StardewDeterministicRandom scholarRandom(ServerPlayer player) {
         long seed = player.server.overworld().getSeed();
-        return new Random(seed);
+        return StardewDeterministicRandom.createFromDoubles(seed, 0, 0, 0, 0);
     }
 
-    private static int scholarStateForCurrentYear(ServerPlayer player) {
-        int year = Math.max(1, StardewTimeManager.get().getCurrentYear());
-        if (PlayerStardewDataAPI.getStat(player, SCHOLAR_YEAR_KEY) != year) {
-            PlayerStardewDataAPI.setStat(player, SCHOLAR_YEAR_KEY, year);
-            PlayerStardewDataAPI.setStat(player, SCHOLAR_STATE_KEY, 0);
-            return 0;
-        }
-        return PlayerStardewDataAPI.getStat(player, SCHOLAR_STATE_KEY);
+    private static int scholarState(ServerPlayer player) {
+        var clock = StardewTimeManager.get();
+        if (PlayerStardewDataAPI.getStat(player, SCHOLAR_YEAR_KEY) != clock.getCurrentYear()) return 0;
+        int state = PlayerStardewDataAPI.getStat(player, SCHOLAR_STATE_KEY);
+        // A win lasts the year. DayUpdate clears an unfinished quiz or a wrong answer.
+        return state == SCHOLAR_DONE || PlayerStardewDataAPI.getStat(player, SCHOLAR_DAY_KEY) == clock.getAbsoluteDay() ? state : 0;
     }
 
     private static void setScholarState(ServerPlayer player, int state) {
         PlayerStardewDataAPI.setStat(player, SCHOLAR_YEAR_KEY, Math.max(1, StardewTimeManager.get().getCurrentYear()));
+        PlayerStardewDataAPI.setStat(player, SCHOLAR_DAY_KEY, StardewTimeManager.get().getAbsoluteDay());
         PlayerStardewDataAPI.setStat(player, SCHOLAR_STATE_KEY, state);
     }
 
-    private static void sendQuestion(ServerPlayer player, String context, int questionIndex, String preDialogueKey,
+    static void sendQuestion(ServerPlayer player, String context, int questionIndex, String preDialogueKey,
                                      Component question, List<OpenDesertFestivalQuestionPayload.ResponseOption> responses) {
         PacketDistributor.sendToPlayer(player, new OpenDesertFestivalQuestionPayload(
             context,
@@ -391,7 +400,7 @@ public final class DesertFestivalSpecialInteractionService {
         ));
     }
 
-    private static OpenDesertFestivalQuestionPayload.ResponseOption response(String id, Component label, ServerPlayer player) {
+    static OpenDesertFestivalQuestionPayload.ResponseOption response(String id, Component label, ServerPlayer player) {
         return new OpenDesertFestivalQuestionPayload.ResponseOption(
             id,
             Component.Serializer.toJson(label)

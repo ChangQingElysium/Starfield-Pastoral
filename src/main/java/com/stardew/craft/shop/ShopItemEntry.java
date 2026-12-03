@@ -69,7 +69,11 @@ public record ShopItemEntry(
      * Day-of-week is derived: (dayOfMonth - 1) % 7, where 0=Mon..6=Sun.
      */
     public boolean isAvailableOnDate(int season, int year, int dayOfMonth) {
-        if (!isAvailableIn(season, year)) return false;
+        return isAvailableOnDate(season, year, dayOfMonth, false);
+    }
+
+    boolean isAvailableOnDate(int season, int year, int dayOfMonth, boolean ignoreSeason) {
+        if (ignoreSeason ? year < minYear : !isAvailableIn(season, year)) return false;
         if (dayOfWeek >= 0) {
             int dow = ((dayOfMonth - 1) % 7 + 7) % 7;
             if (dow != dayOfWeek) return false;

@@ -40,13 +40,13 @@ public class OfficeStoolBlockEntityRenderer implements BlockEntityRenderer<Offic
             return;
         }
 
-        Integer color = null;
+        int color;
         BlockState renderState;
-        if (sourceState.hasProperty(OfficeStoolBlock.COLOR)) {
+        if (sourceState.getBlock() instanceof OfficeStoolBlock) {
             color = sourceState.getValue(OfficeStoolBlock.COLOR);
             renderState = ModBlocks.OFFICE_STOOL_TOP_RENDER.get().defaultBlockState()
                 .setValue(OfficeStoolTopRenderBlock.COLOR, color);
-        } else if (sourceState.hasProperty(OfficeChair2Block.COLOR)) {
+        } else if (sourceState.getBlock() instanceof OfficeChair2Block) {
             color = sourceState.getValue(OfficeChair2Block.COLOR);
             renderState = ModBlocks.OFFICE_CHAIR_2_TOP_RENDER.get().defaultBlockState()
                 .setValue(OfficeChair2TopRenderBlock.COLOR, color);
@@ -61,7 +61,7 @@ public class OfficeStoolBlockEntityRenderer implements BlockEntityRenderer<Offic
             && seat.getSofaPos().equals(be.getBlockPos())) {
             targetYaw = minecraft.gameRenderer.getMainCamera().getYRot() + 180.0F;
         }
-        float renderYaw = be.getSmoothedClientRenderYaw(targetYaw);
+        float renderYaw = be.getSmoothedClientRenderYaw(targetYaw, partialTick);
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);

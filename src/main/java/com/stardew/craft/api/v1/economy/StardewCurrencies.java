@@ -15,6 +15,8 @@ public final class StardewCurrencies {
             new ResourceLocation("stardewcraft", "fair_star_tokens");
     public static final ResourceLocation QI_COINS =
             new ResourceLocation("stardewcraft", "qi_coins");
+    public static final ResourceLocation QI_GEMS =
+            new ResourceLocation("stardewcraft", "qi_gems");
 
     private StardewCurrencies() {
     }

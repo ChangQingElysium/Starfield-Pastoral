@@ -1,0 +1,708 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/walnut_table/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/oak/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "variant": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/birch/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "variant": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wood_square_table/mahogany/3",
+        "y": 270
+      }
+    }
+  ]
+}

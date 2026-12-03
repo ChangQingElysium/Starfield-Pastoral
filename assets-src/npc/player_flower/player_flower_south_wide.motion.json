@@ -1,0 +1,23 @@
+{
+  "intervalMin": 2.3,
+  "intervalMax": 5.1,
+  "durationMin": 0.11,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 1,
+  "requiredClips": [
+    "animation.player_flower_south_wide.flower_dance"
+  ],
+  "cloth": {
+    "bone": "petal_skirt",
+    "kind": "skirt",
+    "anchorY": 15.2,
+    "hemY": 4.8,
+    "margin": 0.85,
+    "standingDepthMargin": 0.49,
+    "supportLift": true,
+    "preserveLayerOffset": false,
+    "preserveTaper": true
+  }
+}

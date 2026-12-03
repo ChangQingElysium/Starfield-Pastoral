@@ -1,0 +1,308 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+  },
+  "children": {
+    "0_0": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/0_0",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -2,
+          0,
+          -1
+        ]
+      }
+    },
+    "0_1": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/0_1",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -2,
+          0,
+          0
+        ]
+      }
+    },
+    "0_2": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/0_2",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -2,
+          0,
+          1
+        ]
+      }
+    },
+    "0_3": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/0_3",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -2,
+          0,
+          2
+        ]
+      }
+    },
+    "1_0": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/1_0",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -1,
+          0,
+          -1
+        ]
+      }
+    },
+    "1_1": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/1_1",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -1,
+          0,
+          0
+        ]
+      }
+    },
+    "1_2": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/1_2",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -1,
+          0,
+          1
+        ]
+      }
+    },
+    "1_3": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/1_3",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          -1,
+          0,
+          2
+        ]
+      }
+    },
+    "2_0": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/2_0",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          -1
+        ]
+      }
+    },
+    "2_1": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/2_1",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "2_2": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/2_2",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "2_3": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/2_3",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          0,
+          0,
+          2
+        ]
+      }
+    },
+    "3_0": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/3_0",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          1,
+          0,
+          -1
+        ]
+      }
+    },
+    "3_1": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/3_1",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "3_2": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/3_2",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    "3_3": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/3_3",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          1,
+          0,
+          2
+        ]
+      }
+    },
+    "4_0": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/4_0",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          2,
+          0,
+          -1
+        ]
+      }
+    },
+    "4_1": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/4_1",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    "4_2": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/4_2",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          2,
+          0,
+          1
+        ]
+      }
+    },
+    "4_3": {
+      "parent": "minecraft:block/carpet",
+      "textures": {
+        "wool": "stardewcraft:block/farmhouse/leah_rug/4_3",
+        "particle": "stardewcraft:block/farmhouse/leah_rug/weave"
+      },
+      "transform": {
+        "translation": [
+          2,
+          0,
+          2
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          -32,
+          0,
+          -16
+        ],
+        "to": [
+          48,
+          1,
+          48
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
+}

@@ -9,7 +9,7 @@
   "textures": {
     "1": "stardewcraft:block/decor/common/stool_tint",
     "4": "stardewcraft:block/decor/common/stool_forbidden",
-    "particle": "stardewcraft:block/decor/common/stool_tint"
+    "particle": "stardewcraft:block/decor/common/stool_particle"
   },
   "elements": [
     {

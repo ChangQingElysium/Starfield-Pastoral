@@ -1,0 +1,102 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "body": "stardewcraft:event/leah/gallery_plinth",
+    "particle": "stardewcraft:event/leah/gallery_plinth_particle"
+  },
+  "elements": [
+    {
+      "name": "lacquered_plinth",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#body",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#body",
+          "uv": [
+            4.25,
+            0.0,
+            8.25,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#body",
+          "uv": [
+            8.5,
+            0.0,
+            12.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#body",
+          "uv": [
+            0.0,
+            1.75,
+            4.0,
+            3.25
+          ]
+        },
+        "up": {
+          "texture": "#body",
+          "uv": [
+            4.25,
+            1.75,
+            8.25,
+            5.75
+          ]
+        },
+        "down": {
+          "texture": "#body",
+          "uv": [
+            8.5,
+            1.75,
+            12.5,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "label",
+      "from": [
+        10,
+        1,
+        16.016
+      ],
+      "to": [
+        15,
+        4,
+        16.016
+      ],
+      "faces": {
+        "south": {
+          "texture": "#body",
+          "uv": [
+            12.75,
+            1.75,
+            14.0,
+            2.5
+          ]
+        }
+      }
+    }
+  ]
+}

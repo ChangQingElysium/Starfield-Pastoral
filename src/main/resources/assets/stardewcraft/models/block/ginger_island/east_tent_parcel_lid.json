@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "paper": "stardewcraft:block/ginger_island/east_tent_parcel",
+    "particle": "stardewcraft:block/ginger_island/east_tent_parcel_particle"
+  },
+  "elements": [
+    {
+      "name": "lid",
+      "from": [
+        1,
+        11,
+        1
+      ],
+      "to": [
+        15,
+        13,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "uv": [
+            7.875,
+            3.0,
+            9.625,
+            3.5
+          ]
+        },
+        "east": {
+          "texture": "#paper",
+          "uv": [
+            9.625,
+            3.0,
+            11.375,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#paper",
+          "uv": [
+            11.375,
+            3.0,
+            13.125,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#paper",
+          "uv": [
+            13.125,
+            3.0,
+            14.875,
+            3.5
+          ]
+        },
+        "up": {
+          "texture": "#paper",
+          "uv": [
+            0.0,
+            6.5,
+            1.75,
+            10.0
+          ]
+        },
+        "down": {
+          "texture": "#paper",
+          "uv": [
+            1.75,
+            6.5,
+            3.5,
+            10.0
+          ]
+        }
+      }
+    }
+  ]
+}

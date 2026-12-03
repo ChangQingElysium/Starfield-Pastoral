@@ -1,0 +1,48 @@
+package com.stardew.craft.client.render;
+
+import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.resources.model.SimpleBakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.client.event.ModelEvent;
+
+/** Chunk-built decor uses the light samples of each occupied cell, including across section edges. */
+@EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class TwoCellDecorModels {
+    private TwoCellDecorModels() {}
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void bake(ModelEvent.ModifyBakingResult event) {
+        var models = event.getModels();
+        var random = RandomSource.create(0);
+        for (var block : BuiltInRegistries.BLOCK) {
+            if (!(block instanceof MapDecorStaticBlock decor)) continue;
+            for (var state : block.getStateDefinition().getPossibleStates()) {
+                if (state.getValue(MapDecorStaticBlock.PART) != MapDecorStaticBlock.Part.MAIN
+                        || state.getRenderShape() != RenderShape.MODEL) continue;
+                var main = BlockModelShaper.stateToModelLocation(state);
+                var upperState = state.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+                var upper = BlockModelShaper.stateToModelLocation(upperState);
+                if (!(models.get(main) instanceof SimpleBakedModel body)
+                        || !(models.get(upper) instanceof SimpleBakedModel empty)) continue;
+                if (!decor.hasSingleUpperExtension() || !empty.getQuads(upperState, null, random).isEmpty()) continue;
+                boolean upperHasFaces = false;
+                for (var side : Direction.values()) upperHasFaces |= !empty.getQuads(upperState, side, random).isEmpty();
+                if (upperHasFaces) continue;
+                var cells = SpatialBlockModelRenderer.partition(body, state, random, 0);
+                if (cells.size() != 2 || cells.stream().anyMatch(cell -> !cell.offset.equals(BlockPos.ZERO)
+                        && !cell.offset.equals(BlockPos.ZERO.above()))) continue;
+                for (var cell : cells) models.put(cell.offset.getY() == 0 ? main : upper, cell);
+            }
+        }
+    }
+}

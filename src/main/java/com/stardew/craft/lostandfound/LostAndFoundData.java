@@ -1,6 +1,8 @@
 package com.stardew.craft.lostandfound;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.festival.desert.CalicoEggs;
+import com.stardew.craft.festival.FairGrange;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -22,6 +24,54 @@ public final class LostAndFoundData extends SavedData {
     private static final String DATA_NAME = "stardew_lost_and_found";
 
     private final Map<UUID, TeamReturns> returnsByFarm = new LinkedHashMap<>();
+
+    private record GrangeKey(UUID farm, boolean debug) {}
+    private final Map<GrangeKey, FairGrange> granges = new LinkedHashMap<>();
+
+    public FairGrange grange(UUID farm, int day, boolean debug) {
+        var key = new GrangeKey(farm, debug);
+        var current = granges.get(key);
+        if (current != null && current.day == day) return current;
+        if (current != null) returnExhibits(current);
+        var fresh = new FairGrange(farm, day, debug);
+        granges.put(key, fresh);
+        setDirty();
+        return fresh;
+    }
+
+    public FairGrange judging(int day, boolean debug) {
+        for (var display : granges.values()) {
+            if (display.day == day && display.debug == debug && display.beingJudged()) return display;
+        }
+        return null;
+    }
+
+    public void closeGranges(int day, boolean debug) {
+        granges.values().removeIf(display -> {
+            if (display.day != day || display.debug != debug) return false;
+            returnExhibits(display);
+            return true;
+        });
+    }
+
+    void returnPastGranges(int today) {
+        granges.values().removeIf(display -> {
+            if (display.day >= today) return false;
+            returnExhibits(display);
+            return true;
+        });
+    }
+
+    private void returnExhibits(FairGrange display) {
+        if (!display.exhibits.isEmpty()) {
+            var team = returns(display.farm);
+            for (var stack : com.stardew.craft.port.PortItemStacks.items(display.exhibits)) {
+                if (!stack.isEmpty()) team.items.add(new StoredReturn(stack.copy(), display.day + 1, false));
+            }
+            team.changed();
+        }
+        setDirty();
+    }
 
     public static LostAndFoundData get(ServerLevel level) {
         ServerLevel overworld = level.getServer().getLevel(Level.OVERWORLD);
@@ -45,8 +95,22 @@ public final class LostAndFoundData extends SavedData {
         }
     }
 
+    public void removeCalicoEggs() {
+        for (var team : returnsByFarm.values()) {
+            int removed = 0;
+            for (var item : team.items) removed += CalicoEggs.remove(item.stack);
+            if (removed > 0) {
+                team.items.removeIf(item -> item.stack.isEmpty());
+                team.changed();
+                setDirty();
+            }
+        }
+        for (var display : granges.values()) if (CalicoEggs.remove(display.exhibits) > 0) setDirty();
+    }
+
     public void removeFarm(UUID farmId) {
-        if (returnsByFarm.remove(farmId) != null) setDirty();
+        boolean exhibitsRemoved = granges.keySet().removeIf(key -> key.farm().equals(farmId));
+        if (returnsByFarm.remove(farmId) != null || exhibitsRemoved) setDirty();
     }
 
     Map<UUID, TeamReturns> allReturns() {
@@ -79,11 +143,20 @@ public final class LostAndFoundData extends SavedData {
             farms.put(farmEntry.getKey().toString(), returnsTag);
         }
         tag.put("Farms", farms);
+        var displays = new ListTag();
+        granges.values().forEach(display -> displays.add(display.save(registries)));
+        tag.put("Granges", displays);
         return tag;
     }
 
     private static LostAndFoundData load(CompoundTag tag, HolderLookup.Provider registries) {
         LostAndFoundData data = new LostAndFoundData();
+        for (var raw : tag.getList("Granges", Tag.TAG_COMPOUND)) {
+            var row = (CompoundTag) raw;
+            if (!row.hasUUID("Farm")) continue;
+            var display = FairGrange.load(row, registries);
+            data.granges.put(new GrangeKey(display.farm, display.debug), display);
+        }
         CompoundTag farms = tag.getCompound("Farms");
         for (String key : farms.getAllKeys()) {
             try {

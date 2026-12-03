@@ -1,6 +1,23 @@
 {
-	"parent": "stardewcraft:decor/common/bear_figurine",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/bear_figurine"
-	}
+  "parent": "stardewcraft:decor/common/bear_figurine",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/bear_figurine",
+    "textures": {
+      "particle": "stardewcraft:block/decor/common/bear_figurine"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/bear_figurine"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/bear_figurine"
+  },
+  "gui_light": "front"
 }

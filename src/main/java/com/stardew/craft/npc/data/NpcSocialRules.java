@@ -24,22 +24,20 @@ public final class NpcSocialRules {
 
     // Data/Characters CanSocialize + NPC.CanSocializePerData: unknown identities
     // default to false. A renderable/implemented NPC is not automatically a friend.
-    // Kent and Leo remain unavailable until their gameplay content is implemented.
     private static final Set<String> SOCIAL_NPCS = Set.of(
         "abigail", "alex", "caroline", "clint", "demetrius", "dwarf", "elliott", "emily",
-        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "krobus",
-        "leah", "lewis", "linus", "marnie", "maru", "pam", "penny", "pierre",
+        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "kent", "krobus",
+        "leah", "leo", "lewis", "linus", "marnie", "maru", "pam", "penny", "pierre",
         "robin", "sam", "sandy", "sebastian", "shane", "vincent", "willy", "wizard"
     );
 
     private static final Set<String> SOCIAL_TAB_ALWAYS_SHOWN = Set.of(
-        "lewis", "robin"
+        "lewis", "robin", "leo", "kent"
     );
 
     private static final Set<String> SOCIAL_TAB_HIDDEN_UNTIL_MET = Set.of(
         "krobus",
-        "dwarf",
-        "sandy"
+        "dwarf"
     );
 
     private static final Set<String> INTRODUCTIONS_EXCLUDED = Set.of(
@@ -69,11 +67,12 @@ public final class NpcSocialRules {
 
     public static boolean canSocialize(String npcId, ServerPlayer player) {
         String key = normalize(npcId);
-        boolean proposed = SOCIAL_NPCS.contains(key);
-        // World access belongs to the bus/map, not to a conversation with an actor
-        // the player has already reached. SDV gates Sandy on introduction event 67,
-        // not the interacting player's personal Community Center completion flag.
-        // Until that event is adapted, first contact uses the normal dialogue flow.
+        boolean proposed = SOCIAL_NPCS.contains(key)
+                && (!"kent".equals(key) || player == null || com.stardew.craft.time.StardewTimeManager.get().getCurrentYear() >= 2)
+                && (!"sandy".equals(key) || player == null
+                || com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel()).hasAnyPlayerSeen("67"))
+                && (!"leo".equals(key) || player == null
+                || com.stardew.craft.gingerisland.HutFirstParrot.leoLivesOnIsland(player.serverLevel()));
         return evaluate(key, player, null, null,
                 StardewNpcSocialRules.Rule.CAN_SOCIALIZE, proposed);
     }

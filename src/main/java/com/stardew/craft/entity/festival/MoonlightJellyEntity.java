@@ -4,6 +4,9 @@ import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
 import com.stardew.craft.entity.ModEntities;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.BlockPos;
+import java.util.Random;
+import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -20,6 +23,46 @@ import net.minecraft.world.level.Level;
 public class MoonlightJellyEntity extends Entity implements AnimatedModel {
     private static final EntityDataAccessor<Float> DATA_ALPHA = SynchedEntityData.defineId(MoonlightJellyEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final EntityDataAccessor<Byte> COVE_FORM = SynchedEntityData.defineId(MoonlightJellyEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Long> FESTIVAL_BORN = SynchedEntityData.defineId(MoonlightJellyEntity.class, EntityDataSerializers.LONG);
+    public boolean festival() { return entityData.get(FESTIVAL_BORN) != Long.MIN_VALUE; }
+    @Nullable private BlockPos coveAnchor;
+    private int coveDay;
+    private double xRange, zRange, xPeriod, zPeriod, phase;
+
+    @Nullable public BlockPos coveAnchor() { return coveAnchor; }
+    public int coveDay() { return coveDay; }
+    public boolean small() { return entityData.get(COVE_FORM) == 2; }
+    public boolean green() { return entityData.get(COVE_FORM) == 3; }
+
+    public void setFestivalForm(boolean small, boolean green, long born) {
+        entityData.set(FESTIVAL_BORN, born);
+        entityData.set(COVE_FORM, (byte) (small ? 2 : green ? 3 : 0));
+        setAlpha(1.0F);
+    }
+
+    public void setCoveDrift(BlockPos pos, int day, boolean small, boolean green, Random motion) {
+        coveAnchor = pos.immutable();
+        coveDay = day;
+        entityData.set(COVE_FORM, (byte) (small ? 2 : green ? 3 : 1));
+        setAlpha(1.0F);
+        xRange = motion.nextDouble() < .76 ? .25 : 0;
+        zRange = motion.nextDouble() < .76 ? .1875 : 0;
+        xPeriod = 110 + motion.nextDouble() * 50;
+        zPeriod = 110 + motion.nextDouble() * 50;
+        phase = motion.nextDouble() * Math.PI * 2;
+        setYRot(motion.nextFloat() * 360F);
+        drift();
+    }
+
+    private void drift() {
+        double t = level().getGameTime() * Math.PI * 2;
+        double x = coveAnchor.getX() + .5 + xRange * Math.sin(t / xPeriod + phase);
+        double z = coveAnchor.getZ() + .5 + zRange * Math.cos(t / zPeriod + phase);
+        double y = coveAnchor.getY() + (small() ? .25 : -.16) + .055 * Math.sin(t / 137 + phase);
+        setPos(x, y, z);
+    }
+
     public MoonlightJellyEntity(EntityType<?> type, Level level) {
         super(type, level);
         this.noPhysics = true;
@@ -34,12 +77,15 @@ public class MoonlightJellyEntity extends Entity implements AnimatedModel {
 
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(FESTIVAL_BORN, Long.MIN_VALUE);
         this.entityData.define(DATA_ALPHA, 0.0F);
+        this.entityData.define(COVE_FORM, (byte) 0);
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (coveAnchor != null) drift();
         this.setNoGravity(true);
         this.setGlowingTag(false);
     }
@@ -54,7 +100,14 @@ public class MoonlightJellyEntity extends Entity implements AnimatedModel {
 
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return ModelAnimation.loop("animation");
+        var pulse = ModelAnimation.loop("animation");
+        if (festival()) {
+            int cycle = small() ? 16 : 20;
+            long elapsed = level().getGameTime() - entityData.get(FESTIVAL_BORN);
+            return pulse.withTime(1.65 * (Math.floorMod(elapsed, cycle) + partialTick) / cycle);
+        }
+        if (entityData.get(COVE_FORM) == 0) return pulse;
+        return pulse.withTime(((level().getGameTime() + partialTick + Math.floorMod(getUUID().hashCode(), 33)) % 33) / 20.0);
     }
 
     @Override

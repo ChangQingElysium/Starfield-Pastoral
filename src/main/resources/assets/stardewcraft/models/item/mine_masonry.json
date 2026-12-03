@@ -104,5 +104,19 @@
       ]
     }
   },
-  "gui_light": "side"
+  "gui_light": "side",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:mine_masonry_slate": 0.5
+      },
+      "model": "stardewcraft:item/mine_masonry_slate"
+    },
+    {
+      "predicate": {
+        "stardewcraft:mine_masonry_slate": 1
+      },
+      "model": "stardewcraft:item/mine_masonry_slate_worn"
+    }
+  ]
 }

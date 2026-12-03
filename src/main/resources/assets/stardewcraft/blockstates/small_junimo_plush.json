@@ -1,0 +1,67 @@
+{
+  "variants": {
+    "facing=north,part=main,style=0": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/green"
+    },
+    "facing=east,part=main,style=0": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/green",
+      "y": 90
+    },
+    "facing=south,part=main,style=0": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/green",
+      "y": 180
+    },
+    "facing=west,part=main,style=0": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/green",
+      "y": 270
+    },
+    "facing=north,part=main,style=1": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/blue"
+    },
+    "facing=east,part=main,style=1": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/blue",
+      "y": 90
+    },
+    "facing=south,part=main,style=1": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/blue",
+      "y": 180
+    },
+    "facing=west,part=main,style=1": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/blue",
+      "y": 270
+    },
+    "facing=north,part=main,style=2": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/gold"
+    },
+    "facing=east,part=main,style=2": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/gold",
+      "y": 90
+    },
+    "facing=south,part=main,style=2": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/gold",
+      "y": 180
+    },
+    "facing=west,part=main,style=2": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/gold",
+      "y": 270
+    },
+    "facing=north,part=main,style=3": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/pink"
+    },
+    "facing=east,part=main,style=3": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/pink",
+      "y": 90
+    },
+    "facing=south,part=main,style=3": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/pink",
+      "y": 180
+    },
+    "facing=west,part=main,style=3": {
+      "model": "stardewcraft:block/cinema/small_junimo_plush/pink",
+      "y": 270
+    },
+    "part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    }
+  }
+}

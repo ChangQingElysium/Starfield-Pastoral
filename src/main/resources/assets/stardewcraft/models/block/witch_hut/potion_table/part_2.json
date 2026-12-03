@@ -1,0 +1,318 @@
+{
+ "textures": {
+  "particle": "stardewcraft:block/witch_hut/potion_table/wood",
+  "top_edge_2_sw_0": "stardewcraft:block/decor/common/spruce_table_top_edge_2_sw",
+  "leg_sw_0": "stardewcraft:block/decor/common/spruce_table_top_edge_4_news"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    14,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "rotation": {
+    "angle": 0,
+    "axis": "y",
+    "origin": [
+     0,
+     4,
+     0
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      4.25,
+      0,
+      8.25,
+      0.5
+     ],
+     "texture": "#top_edge_2_sw_0"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      0.75,
+      8.25,
+      1.25
+     ],
+     "texture": "#top_edge_2_sw_0"
+    },
+    "south": {
+     "uv": [
+      4.25,
+      1.5,
+      8.25,
+      2
+     ],
+     "texture": "#top_edge_2_sw_0"
+    },
+    "west": {
+     "uv": [
+      4.25,
+      2.25,
+      8.25,
+      2.75
+     ],
+     "texture": "#top_edge_2_sw_0"
+    },
+    "up": {
+     "uv": [
+      4,
+      4,
+      0,
+      0
+     ],
+     "texture": "#top_edge_2_sw_0"
+    },
+    "down": {
+     "uv": [
+      4,
+      4.25,
+      0,
+      8.25
+     ],
+     "texture": "#top_edge_2_sw_0"
+    }
+   }
+  },
+  {
+   "from": [
+    1,
+    0,
+    13
+   ],
+   "to": [
+    3,
+    14,
+    15
+   ],
+   "rotation": {
+    "angle": 0,
+    "axis": "y",
+    "origin": [
+     -6,
+     -2,
+     22
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      7.25,
+      3,
+      7.75,
+      6
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "east": {
+     "uv": [
+      7.25,
+      6.25,
+      7.75,
+      9.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "south": {
+     "uv": [
+      8,
+      3,
+      8.5,
+      6
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "west": {
+     "uv": [
+      8,
+      6.25,
+      8.5,
+      9.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "up": {
+     "uv": [
+      6.5,
+      11.5,
+      6,
+      11
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      6,
+      11,
+      6.5
+     ],
+     "texture": "#leg_sw_0"
+    }
+   }
+  },
+  {
+   "from": [
+    2.75,
+    11,
+    13.01
+   ],
+   "to": [
+    4.75,
+    16,
+    14.99
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "z",
+    "origin": [
+     3.75,
+     13.5,
+     14
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      6,
+      10,
+      7.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "east": {
+     "uv": [
+      6.75,
+      9.5,
+      7.25,
+      10.75
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "south": {
+     "uv": [
+      7.5,
+      9.5,
+      8,
+      10.75
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "west": {
+     "uv": [
+      9.5,
+      7.5,
+      10,
+      8.75
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "up": {
+     "uv": [
+      7.25,
+      11.5,
+      6.75,
+      11
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      6.75,
+      11,
+      7.25
+     ],
+     "texture": "#leg_sw_0"
+    }
+   }
+  },
+  {
+   "from": [
+    1.01,
+    11,
+    11.25
+   ],
+   "to": [
+    2.99,
+    16,
+    13.25
+   ],
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     2,
+     13.5,
+     12.25
+    ]
+   },
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      9,
+      10,
+      10.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "east": {
+     "uv": [
+      10,
+      0,
+      10.5,
+      1.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "south": {
+     "uv": [
+      10,
+      1.5,
+      10.5,
+      2.75
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "west": {
+     "uv": [
+      3,
+      10,
+      3.5,
+      11.25
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "up": {
+     "uv": [
+      8,
+      11.5,
+      7.5,
+      11
+     ],
+     "texture": "#leg_sw_0"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      7.5,
+      11,
+      8
+     ],
+     "texture": "#leg_sw_0"
+    }
+   }
+  }
+ ],
+ "ambientocclusion": false
+}

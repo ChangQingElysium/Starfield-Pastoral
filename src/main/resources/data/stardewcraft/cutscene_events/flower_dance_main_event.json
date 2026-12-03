@@ -5,9 +5,13 @@
   "commands": [
     { "cmd": "lock_player" },
     { "cmd": "pause", "ticks": 10 },
+    { "cmd": "stop_music" },
+    { "cmd": "pause", "ticks": 10 },
     { "cmd": "fade", "mode": "out", "ticks": 20 },
     { "cmd": "flower_dance_stage", "stage": "main", "ticks": 10 },
 
+    { "cmd": "hide_npc", "npc_id": "leo" },
+    { "cmd": "hide_npc", "npc_id": "kent" },
     { "cmd": "hide_npc", "npc_id": "lewis" },
     { "cmd": "hide_npc", "npc_id": "marnie" },
     { "cmd": "hide_npc", "npc_id": "shane" },
@@ -40,16 +44,17 @@
     { "cmd": "hide_npc", "npc_id": "pierre" },
 
     { "cmd": "flower_dance_dancers", "action": "spawn" },
-    { "cmd": "camera", "x": -225.957, "y": 68.369, "z": 129.878, "yaw": 138.0, "pitch": 41.5, "relative": false },
+    { "cmd": "camera", "x": -235.5, "y": 65.25, "z": 126.75, "yaw": 179.0, "pitch": 29.0, "relative": false },
     { "cmd": "fade", "mode": "in", "ticks": 20 },
     { "cmd": "pause", "ticks": 20 },
     { "cmd": "music", "track": "flower_dance" },
     { "cmd": "pause", "ticks": 12 },
-    { "cmd": "flower_dance_dancers", "action": "dance", "ticks": 260 },
+    { "cmd": "flower_dance_dancers", "action": "dance", "ticks": 590 },
     { "cmd": "pause", "ticks": 20 },
     { "cmd": "fade", "mode": "out", "ticks": 30 },
     { "cmd": "pause", "ticks": 10 },
 	{ "cmd": "message", "text": "message.stardewcraft.festival.flower_dance.finished" },
+    { "cmd": "wait_for_other_players", "gate": "festivalEnd" },
     { "cmd": "end" }
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/farmhouse/training_turf_tuft",
+    "particle": "stardewcraft:block/farmhouse/training_turf_tuft"
+  }
+}

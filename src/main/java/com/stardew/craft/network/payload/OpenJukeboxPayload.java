@@ -12,7 +12,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 /**
  * 服务端 → 客户端：通知客户端打开唱片机选曲 GUI。
  */
-public record OpenJukeboxPayload(BlockPos pos, String currentTrack) implements CustomPacketPayload {
+public record OpenJukeboxPayload(BlockPos pos, String currentTrack, java.util.List<String> tracks) implements CustomPacketPayload {
 
     @SuppressWarnings("null")
     public static final Type<OpenJukeboxPayload> TYPE = new Type<>(
@@ -21,6 +21,7 @@ public record OpenJukeboxPayload(BlockPos pos, String currentTrack) implements C
     public static final StreamCodec<ByteBuf, OpenJukeboxPayload> STREAM_CODEC = StreamCodec.composite(
             com.stardew.craft.port.PortCodecs.BLOCK_POS, OpenJukeboxPayload::pos,
             ByteBufCodecs.STRING_UTF8, OpenJukeboxPayload::currentTrack,
+            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), OpenJukeboxPayload::tracks,
             OpenJukeboxPayload::new
     );
 
@@ -39,7 +40,7 @@ public record OpenJukeboxPayload(BlockPos pos, String currentTrack) implements C
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player != null) {
             mc.setScreen(new com.stardew.craft.client.gui.JukeboxScreen(
-                    payload.pos(), payload.currentTrack()));
+                    payload.pos(), payload.currentTrack(), payload.tracks()));
         }
     }
 }

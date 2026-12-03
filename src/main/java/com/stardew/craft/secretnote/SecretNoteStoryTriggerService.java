@@ -2,29 +2,28 @@ package com.stardew.craft.secretnote;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.blockentity.MineChestBlockEntity;
+import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
+import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
+import com.stardew.craft.mining.MineFloorAddress;
 import com.stardew.craft.mining.MiningDataManager;
+import com.stardew.craft.mining.OrdinaryMineLayout;
 import com.stardew.craft.mining.SkullCavernSessionManager;
-import com.stardew.craft.item.ModItems;
-import com.stardew.craft.network.payload.HoldUpItemPayload;
-import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.quest.QuestManager;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/**
- * Handles secret note 10's floor-100 checkpoint. The current reward presentation
- * is intentionally temporary until Mr. Qi's source-faithful 3D cutscene exists.
- */
+/** Secret note 10, at the original tile coordinates in the player's own mine room. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class SecretNoteStoryTriggerService {
     public static final int SKULL_CAVERN_FLOOR_100 = 220;
+
+    public static final String EVENT = "qi_cavern_100";
 
     private SecretNoteStoryTriggerService() {
     }
@@ -39,52 +38,44 @@ public final class SecretNoteStoryTriggerService {
         }
         int floor = MiningDataManager.getPlayerData(player).getCurrentFloor();
         if (floor == SKULL_CAVERN_FLOOR_100) {
-            grantTemporaryQiCaveRewardIfEligible(player, floor);
+            startMeetingIfEligible(player, floor);
         }
     }
 
-    public static boolean grantTemporaryQiCaveRewardIfEligible(ServerPlayer player, int internalFloor) {
-        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        QuestManager quests = QuestManager.of(player);
-        if (quests == null || !canGrantTemporaryReward(data, quests.hasQuest("30"), internalFloor)) {
-            return false;
-        }
+    public static boolean startMeetingIfEligible(ServerPlayer player, int internalFloor) {
+        if (internalFloor != SKULL_CAVERN_FLOOR_100
+                || player.level().dimension() != ModMiningDimensions.STARDEW_MINING) return false;
+        var floor = MineFloorAddress.at(player.blockPosition());
+        var data = PlayerDataManager.getPlayerData(player);
+        if (floor.number() != internalFloor || !eligible(data)
+                || !ServerCutsceneTracker.canStartEvent(player, EVENT)) return false;
 
-        // TODO: Replace this temporary item award and notice with the full Mr. Qi
-        // floor-100 cutscene. The authored camera/actor positions must be approved first.
-        data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_SCENE_PENDING);
-        data.addMailFlag(SecretNoteStoryFlags.QI_CAVE_TEMP_REWARD_GRANTED);
-        quests.removeQuest("30", player);
-        PlayerDataManager.get().savePlayerData(player.getUUID(), data);
-        PlayerDataEventHandler.syncPlayerData(player, data);
-
-        var layout=com.stardew.craft.mining.OrdinaryMineLayout.load(player.serverLevel(),internalFloor);
-        if(player.serverLevel().getBlockEntity(layout.position(internalFloor,9,9)) instanceof com.stardew.craft.blockentity.MineChestBlockEntity chest)
+        var level = player.serverLevel();
+        var layout = OrdinaryMineLayout.load(level, floor);
+        var origin = layout.position(floor, 0, 0);
+        boolean honorable = qiCaveRunResult(player).honorable();
+        PacketDistributor.sendToPlayer(player, new CutsceneAnchorPayload("qi_cave", origin.getX(), origin.getY(), origin.getZ()));
+        PacketDistributor.sendToPlayer(player, new CutsceneAnchorPayload("qi_honorable", honorable ? 1 : 0, 0, 0));
+        PacketDistributor.sendToPlayer(player, new CutsceneAnchorPayload("qi_staircases", honorable ? 0 : 1, 0, 0));
+        if (!ServerCutsceneTracker.startEvent(player, EVENT)) return false;
+        var quests = QuestManager.of(player);
+        if (quests != null && quests.hasQuest("30")) quests.removeQuest("30", player);
+        if (level.getBlockEntity(layout.position(floor, 9, 9)) instanceof MineChestBlockEntity chest) {
             chest.consumeStoryReward(player);
-
-        ItemStack reward = new ItemStack(ModItems.IRIDIUM_MILK.get());
-        ItemStack animationStack = reward.copy();
-        if (!player.getInventory().add(reward)) {
-            player.drop(reward, false);
         }
-        HoldUpItemPayload.sendTo(player, animationStack);
-        player.sendSystemMessage(Component.translatable("stardewcraft.secret_note.10.reward"));
-        player.sendSystemMessage(Component.translatable("stardewcraft.secret_note.10.cutscene_todo")
-                .withStyle(ChatFormatting.GRAY));
         return true;
     }
 
-    static boolean canGrantTemporaryReward(PlayerStardewData data, boolean hasQuest, int internalFloor) {
-        return data != null
-                && internalFloor == SKULL_CAVERN_FLOOR_100
-                && hasQuest
-                && data.hasSeenSecretNote("stardewcraft:10")
+    static boolean eligible(PlayerStardewData data) {
+        // A legacy reward bottle can still be consumed using the original item.
+        return data.hasSeenSecretNote("stardewcraft:10")
                 && !data.hasMailFlag(SecretNoteStoryFlags.QI_CAVE)
+                && !data.hasMailFlag(SecretNoteStoryFlags.IRIDIUM_MILK_CONSUMED)
                 && !data.hasMailFlag(SecretNoteStoryFlags.QI_CAVE_TEMP_REWARD_GRANTED);
     }
 
     public static QiCaveRunResult qiCaveRunResult(ServerPlayer player) {
-        int craftedStairs = SkullCavernSessionManager.getCraftedStaircasesUsed(player.getUUID());
+        int craftedStairs = SkullCavernSessionManager.getCraftedStaircasesUsed(player);
         return new QiCaveRunResult(craftedStairs, isHonorableQiCaveRun(craftedStairs));
     }
 

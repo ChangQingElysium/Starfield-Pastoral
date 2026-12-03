@@ -1,5 +1,6 @@
 package com.stardew.craft.manager;
 
+import com.stardew.craft.gingerisland.NorthExcavation;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.nature.SurfaceArtifactSpotBlock;
 import com.stardew.craft.book.BookAcquisitionService;
@@ -26,6 +27,11 @@ import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import java.util.ArrayList;
 import java.util.List;
+import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.IslandContext;
+import com.stardew.craft.gingerisland.IslandFarmField;
+import com.stardew.craft.gingerisland.IslandWeather;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class ArtifactSpotDigService {
@@ -38,7 +44,17 @@ public final class ArtifactSpotDigService {
         return level.getBlockState(hit.above()).getBlock() instanceof SurfaceArtifactSpotBlock ? hit.above() : hit;
     }
     public static boolean allowed(ServerPlayer player, BlockPos pos) {
-        return player.isCreative() || !FarmAreaResolver.isInAnyFarm(player.level(), pos)
+        if (player.isCreative()) return true;
+        if ((player.level().dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                || player.level().dimension()==com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION)
+                && NorthExcavation.ground(pos.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(),pos))))
+            return NorthExcavation.canHarvest(player);
+        if (IslandClimate.contains(player.level().dimension(), pos)
+                || IslandContext.isBound(player.level(), pos)) {
+            return IslandWeather.host(player.serverLevel(), pos)
+                    .map(id -> IslandContext.canModify(player, id)).orElse(false);
+        }
+        return !FarmAreaResolver.isInAnyFarm(player.level(), pos)
                 || FarmAreaProtectionEvents.canModifyAt(player, pos);
     }
     public static boolean dig(ServerLevel level, BlockPos pos, ServerPlayer player, ItemStack tool) {
@@ -54,7 +70,13 @@ public final class ArtifactSpotDigService {
                     ArtifactDropService.averageDailyLuck(player), random));
         } else drops.addAll(ArtifactDropService.rollDrops(level, ground, player, tool));
         // Remove first: a second click in the same tick cannot receive a second reward.
-        level.removeBlock(pos, false);
+        if (!level.removeBlock(pos, false)) return false;
+        if (IslandFarmField.soil(level, ground)
+                && IslandFarmField.canCultivate(player, ground)
+                && level.getBlockState(ground).is(ModBlocks.DIRT.get())) {
+            level.setBlockAndUpdate(ground, ModBlocks.FARMLAND.get().defaultBlockState());
+            CropGrowthManager.get(level).trackPublicTilledChunk(level, ground);
+        }
         for (ItemStack drop : drops) if (!drop.isEmpty()) Block.popResource(level, pos, drop);
         PlayerStardewDataAPI.addExperience(player, SkillType.FORAGING, 15);
         level.playSound(null, pos, com.stardew.craft.sound.ModSounds.HOE_HIT.get(), SoundSource.BLOCKS, 1, 1);

@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.festival.FestivalService;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
@@ -56,11 +57,19 @@ public final class TravelingCartEvents {
         }
 
         com.stardew.craft.time.StardewTimeManager time = com.stardew.craft.time.StardewTimeManager.get();
+        updateCartForDay(level, time);
+    }
+
+    public static boolean shouldTravelingMerchantVisitToday(int dayOfMonth) {
+        int dayOfWeek = Math.floorMod(dayOfMonth - 1, 7);
+        return dayOfWeek == 4 || dayOfWeek == 6;
+    }
+
+    private static void updateCartForDay(ServerLevel level, com.stardew.craft.time.StardewTimeManager time) {
         boolean visitDay = shouldTravelingMerchantVisitToday(time.getCurrentDay());
-        boolean guaranteeVisitDay = visitDay || isNightMarketDay(time);
-        TravelingCartManager manager = TravelingCartManager.get(level);
-        manager.ensureGuaranteeInitialized(level.getServer().overworld().getSeed(), time.getCurrentYear());
-        manager.processDay(time.getAbsoluteDay(), guaranteeVisitDay, time.getCurrentYear());
+        var manager = TravelingCartManager.get(level);
+        manager.ensureGuaranteeInitialized(level, time.getCurrentYear());
+        manager.processDay(time.getAbsoluteDay(), visitDay || isNightMarketDay(time), time.getCurrentYear());
 
         if (!visitDay) {
             setSpawnChunkForced(level, false);
@@ -71,11 +80,6 @@ public final class TravelingCartEvents {
         setSpawnChunkForced(level, true);
         loadSpawnChunk(level);
         ensureSingleEntity(level, manager);
-    }
-
-    public static boolean shouldTravelingMerchantVisitToday(int dayOfMonth) {
-        int dayOfWeek = Math.floorMod(dayOfMonth - 1, 7);
-        return dayOfWeek == 4 || dayOfWeek == 6;
     }
 
     private static boolean isNightMarketDay(com.stardew.craft.time.StardewTimeManager time) {
@@ -185,20 +189,7 @@ public final class TravelingCartEvents {
         }
 
         com.stardew.craft.time.StardewTimeManager time = com.stardew.craft.time.StardewTimeManager.get();
-        boolean visitDay = shouldTravelingMerchantVisitToday(time.getCurrentDay());
-        TravelingCartManager manager = TravelingCartManager.get(level);
-        manager.ensureGuaranteeInitialized(level.getServer().overworld().getSeed(), time.getCurrentYear());
-        manager.processDay(time.getAbsoluteDay(), visitDay, time.getCurrentYear());
-
-        if (!visitDay) {
-            setSpawnChunkForced(level, false);
-            removeManagedEntity(level, manager);
-            return;
-        }
-
-        setSpawnChunkForced(level, true);
-        loadSpawnChunk(level);
-        ensureSingleEntity(level, manager);
+        updateCartForDay(level, time);
     }
 
     private static void forceHoldPose(TravelingCartEntity entity) {
@@ -291,20 +282,21 @@ public final class TravelingCartEvents {
         if (regularCart && !canOpenShopNow()) {
             return;
         }
-        if (festivalCart && !DesertFestivalService.isFestivalOpen()) {
+        if (festivalCart && !FestivalService.isPassiveVenuePresent(player.serverLevel(), DesertFestivalService.FESTIVAL_ID)) {
             return;
         }
         if (festivalCart && !DesertFestivalSpecialInteractionService.isFestivalTravelingCartShopOpen()) {
             player.displayClientMessage(Component.translatable("stardewcraft.desert_festival.traveling_cart.closed"), true);
             return;
         }
-        if (nightMarketCart && !NightMarketShopService.isNightMarketOpen()) {
+        if (nightMarketCart && !NightMarketShopService.canOpenBoatShop(player)) {
             return;
         }
         openTravelingCartShop(player, nightMarketCart);
     }
 
-    private static void openTravelingCartShop(ServerPlayer player, boolean nightMarketCart) {
+    public static void openTravelingCartShop(ServerPlayer player, boolean nightMarketCart) {
+        if (!nightMarketCart) com.stardew.craft.festival.nightmarket.NightMarketTraveler.leave(player);
         ShopRegistry.ShopDefinition shop = ShopRegistry.get("Traveler");
         if (shop == null) {
             return;

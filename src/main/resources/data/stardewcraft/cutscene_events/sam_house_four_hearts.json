@@ -1,0 +1,639 @@
+{
+  "id": "sam_house_four_hearts",
+  "legacy_ids": [
+    "46"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "samhouse",
+    "area_min": [
+      -32,
+      38,
+      18
+    ],
+    "area_max": [
+      -6,
+      42,
+      44
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sam_house_four_hearts"
+    },
+    {
+      "type": "friendship",
+      "npc": "sam",
+      "min": 1000
+    },
+    {
+      "type": "npc_present",
+      "npc": "sam",
+      "area_min": [
+        -32,
+        38,
+        18
+      ],
+      "area_max": [
+        -6,
+        42,
+        44
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": -29.5,
+      "y": 38,
+      "z": 42.5,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "sam",
+      "npc_id": "sam",
+      "x": -26.5,
+      "y": 39,
+      "z": 21.7,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "jodi",
+      "npc_id": "jodi",
+      "x": -24.5,
+      "y": 38,
+      "z": 34.5,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": -30.1,
+      "y": 38.2,
+      "z": 40.5,
+      "yaw": -165,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_PLAYFUL"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -29.5,
+      "y": 38,
+      "z": 34.5,
+      "ticks": 80,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -27.5,
+      "y": 38,
+      "z": 34.5,
+      "ticks": 24,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -27.5,
+      "y": 39,
+      "z": 25.5,
+      "ticks": 96,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -26.5,
+      "y": 39,
+      "z": 23.1,
+      "ticks": 30,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": -28.5,
+      "y": 39.0,
+      "z": 25.7,
+      "yaw": -159,
+      "pitch": 17,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "camera",
+      "x": -28.2,
+      "y": 39,
+      "z": 23.75,
+      "yaw": -142,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.four_hearts.1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.four_hearts.2"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 180
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "snack_reach"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:openbox",
+      "volume": 1,
+      "pitch": 1
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 90
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "snack_offer"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:dwop",
+      "volume": 1,
+      "pitch": 1
+    },
+    {
+      "cmd": "camera",
+      "x": -28.85,
+      "y": 39.13,
+      "z": 23.3,
+      "yaw": -128,
+      "pitch": 24,
+      "relative": false
+    },
+    {
+      "cmd": "sam_snack_egg",
+      "x": -27.2,
+      "y": 39,
+      "z": 21.9
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "snack_startled"
+    },
+    {
+      "cmd": "jump",
+      "actor": "sam",
+      "strength": 0.34
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "camera",
+      "x": -28.45,
+      "y": 39.16,
+      "z": 22.83,
+      "yaw": -130,
+      "pitch": 42,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "emote",
+      "actor": "sam",
+      "emote": "angry"
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "idle"
+    },
+    {
+      "cmd": "camera",
+      "x": -28.65,
+      "y": 39,
+      "z": 21.98,
+      "yaw": -98,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.four_hearts.3"
+    },
+    {
+      "cmd": "camera",
+      "x": -28.5,
+      "y": 39.0,
+      "z": 25.7,
+      "yaw": -159,
+      "pitch": 17,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 38,
+      "z": 34.5,
+      "ticks": 20,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 39,
+      "z": 25.5,
+      "ticks": 50,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "jodi",
+      "yaw": 180
+    },
+    {
+      "cmd": "camera",
+      "x": -26.1,
+      "y": 39,
+      "z": 23.2,
+      "yaw": 31,
+      "pitch": 10,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.four_hearts.4"
+    },
+    {
+      "cmd": "emote",
+      "actor": "jodi",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.four_hearts.5"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 39,
+      "z": 24.5,
+      "ticks": 6,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 39,
+      "z": 23.5,
+      "ticks": 6,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "jodi",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": -26.32,
+      "y": 39,
+      "z": 24.98,
+      "yaw": 142,
+      "pitch": 9,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.four_hearts.6"
+    },
+    {
+      "cmd": "camera",
+      "x": -28.65,
+      "y": 39,
+      "z": 21.98,
+      "yaw": -98,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.four_hearts.question"
+    },
+    {
+      "cmd": "question",
+      "text": "",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.sam.four_hearts.choice_0",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "sam",
+              "points": -10
+            },
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "80"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.four_hearts.answer_0"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "camera",
+              "x": -26.32,
+              "y": 39,
+              "z": 24.98,
+              "yaw": 142,
+              "pitch": 9,
+              "relative": false
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "jodi",
+              "text": "event.sam.four_hearts.jodi_truth"
+            }
+          ]
+        },
+        {
+          "text": "event.sam.four_hearts.choice_1",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "sam",
+              "points": 50
+            },
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "80"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.four_hearts.answer_1"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "camera",
+              "x": -26.32,
+              "y": 39,
+              "z": 24.98,
+              "yaw": 142,
+              "pitch": 9,
+              "relative": false
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "jodi",
+              "text": "event.sam.four_hearts.jodi_truth"
+            }
+          ]
+        },
+        {
+          "text": "event.sam.four_hearts.choice_2",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "sam",
+              "points": -50
+            },
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "81"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.four_hearts.answer_2"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "camera",
+              "x": -26.32,
+              "y": 39,
+              "z": 24.98,
+              "yaw": 142,
+              "pitch": 9,
+              "relative": false
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "jodi",
+              "text": "event.sam.four_hearts.jodi_accuse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "jodi",
+      "yaw": 180
+    },
+    {
+      "cmd": "camera",
+      "x": -28.65,
+      "y": 39,
+      "z": 21.98,
+      "yaw": -98,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.four_hearts.7"
+    },
+    {
+      "cmd": "emote",
+      "actor": "jodi",
+      "emote": "heart"
+    },
+    {
+      "cmd": "camera",
+      "x": -28.35,
+      "y": 39,
+      "z": 21.85,
+      "yaw": -27,
+      "pitch": 8,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.four_hearts.8"
+    },
+    {
+      "cmd": "camera",
+      "x": -28.5,
+      "y": 39.0,
+      "z": 25.7,
+      "yaw": -159,
+      "pitch": 17,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 39,
+      "z": 24.5,
+      "ticks": 6,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 39,
+      "z": 25.5,
+      "ticks": 6,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -27.5,
+      "y": 38,
+      "z": 34.5,
+      "ticks": 60,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 20
+    },
+    {
+      "cmd": "sam_snack_egg",
+      "clear": true
+    },
+    {
+      "cmd": "queue_npc_dialogue",
+      "npc": "sam",
+      "text": "event.sam.four_hearts.after"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "jodi"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

@@ -7,10 +7,18 @@ import com.stardew.craft.port.net.minecraft.network.protocol.common.custom.Custo
 import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenSleepConfirmScreenPayload(int currentMinute) implements CustomPacketPayload {
+public record OpenSleepConfirmScreenPayload(int currentMinute, boolean tent) implements CustomPacketPayload {
     @SuppressWarnings("null")
     public static final Type<OpenSleepConfirmScreenPayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_sleep_confirm_screen"));
+
+    public OpenSleepConfirmScreenPayload(int currentMinute) { this(currentMinute, false); }
+
+    public static final Type<OpenSleepConfirmScreenPayload> TENT_TYPE =
+            new Type<>(new ResourceLocation(StardewCraft.MODID, "open_tent_sleep_confirm"));
+    public static final StreamCodec<FriendlyByteBuf, OpenSleepConfirmScreenPayload> TENT_CODEC = StreamCodec.of(
+            (buf, payload) -> buf.writeVarInt(payload.currentMinute()),
+            buf -> new OpenSleepConfirmScreenPayload(buf.readVarInt(), true));
 
     @SuppressWarnings("null")
     public static final StreamCodec<FriendlyByteBuf, OpenSleepConfirmScreenPayload> STREAM_CODEC = StreamCodec.of(
@@ -20,7 +28,7 @@ public record OpenSleepConfirmScreenPayload(int currentMinute) implements Custom
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
-        return TYPE;
+        return tent ? TENT_TYPE : TYPE;
     }
 
     public static void handle(OpenSleepConfirmScreenPayload payload, IPayloadContext context) {
@@ -33,6 +41,6 @@ public record OpenSleepConfirmScreenPayload(int currentMinute) implements Custom
         if (mc.player == null) {
             return;
         }
-        mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createSleepConfirm(payload.currentMinute()));
+        mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createSleepConfirm(payload.currentMinute(), payload.tent()));
     }
 }

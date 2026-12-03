@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "south": "stardewcraft:block/joja/warehouse_scene/tile_170",
+    "north": "stardewcraft:block/joja/warehouse_scene/tile_170",
+    "east": "stardewcraft:block/joja/warehouse_scene/tile_170",
+    "west": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick",
+    "up": "stardewcraft:block/joja/warehouse_scene/tile_170",
+    "down": "stardewcraft:block/joja/warehouse_scene/tile_170",
+    "particle": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick"
+  }
+}

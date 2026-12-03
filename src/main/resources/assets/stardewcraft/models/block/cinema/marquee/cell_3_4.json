@@ -1,0 +1,73 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "elements": [
+    {
+      "name": "Rolled corner Left reel(-1, 1)",
+      "from": [
+        2,
+        8.5,
+        5
+      ],
+      "to": [
+        16,
+        9.5,
+        11
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            10.15625,
+            3.34375,
+            10.34375,
+            3.375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.375,
+            3.34375,
+            10.5625,
+            3.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.59375,
+            3.34375,
+            11.03125,
+            3.53125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.0625,
+            3.34375,
+            11.5,
+            3.53125
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          9,
+          9,
+          8
+        ]
+      }
+    }
+  ]
+}

@@ -15,7 +15,22 @@
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
       "curiosityLureBuff": 0.07,
       "ignoreFishDataRequirements": true,
-      "canBeInherited": false
+      "canBeInherited": false,
+      "catchLimit": -1,
+      "isBossFish": false,
+      "weather": "any",
+      "seasons": [
+        "spring",
+        "summer",
+        "fall",
+        "winter"
+      ],
+      "timeRanges": [
+        [
+          600,
+          2600
+        ]
+      ]
     }
   ]
 }

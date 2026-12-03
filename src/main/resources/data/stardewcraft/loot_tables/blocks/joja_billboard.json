@@ -1,26 +1,4 @@
 {
   "type": "minecraft:block",
-  "pools": [
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "stardewcraft:joja_billboard"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        },
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "stardewcraft:joja_billboard",
-          "properties": {
-            "part": "main"
-          }
-        }
-      ]
-    }
-  ]
+  "pools": []
 }

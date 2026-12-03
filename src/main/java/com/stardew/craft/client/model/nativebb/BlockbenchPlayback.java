@@ -11,6 +11,7 @@ public final class BlockbenchPlayback {
     private final NativeNpcPose pose, previous;
     private ModelAnimation selection;
     private double start, transitionStart, lastTime=Double.NaN;
+    private double lastNpcFrame, walkTime;
     private boolean transitioning;
     private final java.util.Set<String> missingNpcClips = new java.util.HashSet<>();
     public BlockbenchPlayback(NativeNpcModel model) {
@@ -19,6 +20,11 @@ public final class BlockbenchPlayback {
     public NativeNpcModel model() {return model;}
     /** NPC content gaps retain this model's real idle; machine animations remain strict in sample(). */
     public NativeNpcPose sampleNpc(String npcId, ModelAnimation requested, double now, int transitionTicks) {
+        return sampleNpc(npcId, requested, now, now, transitionTicks);
+    }
+
+    public NativeNpcPose sampleNpc(String npcId, ModelAnimation requested, double now, double frameTime,
+                                   int transitionTicks) {
         if (requested != null) {
             String clip = com.stardew.craft.client.npcnative.NativeActorAnimation.resolve(model, npcId, requested.clip());
             if (clip == null) {
@@ -32,7 +38,14 @@ public final class BlockbenchPlayback {
             } else if (!clip.equals(requested.clip())) {
                 requested = new ModelAnimation(clip, requested.loop(), requested.hold(), requested.time(), requested.initiallyComplete());
             }
+            if (requested != null && requested.loop() && !Double.isFinite(requested.time())
+                    && ("walk".equals(requested.clip()) || requested.clip().endsWith(".walk"))) {
+                if (!sameSelection(requested, selection)) walkTime = 0;
+                else walkTime += Math.max(0, Math.min(now - lastTime, frameTime - lastNpcFrame));
+                requested = requested.withTime(walkTime);
+            }
         }
+        lastNpcFrame = frameTime;
         return sample(requested, now, transitionTicks);
     }
     public NativeNpcPose sample(ModelAnimation requested,double now,int transitionTicks) {

@@ -1,0 +1,154 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/festival/retro_tv",
+  "particle": "stardewcraft:block/festival/retro_tv_enamel"
+ },
+ "elements": [
+  {
+   "name": "机壳腹腔",
+   "from": [
+    1.0,
+    0.0,
+    4.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.8125,
+      0.0,
+      13.75,
+      0.125
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      1.5,
+      0.9375,
+      1.625
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      1.9375,
+      1.5,
+      2.375,
+      1.625
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      2.4375,
+      1.5,
+      3.375,
+      1.9375
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "顶冠",
+   "from": [
+    2.0,
+    2.0,
+    4.0
+   ],
+   "to": [
+    16.0,
+    3.0,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.1875,
+      1.5,
+      8.0625,
+      1.5625
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      8.625,
+      1.5,
+      9.5,
+      1.5625
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      10.4375,
+      1.5,
+      10.875,
+      1.5625
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      10.9375,
+      1.5,
+      11.8125,
+      1.9375
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "上眉",
+   "from": [
+    2.0,
+    0.0,
+    2.0
+   ],
+   "to": [
+    16.0,
+    2.0,
+    4.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.875,
+      3.0,
+      12.75,
+      3.125
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      14.8125,
+      3.0,
+      14.9375,
+      3.125
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      4.25,
+      0.875,
+      4.375
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

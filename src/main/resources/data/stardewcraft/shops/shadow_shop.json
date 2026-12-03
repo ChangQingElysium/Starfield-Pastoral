@@ -4,16 +4,26 @@
   "owner_dialogue": "stardewcraft.shop.shadowshop.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:wizard_catalogue",
+      "price": 150000
+    },
+    {
       "item": "stardewcraft:void_essence",
-      "price": 100
+      "price": 100,
+      "stock": 10
     },
     {
       "item": "stardewcraft:solar_essence",
-      "price": 80
+      "price": 80,
+      "stock": 10
     },
     {
       "item": "stardewcraft:void_egg",
       "price": 5000
+    },
+    {
+      "item": "stardewcraft:sign_of_the_vessel",
+      "price": 350
     },
     {
       "item": "stardewcraft:stardrop",
@@ -28,6 +38,7 @@
     {
       "item": "stardewcraft:omni_geode",
       "price": 300,
+      "stock": 1,
       "day_of_week": 1
     },
     {

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/mine/danger_shale/cap",
+    "side": "stardewcraft:block/mine/danger_shale/wall_fracture",
+    "bottom": "stardewcraft:block/mine/danger_shale/cap",
+    "particle": "stardewcraft:block/mine/danger_shale/wall"
+  }
+}

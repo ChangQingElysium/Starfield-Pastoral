@@ -1,0 +1,88 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "救护方章",
+      "from": [
+        -2.7,
+        5.97953631,
+        9.31712207
+      ],
+      "to": [
+        9.3,
+        17.97953631,
+        10.11712207
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.5625,
+            8.71875,
+            1.9375,
+            9.09375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.96875,
+            8.71875,
+            2.0,
+            9.09375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.03125,
+            8.71875,
+            2.40625,
+            9.09375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.4375,
+            8.71875,
+            2.46875,
+            9.09375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.5,
+            8.71875,
+            2.875,
+            8.75
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.90625,
+            8.71875,
+            3.28125,
+            8.75
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          3.3,
+          11.97953631,
+          9.71712207
+        ]
+      }
+    }
+  ]
+}

@@ -1,34 +1,14 @@
 package com.stardew.craft.client;
 
-import com.stardew.craft.StardewCraft;
 import com.stardew.craft.item.PowerSpecialItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.Mth;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraftforge.client.event.RenderTooltipEvent;
 
 /** Shared renderer for the six permanent power keepsakes which were previously UI-only entries. */
-@EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 public final class PowerSpecialItemClientFx {
     private PowerSpecialItemClientFx() {
-    }
-
-    @SubscribeEvent
-    public static void onTooltipColor(RenderTooltipEvent.Color event) {
-        if (!(event.getItemStack().getItem() instanceof PowerSpecialItem item)) return;
-        PowerSpecialItem.Theme theme = item.theme();
-        float phase = (float) ((System.currentTimeMillis() % 3_800L) / 3_800.0D * Math.PI * 2.0D);
-        event.setBorderStart(lerpArgb(theme.borderBaseArgb(), theme.borderHighlightArgb(),
-                0.5F + 0.5F * Mth.sin(phase)));
-        event.setBorderEnd(lerpArgb(theme.borderBaseArgb(), theme.borderHighlightArgb(),
-                0.5F + 0.5F * Mth.sin(phase + 1.9F)));
-        event.setBackgroundStart(theme.backgroundStartArgb());
-        event.setBackgroundEnd(theme.backgroundEndArgb());
     }
 
     public static MutableComponent flowingTypeLabel(String raw, PowerSpecialItem.Theme theme) {
@@ -45,12 +25,6 @@ public final class PowerSpecialItemClientFx {
                             theme.nameHighlightRgb(), k))).withBold(true)));
         }
         return result;
-    }
-
-    private static int lerpArgb(int a, int b, float k) {
-        k = Mth.clamp(k, 0.0F, 1.0F);
-        int aa = (a >>> 24) & 0xFF, ba = (b >>> 24) & 0xFF;
-        return (Math.round(aa + (ba - aa) * k) << 24) | lerpRgb(a, b, k);
     }
 
     private static int lerpRgb(int a, int b, float k) {

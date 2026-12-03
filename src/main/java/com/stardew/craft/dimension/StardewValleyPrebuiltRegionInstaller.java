@@ -561,6 +561,17 @@ public final class StardewValleyPrebuiltRegionInstaller {
         }
     }
 
+    /** Forge packages the fully patched island after converting its chunks to 1.20.1. */
+    static byte[] initialIsland(byte[] region) throws Exception {
+        for (ManifestEntry entry : readManifest()) {
+            if (!"r.0.3.mca".equals(entry.fileName())) continue;
+            String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(region));
+            if (region.length == entry.size() && digest.equals(entry.sha256())) return region;
+            throw new IOException("Island region failed manifest verification");
+        }
+        throw new IOException("Island region missing from manifest");
+    }
+
     private static void deleteRecursively(Path root) throws IOException {
         if (!Files.exists(root)) {
             return;

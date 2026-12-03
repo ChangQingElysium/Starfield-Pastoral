@@ -15,7 +15,7 @@ import java.util.UUID;
 @SuppressWarnings("null")
 public record FlowerDanceCutsceneStatePayload(
     List<FlowerDanceCutsceneClientState.DancePair> pairs,
-    List<FlowerDanceCutsceneClientState.Partner> spectators
+    List<FlowerDanceCutsceneClientState.Spectator> spectators
 ) implements CustomPacketPayload {
     public FlowerDanceCutsceneStatePayload {
         pairs = pairs == null ? List.of() : List.copyOf(pairs);
@@ -27,32 +27,30 @@ public record FlowerDanceCutsceneStatePayload(
 
     public static final StreamCodec<FriendlyByteBuf, FlowerDanceCutsceneStatePayload> STREAM_CODEC = StreamCodec.of(
         (buf, payload) -> {
-            int pairCount = Math.min(payload.pairs().size(), 18);
+            int pairCount = payload.pairs().size();
             buf.writeVarInt(pairCount);
             for (int index = 0; index < pairCount; index++) {
                 FlowerDanceCutsceneClientState.DancePair pair = payload.pairs().get(index);
                 writePartner(buf, pair.femaleSide());
                 writePartner(buf, pair.maleSide());
             }
-            int spectatorCount = Math.min(payload.spectators().size(), 10);
-            buf.writeVarInt(spectatorCount);
-            for (int index = 0; index < spectatorCount; index++) {
-                writePartner(buf, payload.spectators().get(index));
-            }
+            buf.writeCollection(payload.spectators(), (out, seat) -> {
+                writePartner(out, seat.actor());
+                out.writeVarInt(seat.tileX());
+                out.writeVarInt(seat.tileZ());
+                out.writeByte(seat.facing());
+            });
         },
         buf -> {
-            int pairCount = Math.min(buf.readVarInt(), 18);
+            int pairCount = buf.readVarInt();
             List<FlowerDanceCutsceneClientState.DancePair> pairs = new ArrayList<>(pairCount);
             for (int index = 0; index < pairCount; index++) {
                 FlowerDanceCutsceneClientState.Partner female = readPartner(buf);
                 FlowerDanceCutsceneClientState.Partner male = readPartner(buf);
                 pairs.add(new FlowerDanceCutsceneClientState.DancePair(female, male));
             }
-            int spectatorCount = Math.min(buf.readVarInt(), 10);
-            List<FlowerDanceCutsceneClientState.Partner> spectators = new ArrayList<>(spectatorCount);
-            for (int index = 0; index < spectatorCount; index++) {
-                spectators.add(readPartner(buf));
-            }
+            var spectators = buf.readList(in -> new FlowerDanceCutsceneClientState.Spectator(
+                readPartner(in), in.readVarInt(), in.readVarInt(), in.readUnsignedByte()));
             return new FlowerDanceCutsceneStatePayload(pairs, spectators);
         }
     );

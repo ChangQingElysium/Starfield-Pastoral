@@ -4,7 +4,12 @@ The editor's rigid segments, UVs and animation channels remain the authoring sou
 Only the small bridge around a real shared cut is tessellated; hands, soles and props
 retain their original rigid transforms. No rounded filler cuboids are rendered.
 """
-def skin_joints(bones, cubes, quads, hip_skin=0):
+def skin_joints(bones, cubes, quads, hip_skin=0, tapered_pairs=()):
+    # Two garment segments may meet at the elbow or knee with different widths.
+    # Only explicitly paired upper/lower parts share a ring across that taper.
+    tapered_pairs = {tuple(pair) for pair in tapered_pairs}
+    matched_tapers = set()
+    tapered_parts = {name for pair in tapered_pairs for name in pair}
     names = {b['name']: i for i, b in enumerate(bones)}
     primary = {names[n] for side in ('left', 'right')
                for n in (f'arm_{side}', f'forearm_{side}', f'leg_{side}',
@@ -44,7 +49,13 @@ def skin_joints(bones, cubes, quads, hip_skin=0):
             if a['to'][1]-y <= 1e-5 or y-b['from'][1] <= 1e-5:
                 continue
             ia, ib = a.get('inflate', 0), b.get('inflate', 0)
-            if any(abs(a[end][axis]+sign*ia-b[end][axis]-sign*ib) > .04
+            pair = (a['name'], b['name'])
+            if pair in tapered_pairs:
+                if any(min(a['to'][axis]+ia, b['to'][axis]+ib) <=
+                       max(a['from'][axis]-ia, b['from'][axis]-ib) for axis in (0, 2)):
+                    raise ValueError(f'Disjoint tapered joint surfaces: {pair}')
+                matched_tapers.add(pair)
+            elif any(abs(a[end][axis]+sign*ia-b[end][axis]-sign*ib) > .04
                    for axis in (0, 2) for end, sign in [('from', -1), ('to', 1)]):
                 continue
             key = (upper, lower, y)
@@ -56,6 +67,9 @@ def skin_joints(bones, cubes, quads, hip_skin=0):
                 binding = (key, role, ring)
                 if binding not in bindings.setdefault(c['name'], []):
                     bindings[c['name']].append(binding)
+
+    if matched_tapers != tapered_pairs:
+        raise ValueError(f'Tapered joint parts do not meet at a limb cut: {tapered_pairs - matched_tapers}')
 
     fillers = set()
     for upper, lower, _ in joints:
@@ -147,8 +161,8 @@ def skin_joints(bones, cubes, quads, hip_skin=0):
                     blend = max(0., 1-abs(v[1]-y)/width)
                     for axis, offset in [(0, 0), (2, 2)]:
                         target = min(ring[offset:offset+2], key=lambda value: abs(value-v[axis]))
-                        # Heal the old 0.018-unit seam workaround only within the bridge.
-                        if abs(target-v[axis]) <= .021:
+                        # Converge onto the shared ring and keep the original silhouette outside the bridge.
+                        if abs(target-v[axis]) <= .021 or q['sourcePart'] in tapered_parts:
                             v[axis] += (target-v[axis])*blend
                 part['skin'] = dict(upper=upper, lower=lower, weights=weights)
                 break

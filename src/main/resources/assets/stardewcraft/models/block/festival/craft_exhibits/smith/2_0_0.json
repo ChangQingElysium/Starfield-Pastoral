@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/fair_smith_display",
+  "particle": "stardewcraft:block/wood/oak_planks"
+ },
+ "elements": [
+  {
+   "name": "右后足",
+   "from": [
+    10,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    10,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      13.125,
+      3.0,
+      13.375,
+      3.625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      13.4375,
+      3.0,
+      13.6875,
+      3.625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.75,
+      3.0,
+      14.0,
+      3.625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      14.0625,
+      3.0,
+      14.3125,
+      3.625
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      14.375,
+      3.0,
+      14.625,
+      3.25
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

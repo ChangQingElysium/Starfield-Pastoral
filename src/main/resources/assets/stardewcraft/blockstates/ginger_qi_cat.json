@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/ginger_island/qi_cat"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/ginger_island/qi_cat_extension"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/ginger_island/qi_cat",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/ginger_island/qi_cat_extension"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/ginger_island/qi_cat",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/ginger_island/qi_cat_extension"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/ginger_island/qi_cat",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/ginger_island/qi_cat_extension"
+    }
+  }
+}

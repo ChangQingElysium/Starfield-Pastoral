@@ -52,8 +52,8 @@
         "#stardewcraft:is_sewers"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "timeRanges": [
         [
           600,
@@ -69,7 +69,9 @@
         "summer",
         "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 0,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "carp",

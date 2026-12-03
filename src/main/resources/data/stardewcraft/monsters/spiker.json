@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source_name": "Spiker",
+  "family": "spiker",
+  "health": 5,
+  "damage": 15,
+  "resilience": 4,
+  "miss_chance": 0.01,
+  "experience": 1,
+  "mine_monster": true,
+  "drops": []
+}

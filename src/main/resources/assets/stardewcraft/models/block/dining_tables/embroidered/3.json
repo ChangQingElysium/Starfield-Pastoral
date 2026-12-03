@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/ice_festival/winter_dining_table",
+    "particle": "stardewcraft:block/ice_festival/winter_dining_table_particle"
+  },
+  "elements": [
+    {
+      "name": "整幅桌面",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            0.1875,
+            4.0,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.0625,
+            1.1875,
+            9.0625,
+            2.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "前长垂边",
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            11.125,
+            0.1875,
+            12.125,
+            0.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            2.25,
+            4.0,
+            2.9375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.1875,
+            2.25,
+            9.1875,
+            2.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

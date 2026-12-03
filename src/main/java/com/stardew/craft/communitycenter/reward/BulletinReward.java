@@ -1,15 +1,17 @@
 package com.stardew.craft.communitycenter.reward;
 
 import com.stardew.craft.mail.MailService;
-import com.stardew.craft.npc.data.NpcCapabilityProfile;
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
 import com.stardew.craft.npc.data.NpcDataRegistry;
 import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
+import com.stardew.craft.npc.runtime.NpcInteractionService;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -19,7 +21,7 @@ import java.util.UUID;
  * <ol>
  *   <li>Area complete → schedule mail "ccBulletinThankYou" for next day.</li>
  *   <li>When the player <em>opens</em> the letter → +500 friendship to every
- *       non-datable villager; set flag "ccBulletinThankYouReceived" so the
+ *       non-datable villager already known to that player; set flag "ccBulletinThankYouReceived" so the
  *       boost only applies once.</li>
  * </ol>
  */
@@ -27,9 +29,6 @@ public final class BulletinReward {
 
     /** SDV: Game1.player.changeFriendship(500, n) */
     public static final int FRIENDSHIP_BOOST = 500;
-    /** Non-datable villager heart cap (10 hearts × 250) — matches NpcInteractionService. */
-    public static final int MAX_POINTS_NON_DATABLE = 2500;
-
     private static final String MAIL_THANK_YOU = "ccBulletinThankYou";
     private static final String FLAG_THANK_YOU_RECEIVED = "ccBulletinThankYouReceived";
 
@@ -40,7 +39,33 @@ public final class BulletinReward {
      * SDV: CommunityCenter.cs:744 — addMailForTomorrow("ccBulletinThankYou").
      */
     public static void onAreaComplete(ServerPlayer player) {
-        MailService.addMailForTomorrow(player, MAIL_THANK_YOU);
+        int today = StardewTimeManager.get().getAbsoluteDay();
+        for (UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+            var data = PlayerDataManager.get().getOrCreateData(farmer);
+            if (hasLetterOrReward(data)) continue;
+            var online = player.server.getPlayerList().getPlayer(farmer);
+            if (online != null) MailService.addMailForTomorrow(online, MAIL_THANK_YOU, today);
+            else data.addMailForTomorrow(MAIL_THANK_YOU, today);
+        }
+    }
+
+    /** Recover a missing letter for a farmmate joining after completion or loading an old save. */
+    public static void recoverLetter(ServerPlayer player, int today) {
+        if (hasLetterOrReward(PlayerDataManager.getPlayerData(player))) return;
+        for (UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+            var data = PlayerDataManager.get().getData(farmer);
+            if (data == null) continue;
+            Integer queued = data.queuedMailFlagDay(CCStoryFlags.CC_BULLETIN);
+            if (data.hasMailFlag(CCStoryFlags.CC_BULLETIN) || (queued != null && queued < today)) {
+                MailService.addMailForTomorrow(player, MAIL_THANK_YOU, today - 1);
+                return;
+            }
+        }
+    }
+
+    private static boolean hasLetterOrReward(PlayerStardewData data) {
+        return MailService.hasOrWillReceiveMail(data, MAIL_THANK_YOU)
+                || data.hasMailFlag(FLAG_THANK_YOU_RECEIVED);
     }
 
     /**
@@ -58,15 +83,16 @@ public final class BulletinReward {
         UUID uuid = player.getUUID();
 
         int boosted = 0;
-        for (Map.Entry<String, NpcCapabilityProfile> entry : NpcDataRegistry.capabilities().entrySet()) {
-            NpcCapabilityProfile profile = entry.getValue();
-            if (profile == null) continue;
-            // SDV: skip datable NPCs (eligible bachelors/bachelorettes handled separately)
-            if (profile.datable()) continue;
-
+        int amount = com.stardew.craft.book.BookPowerEffects.applyFriendshipGain(data, FRIENDSHIP_BOOST);
+        for (var entry : NpcDataRegistry.capabilities().entrySet()) {
             String npcId = entry.getKey();
-            int amount = com.stardew.craft.book.BookPowerEffects.applyFriendshipGain(data, FRIENDSHIP_BOOST);
-            mgr.getOrCreate(uuid, npcId).addPoints(amount, MAX_POINTS_NON_DATABLE);
+            if (entry.getValue().datable()) continue;
+            var state = mgr.get(uuid, npcId);
+            if (state == null || state.isDivorced()
+                    || (state.firstMetDayKey() == Integer.MAX_VALUE && state.points() == 0)) continue;
+            if ("dwarf".equals(npcId) && !com.stardew.craft.shop.DwarfService.canUnderstandDwarves(player)) continue;
+            int gain = state.isMarried() ? (int) (amount * .66F) : amount;
+            state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(npcId, state));
             boosted++;
         }
         mgr.setDirty();

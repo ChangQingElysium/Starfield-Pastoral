@@ -34,6 +34,44 @@ import com.stardew.craft.port.PortBlockInteraction;
 public final class GameplayAccessibilityGameTests {
     private GameplayAccessibilityGameTests() {}
 
+    @GameTest(template = "empty")
+    public static void travelerWeddingRingRecipe(GameTestHelper h) {
+        var buyer = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "RingBuyer"));
+        var data = PlayerStardewDataAPI.getData(buyer);
+        var inv = buyer.getInventory();
+        var craft = new com.stardew.craft.network.payload.CraftingMenuCraftSubmitPayload("wedding_ring", 1);
+        var craftContext = com.stardew.craft.port.internal.network.PortPayloadContext.serverPlay(buyer.connection.connection, buyer);
+        inv.setItem(0, new ItemStack(ModItems.IRIDIUM_BAR.get(), 5));
+        inv.setItem(1, new ItemStack(ModItems.PRISMATIC_SHARD.get()));
+        com.stardew.craft.network.payload.CraftingMenuCraftSubmitPayload.handle(craft, craftContext);
+        h.assertTrue(!data.isRecipeUnlocked("wedding_ring") && buyer.containerMenu.getCarried().isEmpty()
+                && inv.getItem(0).getCount() == 5 && inv.getItem(1).getCount() == 1, "Ring recipe starts locked");
+        var cart = com.stardew.craft.shop.ShopRegistry.get("Traveler");
+        var stock = com.stardew.craft.shop.ShopRegistry.getFilteredItemsForPlayer("Traveler", cart, buyer);
+        String recipe = "recipe:stardewcraft:wedding_ring";
+        if (!buyer.server.isDedicatedServer() && !buyer.server.isPublished()) {
+            h.assertTrue(stock.stream().noneMatch(entry -> entry.itemId().equals(recipe)),
+                    "A private single-player world does not sell a multiplayer wedding ring recipe");
+            h.succeed();
+            return;
+        }
+        var offer = stock.stream().filter(entry -> entry.itemId().equals(recipe)).findFirst().orElseThrow();
+        var purchase = new com.stardew.craft.network.payload.ShopPurchasePayload("Traveler", stock.indexOf(offer), recipe, 1);
+        var shopContext = com.stardew.craft.port.internal.network.PortPayloadContext.serverPlay(buyer.connection.connection, buyer);
+        PlayerStardewDataAPI.setMoney(buyer, 501);
+        com.stardew.craft.network.payload.ShopPurchasePayload.handle(purchase, shopContext);
+        h.assertTrue(data.isRecipeUnlocked("wedding_ring") && PlayerStardewDataAPI.getMoney(buyer) == 1,
+                "Traveling Cart teaches the buyer the recipe for 500g");
+        h.assertTrue(com.stardew.craft.shop.ShopRegistry.getFilteredItemsForPlayer("Traveler", cart, buyer).stream()
+                .noneMatch(entry -> entry.itemId().equals(recipe)), "Hide the learned recipe on the next cart visit");
+        com.stardew.craft.network.payload.CraftingMenuCraftSubmitPayload.handle(craft, craftContext);
+        var ring = buyer.containerMenu.getCarried();
+        h.assertTrue(ring.is(ModItems.WEDDING_RING.get()) && ring.getCount() == 1 && inv.getItem(0).isEmpty()
+                && inv.getItem(1).isEmpty() && data.getRecipeCraftCount("wedding_ring") == 1,
+                "Craft exactly one ring from five iridium bars and one prismatic shard");
+        h.succeed();
+    }
+
     @GameTest(template = "construction_site")
     public static void protectedFoodCannotAwardEffectsOrItems(GameTestHelper h) {
         var level = h.getLevel();
@@ -123,21 +161,26 @@ public final class GameplayAccessibilityGameTests {
 
     @GameTest(template = "empty")
     public static void eggPrizesTrackEachPlayersFirstVictory(GameTestHelper h) throws ReflectiveOperationException {
-        var award = EggFestivalService.class.getDeclaredMethod("grantWinnerPrize", ServerPlayer.class);
-        award.setAccessible(true);
-        var first = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "FirstWinner"));
-        var newcomer = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "NewWinner"));
-        award.invoke(null, first);
-        h.assertTrue(first.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1, "First win grants the implemented straw hat");
-        h.assertTrue(PlayerStardewDataAPI.getData(first).hasMailFlag("Egg Festival"), "First victory is persisted");
-        award.invoke(null, first);
-        award.invoke(null, first);
-        h.assertTrue(first.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1
-                && first.getInventory().countItem(ModItems.PRIZE_TICKET.get()) == 2, "Later wins grant tickets");
-        award.invoke(null, newcomer);
-        h.assertTrue(newcomer.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1
-                && newcomer.getInventory().countItem(ModItems.PRIZE_TICKET.get()) == 0, "Another player's wins do not skip a newcomer's hat");
+        try (var valley = new PetRefinementGameTests.FarmLevel(h)) {
+            var first = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "FirstWinner"));
+            var newcomer = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "NewWinner"));
+            claimPendingEggPrize(first, 1);
+            h.assertTrue(first.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1, "First win grants the implemented straw hat");
+            h.assertTrue(PlayerStardewDataAPI.getData(first).hasMailFlag("Egg Festival"), "First victory is persisted");
+            claimPendingEggPrize(first, 2);
+            claimPendingEggPrize(first, 3);
+            h.assertTrue(first.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1
+                    && first.getInventory().countItem(ModItems.PRIZE_TICKET.get()) == 2, "Later wins grant tickets");
+            claimPendingEggPrize(newcomer, 3);
+            h.assertTrue(newcomer.getInventory().countItem(ModItems.STRAW_HAT.get()) == 1
+                    && newcomer.getInventory().countItem(ModItems.PRIZE_TICKET.get()) == 0, "Another player's wins do not skip a newcomer's hat");
+        }
         h.succeed();
+    }
+
+    static void claimPendingEggPrize(ServerPlayer winner, int year) {
+        winner.getPersistentData().putInt("stardewcraft_egg_hunt_prize_year", year);
+        EggFestivalService.onPlayerLogin(winner);
     }
 
     @GameTest(template = "empty")

@@ -22,7 +22,7 @@ public final class MonsterFactory {
                 || !level.dimension().equals(ModMiningDimensions.STARDEW_MINING)) return null;
         var context = monster.monsterState().context();
         if (context.generation() == null) return null;
-        var data = MineFloorDataManager.get(level).getFloorData(context.floor());
+        var data = MineFloorDataManager.get(level).getFloorData(context.address());
         return data != null && context.generation().equals(data.generationId()) ? data : null;
     }
     /** Initial population is held by the caller until the floor is published. Children use the published owner. */
@@ -32,7 +32,7 @@ public final class MonsterFactory {
         if (!add(level, child)) return false;
         if (data != null) {
             data.addGeneratedMonster(child.getUUID());
-            MineFloorDataManager.get(level).setFloorData(child.monsterState().context().floor(), data);
+            MineFloorDataManager.get(level).setFloorData(child.monsterState().context().address(), data);
         }
         return true;
     }
@@ -45,7 +45,7 @@ public final class MonsterFactory {
         parent.monsterState().life(MonsterState.Life.TRANSFORMING);
         var data = ownedFloor(parent);
         if (data != null && data.removeGeneratedMonster(parent.getUUID()))
-            MineFloorDataManager.get(level).setFloorData(parent.monsterState().context().floor(), data);
+            MineFloorDataManager.get(level).setFloorData(parent.monsterState().context().address(), data);
         parent.discard();
         return true;
     }
@@ -54,14 +54,18 @@ public final class MonsterFactory {
         monster.monsterState().life(MonsterState.Life.CLEANUP);
         var data=ownedFloor(monster);
         if(data!=null&&data.removeGeneratedMonster(monster.getUUID()))
-            MineFloorDataManager.get((ServerLevel)monster.level()).setFloorData(monster.monsterState().context().floor(),data);
+            MineFloorDataManager.get((ServerLevel)monster.level()).setFloorData(monster.monsterState().context().address(),data);
         monster.discard();
     }
     static void removePopulation(StardewMonsterEntity monster) {
         var data = ownedFloor(monster);
         if (data != null && monster.claimSettlement(MonsterState.Settlement.POPULATION)
                 && data.removeGeneratedMonster(monster.getUUID())) {
-            MineFloorDataManager.get((ServerLevel) monster.level()).setFloorData(monster.monsterState().context().floor(), data);
+            var level=(ServerLevel)monster.level();
+            var address=monster.monsterState().context().address();
+            MineFloorDataManager.get(level).setFloorData(address,data);
+            if(data.isMonsterArea() && data.getEnemyCount()==0)
+                OrdinaryMineRuntime.openCombatExit(level,address,data,monster.blockPosition());
         }
     }
 }

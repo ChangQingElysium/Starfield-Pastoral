@@ -1,6 +1,7 @@
 package com.stardew.craft.player;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.festival.desert.CalicoEggs;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -43,6 +44,15 @@ public final class PassOutRecoveryData extends SavedData {
     @Nullable
     public Entry get(UUID playerId) {
         return entries.get(playerId);
+    }
+
+    public void removeCalicoEggs() {
+        for (var entry : entries.values()) {
+            if (CalicoEggs.remove(entry.lostItems) > 0) {
+                entry.lostItems.removeIf(ItemStack::isEmpty);
+                setDirty();
+            }
+        }
     }
 
     public boolean hasCombat(UUID playerId) {

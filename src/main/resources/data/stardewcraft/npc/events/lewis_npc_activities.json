@@ -1,0 +1,48 @@
+{
+  "event_id": "lewis:npc_activities",
+  "activities": {
+    "drink": {
+      "actors": [
+        "lewis"
+      ],
+      "aliases": [
+        "lewis_drink"
+      ],
+      "asset": "lewis",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.lewis.saloon_sip",
+      "enter_ticks": 5,
+      "exit_ticks": 5
+    },
+    "garden": {
+      "actors": [
+        "lewis"
+      ],
+      "aliases": [
+        "lewis_garden"
+      ],
+      "asset": "lewis",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.lewis.garden",
+      "transition": "clips",
+      "enter_ticks": 19,
+      "exit_ticks": 19
+    },
+    "sleep": {
+      "actors": [
+        "lewis"
+      ],
+      "aliases": [
+        "lewis_sleep"
+      ],
+      "asset": "lewis",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.lewis.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 89,
+      "exit_ticks": 89
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "priority": 100,
+  "source": {
+    "vanilla_version": "1.6",
+    "map": "ScienceHouse",
+    "tile_action": "Message \"ScienceHouse.7\"",
+    "code": "StardewValley.GameLocation.performAction:Message"
+  },
+  "trigger": {
+    "dimension": "stardewcraft:stardew_valley",
+    "location": "stardewcraft:carpenter_shop",
+    "positions": [
+      [
+        28,
+        58,
+        -124
+      ]
+    ],
+    "hand": "main_hand",
+    "blocks": [
+      "stardewcraft:maru_device"
+    ]
+  },
+  "branches": [
+    {
+      "id": "default",
+      "messages": [
+        {
+          "translate": "stardewcraft.strings_from_maps.science_house.7",
+          "fallback": "It's some kind of device Maru's working on. It looks pretty scrappy."
+        }
+      ]
+    }
+  ]
+}

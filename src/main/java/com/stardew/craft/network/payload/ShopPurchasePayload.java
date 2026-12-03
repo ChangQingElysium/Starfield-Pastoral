@@ -1,5 +1,8 @@
 package com.stardew.craft.network.payload;
 
+import com.stardew.craft.communitycenter.block.CinemaTicketWindowBlock;
+import com.stardew.craft.festival.nightmarket.NightMarketTraveler;
+import com.stardew.craft.festival.nightmarket.NightMarketShopService;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.economy.StardewCosts;
 import com.stardew.craft.api.v1.economy.StardewCurrencies;
@@ -7,6 +10,8 @@ import com.stardew.craft.api.v1.economy.StardewPaymentResult;
 import com.stardew.craft.api.v1.internal.shop.StardewShopProductRegistry;
 import com.stardew.craft.api.v1.shop.StardewShopProductContext;
 import com.stardew.craft.api.v1.shop.StardewShopProductDecision;
+import com.stardew.craft.festival.desert.DesertFestivalVendorService;
+import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.shop.ShopCostService;
 import com.stardew.craft.shop.ShopItemEntry;
 import com.stardew.craft.shop.ShopRegistry;
@@ -53,9 +58,30 @@ public record ShopPurchasePayload(
         return TYPE;
     }
 
-    public static void handle(ShopPurchasePayload payload, IPayloadContext context) {
+    public static void handle(ShopPurchasePayload request, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
+            if (com.stardew.craft.telephone.GuildTelephone.browsingPrices(player)) return;
+
+            String shopId = ShopRegistry.canonicalFestivalId(request.shopId());
+            var festivalShop = com.stardew.craft.festival.ActiveFestivalShop.forShop(shopId);
+            boolean visitingTraveler = NightMarketTraveler.SHOP.equals(shopId) && NightMarketTraveler.hasVisit(player);
+            if (("JojaMart".equals(shopId) && com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player))
+                    || !NightMarketShopService.allowsBoatPurchase(player, shopId)
+                    || (visitingTraveler && !NightMarketTraveler.canPurchase(player)) || (festivalShop != null && !festivalShop.canTrade(player))
+                    || (com.stardew.craft.festival.nightmarket.DecorationBoatSeller.SHOP.equals(shopId)
+                    && !com.stardew.craft.festival.nightmarket.DecorationBoatSeller.canTrade(player))) {
+                sendResult(player, request.shopId(), false, currentShopBalance(player, ShopCostService.currencyForShop(shopId)),
+                        "", 0, request.itemIndex());
+                return;
+            }
+            ShopPurchasePayload payload = festivalShop != null && !shopId.equals(request.shopId())
+                    ? new ShopPurchasePayload(shopId, request.itemIndex(), request.itemId(), request.quantity()) : request;
+
+            if (com.stardew.craft.communitycenter.CinemaConcessions.SHOP.equals(shopId)) {
+                com.stardew.craft.communitycenter.CinemaConcessions.buy(player, request);
+                return;
+            }
 
             // Special handling for Clint's tool upgrade shop (dynamic, per-player)
             if (payload.shopId().equals("ClintUpgrade")) {
@@ -84,8 +110,57 @@ public record ShopPurchasePayload(
                 return;
             }
 
+            if (com.stardew.craft.shop.IceCreamCounter.isShop(payload.shopId())
+                    && !com.stardew.craft.shop.IceCreamCounter.canBuy(player)) {
+                sendResult(player, payload.shopId(), false, com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if (com.stardew.craft.gingerisland.ResortBar.isShop(payload.shopId())
+                    && !com.stardew.craft.gingerisland.ResortBar.canTrade(player)) {
+                sendResult(player, payload.shopId(), false, com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if (com.stardew.craft.gingerisland.IslandTraderBlock.isShop(payload.shopId())
+                    && !com.stardew.craft.gingerisland.IslandTraderBlock.canTrade(player)) return;
+            if (com.stardew.craft.gingerisland.VolcanoMerchantEntity.isShop(payload.shopId())
+                    && !com.stardew.craft.gingerisland.VolcanoMerchantEntity.canTrade(player)) return;
+            boolean qiShop = com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(payload.shopId());
+            if (qiShop && !com.stardew.craft.gingerisland.QiGemShop.canTrade(player)) {
+                sendResult(player, payload.shopId(), false, currentShopBalance(player, StardewCurrencies.QI_GEMS),
+                        "", 0, payload.itemIndex());
+                return;
+            }
+            if (com.stardew.craft.festival.desert.DesertFestivalService.EGG_SHOP_ID.equals(payload.shopId())
+                    && !com.stardew.craft.festival.desert.DesertFestivalService.canBuyFromEggShop(player)) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
             ShopRegistry.ShopDefinition shop = ShopRegistry.get(payload.shopId());
             if (shop == null) return;
+            if (CinemaTicketWindowBlock.SHOP.equals(shop.shopId())
+                    && (payload.quantity() < 1 || payload.quantity() > 999 || !CinemaTicketWindowBlock.canBuy(player))) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if (com.stardew.craft.shop.HatMouseShop.ID.equals(shop.shopId()) && !com.stardew.craft.shop.HatMouseShop.canTrade(player)) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if ("DesertTrade".equals(shop.shopId()) && !com.stardew.craft.shop.CamelMerchantEvents.canTrade(player)) {
+                sendResult(player, payload.shopId(), false, com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if (com.stardew.craft.shop.ShadowShopService.SHOP_ID.equals(shop.shopId())
+                    && !com.stardew.craft.shop.ShadowShopService.canTrade(player)) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            boolean rotatingVendor = DesertFestivalVendorService.isRotatingVendorShop(shop.shopId());
+            if (rotatingVendor && !DesertFestivalVendorService.canPurchaseFromVendor(player, shop.shopId())) {
+                sendResult(player, payload.shopId(), false, currentShopBalance(player, StardewCurrencies.MONEY),
+                        "", 0, payload.itemIndex());
+                return;
+            }
 
             // Rebuild the current filtered list. Client-side sold-out entries may still be visible as
             // greyed-out rows, so itemIndex alone is not stable enough after a purchase.
@@ -106,12 +181,16 @@ public record ShopPurchasePayload(
                     }
                 }
             }
-            if (entry == null) return;
+            if (entry == null) {
+                if (visitingTraveler) ShopCostRequestPayload.sendSnapshot(player, shopId, shop);
+                if (qiShop || rotatingVendor || visitingTraveler || festivalShop != null) sendResult(player, payload.shopId(), false, currentShopBalance(player, ShopCostService.currencyForShop(shop.shopId())),
+                        "", 0, payload.itemIndex());
+                return;
+            }
 
             int qty = entry.itemId().startsWith("recipe:") ? 1 : Math.max(1, payload.quantity());
-            ResourceLocation defaultCurrency = isCasinoShop(payload.shopId())
-                    ? StardewCurrencies.QI_COINS
-                    : StardewCurrencies.MONEY;
+            if (qiShop) qty = Math.min(qty, 25);
+            ResourceLocation defaultCurrency = ShopCostService.currencyForShop(payload.shopId());
 
             // Clamp to available stock (also checks per-player daily stock via tracker)
             if (entry.stock() != Integer.MAX_VALUE) {
@@ -201,8 +280,20 @@ public record ShopPurchasePayload(
                 com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
             }
 
-            ShopPickupPayload.recordValidatedPurchase(player, entry.itemId(), deliveredQuantity);
+            ShopPickupPayload.recordValidatedPurchase(player, payload.shopId(), entry.itemId(), deliveredQuantity, entry.purchaseStack());
+            if (qiShop && entry.purchaseStack() == 2 && entry.itemId().equals("stardewcraft:junimo_chest")) {
+                com.stardew.craft.gingerisland.QiGemShop.recordFirstChestBundle(player);
+            }
             sendResult(player, payload.shopId(), true, newMoney, entry.itemId(), deliveredQuantity, payload.itemIndex());
+            if ((rotatingVendor || visitingTraveler) && entry.stock() != Integer.MAX_VALUE) {
+                for (ServerPlayer peer : player.serverLevel().players()) {
+                    if (peer != player && peer.distanceToSqr(player) <= 256
+                            && (visitingTraveler ? NightMarketTraveler.canPurchase(peer)
+                            : DesertFestivalVendorService.canPurchaseFromVendor(peer, shop.shopId()))) {
+                        ShopCostRequestPayload.sendSnapshot(peer, shop.shopId(), shop);
+                    }
+                }
+            }
         });
     }
 
@@ -223,10 +314,6 @@ public record ShopPurchasePayload(
 
     private static boolean isFairStarTokenShop(String shopId) {
         return com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_SHOP_ID.equals(shopId);
-    }
-
-    private static boolean isCasinoShop(String shopId) {
-        return com.stardew.craft.casino.CasinoContentService.SHOP_ID.equals(shopId);
     }
 
     private static boolean handleVirtualProduct(
@@ -287,6 +374,8 @@ public record ShopPurchasePayload(
         sendResult(player, payload.shopId(), true,
                 currentShopBalance(player, defaultCurrency),
                 "", quantity, payload.itemIndex());
+        if (com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(payload.shopId()))
+            com.stardew.craft.gingerisland.QiGemShop.notifyPurchasedService(player, entry.itemId(), quantity);
         return true;
     }
 
@@ -395,7 +484,7 @@ public record ShopPurchasePayload(
      * All items are free and unlimited — just validate the index and send success.
      */
     private static void handleFurnitureCataloguePurchase(ServerPlayer player, int itemIndex, int quantity) {
-        List<ShopItemEntry> items = com.stardew.craft.block.decor.FurnitureCatalogueBlock.buildCatalogueItems();
+        List<ShopItemEntry> items = com.stardew.craft.block.decor.FurnitureCatalogueBlock.openedItems(player);
         if (itemIndex < 0 || itemIndex >= items.size()) return;
 
         ShopItemEntry entry = items.get(itemIndex);
@@ -411,6 +500,8 @@ public record ShopPurchasePayload(
                 sendResult(player, com.stardew.craft.block.decor.FurnitureCatalogueBlock.SHOP_ID, false, money, "", 0, itemIndex);
                 return;
             }
+            if (entry.purchaseStack() > 1)
+                qty = Math.min(qty, mcItem.getMaxStackSize() / entry.purchaseStack()) * entry.purchaseStack();
         } catch (Exception e) {
             sendResult(player, com.stardew.craft.block.decor.FurnitureCatalogueBlock.SHOP_ID, false, money, "", 0, itemIndex);
             return;

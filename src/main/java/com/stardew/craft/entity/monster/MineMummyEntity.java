@@ -30,11 +30,12 @@ public final class MineMummyEntity extends StardewMonsterEntity {
  @Override protected void registerGoals(){}
  @Override protected ResourceLocation definitionId(){return new ResourceLocation("stardewcraft:mummy");}
  @Override protected void configureSpawn(MonsterDefinition d,MonsterSpawnContext c){var base=MonsterStatResolver.base(d,c,random);setInitialHealth(base.initialHealth());replaceCombatStats(base.combat());contactDamage=Math.round(base.combat().getDamage());}
+ @Override protected void onDangerousSpawn(MonsterSpawnContext context){contactDamage=Math.round(monsterState().stats().getDamage());}
  @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(MOVING,false);this.entityData.define(REMAINING,0);this.entityData.define(HIT,-100L);}
  public boolean moving(){return entityData.get(MOVING);}public boolean collapsed(){return phase()==MummyLifecycle.CRUMBLE||phase()==MummyLifecycle.DOWNED;}
  public int reviveRemaining(){return entityData.get(REMAINING);}public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
  public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
- private void damage(int value){var s=monsterState().stats();replaceCombatStats(MonsterStats.builder().damage(value).resilience(s.getResilience()).missChance(s.getMissChance()).experience(s.getExperience()).build());}
+ private void damage(int value){var s=monsterState().stats();replaceCombatStats(MonsterStats.builder().damage(value).resilience(s.getResilience()).missChance(s.getMissChance()).experience(s.getExperience()).isDangerous(s.isDangerous()).build());}
  private static boolean admin(DamageSource s){return s.is(DamageTypes.GENERIC_KILL)||s.is(DamageTypes.FELL_OUT_OF_WORLD);}
  private static boolean crusader(DamageSource s){if(!(s.getEntity() instanceof Player p)||s.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION))return false;var item=p.getMainHandItem();var data=com.stardew.craft.api.v1.equipment.StardewEquipmentDataApi.get(item);return (item.getItem() instanceof net.minecraft.world.item.SwordItem||data!=null&&data.weapon().isPresent())&&com.stardew.craft.enchantment.StardewEnchantments.has(item,com.stardew.craft.enchantment.StardewEnchantments.CRUSADER);}
  @Override public boolean hurt(DamageSource source,float amount){
@@ -61,7 +62,7 @@ public final class MineMummyEntity extends StardewMonsterEntity {
   }
   super.setHealth(value);
  }
- private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(com.stardew.craft.effect.ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+ private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(com.stardew.craft.effect.ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
  @Override protected void customServerAiStep(){
   if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,121));
   if(lifecycle.tick(50)){startAction(lifecycle.phase(),true);if(lifecycle.phase()==MummyLifecycle.REVIVE){monsterState().life(MonsterState.Life.ALIVE);damage(contactDamage);playSound(ModSounds.SKELETON_DIE.get(),1,1);}refreshDimensions();}
@@ -81,6 +82,7 @@ public final class MineMummyEntity extends StardewMonsterEntity {
  @Override protected void onFinalDeath(DamageSource source){movement.halt();playSound(ModSounds.GHOST.get(),1,1);for(var offset:burstOffsets){offset[0]=random.nextInt(-32,33)/64.;offset[1]=random.nextInt(-32,33)/64.;}dissolve(0,0);dissolve(burstOffsets[0][0],burstOffsets[0][1]);}
  @Override protected void tickDeath(){super.tickDeath();if(deathTime==2||deathTime==4||deathTime==6){var offset=burstOffsets[deathTime/2];dissolve(offset[0],offset[1]);}}
 
+ public void enableFestivalSpeed(){addTag("calico_fast_mummy");movement.speed(4);}
  @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.putInt("MummyPhase",lifecycle.phase());t.putInt("MummyElapsed",lifecycle.elapsed());t.putInt("MummyRemaining",lifecycle.remaining());t.putInt("MummyContactDamage",contactDamage);t.putInt("MummyStun",stunMilliseconds);t.put("MummyMovement",movement.save());}
- @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);lifecycle.load(t.getInt("MummyPhase"),t.getInt("MummyElapsed"),t.getInt("MummyRemaining"));entityData.set(REMAINING,lifecycle.remaining());contactDamage=t.getInt("MummyContactDamage");stunMilliseconds=t.getInt("MummyStun");movement.load(t.getCompound("MummyMovement"));}
+ @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);lifecycle.load(t.getInt("MummyPhase"),t.getInt("MummyElapsed"),t.getInt("MummyRemaining"));entityData.set(REMAINING,lifecycle.remaining());contactDamage=t.getInt("MummyContactDamage");stunMilliseconds=t.getInt("MummyStun");movement.load(t.getCompound("MummyMovement"));if(getTags().contains("calico_fast_mummy"))movement.speed(4);}
 }

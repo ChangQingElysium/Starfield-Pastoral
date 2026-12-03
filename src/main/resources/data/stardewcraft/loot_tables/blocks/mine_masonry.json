@@ -15,6 +15,18 @@
                 "variant",
                 "theme"
               ]
+            },
+            {
+              "function": "minecraft:copy_state",
+              "block": "stardewcraft:mine_masonry",
+              "properties": ["slate"],
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stardewcraft:mine_masonry",
+                  "properties": {"slate": "true"}
+                }
+              ]
             }
           ]
         }

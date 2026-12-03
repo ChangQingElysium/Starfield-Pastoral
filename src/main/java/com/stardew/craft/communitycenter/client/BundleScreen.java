@@ -5,6 +5,8 @@ import com.stardew.craft.client.gui.common.StardewGuiViewport;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.client.gui.common.GuiText;
 import com.stardew.craft.client.gui.LocalizedGuiAssets;
+import com.stardew.craft.client.hud.StardewTimeHud;
+import com.stardew.craft.entity.junimo.JunimoEntity;
 import com.stardew.craft.client.gui.common.StardewRenderMapping;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
 import com.stardew.craft.communitycenter.data.BundleDataManager;
@@ -59,6 +61,9 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
     private static final int TEX_WIDTH = 640;
     private static final int TEX_HEIGHT = 308;
 
+    private static final ResourceLocation ANIMATIONS = new ResourceLocation(
+            StardewCraft.MODID, "textures/gui/overnight/animations.png");
+
     // Area Next/Back arrows (SDV mouseCursors 352,495,12,11 / 365,495,12,11)
     private static final ResourceLocation AREA_BACK_ARROW = new ResourceLocation(
             StardewCraft.MODID, "textures/gui/area_back_arrow.png");
@@ -109,6 +114,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
     private boolean screenSwipeClicked = false;
 
     // tempSprites system (SDV parity: deposit animations, sparkles, etc.)
+    private final List<BundleParticle> bundleParticles = new ArrayList<>();
     private final List<TempSprite> tempSprites = new ArrayList<>();
 
     // ── SDV Partial Donation State (client-side mirror) ──
@@ -177,6 +183,10 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         }
 
         buildBundleOrbs();
+        if (isRelayout && specificBundlePage && !menu.isReadOnly()
+                && BundleClientData.INSTANCE.isBundleComplete(selectedBundleId)) {
+            closeBundleDetail();
+        }
         if (specificBundlePage && selectedBundleId >= 0) {
             BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
             if (def != null) {
@@ -187,6 +197,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         // SDV clears position-bound temporary sprites when its viewport changes.
         if (isRelayout) {
             tempSprites.clear();
+            bundleParticles.clear();
             screenSwipe = null;
             canClick = true;
         }
@@ -214,8 +225,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             int srcY = 244 + (color * 256 / 512) * 16;
 
             boolean complete = cd.isBundleComplete(def.bundleId());
-            int filledCount = cd.countFilledSlots(def.bundleId());
-            bundleOrbs.add(new BundleOrb(def, orbX, orbY, srcX, srcY, complete, filledCount));
+            bundleOrbs.add(new BundleOrb(def, orbX, orbY, srcX, srcY, complete));
         }
 
         // Check for present button (any bundle in this area has claimable reward)
@@ -247,11 +257,14 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         int currentVersion = BundleClientData.INSTANCE.getVersion();
         if (currentArea != lastSyncedAreaId || currentVersion != lastDataVersion) {
             boolean firstSync = (lastSyncedAreaId == -1);
+            boolean areaChanged = currentArea != lastSyncedAreaId;
             lastSyncedAreaId = currentArea;
             lastDataVersion = currentVersion;
-
-            // Rebuild orbs first so we can target specific ones for animation
-            buildBundleOrbs();
+            if (areaChanged) {
+                buildBundleOrbs();
+                bundleParticles.clear();
+            }
+            showPresentButton = !this.menu.isReadOnly() && BundleClientData.INSTANCE.hasAnyRewardForArea(currentArea);
             if (specificBundlePage) {
                 refreshDetailPage();
             }
@@ -270,31 +283,28 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             } else {
                 // Check for newly completed bundles → screenSwipe + completion animation
                 for (BundleDefinition bd : BundleDataManager.getBundlesForArea(currentArea)) {
-                    if (cd.isBundleComplete(bd.bundleId()) && !previouslyCompleteBundles.contains(bd.bundleId())) {
-                        previouslyCompleteBundles.add(bd.bundleId());
-                        // SDV: screenSwipe = new ScreenSwipe(0, -1f, -1, width, height)
-                        screenSwipe = new ScreenSwipe(this.width, this.height, s4, this::playSoundById);
-                        canClick = false;
-                        // SDV: Bundle.completionAnimation(playSound=true) → Game1.playSound("dwop")
-                        playSound(ModSounds.DWOP);
-                        // SDV: currentPageBundle.completionAnimation(this, true, 400) — 400ms delay
+                    if (cd.isBundleComplete(bd.bundleId()) && previouslyCompleteBundles.add(bd.bundleId())) {
+                        if (areaChanged) continue;
+                        if (menu.isReadOnly()) {
+                            for (BundleOrb orb : bundleOrbs) {
+                                if (orb.def.bundleId() == bd.bundleId()) {
+                                    orb.complete = true;
+                                    orb.animFrame = 15;
+                                    orb.animPaused = true;
+                                }
+                            }
+                            continue;
+                        }
+                        if (!bd.isVaultBundle()) {
+                            screenSwipe = new ScreenSwipe(this.width, this.height, s4, this::playSoundById);
+                            canClick = false;
+                        }
                         for (BundleOrb orb : bundleOrbs) {
                             if (orb.def.bundleId() == bd.bundleId()) {
-                                orb.startCompletionAnimation(400);
+                                orb.startCompletionAnimation(bd.isVaultBundle() ? 0 : 400);
                                 break;
                             }
                         }
-                        // SDV: takeDownBundleSpecificPage()
-                        if (specificBundlePage) {
-                            specificBundlePage = false;
-                            selectedBundleId = -1;
-                            ingredientSlots.clear();
-                            ingredientList.clear();
-                            localCompletedIngredients.clear();
-                            tempSprites.clear();
-                        }
-                        // SDV: checkForRewards()
-                        showPresentButton = !this.menu.isReadOnly() && cd.hasAnyRewardForArea(currentArea);
                     }
                 }
             }
@@ -310,6 +320,8 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             if (orb.completionJustFinished) {
                 orb.completionJustFinished = false;
                 playSound(ModSounds.LEAFRUSTLE);
+                bundleParticles.add(new BundleParticle(orb, 50, 0, 0, -1, 0));
+                bundleParticles.add(new BundleParticle(orb, 50, 0, 0, 1, 50));
             }
         }
         // Present button animation: 4 frames, 70ms
@@ -326,13 +338,14 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             canClick = false;
             if (screenSwipe.update(deltaMs, screenSwipeClicked)) {
                 screenSwipe = null;
-                canClick = true;
+                canClick = bundleOrbs.stream().noneMatch(orb -> orb.completionTimer >= 0);
             }
             screenSwipeClicked = false;
         }
 
         // Tick tempSprites and remove expired
         tempSprites.removeIf(ts -> ts.tick(deltaMs));
+        bundleParticles.removeIf(particle -> particle.advance(deltaMs));
 
         // SDV-style flat 50% black overlay (dimming the game world)
         g.fill(0, 0, this.width, this.height, 0x80000000);
@@ -596,6 +609,9 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             drawJunimoNote(g, presX, presY, presU, presV, 18, 20, s4);
         }
 
+        for (BundleParticle particle : bundleParticles) {
+            particle.draw(g, s4);
+        }
         // 6b. tempSprites (SDV draw order: bundles → presentButton → tempSprites)
         for (TempSprite ts : tempSprites) {
             ts.draw(g, s4, 1.0f);
@@ -1073,7 +1089,6 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         // overlays the next time the player opens a bundle detail page.
         this.tempSprites.clear();
         resetPartialDonation();
-        buildBundleOrbs();
         playSound(ModSounds.SHWIP);
     }
 
@@ -1086,6 +1101,12 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         if (!specificBundlePage || selectedBundleId < 0) return;
         BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
         if (def == null) return;
+
+        // A farm member can fill this slot while our ingredients are still on the note.
+        if (partialDonationItem != null && BundleClientData.INSTANCE.isSlotComplete(selectedBundleId, partialIngredientIndex)) {
+            returnPartialDonations(false);
+            return;
+        }
 
         // If slots haven't been built yet (e.g. first sync), do a full build
         if (ingredientSlots.isEmpty() && !def.isVaultBundle()) {
@@ -1125,7 +1146,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         for (int i = 0; i < ingredients.size(); i++) {
             if (cd.isSlotComplete(def.bundleId(), i)) continue;
             if (localCompletedIngredients.contains(i)) continue;
-            if (BundleMenu.isValidItem(stack, ingredients.get(i))) {
+            if (BundleMenu.isItemTypeMatch(stack, ingredients.get(i))) {
                 return i;
             }
         }
@@ -1295,7 +1316,8 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
     private void returnPartialDonations(boolean toCursor) {
         if (partialDonationItem == null) return;
         PacketDistributor.sendToServer(
-                new BundlePartialRetrievePayload(selectedBundleId, BundlePartialRetrievePayload.MODE_RETURN_ALL));
+                new BundlePartialRetrievePayload(selectedBundleId, toCursor
+                        ? BundlePartialRetrievePayload.MODE_RETURN_TO_HAND : BundlePartialRetrievePayload.MODE_RETURN_ALL));
         playSound(ModSounds.DWOP);
         resetPartialDonation();
         // Refresh visual after reset
@@ -1309,6 +1331,9 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
      */
     private void retrieveOneFromPartial() {
         if (partialDonationItem == null || partialDonationComponents.isEmpty()) return;
+        ItemStack cursor = menu.getCarried();
+        if (!cursor.isEmpty() && (!ItemStack.isSameItemSameTags(cursor, partialDonationComponents.get(0))
+                || cursor.getCount() >= cursor.getMaxStackSize())) return;
         PacketDistributor.sendToServer(
                 new BundlePartialRetrievePayload(selectedBundleId, BundlePartialRetrievePayload.MODE_RETURN_ONE));
         playSound(ModSounds.DWOP);
@@ -1733,13 +1758,12 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
      * Mirrors SDV Bundle's TemporaryAnimatedSprite for the colored ball.
      */
     @SuppressWarnings("unused")
-    private static class BundleOrb {
+    private class BundleOrb {
         final BundleDefinition def;
         final int x, y;       // GUI coords
         final int srcX, srcY; // texture source origin
         boolean complete;
-        final int filledCount;
-        final int requiredCount;
+        float shakeTickRemainder;
 
         // Animation state
         int animFrame = 1;     // SDV starts at frame 1 (paused after reset)
@@ -1757,26 +1781,24 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
         // Completion animation state (SDV: Bundle.completionAnimation)
         boolean playingCompletionAnim = false;
         boolean completionJustFinished = false; // set true when completion anim ends (for sound callback)
-        int completionTimer = 0; // delay before animation starts (SDV: 400ms)
+        float completionTimer = -1; // delay before animation starts (SDV: 400ms)
 
-        BundleOrb(BundleDefinition def, int x, int y, int srcX, int srcY, boolean complete, int filledCount) {
+        BundleOrb(BundleDefinition def, int x, int y, int srcX, int srcY, boolean complete) {
             this.def = def;
             this.x = x;
             this.y = y;
             this.srcX = srcX;
             this.srcY = srcY;
             this.complete = complete;
-            this.filledCount = filledCount;
-            this.requiredCount = def.requiredCount();
+
 
             if (complete) {
-                // Show completion frame (last frame of 15-frame animation)
-                animFrame = 14;
+                // The atlas has one idle frame followed by fifteen flower frames.
+                animFrame = 15;
                 animPaused = true;
             }
 
             // SDV: seasonal shake on construction
-            // if (name.ContainsIgnoreCase(Game1.currentSeason) && !complete) { shake(); }
             if (!complete && isSeasonalBundle()) {
                 maxShake = (float) Math.PI * 3f / 128f;
             }
@@ -1787,9 +1809,9 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
          * Checks if this bundle's internal name contains the current in-game season.
          */
         boolean isSeasonalBundle() {
-            // TODO: hook into StardewCraft season system when available
-            // For now, check against vanilla MC weather/calendar or just return false
-            return false;
+            var calendar = StardewTimeHud.getClientTimeCache();
+            return calendar != null && def.internalName().toLowerCase(java.util.Locale.ROOT)
+                    .contains(calendar.getSeasonName().toLowerCase(java.util.Locale.ROOT));
         }
 
         /**
@@ -1797,15 +1819,29 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
          * Starts the flower-opening animation with a delay.
          */
         void startCompletionAnimation(int delay) {
+            complete = true;
+            animFrame = 1;
+            animPaused = true;
             this.completionTimer = delay;
         }
 
         void tick(float deltaMs) {
             // Completion delay timer (SDV: completionTimer counts down then triggers animation)
-            if (completionTimer > 0) {
-                completionTimer -= (int) deltaMs;
+            if (completionTimer >= 0) {
+                if (screenSwipe != null) return;
+                completionTimer -= deltaMs;
                 if (completionTimer <= 0) {
                     // SDV: completionAnimation(playSound=true) — start flower animation
+                    canClick = true;
+                    if (specificBundlePage) closeBundleDetail();
+                    playSound(ModSounds.DWOP);
+                    var random = minecraft.level.random;
+                    for (int i = 0; i < 8; i++) {
+                        bundleParticles.add(new BundleParticle(this, 10 + random.nextInt(2),
+                                random.nextInt(192) - 64, random.nextInt(192) - 64, 0, i * 100));
+                    }
+                    deltaMs = -completionTimer;
+                    completionTimer = -1;
                     playingCompletionAnim = true;
                     pingPong = false;
                     animPaused = false;
@@ -1819,12 +1855,12 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             if (playingCompletionAnim && !animPaused) {
                 animTimer += deltaMs;
                 if (animTimer >= 50) {
-                    animTimer = 0;
-                    animFrame++;
-                    if (animFrame >= 15) {
+                    animFrame += (int) (animTimer / 50);
+                    animTimer %= 50;
+                    if (animFrame > 15) {
                         // Animation done — hold last frame, trigger shake
                         // SDV endFunction: shake(extraInfo=1) → "leafrustle" + particles
-                        animFrame = 14;
+                        animFrame = 15;
                         animPaused = true;
                         playingCompletionAnim = false;
                         completionJustFinished = true; // signal to BundleScreen for sound
@@ -1851,23 +1887,19 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
                 }
             }
 
-            // Shake decay
-            if (maxShake > 0) {
-                float shakeRate = (float) Math.PI / 200f;
-                rotation += (shakeLeft ? -1 : 1) * shakeRate;
-                if (Math.abs(rotation) >= maxShake) {
-                    shakeLeft = !shakeLeft;
+            // Stardew updates the shake once per game frame (60 Hz), independently of render FPS.
+            shakeTickRemainder += Math.min(deltaMs, 1000);
+            while (shakeTickRemainder >= 1000f / 60) {
+                shakeTickRemainder -= 1000f / 60;
+                if (animPaused && (complete || isSeasonalBundle()) && minecraft.level.random.nextFloat() < 0.005f) {
+                    maxShake = (float) Math.PI * 3f / 128f;
                 }
-                maxShake = Math.max(0, maxShake - 0.0007669904f * deltaMs / 16.67f);
-                if (maxShake <= 0) {
-                    rotation = 0;
-                }
-            }
-
-            // SDV: Random shake (0.5% chance per tick)
-            // SDV condition: complete OR bundle name contains current season
-            if ((complete || isSeasonalBundle()) && Math.random() < 0.005) {
-                maxShake = (float) Math.PI * 3f / 128f;
+                if (maxShake <= 0) continue;
+                rotation += (shakeLeft ? -1 : 1) * (float) Math.PI / 200;
+                if (rotation >= maxShake) shakeLeft = true;
+                if (rotation <= -maxShake) shakeLeft = false;
+                maxShake = Math.max(0, maxShake - 0.0007669904f);
+                if (maxShake == 0) rotation = 0;
             }
         }
 
@@ -1904,6 +1936,51 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> implements
             float hitSize = 16 * s4; // 64 screen px → GUI units
             return mouseX >= x && mouseX <= x + hitSize
                     && mouseY >= y && mouseY <= y + hitSize;
+        }
+    }
+
+    /** Original animations sheet rows 10/11 sparkle; row 50 sheds the two petals. */
+    private static final class BundleParticle {
+        private final int originX, originY, row, offsetX, offsetY, direction, color;
+        private float age;
+
+        BundleParticle(BundleOrb orb, int row, int offsetX, int offsetY, int direction, int delay) {
+            originX = orb.x;
+            originY = orb.y;
+            color = JunimoEntity.getColorFromBundleColorIndex(orb.def.color());
+            this.row = row;
+            this.offsetX = offsetX;
+            this.offsetY = offsetY;
+            this.direction = direction;
+            age = -delay;
+        }
+
+        boolean advance(float elapsed) {
+            age += elapsed;
+            return age >= 800;
+        }
+
+        void draw(GuiGraphics graphics, float noteScale) {
+            if (age < 0) return;
+            boolean petal = direction != 0;
+            float ticks = age * 0.06f;
+            float scale = noteScale / 4;
+            float y = petal ? ticks * (0.5f + 0.01f * ticks) : 0;
+            float tint = petal ? 1 : 0.5f;
+            graphics.pose().pushPose();
+            graphics.pose().translate(originX + (offsetX + direction * ticks) * scale,
+                    originY + (offsetY + y) * scale, 0.89f);
+            graphics.pose().scale(scale, scale, 1);
+            if (direction == 1) {
+                graphics.pose().translate(64, 0, 0);
+                graphics.pose().scale(-1, 1, 1);
+            }
+            graphics.setColor((color >> 16 & 255) / 255f * tint, (color >> 8 & 255) / 255f * tint,
+                    (color & 255) / 255f * tint, tint);
+            int crop = petal ? 1 : 0;
+            graphics.blit(ANIMATIONS, 0, 0, (int) (age / 100) * 64, row * 64 + crop, 64, 64 - crop, 640, 3328);
+            graphics.setColor(1, 1, 1, 1);
+            graphics.pose().popPose();
         }
     }
 

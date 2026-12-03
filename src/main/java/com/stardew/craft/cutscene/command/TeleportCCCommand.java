@@ -1,6 +1,7 @@
 package com.stardew.craft.cutscene.command;
 
 import com.stardew.craft.cutscene.runtime.EventPlayer;
+import com.stardew.craft.interior.InteriorSubspaceManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -56,11 +57,13 @@ public class TeleportCCCommand implements EventCommand {
 
     /** The town is also above Y=50. Require the server's actual per-player room, not height. */
     static boolean hasArrived(Vec3 position, Vec3 origin, java.util.function.BiPredicate<Integer, Integer> chunkLoaded) {
-        if (origin == null || !new AABB(origin.x, origin.y, origin.z,
-                origin.x + 23, origin.y + 8, origin.z + 69).contains(position)) return false;
+        if (origin == null) return false;
+        var end = origin.add(InteriorSubspaceManager.CC_WIDTH, InteriorSubspaceManager.CC_HEIGHT,
+                InteriorSubspaceManager.CC_LENGTH);
+        if (!new AABB(origin, end).contains(position)) return false;
         // Actors and cameras cover the room, not just the player's entry chunk.
         var min = BlockPos.containing(origin);
-        var max = BlockPos.containing(origin.add(22, 7, 68));
+        var max = BlockPos.containing(end).offset(-1, -1, -1);
         for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) {
             for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) {
                 if (!chunkLoaded.test(x, z)) return false;

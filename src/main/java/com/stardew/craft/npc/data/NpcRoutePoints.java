@@ -1,7 +1,9 @@
 package com.stardew.craft.npc.data;
 
 import com.google.gson.JsonObject;
+import com.stardew.craft.interior.PamHouse;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -17,11 +19,22 @@ public final class NpcRoutePoints {
         return value.contains(":")?value:"stardewcraft:"+value;
     }
     public static JsonObject get(String id) {
+        var point = lookup(id);
+        return point == null ? null : point.deepCopy();
+    }
+
+    public static String activeId(ServerLevel level, String id) {
+        if (level == null) return id;
+        var point = lookup(id);
+        if (point == null || !point.has("pam_house_point") || !PamHouse.installed(level)) return id;
+        return point.get("pam_house_point").getAsString();
+    }
+
+    private static JsonObject lookup(String id) {
         if(revision!=NpcDataRegistry.revision()) {
             points=compile(NpcDataRegistry.events()); revision=NpcDataRegistry.revision();
         }
-        var point=points.get(canonical(id));
-        return point==null?null:point.deepCopy();
+        return points.get(canonical(id));
     }
     public static Map<String,JsonObject> compile(Map<String,JsonObject> events) {
         Map<String,JsonObject> result=new LinkedHashMap<>();
@@ -41,16 +54,22 @@ public final class NpcRoutePoints {
                     int axes=0;
                     for(String axis:java.util.List.of("x","y","z")) if(p.has(axis)) {finite(p,axis);axes++;}
                     if(axes!=0 && axes!=3) throw new IllegalArgumentException("Coordinates require x/y/z together");
+                    if (p.has("relative_to") && (axes != 3 || !"community_center".equals(p.get("relative_to").getAsString())))
+                        throw new IllegalArgumentException("Unsupported relative point or missing offset coordinates");
                     if (p.has("arrival") && (!p.get("arrival").isJsonPrimitive()
                             || !p.getAsJsonPrimitive("arrival").isString()
                             || !java.util.Set.of("nearest_reachable", "exact_work").contains(p.get("arrival").getAsString())))
                         throw new IllegalArgumentException("Invalid arrival policy");
                     if(p.has("yaw")) finite(p,"yaw");
+                    if (p.has("furniture") && "cushion".equals(p.get("furniture").getAsString())) {
+                        if (!p.has("seat_yaw")) throw new IllegalArgumentException("Cushion requires seat_yaw");
+                        finite(p,"seat_yaw");
+                    }
                     if(p.has("square_area"))com.stardew.craft.npc.runtime.NpcSquareArea.decode(p.getAsJsonObject("square_area"));
                     if(p.has("approach_yaw_offset")) finite(p,"approach_yaw_offset");
                     if(p.has("dimension") && ResourceLocation.tryParse(p.get("dimension").getAsString())==null)
                         throw new IllegalArgumentException("Invalid dimension");
-                    for(String flag:java.util.List.of("indoor","use_ground_height","preserve_bed_side")) if(p.has(flag)
+                    for(String flag:java.util.List.of("indoor","use_ground_height","preserve_bed_side","second_bed_lane")) if(p.has(flag)
                             && (!p.get(flag).isJsonPrimitive() || !p.getAsJsonPrimitive(flag).isBoolean()))
                         throw new IllegalArgumentException("Invalid boolean "+flag);
                     for(String offset:java.util.List.of("origin_offset","approach_offset","seat_span")) if(p.has(offset)) {
@@ -68,6 +87,12 @@ public final class NpcRoutePoints {
                     // Addons can supply their own support kinds through the support provider API.
                     if(p.has("furniture") && ResourceLocation.tryParse(p.get("furniture").getAsString())==null)
                         throw new IllegalArgumentException("Invalid furniture kind");
+                    if (p.has("furniture") && "ledge".equals(p.get("furniture").getAsString())) {
+                        finite(p, "seat_yaw");
+                        var block = p.has("ledge_block") ? ResourceLocation.tryParse(p.get("ledge_block").getAsString()) : null;
+                        if (block == null) throw new IllegalArgumentException("A ledge seat requires its block ID");
+                        p.addProperty("ledge_block", block.toString());
+                    }
                     if(p.has("workstation")) {
                         var w=p.getAsJsonObject("workstation");
                         for(String axis:java.util.List.of("x","y","z")) w.get(axis).getAsBigDecimal().intValueExact();
@@ -80,11 +105,34 @@ public final class NpcRoutePoints {
                         finite(target,"surface_y");
                         if(target.get("surface_y").getAsDouble()<0 || target.get("surface_y").getAsDouble()>2)
                             throw new IllegalArgumentException("Invalid activity target height");
+                        if (target.has("properties")) {
+                            for (var value : target.getAsJsonObject("properties").asMap().values()) {
+                                if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString())
+                                    throw new IllegalArgumentException("Activity target block properties must be strings");
+                            }
+                        }
+                        if (target.has("splash_period_ticks")) {
+                            int period = target.get("splash_period_ticks").getAsBigDecimal().intValueExact();
+                            if (period < 4 || period > 200) throw new IllegalArgumentException("Invalid activity splash period");
+                        }
+                        if (target.has("block")) {
+                            var block = target.get("block");
+                            if (!block.isJsonPrimitive() || !block.getAsJsonPrimitive().isString())
+                                throw new IllegalArgumentException("Invalid activity target block");
+                            var blockId = ResourceLocation.tryParse(block.getAsString());
+                            if (blockId == null || blockId.getPath().isEmpty())
+                                throw new IllegalArgumentException("Invalid activity target block");
+                            target.addProperty("block", blockId.toString());
+                        }
                     }
                     if(result.putIfAbsent(id,p.deepCopy())!=null) throw new IllegalArgumentException("Duplicate canonical point");
                 } catch(RuntimeException error) {throw new IllegalArgumentException(id+": "+error.getMessage(),error);}
             }
         }
+        result.forEach((id, point) -> {
+            if (point.has("pam_house_point") && !result.containsKey(canonical(point.get("pam_house_point").getAsString())))
+                throw new IllegalArgumentException(id + ": missing upgraded residence point");
+        });
         return java.util.Collections.unmodifiableMap(result);
     }
     private static void finite(JsonObject p,String field) {

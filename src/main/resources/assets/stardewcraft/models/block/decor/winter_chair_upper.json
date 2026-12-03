@@ -1,0 +1,68 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/decor/winter_chair",
+    "particle": "stardewcraft:block/decor/winter_chair_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        12
+      ],
+      "to": [
+        15,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            0.75,
+            12.25,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.375,
+            0.75,
+            12.75,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.875,
+            0.75,
+            14.625,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.75,
+            0.75,
+            15.125,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            3.125,
+            1.75,
+            3.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "id": "haley_jar",
+  "legacy_ids": ["12"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "haleyhouse",
+    "area_min": [-11, 23, 16],
+    "area_max": [14, 29, 42],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "haley_jar"},
+    {"type": "friendship", "npc": "haley", "min": 1000},
+    {
+      "type": "npc_present",
+      "npc": "haley",
+      "area_min": [-11, 23, 16],
+      "area_max": [14, 29, 42]
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 7.42, "y": 24, "z": 35.57, "facing": -90, "relative": false},
+    {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "x": 9.35, "y": 24, "z": 31.57, "facing": 180, "relative": false},
+    {"cmd": "haley_jar", "phase": "hold"},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_hold"},
+    {"cmd": "camera", "x": 6.72, "y": 24.75, "z": 34.85, "yaw": -144.6, "pitch": 17.41, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_RAGTIME"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_strain"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_hold"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_strain"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_hold"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_jar.stuck"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "haley", "anim": "jar_strain", "loop": true}, {"cmd": "move_actor", "actor": "fake_player", "x": 7.42, "y": 24, "z": 31.57, "relative": false}]},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "haley", "anim": "jar_strain"}, {"cmd": "move_actor", "actor": "fake_player", "x": 8.42, "y": 24, "z": 31.57, "relative": false}]},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_hold"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+    {"cmd": "emote", "actor": "haley", "emote": "exclamation"},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_jar.hello"},
+    {"cmd": "pause", "ticks": 20},
+    {
+      "cmd": "question",
+      "npc_id": "haley",
+      "text": "event.haley_jar.strong",
+      "choices": [
+        {
+          "text": "event.haley_jar.yes",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "47"},
+            {"cmd": "add_friendship", "npc": "haley", "points": 30},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_jar1"}
+          ]
+        },
+        {
+          "text": "event.haley_jar.no",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "47"},
+            {"cmd": "add_friendship", "npc": "haley", "points": -30},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_jar2"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "haley", "anim": "jar_offer"}, {"cmd": "camera", "x": 8.68, "y": 24.13, "z": 34.18, "yaw": -175.16, "pitch": 12.95, "ticks": 9, "relative": false}]},
+    {"cmd": "haley_jar", "phase": "pass"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "animate", "actor": "haley", "anim": "jar_watch"},
+    {"cmd": "haley_jar", "phase": "brace"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "play_sound", "sound": "stardewcraft:fishing_rod_bend"}, {"cmd": "haley_jar", "phase": "twist"}]},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "haley_jar", "phase": "brace"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "simultaneous", "commands": [{"cmd": "play_sound", "sound": "stardewcraft:fishing_rod_bend"}, {"cmd": "haley_jar", "phase": "twist"}]},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "haley_jar", "phase": "brace"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "simultaneous", "commands": [{"cmd": "play_sound", "sound": "stardewcraft:fishing_rod_bend"}, {"cmd": "haley_jar", "phase": "twist"}]},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "haley_jar", "phase": "brace"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "play_sound", "sound": "stardewcraft:coin"}, {"cmd": "haley_jar", "phase": "open"}, {"cmd": "jump", "actor": "fake_player", "strength": 0.32}]},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "haley", "anim": "jar_receive"}, {"cmd": "haley_jar", "phase": "return"}]},
+    {"cmd": "pause", "ticks": 9},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_jar.opened"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "emote", "actor": "fake_player", "emote": "angry"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "haley", "emote": "heart"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_jar.thanks"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "fade", "mode": "out", "ticks": 14},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

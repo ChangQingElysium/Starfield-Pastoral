@@ -52,7 +52,7 @@ public record DesertFestivalQuestionResponsePayload(
                     return;
                 }
                 if ("willy_fishing".equals(payload.context())) {
-                    DesertFestivalWillyFishingService.handleQuestionResponse(player, payload.context(), payload.choiceId());
+                    DesertFestivalWillyFishingService.handleQuestionResponse(player, payload.context(), payload.questionIndex(), payload.choiceId());
                     return;
                 }
                 if (com.stardew.craft.festival.fair.FairFishingGameService.QUESTION_CONTEXT.equals(payload.context())) {
@@ -68,7 +68,7 @@ public record DesertFestivalQuestionResponsePayload(
                     return;
                 }
                 if ("trout_derby_booth".equals(payload.context())) {
-                    TroutDerbyService.handleQuestionResponse(player, payload.choiceId());
+                    TroutDerbyService.handleQuestionResponse(player, payload.questionIndex(), payload.choiceId());
                     return;
                 }
                 if ("squid_fest_booth".equals(payload.context())) {

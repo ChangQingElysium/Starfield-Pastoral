@@ -1,0 +1,26 @@
+{
+  "id": "2146991",
+  "skippable": false,
+  "trigger": {
+    "type": "stardewcraft:farm_owner_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "grandpa_candles_due"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "music", "track": "spring_day_ambient"},
+    {"cmd": "fade", "mode": "out", "ticks": 6},
+    {"cmd": "camera", "anchor": "grandpa_lens", "target_anchor": "grandpa_shrine", "x": 0, "y": 0, "z": 0, "yaw": 180, "pitch": 18},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "light_grandpa_candles"},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "stop_music"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

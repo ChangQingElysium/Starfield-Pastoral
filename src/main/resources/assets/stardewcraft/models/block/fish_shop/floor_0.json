@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/fish_shop/floor_0",
+    "particle": "stardewcraft:block/fish_shop/floor_0"
+  }
+}

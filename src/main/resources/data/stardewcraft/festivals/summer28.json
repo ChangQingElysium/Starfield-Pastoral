@@ -12,6 +12,7 @@
   "world": {
     "location": "Beach",
     "map_overlay": "Beach-Jellies",
+    "shops": ["Festival_DanceOfTheMoonlightJellies_Pierre"],
     "mechanic_id": "moonlight_jellies"
   }
 }

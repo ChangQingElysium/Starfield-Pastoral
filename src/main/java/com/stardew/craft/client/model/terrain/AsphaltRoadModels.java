@@ -124,7 +124,7 @@ public final class AsphaltRoadModels {
         return value == null ? 0 : value;
     }
     private static ModelData neighborhood(BlockAndTintGetter level, BlockPos road, ModelData data) {
-        return data.derive().with(SEASON, TerrainSeasonTextures.currentTextureSet())
+        return data.derive().with(SEASON, TerrainSeasonTextures.at(level,road))
                 .with(ROW, AsphaltRoadConnections.row(AsphaltRoadConnections.mask(level, road))).build();
     }
 

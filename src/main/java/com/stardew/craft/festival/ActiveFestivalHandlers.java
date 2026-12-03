@@ -40,15 +40,13 @@ public final class ActiveFestivalHandlers {
             EggFestivalNpcService::debugStatus,
             EggFestivalNpcService::controlsNpc,
             EggFestivalService::isParticipant,
-            ActiveFestivalHandlers::noopPlayer,
+            EggFestivalService::onPlayerLogin,
             EggFestivalService::onPlayerLogout,
             ActiveFestivalHandlers::noopDialogueSeen,
             EggFestivalService::tryOpenPierreFestivalShop,
             () -> EggFestivalService.isEggHuntActive() || EggFestivalService.isMainEventCutsceneActive(),
             EggFestivalService::tryStartMainEvent,
             EggFestivalService::debugMainEventStatus,
-            EggFestivalService::isTimeFreezeActive,
-            EggFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Egg Festival", "spring13")
         ));
         register(new DelegateHandler(
@@ -72,8 +70,6 @@ public final class ActiveFestivalHandlers {
             FlowerDanceService::isMainEventCutsceneActive,
             FlowerDanceService::tryStartMainEvent,
             FlowerDanceService::debugStatus,
-            FlowerDanceService::isTimeFreezeActive,
-            FlowerDanceService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Flower Dance", "spring24")
         ));
         register(new DelegateHandler(
@@ -97,8 +93,6 @@ public final class ActiveFestivalHandlers {
             LuauFestivalService::isMainEventActive,
             LuauFestivalService::tryStartMainEvent,
             LuauFestivalService::debugStatus,
-            LuauFestivalService::isTimeFreezeActive,
-            LuauFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Luau", "summer11")
         ));
         register(new DelegateHandler(
@@ -122,8 +116,6 @@ public final class ActiveFestivalHandlers {
             MoonlightJelliesFestivalService::isMainEventActive,
             MoonlightJelliesFestivalService::tryStartMainEvent,
             MoonlightJelliesFestivalService::debugStatus,
-            MoonlightJelliesFestivalService::isTimeFreezeActive,
-            MoonlightJelliesFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Moonlight Jellies", "summer28")
         ));
         register(new DelegateHandler(
@@ -147,8 +139,6 @@ public final class ActiveFestivalHandlers {
             FairFestivalService::isMainEventActive,
             FairFestivalService::tryStartMainEvent,
             FairFestivalService::debugStatus,
-            FairFestivalService::isTimeFreezeActive,
-            FairFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Stardew Valley Fair", "fall16")
         ));
         register(new DelegateHandler(
@@ -172,8 +162,6 @@ public final class ActiveFestivalHandlers {
             SpiritEveFestivalService::isMainEventActive,
             null,
             SpiritEveFestivalService::debugStatus,
-            SpiritEveFestivalService::isTimeFreezeActive,
-            SpiritEveFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Spirit's Eve", "fall27")
         ));
         register(new DelegateHandler(
@@ -197,8 +185,6 @@ public final class ActiveFestivalHandlers {
             FestivalOfIceService::isMainEventActive,
             FestivalOfIceService::tryStartMainEvent,
             FestivalOfIceService::debugStatus,
-            FestivalOfIceService::isTimeFreezeActive,
-            FestivalOfIceService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Festival of Ice", "winter8")
         ));
         register(new DelegateHandler(
@@ -222,8 +208,6 @@ public final class ActiveFestivalHandlers {
             WinterStarFestivalService::isMainEventActive,
             null,
             WinterStarFestivalService::debugStatus,
-            () -> false,
-            WinterStarFestivalService::applyTimeFreeze,
             Component.translatable("stardewcraft.command.festival.debug_started", "Feast of the Winter Star", "winter25")
         ));
     }
@@ -297,11 +281,7 @@ public final class ActiveFestivalHandlers {
         return getParticipating(player).isPresent();
     }
 
-    /**
-     * Active festivals normally disable tool use in Stardew Valley. StardewCraft keeps its
-     * broader item interactions available, but ordinary fishing must still be blocked while a
-     * player is attending. Festival-owned fishing games are the only exceptions.
-     */
+    /** The Fair fishing game and the Festival of Ice contest supply their own rods. */
     public static boolean blocksFishingDuringActiveFestival(ServerPlayer player) {
         if (player == null) {
             return false;
@@ -326,6 +306,8 @@ public final class ActiveFestivalHandlers {
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
+        if (player == null) return;
+        FestivalHomecoming.onReconnect(player);
         for (ActiveFestivalHandler handler : HANDLERS.values()) {
             handler.onPlayerLogin(player);
         }
@@ -333,6 +315,9 @@ public final class ActiveFestivalHandlers {
     }
 
     public static void onPlayerLogout(ServerPlayer player) {
+        if (player == null) return;
+        ActiveFestivalShop.leave(player);
+        FestivalHomecoming.onDisconnect(player);
         for (ActiveFestivalHandler handler : HANDLERS.values()) {
             handler.onPlayerLogout(player);
         }
@@ -359,7 +344,7 @@ public final class ActiveFestivalHandlers {
     /** Starts a festival cutscene, or advances its state machine if launch was rejected. */
     public static boolean startCutsceneOrRecover(ServerPlayer player, String eventId) {
         boolean started = com.stardew.craft.cutscene.server.ServerCutsceneTracker
-                .startEvent(player, eventId);
+                .startFestivalEvent(player, eventId);
         if (!started) {
             onCutsceneUnavailable(player, eventId);
         }
@@ -453,9 +438,6 @@ public final class ActiveFestivalHandlers {
     private static void noop(ServerLevel level) {
     }
 
-    private static void noopPlayer(ServerPlayer player) {
-    }
-
     private static void noopDialogueSeen(ServerPlayer player, String npcId) {
     }
 
@@ -480,8 +462,6 @@ public final class ActiveFestivalHandlers {
         BooleanSupplier npcInteractionLockAction,
         Predicate<ServerPlayer> startMainEventAction,
         Function<ServerLevel, String> debugMainEventStatusAction,
-        BooleanSupplier timeFreezeActiveAction,
-        TimeFreezeApplier timeFreezeAction,
         Component debugApplyMessage
     ) implements ActiveFestivalHandler {
         @Override
@@ -581,12 +561,7 @@ public final class ActiveFestivalHandlers {
 
         @Override
         public boolean isTimeFreezeActive() {
-            return timeFreezeActiveAction.getAsBoolean();
-        }
-
-        @Override
-        public long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-            return timeFreezeAction.apply(level, timeManager);
+            return FestivalService.isVenueClockPaused(festivalId);
         }
 
         @Override
@@ -598,10 +573,5 @@ public final class ActiveFestivalHandlers {
     @FunctionalInterface
     private interface BooleanSupplier {
         boolean getAsBoolean();
-    }
-
-    @FunctionalInterface
-    private interface TimeFreezeApplier {
-        long apply(ServerLevel level, StardewTimeManager timeManager);
     }
 }

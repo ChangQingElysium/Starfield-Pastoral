@@ -59,7 +59,7 @@ public class BushGeoModel extends BlockbenchModel<BushBlockEntity> {
         if (be.getLastHarvestAbsoluteDay() == time.getAbsoluteDay()) {
             return BerryBushBlock.BerryKind.NONE;
         }
-        BerryBushBlock.BerryKind berry = BerryBushBlock.getBloomBerry(time.getCurrentSeason(), time.getCurrentDay());
+        BerryBushBlock.BerryKind berry = BerryBushBlock.getBloomBerry(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(be), time.getCurrentDay());
         if (berry == BerryBushBlock.BerryKind.NONE) {
             return BerryBushBlock.BerryKind.NONE;
         }

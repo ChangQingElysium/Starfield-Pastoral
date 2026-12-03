@@ -1,0 +1,46 @@
+{
+  "event_id": "abigail:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["abigail"], "aliases": ["abigail_sleep"],
+      "asset": "abigail", "bind_asset_name": false, "support": "bed",
+      "clip_prefix": "animation.spouse.sleep",
+      "enter_clip": "animation.spouse.sleep_enter_full", "exit_clip": "animation.spouse.sleep_exit_full",
+      "enter_ticks": 104, "exit_ticks": 108
+    },
+    "videogames": {
+      "actors": [
+        "abigail"
+      ],
+      "aliases": [
+        "abigail_videogames"
+      ],
+      "asset": "abigail",
+      "bind_asset_name": false,
+      "play_clip": "animation.abigail.console_play",
+      "transition": "blend",
+      "enter_ticks": 9,
+      "exit_ticks": 9
+    },
+    "watch_pool": {
+      "actors": ["abigail"], "aliases": ["abigail_sit_down"],
+      "asset": "abigail", "bind_asset_name": false, "support": "chair",
+      "enter_clip": "animation.abigail.saloon_seat", "play_clip": "animation.abigail.saloon_seat",
+      "exit_clip": "animation.abigail.saloon_seat", "enter_ticks": 24, "exit_ticks": 24
+    },
+    "flute": {
+      "actors": [
+        "abigail"
+      ],
+      "aliases": [
+        "abigail_flute"
+      ],
+      "asset": "abigail",
+      "bind_asset_name": false,
+      "play_clip": "animation.abigail.flute_play",
+      "transition": "blend",
+      "enter_ticks": 9,
+      "exit_ticks": 9
+    }
+  }
+}

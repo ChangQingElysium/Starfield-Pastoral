@@ -206,11 +206,21 @@ public class FurnaceBlockEntity extends TimedProductionBlockEntity {
     @Override
     @SuppressWarnings("null")
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
+        return insertWithFuel(stack, simulate, null);
+    }
+
+    @Override
+    public ItemStack insertFromIslandHopper(ItemStack stack, net.minecraft.world.Container bin,
+                                            net.minecraft.server.level.ServerPlayer player) {
+        return insertWithFuel(stack, false, bin);
+    }
+
+    protected ItemStack insertWithFuel(ItemStack stack, boolean simulate, net.minecraft.world.Container bin) {
         if (stack.isEmpty() || !product.isEmpty() || readyAtAbsMinute >= 0) {
             return stack;
         }
         if (isCoalStack(stack)) {
-            return insertCoal(stack, simulate);
+            return bin == null ? insertCoal(stack, simulate) : stack;
         }
         Optional<ArtisanRecipeDataManager.Recipe> recipeOpt = ArtisanRecipeDataManager.getRecipe("furnace", stack);
         if (recipeOpt.isEmpty()) {
@@ -231,13 +241,14 @@ public class FurnaceBlockEntity extends TimedProductionBlockEntity {
         if (plan.isEmpty()) {
             return stack;
         }
-        if (coalBuffer <= 0) {
+        if ((bin == null ? coalBuffer : bin.countItem(ModItems.COAL.get())) < 1) {
             return stack;
         }
         if (simulate) {
             return AutomationStackHelper.remainderAfterInsert(stack, consumeCount);
         }
-        coalBuffer = Math.max(0, coalBuffer - 1);
+        if (bin == null) coalBuffer -= 1;
+        else IslandHopperBlockEntity.consume(bin, ModItems.COAL.get(), 1);
         ItemStack inputCopy = stack.copy();
         startWork(
                 inputCopy, plan.get(), consumeCount, null);

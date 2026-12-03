@@ -15,6 +15,7 @@ public class MoonlightJelliesStageCommand implements EventCommand {
 
     @Override
     public void start(EventPlayer player) {
+        player.markRealPlayerMovedByServer();
         player.sendServerAction("moonlight_jellies_stage", stage);
         sent = true;
         ticks = 0;

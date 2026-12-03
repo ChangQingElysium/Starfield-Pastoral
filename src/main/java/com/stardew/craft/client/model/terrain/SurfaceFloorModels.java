@@ -51,7 +51,7 @@ public final class SurfaceFloorModels {
     public static ModelData previewData(BakedModel model,BlockAndTintGetter level,BlockPos pos,BlockState state,ModelData data,
             Map<BlockPos,com.stardew.craft.floor.SurfaceFloorData.Cover> covers,boolean floorOnly) {
         if(!(model instanceof Surface surface))return data;
-        return surface.floorData(surface.originalData(level,pos,state,data),pos,covers::get).derive().with(PREVIEW,true).with(FLOOR_ONLY,floorOnly).build();
+        return surface.floorData(surface.originalData(level,pos,state,data),level,pos,covers::get).derive().with(PREVIEW,true).with(FLOOR_ONLY,floorOnly).build();
     }
     private SurfaceFloorModels() {}
     private static ModelResourceLocation id(String name) {
@@ -75,8 +75,7 @@ public final class SurfaceFloorModels {
         for (var type : SurfaceFloorType.values()) {
             if (type == SurfaceFloorType.STONE_WALKWAY) continue;
             BakedModel model = event.getModels().get(id(type.id));
-            int count = type == SurfaceFloorType.STEPPING_STONE_PATH ? 16 : type.masks * type.phaseX * type.phaseZ;
-            tiles.put(type, cells(model, count, 16));
+            tiles.put(type, cells(model, type.atlasCells(), 16));
             particles.put(type, model.getParticleIcon());
         }
         BakedQuad[] hay = cells(event.getModels().get(id("straw_hay")), 73, 16);
@@ -139,10 +138,10 @@ public final class SurfaceFloorModels {
 
         @Override public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
             ModelData parent = originalModel.getModelData(level, pos, state, data);
-            return floorData(parent,pos,ClientSurfaceFloors::at);
+            return floorData(parent,level,pos,ClientSurfaceFloors::at);
         }
         private ModelData originalData(BlockAndTintGetter level,BlockPos pos,BlockState state,ModelData data){return originalModel.getModelData(level,pos,state,data);}
-        private ModelData floorData(ModelData parent,BlockPos pos,java.util.function.Function<BlockPos,com.stardew.craft.floor.SurfaceFloorData.Cover> lookup){
+        private ModelData floorData(ModelData parent,BlockAndTintGetter level,BlockPos pos,java.util.function.Function<BlockPos,com.stardew.craft.floor.SurfaceFloorData.Cover> lookup){
             var cover = lookup.apply(pos);
             if (cover == null) return parent;
             SurfaceFloorType type = cover.type();
@@ -155,15 +154,14 @@ public final class SurfaceFloorModels {
             var overlay = new ArrayList<BakedQuad>();
             TextureAtlasSprite particle;
             if (type == SurfaceFloorType.STONE_WALKWAY) {
-                int season = com.stardew.craft.port.PortJava.clamp(TerrainSeasonTextures.currentTextureSet(), 0, 3);
+                int season = TerrainSeasonTextures.at(level,pos);
                 int row = TownPavingConnections.row(SurfaceFloorConnections.townMask(mask));
                 int roll = Math.floorMod(net.minecraft.util.Mth.getSeed(pos), 100);
                 int variant = roll < 28 ? 0 : roll < 38 ? 1 : roll < 52 ? 2 : roll < 75 ? 3 : roll < 97 ? 4 : 5;
                 overlay.add(town[season][row * 24 + phase * 6 + variant]);
                 particle = townParticles[season];
             } else {
-                int row = type.masks == 47 ? SurfaceFloorConnections.row(mask) : mask & 15;
-                int index = type == SurfaceFloorType.STEPPING_STONE_PATH ? cover.variant() : row * type.phaseX * type.phaseZ + phase;
+                int index = type.atlasIndex(mask, phase, cover.variant());
                 overlay.add(tiles.get(type)[index]); particle = particles.get(type);
                 if (type == SurfaceFloorType.STRAW) {
                     if (SurfaceFloorConnections.hasHay(pos, same)) {

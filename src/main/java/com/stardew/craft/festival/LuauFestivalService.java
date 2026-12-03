@@ -1,31 +1,26 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.item.ModItems;
-import com.stardew.craft.network.TimeSyncPacket;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
-import com.stardew.craft.npc.data.NpcDataRegistry;
-import com.stardew.craft.npc.data.NpcSocialRules;
+import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.npc.runtime.NpcCentralMovementService;
 import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
-import com.stardew.craft.npc.runtime.NpcFriendshipRewardService;
 import com.stardew.craft.npc.runtime.NpcInteractionService;
-import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
+import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -37,7 +32,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -59,7 +53,6 @@ import static com.stardew.craft.festival.FestivalNpcActorRuntime.route;
 public final class LuauFestivalService {
     public static final String FESTIVAL_ID = "summer11";
     private static final String OVERLAY_ID = "Beach-Luau";
-    private static final String SHOP_ID = "Festival_Luau_Pierre";
     private static final String MAIN_EVENT_CUTSCENE_ID = "luau_main_event";
     private static final String MOVEMENT_OWNER = "luau";
     private static final String ACTOR_TAG = "stardewcraft_luau_actor";
@@ -67,27 +60,17 @@ public final class LuauFestivalService {
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_luau_music_synced";
     private static final int STATIC_VERIFY_TICKS = 100;
     private static final int SPAWN_RETRY_TICKS = 100;
-    private static final int FESTIVAL_START_MINUTE = 9 * 60;
-    private static final int FESTIVAL_END_MINUTE = 22 * 60;
 
     private static final AABB ENTRY_EXIT_BOUNDS = inclusiveBox(new BlockPos(-3, 73, 83), new BlockPos(141, 59, 175)).expandTowards(0.0D, -1.0D, 0.0D);
     private static final AABB VENUE_BOUNDS = inclusiveBox(new BlockPos(27, 59, 88), new BlockPos(90, 63, 160));
-    private static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(72, 60, 95), new BlockPos(64, 62, 91));
-    private static final AABB SOUP_CAULDRON_ZONE = inclusiveBox(new BlockPos(59, 60, 108), new BlockPos(63, 61, 110));
+    /** Each year's venue (LuauLayout): Pierre's counter and the soup pot move with the map. */
+    static boolean evenYearMap() { return StardewTimeManager.get().getCurrentYear() % 2 == 0; }
+    private static AABB box(int[] c) { return inclusiveBox(new BlockPos(c[0], c[1], c[2]), new BlockPos(c[3], c[4], c[5])); }
+    static boolean inPierreShopZone(Vec3 position) { return box(LuauLayout.pierreCounter(evenYearMap())).contains(position); }
+    private static AABB soupZone() { return box(LuauLayout.soupZone(evenYearMap())); }
     private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(68.5D, 60.0D, 94.5D);
-    private static final Map<String, FestivalNpcActorRuntime.ActorDefinition> ACTORS = createActors();
-    private static final FestivalNpcActorRuntime NPC_ACTORS = new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
-        "Luau",
-        MOVEMENT_OWNER,
-        ACTOR_TAG,
-        "luau_",
-        VENUE_BOUNDS,
-        STATIC_VERIFY_TICKS,
-        SPAWN_RETRY_TICKS,
-        FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
-        false,
-        ACTORS
-    ), new FestivalNpcActorRuntime.Hooks() {
+    public static final String LEO_LAYOUT_ANCHOR = "luau_leo_layout";
+    private static final FestivalNpcActorRuntime.Hooks ACTOR_HOOKS = new FestivalNpcActorRuntime.Hooks() {
         @Override
         public boolean shouldResumeNpcSpawn(String npcId) {
             return !"governor".equals(npcId);
@@ -109,31 +92,73 @@ public final class LuauFestivalService {
         }
 
         @Override
+        public void onActorBound(ServerLevel level, FestivalNpcActorRuntime.ActorDefinition definition,
+                                 StardewNpcEntity npc, FestivalNpcActorRuntime.ActorRuntime runtime) {
+            var action = LuauLayout.actions(evenYear).get(definition.npcId());
+            if (action != null && !definition.hasRoute()
+                    && (!action.asset().equals(npc.getStagedAnimation().getString("asset"))
+                    || !action.clip().equals(npc.getStagedAnimation().getString("clip")))) {
+                npc.setStagedAnimation(action.asset(), action.clip(), level.getGameTime());
+            }
+        }
+
+        @Override
         public void onRestoreNpc(ServerLevel level, String npcId, StardewNpcEntity npc) {
             if ("governor".equals(npcId)) {
                 npc.discard();
             } else {
+                for (var actions : List.of(LuauLayout.actions(false), LuauLayout.actions(true))) {
+                    var action = actions.get(npcId);
+                    if (action != null) npc.clearStagedAnimation(action.clip());
+                }
                 FestivalNpcActorRuntime.Hooks.super.onRestoreNpc(level, npcId, npc);
             }
         }
-    });
+    };
+    private static int leoLayout;
+    private static boolean evenYear;
+    private static boolean kentAttends;
+    private static FestivalNpcActorRuntime actors = createRuntime(0);
+
+    private static FestivalNpcActorRuntime createRuntime(int layout) {
+        return new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
+            "Luau", MOVEMENT_OWNER, ACTOR_TAG, "luau_", VENUE_BOUNDS,
+            STATIC_VERIFY_TICKS, SPAWN_RETRY_TICKS, FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
+            false, createActors(layout)
+        ), ACTOR_HOOKS);
+    }
+
+    private static void selectRoster(ServerLevel level) {
+        boolean nextEvenYear = StardewTimeManager.get().getCurrentYear() % 2 == 0;
+        int layout = level != null && LeoMainlandArrival.hasMovedIn(level) ? (nextEvenYear ? 2 : 1) : 0;
+        boolean nextKent = StardewTimeManager.get().getCurrentYear() > 1;
+        if (layout != leoLayout || nextEvenYear != evenYear || nextKent != kentAttends) {
+            actors.restore(level);
+            evenYear = nextEvenYear;
+            kentAttends = nextKent;
+            actors = createRuntime(layout);
+            leoLayout = layout;
+        }
+    }
+
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, ItemStack> LUAU_INGREDIENTS = new LinkedHashMap<>();
-    private static final Map<UUID, InteractionHand> PENDING_SOUP_HAND = new HashMap<>();
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private record SoupOffer(InteractionHand hand, ItemStack item, List<ItemStack> inventory, BlockPos clicked) {}
+    private static final Map<UUID, SoupOffer> offers = new HashMap<>();
+    private static LuauRound round = new LuauRound();
+    private static FestivalSessionState boundSession;
+    private static final String TASTING_DUE = "stardewcraft_luau_tasting_due";
+    private static final ResourceLocation QUALITY_ICONS = new ResourceLocation("stardewcraft", "quality_icons");
+    private static final ResourceLocation TASTE_RECEIPT = new ResourceLocation("stardewcraft", "luau_taste");
+    private static final ResourceLocation SOUP_ACHIEVEMENT = new ResourceLocation("stardewcraft", "adventure/unforgettable_soup");
+    private static final Set<UUID> debugTasted = new HashSet<>();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(LuauFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
-    private static final Set<UUID> LEWIS_DIALOGUE_SEEN = new HashSet<>();
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.LUAU_START);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.LUAU_START);
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_PARTICIPANTS = new HashSet<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_DONE = new HashSet<>();
     private static boolean mainEventActive;
     private static int mainEventReaction = 2;
-    /** 原版 governorTaste 逐件投入物累计的 Town 居民好感变化（对每位参与者各生效一次）。 */
-    private static int mainEventFriendshipDelta;
-    private static Integer frozenMinute;
 
     private LuauFestivalService() {
     }
@@ -146,13 +171,18 @@ public final class LuauFestivalService {
             clearRuntimeState(level);
             return;
         }
-        if (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
-            stopTimeFreeze();
+        bindVisit(level);
+        if (boundSession != null && (boundSession.unreadableLuau()
+            || (boundSession.phase() == FestivalSessionPhase.MAIN_EVENT && round.cast.isEmpty()))
+            && !onlineParticipants(level).isEmpty()) {
+            finishFestival(level);
+            return;
         }
         syncParticipantMusic(level);
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
+        advanceCompletedCutscene(level);
     }
 
     public static void tickNpcActors(ServerLevel level) {
@@ -160,7 +190,7 @@ public final class LuauFestivalService {
             return;
         }
         boolean activeDay = isActiveLuauDay();
-        boolean debugActive = NPC_ACTORS.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
+        boolean debugActive = actors.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
         boolean venueActive = activeDay
             && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)
             && (FestivalService.isActiveFestivalEntryOpen(level, FESTIVAL_ID) || hasCurrentSessionParticipant(level));
@@ -171,8 +201,9 @@ public final class LuauFestivalService {
         if (level == null) {
             return;
         }
+        clearFestivalState();
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
@@ -194,53 +225,47 @@ public final class LuauFestivalService {
     }
 
     public static void requestDebugNpcs(ServerLevel level) {
-        NPC_ACTORS.requestDebugStart(level);
+        selectRoster(level);
+        actors.requestDebugStart(level);
         if (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)) {
             tickActors(level, true);
         }
     }
 
     public static void restoreNpcs(ServerLevel level) {
-        NPC_ACTORS.restore(level);
+        actors.restore(level);
     }
 
     public static boolean controlsNpc(String npcId) {
-        return NPC_ACTORS.controlsNpc(npcId);
+        return actors.controlsNpc(npcId);
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
-            return true;
-        }
-        if (currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false)) {
-            return true;
-        }
-        return false;
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
         if (player == null || !(player.level() instanceof ServerLevel level)) {
             return;
         }
+        bindVisit(level);
+        var due = player.getPersistentData().getCompound(TASTING_DUE);
+        if (!due.isEmpty() && (boundSession == null || boundSession.year() != due.getInt("Year")
+            || !mainEventActive || !round.cast.contains(player.getUUID()))) {
+            settleTasting(player, due);
+        }
         if (!isActiveLuauDay()) {
             clearLuauClientStateIfNeeded(player);
             return;
         }
-        if (currentSession(level).map(session -> session.participants().contains(player.getUUID())).orElse(false)) {
+        if (isParticipant(player)) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
-            startTimeFreeze(level);
+
             syncFestivalMusic(player, FestivalMusicStatePayload.EVENT2);
             player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
-            if (mainEventActive) {
-                MAIN_EVENT_CUTSCENE_PARTICIPANTS.add(player.getUUID());
-                MAIN_EVENT_CUTSCENE_DONE.remove(player.getUUID());
-                ActiveFestivalHandlers.startCutsceneOrRecover(
-                        player, MAIN_EVENT_CUTSCENE_ID + "_" + mainEventReaction);
+            if (mainEventActive && FestivalCutsceneBarrier.needsPlayback(player.getUUID(),
+                round.cast, round.completed)) {
+                startCeremonyFor(player, MAIN_EVENT_CUTSCENE_ID + "_" + mainEventReaction);
             }
             return;
         }
@@ -251,7 +276,7 @@ public final class LuauFestivalService {
         if (player == null) {
             return;
         }
-        PENDING_SOUP_HAND.remove(player.getUUID());
+        offers.remove(player.getUUID());
         CONFIRM_STATE.clearPlayer(player.getUUID());
         LAST_OUTSIDE_ENTRY.remove(player.getUUID());
         LAST_INSIDE_ENTRY.remove(player.getUUID());
@@ -263,57 +288,26 @@ public final class LuauFestivalService {
         }
     }
 
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || !hasCurrentSessionParticipant(level)) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
-    }
-
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null && stardewLevel.players().stream().anyMatch(LuauFestivalService::isParticipant);
-    }
-
     public static boolean isMainEventActive() {
         return mainEventActive;
     }
 
     public static void onCutsceneCompleted(ServerPlayer player, String eventId) {
-        if (player == null || !isLuauMainEvent(eventId)) {
+        if (player == null || eventId == null) {
             return;
         }
-        MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-        List<ServerPlayer> participants = onlineSnapshotParticipants(player.serverLevel(), MAIN_EVENT_CUTSCENE_PARTICIPANTS);
-        if (mainEventActive && (participants.isEmpty() || containsAllOnlineParticipants(MAIN_EVENT_CUTSCENE_DONE, participants))) {
-            finishFestival(player.serverLevel());
+        if (eventId.equals(MAIN_EVENT_CUTSCENE_ID + "_" + mainEventReaction) && mainEventActive
+            && round.cast.contains(player.getUUID())) {
+            onGovernorTaste(player, eventId);
+            if (round.completed.add(player.getUUID())) changed(player.serverLevel());
         }
     }
 
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        if (player == null || action == null) {
-            return false;
+    private static void advanceCompletedCutscene(ServerLevel level) {
+        if (mainEventActive
+            && FestivalCutsceneBarrier.ready(level, round.cast, round.completed, LuauFestivalService::isParticipant)) {
+            finishFestival(level);
         }
-        if (action == OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP) {
-            return isParticipant(player) || PENDING_SOUP_HAND.containsKey(player.getUUID());
-        }
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.EXIT, OpenFestivalConfirmPayload.Action.LUAU_START),
-            LuauFestivalService::isParticipant,
-            LuauFestivalService::isActiveLuauDay
-        );
     }
 
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
@@ -321,14 +315,12 @@ public final class LuauFestivalService {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             }
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.EXIT) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
             if (!isParticipant(player)) {
                 return;
             }
@@ -344,11 +336,10 @@ public final class LuauFestivalService {
             if (confirmed) {
                 addHeldItemToSoup(player);
             }
-            PENDING_SOUP_HAND.remove(player.getUUID());
+            offers.remove(player.getUUID());
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.LUAU_START) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.LUAU_START);
             if (confirmed) {
                 castStartVote(player);
             }
@@ -359,46 +350,47 @@ public final class LuauFestivalService {
         if (hand == null || !canInteractWithSoup(player, clickedPos)) {
             return false;
         }
-        if (LUAU_INGREDIENTS.containsKey(player.getUUID())) {
+        bindVisit(player.serverLevel());
+        if (mainEventActive || (boundSession != null && boundSession.unreadableLuau())) return true;
+        if (round.ingredients.containsKey(player.getUUID())) {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.already_added"), true);
             return true;
         }
         ItemStack held = player.getItemInHand(hand);
-        if (held.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.need_item"), true);
-            return true;
+        List<ItemStack> inventory = new ArrayList<>(36);
+        for (int slot = 0; slot < 36; slot++) {
+            inventory.add(player.getInventory().getItem(slot).copyWithCount(1));
         }
-        if (!canAddToSoup(held)) {
-            player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.invalid_item"), true);
-            return true;
-        }
-        PENDING_SOUP_HAND.put(player.getUUID(), hand);
-        PacketDistributor.sendToPlayer(player, new OpenFestivalConfirmPayload(OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP));
+        offers.put(player.getUUID(), new SoupOffer(hand, held.copyWithCount(1), inventory, clickedPos.immutable()));
+        CONFIRM_STATE.reprompt(player, OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP);
         return true;
     }
 
     public static boolean canInteractWithSoup(ServerPlayer player, BlockPos clickedPos) {
         if (player == null || clickedPos == null || !isParticipant(player)) return false;
         var state = player.level().getBlockState(clickedPos);
-        if (state.getBlock() instanceof com.stardew.craft.block.decor.LuauGeoFestivalDecorBlock pot) {
-            BlockPos main = pot.findMainPos(player.level(), clickedPos, state);
-            if (main != null) clickedPos = main;
-        }
-        return SOUP_CAULDRON_ZONE.contains(Vec3.atCenterOf(clickedPos));
+        if (!(state.getBlock() instanceof com.stardew.craft.block.decor.LuauGeoFestivalDecorBlock pot)
+            || !state.is(com.stardew.craft.block.ModBlocks.LUAU_SOUP_POT.get())) return false;
+        BlockPos main = pot.findMainPos(player.level(), clickedPos, state);
+        return main != null && soupZone().contains(Vec3.atCenterOf(main))
+            && PortEntities.canInteractWithBlock(player, clickedPos, 1);
     }
 
     public static boolean hasPendingSoupContribution(ServerPlayer player, InteractionHand hand) {
-        return player != null && hand != null && PENDING_SOUP_HAND.get(player.getUUID()) == hand;
+        var offer = player == null ? null : offers.get(player.getUUID());
+        return offer != null && offer.hand() == hand
+            && CONFIRM_STATE.hasPrompt(player.getUUID(), OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP);
     }
 
     public static void markFestivalDialogueSeen(ServerPlayer player, String npcId) {
         if (player != null && "lewis".equals(canonical(npcId))) {
-            LEWIS_DIALOGUE_SEEN.add(player.getUUID());
+            bindVisit(player.serverLevel());
+            if (isParticipant(player) && round.greeted.add(player.getUUID())) changed(player.serverLevel());
         }
     }
 
     public static boolean tryStartMainEvent(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventActive || !LEWIS_DIALOGUE_SEEN.contains(player.getUUID())) {
+        if (player == null || !isParticipant(player) || mainEventActive || !round.greeted.contains(player.getUUID())) {
             return false;
         }
         if (START_VOTES.contains(player.getUUID())) {
@@ -412,31 +404,11 @@ public final class LuauFestivalService {
     }
 
     public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (!canOpenPierreFestivalShop(player)) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return true;
-        }
-        int money = PlayerStardewDataAPI.getMoney(player);
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            money,
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
-        return true;
+        return ActiveFestivalShop.LUAU.open(player);
     }
 
     public static boolean canOpenPierreFestivalShop(ServerPlayer player) {
-        return player != null
-            && isParticipant(player)
-            && PIERRE_SHOP_ZONE.contains(player.position());
+        return ActiveFestivalShop.LUAU.canOpen(player);
     }
 
     public static String resolveDialogueKey(ServerPlayer player, String npcId) {
@@ -444,10 +416,27 @@ public final class LuauFestivalService {
             return null;
         }
         String canonicalId = canonical(npcId);
-        if (!NPC_ACTORS.actorIds().contains(canonicalId)) {
+        if (!actors.actorIds().contains(canonicalId)) {
             return null;
         }
         return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, canonicalId);
+    }
+
+    /** The governor has a personal, finite dialogue stack for this visit and no friendship entry. */
+    public static void greetGovernor(ServerPlayer player, StardewNpcEntity governor) {
+        String key = resolveDialogueKey(player, "governor");
+        if (key == null) return;
+        var id = player.getUUID();
+        var visit = round;
+        var line = visit.nextGovernorLine(id, key, evenYear);
+        if (line == null) return;
+        governor.facePlayerTemporarily(player, 60, () -> {
+            if (round != visit || mainEventActive || !isParticipant(player)
+                    || !line.equals(visit.nextGovernorLine(id, key, evenYear))) return;
+            NpcInteractionService.sendDialoguePacket(player, "governor", line, 0);
+            visit.advanceGovernorLine(id);
+            changed(player.serverLevel());
+        });
     }
 
     private static void enterFestival(ServerPlayer player) {
@@ -462,8 +451,9 @@ public final class LuauFestivalService {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.unavailable"), true);
             return;
         }
-        startTimeFreeze(player.serverLevel());
+
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
+        bindVisit(player.serverLevel());
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
         syncFestivalMusic(player, FestivalMusicStatePayload.EVENT2);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
@@ -569,14 +559,14 @@ public final class LuauFestivalService {
 
     public static String debugStatus(ServerLevel level) {
         StringBuilder message = new StringBuilder("Luau NPC actors: ")
-            .append(NPC_ACTORS.isActorsActive() ? "ACTIVE" : "INACTIVE")
-            .append(", debugRequested=").append(NPC_ACTORS.isDebugRequested())
-            .append(", tracked=").append(NPC_ACTORS.runtimes().size()).append('/').append(ACTORS.size());
+            .append(actors.isActorsActive() ? "ACTIVE" : "INACTIVE")
+            .append(", debugRequested=").append(actors.isDebugRequested())
+            .append(", tracked=").append(actors.runtimes().size()).append('/').append(actors.actorIds().size());
         if (level == null) {
             return message.toString();
         }
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            StardewNpcEntity npc = NPC_ACTORS.findActorEntity(level, definition.npcId());
+        for (FestivalNpcActorRuntime.ActorDefinition definition : actors.actors().values()) {
+            StardewNpcEntity npc = actors.findActorEntity(level, definition.npcId());
             message.append('\n').append(definition.npcId())
                 .append(" pos=").append(npc == null ? "<missing>" : fmt(npc.position()))
                 .append(" route=").append(definition.routeTargets().size());
@@ -585,22 +575,38 @@ public final class LuauFestivalService {
     }
 
     private static void addHeldItemToSoup(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventActive) {
-            return;
-        }
-        if (LUAU_INGREDIENTS.containsKey(player.getUUID())) {
+        contribute(player, -1);
+    }
+
+    public static void selectSoupIngredient(ServerPlayer player, UUID prompt, int slot) {
+        if (ActiveFestivalConfirmState.consumePrompt(player.getUUID(), OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP, prompt) != CONFIRM_STATE) return;
+        if (slot >= 0 && slot < 36) contribute(player, slot);
+        offers.remove(player.getUUID());
+    }
+
+    private static void contribute(ServerPlayer player, int slot) {
+        if (player == null || !isParticipant(player) || mainEventActive) return;
+        if (round.ingredients.containsKey(player.getUUID())) {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.already_added"), true);
             return;
         }
-        InteractionHand hand = PENDING_SOUP_HAND.getOrDefault(player.getUUID(), InteractionHand.MAIN_HAND);
-        ItemStack held = player.getItemInHand(hand);
-        if (held.isEmpty() || !canAddToSoup(held)) {
+        var offer = offers.remove(player.getUUID());
+        if (offer == null || !canInteractWithSoup(player, offer.clicked())) return;
+        ItemStack held = slot < 0 ? player.getItemInHand(offer.hand()) : player.getInventory().getItem(slot);
+        ItemStack expected = slot < 0 ? offer.item() : offer.inventory().get(slot);
+        if (!ItemStack.isSameItemSameTags(held, expected) || !canAddToSoup(held)) {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.invalid_item"), true);
             return;
         }
-        ItemStack ingredient = held.copy();
-        ingredient.setCount(1);
-        LUAU_INGREDIENTS.put(player.getUUID(), ingredient);
+        var ingredient = held.copyWithCount(1);
+        var metadata = StardewItemDataApi.resolve(ingredient).orElse(null);
+        boolean shorts = isMayorShorts(ingredient);
+        if (metadata == null && !shorts) return;
+        int quality = QualityHelper.getQuality(ingredient);
+        round.ingredients.put(player.getUUID(), new LuauRound.Ingredient(
+            BuiltInRegistries.ITEM.getKey(ingredient.getItem()).toString(), quality,
+            metadata == null ? 0 : metadata.baseSellPrice(), metadata == null ? -300 : metadata.edibility(), shorts));
+        changed(player.serverLevel());
         // 原版 addItemToLuauSoup：幸运紫短裤投入后仍还给玩家，其余物品消耗 1 个
         if (!player.getAbilities().instabuild && !isMayorShorts(held)) {
             held.shrink(1);
@@ -608,20 +614,34 @@ public final class LuauFestivalService {
         player.level().playSound(null, player.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 1.0F);
         Component itemName = ingredient.getHoverName();
         player.displayClientMessage(Component.translatable("message.stardewcraft.festival.luau.added_self", itemName), false);
-        for (ServerPlayer participant : onlineParticipants(player.serverLevel())) {
-            if (!participant.getUUID().equals(player.getUUID())) {
-                participant.displayClientMessage(Component.translatable(
-                        "message.stardewcraft.festival.luau.added_broadcast",
-                        com.stardew.craft.player.PlayerDisplayName.get(player), itemName), false);
-            }
+        if (!shorts) {
+            Component label = soupChatName(ingredient, quality);
+            player.server.getPlayerList().broadcastSystemMessage(Component.translatable(
+                "message.stardewcraft.festival.luau.added_broadcast",
+                com.stardew.craft.player.PlayerDisplayName.get(player), label), false);
         }
     }
 
-    private static boolean canAddToSoup(ItemStack stack) {
+    private static Component soupChatName(ItemStack ingredient, int quality) {
+        String glyph = switch (quality) {
+            case QualityHelper.SILVER -> "\uE400";
+            case QualityHelper.GOLD -> "\uE401";
+            case QualityHelper.IRIDIUM, 4 -> "\uE402";
+            default -> "";
+        };
+        if (glyph.isEmpty()) return ingredient.getHoverName();
+        // Some item classes already prefix their display name with the written quality.
+        var display = ingredient.copy();
+        QualityHelper.setQuality(display, QualityHelper.NORMAL);
+        var icon = Component.literal(glyph).withStyle(style -> style.withFont(QUALITY_ICONS));
+        return display.getHoverName().copy().append(" (").append(icon).append(")");
+    }
+
+    public static boolean canAddToSoup(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        if (isMayorShorts(stack) || isSap(stack)) {
+        if (isMayorShorts(stack)) {
             return true;
         }
         // 原版 Utility.highlightLuauSoupItems：edibility == -300 或 Category -7（料理）不可投入，仅紫短裤例外
@@ -629,19 +649,14 @@ public final class LuauFestivalService {
                 || StardewItemDataApi.isCategory(stack, COOKING_CATEGORY)) {
             return false;
         }
-        return StardewItemDataApi.resolve(stack).map(data -> data.edibility() > -300).orElse(false);
+        return StardewItemDataApi.resolve(stack).map(data -> data.edibility() != -300).orElse(false);
     }
 
     private static final net.minecraft.resources.ResourceLocation COOKING_CATEGORY =
             new net.minecraft.resources.ResourceLocation("stardewcraft", "cooking");
 
     private static boolean isMayorShorts(ItemStack stack) {
-        return stack.is(ModItems.LUCKY_PURPLE_SHORTS.get());
-    }
-
-    private static boolean isSap(ItemStack stack) {
-        String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-        return "stardewcraft:sap".equals(itemId);
+        return (stack.is(ModItems.LUCKY_PURPLE_SHORTS.get()) || stack.is(ModItems.TRIMMED_LUCKY_PURPLE_SHORTS.get()));
     }
 
     private static void castStartVote(ServerPlayer player) {
@@ -686,7 +701,11 @@ public final class LuauFestivalService {
     private static void checkExitVote(ServerLevel level) {
         List<ServerPlayer> voters = onlineExitVoteParticipants(level);
         int voteCount = exitVoteCount(voters);
-        if (voters.isEmpty() || voteCount >= voters.size()) {
+        if (voters.isEmpty()) {
+            CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.EXIT);
+            return;
+        }
+        if (voteCount >= voters.size()) {
             finishFestival(level);
             return;
         }
@@ -707,7 +726,8 @@ public final class LuauFestivalService {
         if (participants.isEmpty()) {
             return;
         }
-        int reaction = calculateGovernorReaction(level);
+        var tasting = round.taste(participants.size());
+        int reaction = tasting.reaction();
         String eventId = MAIN_EVENT_CUTSCENE_ID + "_" + reaction;
         if (!participants.stream().allMatch(participant ->
                 ServerCutsceneTracker.canStartEvent(participant, eventId))) {
@@ -720,63 +740,40 @@ public final class LuauFestivalService {
             return;
         }
         mainEventActive = true;
+        offers.clear();
+        CONFIRM_STATE.clearDialog(OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP);
         CONFIRM_STATE.clearDialog(OpenFestivalConfirmPayload.Action.LUAU_START);
         CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.LUAU_START);
-        setSessionPhase(level, FestivalSessionPhase.MAIN_EVENT);
+        selectRoster(level);
+        round.leoLayout = leoLayout;
         mainEventReaction = reaction;
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        MAIN_EVENT_CUTSCENE_DONE.clear();
+        round.cast.clear();
+        round.cast.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
+        round.completed.clear();
+        changed(level);
+        setSessionPhase(level, FestivalSessionPhase.MAIN_EVENT);
         for (ServerPlayer participant : participants) {
-            ActiveFestivalHandlers.startCutsceneOrRecover(participant, eventId);
+            if (boundSession != null) {
+                var due = new CompoundTag();
+                due.putInt("Year", boundSession.year());
+                due.putInt("Reaction", reaction);
+                due.putIntArray("Changes", tasting.changes());
+                participant.getPersistentData().put(TASTING_DUE, due);
+            }
+            startCeremonyFor(participant, eventId);
         }
     }
 
-    private static boolean isLuauMainEvent(String eventId) {
-        return eventId != null && (eventId.equals(MAIN_EVENT_CUTSCENE_ID) || eventId.startsWith(MAIN_EVENT_CUTSCENE_ID + "_"));
-    }
-
-    private static int calculateGovernorReaction(ServerLevel level) {
-        int likeLevel = 5;
-        int friendshipDelta = 0;
-        for (ItemStack ingredient : LUAU_INGREDIENTS.values()) {
-            int itemLevel = 5;
-            if (isMayorShorts(ingredient)) {
-                // 原版遇到紫短裤直接 break：此前逐件累计的好感变化保留
-                likeLevel = 6;
-                break;
-            }
-            var metadata = StardewItemDataApi.resolve(ingredient).orElse(null);
-            if (metadata != null) {
-                int quality = com.stardew.craft.item.quality.QualityHelper.getQuality(ingredient);
-                int price = metadata.baseSellPrice();
-                int edibility = metadata.edibility();
-                if ((quality >= 2 && price >= 160) || (quality == 1 && price >= 300 && edibility > 10)) {
-                    itemLevel = 4;
-                    friendshipDelta += 120;
-                } else if (edibility >= 20 || price >= 100 || (price >= 70 && quality >= 1)) {
-                    itemLevel = 3;
-                    friendshipDelta += 60;
-                } else if ((price > 20 && edibility >= 10) || (price >= 40 && edibility >= 5)) {
-                    itemLevel = 2;
-                } else if (edibility >= 0) {
-                    itemLevel = 1;
-                    friendshipDelta -= 50;
-                }
-                if (edibility > -300 && edibility < 0) {
-                    itemLevel = 0;
-                    friendshipDelta -= 100;
-                }
-            }
-            if (itemLevel < likeLevel) {
-                likeLevel = itemLevel;
-            }
+    private static void startCeremonyFor(ServerPlayer player, String eventId) {
+        int year = boundSession == null ? StardewTimeManager.get().getCurrentYear() : boundSession.year();
+        boolean even = year % 2 == 0;
+        int index = round.cast.stream().sorted().toList().indexOf(player.getUUID());
+        if (index >= 0) {
+            var seat = LuauFarmerSeats.get(player.serverLevel(), even, index);
+            if (seat != null) player.connection.teleport(seat.x() + 0.5, seat.y(), seat.z() + 0.5, seat.yaw(), 0);
         }
-        if (likeLevel != 6 && LUAU_INGREDIENTS.size() < onlineParticipants(level).size()) {
-            likeLevel = 5;
-        }
-        mainEventFriendshipDelta = friendshipDelta;
-        return likeLevel;
+        PacketDistributor.sendToPlayer(player, new CutsceneAnchorPayload(LEO_LAYOUT_ANCHOR, round.leoLayout, even ? 1 : 0, year));
+        ActiveFestivalHandlers.startCutsceneOrRecover(player, eventId);
     }
 
     private static List<ServerPlayer> onlineParticipants(ServerLevel level) {
@@ -842,109 +839,115 @@ public final class LuauFestivalService {
             .toList();
     }
 
-    private static boolean containsAllOnlineParticipants(Set<UUID> completed, List<ServerPlayer> participants) {
-        for (ServerPlayer participant : participants) {
-            if (!completed.contains(participant.getUUID())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
         setSessionPhase(level, FestivalSessionPhase.ENDING);
-        applyFriendshipEffects(level, participants, mainEventFriendshipDelta);
-        jumpToFestivalEndTime(level, participants);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             participant.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
             syncFestivalMusic(participant, FestivalMusicStatePayload.RELEASE);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         clearFestivalState();
         restoreNpcs(level);
         if (level != null) {
             FestivalService.endFestival(level, FESTIVAL_ID);
         }
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        if (level == null) {
-            return;
-        }
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
     }
 
-    /** HomeRegion == "Town" 的可社交居民（Data/Characters；Marlon 不可社交、Kent 未实装，不在内）。 */
+    // Social Town residents in Data/Characters, including Kent once the player has met him.
     private static final Set<String> TOWN_REGION_NPCS = Set.of(
         "abigail", "caroline", "clint", "demetrius", "willy", "elliott", "emily",
-        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "alex",
+        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "alex", "kent",
         "leah", "lewis", "linus", "marnie", "maru", "pam", "penny", "pierre",
         "robin", "sam", "sebastian", "shane", "vincent"
     );
 
-    private static void applyFriendshipEffects(ServerLevel level, List<ServerPlayer> participants, int delta) {
-        if (level == null || participants.isEmpty() || delta == 0) {
+    public static void onGovernorTaste(ServerPlayer player, String eventId) {
+        if (!mainEventActive || !(MAIN_EVENT_CUTSCENE_ID + "_" + mainEventReaction).equals(eventId)
+            || !round.cast.contains(player.getUUID()) || !isParticipant(player)) return;
+        if (boundSession == null) {
+            if (FestivalService.isDebugActiveFestival(FESTIVAL_ID) && debugTasted.add(player.getUUID())) {
+                var tasting = round.taste(round.cast.size());
+                applyTasting(player, tasting.reaction(), tasting.changes());
+            }
             return;
         }
-        NpcFriendshipDataManager friendshipManager = NpcFriendshipDataManager.get(level);
-        List<String> npcIds = NpcDataRegistry.tastes().keySet().stream()
-            .filter(TOWN_REGION_NPCS::contains)
-            .filter(NpcSocialRules::canSocialize)
-            .sorted()
-            .toList();
-        for (ServerPlayer participant : participants) {
-            for (String npcId : npcIds) {
-                // 原版仅影响玩家已有好感记录（已认识）的 Town 居民
-                NpcFriendshipDataManager.FriendshipState state = friendshipManager.get(participant.getUUID(), npcId);
-                if (state == null) {
-                    continue;
-                }
-                state.addPoints(delta, NpcInteractionService.getMaxFriendshipPointsFor(npcId));
-                NpcFriendshipRewardService.applyEligibleRewards(participant, npcId, state.points());
-            }
+        var due = player.getPersistentData().getCompound(TASTING_DUE);
+        if (due.getInt("Year") == boundSession.year()) settleTasting(player, due);
+        else if (boundSession.addRewardClaim(TASTE_RECEIPT, player.getUUID())) {
+            // A resumed participant may have an older player save than the festival's cast snapshot.
+            var tasting = round.taste(round.cast.size());
+            applyTasting(player, tasting.reaction(), tasting.changes());
+            changed(player.serverLevel());
         }
-        friendshipManager.setDirty();
     }
 
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
+    private static void settleTasting(ServerPlayer player, CompoundTag due) {
+        var data = FestivalWorldData.get(player.serverLevel());
+        var session = data.getSession(FESTIVAL_ID).filter(s -> s.year() == due.getInt("Year")).orElse(null);
+        if (session == null || session.addRewardClaim(TASTE_RECEIPT, player.getUUID())) {
+            var changes = java.util.Arrays.stream(due.getIntArray("Changes")).boxed().toList();
+            applyTasting(player, due.getInt("Reaction"), changes);
+            if (session != null) data.setDirty();
         }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
+        player.getPersistentData().remove(TASTING_DUE);
+    }
+
+    private static void applyTasting(ServerPlayer player, int reaction, List<Integer> changes) {
+        var manager = NpcFriendshipDataManager.get(player.serverLevel());
+        for (int delta : changes) {
+            for (String npc : TOWN_REGION_NPCS) {
+                if (manager.get(player.getUUID(), npc) != null) {
+                    NpcInteractionService.applyScriptFriendship(player, npc, delta);
+                }
+            }
+        }
+        if (reaction == 4) {
+            com.stardew.craft.player.HatShopAchievements.tastedBestLuauSoup(player);
+            var achievement = player.server.getAdvancements().getAdvancement(SOUP_ACHIEVEMENT);
+            if (achievement != null) player.getAdvancements().award(achievement, "taste");
+        }
     }
 
     private static void clearFestivalState() {
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
-        LUAU_INGREDIENTS.clear();
-        PENDING_SOUP_HAND.clear();
+        round = new LuauRound();
+        boundSession = null;
+        debugTasted.clear();
+        offers.clear();
         CONFIRM_STATE.clearAll();
-        LEWIS_DIALOGUE_SEEN.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
         mainEventActive = false;
         mainEventReaction = 2;
-        mainEventFriendshipDelta = 0;
-        stopTimeFreeze();
+
+    }
+
+    private static void bindVisit(ServerLevel level) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
+        var session = currentSession(level).orElse(null);
+        if (session == boundSession) return;
+        clearFestivalState();
+        boundSession = session;
+        if (session != null && session.luau() != null) {
+            round = session.luau();
+            mainEventActive = session.phase() == FestivalSessionPhase.MAIN_EVENT && !round.cast.isEmpty();
+            if (mainEventActive) mainEventReaction = round.taste(round.cast.size()).reaction();
+        }
+    }
+
+    private static void changed(ServerLevel level) {
+        if (boundSession != null && !boundSession.unreadableLuau()) {
+            boundSession.setLuau(round);
+            FestivalWorldData.get(level).setDirty();
+        }
     }
 
     private static void clearRuntimeState(ServerLevel level) {
@@ -953,7 +956,7 @@ public final class LuauFestivalService {
                 clearLuauClientStateIfNeeded(player);
             }
         }
-        clearFestivalState();
+        if (boundSession != null || mainEventActive || !offers.isEmpty()) clearFestivalState();
     }
 
     private static void clearLuauClientStateIfNeeded(ServerPlayer player) {
@@ -996,7 +999,10 @@ public final class LuauFestivalService {
     }
 
     private static void tickActors(ServerLevel level, boolean activeRequested) {
-        NPC_ACTORS.tick(level, activeRequested);
+        if (activeRequested && !actors.isActorsActive()) {
+            selectRoster(level);
+        }
+        actors.tick(level, activeRequested,!mainEventActive);
     }
 
     private static StardewNpcEntity spawnGovernor(ServerLevel level, FestivalNpcActorRuntime.Waypoint point) {
@@ -1043,16 +1049,6 @@ public final class LuauFestivalService {
         data.setDirty();
     }
 
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
-        }
-    }
-
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
-    }
-
     private static Optional<FestivalSessionState> currentSession(ServerLevel level) {
         if (level == null) {
             return Optional.empty();
@@ -1088,40 +1084,29 @@ public final class LuauFestivalService {
         return String.format(Locale.ROOT, "(%.1f,%.1f,%.1f)", position.x, position.y, position.z);
     }
 
-    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors() {
+    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors(int layout) {
+        // Original Set-Up layer and advancedMove loops for this year (LuauLayout); Leo only once he lives in town.
         List<FestivalNpcActorRuntime.ActorDefinition> definitions = new ArrayList<>();
-        definitions.add(actor("pierre", point(69, 60, 90, 'S')));
-        definitions.add(actor("governor", point(48, 60, 94, 'S')));
-        definitions.add(actor("lewis", point(49, 60, 94, 'S')));
-        definitions.add(actor("george", point(27, 60, 96, 'S')));
-        definitions.add(actor("evelyn", point(29, 60, 96, 'S')));
-        definitions.add(actor("emily", point(38, 60, 104, 'N')));
-        definitions.add(actor("robin", point(43, 60, 106, 'E')));
-        definitions.add(actor("demetrius", point(44, 60, 106, 'W')));
-        definitions.add(actor("jas", point(39, 60, 110, 'E')));
-        definitions.add(actor("vincent", point(41, 60, 110, 'E')));
-        definitions.add(actor("haley", point(44, 60, 114, 'S')));
-        definitions.add(actor("alex", point(45, 60, 116, 'W')));
-        definitions.add(actor("shane", point(52, 60, 107, 'E')));
-        definitions.add(route("gus", point(55, 60, 112, 'W'), point(55, 60, 107, 'W')));
-        definitions.add(actor("sebastian", point(52, 60, 117, 'W')));
-        definitions.add(actor("abigail", point(44, 60, 134, 'S')));
-        definitions.add(actor("pam", point(58, 60, 104, 'N')));
-        definitions.add(actor("marnie", point(62, 60, 107, 'S')));
-        definitions.add(actor("caroline", point(66, 60, 108, 'E')));
-        definitions.add(actor("elliott", point(75, 60, 103, 'S')));
-        definitions.add(actor("leah", point(76, 60, 104, 'W')));
-        definitions.add(actor("marlon", point(89, 60, 101, 'S')));
-        definitions.add(actor("sam", point(90, 60, 117, 'E')));
-        definitions.add(actor("penny", point(90, 60, 119, 'E')));
-        definitions.add(actor("clint", point(65, 60, 118, 'N')));
-        definitions.add(actor("harvey", point(71, 60, 118, 'E')));
-        definitions.add(actor("maru", point(72, 60, 119, 'N')));
-        definitions.add(actor("linus", point(82, 60, 123, 'W')));
-        definitions.add(actor("jodi", point(60, 60, 114, 'S')));
-        definitions.add(actor("willy", point(75, 60, 155, 'S')));
-        definitions.add(actor("wizard", point(36, 60, 160, 'S')));
-
+        var governor = LuauLayout.governorSetUp(evenYear);
+        definitions.add(actor("governor", point(governor.x(), governor.y(), governor.z(), governor.facing())));
+        var routes = LuauLayout.routes(evenYear);
+        for (var seat : LuauLayout.setUp(evenYear)) {
+            if ("leo".equals(seat.npc()) && layout == 0) continue;
+            if ("kent".equals(seat.npc()) && !kentAttends) continue;
+            var start = seat.waypoint();
+            var legs = routes.get(seat.npc());
+            if (legs == null) {
+                definitions.add(actor(seat.npc(), start));
+                continue;
+            }
+            List<FestivalNpcActorRuntime.Waypoint> points = new ArrayList<>();
+            points.add(start);
+            for (var leg : legs) {
+                var p = point(leg.x(), leg.y(), leg.z(), leg.facing());
+                points.add(leg.pauseTicks() > 0 ? p.pauseFor(leg.pauseTicks()) : p);
+            }
+            definitions.add(route(seat.npc(), true, 0, points.toArray(FestivalNpcActorRuntime.Waypoint[]::new)));
+        }
         return actorMap(definitions);
     }
 }

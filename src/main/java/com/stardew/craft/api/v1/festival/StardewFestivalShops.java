@@ -4,7 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.festival.StardewFestivalAccess;
 import com.stardew.craft.festival.FestivalDefinition;
 import com.stardew.craft.festival.FestivalRegistry;
-import com.stardew.craft.festival.FestivalSessionPhase;
+import com.stardew.craft.festival.FestivalService;
 import com.stardew.craft.festival.FestivalSessionState;
 import com.stardew.craft.festival.FestivalType;
 import com.stardew.craft.festival.FestivalWorldData;
@@ -76,7 +76,9 @@ public final class StardewFestivalShops {
                 .get(player.serverLevel())
                 .getSession(definition.id())
                 .orElse(null);
-        if (!isOpen(session)) {
+        var counter = com.stardew.craft.festival.ActiveFestivalShop.forShop(ShopRegistry.canonicalFestivalId(shop.runtimeShopId()));
+        if (!FestivalService.isSessionOpenToday(session)
+                || counter != null && session.phase() != com.stardew.craft.festival.FestivalSessionPhase.OPEN) {
             return result(
                     StardewFestivalShopOpenResult.Status
                             .SESSION_NOT_OPEN,
@@ -90,8 +92,8 @@ public final class StardewFestivalShops {
                         shop);
             }
         }
-        if (!StardewFestivalAccess.isAtFestivalLocation(
-                player, definition)) {
+        boolean atShop = counter != null ? counter.isAtCounter(player) : StardewFestivalAccess.isAtFestivalLocation(player, definition);
+        if (!atShop) {
             return result(
                     StardewFestivalShopOpenResult.Status.WRONG_LOCATION,
                     shop);
@@ -115,12 +117,11 @@ public final class StardewFestivalShops {
                     StardewFestivalShopOpenResult.Status.SHOP_NOT_FOUND,
                     shop);
         }
-        return result(
-                ShopService.open(player, shop.runtimeShopId())
-                        ? StardewFestivalShopOpenResult.Status.OPENED
-                        : StardewFestivalShopOpenResult.Status
-                                .SHOP_NOT_FOUND,
-                shop);
+        if (ShopService.open(player, shop.runtimeShopId())) {
+            return result(StardewFestivalShopOpenResult.Status.OPENED, shop);
+        }
+        return result(counter == null ? StardewFestivalShopOpenResult.Status.SHOP_NOT_FOUND
+                : StardewFestivalShopOpenResult.Status.SESSION_NOT_OPEN, shop);
     }
 
     private static StardewFestivalShopSnapshot snapshot(
@@ -151,12 +152,6 @@ public final class StardewFestivalShops {
                 festival.resourceId().getNamespace(), path);
         return id != null ? id : new ResourceLocation(
                 StardewCraft.MODID, "unknown_shop");
-    }
-
-    private static boolean isOpen(FestivalSessionState session) {
-        return session != null
-                && (session.phase() == FestivalSessionPhase.OPEN
-                || session.phase() == FestivalSessionPhase.MAIN_EVENT);
     }
 
     private static StardewFestivalShopOpenResult result(

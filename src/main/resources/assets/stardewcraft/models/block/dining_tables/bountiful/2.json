@@ -1,0 +1,97 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/dining_tables/bountiful/cloth",
+    "particle": "stardewcraft:block/dining_tables/bountiful/particle",
+    "salad": "stardewcraft:block/cooking/salad",
+    "triple_shot_espresso": "stardewcraft:block/cooking/triple_shot_espresso"
+  },
+  "elements": [
+    {
+      "name": "整幅桌面",
+      "from": [
+        0,
+        10.5,
+        0
+      ],
+      "to": [
+        16,
+        12.0,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            0.0,
+            3.0,
+            0.125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            0.1875,
+            3.0,
+            1.1875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.0625,
+            1.1875,
+            8.0625,
+            2.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "前长垂边",
+      "from": [
+        0,
+        2.25,
+        0
+      ],
+      "to": [
+        16,
+        10.5,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.125,
+            0.1875,
+            13.125,
+            0.875
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            2.25,
+            3.0,
+            2.9375
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.1875,
+            2.25,
+            8.1875,
+            2.3125
+          ]
+        }
+      }
+    }
+  ]
+}

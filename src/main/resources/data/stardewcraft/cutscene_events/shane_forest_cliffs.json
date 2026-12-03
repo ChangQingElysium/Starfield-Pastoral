@@ -1,0 +1,133 @@
+{
+  "id": "shane_forest_cliffs",
+  "legacy_ids": [
+    "3910975"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "forest",
+    "on_entry": true,
+    "area_min": [
+      -194,
+      50,
+      -12
+    ],
+    "area_max": [
+      -47,
+      74,
+      138
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "shane_forest_cliffs"
+    },
+    {
+      "type": "friendship",
+      "npc": "shane",
+      "min": 1500
+    },
+    {
+      "type": "saw_event",
+      "id": "3910674"
+    },
+    {
+      "type": "time",
+      "min": 900,
+      "max": 2000
+    },
+    {
+      "type": "weather",
+      "weather": "raining"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 9},
+    {"cmd": "scene_location", "x": -116.5, "y": 64, "z": 130.5, "visible_blocks": [[-118, 63, 135], [-118, 60, 136]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "x": -117.35, "y": 64, "z": 134.59, "facing": 14},
+    {"cmd": "animate", "actor": "shane", "anim": "ranch_floor", "loop": true},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -116.57, "y": 64, "z": 128.9, "facing": 0},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/fallen_can", "x": -118.02, "y": 63.5938, "z": 134.14, "yaw": 22, "scale": 1},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/fallen_can", "x": -116.52, "y": 63.5938, "z": 135.03, "yaw": 115, "scale": 1},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -116.57, "y": 63.625, "z": 134.2, "yaw": 7, "scale": 1},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.65, "y": 63.6925, "z": 133.78, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.65, "y": 63.6925, "z": 133.951, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.479, "y": 63.6925, "z": 133.78, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.479, "y": 63.6925, "z": 133.951, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.308, "y": 63.6925, "z": 133.78, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.308, "y": 63.6925, "z": 133.951, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/fallen_can", "x": -118.1, "y": 63.6344, "z": 133.9, "yaw": 34, "scale": 0.9},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -116.03, "y": 63.6925, "z": 135.23, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -116.03, "y": 63.6925, "z": 135.401, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -115.859, "y": 63.6925, "z": 135.23, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -115.859, "y": 63.6925, "z": 135.401, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -115.688, "y": 63.6925, "z": 135.23, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -115.688, "y": 63.6925, "z": 135.401, "yaw": 0, "scale": 0.82},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/fallen_can", "x": -115.48, "y": 63.6344, "z": 135.35, "yaw": 34, "scale": 0.9},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/shane/pier_can", "x": -118.44, "y": 63.685, "z": 135.18, "yaw": -12, "scale": 0.84},
+    {"cmd": "camera", "x": -120, "y": 66.04, "z": 137.72, "yaw": -150.8, "pitch": 26.33, "relative": false},
+    {"cmd": "music", "track": "MUSIC_ECHOS"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "move_actor", "actor": "farmer", "x": -116.85, "y": 64, "z": 133.17, "ticks": 44, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "shane"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.greet"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -72, "relative": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "camera", "x": -114.7, "y": 65.3, "z": 136.77, "yaw": 139.53, "pitch": 29.91, "relative": false},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.life"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "shane"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.why"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "question", "text": "", "skip_default_branch": false, "choices": [{"text": "event.shane.six.option1", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.reply1"}]}, {"text": "event.shane.six.option2", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.reply2"}]}, {"text": "event.shane.six.option3", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.reply3"}]}, {"text": "event.shane.six.option4", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.reply4"}]}]},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.name"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -64, "relative": true},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.shane.six.hospital"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "shane"},
+    {"cmd": "jump", "actor": "farmer", "visual_height": 0.16},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "fade", "mode": "out", "ticks": 16},
+    {"cmd": "stop_music"},
+    {"cmd": "remove_actor", "actor": "shane"},
+    {"cmd": "remove_actor", "actor": "farmer"},
+    {"cmd": "camera", "action": "reset"},
+    {"cmd": "scene_location", "x": 23.65, "y": 43, "z": -14.625, "visible_blocks": [[22, 43, -15], [22, 43, -16]]},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "x": 22.5, "y": 43, "z": -14.56, "facing": 0},
+    {"cmd": "animate", "actor": "shane", "anim": "clinic_rest", "loop": true},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:decor/common/bed_1_occupied_quilt", "x": 22.5, "y": 43.035, "z": -14.5, "yaw": 180, "scale": 1},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 23.72, "y": 43, "z": -14.46, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 23.91, "y": 43, "z": -15.77, "facing": 0},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "harvey"},
+    {"cmd": "camera", "x": 22.17, "y": 44.04, "z": -12.21, "yaw": -163.98, "pitch": 27.48, "relative": false},
+    {"cmd": "music", "track": "MUSIC_HOSPITAL_AMBIENT"},
+    {"cmd": "fade", "mode": "in", "ticks": 15},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.shane.six.stabilized"},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "shane"},
+    {"cmd": "emote", "actor": "harvey", "emote": "sad"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.shane.six.treatment"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "shane"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.shane.six.hope"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "stop_music"},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

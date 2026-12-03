@@ -1,134 +1,173 @@
 {
+  "DesertFestival_1": {
+    "610": "manorhouse @lewis_manorhouse_living 0",
+    "800": "desert @desert_festival_visit_lewis_day1 2 dialogue:source:Strings/1_6_Strings:DesertFestival_Lewis",
+    "2500": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+  },
+  "DesertFestival_2": {
+    "610": "manorhouse @lewis_manorhouse_living 0",
+    "800": "desert @desert_festival_visit_lewis_day2 3 dialogue:source:Strings/1_6_Strings:DesertFestival_Lewis2",
+    "2400": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+  },
+  "DesertFestival_3": {
+    "610": "manorhouse @lewis_manorhouse_living 0",
+    "800": "desert @desert_festival_visit_lewis_day3 2 dialogue:source:Strings/1_6_Strings:DesertFestival_Lewis3",
+    "2500": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+  },
   "npc_id": "lewis",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
+  "winter_16": {
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "town @lewis_garden_approach 0",
+    "1040": "town @lewis_towngarden 3 lewis_garden",
+    "1140": "town @lewis_clinic_tree 2",
+    "1400": "town @lewis_pierre_front 0",
+    "1620": "beach @night_market_day2_lewis 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.lewis",
+    "2300": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
+  },
+  "fall_9": {
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1030": "hospital @jodi_clinic_wait 0",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.lewis.fall_9.000",
+    "1700": "saloon @lewis_saloon_drink 3 lewis_drink",
+    "2100": "animalshop @lewis_ranch_bedside 3"
+  },
   "GreenRain": {
     "0": "saloon @lewis_saloon_seat 2"
   },
   "rain": {
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "manorhouse @lewis_manorhouse_living 2",
-    "1400": "saloon @lewis_saloon_seat 2 lewis_drink",
-    "1950": "manorhouse @lewis_manorhouse_living 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "1400": "saloon @lewis_saloon_seat 0",
+    "1950": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "tuesday": {
     "_note": "Tuesday: garden, visit Pierre, home",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
-    "1140": "seedshop @lewis_seedshop_visit 0",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2100": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "town @lewis_garden_approach 0",
+    "1040": "town @lewis_towngarden 3 lewis_garden",
+    "1140": "seedshop @lewis_seedshop_visit 0 dialogue:stardewcraft.npc.schedule.lewis.tue.000",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2100": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "friday": {
     "_note": "Friday: garden, town walk, saloon",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
-    "1140": "town @lewis_town_bench 3",
-    "1400": "town @lewis_town_statue 3",
-    "1700": "saloon @lewis_saloon_seat 2 lewis_drink",
-    "2300": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "town @lewis_garden_approach 0",
+    "1040": "town @lewis_towngarden 3 lewis_garden",
+    "1140": "town @lewis_clinic_tree 2",
+    "1400": "town @lewis_fountain_east 3",
+    "1700": "saloon @lewis_saloon_drink 3 lewis_drink",
+    "2300": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "1": {
     "_note": "Day 1: visit fish shop",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "fishshop @lewis_fishshop_visit 2",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2100": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "fishshop @lewis_fishshop_visit 3 dialogue:stardewcraft.npc.schedule.lewis.1.000",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2100": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "3": {
     "_note": "Day 3: visit Marnie's ranch",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "animalshop @lewis_animalshop_visit 0",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2100": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "animalshop @lewis_animalshop_visit 0 dialogue:stardewcraft.npc.schedule.lewis.3.000",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2100": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "24": {
     "_goto": "3"
   },
   "6": {
     "_note": "Day 6: blacksmith -> museum inspection",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "blacksmith @lewis_blacksmith_visit 0",
-    "1300": "archaeologyhouse @lewis_museum_visit 0",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2100": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "blacksmith @lewis_blacksmith_visit 0 dialogue:stardewcraft.npc.schedule.lewis.6.000",
+    "1300": "archaeologyhouse @lewis_museum_visit 0 dialogue:stardewcraft.npc.schedule.lewis.6.001",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2100": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "20": {
     "_goto": "6"
   },
   "15": {
     "_note": "Day 15: visit science house",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "sciencehouse @lewis_sciencehouse_visit 0",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2100": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "sciencehouse @lewis_sciencehouse_visit 0 dialogue:stardewcraft.npc.schedule.lewis.15.000",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2100": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "spring": {
-    "_note": "Spring: garden, community center inspection",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "900": "town @lewis_towngarden 0 lewis_garden",
-    "1040": "communitycenter @lewis_communitycenter_stay 0",
-    "1830": "manorhouse @lewis_manorhouse_evening 2",
-    "2300": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
-  },
-  "summer": {
-    "_note": "Summer: garden, home afternoon",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
-  },
-  "fall": {
-    "_goto": "summer"
-  },
-  "winter": {
-    "_note": "Winter: shorter outdoor, more indoor",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "_condition": "EVENT_SEEN 191393",
+    "_fallback": "default",
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "900": "town @lewis_garden_approach 0",
+    "940": "town @lewis_towngarden 3 lewis_garden",
+    "1040": "communitycenter_restored @lewis_center_safe 3",
+    "1400": "communitycenter_restored @lewis_center_desk_front 3",
+    "1440": "communitycenter_restored @lewis_center_desk_back 1",
+    "1600": "communitycenter_restored @lewis_center_bulletin 0",
+    "1700": "communitycenter_restored @lewis_center_hearth 3",
+    "1830": "manorhouse @lewis_manorhouse_evening 0",
+    "2300": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "summer_sunday": {
     "_note": "Summer Sunday: garden then beach",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "town @lewis_garden_approach 0",
+    "1040": "town @lewis_towngarden 3 lewis_garden",
     "1140": "beach @lewis_beach_stay 2",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2000": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2000": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "fall_sunday": {
     "_note": "Fall Sunday: garden then forest",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "930": "town @lewis_towngarden 0 lewis_garden",
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "930": "town @lewis_garden_approach 0",
+    "1020": "town @lewis_towngarden 3 lewis_garden",
     "1110": "forest @lewis_forest_stay 2",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2000": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2000": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "winter_sunday": {
     "_note": "Winter Sunday: museum visit",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "900": "manorhouse @lewis_manorhouse_living 2",
-    "1100": "archaeologyhouse @lewis_museum_visit 0",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2000": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "900": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "1100": "archaeologyhouse @lewis_museum_east_shelf 3",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2000": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   },
   "default": {
     "_note": "Default: garden, town walk, home",
-    "800": "manorhouse @lewis_manorhouse_living 2",
-    "1000": "town @lewis_towngarden 0 lewis_garden",
-    "1140": "town @lewis_town_bench 3",
-    "1400": "town @lewis_town_plaza 2",
-    "1600": "manorhouse @lewis_manorhouse_living 2",
-    "2000": "manorhouse @lewis_manorhouse_evening 2",
-    "2200": "manorhouse @lewis_manorhouse_bedroom 2 lewis_sleep"
+    "600": "manorhouse @lewis_manorhouse_living 0",
+    "800": "manorhouse @lewis_manorhouse_living 0",
+    "1000": "town @lewis_garden_approach 0",
+    "1040": "town @lewis_towngarden 3 lewis_garden",
+    "1140": "town @lewis_clinic_tree 2",
+    "1400": "town @lewis_pierre_front 0",
+    "1600": "manorhouse @lewis_kitchen_walk 0 square_5_1_0",
+    "2000": "manorhouse @lewis_manorhouse_evening 0",
+    "2200": "manorhouse @lewis_manorhouse_bedroom 1 lewis_sleep"
   }
 }

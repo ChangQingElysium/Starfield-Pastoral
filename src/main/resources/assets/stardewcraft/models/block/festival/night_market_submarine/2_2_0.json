@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+  },
+  "children": {
+    "deck_39_0": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          0.1875,
+          -0.435031944
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            0.0,
+            7.0,
+            1.039488896
+          ],
+          "to": [
+            16.0,
+            9.0,
+            14.960511104
+          ],
+          "faces": {
+            "north": {
+              "texture": "#shell",
+              "uv": [
+                8.015625,
+                0.71875,
+                8.265625,
+                0.75
+              ]
+            },
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                8.546875,
+                0.71875,
+                8.796875,
+                0.9375
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                8.8125,
+                0.9375,
+                9.0625,
+                1.15625
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "deck_39_1": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "shell": "stardewcraft:block/festival/night_market_submarine/shell",
+        "particle": "stardewcraft:block/festival/night_market_submarine/enamel"
+      },
+      "transform": {
+        "origin": "center",
+        "rotation": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "translation": [
+          0.0,
+          0.1875,
+          0.435031944
+        ]
+      },
+      "elements": [
+        {
+          "from": [
+            0.0,
+            7.0,
+            1.039488896
+          ],
+          "to": [
+            16.0,
+            9.0,
+            14.960511104
+          ],
+          "faces": {
+            "south": {
+              "texture": "#shell",
+              "uv": [
+                8.28125,
+                0.71875,
+                8.53125,
+                0.75
+              ]
+            },
+            "up": {
+              "texture": "#shell",
+              "uv": [
+                8.546875,
+                0.9375,
+                8.796875,
+                1.15625
+              ]
+            },
+            "down": {
+              "texture": "#shell",
+              "uv": [
+                8.8125,
+                0.71875,
+                9.0625,
+                0.9375
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

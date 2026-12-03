@@ -10,7 +10,12 @@ import java.util.Map;
 
 /** Compiles both legacy schedule strings and structured data into immutable ordered tasks. */
 public final class NpcScheduleCompiler {
-    public record Node(int time,String location,String point,int tileX,int tileY,int facing,String behavior,int index) {}
+    public record Node(int time,String location,String point,int tileX,int tileY,int facing,String behavior,int index,
+                       int spouseArrivalWalkTicks) {
+        public Node(int time,String location,String point,int tileX,int tileY,int facing,String behavior,int index) {
+            this(time,location,point,tileX,tileY,facing,behavior,index,0);
+        }
+    }
     private NpcScheduleCompiler() {}
 
     public static Map<String,List<Node>> compile(JsonObject root) {
@@ -19,36 +24,73 @@ public final class NpcScheduleCompiler {
         Map<String,List<Node>> result=new LinkedHashMap<>();
         for (var day:root.entrySet()) {
             if (day.getKey().startsWith("_") || !day.getValue().isJsonObject()) continue;
-            List<Map.Entry<String,JsonElement>> entries=day.getValue().getAsJsonObject().entrySet().stream()
-                    .filter(e->!e.getKey().startsWith("_"))
-                    .sorted(Comparator.comparingInt(e->time(e.getKey()))).toList();
-            List<Node> nodes=new ArrayList<>();
-            String previous="";
-            for (var entry:entries) {
-                int checkpoint=time(entry.getKey());
-                if (checkpoint<0) throw new IllegalArgumentException("Invalid schedule time " + day.getKey()+"/"+entry.getKey());
-                Node node=parse(checkpoint,entry.getValue(),previous,nodes.size());
-                nodes.add(node); previous=node.location();
-            }
-            result.put(day.getKey(),List.copyOf(nodes));
+            result.put(day.getKey(), compileDay(day.getKey(), day.getValue().getAsJsonObject()));
         }
         return Map.copyOf(result);
     }
 
+    /** Compile the selected day's timed entries after the full schedule has resolved its branches. */
+    public static List<Node> compileDay(String name, JsonObject day) {
+        List<Map.Entry<String,JsonElement>> entries=day.entrySet().stream()
+                .filter(e->!e.getKey().startsWith("_"))
+                .sorted(Comparator.comparingInt(e->time(e.getKey()))).toList();
+        var arrivalWalks = day.getAsJsonObject("_spouse_arrival_walk_ticks");
+        if (arrivalWalks != null) for (var entry : arrivalWalks.entrySet()) {
+            if (time(entry.getKey()) < 0 || !day.has(entry.getKey()) || !entry.getValue().isJsonPrimitive()
+                    || !entry.getValue().getAsJsonPrimitive().isNumber() || entry.getValue().getAsBigDecimal().intValueExact() <= 0)
+                throw new IllegalArgumentException("Invalid spouse arrival walk " + name + "/" + entry.getKey());
+        }
+        List<Node> nodes=new ArrayList<>();
+        String previous="";
+        for (var entry:entries) {
+            int checkpoint=time(entry.getKey());
+            if (checkpoint<0) throw new IllegalArgumentException("Invalid schedule time " + name+"/"+entry.getKey());
+            Node node=parse(checkpoint,entry.getValue(),previous,nodes.size());
+            if (arrivalWalks != null && arrivalWalks.has(entry.getKey())) {
+                node = new Node(node.time(),node.location(),node.point(),node.tileX(),node.tileY(),node.facing(),
+                        node.behavior(),node.index(),arrivalWalks.get(entry.getKey()).getAsInt());
+            }
+            nodes.add(node); previous=node.location();
+        }
+        return List.copyOf(nodes);
+    }
+
     private static void validateGoto(JsonObject root) {
-        for (String key:root.keySet()) {
-            if (key.startsWith("_") || !root.get(key).isJsonObject()) continue;
-            var visited=new java.util.HashSet<String>();
-            String next=key;
-            while (next!=null) {
-                String requested=next;
-                next=root.keySet().stream().filter(k->k.equalsIgnoreCase(requested)).findFirst().orElse(null);
-                if (next==null || !root.get(next).isJsonObject()) throw new IllegalArgumentException("Missing GOTO: "+requested);
-                if (!visited.add(next.toLowerCase(java.util.Locale.ROOT))) throw new IllegalArgumentException("Schedule GOTO cycle: "+key);
-                var day=root.getAsJsonObject(next);
-                next=day.has("_goto") ? day.get("_goto").getAsString() : null;
+        for (String season : List.of("spring", "summer", "fall", "winter")) {
+            var checked = new java.util.HashSet<String>();
+            for (var entry : root.entrySet()) {
+                if (!entry.getKey().startsWith("_") && entry.getValue().isJsonObject()) {
+                    validateRoute(root, entry.getKey(), season, checked, new java.util.HashSet<>());
+                }
             }
         }
+    }
+
+    private static void validateRoute(JsonObject root, String key, String season,
+                                      java.util.Set<String> checked, java.util.Set<String> visiting) {
+        if (checked.contains(key)) return;
+        if (!visiting.add(key)) throw new IllegalArgumentException("Schedule GOTO cycle: " + key);
+        var day = root.getAsJsonObject(key);
+        for (String field : List.of("_goto", "_fallback")) {
+            if (!day.has(field)) continue;
+            String target = routeTarget(root, day.get(field).getAsString(), season);
+            if (target == null) throw new IllegalArgumentException("Missing GOTO: " + day.get(field));
+            validateRoute(root, target, season, checked, visiting);
+        }
+        visiting.remove(key);
+        checked.add(key);
+    }
+
+    /** Source GOTO season falls back to spring when that season has no explicit entry. */
+    public static String routeTarget(JsonObject root, String rawTarget, String season) {
+        String target = rawTarget.trim();
+        if ("season".equalsIgnoreCase(target)) {
+            target = root.keySet().stream().anyMatch(season::equalsIgnoreCase) ? season : "spring";
+        }
+        for (var entry : root.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(target) && entry.getValue().isJsonObject()) return entry.getKey();
+        }
+        return null;
     }
 
     public static int time(String key) {
@@ -84,7 +126,15 @@ public final class NpcScheduleCompiler {
             if (parts.length-i<3) throw new IllegalArgumentException("Invalid schedule target: " + value);
             x=Integer.parseInt(parts[i++]); y=Integer.parseInt(parts[i++]); facing=Integer.parseInt(parts[i++]);
         }
-        String behavior=i<parts.length?parts[i]:"";
+        String behavior = "";
+        var dialogue = new java.util.StringJoiner(" ");
+        for (; i<parts.length; i++) {
+            String token = parts[i];
+            if (token.startsWith("dialogue:")) dialogue.add(token);
+            else if (behavior.isEmpty()) behavior = token;
+        }
+        // Runtime activity and square-walk lookups both read the leading behavior token.
+        if (dialogue.length() > 0) behavior = behavior.isEmpty() ? dialogue.toString() : behavior + " " + dialogue;
         return node(time,location,point,x,y,facing,behavior,index);
     }
 

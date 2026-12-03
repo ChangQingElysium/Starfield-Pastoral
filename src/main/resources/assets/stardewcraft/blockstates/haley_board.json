@@ -1,0 +1,164 @@
+{
+  "variants": {
+    "cell=0,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/0",
+      "y": 0
+    },
+    "cell=0,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/0",
+      "y": 90
+    },
+    "cell=0,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/0",
+      "y": 180
+    },
+    "cell=0,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/0",
+      "y": 270
+    },
+    "cell=1,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/1",
+      "y": 0
+    },
+    "cell=1,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/1",
+      "y": 90
+    },
+    "cell=1,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/1",
+      "y": 180
+    },
+    "cell=1,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/1",
+      "y": 270
+    },
+    "cell=2,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/2",
+      "y": 0
+    },
+    "cell=2,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/2",
+      "y": 90
+    },
+    "cell=2,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/2",
+      "y": 180
+    },
+    "cell=2,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/2",
+      "y": 270
+    },
+    "cell=3,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/3",
+      "y": 0
+    },
+    "cell=3,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/3",
+      "y": 90
+    },
+    "cell=3,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/3",
+      "y": 180
+    },
+    "cell=3,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/3",
+      "y": 270
+    },
+    "cell=4,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=4,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=4,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=4,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    },
+    "cell=5,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=5,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=5,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=5,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    },
+    "cell=6,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=6,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=6,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=6,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    },
+    "cell=7,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=7,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=7,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=7,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    },
+    "cell=8,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=8,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=8,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=8,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    },
+    "cell=9,facing=north": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 0
+    },
+    "cell=9,facing=east": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 90
+    },
+    "cell=9,facing=south": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 180
+    },
+    "cell=9,facing=west": {
+      "model": "stardewcraft:block/farmhouse/haley_board/empty",
+      "y": 270
+    }
+  }
+}

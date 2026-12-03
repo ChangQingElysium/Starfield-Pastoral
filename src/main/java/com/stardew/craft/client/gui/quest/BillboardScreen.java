@@ -19,6 +19,8 @@ import com.stardew.craft.quest.network.AcceptQuestPayload;
 import com.stardew.craft.quest.network.ClientQuestData;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -70,6 +72,18 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
     public enum Mode { CALENDAR, DAILY_QUEST }
 
     private final Mode mode;
+    private Map<Integer, List<Component>> weddings = Map.of();
+    private static final ResourceLocation WEDDING_ICONS = gui("cursors2");
+
+    public void setWeddings(List<com.stardew.craft.network.payload.WeddingCalendarPayload.Entry> entries) {
+        var dates = new HashMap<Integer, List<Component>>();
+        for (var wedding : entries) {
+            dates.computeIfAbsent(wedding.day(), day -> new ArrayList<>()).add(Component.translatable(
+                    "stardewcraft.marriage.calendar", wedding.farmer(),
+                    wedding.playerPartner() ? wedding.partnerName() : com.stardew.craft.client.NpcDisplayNames.translated(wedding.partnerName())));
+        }
+        weddings = dates;
+    }
     private int windowX, windowY, windowW, windowH;
     private float s4;
     private int closeX, closeY, closeW2, closeH2;
@@ -129,11 +143,11 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
 
         // SDV sizes this button from the localized label, not as a fixed
         // 128-pixel-wide panel: text bounds + 24 screen pixels of padding.
-        Component acceptText = Component.translatable("gui.stardewcraft.billboard.accept")
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
+        Component acceptText = Component.translatable("gui.stardewcraft.billboard.accept");
+        Font dialogueFont = StardewFonts.dialogue();
         int buttonPadding = Math.max(6, Math.round(24 * s4 / 4));
-        acceptW2 = font.width(acceptText) + buttonPadding;
-        acceptH2 = StardewFonts.lineHeight(font) + buttonPadding;
+        acceptW2 = dialogueFont.width(acceptText) + buttonPadding;
+        acceptH2 = StardewFonts.lineHeight(dialogueFont) + buttonPadding;
         acceptX = windowX + windowW / 2 - acceptW2 / 2;
         acceptY = windowY + windowH - Math.round(32 * s4);
     }
@@ -165,7 +179,8 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
             ? "gui.stardewcraft.billboard.hint.right_for_quests"
             : "gui.stardewcraft.billboard.hint.left_for_calendar");
         int hintY = windowY + windowH + Math.max(5, Math.round(4 * s4));
-        g.drawString(font, hint, width / 2 - font.width(hint) / 2, hintY, 0xFFE2C89D, false);
+        Font smallFont = StardewFonts.small();
+        g.drawString(smallFont, hint, width / 2 - smallFont.width(hint) / 2, hintY, 0xFFE2C89D, false);
     }
 
     /**
@@ -198,13 +213,12 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
         int seasonY = windowY + Math.round(80 * s4 / 4);
         int yearX = windowX + Math.round(448 * s4 / 4);
 
-        Component seasonLabel = Component.translatable("stardewcraft.season." + currentSeason)
-            .withStyle(net.minecraft.ChatFormatting.BOLD);
+        Component seasonLabel = Component.translatable("stardewcraft.season." + currentSeason);
         Component yearLabel = Component.translatable("stardewcraft.gui.billboard.year",
-            StardewTimeHud.getClientTimeCache().getCurrentYear())
-            .withStyle(net.minecraft.ChatFormatting.BOLD);
-        g.drawString(font, seasonLabel, seasonX, seasonY, TEXT_COLOR, false);
-        g.drawString(font, yearLabel, yearX, seasonY, TEXT_COLOR, false);
+            StardewTimeHud.getClientTimeCache().getCurrentYear());
+        Font dialogueFont = StardewFonts.dialogue();
+        g.drawString(dialogueFont, seasonLabel, seasonX, seasonY, TEXT_COLOR, false);
+        g.drawString(dialogueFont, yearLabel, yearX, seasonY, TEXT_COLOR, false);
 
         // ── 日格参数（SDV pixel-perfect） ──
         // SDV: cell bounds.X = xPos + 152 + col*128 screen px. 我们用 s4 = (4 / guiScale)
@@ -261,6 +275,11 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
                     103, 2, 10, 11, CURSORS_1_6_TEXTURE_W, CURSORS_1_6_TEXTURE_H, false);
             }
 
+            if (weddings.containsKey(day)) {
+                g.blit(WEDDING_ICONS, cx + cellSize - Math.round(14 * s4), cy - Math.round(3 * s4),
+                        Math.round(16 * s4), Math.round(14 * s4), 112f, 32f, 16, 14, 256, 320);
+            }
+
             // ── 每日任务完成星标（本模组扩展，SDV 无此功能） ──
             if (ClientQuestData.isDailyQuestCompletedOnDay(day)) {
                 int starX = cx + cellSize - Math.round(STAR_W * s4) - Math.round(s4 / 4);
@@ -286,7 +305,7 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
         for (int day = 1; day <= 28; day++) {
             String bNpc = birthdaysByDay.get(day);
             List<CalendarFestivalEvent> festivalEvents = festivalsByDay.getOrDefault(day, List.of());
-            if (bNpc == null && festivalEvents.isEmpty()) continue;
+            if (bNpc == null && festivalEvents.isEmpty() && !weddings.containsKey(day)) continue;
             int idx = day - 1;
             int col = idx % GRID_COLS;
             int row = idx / GRID_COLS;
@@ -304,6 +323,7 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
                     lines.add(Component.translatable("stardewcraft.gui.billboard.birthday_tooltip",
                         Component.translatable("entity.stardewcraft.npc." + bNpc)));
                 }
+                lines.addAll(weddings.getOrDefault(day, List.of()));
                 g.renderTooltip(font, lines, java.util.Optional.empty(), mouseX, mouseY);
                 break;
             }
@@ -326,7 +346,9 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
             JsonObject birthdays = root.getAsJsonObject("birthdays");
             for (Map.Entry<String, JsonElement> entry : birthdays.entrySet()) {
                 if (!entry.getValue().isJsonObject()) continue;
+                if ("leo".equals(entry.getKey()) && !ClientPlayerDataCache.hasMailFlag("addedParrotBoy")) continue;
                 JsonObject bd = entry.getValue().getAsJsonObject();
+                if (bd.has("min_year") && StardewTimeHud.getClientTimeCache().getCurrentYear() < bd.get("min_year").getAsInt()) continue;
                 String bdSeason = bd.has("season") ? bd.get("season").getAsString().toLowerCase() : "";
                 int bdDay = bd.has("day") ? bd.get("day").getAsInt() : -1;
                 if (bdSeason.equals(season) && bdDay >= 1 && bdDay <= 28) {
@@ -439,9 +461,14 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
             // SDV: (xPos+384, yPos+320) screen px = SDV (96, 80) from window corner
             int nothingX = windowX + Math.round(384 * s4 / 4);
             int nothingY = windowY + Math.round(320 * s4 / 4);
-            Component nothing = Component.translatable("gui.stardewcraft.billboard.no_quest")
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
-            g.drawString(font, nothing, nothingX, nothingY, TEXT_COLOR, false);
+            Component nothing = Component.translatable("gui.stardewcraft.billboard.no_quest");
+            Font nothingFont = StardewFonts.dialogue();
+            int nothingMaxW = windowX + windowW - Math.round(16 * s4) - nothingX;
+            int nothingLine = StardewFonts.lineHeight(nothingFont);
+            for (FormattedCharSequence line : nothingFont.split(nothing, Math.max(1, nothingMaxW))) {
+                g.drawString(nothingFont, line, nothingX, nothingY, TEXT_COLOR, false);
+                nothingY += nothingLine;
+            }
             drawStars(g, 0);
             return;
         }
@@ -455,37 +482,47 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
         int descX = windowX + Math.round(352 * s4 / 4);
         int descY = windowY + Math.round(256 * s4 / 4);
         int descW = Math.round(640 * s4 / 4);   // SDV wrap 640 screen px
-        List<FormattedCharSequence> descLines = font.split(daily.getDescriptionComponent(), descW);
+        // SDV Billboard.cs:471: dialogueFont (smallFont for Korean). The objective/reward lines are ours;
+        // when the native-size dialogue font would run into the accept button, use smallFont for the block.
+        Component rewardLine = daily.hasMoneyReward()
+            ? Component.translatable("gui.stardewcraft.quest_log.reward")
+                .append(Component.literal(": " + daily.getMoneyReward() + "g"))
+            : null;
+        int descBottom = acceptY - Math.round(4 * s4 / 4);
+        Font descFont = koreanLanguage() ? StardewFonts.small() : StardewFonts.dialogue();
+        if (dailyBlockHeight(descFont, daily, rewardLine, descW) > descBottom - descY) {
+            descFont = StardewFonts.small();
+        }
+        int descLine = StardewFonts.lineHeight(descFont);
+        List<FormattedCharSequence> descLines = descFont.split(daily.getDescriptionComponent(), descW);
         for (FormattedCharSequence line : descLines) {
-            g.drawString(font, line, descX, descY, TEXT_COLOR, false);
-            descY += StardewFonts.lineHeight(font) + 2;
+            g.drawString(descFont, line, descX, descY, TEXT_COLOR, false);
+            descY += descLine;
         }
 
         // 进度（非原版 Billboard 标准 — 原版在 QuestLog 显示目标，但我们让玩家能直接在公告栏看进度）
         descY += Math.round(8 * s4 / 4);
         for (Component obj : daily.getObjectiveComponents()) {
-            Component line = Component.literal("> ").append(obj)
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
-            g.drawString(font, line, descX, descY, TEXT_COLOR, false);
-            descY += StardewFonts.lineHeight(font) + 2;
+            Component line = Component.literal("> ").append(obj);
+            for (FormattedCharSequence part : descFont.split(line, descW)) {
+                g.drawString(descFont, part, descX, descY, TEXT_COLOR, false);
+                descY += descLine;
+            }
         }
 
         // 奖励（非原版 Billboard，SDV 奖励在 questComplete 弹窗里显示 — 这里保留给玩家决策参考）
-        if (daily.hasMoneyReward()) {
+        if (rewardLine != null) {
             descY += Math.round(8 * s4 / 4);
-            Component rewardLine = Component.translatable("gui.stardewcraft.quest_log.reward")
-                .append(Component.literal(": " + daily.getMoneyReward() + "g"))
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
-            g.drawString(font, rewardLine, descX, descY, MONEY_COLOR, false);
+            g.drawString(descFont, rewardLine, descX, descY, MONEY_COLOR, false);
         }
 
         // ── 接受按钮（SDV 474-479） ──
         if (alreadyAccepted) {
-            Component accepted = Component.translatable("gui.stardewcraft.billboard.already_accepted")
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
+            Component accepted = Component.translatable("gui.stardewcraft.billboard.already_accepted");
+            Font acceptedFont = StardewFonts.dialogue();
             int acceptedCenterX = windowX + windowW / 2;
-            g.drawString(font, accepted, acceptedCenterX - font.width(accepted) / 2,
-                acceptY + acceptH2 / 2 - StardewFonts.lineHeight(font) / 2, 0xFF888888, false);
+            g.drawString(acceptedFont, accepted, acceptedCenterX - acceptedFont.width(accepted) / 2,
+                acceptY + acceptH2 / 2 - StardewFonts.lineHeight(acceptedFont) / 2, 0xFF888888, false);
         } else {
             boolean hov = isIn(mouseX, mouseY, acceptX, acceptY, acceptW2, acceptH2);
             // SDV: (scale>1 ? LightPink : White) — hover 时按钮染粉
@@ -495,11 +532,12 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
             if (hov) g.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
             // Keep every localized label centered inside its content-sized box.
-            Component acceptText = Component.translatable("gui.stardewcraft.billboard.accept")
-                .withStyle(net.minecraft.ChatFormatting.BOLD);
-            int textX = acceptX + (acceptW2 - font.width(acceptText)) / 2;
-            int textY = acceptY + acceptH2 / 2 - StardewFonts.lineHeight(font) / 2;
-            g.drawString(font, acceptText, textX, textY, TEXT_COLOR, false);
+            // SDV Billboard.cs:478: Utility.drawTextWithShadow(..., Game1.dialogueFont, ...).
+            Component acceptText = Component.translatable("gui.stardewcraft.billboard.accept");
+            Font acceptFont = StardewFonts.dialogue();
+            int textX = acceptX + (acceptW2 - acceptFont.width(acceptText)) / 2;
+            int textY = acceptY + acceptH2 / 2 - StardewFonts.lineHeight(acceptFont) / 2;
+            SdvUi.shadowed(g, acceptFont, acceptText, textX, textY, TEXT_COLOR);
         }
 
         // ── 累计星星（SDV 486-490：billboardQuestsDone % 3，每 3 连击奖励礼包） ──
@@ -512,6 +550,25 @@ public class BillboardScreen extends Screen implements com.stardew.craft.port.Po
      * 画累计星星 — SDV Billboard.cs:487-490。
      * 位置：(xPos + (18+12*j)*4, yPos + 36*4) screen px, source billboardTexture[140,397,10,11] scale 4.
      */
+    private static int dailyBlockHeight(Font descFont, StardewQuest daily, Component rewardLine, int descW) {
+        int line = StardewFonts.lineHeight(descFont);
+        int lines = descFont.split(daily.getDescriptionComponent(), descW).size();
+        for (Component obj : daily.getObjectiveComponents()) {
+            lines += descFont.split(Component.literal("> ").append(obj), descW).size();
+        }
+        int height = lines * line + 8;
+        if (rewardLine != null) {
+            height += 8 + line;
+        }
+        return height;
+    }
+
+    private static boolean koreanLanguage() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return mc != null && mc.getLanguageManager() != null
+            && mc.getLanguageManager().getSelected().startsWith("ko");
+    }
+
     private void drawStars(GuiGraphics g, int count) {
         int baseY = windowY + Math.round(36 * s4);      // SDV 36 SDV px = 144 screen px
         for (int j = 0; j < count; j++) {

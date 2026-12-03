@@ -202,6 +202,7 @@ public class TVScreen extends Screen implements com.stardew.craft.port.PortScree
     // ==================== Channel Selection Handler ====================
 
     private void selectChannel(int channel) {
+        if (data.signalLost()) channel = TVChannelData.CHANNEL_STATIC;
         this.selectedChannel = channel;
         this.phase = Phase.OPENING;
         this.transitioning = true;
@@ -232,8 +233,12 @@ public class TVScreen extends Screen implements com.stardew.craft.port.PortScree
                 fishingPages = buildFishingPages();
                 setCurrentText(Component.translatable("stardewcraft.tv.fishing.opening"));
                 break;
+            case TVChannelData.CHANNEL_STATIC:
+                setCurrentText(Component.literal("..................."));
+                break;
             case TVChannelData.CHANNEL_CURSED:
-                setCurrentText(Component.literal("............................"));
+                com.stardew.craft.client.sound.StardewMusicManager.stopForCutsceneSilence();
+                setCurrentText(Component.translatable("stardewcraft.tv.cursed_doll"));
                 break;
             default:
                 closeTV();
@@ -415,6 +420,8 @@ public class TVScreen extends Screen implements com.stardew.craft.port.PortScree
                 break;
 
             case TVChannelData.CHANNEL_CURSED:
+                com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                        new com.stardew.craft.network.payload.TVFinishCursedProgram(new BlockPos(data.blockX(), data.blockY(), data.blockZ())));
                 closeTV();
                 break;
 
@@ -427,6 +434,8 @@ public class TVScreen extends Screen implements com.stardew.craft.port.PortScree
     // ==================== Close ====================
 
     private void closeTV() {
+        if (selectedChannel == TVChannelData.CHANNEL_CURSED)
+            com.stardew.craft.client.sound.StardewMusicManager.releaseCutsceneOverride();
         phase = Phase.CLOSING;
         TVScreenOverlayRenderer.clearActiveTV();
         if (this.minecraft != null) {
@@ -548,11 +557,26 @@ public class TVScreen extends Screen implements com.stardew.craft.port.PortScree
         int textY = boxY + px(32);
         int wrapWidth = boxWidth - px(64);
 
-        // Word-wrap and render
+        // TV text goes through Game1.drawObjectDialogue -> DialogueBox, i.e. SpriteText. The native-size
+        // SpriteText is 4/3 of the original; pages written for the original box fall back to dialogueFont,
+        // then smallFont (chosen from the whole page so the font does not change while typing).
+        int textHeight = boxHeight - px(64);
+        net.minecraft.client.gui.Font textFont = StardewFonts.spriteText();
+        for (net.minecraft.client.gui.Font candidate : new net.minecraft.client.gui.Font[] {
+                StardewFonts.spriteText(), StardewFonts.dialogue(), StardewFonts.small()}) {
+            textFont = candidate;
+            if (candidate.split(Component.literal(currentText), wrapWidth).size()
+                    * StardewFonts.lineHeight(candidate) <= textHeight) {
+                break;
+            }
+        }
+        int color = textFont == StardewFonts.spriteText()
+                ? 0xFF000000 | StardewFonts.spriteTextDefaultRgb() : 0xFF5B2812;
+        int lineStep = StardewFonts.lineHeight(textFont);
         List<net.minecraft.util.FormattedCharSequence> lines =
-                this.font.split(Component.literal(visibleText), wrapWidth);
+                textFont.split(Component.literal(visibleText), wrapWidth);
         for (int i = 0; i < lines.size(); i++) {
-            graphics.drawString(this.font, lines.get(i), textX, textY + i * (StardewFonts.lineHeight(this.font) + 2), 0x5B2812, false);
+            graphics.drawString(textFont, lines.get(i), textX, textY + i * lineStep, color, false);
         }
     }
 

@@ -1,12 +1,18 @@
 package com.stardew.craft.interior.door;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.communitycenter.AbandonedJojaMart;
+import com.stardew.craft.communitycenter.CinemaAdmission;
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.event.InteriorPortalInteractionEvents;
-import com.stardew.craft.festival.FairFestivalService;
+import com.stardew.craft.festival.ActiveFestivalHandlers;
 import com.stardew.craft.interior.CrossDimensionTeleporter;
+import com.stardew.craft.festival.nightmarket.NightMarketMermaidService;
+import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
+import com.stardew.craft.interior.PamHouse;
 import com.stardew.craft.interior.door.TownDoorDefinitions.Definition;
 import com.stardew.craft.interior.door.TownDoorDefinitions.LegacyArea;
 import com.stardew.craft.player.PlayerDataManager;
@@ -43,11 +49,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import com.stardew.craft.gingerisland.VolcanoPassages;
+import com.stardew.craft.gingerisland.SoutheastBeachPassage;
+import com.stardew.craft.gingerisland.ProfessorCave;
+import com.stardew.craft.gingerisland.FieldOffice;
+import com.stardew.craft.gingerisland.QiWalnutRoom;
 
-/** Runtime for the fixed pregen town doors. Door blocks own lifetime; there are no portal entities or tickets. */
+/** Runtime for paired doors and their per-player cabin views. The door blocks own the lifetime. */
 public final class TownDoorRuntime {
     private static final double SYNC_RANGE = 32.0;
     private static final double KEEP_OPEN_RANGE = 16.0;
+    private static final net.minecraft.server.level.TicketType<BlockPos> CABIN_VIEW =
+            net.minecraft.server.level.TicketType.create("stardewcraft_cabin_threshold", BlockPos::compareTo, 30);
     private static final int NPC_HOLD_OPEN_TICKS = 40;
     private static final int QUIET_BLOCK_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Door transitions must reach both the client block map and the neighboring shape cache. */
@@ -56,10 +69,15 @@ public final class TownDoorRuntime {
 
     private final Map<Integer, PairState> pairs = new LinkedHashMap<>();
     private final Map<UUID, TownDoorNetwork.State> sentStates = new HashMap<>();
+    private static final Definition TREEHOUSE = TownDoorDefinitions.ALL.stream()
+            .filter(d -> d.name().equals("leo_treehouse")).findFirst().orElseThrow();
+    private final Map<BlockPos,PairState> islandTreehouses = new HashMap<>();
     private final Map<UUID, Integer> sequences = new HashMap<>();
 
-    private TownDoorRuntime() {
+    private TownDoorRuntime(ServerLevel level) {
+        if (level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return;
         for (Definition definition : TownDoorDefinitions.ALL) {
+            if (level.dimension() != ModDimensions.STARDEW_VALLEY && !definition.name().equals("leo_treehouse")) continue;
             pairs.put(definition.id(), new PairState(definition));
         }
     }
@@ -69,10 +87,16 @@ public final class TownDoorRuntime {
         MinecraftForge.EVENT_BUS.addListener(TownDoorRuntime::tick);
         MinecraftForge.EVENT_BUS.addListener(TownDoorRuntime::interact);
         MinecraftForge.EVENT_BUS.addListener(TownDoorRuntime::unload);
+        MinecraftForge.EVENT_BUS.addListener(CabinDoorViews::chunkSent);
+        MinecraftForge.EVENT_BUS.addListener(AbandonedJojaMart::chunkSent);
         MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> LEVELS.values().forEach(runtime -> {
+            if (event.getEntity() instanceof ServerPlayer player) CabinDoorViews.clear(player);
             runtime.sentStates.remove(event.getEntity().getUUID());
             runtime.sequences.remove(event.getEntity().getUUID());
         }));
+        MinecraftForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent event) -> {
+            if (event.getEntity() instanceof ServerPlayer player) CabinDoorViews.clear(player);
+        });
         if (FMLEnvironment.dist == Dist.CLIENT) com.stardew.craft.client.interior.TownDoorClient.register(bus);
         StardewCraft.LOGGER.info("[TOWN-DOOR] {} native doorway pairs enabled; no portal entity or external engine",
                 TownDoorDefinitions.ALL.size());
@@ -80,13 +104,108 @@ public final class TownDoorRuntime {
 
     private static void tick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(ModDimensions.STARDEW_VALLEY)) return;
-        TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, ignored -> new TownDoorRuntime());
+                || !VolcanoPassages.portalWorld(level) && level.dimension() != Level.OVERWORLD) return;
+        TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, TownDoorRuntime::new);
+        if (level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
+            runtime.tickTreehouses(level);
+        } else {
+            runtime.updatePamHouse(level);
+            if (level.dimension() == ModDimensions.STARDEW_VALLEY && level.getGameTime() % 5 == 0)
+                runtime.updateFarmhouses(level);
+        }
         for (PairState pair : runtime.pairs.values()) runtime.tickPair(level, pair);
         if (level.getGameTime() % 5 == 0) runtime.sync(level);
     }
 
+    private void updateFarmhouses(ServerLevel level) {
+        var active = new java.util.HashSet<Integer>();
+        for (var player : level.players()) {
+            for (var definition : nearbyHouses(player)) {
+                active.add(definition.id());
+                trackHouse(level, definition);
+                if (TownDoorDefinitions.isCabin(definition.id())) {
+                    var outside = com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors());
+                    var inside = com.stardew.craft.port.PortJava.getFirst(definition.insideDoors());
+                    var opposite = outside.closerToCenterThan(player.position(), SYNC_RANGE) ? inside : outside;
+                    if (!com.stardew.craft.interior.door.CabinDoorViews.contains(player, new net.minecraft.world.level.ChunkPos(opposite)))
+                        level.getChunkSource().addRegionTicket(CABIN_VIEW, new net.minecraft.world.level.ChunkPos(opposite), 1, opposite);
+                }
+            }
+        }
+        pairs.entrySet().removeIf(entry -> {
+            if (!TownDoorDefinitions.isFarmhouse(entry.getKey()) || active.contains(entry.getKey())) return false;
+            var pair = entry.getValue();
+            if (pair.open && chunksLoaded(level, pair.definition)) setOpen(level, pair, false);
+            return true;
+        });
+    }
+
+    private static List<Definition> nearbyHouses(ServerPlayer player) {
+        var houses = new ArrayList<>(com.stardew.craft.farm.CabinRoom.nearby(player));
+        var main = com.stardew.craft.farm.FarmhouseInterior.doorway(player);
+        if (main != null) houses.add(main);
+        return houses;
+    }
+
+    private void trackHouse(ServerLevel level, Definition definition) {
+        var old = pairs.get(definition.id());
+        if (old != null && old.definition.equals(definition)) return;
+        var pair = new PairState(definition);
+        if (old != null) {
+            if (old.open && chunksLoaded(level, old.definition) && validDoors(level, old.definition)) setOpen(level, old, false);
+            pair.revision = old.revision + 1;
+        }
+        pairs.put(definition.id(), pair);
+    }
+
+    private void tickTreehouses(ServerLevel level) {
+        var active = new java.util.HashSet<BlockPos>();
+        for (var player : level.players()) {
+            var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, player.blockPosition());
+            var here = player.position().subtract(Vec3.atLowerCornerOf(offset));
+            var mouth = TREEHOUSE.authoredConnection();
+            if (Math.min(here.distanceToSqr(mouth.inside()), here.distanceToSqr(mouth.outside())) > SYNC_RANGE * SYNC_RANGE) continue;
+            if (active.add(offset)) tickPair(level,islandTreehouses.computeIfAbsent(offset,
+                    key -> new PairState(TREEHOUSE.translated(key))));
+        }
+        islandTreehouses.entrySet().removeIf(entry -> {
+            if (active.contains(entry.getKey())) return false;
+            var pair = entry.getValue();
+            if (pair.open && chunksLoaded(level,pair.definition)) setOpen(level,pair,false);
+            return true;
+        });
+    }
+
+    private java.util.Collection<PairState> playerPairs(ServerPlayer player) {
+        if (player.level().dimension() != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return pairs.values();
+        var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(),player.blockPosition());
+        var pair = islandTreehouses.get(offset);
+        return pair == null ? List.of() : List.of(pair);
+    }
+
+    private void updatePamHouse(ServerLevel level) {
+        var definition = TownDoorDefinitions.PAM_HOUSE;
+        var current = pairs.get(definition.id());
+        if (current == null || current.definition == definition) return;
+        PamHouse.installIfReady(level);
+        if (!PamHouse.installed(level)) return;
+        if (current.prepared && current.open) setOpen(level, current, false);
+        var replacement = new PairState(definition);
+        replacement.revision = current.revision + 1;
+        pairs.put(definition.id(), replacement);
+    }
+
     private void tickPair(ServerLevel level, PairState pair) {
+        if (pair.definition.id() == TownDoorDefinitions.NIGHT_MARKET_SUBMARINE) {
+            boolean ready = chunksLoaded(level,pair.definition) && NightMarketSubmarineService.installed(level)
+                    && com.stardew.craft.festival.FestivalService.isPassiveVenuePresent(level,"NightMarket");
+            boolean open = ready && NightMarketSubmarineService.docked(level);
+            if (ready != pair.prepared || open != pair.open) pair.revision++;
+            pair.prepared = ready;
+            pair.open = open;
+            if (ready) NightMarketSubmarineService.updateHatches(level,open);
+            return;
+        }
         boolean playerNearby = level.players().stream().anyMatch(player -> nearby(player, pair.connection, SYNC_RANGE));
         boolean npcHoldingOpen = pair.npcHoldOpenUntil >= level.getGameTime();
         if (!playerNearby && !npcHoldingOpen) {
@@ -114,6 +233,12 @@ public final class TownDoorRuntime {
             pair.revision++;
             return;
         }
+        if (TownDoorDefinitions.isFarmhouse(pair.definition.id())) updateFarmhousePower(level, pair);
+        if (pair.definition.name().equals("leo_treehouse") && !pair.open
+                && level.players().stream().anyMatch(player -> nearby(player, pair.connection, 4)
+                        && canTraverse(player, pair, true))) setOpen(level, pair, true);
+        if (pair.open && QiWalnutRoom.ENTER.equals(pair.definition.enterTarget())
+                && QiWalnutRoom.closedReason(level) != null) setOpen(level, pair, false);
         if (pair.open && !npcHoldingOpen
                 && level.players().stream().noneMatch(player -> nearby(player, pair.connection, KEEP_OPEN_RANGE))) {
             setOpen(level, pair, false);
@@ -130,6 +255,40 @@ public final class TownDoorRuntime {
         }
     }
 
+    private void updateFarmhousePower(ServerLevel level, PairState pair) {
+        BlockPos outside = com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors());
+        BlockPos inside = com.stardew.craft.port.PortJava.getFirst(pair.definition.insideDoors());
+        boolean outsidePowered = doorPowered(level, outside);
+        boolean insidePowered = doorPowered(level, inside);
+        long now = level.getGameTime();
+        if (outsidePowered || insidePowered) {
+            // Only admit a signal on a side a nearby player is allowed to open.
+            boolean allowed = level.players().stream().anyMatch(player ->
+                    outsidePowered && outside.closerToCenterThan(player.position(), KEEP_OPEN_RANGE)
+                            && authorizeOpen(player, pair, true, false)
+                    || insidePowered && inside.closerToCenterThan(player.position(), KEEP_OPEN_RANGE)
+                            && authorizeOpen(player, pair, false, false));
+            if (allowed) {
+                pair.powerHoldUntil = now + 6;
+                if (!pair.open || pair.pendingClose) {
+                    setOpen(level, pair, true);
+                    sync(level);
+                }
+                return;
+            }
+        }
+        if (pair.powerHoldUntil != Long.MIN_VALUE && now >= pair.powerHoldUntil
+                && now > pair.npcHoldOpenUntil) {
+            pair.powerHoldUntil = Long.MIN_VALUE;
+            setOpen(level, pair, false);
+            sync(level);
+        }
+    }
+
+    private static boolean doorPowered(ServerLevel level, BlockPos lower) {
+        return level.hasNeighborSignal(lower) || level.hasNeighborSignal(lower.above());
+    }
+
     private static boolean chunksLoaded(ServerLevel level, Definition definition) {
         for (BlockPos pos : concat(definition.outsideDoors(), definition.insideDoors())) {
             if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) return false;
@@ -143,15 +302,46 @@ public final class TownDoorRuntime {
                 || player.position().distanceToSqr(connection.inside()) < rangeSqr;
     }
 
+    private static boolean nearbyStoreInterior(ServerPlayer p, PairState pair) {
+        return p.position().distanceToSqr(pair.connection.inside()) < p.position().distanceToSqr(pair.connection.outside());
+    }
+
     private void sync(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
             List<TownDoorNetwork.DoorState> visible = new ArrayList<>();
-            for (PairState pair : pairs.values()) {
-                if (!pair.prepared || !nearby(player, pair.connection, SYNC_RANGE)) continue;
-                visible.add(new TownDoorNetwork.DoorState(pair.definition.id(), pair.revision, pair.open,
-                        pair.open && canTraverse(player, pair, true),
-                        pair.open && canTraverse(player, pair, false), pair.connection));
+            boolean ruins = false;
+            if (level.dimension() == ModDimensions.STARDEW_VALLEY && nearby(player, AbandonedJojaMart.DOOR, SYNC_RANGE)) {
+                ruins = AbandonedJojaMart.prepareView(player);
+                boolean leavingRuins = AbandonedJojaMart.canReturn(player);
+                AbandonedJojaMart.updateBlocks(player, ruins);
+                if (ruins || leavingRuins) {
+                    boolean movable = canCrossMouth(player);
+                    visible.add(new TownDoorNetwork.DoorState(AbandonedJojaMart.PORTAL, 1, true,
+                            movable && ruins, movable, AbandonedJojaMart.DOOR));
+                }
             }
+            for (var venue : CinemaAdmission.values()) {
+                if (!nearby(player, venue.door, SYNC_RANGE)) continue;
+                boolean enter = venue.canEnter(player), exit = venue.inside(player);
+                if (enter || exit) visible.add(new TownDoorNetwork.DoorState(venue.portal, 1, true,
+                        enter && canCrossMouth(player), exit && canCrossMouth(player), venue.door));
+            }
+            for (PairState pair : playerPairs(player)) {
+                if (pair.definition.name().equals("joja_mart") && (ruins || (nearby(player, CinemaAdmission.STORE.door, SYNC_RANGE)
+                        && !nearbyStoreInterior(player, pair) && CinemaAdmission.STORE.replacesStore(player)))) continue;
+                if (!pair.prepared || !nearby(player, pair.connection, SYNC_RANGE)) continue;
+                boolean sharesTerrain = pair.open || TownDoorDefinitions.isCabin(pair.definition.id());
+                visible.add(new TownDoorNetwork.DoorState(pair.definition.id(), pair.revision, pair.open,
+                        sharesTerrain && canTraverse(player, pair, true),
+                        sharesTerrain && canTraverse(player, pair, false), pair.connection));
+            }
+            for (int id=VolcanoPassages.SOUTH_PORTAL_ID; VolcanoPassages.portalWorld(level) && id<=FieldOffice.PORTAL_ID; id++) {
+                var mouth=passagePortal(player,id,true);
+                if (mouth==null) continue;
+                boolean traverse = canCrossMouth(player);
+                visible.add(new TownDoorNetwork.DoorState(id, 1, true, traverse, traverse, mouth));
+            }
+            if (level.dimension() == ModDimensions.STARDEW_VALLEY) CabinDoorViews.update(player,visible);
             TownDoorNetwork.State state = new TownDoorNetwork.State(visible);
             TownDoorNetwork.State previous = sentStates.get(player.getUUID());
             if (visible.isEmpty() && previous == null) continue;
@@ -162,17 +352,47 @@ public final class TownDoorRuntime {
     }
 
     private static void interact(PlayerInteractEvent.RightClickBlock event) {
-        if (!event.getLevel().dimension().equals(ModDimensions.STARDEW_VALLEY)) return;
+        if (event.getLevel().dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
+            var local = com.stardew.craft.gingerisland.IslandInstanceSlots.local(event.getPos());
+            if (TREEHOUSE.containsDoor(local) && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock) {
+                event.setCanceled(true);
+                event.setCancellationResult(InteractionResult.SUCCESS);
+            }
+            return;
+        }
         Definition definition = findDoor(event.getPos());
+        if (definition == null && event.getEntity() instanceof ServerPlayer player
+                && event.getLevel().dimension() == ModDimensions.STARDEW_VALLEY
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock) {
+            for (var home : nearbyHouses(player)) {
+                if (!home.containsDoor(event.getPos())) continue;
+                definition = home;
+                LEVELS.computeIfAbsent(player.serverLevel(), TownDoorRuntime::new).trackHouse(player.serverLevel(), home);
+                break;
+            }
+        }
+        if (event.getLevel().dimension() != ModDimensions.STARDEW_VALLEY && !(definition != null
+                && definition.name().equals("leo_treehouse") && event.getLevel().dimension() == Level.OVERWORLD)) return;
         if (definition == null || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        TownDoorRuntime runtime = LEVELS.computeIfAbsent(player.serverLevel(), ignored -> new TownDoorRuntime());
+        TownDoorRuntime runtime = LEVELS.computeIfAbsent(player.serverLevel(), TownDoorRuntime::new);
         PairState pair = runtime.pairs.get(definition.id());
-        if (!runtime.ensurePrepared(player.serverLevel(), pair) || ServerCutsceneTracker.isActive(player.getUUID())) return;
+        if (pair == null || ServerCutsceneTracker.isActive(player.getUUID())) return;
+        if (!pair.definition.containsDoor(event.getPos())) {
+            if (pair.definition == TownDoorDefinitions.PAM_HOUSE) {
+                InteriorPortalInteractionEvents.leaveFormerPamTrailer(player);
+            }
+            return;
+        }
+        if (!runtime.ensurePrepared(player.serverLevel(), pair) || definition.name().equals("leo_treehouse")) return;
         boolean entering = definition.isOutsideDoor(event.getPos());
-        if (!pair.open && !authorizeOpen(player, pair, entering, true)) return;
+        if (entering && (QiWalnutRoom.ENTER.equals(definition.enterTarget()) || "adventurer_guild".equals(definition.name()))
+                && ShopHoursService.blockClosedPortal(player, definition.enterTarget())) return;
+        if ((!pair.open || TownDoorDefinitions.isFarmhouse(pair.definition.id()))
+                && !authorizeOpen(player, pair, entering, true)) return;
+        if (pair.open && pair.powerHoldUntil > player.serverLevel().getGameTime()) return;
         runtime.setOpen(player.serverLevel(), pair, !pair.open);
         runtime.sync(player.serverLevel());
     }
@@ -185,10 +405,15 @@ public final class TownDoorRuntime {
                 .filter(pair -> pair.enterTarget().equals(normalized) || pair.exitTarget().equals(normalized))
                 .findFirst().orElse(null);
         if (definition == null) return;
-        TownDoorRuntime runtime = LEVELS.computeIfAbsent(player.serverLevel(), ignored -> new TownDoorRuntime());
+        TownDoorRuntime runtime = LEVELS.computeIfAbsent(player.serverLevel(), TownDoorRuntime::new);
         PairState pair = runtime.pairs.get(definition.id());
         boolean entering = definition.enterTarget().equals(normalized);
-        if (runtime.ensurePrepared(player.serverLevel(), pair) && authorizeOpen(player, pair, entering, true)) {
+        if (!entering && pair != null && pair.definition == TownDoorDefinitions.PAM_HOUSE
+                && PamHouse.inFormerInterior(player.blockPosition())) {
+            InteriorPortalInteractionEvents.leaveFormerPamTrailer(player);
+            return;
+        }
+        if (pair != null && runtime.ensurePrepared(player.serverLevel(), pair) && authorizeOpen(player, pair, entering, true)) {
             runtime.setOpen(player.serverLevel(), pair, true);
             runtime.sync(player.serverLevel());
         }
@@ -196,12 +421,15 @@ public final class TownDoorRuntime {
 
     /** Lets an NPC schedule use a native town door without entering the player traversal protocol. */
     public static boolean openForNpc(ServerLevel level, BlockPos doorPos) {
-        if (!level.dimension().equals(ModDimensions.STARDEW_VALLEY)) return false;
-        Definition definition = findDoor(doorPos);
-        if (definition == null) definition = findNearbyDoor(doorPos);
-        if (definition == null) return false;
-        TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, ignored -> new TownDoorRuntime());
-        PairState pair = runtime.pairs.get(definition.id());
+        if (!VolcanoPassages.portalWorld(level)) return false;
+        TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, TownDoorRuntime::new);
+        PairState pair;
+        if (level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
+            var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,doorPos);
+            if (!TREEHOUSE.containsDoor(doorPos.subtract(offset))) return false;
+            pair = runtime.islandTreehouses.computeIfAbsent(offset,key -> new PairState(TREEHOUSE.translated(key)));
+        } else pair = runtime.nearbyDoor(doorPos);
+        if (pair == null) return false;
         if (!runtime.ensurePrepared(level, pair)) return false;
         pair.npcHoldOpenUntil = Math.max(pair.npcHoldOpenUntil,
                 level.getGameTime() + NPC_HOLD_OPEN_TICKS);
@@ -213,6 +441,8 @@ public final class TownDoorRuntime {
     }
 
     private boolean ensurePrepared(ServerLevel level, PairState pair) {
+        // The submarine aperture is driven by the voyage, never by a use action or an NPC.
+        if (pair.definition.id() == TownDoorDefinitions.NIGHT_MARKET_SUBMARINE) return false;
         if (!pair.prepared && chunksLoaded(level, pair.definition)) {
             pair.prepared = prepareDoorway(level, pair.definition);
             if (pair.prepared) {
@@ -225,10 +455,17 @@ public final class TownDoorRuntime {
     }
 
     private static boolean canTraverse(ServerPlayer player, PairState pair, boolean entering) {
+        if (entering && pair.definition.name().equals("joja_mart") && CinemaAdmission.STORE.replacesStore(player)) return false;
         if (!player.isAlive() || ServerCutsceneTracker.isActive(player.getUUID())
                 || player.isPassenger() || player.isVehicle()) return false;
+        if (ActiveFestivalHandlers.isParticipant(player)) return false;
+        if (pair.definition.id() == TownDoorDefinitions.MERMAID_BOAT) return NightMarketMermaidService.canCross(player, entering, false);
+        if (pair.definition.id() == TownDoorDefinitions.NIGHT_MARKET_SUBMARINE) return NightMarketSubmarineService.canCross(player, entering, false);
+        if (entering && TownDoorDefinitions.isCabin(pair.definition.id())) return mayEnterCabin(player, pair);
+        if (entering && TownDoorDefinitions.isFarmhouse(pair.definition.id()))
+            return com.stardew.craft.farm.FarmhouseInterior.canEnter(player, com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors()))
+                    && !com.stardew.craft.farm.FarmhouseInterior.walkIntoOldShell(player,com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors()));
         if (entering) {
-            if (FairFestivalService.isParticipant(player)) return false;
             return ShopHoursService.closedPortalReason(player, pair.definition.enterTarget()) == null;
         }
         if ("museum_exit".equals(pair.definition.exitTarget())) {
@@ -242,9 +479,27 @@ public final class TownDoorRuntime {
         return true;
     }
 
+    private static boolean mayEnterCabin(ServerPlayer player, PairState pair) {
+        var outside = com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors());
+        var farm = com.stardew.craft.farm.FarmhouseInterior.farmAt(player.serverLevel(), outside);
+        if (farm == null || !player.isAlive() || player.isPassenger() || player.isVehicle()) return false;
+        var buildings = com.stardew.craft.building.runtime.BuildingWorldData.peek(player.server);
+        if (buildings == null) return false;
+        var id = buildings.occupying(player.level().dimension().location(), outside);
+        var room = id == null ? null : buildings.cabinRoom(id);
+        return room != null && room.slot() == -1-pair.definition.id() && buildings.moveLift(id) == null
+                && buildings.transfer(id) == null && com.stardew.craft.farm.FarmPermissionManager.get().canVisit(farm.getOwnerUUID(), player.getUUID());
+    }
+
     private static boolean authorizeOpen(ServerPlayer player, PairState pair, boolean entering, boolean notify) {
+        if (ActiveFestivalHandlers.isParticipant(player)) return false;
+        if (pair.definition.id() == TownDoorDefinitions.MERMAID_BOAT) return NightMarketMermaidService.canCross(player, entering, notify);
+        if (pair.definition.id() == TownDoorDefinitions.NIGHT_MARKET_SUBMARINE) return NightMarketSubmarineService.canCross(player, entering, notify);
+        if (entering && TownDoorDefinitions.isCabin(pair.definition.id())) return mayEnterCabin(player, pair);
+        if (entering && TownDoorDefinitions.isFarmhouse(pair.definition.id()))
+            return player.isAlive() && !player.isPassenger() && !player.isVehicle()
+                    && com.stardew.craft.farm.FarmhouseInterior.canEnter(player,com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors()));
         if (entering) {
-            if (FairFestivalService.isParticipant(player)) return false;
             if ("mayor_house_enter".equals(pair.definition.enterTarget())) {
                 if (player.getPersistentData().getBoolean("stardewcraft_auction_enter_house_once")) {
                     player.getPersistentData().remove("stardewcraft_auction_enter_house_once");
@@ -279,19 +534,61 @@ public final class TownDoorRuntime {
         return !data.isWizardQuestComplete() && Level.OVERWORLD.equals(data.getWizardSourceDimension());
     }
 
+    private static DoorConnection passagePortal(ServerPlayer player, int id, boolean prepareNearby) {
+        if (player.level().dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION)
+            return VolcanoPassages.passagePortal(player, id, prepareNearby);
+        if (id == FieldOffice.PORTAL_ID) return FieldOffice.portal(player);
+        if (id == ProfessorCave.PORTAL_ID) return ProfessorCave.portal(player, prepareNearby);
+        return id == SoutheastBeachPassage.COVE_PORTAL_ID ? SoutheastBeachPassage.covePortal(player)
+                : VolcanoPassages.passagePortal(player, id, prepareNearby);
+    }
+
+    private static boolean canCrossMouth(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.isPassenger() && !player.isVehicle()
+                && !ServerCutsceneTracker.isActive(player.getUUID());
+    }
+
     public static void cross(ServerPlayer player, TownDoorNetwork.Cross request) {
         TownDoorRuntime runtime = LEVELS.get(player.serverLevel());
-        PairState pair = runtime == null ? null : runtime.pairs.get(request.doorId());
+        PairState pair = runtime == null ? null : runtime.playerPairs(player).stream()
+                .filter(row -> row.definition.id() == request.doorId()).findFirst().orElse(null);
         boolean accepted = pair != null && pair.prepared && pair.open
                 && request.revision() == pair.revision
                 && request.sequence() > runtime.sequences.getOrDefault(player.getUUID(), 0)
                 && canTraverse(player, pair, request.entering())
                 && validateAndMove(player, pair.connection, request);
+        if (runtime != null && request.doorId() >= VolcanoPassages.SOUTH_PORTAL_ID && request.doorId()<=FieldOffice.PORTAL_ID
+                && request.sequence() > runtime.sequences.getOrDefault(player.getUUID(), 0)
+                && request.revision() == 1 && canCrossMouth(player)) {
+            var link = passagePortal(player,request.doorId(),false);
+            accepted = link != null && validateAndMove(player, link, request);
+        }
+        if (runtime != null && request.doorId() == AbandonedJojaMart.PORTAL && request.revision() == 1
+                && request.sequence() > runtime.sequences.getOrDefault(player.getUUID(), 0)
+                && canCrossMouth(player) && nearby(player, AbandonedJojaMart.DOOR, 5)
+                && (request.entering() ? AbandonedJojaMart.prepareView(player) : AbandonedJojaMart.canReturn(player))) {
+            accepted = validateAndMove(player, AbandonedJojaMart.DOOR, request);
+            if (accepted) {
+                if (request.entering()) InteriorPortalInteractionEvents.markInteriorEnter(player);
+                else InteriorPortalInteractionEvents.clearInteriorState(player);
+                player.getPersistentData().putLong("stardewcraft_last_portal_tick", player.level().getGameTime());
+            }
+        }
+        var venue = CinemaAdmission.forPortal(request.doorId());
+        if (runtime != null && venue != null && request.revision() == 1 && canCrossMouth(player)
+                && request.sequence() > runtime.sequences.getOrDefault(player.getUUID(), 0)
+                && (request.entering() ? venue.canEnter(player) : venue.inside(player))) {
+            accepted = validateAndMove(player, venue.door, request);
+            if (accepted) venue.crossed(player, request.entering());
+        }
         if (runtime != null) runtime.sequences.merge(player.getUUID(), request.sequence(), Math::max);
         PacketDistributor.sendToPlayer(player, new TownDoorNetwork.Ack(request.sequence(), accepted));
         if (accepted) {
-            afterCross(player, pair, request.entering());
-            if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$flushDoorMoves();
+            if (pair != null) afterCross(player, pair, request.entering());
+            if (request.needsPositionSync()) {
+                if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
+                player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            } else if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$flushDoorMoves();
         } else {
             if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
             player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
@@ -299,12 +596,37 @@ public final class TownDoorRuntime {
     }
 
     private static void afterCross(ServerPlayer player, PairState pair, boolean entering) {
+        if (pair.definition.id() == TownDoorDefinitions.NIGHT_MARKET_SUBMARINE) {
+            NightMarketSubmarineService.crossed(player, entering);
+            return;
+        }
+        if (pair.definition.id() == TownDoorDefinitions.MERMAID_BOAT) {
+            NightMarketMermaidService.crossed(player, entering);
+            return;
+        }
         if (entering) {
+            if (pair.definition.name().equals("leo_treehouse"))
+                com.stardew.craft.gingerisland.HutFirstParrot.prepare(player.serverLevel(), com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(),player.blockPosition()));
             InteriorPortalInteractionEvents.markInteriorEnter(player);
+            if (TownDoorDefinitions.isFarmhouse(pair.definition.id()))
+                com.stardew.craft.cutscene.server.FarmArrivalScene.crossedFarmhouseEntry(player, com.stardew.craft.port.PortJava.getFirst(pair.definition.insideDoors()));
+            if (TownDoorDefinitions.isFarmhouse(pair.definition.id()) && !TownDoorDefinitions.isCabin(pair.definition.id()))
+                com.stardew.craft.farm.GrandpaEvaluation.enterHouse(player);
+            com.stardew.craft.npc.runtime.TownVisitGreetings.onEnter(player, pair.definition.name());
+            if (pair.definition.name().equals("marnie_ranch")) {
+                com.stardew.craft.npc.runtime.MarnieRanchGreeting.onEnter(player);
+            } else if (pair.definition.name().equals("adventurer_guild")) {
+                com.stardew.craft.shop.MarlonService.onGuildEntry(player);
+            } else if (pair.definition.name().equals("saloon")) {
+                com.stardew.craft.shop.SaloonService.onEnter(player);
+            }
             if ("wizard_tower_enter".equals(pair.definition.enterTarget())) {
                 PlayerDataManager.getPlayerData(player).setWizardSourceDimension(ModDimensions.STARDEW_VALLEY);
+                com.stardew.craft.interior.WizardQuestHandler.completeMeetWizardQuest(player);
             }
         } else {
+            if (TownDoorDefinitions.isFarmhouse(pair.definition.id()))
+                com.stardew.craft.cutscene.server.FarmArrivalScene.crossedFarmhouseExit(player, com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors()));
             InteriorPortalInteractionEvents.clearInteriorState(player);
         }
         player.getPersistentData().putLong("stardewcraft_last_portal_tick", player.level().getGameTime());
@@ -322,11 +644,14 @@ public final class TownDoorRuntime {
         AABB target = player.getBoundingBox().move(destination.subtract(player.position()));
         if (!player.serverLevel().hasChunkAt(BlockPos.containing(destination))
                 || !player.level().noCollision(player, target)) return false;
-        Vec3 shift = destination.subtract(player.position());
-        player.setPos(destination);
-        player.xo += shift.x; player.yo += shift.y; player.zo += shift.z;
-        player.xOld += shift.x; player.yOld += shift.y; player.zOld += shift.z;
+        link.movePlayer(player, destination, request.entering());
         player.connection.resetPosition();
+        // Reverse the extra watch before vanilla moves the local view. Both watched ends
+        // should survive the crossing, including an immediate turn back toward the doorway.
+        if (TownDoorDefinitions.isCabin(request.doorId())) {
+            var runtime = LEVELS.get(player.serverLevel());
+            if (runtime != null) runtime.sync(player.serverLevel());
+        }
         player.serverLevel().getChunkSource().move(player);
         return true;
     }
@@ -334,7 +659,30 @@ public final class TownDoorRuntime {
     public static boolean isEarlyDestination(ServerPlayer player, Vec3 target) {
         TownDoorRuntime runtime = LEVELS.get(player.serverLevel());
         if (runtime == null || !DoorConnection.finite(target) || target.distanceToSqr(player.position()) < 64) return false;
-        for (PairState pair : runtime.pairs.values()) {
+        for (var venue : CinemaAdmission.values()) {
+            if (!canCrossMouth(player) || !nearby(player, venue.door, 3)) continue;
+            boolean entering = !venue.inside(player);
+            if ((entering ? venue.canEnter(player) : venue.inside(player))
+                    && Math.abs(venue.door.distance(player.position(), entering)) < .75
+                    && target.distanceToSqr(venue.door.movementDestinationBase(player.position(), entering)) < 2.25) return true;
+        }
+        if (canCrossMouth(player) && nearby(player, AbandonedJojaMart.DOOR, 3)) {
+            for (boolean entering : new boolean[]{true, false}) {
+                var mouth = AbandonedJojaMart.DOOR;
+                if (Math.abs(mouth.distance(player.position(), entering)) < .75
+                        && target.distanceToSqr(mouth.movementDestinationBase(player.position(), entering)) < 2.25
+                        && (entering ? AbandonedJojaMart.prepareView(player) : AbandonedJojaMart.canReturn(player))) return true;
+            }
+        }
+        for (int id=VolcanoPassages.SOUTH_PORTAL_ID; canCrossMouth(player) && id<=FieldOffice.PORTAL_ID; id++) {
+            var mouth=passagePortal(player,id,false);
+            if (mouth==null) continue;
+            for (boolean entering : new boolean[]{true, false}) {
+                if (Math.abs(mouth.distance(player.position(), entering)) < .75
+                        && target.distanceToSqr(mouth.movementDestinationBase(player.position(), entering)) < 2.25) return true;
+            }
+        }
+        for (PairState pair : runtime.playerPairs(player)) {
             if (!pair.prepared || !pair.open) continue;
             for (int side = 0; side < 2; side++) {
                 boolean entering = side == 0;
@@ -348,11 +696,28 @@ public final class TownDoorRuntime {
     }
 
     private static boolean prepareDoorway(ServerLevel level, Definition definition) {
+        if (definition.id() == TownDoorDefinitions.MERMAID_BOAT && !NightMarketMermaidService.prepareDoor(level)) return false;
+        if (definition.name().equals("island_farmhouse")
+                && !com.stardew.craft.gingerisland.IslandFarmhouse.doorwayReady(level)) return false;
+        if (definition.name().equals("witch_hut") && !prepareWitchHutDoor(level, definition)) return false;
         removeLegacy(level, definition.outsideLegacy());
         removeLegacy(level, definition.insideLegacy());
         if (!validDoors(level, definition)) return false;
         boolean open = allDoorsOpen(level, definition);
-        if (definition.outsideDoors().size() == 1 && definition.insideDoors().size() == 1) {
+        if (TownDoorDefinitions.isCabin(definition.id())) {
+            var outer = com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors());
+            var leaf = level.getBlockState(outer);
+            var facing = leaf.getValue(DoorBlock.FACING);
+            var hinge = leaf.getValue(DoorBlock.HINGE);
+            normalizeSingleDoor(level, outer, facing, hinge, open);
+            var insideHinge = facing == definition.cabinFacing() ? (hinge == DoorHingeSide.LEFT ? DoorHingeSide.RIGHT : DoorHingeSide.LEFT) : hinge;
+            normalizeSingleDoor(level, com.stardew.craft.port.PortJava.getFirst(definition.insideDoors()), Direction.NORTH, insideHinge, open);
+        } else if (definition.name().equals("main_farmhouse_west")) {
+            var outer=com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors());
+            var hinge=level.getBlockState(outer).getValue(DoorBlock.HINGE);
+            normalizeSingleDoor(level,outer,Direction.WEST,hinge,open);
+            normalizeSingleDoor(level,com.stardew.craft.port.PortJava.getFirst(definition.insideDoors()),Direction.WEST,hinge,open);
+        } else if (definition.outsideDoors().size() == 1 && definition.insideDoors().size() == 1) {
             BlockPos outsidePos = com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors());
             BlockPos insidePos = com.stardew.craft.port.PortJava.getFirst(definition.insideDoors());
             BlockState outsideState = level.getBlockState(outsidePos);
@@ -367,6 +732,31 @@ public final class TownDoorRuntime {
             normalizeDoorRow(level, definition.outsideDoors(), open);
             normalizeDoorRow(level, definition.insideDoors(), open);
         }
+        return true;
+    }
+
+    /** The original hut has a mangrove front door outside, but only a gate in front of the interior jambs. */
+    private static boolean prepareWitchHutDoor(ServerLevel level, Definition definition) {
+        BlockPos inside = com.stardew.craft.port.PortJava.getFirst(definition.insideDoors());
+        BlockPos outside = com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors());
+        BlockState entrance = level.getBlockState(outside);
+        if (!(entrance.getBlock() instanceof DoorBlock)
+                || !level.getBlockState(outside.above()).is(entrance.getBlock())) return false;
+        if (!(level.getBlockState(inside).getBlock() instanceof DoorBlock)) {
+            // Only convert the authored, oak-framed opening in a fresh map or an old trigger-based save.
+            if (!level.getBlockState(inside.north()).is(Blocks.SPRUCE_FENCE_GATE)
+                    || !level.getBlockState(inside.east()).is(ModBlocks.OAK_LOG.get())
+                    || !level.getBlockState(inside.west()).is(ModBlocks.OAK_LOG.get())) return false;
+            for (BlockPos pos : List.of(inside, inside.above())) {
+                if (!level.isEmptyBlock(pos) && !isTrigger(level, pos, definition.exitTarget())) return false;
+            }
+            BlockState leaf = entrance.setValue(DoorBlock.OPEN, false).setValue(DoorBlock.POWERED, false);
+            level.setBlock(inside, leaf.setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), QUIET_BLOCK_UPDATE);
+            level.setBlock(inside.above(), leaf.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), QUIET_BLOCK_UPDATE);
+        }
+        if (!validDoors(level, definition)) return false;
+        if (level.getBlockState(inside.north()).is(Blocks.SPRUCE_FENCE_GATE))
+            level.removeBlock(inside.north(), false);
         return true;
     }
 
@@ -401,11 +791,12 @@ public final class TownDoorRuntime {
     }
 
     private static boolean allDoorHalvesMatch(ServerLevel level, Definition definition, boolean open) {
-        return doorRowMatches(level, definition.outsideDoors(), open)
-                && doorRowMatches(level, definition.insideDoors(), open);
+        boolean manualOnly = !TownDoorDefinitions.isFarmhouse(definition.id());
+        return doorRowMatches(level, definition.outsideDoors(), open, manualOnly)
+                && doorRowMatches(level, definition.insideDoors(), open, manualOnly);
     }
 
-    private static boolean doorRowMatches(ServerLevel level, List<BlockPos> doors, boolean open) {
+    private static boolean doorRowMatches(ServerLevel level, List<BlockPos> doors, boolean open, boolean manualOnly) {
         for (BlockPos pos : doors) {
             BlockState lower = level.getBlockState(pos);
             BlockState upper = level.getBlockState(pos.above());
@@ -414,8 +805,7 @@ public final class TownDoorRuntime {
                     || upper.getValue(DoorBlock.HALF) != DoubleBlockHalf.UPPER
                     || lower.getValue(DoorBlock.OPEN) != open
                     || upper.getValue(DoorBlock.OPEN) != open
-                    || lower.getValue(DoorBlock.POWERED)
-                    || upper.getValue(DoorBlock.POWERED)) return false;
+                    || manualOnly && (lower.getValue(DoorBlock.POWERED) || upper.getValue(DoorBlock.POWERED))) return false;
         }
         return true;
     }
@@ -474,25 +864,28 @@ public final class TownDoorRuntime {
         BlockState normalized = state.setValue(DoorBlock.HALF, half)
                 .setValue(DoorBlock.FACING, facing)
                 .setValue(DoorBlock.HINGE, hinge)
-                .setValue(DoorBlock.OPEN, open)
-                .setValue(DoorBlock.POWERED, false);
+                .setValue(DoorBlock.OPEN, open);
         if (normalized != state) level.setBlock(pos, normalized, QUIET_BLOCK_UPDATE);
     }
 
     private void setOpen(ServerLevel level, PairState pair, boolean requested) {
-        pair.pendingClose = !requested && (occupied(level, pair.connection.outside(), pair.connection.width())
-                || occupied(level, pair.connection.inside(), pair.connection.width()));
+        pair.pendingClose = !requested && (occupied(level, pair.connection, true)
+                || occupied(level, pair.connection, false));
         boolean next = requested || pair.pendingClose;
         boolean synchronizedBefore = allDoorHalvesMatch(level, pair.definition, next);
         boolean changed = next != pair.open || !synchronizedBefore;
         if (changed) pair.revision++;
         pair.open = next;
-        setDoorRowOpen(level, pair.definition.outsideDoors(), next, changed);
-        setDoorRowOpen(level, pair.definition.insideDoors(), next, changed);
-        if (pair.prepared) pair.connection = connection(level, pair.definition);
+        boolean manualOnly = !TownDoorDefinitions.isFarmhouse(pair.definition.id());
+        setDoorRowOpen(level, pair.definition.outsideDoors(), next, changed, manualOnly);
+        setDoorRowOpen(level, pair.definition.insideDoors(), next, changed, manualOnly);
+        if (pair.prepared) {
+            if (validDoors(level, pair.definition)) pair.connection = connection(level, pair.definition);
+            else pair.prepared = false;
+        }
     }
 
-    private static void setDoorRowOpen(ServerLevel level, List<BlockPos> doors, boolean open, boolean forceResend) {
+    private static void setDoorRowOpen(ServerLevel level, List<BlockPos> doors, boolean open, boolean forceResend, boolean manualOnly) {
         BlockPos soundPos = doors.stream()
                 .filter(pos -> level.getBlockState(pos).getBlock() instanceof DoorBlock)
                 .filter(pos -> level.getBlockState(pos).getValue(DoorBlock.OPEN) != open)
@@ -504,15 +897,16 @@ public final class TownDoorRuntime {
             ((DoorBlock) state.getBlock()).setOpen(null, level, state, soundPos, open);
         }
         for (BlockPos lowerPos : doors) {
-            setDoorHalfOpen(level, lowerPos, open, forceResend);
-            setDoorHalfOpen(level, lowerPos.above(), open, forceResend);
+            setDoorHalfOpen(level, lowerPos, open, forceResend, manualOnly);
+            setDoorHalfOpen(level, lowerPos.above(), open, forceResend, manualOnly);
         }
     }
 
-    private static void setDoorHalfOpen(ServerLevel level, BlockPos pos, boolean open, boolean forceResend) {
+    private static void setDoorHalfOpen(ServerLevel level, BlockPos pos, boolean open, boolean forceResend, boolean manualOnly) {
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof DoorBlock)) return;
-        BlockState updated = state.setValue(DoorBlock.OPEN, open).setValue(DoorBlock.POWERED, false);
+        BlockState updated = state.setValue(DoorBlock.OPEN, open);
+        if (manualOnly) updated = updated.setValue(DoorBlock.POWERED, false);
         if (updated != state) {
             level.setBlock(pos, updated, DOOR_BLOCK_UPDATE);
         } else if (forceResend) {
@@ -523,17 +917,39 @@ public final class TownDoorRuntime {
         }
     }
 
-    static boolean occupied(ServerLevel level, Vec3 plane, double width) {
+    private static boolean occupied(ServerLevel level, DoorConnection connection, boolean entering) {
+        var plane = connection.origin(entering);
+        double dx = connection.xNormal(entering) ? .65 : connection.width() * .5;
+        double dz = connection.xNormal(entering) ? connection.width() * .5 : .65;
         return !level.getEntitiesOfClass(LivingEntity.class,
-                new AABB(plane.x - width * .5, plane.y - 1, plane.z - .65,
-                        plane.x + width * .5, plane.y + 1, plane.z + .65)).isEmpty();
+                new AABB(plane.x - dx, plane.y - 1, plane.z - dz,
+                        plane.x + dx, plane.y + 1, plane.z + dz)).isEmpty();
     }
 
     static DoorConnection connection(Level level, Definition definition) {
+        if (TownDoorDefinitions.isCabin(definition.id())) {
+            var base = definition.authoredConnection();
+            var outside = base.eastWest() ? westOpening(level, com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors())) : opening(level, definition.outsideDoors());
+            var inside = opening(level, definition.insideDoors());
+            return new DoorConnection(outside.center(),inside.center(),Math.min(outside.width(),inside.width()),
+                    base.outsideSign(),base.insideSign(),2,base.eastWest(),base.turns());
+        }
+        if (definition.name().equals("main_farmhouse_west")) {
+            var outside=westOpening(level,com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors()));
+            var inside=westOpening(level,com.stardew.craft.port.PortJava.getFirst(definition.insideDoors()));
+            return new DoorConnection(outside.center(),inside.center(),Math.min(outside.width(),inside.width()),1,-1,2,true);
+        }
         Opening outside = opening(level, definition.outsideDoors());
         Opening inside = opening(level, definition.insideDoors());
         double width = Math.min(outside.width(), inside.width());
         return new DoorConnection(outside.center(), inside.center(), width, -1, 1);
+    }
+
+    private static Opening westOpening(Level level, BlockPos pos) {
+        var shape=level.getBlockState(pos).setValue(DoorBlock.OPEN,true).getCollisionShape(level,pos).bounds();
+        double lo=shape.maxZ<=.5 ? shape.maxZ : 0;
+        double hi=shape.minZ>=.5 ? shape.minZ : 1;
+        return new Opening(new Vec3(pos.getX()+.5,pos.getY()+1,pos.getZ()+(lo+hi)*.5),hi-lo);
     }
 
     private static Opening opening(Level level, List<BlockPos> doors) {
@@ -552,21 +968,22 @@ public final class TownDoorRuntime {
     }
 
     private static Definition findDoor(BlockPos pos) {
+        if (TownDoorDefinitions.PAM_HOUSE.containsDoor(pos)) return TownDoorDefinitions.PAM_HOUSE;
         return TownDoorDefinitions.ALL.stream().filter(pair -> pair.containsDoor(pos)).findFirst().orElse(null);
     }
 
-    private static Definition findNearbyDoor(BlockPos pos) {
-        Definition nearest = null;
+    private PairState nearbyDoor(BlockPos pos) {
+        PairState nearest = null;
         int nearestDistance = 5;
-        for (Definition pair : TownDoorDefinitions.ALL) {
-            for (BlockPos door : pair.outsideDoors()) {
+        for (PairState pair : pairs.values()) {
+            for (BlockPos door : pair.definition.outsideDoors()) {
                 int distance = nearbyDoorDistanceSqr(door, pos);
                 if (distance < nearestDistance) {
                     nearest = pair;
                     nearestDistance = distance;
                 }
             }
-            for (BlockPos door : pair.insideDoors()) {
+            for (BlockPos door : pair.definition.insideDoors()) {
                 int distance = nearbyDoorDistanceSqr(door, pos);
                 if (distance < nearestDistance) {
                     nearest = pair;
@@ -607,6 +1024,7 @@ public final class TownDoorRuntime {
         private boolean prepared;
         private boolean open;
         private boolean pendingClose;
+        private long powerHoldUntil = Long.MIN_VALUE;
         private long npcHoldOpenUntil = Long.MIN_VALUE;
         private int revision = 1;
 

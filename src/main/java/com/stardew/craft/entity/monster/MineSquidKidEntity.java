@@ -1,6 +1,5 @@
 package com.stardew.craft.entity.monster;
 import com.stardew.craft.monster.*;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.effect.ModMobEffects;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.entity.ModEntities;
@@ -16,7 +15,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
-/** SquidKid's grounded-glider trajectory, random expressions, one-shot firing and bobbing. */
+/** SquidKid's grounded-glider trajectory, random expressions, firing and bobbing. */
 @SuppressWarnings("null")
 public final class MineSquidKidEntity extends StardewMonsterEntity {
     public static final float WIDTH=.94F,HEIGHT=.9F;
@@ -32,23 +31,35 @@ public final class MineSquidKidEntity extends StardewMonsterEntity {
     public int expression(){return entityData.get(EXPRESSION);}public double groundY(){return groundY;}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}public double fireTime(float p){return (level().getGameTime()-entityData.get(FIRE)+p)/20.;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
         var target=level().getNearestPlayer(getX(),groundY,getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);
+        boolean dangerous = monsterState().context().difficulty() > 0;
         for(int i=0;i<3;i++){
             if(stunMilliseconds<=0){
                 moveTrajectory();
                 if(target!=null){
                     double dx=target.getX()-getX(),dz=target.getZ()-getZ();int dir=Math.abs(dx)>Math.abs(dz)?(dx>0?1:3):(dz>0?2:0);setYRot(dir*90-180);yBodyRot=getYRot();setYHeadRot(getYRot());
-                    boolean near=MineMonsterSight.sees(this,target,6);
-                    if(behavior.step(near,dx,dz,random)==SquidKidBehavior.Action.FIRE){var ball=ModEntities.SQUID_FIREBALL.get().create(level());ball.launch(this,target);level().addFreshEntity(ball);entityData.set(FIRE,level().getGameTime());playSound(ModSounds.FIREBALL.get(),1,(float)Math.pow(2,-.188+random.nextDouble()*.588));}
+                    boolean visible = MineMonsterSight.sees(this, target, dangerous && behavior.volleyActive() ? 64 : 6);
+                    boolean fire = dangerous ? behavior.stepDangerous(visible, random)
+                            : behavior.step(visible, dx, dz, random) == SquidKidBehavior.Action.FIRE;
+                    if (fire) fireAt(target);
+                } else if (dangerous) {
+                    behavior.stepDangerous(false, random);
                 }
                 var contactBox=getBoundingBox();for(var p:((ServerLevel)level()).players())if(valid(p)&&contactBox.intersects(p.getBoundingBox())){var attack=MonsterDamageSource.contact(this);p.hurt(attack,attack.baseDamage());}
             }else stunMilliseconds=Math.max(0,stunMilliseconds-16);
             behavior.animate(random);setPos(getX(),groundY+SquidKidBehavior.lift(level().getGameTime(),i),getZ());
         }
         entityData.set(EXPRESSION,behavior.expression());
+    }
+    private void fireAt(Player target) {
+        var ball = ModEntities.SQUID_FIREBALL.get().create(level());
+        ball.launch(this, target);
+        level().addFreshEntity(ball);
+        entityData.set(FIRE, level().getGameTime());
+        playSound(ModSounds.FIREBALL.get(), 1, (float)Math.pow(2, -.188 + random.nextDouble() * .588));
     }
     private boolean blocked(AABB b){return !level().noCollision(this,b)||level().containsAnyLiquid(b);}
     private void moveTrajectory(){

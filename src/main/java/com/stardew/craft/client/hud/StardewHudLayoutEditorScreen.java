@@ -13,7 +13,13 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.EnumMap;
 
-/** Direct-manipulation editor for the player-facing HUD groups selected for customization. */
+/**
+ * Direct-manipulation editor for the player-facing HUD groups selected for customization. The editor shell
+ * uses original Stardew parts at an integer sprite scale (one sprite pixel = {@link #k()} GUI pixels): a
+ * menu-texture toolbar with the title / selection, an OptionsButton reset and the OK tile to finish; the
+ * selected group gets the Billboard "today" frame with option-highlight handles, hovered groups the
+ * option highlight. Editing, snapping and saving are unchanged.
+ */
 public final class StardewHudLayoutEditorScreen extends Screen implements com.stardew.craft.port.PortScreen {
     private static final Config.HudElement[] EDITABLE_ELEMENTS = {
             Config.HudElement.MAIN,
@@ -26,9 +32,6 @@ public final class StardewHudLayoutEditorScreen extends Screen implements com.st
     private static final int SNAP_DISTANCE = 8;
     private static final int GRID_SIZE = 8;
     private static final int HANDLE_HIT_SIZE = 7;
-    private static final int FRAME_IDLE = 0xFFFFE2A0;
-    private static final int FRAME_ACTIVE = 0xFFFFC94D;
-    private static final int FRAME_HOVER = 0x90FFFFFF;
 
     private final Screen parent;
     private final EnumMap<Config.HudElement, HudBox> boxes = new EnumMap<>(Config.HudElement.class);
@@ -66,6 +69,12 @@ public final class StardewHudLayoutEditorScreen extends Screen implements com.st
         if (button != 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
+        updateToolbarEdge();
+        if (doneButton().contains(mouseX, mouseY)) {
+            onClose();
+            return true;
+        }
+        if (toolbar().contains(mouseX, mouseY) && !resetButton().contains(mouseX, mouseY)) return true;
         if (resetButton().contains(mouseX, mouseY)) {
             if (selected == null) {
                 StardewHudLayout.reset();
@@ -230,18 +239,22 @@ public final class StardewHudLayoutEditorScreen extends Screen implements com.st
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fill(0, 0, width, height, 0x78000000);
+        // While a group is being dragged the toolbar stays put; it relocates once the drag ends (next frame).
+        if (dragMode == DragMode.NONE) updateToolbarEdge();
         drawGrid(graphics);
         for (Config.HudElement element : EDITABLE_ELEMENTS) {
             renderActualPreview(graphics, element, boxes.get(element));
         }
         Config.HudElement hovered = elementAt(mouseX, mouseY);
-        if (hovered != null && hovered != selected) {
-            drawOutline(graphics, boxes.get(hovered), FRAME_HOVER);
+        if (hovered != null && hovered != selected && !toolbar().contains(mouseX, mouseY)) {
+            HudBox box = boxes.get(hovered);
+            com.stardew.craft.client.gui.common.CommonGuiTextures.drawOptionHighlightBox(
+                    graphics, box.x, box.y, box.width, box.height, k());
         }
         if (selected != null) {
             drawSelectedFrame(graphics, boxes.get(selected));
         }
-        drawResetButton(graphics, mouseX, mouseY);
+        drawToolbar(graphics, mouseX, mouseY);
     }
 
     private void drawGrid(GuiGraphics graphics) {
@@ -293,22 +306,17 @@ public final class StardewHudLayoutEditorScreen extends Screen implements com.st
         return null;
     }
 
+    /** Billboard "today" frame around the selection; each resize handle is an option-highlight square. */
     private void drawSelectedFrame(GuiGraphics graphics, HudBox box) {
-        int color = dragMode == DragMode.NONE ? FRAME_IDLE : FRAME_ACTIVE;
-        drawOutline(graphics, new HudBox(box.x - 2, box.y - 2, box.width + 4, box.height + 4,
-                box.scale, box.baseWidth, box.baseHeight), color);
+        int k = k(), pad = 2 * k;
+        com.stardew.craft.client.gui.common.sdv.SdvMenuParts.today(graphics,
+                box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2, k);
+        int half = 3 * k;
         for (DragMode handle : DragMode.RESIZE_HANDLES) {
             Point point = handlePoint(box, handle);
-            graphics.fill(point.x - 3, point.y - 3, point.x + 3, point.y + 3, 0xFF4A2815);
-            graphics.fill(point.x - 2, point.y - 2, point.x + 2, point.y + 2, color);
+            com.stardew.craft.client.gui.common.CommonGuiTextures.drawOptionHighlightBox(graphics,
+                    point.x - half, point.y - half, half * 2, half * 2, k);
         }
-    }
-
-    private static void drawOutline(GuiGraphics graphics, HudBox box, int color) {
-        graphics.fill(box.x, box.y, box.right(), box.y + 1, color);
-        graphics.fill(box.x, box.bottom() - 1, box.right(), box.bottom(), color);
-        graphics.fill(box.x, box.y, box.x + 1, box.bottom(), color);
-        graphics.fill(box.right() - 1, box.y, box.right(), box.bottom(), color);
     }
 
     private DragMode handleAt(HudBox box, double mouseX, double mouseY) {
@@ -326,24 +334,134 @@ public final class StardewHudLayoutEditorScreen extends Screen implements com.st
         return new Point(x, y);
     }
 
-    private void drawResetButton(GuiGraphics graphics, int mouseX, int mouseY) {
-        Rect button = resetButton();
-        boolean hovered = button.contains(mouseX, mouseY);
-        graphics.fill(button.x, button.y, button.right(), button.bottom(), hovered ? 0xD04A2815 : 0xA02B180D);
-        int border = hovered ? 0xFFFFD36B : 0xFFC89A52;
-        graphics.fill(button.x, button.y, button.right(), button.y + 1, border);
-        graphics.fill(button.x, button.bottom() - 1, button.right(), button.bottom(), border);
-        graphics.fill(button.x, button.y, button.x + 1, button.bottom(), border);
-        graphics.fill(button.right() - 1, button.y, button.right(), button.bottom(), border);
-        Component label = resetButtonLabel();
-        graphics.drawString(font, label, button.centerX() - font.width(label) / 2,
-                button.y + (button.height - font.lineHeight) / 2, 0xFFFFE7B2, false);
+    /** Integer sprite scale: one original sprite pixel is four physical pixels, rounded to whole GUI pixels. */
+    private int k() {
+        double guiScale = minecraft == null ? 4 : minecraft.getWindow().getGuiScale();
+        return Math.max(1, (int) Math.round(4.0 / guiScale));
+    }
+
+    private int buttonHeight() {
+        int line = Math.max(com.stardew.craft.client.font.StardewFonts.lineHeight(captionFont()), com.stardew.craft.client.font.StardewFonts.lineHeight(buttonFont()));
+        return Math.max(16 * k(), line + 6 * k());
+    }
+
+    /** Self-made toolbar in the original look: smallFont caption, OptionsButton dialogueFont label. */
+    private static net.minecraft.client.gui.Font captionFont() {
+        return com.stardew.craft.client.font.StardewFonts.small();
+    }
+
+    private static net.minecraft.client.gui.Font buttonFont() {
+        return com.stardew.craft.client.font.StardewFonts.dialogue();
+    }
+
+    private Component toolbarText() {
+        Component head = title.copy().append(": ");
+        return selected == null ? head.copy().append(Component.translatable("stardewcraft.hud_editor.instructions"))
+                : head.copy().append(Component.translatable("stardewcraft.hud_editor.element." + selected.configKey()));
+    }
+
+    /** True while the toolbar sits at the bottom edge because HUD groups occupy its top position. */
+    private boolean toolbarAtBottom;
+
+    /**
+     * Menu texture box at the top centre (or bottom centre, see {@link #updateToolbarEdge}), holding the caption,
+     * the reset button and the OK tile.
+     */
+    private Rect toolbar() {
+        return toolbarAt(toolbarAtBottom);
+    }
+
+    private Rect toolbarAt(boolean bottom) {
+        int k = k(), pad = 6 * k, gap = 4 * k;
+        int controls = resetWidth() + gap + 16 * k;
+        int maxText = Math.max(40, width - 24 - pad * 2 - gap - controls);
+        int textW = Math.min(maxText, captionFont().width(toolbarText()));
+        int w = pad * 2 + textW + gap + controls, h = buttonHeight() + pad * 2;
+        return new Rect((width - w) / 2, bottom ? height - 4 * k - h : 4 * k, w, h);
+    }
+
+    /** Area of HUD groups (with their handle margin) under a toolbar position. */
+    private long toolbarCover(boolean bottom) {
+        Rect bar = toolbarAt(bottom);
+        int margin = 6 * k();
+        long area = 0;
+        for (Config.HudElement element : EDITABLE_ELEMENTS) {
+            HudBox box = boxes.get(element);
+            if (box == null) continue;
+            int x0 = Math.max(bar.x, box.x - margin), y0 = Math.max(bar.y, box.y - margin);
+            int x1 = Math.min(bar.right(), box.right() + margin), y1 = Math.min(bar.bottom(), box.y + box.height + margin);
+            if (x1 > x0 && y1 > y0) area += (long) (x1 - x0) * (y1 - y0);
+        }
+        return area;
+    }
+
+    /**
+     * The toolbar would otherwise swallow clicks on any group dragged under it. It moves to the opposite edge
+     * when a group (or its handles) reaches its current position and that edge is less covered, and only
+     * returns once its home edge is clear, so it never flickers while a group is dragged along an edge.
+     */
+    private void updateToolbarEdge() {
+        long here = toolbarCover(toolbarAtBottom);
+        if (here == 0) {
+            if (toolbarAtBottom && toolbarCover(false) == 0) toolbarAtBottom = false;
+            return;
+        }
+        if (toolbarCover(!toolbarAtBottom) < here) toolbarAtBottom = !toolbarAtBottom;
+    }
+
+    private int resetWidth() {
+        return buttonFont().width(resetButtonLabel()) + 12 * k();
     }
 
     private Rect resetButton() {
-        int buttonWidth = Math.max(64, font.width(resetButtonLabel()) + 20);
-        int buttonHeight = Math.max(22, font.lineHeight + 10);
-        return new Rect(width - buttonWidth - 10, height - buttonHeight - 10, buttonWidth, buttonHeight);
+        Rect bar = toolbar();
+        int k = k(), pad = 6 * k;
+        return new Rect(bar.right() - pad - 16 * k - 4 * k - resetWidth(), bar.y + pad, resetWidth(), buttonHeight());
+    }
+
+    private Rect doneButton() {
+        Rect bar = toolbar();
+        int k = k(), pad = 6 * k;
+        return new Rect(bar.right() - pad - 16 * k, bar.y + pad + (buttonHeight() - 16 * k) / 2, 16 * k, 16 * k);
+    }
+
+    private void drawToolbar(GuiGraphics graphics, int mouseX, int mouseY) {
+        int k = k(), pad = 6 * k;
+        Rect bar = toolbar();
+        com.stardew.craft.client.gui.common.CommonGuiTextures.drawMenuTextureBox(graphics, bar.x, bar.y, bar.width, bar.height,
+                k / 4.0F, false);
+        Component caption = toolbarText();
+        int textW = resetButton().x - 4 * k - (bar.x + pad);
+        net.minecraft.client.gui.Font captionFont = captionFont();
+        String shown = captionFont.width(caption) <= textW ? caption.getString()
+                : captionFont.plainSubstrByWidth(caption.getString(), Math.max(0, textW - captionFont.width("..."))) + "...";
+        int ty = bar.y + pad + (buttonHeight() - com.stardew.craft.client.font.StardewFonts.lineHeight(captionFont)) / 2 + 1;
+        graphics.drawString(captionFont, shown, bar.x + pad - 1, ty + 1, 0xFFDD9454, false);
+        graphics.drawString(captionFont, shown, bar.x + pad, ty, 0xFF56160C, false);
+        Rect reset = resetButton();
+        boolean hot = reset.contains(mouseX, mouseY);
+        com.stardew.craft.client.gui.overnight.StardewGuiUtil.drawTextureBoxTint(graphics,
+                com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS,
+                com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS_WIDTH,
+                com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS_HEIGHT,
+                432, 439, 9, 9, reset.x, reset.y, reset.width, reset.height, k, false, 1, 1, 1, 1, 0);
+        if (hot) com.stardew.craft.client.gui.common.CommonGuiTextures.drawOptionHighlightBox(graphics,
+                reset.x + 2 * k, reset.y + 2 * k, reset.width - 4 * k, reset.height - 4 * k, k);
+        Component label = resetButtonLabel();
+        net.minecraft.client.gui.Font buttonFont = buttonFont();
+        graphics.drawString(buttonFont, label, reset.centerX() - buttonFont.width(label) / 2,
+                reset.y + (reset.height - com.stardew.craft.client.font.StardewFonts.lineHeight(buttonFont)) / 2, 0xFF56160C, false);
+        Rect done = doneButton();
+        boolean doneHot = done.contains(mouseX, mouseY);
+        int grow = doneHot ? k : 0;
+        // Cursors standard tile 46 (OK), slightly larger on hover like ClickableTextureComponent.
+        graphics.blit(com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS, done.x - grow, done.y - grow,
+                done.width + grow * 2, done.height + grow * 2, 46 * 64 % 704, 46 * 64 / 704 * 64, 64, 64,
+                com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS_WIDTH,
+                com.stardew.craft.client.gui.overnight.StardewGuiUtil.CURSORS_HEIGHT);
+        if (doneHot) com.stardew.craft.client.gui.common.SdvTooltipRenderer.draw(graphics, font,
+                Component.translatable("stardewcraft.hud_editor.done"), mouseX, mouseY, width, height,
+                (float) minecraft.getWindow().getGuiScale(), minecraft.getLanguageManager().getSelected());
     }
 
     private Component resetButtonLabel() {

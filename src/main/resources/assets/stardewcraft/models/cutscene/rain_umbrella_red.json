@@ -1,0 +1,92 @@
+{
+  "textures": {
+    "cloth": "stardewcraft:block/event/sebastian/rain_umbrella",
+    "particle": "minecraft:block/red_wool"
+  },
+  "elements": [
+    {
+      "name": "crown_0",
+      "from": [
+        5.0,
+        30.5,
+        8
+      ],
+      "to": [
+        11.0,
+        30.5,
+        14.5
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          30.5,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      },
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            0.125,
+            0.875,
+            0.875
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            0.125,
+            1.75,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "skirt_0",
+      "from": [
+        3.0,
+        28.012557689626917,
+        14.005216961323363
+      ],
+      "to": [
+        13.0,
+        28.012557689626917,
+        23.505216961323363
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          28.012557689626917,
+          14.005216961323363
+        ],
+        "axis": "x",
+        "angle": 45
+      },
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.875,
+            0.125,
+            3.125,
+            1.375
+          ]
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            3.25,
+            0.125,
+            4.5,
+            1.375
+          ]
+        }
+      }
+    }
+  ]
+}

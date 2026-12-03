@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/desert_festival/timber_rail/wood","particle":"stardewcraft:block/desert_festival/timber_rail/wood_particle"},"elements":[{"name":"木柱2up","from":[4.0,12.5,3.5],"to":[13.0,13.0,12.5],"faces":{"up":{"texture":"#art","uv":[5.0,0.0,6.125,1.125]}}}]}

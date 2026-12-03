@@ -9,11 +9,11 @@ public final class CosmeticAppearanceSync {
     }
 
     public static void sendToPlayer(ServerPlayer recipient, ServerPlayer subject, PlayerStardewData data) {
-        PacketDistributor.sendToPlayer(recipient, payload(subject, data));
+        PacketDistributor.sendToPlayer(recipient, payload(subject.getUUID(), data));
     }
 
     public static void broadcast(ServerPlayer subject, PlayerStardewData data) {
-        PacketDistributor.sendToAllPlayers(payload(subject, data));
+        PacketDistributor.sendToAllPlayers(payload(subject.getUUID(), data));
     }
 
     public static void syncAllTo(ServerPlayer recipient) {
@@ -22,12 +22,12 @@ public final class CosmeticAppearanceSync {
         }
     }
 
-    private static CosmeticAppearanceSyncPayload payload(ServerPlayer subject, PlayerStardewData data) {
+    public static CosmeticAppearanceSyncPayload payload(java.util.UUID id, PlayerStardewData data) {
         return new CosmeticAppearanceSyncPayload(
-                subject.getUUID(),
-                data.getEquippedHat(),
-                data.getEquippedShirt(),
-                data.getEquippedPants()
+                id,
+                data.getEquippedHatStack(),
+                data.getEquippedShirtStack(),
+                data.getEquippedPantsStack(), data.getWizardSkin()
         );
     }
 }

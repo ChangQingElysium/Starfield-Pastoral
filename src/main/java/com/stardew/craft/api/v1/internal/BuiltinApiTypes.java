@@ -91,6 +91,25 @@ public final class BuiltinApiTypes {
             return playerData.hasMailFlag(data.id()) == data.present();
         });
 
+        StardewConditions.register(id("achievement"), Codec.intRange(0, 44), (context, number) ->
+                context.player() != null && com.stardew.craft.player.HatShopAchievements.earned(
+                        PlayerDataManager.getPlayerData(context.player()), number));
+        StardewConditions.register(id("all_achievements"), Codec.unit(net.minecraft.util.Unit.INSTANCE), (context, unused) ->
+                context.player() != null && com.stardew.craft.player.HatShopAchievements.earnedAll(
+                        PlayerDataManager.getPlayerData(context.player())));
+        StardewConditions.register(id("farmhouse_tier"), Codec.intRange(1, 3), (context, minimum) -> {
+            if (context.player() == null) return false;
+            var server = context.level().getServer();
+            var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(server).getFarmForPlayer(context.player().getUUID());
+            return com.stardew.craft.farm.FarmhouseUpgrades.get(server).residentTier(server, context.player().getUUID(), farm) >= minimum;
+        });
+        StardewConditions.register(id("prizes_claimed"), Codec.intRange(0, Integer.MAX_VALUE), (context, number) ->
+                context.player() != null && PlayerDataManager.getPlayerData(context.player()).getTicketPrizesClaimed() >= number);
+
+        StardewConditions.register(id("conversation_topic"), Codec.STRING, (context, topic) ->
+                context.player() != null && com.stardew.craft.npc.runtime.NpcDialogueEventData
+                        .get(context.player().getServer()).isActive(context.player().getUUID(), topic));
+
         StardewConditions.register(id("known_recipe"), Codec.STRING, (context, recipe) ->
                 context.player() != null && PlayerDataManager.getPlayerData(context.player()).isRecipeUnlocked(recipe));
 
@@ -287,6 +306,8 @@ public final class BuiltinApiTypes {
                 playerData.setWizardFirstMet(true);
             }
             PlayerDataEventHandler.syncPlayerData(context.player(), playerData);
+            if (com.stardew.craft.shop.SaloonService.SPORTS_ROOM_FLAG.equals(data.id()))
+                com.stardew.craft.shop.SaloonSportsRoom.install(context.player().server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
             if ("canReadJunimoText".equals(data.id())) {
                 com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(context.player());
             }

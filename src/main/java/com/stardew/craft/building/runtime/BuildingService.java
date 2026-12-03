@@ -30,6 +30,7 @@ public final class BuildingService {
     public static Registration register(MinecraftServer server, ResourceLocation dimension, UUID actor,
                                         ResourceLocation family, BuildingRecord.Mode mode, BlockPos anchor,
                                         BlockPos manager, Direction facing, BuildingBounds claim) {
+        if (UtilityBuildings.newConstructionPaused(family)) return new Registration(Failure.FORBIDDEN, null);
         if (FishPondPrefabs.isPond(family) && mode == BuildingRecord.Mode.SELF_BUILT) return new Registration(Failure.FORBIDDEN, null);
         if (!server.isSameThread()) throw new IllegalStateException("Building request requires the server thread");
         if (!dimension.equals(ModDimensions.STARDEW_VALLEY.location())) {

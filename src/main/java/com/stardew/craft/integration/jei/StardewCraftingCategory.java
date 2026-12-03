@@ -117,10 +117,10 @@ public final class StardewCraftingCategory implements IRecipeCategory<StardewCra
         for (int i = 0; i < recipe.inputs().size() && i < 4; i++) {
             JeiInputGrid.Position position = JeiInputGrid.position(
                     recipe.inputs().size(), i, INPUT_X, INPUT_Y);
-            CommonGuiTextures.drawItemSlot18(graphics,
+            JeiDrawHelper.slot(graphics,
                     position.x() - 1, position.y() - 1, 1.0F);
         }
-        CommonGuiTextures.drawItemSlot18(graphics, OUTPUT_X - 1, MAIN_SLOT_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, OUTPUT_X - 1, MAIN_SLOT_Y - 1, 1.0F);
         CommonGuiTextures.drawForwardArrow(graphics, 91, MAIN_SLOT_Y + 3, 1.0F);
 
         recipe.unlockText().ifPresent(text -> {

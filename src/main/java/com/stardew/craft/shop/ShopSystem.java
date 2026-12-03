@@ -18,6 +18,7 @@ public final class ShopSystem {
     @SubscribeEvent
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ShopDataLoader.ShopReloadListener());
+        event.addListener(new RobinFurnitureStock());
         event.addListener(new ShopDataLoader.BindingReloadListener());
         event.addListener(new ShopDataLoader.CostRuleReloadListener());
         event.addListener(new ShopDataLoader.StockRuleReloadListener());
@@ -37,7 +38,8 @@ public final class ShopSystem {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        if (ShopInteractionBindings.tryOpenBlock(player, event.getPos())) {
+        if (HatMouseShop.interact(player, event.getPos()) || com.stardew.craft.forest.RaccoonStump.interact(player, event.getPos())
+                || ShopInteractionBindings.tryOpenBlock(player, event.getPos())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }

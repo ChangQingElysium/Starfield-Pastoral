@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -41,8 +42,8 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_ginger_boats")
 @PrefixGameTestTemplate(false)
 public final class GingerIslandBoatPlacementGameTests {
-    private static final String TEMPLATE_NS = "stardewcraft_ginger_placement";
-    private static final List<String> BOATS = List.of("ginger_willy_boat", "ginger_island_shipwreck");
+    private static final String TEMPLATE_NS = "stardewcraft_ginger_boats";
+    private static final List<String> BOATS = List.of("ginger_willy_boat");
 
     private GingerIslandBoatPlacementGameTests() {}
 
@@ -93,12 +94,6 @@ public final class GingerIslandBoatPlacementGameTests {
     @GameTest(templateNamespace = TEMPLATE_NS, template = "large_empty", timeoutTicks = 200)
     public static void dismantlingOldWillyClearsLegacyCellsButKeepsOtherOwnersAndBEs(GameTestHelper h) {
         assertLegacyDismantling(h, "ginger_willy_boat", 328, 4);
-        h.succeed();
-    }
-
-    @GameTest(templateNamespace = TEMPLATE_NS, template = "large_empty", timeoutTicks = 200)
-    public static void dismantlingOldShipwreckClearsLegacyCellsButKeepsOtherOwners(GameTestHelper h) {
-        assertLegacyDismantling(h, "ginger_island_shipwreck", 1722, 15);
         h.succeed();
     }
 
@@ -181,11 +176,9 @@ public final class GingerIslandBoatPlacementGameTests {
             h.assertTrue(level.getBlockEntity(otherMain) == otherBe,
                     "Neighbor's MAIN BE changed at " + otherMain + ": expected " + otherBe
                             + ", actual " + level.getBlockEntity(otherMain));
-            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(main).inflate(35),
-                    e -> e.getItem().getItem() == block.asItem());
-            h.assertTrue(drops.stream().mapToInt(e -> e.getItem().getCount()).sum() == 1,
-                    "Dismantling legacy MAIN must drop exactly one boat");
-            drops.forEach(ItemEntity::discard);
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(main).inflate(35));
+            h.assertTrue(drops.isEmpty(),
+                    "Dismantling the fixed boat must not produce an item");
             Set<BlockPos> all = new LinkedHashSet<>(oldCells); all.addAll(otherCells);
             MapDecorStaticBlock.runWithDropsSuppressed(() -> {
                 level.setBlock(otherMain, Blocks.AIR.defaultBlockState(), 2 | 16);
@@ -230,14 +223,14 @@ public final class GingerIslandBoatPlacementGameTests {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing)
                     .setValue(GingerIslandStateDecorBlock.REPAIRED, true);
-            var repaired = state.getCollisionShape(h.getLevel(), main);
+            var repaired = state.getShape(h.getLevel(), main);
             // This is the whole swept volume of a standard 0.6 x 1.8 player
             // walking from the new +X plank into the open deck at Z=43.
             AABB walk = rotatePixels(new AABB(3.2, 16.8, 38.2, 60.8, 45.6, 47.8), facing);
             h.assertTrue(repaired.toAabbs().stream().noneMatch(walk::intersects),
                     "The reflected repaired gate/rail seals its boarding path: " + facing);
             var damaged = state.setValue(GingerIslandStateDecorBlock.REPAIRED, false)
-                    .getCollisionShape(h.getLevel(), main);
+                    .getShape(h.getLevel(), main);
             h.assertTrue(damaged.toAabbs().stream().anyMatch(walk::intersects),
                     "The damaged closed gate no longer blocks the same boarding path: " + facing);
 
@@ -248,26 +241,6 @@ public final class GingerIslandBoatPlacementGameTests {
             AABB oldPlank = rotatePixels(new AABB(-60.8, 16.8, 38.2, -51.2, 45.6, 47.8), facing);
             h.assertTrue(Math.abs(repaired.collide(Direction.Axis.Y, oldPlank, -.1) + .1) < 1e-7,
                     "An invisible old -X plank collision remains after reflection: " + facing);
-        }
-        h.succeed();
-    }
-
-    @GameTest(templateNamespace = TEMPLATE_NS, template = "large_empty", timeoutTicks = 200)
-    public static void turnedShipSectionsKeepTheCaptainEntryOnTheShoreAllFacings(GameTestHelper h) {
-        var block = GingerIslandBlocks.get("ginger_island_shipwreck");
-        BlockPos main = h.absolutePos(new BlockPos(40, 8, 40));
-        for (Direction facing : Direction.Plane.HORIZONTAL) {
-            var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
-            var collision = state.getCollisionShape(h.getLevel(), main);
-            // The source threshold after its local reflection and section turn
-            // sits at X=-127.24..-101.29, on the NORTH/shore side. This is a
-            // standard player sweeping across that real aperture into the hull.
-            AABB shoreEntry = rotatePixels(new AABB(-125.8, 22, -79.8, -116.2, 50.8, -20.2), facing);
-            h.assertTrue(collision.toAabbs().stream().noneMatch(shoreEntry::intersects),
-                    "Section turns sealed the shore captain-room entry: " + facing);
-            AABB seaSide = rotatePixels(new AABB(-125.8, 22, 37, -116.2, 50.8, 65), facing);
-            h.assertTrue(collision.toAabbs().stream().anyMatch(seaSide::intersects),
-                    "The old unreflected portal was cut into the sea-side wall: " + facing);
         }
         h.succeed();
     }
@@ -316,7 +289,7 @@ public final class GingerIslandBoatPlacementGameTests {
                     // Explicit deep-water contacts must use that same surface too.
                     for (BlockPos contact : List.of(topWater.below(5), topWater.below(3))) {
                         Map<BlockPos, BlockState> before = snapshot(h, cells);
-                        ItemStack hand = new ItemStack(block, 2);
+                        ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                         player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                         h.assertTrue(hand.useOn(contact(player, contact)).consumesAction(),
                                 "Water-column hand placement failed: " + id + " / " + facing + " / " + contact);
@@ -327,18 +300,14 @@ public final class GingerIslandBoatPlacementGameTests {
                         h.assertTrue(main.getY() > surface && main.getY() - surface < .126,
                                 "The authored waterline is submerged or lifted by the keel");
                         if (id.equals("ginger_willy_boat")) {
-                            assertWillyDeckAndMotion(h, main, facing, surface);
+                            assertWillyDeckAndMotion(h, main, facing, surface, player);
                             var boat = (WillyBoatBlockEntity) level.getBlockEntity(main);
                             var motion = boat.motion(.375F);
                             level.setBlock(main, level.getBlockState(main)
                                     .setValue(GingerIslandStateDecorBlock.REPAIRED, true), 2 | 16);
                             h.assertTrue(level.getBlockEntity(main) == boat && boat.motion(.375F).equals(motion),
                                     "Repair changed the render owner or restarted its float phase");
-                            assertWillyDeckAndMotion(h, main, facing, surface);
-                        } else {
-                            // Authored floating boards reach down to -0.04724 blocks.
-                            h.assertTrue(main.getY() - .05 > surface,
-                                    "The shipwreck's floating debris is below the sea surface");
+                            assertWillyDeckAndMotion(h, main, facing, surface, player);
                         }
                         BlockPos broken = facing == Direction.NORTH || facing == Direction.EAST ? main
                                 : cells.stream().filter(p -> !p.equals(main)
@@ -365,13 +334,22 @@ public final class GingerIslandBoatPlacementGameTests {
                 basin(h, depth);
                 for (String id : BOATS) {
                     var block = (MapDecorStaticBlock) GingerIslandBlocks.get(id);
+                    CompoundTag saved = new CompoundTag();
+                    saved.putString("id", BuiltInRegistries.BLOCK.getKey(block).toString());
+                    saved.putByte("Count", (byte) 2);
+                    ItemStack boat = ItemStack.of(saved);
+                    h.assertTrue(boat.getCount() == 2 && boat.getHoverName().equals(block.getName())
+                                    && ItemStack.matches(boat, PlayerFurnitureGameTests.savedBlockStack(h, block, 2)),
+                            "The inventory NBT and codec must both retain the original boat identity and count");
+                    h.assertTrue(ItemStack.matches(boat, ItemStack.of(boat.save(new CompoundTag()))),
+                            "Saving the recovered boat must preserve its placement identity");
                     for (Direction facing : Direction.Plane.HORIZONTAL) {
                         aim(player, topWater, facing);
                         BlockPos main = expectedMain(topWater, block, facing);
                         Set<BlockPos> cells = block.placementPositions(main, facing);
                         assertInside(h, cells);
                         Map<BlockPos, BlockState> before = snapshot(h, cells);
-                        ItemStack hand = new ItemStack(block, 2);
+                        ItemStack hand = boat.copy();
                         player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                         boolean placed = hand.useOn(contact(player, topWater.below(depth))).consumesAction();
                         h.assertTrue(placed == (depth == 2),
@@ -408,7 +386,7 @@ public final class GingerIslandBoatPlacementGameTests {
                     aim(player, topWater, facing);
                     double surface = topWater.getY() + level.getFluidState(topWater).getHeight(level, topWater);
                     player.setXRot((float) Math.toDegrees(Math.atan2(player.getEyeY() - surface, 4)));
-                    ItemStack hand = new ItemStack(block, 2);
+                    ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                     player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                     BlockPos main = expectedMain(topWater, block, facing);
                     Map<BlockPos, BlockState> before = snapshot(h, block.placementPositions(main, facing));
@@ -426,7 +404,7 @@ public final class GingerIslandBoatPlacementGameTests {
                 aim(player, bottom, facing);
                 BlockPos main = bottom.above(block.placementAnchorYOffset());
                 Map<BlockPos, BlockState> before = snapshot(h, block.placementPositions(main, facing));
-                ItemStack hand = new ItemStack(block, 2);
+                ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 h.assertTrue(hand.useOn(contact(player, bottom.below())).consumesAction(), "Land boat refused valid ground");
                 var boat = (WillyBoatBlockEntity) level.getBlockEntity(main);
@@ -442,7 +420,7 @@ public final class GingerIslandBoatPlacementGameTests {
         h.succeed();
     }
 
-    private static void assertWillyDeckAndMotion(GameTestHelper h, BlockPos main, Direction facing, double surface) {
+    private static void assertWillyDeckAndMotion(GameTestHelper h, BlockPos main, Direction facing, double surface, Player player) {
         var state = h.getLevel().getBlockState(main);
         var collision = state.getCollisionShape(h.getLevel(), main);
         Vec3 deck = switch (facing) {
@@ -451,9 +429,10 @@ public final class GingerIslandBoatPlacementGameTests {
             case WEST -> new Vec3(3, 1, .5);
             default -> new Vec3(.5, 1, 3);
         };
-        AABB player = new AABB(deck.x - .3, 1.04, deck.z - .3, deck.x + .3, 2.84, deck.z + .3);
-        h.assertTrue(Math.abs(collision.collide(Direction.Axis.Y, player, -.1) + .04) < 1e-6,
-                "The actual coarse deck cannot support a standard player at authored Y=16");
+        player.setPos(main.getX() + deck.x, main.getY() + 1.04, main.getZ() + deck.z);
+        player.move(MoverType.SELF, new Vec3(0, -.1, 0));
+        h.assertTrue(Math.abs(player.getY() - (main.getY() + 1)) < 1e-6 && player.onGround(),
+                "Actual per-cell boat collision cannot support the player on the deck");
         double lowestAnimatedDeck = main.getY() + 1 - WillyBoatBlockEntity.HEAVE_AMPLITUDE
                 - 5 * Math.sin(Math.toRadians(WillyBoatBlockEntity.ROLL_AMPLITUDE_DEGREES));
         h.assertTrue(lowestAnimatedDeck - surface > 1,
@@ -467,6 +446,50 @@ public final class GingerIslandBoatPlacementGameTests {
             h.assertTrue(collision == state.getCollisionShape(h.getLevel(), main), "Visual motion altered static collision");
         }
         h.assertTrue(moving, "Submerged source cells must enable float even though MAIN is dry");
+    }
+
+    @GameTest(templateNamespace = TEMPLATE_NS, template = "large_empty", timeoutTicks = 200)
+    public static void repeatedHullContactsReuseAValidatedOwnerAndForgetRemovedBoats(GameTestHelper h) {
+        basin(h, 5);
+        var level = h.getLevel();
+        BlockPos main = h.absolutePos(new BlockPos(40, 9, 40));
+        for (String id : BOATS) {
+            var block = (MapDecorStaticBlock) GingerIslandBlocks.get(id);
+            var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.NORTH);
+            level.setBlock(main, state, 2 | 16);
+            h.assertTrue(block.placeExtensions(level, main, state), "Contact fixture failed placement");
+            var cells = block.placementPositions(main, Direction.NORTH);
+            BlockPos contact = cells.stream().filter(p -> !p.equals(main))
+                    .max(java.util.Comparator.comparingDouble(p -> p.distSqr(main))).orElseThrow();
+            var extension = level.getBlockState(contact);
+            var view = new CountingBoatView(level);
+            var first = extension.getCollisionShape(view, contact);
+            int cold = view.queries;
+            view.queries = 0;
+            for (int repeat = 0; repeat < 100; repeat++)
+                h.assertTrue(first == extension.getCollisionShape(view, contact), "Warm contact rebuilt collision");
+            int warm = view.queries;
+            h.assertTrue(cold > 10 && warm <= 300,
+                    "Warm hull contacts repeated owner searches: cold=" + cold + ", 100 warm=" + warm);
+            com.stardew.craft.StardewCraft.LOGGER.info("[BOAT-CONTACT] {} cold={} 100-warm={} cells={}", id, cold, warm, cells.size());
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
+            // An orphan old cell must not inherit a vanished owner's cached hull.
+            level.setBlock(contact, extension, 2 | 16);
+            h.assertTrue(extension.getCollisionShape(view, contact).isEmpty(), "Removed MAIN survived collision owner cache");
+            level.setBlock(contact, extension.getFluidState().createLegacyBlock(), 2 | 16);
+        }
+        h.succeed();
+    }
+
+    private static final class CountingBoatView implements net.minecraft.world.level.BlockGetter {
+        private final net.minecraft.world.level.BlockGetter delegate;
+        private int queries;
+        private CountingBoatView(net.minecraft.world.level.BlockGetter delegate) { this.delegate = delegate; }
+        @Override public BlockState getBlockState(BlockPos pos) { queries++; return delegate.getBlockState(pos); }
+        @Override public net.minecraft.world.level.material.FluidState getFluidState(BlockPos pos) { return delegate.getFluidState(pos); }
+        @Override public net.minecraft.world.level.block.entity.BlockEntity getBlockEntity(BlockPos pos) { return delegate.getBlockEntity(pos); }
+        @Override public int getHeight() { return delegate.getHeight(); }
+        @Override public int getMinBuildHeight() { return delegate.getMinBuildHeight(); }
     }
 
     private static void aim(Player player, BlockPos water, Direction facing) {

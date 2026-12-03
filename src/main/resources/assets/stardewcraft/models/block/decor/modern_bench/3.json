@@ -1,0 +1,250 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/modern_bench",
+  "particle": "stardewcraft:block/decor/modern_bench_particle",
+  "panel": "stardewcraft:block/decor/modern_bench"
+ },
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "name": "back shell",
+   "from": [
+    0,
+    0,
+    13
+   ],
+   "to": [
+    15,
+    7,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.6875,
+      0.9375,
+      2.625,
+      1.375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.625,
+      0.9375,
+      3.75,
+      1.375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.75,
+      0.9375,
+      5.6875,
+      1.375
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "back inset",
+   "from": [
+    0,
+    0,
+    12
+   ],
+   "to": [
+    13,
+    6,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.9375,
+      0.9375,
+      6.75,
+      1.3125
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "east": {
+     "uv": [
+      7.625,
+      0.9375,
+      7.6875,
+      1.3125
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "up": {
+     "uv": [
+      8.6875,
+      0.9375,
+      9.5,
+      1.0
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "back lip",
+   "from": [
+    0,
+    7,
+    13
+   ],
+   "to": [
+    15,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.25,
+      0.9375,
+      12.1875,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      13.1875,
+      0.9375,
+      13.3125,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      14.3125,
+      0.9375,
+      15.25,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.9375,
+      1.9375,
+      1.875,
+      2.0625
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "R side sheet",
+   "from": [
+    13,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    7,
+    13
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      6.875,
+      1.9375,
+      7.625,
+      2.375
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "west": {
+     "uv": [
+      7.6875,
+      1.9375,
+      8.4375,
+      2.375
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "R slope 1",
+   "from": [
+    13,
+    3.5,
+    4.5503
+   ],
+   "to": [
+    15,
+    4.15,
+    14.4497
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      10.0625,
+      1.9375,
+      10.6875,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.75,
+      1.9375,
+      10.875,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      10.9375,
+      1.9375,
+      11.5625,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      11.625,
+      1.9375,
+      11.75,
+      2.5625
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     14,
+     3.5,
+     9.5
+    ]
+   }
+  }
+ ]
+}

@@ -1,5 +1,15 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.gingerisland.IslandInstanceSlots;
+import com.stardew.craft.gingerisland.NorthExcavation;
+import com.stardew.craft.gingerisland.EastJungleWeeds;
+import com.stardew.craft.gingerisland.SandDuggy;
+import com.stardew.craft.gingerisland.IslandFarmhouse;
+import com.stardew.craft.gingerisland.IslandFarmField;
+import com.stardew.craft.gingerisland.IslandWestShore;
+import com.stardew.craft.gingerisland.ProfessorCaveForage;
+import com.stardew.craft.gingerisland.IslandWildGinger;
+import com.stardew.craft.gingerisland.WildGingerBlock;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.core.FarmAreaResolver;
@@ -47,6 +57,11 @@ public class FarmAreaProtectionEvents {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
+        if (event.getPlayer() instanceof ServerPlayer player && IslandInstanceSlots.deniesModification(player, event.getPos())) {
+            event.setCanceled(true);
+            denyBuilding(player);
+            return;
+        }
         var obstruction = com.stardew.craft.building.runtime.BuildingProtection.upgradeObstruction(level, event.getPos());
         if (obstruction != null) {
             if (!(event.getPlayer() instanceof ServerPlayer player)
@@ -61,6 +76,14 @@ public class FarmAreaProtectionEvents {
             if(event.getPlayer() instanceof ServerPlayer player) denyBuilding(player);
             return;
         }
+        if (level.dimension() == IslandInstanceSlots.DIMENSION && event.getPlayer() instanceof ServerPlayer player
+                && !player.isCreative() && com.stardew.craft.gingerisland.VolcanoPassages.room(level, event.getPos())) {
+            if (!canModifyAt(player, event.getPos())) {
+                event.setCanceled(true);
+                denyBuilding(player);
+            }
+            return;
+        }
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) {
             return;
         }
@@ -68,6 +91,31 @@ public class FarmAreaProtectionEvents {
             return;
         }
         if (player.isCreative()) {
+            return;
+        }
+        if (SandDuggy.isHole(level, event.getPos().below())) {
+            if (!SandDuggy.canUse(player)) { event.setCanceled(true); denyBuilding(player); }
+            return;
+        }
+        if (ProfessorCaveForage.mushroom(level, event.getPos(), event.getState())) {
+            if (!ProfessorCaveForage.mayPick(player)) {
+                event.setCanceled(true);
+                denyBuilding(player);
+            }
+            return;
+        }
+        if (EastJungleWeeds.wild(level,event.getPos())) {
+            if (!EastJungleWeeds.mayCut(player,event.getPos())) event.setCanceled(true);
+            return;
+        }
+        if (NorthExcavation.resource(level,event.getPos(),event.getState())) {
+            if (!NorthExcavation.canHarvest(player)) event.setCanceled(true);
+            return;
+        }
+        if (IslandWestShore.isHarvest(level, event.getPos(), event.getState())) {
+            if (!IslandWestShore.canHarvest(player, event.getPos(), true)) {
+                event.setCanceled(true);
+            }
             return;
         }
         if (isCoalForestChopExempt(event.getPos(), event.getState())) {
@@ -103,6 +151,8 @@ public class FarmAreaProtectionEvents {
         if (isPublicWaterCrabPot(level, event.getPos())) {
             return;
         }
+        if (event.getState().getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
+                && com.stardew.craft.gingerisland.IslandFluteBlock.beachAccess(player,event.getPos())) return;
         if (!canBuildAt(player, event.getPos())) {
             event.setCanceled(true);
             com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,
@@ -123,9 +173,21 @@ public class FarmAreaProtectionEvents {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
+        if (event.getEntity() instanceof ServerPlayer player && IslandInstanceSlots.deniesModification(player, event.getPos())) {
+            event.setCanceled(true);
+            denyBuilding(player);
+            return;
+        }
         if (com.stardew.craft.building.runtime.BuildingProtection.protects(level,event.getPos())) {
             event.setCanceled(true);
             if(event.getEntity() instanceof ServerPlayer player) denyBuilding(player);
+            return;
+        }
+        if (level.dimension() == IslandInstanceSlots.DIMENSION && event.getEntity() instanceof ServerPlayer player
+                && !player.isCreative() && com.stardew.craft.gingerisland.VolcanoPassages.room(level, event.getPos())
+                && !level.getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING)) {
+            event.setCanceled(true);
+            denyBuilding(player);
             return;
         }
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) {
@@ -163,10 +225,33 @@ public class FarmAreaProtectionEvents {
      * 可被外部调用（镰刀、作物交互、工具等自定义逻辑需要统一权限检查）。
      */
     public static boolean canModifyAt(ServerPlayer player, BlockPos pos) {
+        if (IslandInstanceSlots.deniesModification(player,pos)) return false;
+        if (com.stardew.craft.mining.MountainLandslide.occupies(player.level(), pos)) return false;
+        if (player.serverLevel().dimension()==ModDimensions.STARDEW_VALLEY) {
+            if (IslandFarmhouse.exteriorShell(pos)) return false;
+            if (IslandFarmhouse.roomBounds(pos)) return IslandFarmhouse.mayFurnish(player,pos);
+        }
         if(com.stardew.craft.interior.FarmCaveRuntime.fixed(player.serverLevel(),pos))return false;
         var obstruction = com.stardew.craft.building.runtime.BuildingProtection.upgradeObstruction(player.serverLevel(), pos);
         if (obstruction != null) return com.stardew.craft.building.runtime.BuildingService.canManage(player, obstruction);
         if (com.stardew.craft.building.runtime.BuildingProtection.protects(player.serverLevel(),pos)) return false;
+        if (WildGingerBlock.isPlant(player.level().getBlockState(pos))) return IslandWildGinger.canDig(player, pos);
+        if (EastJungleWeeds.wild(player.serverLevel(),pos))
+            return EastJungleWeeds.mayCut(player,pos);
+        if (NorthExcavation.resource(player.serverLevel(),pos,player.level().getBlockState(pos)))
+            return NorthExcavation.canHarvest(player);
+        if (IslandWestShore.isHarvest(player.serverLevel(), pos, player.level().getBlockState(pos)))
+            return IslandWestShore.canHarvest(player, pos);
+        if (com.stardew.craft.gingerisland.VolcanoPassages.room(player.serverLevel(), pos)
+                && (player.level().getBlockState(pos).getBlock() instanceof com.stardew.craft.block.mine.MineStoneBlock
+                || player.level().getBlockState(pos).is(com.stardew.craft.block.ModBlocks.VOLCANO_CAVE_FUNGUS.get())
+                || com.stardew.craft.gingerisland.VolcanoCanisterBlock.managed(player.serverLevel(),pos,player.level().getBlockState(pos))))
+            return com.stardew.craft.gingerisland.IslandContext.canModifyAt(player, pos);
+        if (player.serverLevel().dimension() == IslandInstanceSlots.DIMENSION
+                && com.stardew.craft.gingerisland.VolcanoPassages.room(player.serverLevel(),pos))
+            return player.serverLevel().getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING);
+        if (IslandFarmField.cultivation(player.level(), pos) || IslandFarmField.upperTankCell(player.level(), pos))
+            return IslandFarmField.canCultivate(player, pos);
         // 采石场区域：所有玩家都可以挖掘/放置（非农场但属于公共可操作区）
         if (com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isInQuarryArea(pos)) {
             return true;
@@ -233,6 +318,8 @@ public class FarmAreaProtectionEvents {
      * 而 canModifyAt 对非农场区域按公共区域游戏规则判断。
      */
     public static boolean isOnProtectedFarm(ServerPlayer player, BlockPos pos) {
+        if (IslandFarmField.cultivation(player.level(), pos) || IslandFarmField.upperTankCell(player.level(), pos))
+            return !IslandFarmField.canCultivate(player, pos);
         java.util.UUID ownerUUID = FarmAreaResolver.getOwnerAt(pos);
         if (ownerUUID == null) return false; // 不在任何农场内 → 非受保护区域
         // 自己的农场（owner 或 member）
@@ -273,6 +360,7 @@ public class FarmAreaProtectionEvents {
 
         // 公共主区域的普通黄土不允许直接锄成耕地；只有远古斑点黄土允许挖。
         if ((event.getState().is(ModBlocks.YELLOW_DIRT.get()) || event.getState().is(ModBlocks.DIRT.get()))
+                && !IslandFarmField.soil(level, event.getPos())
                 && FarmAreaResolver.isInStardewButNotFarm(level, event.getPos())
                 && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, event.getPos())) {
             event.setCanceled(true);
@@ -296,7 +384,7 @@ public class FarmAreaProtectionEvents {
         if (event.getPlayer() != null) {
             net.minecraft.world.item.ItemStack tool = event.getPlayer().getMainHandItem();
             if (!(tool.getItem() instanceof com.stardew.craft.item.tool.HoeItem)) {
-                if (com.stardew.craft.core.FarmAreaResolver.isInAnyFarm(level, event.getPos())) {
+                if (IslandFarmField.soil(level, event.getPos()) || com.stardew.craft.core.FarmAreaResolver.isInAnyFarm(level, event.getPos())) {
                     event.setCanceled(true);
                 }
             }
@@ -306,6 +394,14 @@ public class FarmAreaProtectionEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockMultiPlace(BlockEvent.EntityMultiPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
+            return;
+        }
+        if (level.dimension() == IslandInstanceSlots.DIMENSION && event.getEntity() instanceof ServerPlayer player
+                && event.getReplacedBlockSnapshots().stream().anyMatch(s -> IslandInstanceSlots.deniesModification(player, s.getPos())
+                        || !player.isCreative() && com.stardew.craft.gingerisland.VolcanoPassages.room(level,s.getPos())
+                        && !level.getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING))) {
+            event.setCanceled(true);
+            denyBuilding(player);
             return;
         }
         for(var snapshot:event.getReplacedBlockSnapshots()) if(com.stardew.craft.building.runtime.BuildingProtection.protects(level,snapshot.getPos())) {
@@ -368,11 +464,34 @@ public class FarmAreaProtectionEvents {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer player && IslandInstanceSlots.deniesModification(player, event.getPos())) {
+            event.setCanceled(true);
+            event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            denyBuilding(player);
+            return;
+        }
         if (com.stardew.craft.building.runtime.BuildingProtection.blockInteraction(event)) {
             if (event.getEntity() instanceof ServerPlayer player) denyBuilding(player);
             return;
         }
         if (event.getEntity().level().dimension() != ModDimensions.STARDEW_VALLEY) {
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer player
+                && ProfessorCaveForage.mushroom(player.serverLevel(), event.getPos(), player.level().getBlockState(event.getPos()))) {
+            if (!ProfessorCaveForage.mayPick(player)) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+                denyBuilding(player);
+            }
+            return;
+        }
+        if (event.getEntity() instanceof ServerPlayer player
+                && IslandWestShore.isTideForage(player.serverLevel(), event.getPos(), player.level().getBlockState(event.getPos()))) {
+            if (!IslandWestShore.canHarvest(player, event.getPos(), true)) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            }
             return;
         }
 
@@ -390,6 +509,7 @@ public class FarmAreaProtectionEvents {
         // The farm-instance region is coordinate-defined and therefore safe to
         // check on the client without relying on the server-only farm registry.
         if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof FlowerPotBlock
+                && !IslandFarmhouse.roomBounds(event.getPos())
                 && !event.getLevel().getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING)
                 && !com.stardew.craft.farm.FarmInstanceAllocator.isInFarmInstanceRegion(event.getPos())
                 && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(
@@ -400,10 +520,30 @@ public class FarmAreaProtectionEvents {
         }
 
         BlockPos targetPos = event.getPos();
+        if (event.getEntity() instanceof ServerPlayer visitor
+                && event.getLevel().getBlockState(targetPos).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) {
+            var doorway = com.stardew.craft.farm.FarmhouseInterior.doorway(visitor);
+            if (doorway != null && doorway.containsDoor(targetPos)) return; // Door runtime checks visit permission.
+        }
         BlockPos placePos = event.getLevel().getBlockState(targetPos).canBeReplaced()
                 ? targetPos
                 : targetPos.relative(event.getFace());
         net.minecraft.world.item.ItemStack heldItem = event.getItemStack();
+        if (event.getEntity() instanceof ServerPlayer painter
+                && heldItem.getItem() instanceof com.stardew.craft.item.WallpaperBlockItem roll
+                && com.stardew.craft.farm.FarmhouseWalls.isAuthoredWall(painter.serverLevel(), targetPos)) {
+            // Refinish the existing shell outside MinecraftForge's new-block placement transaction.
+            var style = ((com.stardew.craft.block.utility.WallpaperBlock) roll.getBlock()).getStyleId();
+            var applied = com.stardew.craft.farm.FarmhouseWalls.redecorate(painter,targetPos,style);
+            event.setCanceled(true);
+            if (applied != null && applied > 0) {
+                com.stardew.craft.port.PortItemStacks.consume(heldItem, 1, painter);
+                painter.serverLevel().playSound(null,targetPos,com.stardew.craft.sound.ModSounds.COIN.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS,1f,1f);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            } else event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+            return;
+        }
         if(event.getEntity() instanceof ServerPlayer actor && (heldItem.getItem() instanceof BlockItem || heldItem.getItem() instanceof net.minecraft.world.item.BucketItem)
                 && com.stardew.craft.building.runtime.BuildingProtection.protects(actor.serverLevel(),placePos)) {
             event.setUseItem(TriState.FALSE.toResult());denyBuilding(actor);return;
@@ -411,7 +551,12 @@ public class FarmAreaProtectionEvents {
         if (!event.getEntity().isCreative()
                 && !event.getLevel().getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING)
                 && heldItem.getItem() instanceof BlockItem blockItem
+                && !IslandFarmField.cultivation(event.getLevel(), placePos)
+                && !SandDuggy.isHole(event.getLevel(), placePos.below())
                 && isKnownPublicPlacementTarget(event.getLevel(), placePos)
+                && !(blockItem.getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
+                && com.stardew.craft.gingerisland.SoutheastBeachPassage.onSoutheastShore(placePos))
+                && !blockItem.getBlock().equals(ModBlocks.TENT_KIT.get())
                 && !isPublicCrabPotItem(blockItem)) {
             // Deny only the held item's use. The clicked public block may still handle its
             // own interaction (for example, a door can open while a block is held).
@@ -426,6 +571,14 @@ public class FarmAreaProtectionEvents {
 
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
+        }
+        if (event.getLevel().getBlockState(targetPos).is(ModBlocks.FARMHOUSE_CRIB.get())) {
+            var result = com.stardew.craft.npc.runtime.CribInfant.useRail(player,targetPos,event.getHand());
+            if (result.consumesAction()) {
+                event.setCanceled(true);
+                event.setCancellationResult(result);
+                return;
+            }
         }
         if (player.isCreative()) {
             return;
@@ -478,6 +631,7 @@ public class FarmAreaProtectionEvents {
             net.minecraft.world.level.block.state.BlockState replacedState
     ) {
         if(com.stardew.craft.building.runtime.BuildingProtection.protects(level,pos))return false;
+        if (com.stardew.craft.mining.MountainLandslide.occupies(level, pos)) return false;
         // Desert.isTilePlaceable: nothing may be placed in the desert merchant's area.
         if (level.dimension() == ModDimensions.STARDEW_VALLEY
                 && com.stardew.craft.shop.CamelMerchantEvents.isMerchantZone(pos)) {
@@ -491,11 +645,23 @@ public class FarmAreaProtectionEvents {
                 .isInGreenhouseInterior(level, pos)) {
             return player != null && canModifyGreenhouseAt(player, level, pos);
         }
+        if (SandDuggy.isHole(level, pos.below()) && replacedState.isAir())
+            return player != null && SandDuggy.canUse(player);
+        if (player != null && level.getBlockState(pos).getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
+                && replacedState.canBeReplaced() && com.stardew.craft.gingerisland.IslandFluteBlock.beachAccess(player,pos)) return true;
+        if (player != null && replacedState.isAir() && level.getBlockState(pos).is(ModBlocks.TENT_KIT.get())
+                && isKnownPublicPlacementTarget(level,pos) && !IslandFarmField.cultivation(level,pos)
+                && !IslandFarmhouse.exteriorShell(pos)
+                && com.stardew.craft.block.utility.TentKitBlock.mayManageSite(player,pos)) return true;
         if (isPublicWaterCrabPot(level, pos)) {
             return true;
         }
         if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(replacedState)) {
             return player == null || com.stardew.craft.manager.ArtifactSpotDigService.allowed(player, pos);
+        }
+        // MinecraftForge records removals made during Item.useOn as placement snapshots too.
+        if (WildGingerBlock.isPlant(replacedState) && level.isEmptyBlock(pos)) {
+            return player != null && IslandWildGinger.canDig(player, pos);
         }
         return player == null
                 ? !isProtectedNonFarmArea(level, pos)
@@ -507,6 +673,7 @@ public class FarmAreaProtectionEvents {
             BlockPos pos
     ) {
         return level.dimension() == ModDimensions.STARDEW_VALLEY
+                && !IslandFarmhouse.roomBounds(pos)
                 && !com.stardew.craft.interior.FarmCaveRuntime.isCaveRegion(pos)
                 && !com.stardew.craft.farm.FarmInstanceAllocator
                         .isInFarmInstanceRegion(pos)

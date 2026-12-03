@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/penny/porthole/0",
+  "textures": {
+    "face": "stardewcraft:block/decor/penny/porthole_night"
+  }
+}

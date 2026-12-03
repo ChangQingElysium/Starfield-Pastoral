@@ -228,6 +228,11 @@ public class StardewQuest {
     public void questComplete(ServerPlayer player) {
         if (completed) return;
         completed = true;
+        if ("126".equals(id)) {
+            PlayerDataManager.getPlayerData(player).addMailFlag("emilyFiber");
+            com.stardew.craft.npc.runtime.NpcDialogueEventData.get(player.server)
+                    .activate(player.getUUID(), "emilyFiber", 2);
+        }
 
         // dailyQuest 统计
         if (dailyQuest) {

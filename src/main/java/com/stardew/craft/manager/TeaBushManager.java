@@ -1,5 +1,6 @@
 package com.stardew.craft.manager;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.api.v1.world.StardewLocation;
 import com.stardew.craft.block.nature.TeaBushBlock;
 import com.stardew.craft.block.utility.GardenPotBlock;
@@ -171,8 +172,8 @@ public final class TeaBushManager extends SavedData {
                     .onCropMatured(level.getServer(), "815");
         }
         BlockState desiredLower = lower.setValue(TeaBushBlock.STAGE, stage)
-                .setValue(TeaBushBlock.SEASON, cosmeticSeasonFor(
-                        StardewTimeManager.get().getCurrentSeason(), isSheltered(level, lowerPos)))
+                .setValue(TeaBushBlock.SEASON, IslandClimate.seasonAt(level, lowerPos,
+                        cosmeticSeasonFor(StardewTimeManager.get().getCurrentSeason(), isSheltered(level, lowerPos))))
                 .setValue(TeaBushBlock.HALF, DoubleBlockHalf.LOWER);
         if (!desiredLower.equals(lower)) {
             level.setBlock(lowerPos, desiredLower, Block.UPDATE_ALL);

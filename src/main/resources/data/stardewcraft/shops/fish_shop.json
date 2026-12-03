@@ -4,12 +4,21 @@
   "owner_dialogue": "stardewcraft.shop.fishshop.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:deluxe_fish_tank",
+      "price": 5000,
+      "mail_flag": "WillyTropicalFish"
+    },
+    {
       "item": "stardewcraft:large_fish_tank",
       "price": 2000
     },
     {
       "item": "stardewcraft:fish_market_crate",
       "price": 1500
+    },
+    {
+      "item": "stardewcraft:trout_soup",
+      "price": 250
     },
     {
       "item": "stardewcraft:bait",
@@ -79,6 +88,10 @@
     {
       "item": "stardewcraft:sea_urchin",
       "price": 160
+    },
+    {
+      "item": "stardewcraft:fisher_double_bed",
+      "price": 25000
     }
   ],
   "accepted_sell_types": [

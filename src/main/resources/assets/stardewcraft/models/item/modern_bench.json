@@ -1,0 +1,27 @@
+{
+  "parent": "stardewcraft:block/decor/modern_bench/held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/modern_bench/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/modern_bench"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/modern_bench_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/modern_bench_dyed"
+    }
+  ]
+}

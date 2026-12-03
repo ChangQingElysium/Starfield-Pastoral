@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class MineCanopyBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 1);
+    public static final BooleanProperty PREHISTORIC = BooleanProperty.create("prehistoric");
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -40,11 +41,11 @@ public final class MineCanopyBlock extends Block {
     public MineCanopyBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(VARIANT, 0)
-                .setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
+                .setValue(PREHISTORIC, false).setValue(NORTH, false).setValue(EAST, false).setValue(SOUTH, false).setValue(WEST, false));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, VARIANT, NORTH, EAST, SOUTH, WEST);
+        builder.add(FACING, VARIANT, PREHISTORIC, NORTH, EAST, SOUTH, WEST);
     }
 
     public static BooleanProperty connection(Direction direction) {
@@ -57,7 +58,7 @@ public final class MineCanopyBlock extends Block {
         };
     }
 
-    private BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
+    public BlockState connections(BlockState state, BlockGetter level, BlockPos pos) {
         for (Direction direction : Direction.Plane.HORIZONTAL)
             state = state.setValue(connection(direction), level.getBlockState(pos.relative(direction)).is(this));
         return state;
@@ -65,9 +66,10 @@ public final class MineCanopyBlock extends Block {
 
     @Nullable
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Integer fixed = PortItemData.getOrDefault(context.getItemInHand(), DataComponents.BLOCK_STATE,
-                BlockItemStateProperties.EMPTY).get(VARIANT);
+        var saved = PortItemData.getOrDefault(context.getItemInHand(), DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        Integer fixed = saved.get(VARIANT);
         BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())
+                .setValue(PREHISTORIC, Boolean.TRUE.equals(saved.get(PREHISTORIC)))
                 .setValue(VARIANT, fixed == null ? context.getLevel().getRandom().nextInt(2) : fixed);
         return state.canSurvive(context.getLevel(), context.getClickedPos())
                 && context.getLevel().getFluidState(context.getClickedPos()).isEmpty()
@@ -105,7 +107,8 @@ public final class MineCanopyBlock extends Block {
 
     @Override public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
-        PortItemData.set(stack, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(VARIANT, state));
+        var properties = BlockItemStateProperties.EMPTY.with(VARIANT, state);
+        PortItemData.set(stack, DataComponents.BLOCK_STATE, state.getValue(PREHISTORIC) ? properties.with(PREHISTORIC, state) : properties);
         return stack;
     }
 

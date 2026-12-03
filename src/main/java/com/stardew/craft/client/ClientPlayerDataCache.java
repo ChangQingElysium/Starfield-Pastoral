@@ -25,6 +25,7 @@ public class ClientPlayerDataCache {
     private static int maxEnergy = 270;
     private static int baseMaxEnergy = 270;
     private static boolean exhausted = false;
+    private static long totalMoneyEarned;
     private static int money = 500;  // 默认500金币
     private static int trashCanLevel = 0;
     private static int[] experience = new int[5];
@@ -64,6 +65,9 @@ public class ClientPlayerDataCache {
     // 农场名
     private static boolean hasFarm = false;
     private static String farmName = "";
+    private static net.minecraft.core.BlockPos unreadShrineNote;
+    public static net.minecraft.core.BlockPos unreadShrineNote() { return unreadShrineNote; }
+    private static boolean unreadMail;
     private static String farmOwnerUuid = "";
 
     // 装备槽
@@ -71,9 +75,9 @@ public class ClientPlayerDataCache {
     private static ItemStack equippedRightRing = ItemStack.EMPTY;
     private static ItemStack equippedBoots = ItemStack.EMPTY;
     private static ItemStack equippedTrinket = ItemStack.EMPTY;
-    private static String equippedHat = "";
-    private static String equippedShirt = "";
-    private static String equippedPants = "";
+    private static ItemStack equippedHat = ItemStack.EMPTY;
+    private static ItemStack equippedShirt = ItemStack.EMPTY;
+    private static ItemStack equippedPants = ItemStack.EMPTY;
     private static final Map<UUID, CosmeticAppearance> cosmeticAppearances = new HashMap<>();
 
     /**
@@ -97,6 +101,8 @@ public class ClientPlayerDataCache {
      * 从NBT更新缓存
      */
     public static void updateFromNBT(CompoundTag nbt) {
+        unreadShrineNote = nbt.contains("UnreadShrineNote", Tag.TAG_LONG)
+                ? net.minecraft.core.BlockPos.of(nbt.getLong("UnreadShrineNote")) : null;
         health = nbt.getInt("Health");
         maxHealth = nbt.getInt("MaxHealth");
         energy = nbt.getFloat("Energy");
@@ -105,6 +111,7 @@ public class ClientPlayerDataCache {
         maxEnergy = baseMaxEnergy + tempMaxEnergyBonus;
         exhausted = nbt.getBoolean("Exhausted");
         money = nbt.getInt("Money");
+        totalMoneyEarned = nbt.getLong("TotalMoneyEarned");
         trashCanLevel = com.stardew.craft.inventory.TrashCanTier.clampLevel(
                 nbt.contains("TrashCanLevel") ? nbt.getInt("TrashCanLevel") : 0);
         maxMineFloorReached = nbt.contains("MaxMineFloorReached") ? Math.max(0, nbt.getInt("MaxMineFloorReached")) : 0;
@@ -209,6 +216,7 @@ public class ClientPlayerDataCache {
         }
 
         // 读取邮件标记（含 CC 献祭进度：ccPantry/ccCraftsRoom/...）
+        unreadMail = !nbt.getList("Mailbox", Tag.TAG_STRING).isEmpty();
         mailFlags.clear();
         if (nbt.contains("MailFlags")) {
             ListTag flagList = nbt.getList("MailFlags", Tag.TAG_STRING);
@@ -374,6 +382,8 @@ public class ClientPlayerDataCache {
         return firstJoinDay;
     }
     
+    public static long getTotalMoneyEarned() { return totalMoneyEarned; }
+
     public static int getMoney() {
         return money;
     }
@@ -389,6 +399,7 @@ public class ClientPlayerDataCache {
     public static String getFarmName() {
         return farmName;
     }
+
 
     public static boolean isPlayerMale() {
         return gender != 1;
@@ -465,8 +476,12 @@ public class ClientPlayerDataCache {
     }
 
 
+    public static int getRawSkillLevel(SkillType skill) {
+        return skillLevels[skill.ordinal()];
+    }
+
     public static int getSkillLevel(SkillType skill) {
-        int level = skillLevels[skill.ordinal()];
+        int level = getRawSkillLevel(skill);
         if (skill == SkillType.FISHING) level += tempFishingLevelBonus;
         if (skill == SkillType.FARMING) level += tempFarmingLevelBonus;
         if (skill == SkillType.FORAGING) level += tempForagingLevelBonus;
@@ -539,6 +554,10 @@ public class ClientPlayerDataCache {
         return false;
     }
 
+    public static boolean hasMailAtFarm(java.util.UUID owner) {
+        return unreadMail && owner != null && owner.toString().equals(farmOwnerUuid);
+    }
+
     public static boolean hasMailFlag(String flag) {
         return flag != null && mailFlags.contains(flag);
     }
@@ -564,6 +583,12 @@ public class ClientPlayerDataCache {
 
     public static String getWinterStarRecipient() {
         return winterStarRecipient;
+    }
+
+    public static boolean hasClaimedWitchInk() {
+        return hasMailFlag(com.stardew.craft.world.WitchAreaService.PICKED_UP_MAGIC_INK_FLAG)
+                || hasMailFlag(com.stardew.craft.item.PowerSpecialItemService.MAGIC_INK_FLAG)
+                || hasSpecialItem(com.stardew.craft.item.PowerSpecialItemService.MAGIC_INK_ID);
     }
 
     public static boolean hasSpecialItem(String itemId) {
@@ -618,15 +643,31 @@ public class ClientPlayerDataCache {
     public static ItemStack getEquippedRightRingStack() { return equippedRightRing.copy(); }
     public static ItemStack getEquippedBootsStack() { return equippedBoots.copy(); }
     public static ItemStack getEquippedTrinket() { return equippedTrinket.copy(); }
-    public static String getEquippedHat() { return equippedHat; }
-    public static String getEquippedShirt() { return equippedShirt; }
-    public static String getEquippedPants() { return equippedPants; }
+    public static String getEquippedHat() { return equipmentStorageId(equippedHat); }
+    public static ItemStack getEquippedHatStack() { return equippedHat.copy(); }
+    public static String getEquippedShirt() { return equipmentStorageId(equippedShirt); }
+    public static ItemStack getEquippedShirtStack() { return equippedShirt.copy(); }
+    public static String getEquippedPants() { return equipmentStorageId(equippedPants); }
+    public static ItemStack getEquippedPantsStack() { return equippedPants.copy(); }
+    public static boolean hasCosmeticAppearance(UUID playerId) { return cosmeticAppearances.containsKey(playerId); }
+    public static ItemStack getEquippedShirtStack(UUID playerId) {
+        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        return appearance == null ? ItemStack.EMPTY : appearance.shirt();
+    }
+    public static ItemStack getEquippedPantsStack(UUID playerId) {
+        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        return appearance == null ? ItemStack.EMPTY : appearance.pants();
+    }
+    public static String getEquippedPants(UUID playerId) {
+        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        return appearance == null ? "" : equipmentStorageId(appearance.pants());
+    }
     public static String getEquippedHat(UUID playerId) {
         if (playerId == null) {
             return "";
         }
         CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
-        return appearance == null ? "" : appearance.hat();
+        return appearance == null ? "" : equipmentStorageId(appearance.hat());
     }
     public static void setEquippedLeftRing(String id) { equippedLeftRing = equipmentStackFromStorageId(id); }
     public static void setEquippedRightRing(String id) { equippedRightRing = equipmentStackFromStorageId(id); }
@@ -637,16 +678,34 @@ public class ClientPlayerDataCache {
     public static void setEquippedTrinket(ItemStack stack) {
         equippedTrinket = stack == null ? ItemStack.EMPTY : stack.copy();
     }
-    public static void setEquippedHat(String id) { equippedHat = id == null ? "" : id; }
-    public static void setEquippedShirt(String id) { equippedShirt = id == null ? "" : id; }
-    public static void setEquippedPants(String id) { equippedPants = id == null ? "" : id; }
-    public static void setCosmeticAppearance(UUID playerId, String hat, String shirt, String pants) {
+    public static void setEquippedHat(String id) { equippedHat = equipmentStackFromStorageId(id); }
+    public static void setEquippedHatStack(ItemStack stack) { equippedHat = singleEquipmentStack(stack); }
+    public static void setEquippedShirt(String id) { equippedShirt = equipmentStackFromStorageId(id); }
+    public static void setEquippedShirtStack(ItemStack stack) { equippedShirt = singleEquipmentStack(stack); }
+    public static void setEquippedPants(String id) { equippedPants = equipmentStackFromStorageId(id); }
+    public static void setEquippedPantsStack(ItemStack stack) { equippedPants = singleEquipmentStack(stack); }
+    /** Scope a try-on to the portrait render. Local equipment and network state remain authoritative. */
+    public static void renderDyePreview(UUID id, ItemStack shirt, ItemStack pants, Runnable draw) {
+        renderPortraitEquipment(id,equippedHat,shirt.isEmpty() ? equippedShirt : shirt,pants.isEmpty() ? equippedPants : pants,draw);
+    }
+
+    public static void renderPortraitEquipment(UUID id, ItemStack hat, ItemStack shirt, ItemStack pants, Runnable draw) {
+        var previous = cosmeticAppearances.put(id, new CosmeticAppearance(hat,shirt,pants));
+        try {
+            draw.run();
+        } finally {
+            if (previous == null) cosmeticAppearances.remove(id);
+            else cosmeticAppearances.put(id, previous);
+        }
+    }
+
+    public static void setCosmeticAppearance(UUID playerId, ItemStack hat, ItemStack shirt, ItemStack pants) {
         if (playerId == null) {
             return;
         }
-        String safeHat = hat == null ? "" : hat;
-        String safeShirt = shirt == null ? "" : shirt;
-        String safePants = pants == null ? "" : pants;
+        ItemStack safeHat = singleEquipmentStack(hat);
+        ItemStack safeShirt = singleEquipmentStack(shirt);
+        ItemStack safePants = singleEquipmentStack(pants);
         cosmeticAppearances.put(playerId, new CosmeticAppearance(safeHat, safeShirt, safePants));
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.player != null && playerId.equals(mc.player.getUUID())) {
@@ -667,12 +726,14 @@ public class ClientPlayerDataCache {
         baseMaxEnergy = 270;
         exhausted = false;
         money = 0;
+        totalMoneyEarned = 0;
         trashCanLevel = 0;
         experience = new int[5];
         skillLevels = new int[5];
         professions.clear();
         unlockedRecipes.clear();
         recipeCraftCounts.clear();
+        unreadMail = false;
         mailFlags.clear();
         specialItems.clear();
         secretNotesSeen.clear();
@@ -690,6 +751,7 @@ public class ClientPlayerDataCache {
         lostBooksFound = 0;
         lostBookMarkers.clear();
         hasFarm = false;
+        unreadShrineNote = null;
         farmName = "";
         farmOwnerUuid = "";
         tempFishingLevelBonus = 0;
@@ -702,9 +764,10 @@ public class ClientPlayerDataCache {
         equippedRightRing = ItemStack.EMPTY;
         equippedBoots = ItemStack.EMPTY;
         equippedTrinket = ItemStack.EMPTY;
-        equippedHat = "";
-        equippedShirt = "";
-        equippedPants = "";
+        equippedHat = ItemStack.EMPTY;
+        equippedShirt = ItemStack.EMPTY;
+        equippedPants = ItemStack.EMPTY;
+        WizardPlayerSkins.clear();
         cosmeticAppearances.clear();
         syncedFromServer = false;
         NpcFriendshipClientCache.reset();
@@ -751,7 +814,7 @@ public class ClientPlayerDataCache {
         return new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(location), 1);
     }
 
-    private record CosmeticAppearance(String hat, String shirt, String pants) {
+    private record CosmeticAppearance(ItemStack hat, ItemStack shirt, ItemStack pants) {
     }
 
     public record LostBookMarker(

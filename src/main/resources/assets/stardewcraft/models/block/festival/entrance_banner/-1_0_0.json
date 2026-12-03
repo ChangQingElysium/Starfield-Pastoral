@@ -1,0 +1,91 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/fair_entrance_banner",
+  "particle": "minecraft:block/oak_log"
+ },
+ "elements": [
+  {
+   "name": "左下拉绳",
+   "from": [
+    12.0,
+    5,
+    0.8
+   ],
+   "to": [
+    16.0,
+    6,
+    1.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      13.6875,
+      2.0625,
+      13.9375,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.0,
+      2.0625,
+      14.0625,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      14.125,
+      2.0625,
+      14.375,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      14.4375,
+      2.0625,
+      14.5,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      14.5625,
+      2.0625,
+      14.8125,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      14.875,
+      2.0625,
+      15.125,
+      2.125
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "z",
+    "origin": [
+     16.5,
+     5,
+     1.5
+    ]
+   }
+  }
+ ]
+}

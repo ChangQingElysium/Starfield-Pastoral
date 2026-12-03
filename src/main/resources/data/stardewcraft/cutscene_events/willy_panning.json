@@ -1,0 +1,146 @@
+{
+  "id": "willy_panning",
+  "legacy_ids": [
+    "404798"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "mountain",
+    "areas": [
+      {
+        "min": [
+          -123,
+          69,
+          -104
+        ],
+        "max": [
+          -43,
+          79,
+          -65
+        ]
+      },
+      {
+        "min": [
+          11,
+          81,
+          -151
+        ],
+        "max": [
+          121,
+          93,
+          -80
+        ]
+      },
+      {
+        "min": [
+          155,
+          80,
+          -140
+        ],
+        "max": [
+          194,
+          81,
+          -101
+        ]
+      }
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "willy_panning"
+    },
+    {
+      "type": "mountain_stream_open"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": 74.5, "y": 81, "z": -142.5, "visible_blocks": [[75, 80, -143], [75, 80, -142], [76, 80, -143]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 70.5, "y": 81, "z": -138.5, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "willy", "npc_id": "willy", "x": 75.5, "y": 81, "z": -142.5, "facing": 180},
+    {"cmd": "scene_block_prop", "id": "willy_pack", "block": "stardewcraft:mine_coal_backpack[facing=north,open=false]", "x": 75.98, "y": 81, "z": -142.98},
+    {"cmd": "camera", "x": 78.65, "y": 83.08, "z": -136.85, "yaw": 129.28, "pitch": 23.0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_SPRING_DAY_AMBIENT"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "emote", "actor": "willy", "emote": "question"},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 70.5, "y": 81, "z": -142.5, "relative": false, "ticks": 32},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 74.5, "y": 81, "z": -142.5, "relative": false, "ticks": 32},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 76.4, "y": 81.15, "z": -138.6, "yaw": 160.02, "pitch": 10.24, "relative": false},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.greeting"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 180},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.boulder"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.stream"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "scene_pan_point", "x": 75.5, "y": 81.0, "z": -141.5},
+    {"cmd": "play_sound", "sound": "stardewcraft:slosh"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 0},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "jump", "actor": "willy", "strength": 0.38, "sound": false},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "emote", "actor": "willy", "emote": "exclamation"},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.glint"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "camera", "x": 73.3, "y": 81.69, "z": -139.35, "yaw": -141.55, "pitch": 26.64, "relative": false},
+    {"cmd": "animate", "actor": "willy", "anim": "pan_peer"},
+    {"cmd": "pause", "ticks": 25},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.ore"},
+    {"cmd": "animate", "actor": "willy", "anim": "pan_rise"},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 90},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.current"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.question"},
+    {"cmd": "pause", "ticks": 18},
+    {"cmd": "jump", "actor": "willy", "strength": 0.38, "sound": false},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.panning"},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 0},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 90},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.backpack"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "camera", "x": 75.24, "y": 81.26, "z": -139.46, "yaw": -175.03, "pitch": 17.91, "relative": false},
+    {"cmd": "face_actor", "actor": "willy", "yaw": -90},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "animate", "actor": "willy", "anim": "pan_reach"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:coin"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "willy", "anim": "pan_lift"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 90},
+    {"cmd": "animate", "actor": "willy", "anim": "pan_offer"},
+    {"cmd": "add_item", "item": "stardewcraft:copper_pan", "count": 1, "if_missing_on_skip": true},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "animate", "actor": "willy", "anim": "idle"},
+    {"cmd": "face_actor", "actor": "willy", "yaw": 0},
+    {"cmd": "speak", "npc_id": "willy", "text": "event.willy.panning.advice"},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 0},
+    {"cmd": "hold_item", "actor": "fake_player", "item": "stardewcraft:copper_pan", "ticks": 22, "offset_y": -0.55},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "remove_actor", "actor": "willy"},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "remove_actor", "actor": "willy_pack"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "stop_music"},
+    {"cmd": "camera", "action": "reset"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/base"
+    },
+    "facing=north,part=extension,upper=true": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/upper"
+    },
+    "facing=north,part=extension,upper=false": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/empty"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/base",
+      "y": 90
+    },
+    "facing=east,part=extension,upper=true": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/upper",
+      "y": 90
+    },
+    "facing=east,part=extension,upper=false": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/empty",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/base",
+      "y": 180
+    },
+    "facing=south,part=extension,upper=true": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/upper",
+      "y": 180
+    },
+    "facing=south,part=extension,upper=false": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/empty",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/base",
+      "y": 270
+    },
+    "facing=west,part=extension,upper=true": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/upper",
+      "y": 270
+    },
+    "facing=west,part=extension,upper=false": {
+      "model": "stardewcraft:block/wizard_tower/illusion_shrine/empty",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/desert_festival/cliff_stairs/sandstone","particle":"stardewcraft:block/desert_festival/cliff_stairs/sandstone_particle"},"elements":[{"name":"第5级迎面","from":[0.0,0.0,7.5],"to":[17.0,4.0,8.0],"faces":{"south":{"texture":"#art","uv":[3.28125,0.53125,3.8125,0.65625]}}}]}

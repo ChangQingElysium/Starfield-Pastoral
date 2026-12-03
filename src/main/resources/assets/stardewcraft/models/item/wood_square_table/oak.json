@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wood_square_table/oak/held",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        140,
+        0
+      ],
+      "scale": [
+        1.05,
+        1.05,
+        1.05
+      ]
+    }
+  }
+}

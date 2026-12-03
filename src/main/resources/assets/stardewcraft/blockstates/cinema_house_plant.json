@@ -1,0 +1,154 @@
+{
+  "variants": {
+    "facing=north,style=0": {
+      "model": "stardewcraft:block/cinema/house_plants/form_0"
+    },
+    "facing=east,style=0": {
+      "model": "stardewcraft:block/cinema/house_plants/form_0",
+      "y": 90
+    },
+    "facing=south,style=0": {
+      "model": "stardewcraft:block/cinema/house_plants/form_0",
+      "y": 180
+    },
+    "facing=west,style=0": {
+      "model": "stardewcraft:block/cinema/house_plants/form_0",
+      "y": 270
+    },
+    "facing=north,style=1": {
+      "model": "stardewcraft:block/cinema/house_plants/form_1"
+    },
+    "facing=east,style=1": {
+      "model": "stardewcraft:block/cinema/house_plants/form_1",
+      "y": 90
+    },
+    "facing=south,style=1": {
+      "model": "stardewcraft:block/cinema/house_plants/form_1",
+      "y": 180
+    },
+    "facing=west,style=1": {
+      "model": "stardewcraft:block/cinema/house_plants/form_1",
+      "y": 270
+    },
+    "facing=north,style=2": {
+      "model": "stardewcraft:block/cinema/house_plants/form_2"
+    },
+    "facing=east,style=2": {
+      "model": "stardewcraft:block/cinema/house_plants/form_2",
+      "y": 90
+    },
+    "facing=south,style=2": {
+      "model": "stardewcraft:block/cinema/house_plants/form_2",
+      "y": 180
+    },
+    "facing=west,style=2": {
+      "model": "stardewcraft:block/cinema/house_plants/form_2",
+      "y": 270
+    },
+    "facing=north,style=3": {
+      "model": "stardewcraft:block/cinema/house_plants/form_3"
+    },
+    "facing=east,style=3": {
+      "model": "stardewcraft:block/cinema/house_plants/form_3",
+      "y": 90
+    },
+    "facing=south,style=3": {
+      "model": "stardewcraft:block/cinema/house_plants/form_3",
+      "y": 180
+    },
+    "facing=west,style=3": {
+      "model": "stardewcraft:block/cinema/house_plants/form_3",
+      "y": 270
+    },
+    "facing=north,style=4": {
+      "model": "stardewcraft:block/cinema/house_plants/form_4"
+    },
+    "facing=east,style=4": {
+      "model": "stardewcraft:block/cinema/house_plants/form_4",
+      "y": 90
+    },
+    "facing=south,style=4": {
+      "model": "stardewcraft:block/cinema/house_plants/form_4",
+      "y": 180
+    },
+    "facing=west,style=4": {
+      "model": "stardewcraft:block/cinema/house_plants/form_4",
+      "y": 270
+    },
+    "facing=north,style=5": {
+      "model": "stardewcraft:block/cinema/house_plants/form_5"
+    },
+    "facing=east,style=5": {
+      "model": "stardewcraft:block/cinema/house_plants/form_5",
+      "y": 90
+    },
+    "facing=south,style=5": {
+      "model": "stardewcraft:block/cinema/house_plants/form_5",
+      "y": 180
+    },
+    "facing=west,style=5": {
+      "model": "stardewcraft:block/cinema/house_plants/form_5",
+      "y": 270
+    },
+    "facing=north,style=6": {
+      "model": "stardewcraft:block/cinema/house_plants/form_6"
+    },
+    "facing=east,style=6": {
+      "model": "stardewcraft:block/cinema/house_plants/form_6",
+      "y": 90
+    },
+    "facing=south,style=6": {
+      "model": "stardewcraft:block/cinema/house_plants/form_6",
+      "y": 180
+    },
+    "facing=west,style=6": {
+      "model": "stardewcraft:block/cinema/house_plants/form_6",
+      "y": 270
+    },
+    "facing=north,style=7": {
+      "model": "stardewcraft:block/cinema/house_plants/form_7"
+    },
+    "facing=east,style=7": {
+      "model": "stardewcraft:block/cinema/house_plants/form_7",
+      "y": 90
+    },
+    "facing=south,style=7": {
+      "model": "stardewcraft:block/cinema/house_plants/form_7",
+      "y": 180
+    },
+    "facing=west,style=7": {
+      "model": "stardewcraft:block/cinema/house_plants/form_7",
+      "y": 270
+    },
+    "facing=north,style=8": {
+      "model": "stardewcraft:block/cinema/house_plants/jade"
+    },
+    "facing=east,style=8": {
+      "model": "stardewcraft:block/cinema/house_plants/jade",
+      "y": 90
+    },
+    "facing=south,style=8": {
+      "model": "stardewcraft:block/cinema/house_plants/jade",
+      "y": 180
+    },
+    "facing=west,style=8": {
+      "model": "stardewcraft:block/cinema/house_plants/jade",
+      "y": 270
+    },
+    "facing=north,style=9": {
+      "model": "stardewcraft:block/cinema/house_plants/opal"
+    },
+    "facing=east,style=9": {
+      "model": "stardewcraft:block/cinema/house_plants/opal",
+      "y": 90
+    },
+    "facing=south,style=9": {
+      "model": "stardewcraft:block/cinema/house_plants/opal",
+      "y": 180
+    },
+    "facing=west,style=9": {
+      "model": "stardewcraft:block/cinema/house_plants/opal",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/decor/modern_bench/0",
+ "textures": {
+  "panel": "stardewcraft:block/decor/modern_bench_neutral"
+ }
+}

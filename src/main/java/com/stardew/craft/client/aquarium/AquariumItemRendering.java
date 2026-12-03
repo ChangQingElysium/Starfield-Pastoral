@@ -23,12 +23,14 @@ public final class AquariumItemRendering {
                 @Override public void renderByItem(ItemStack stack, ItemDisplayContext context, PoseStack pose,
                         MultiBufferSource buffers, int light, int overlay) {
                     pose.pushPose(); pose.translate(.5, -.75, .5); pose.scale(1/16f, 1/16f, 1/16f);
-                    AquariumModels.render("large_fish_tank", false, pose, buffers, light);
-                    AquariumModels.render("large_fish_tank", true, pose, buffers, light);
+                    String model = ((com.stardew.craft.block.decor.LargeFishTankBlock)
+                            ((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock()).design.model;
+                    AquariumModels.render(model, false, pose, buffers, light);
+                    AquariumModels.render(model, true, pose, buffers, light);
                     pose.popPose();
                 }
             };
             @Override public BlockEntityWithoutLevelRenderer getCustomRenderer() { return renderer; }
-        }, ModItems.LARGE_FISH_TANK.get());
+        }, ModItems.LARGE_FISH_TANK.get(), ModItems.DELUXE_FISH_TANK.get(), ModItems.AQUATIC_SANCTUARY.get());
     }
 }

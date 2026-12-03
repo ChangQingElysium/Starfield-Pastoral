@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source_name": "Haunted Skull",
+  "family": "haunted_skull",
+  "health": 80,
+  "damage": 15,
+  "resilience": 1,
+  "miss_chance": 0,
+  "experience": 15,
+  "mine_monster": true,
+  "drops": []
+}

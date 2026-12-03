@@ -1,0 +1,65 @@
+{
+  "id": "sam_composer_demo",
+  "legacy_ids": [
+    "3918602"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:spouse_home_entry",
+    "npc": "sam"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "3918602"
+    },
+    {
+      "type": "saw_event",
+      "id": "3918601"
+    },
+    {
+      "type": "in_upgraded_house",
+      "min": 2
+    },
+    {
+      "type": "time",
+      "min": 610,
+      "max": 1700
+    },
+    {
+      "type": "not_active_dialogue_event",
+      "id": "samJob2"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "add_conversation_topic", "id": "samJob3", "days": 3},
+    {"cmd": "stop_music"},
+    {"cmd": "hide_npc", "npc_id": "sam"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "home_farmer", "target_anchor": "home_spouse"},
+    {"cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "anchor": "home_spouse", "target_anchor": "home_farmer"},
+    {"cmd": "camera", "anchor": "home_camera", "target_anchor": "home_focus"},
+    {"cmd": "wait_for_floor", "anchor": "home_spouse"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.demo.intro"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "sam", "yaw": 90, "relative": true},
+    {"cmd": "animate", "actor": "sam", "anim": "composer_strum", "loop": true, "blend_seconds": 0.12},
+    {"cmd": "music", "track": "MUSIC_SAM_ACOUSTIC2", "loop": false},
+    {"cmd": "pause", "ticks": 520},
+    {"cmd": "animate", "actor": "sam", "anim": "composer_hold", "loop": true, "blend_seconds": 0.12},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "sam", "anim": "idle", "loop": true, "blend_seconds": 0.12},
+    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.demo.instruments"},
+    {"cmd": "emote", "actor": "farmer", "emote": "happy"},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.demo.kids"},
+    {"cmd": "emote", "actor": "farmer", "emote": "note"},
+    {"cmd": "pause", "ticks": 24},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "queue_npc_dialogue", "npc": "sam", "text": "event.sam.composer.demo.after", "apply_on_skip": false},
+    {"cmd": "end"}
+  ]
+}

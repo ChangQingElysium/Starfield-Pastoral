@@ -1,19 +1,34 @@
 {
-	"variants": {
-		"facing=north": {
-			"model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet"
-		},
-		"facing=east": {
-			"model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
-			"y": 90
-		},
-		"facing=south": {
-			"model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
-			"y": 180
-		},
-		"facing=west": {
-			"model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
-			"y": 270
-		}
-	}
+  "variants": {
+    "facing=north,variant=0": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet"
+    },
+    "facing=north,variant=1": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet_bowls"
+    },
+    "facing=east,variant=0": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
+      "y": 90
+    },
+    "facing=east,variant=1": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet_bowls",
+      "y": 90
+    },
+    "facing=south,variant=0": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
+      "y": 180
+    },
+    "facing=south,variant=1": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet_bowls",
+      "y": 180
+    },
+    "facing=west,variant=0": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
+      "y": 270
+    },
+    "facing=west,variant=1": {
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet_bowls",
+      "y": 270
+    }
+  }
 }

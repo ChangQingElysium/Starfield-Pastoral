@@ -59,7 +59,7 @@ public class WoodenChestMenu extends AbstractContainerMenu {
     private WoodenChestMenu(int containerId, Inventory playerInventory, Container container,
                             @Nullable WoodenChestBlockEntity chestEntity,
                             @Nullable IntConsumer colorHandler, int initialColor, boolean rewardOnly, ChestMenuLayout layout, com.stardew.craft.block.utility.ChestVariant variant) {
-        super(menuType(variant), containerId);
+        super(layout == ChestMenuLayout.ENRICHER ? ModMenuTypes.ENRICHER.get() : menuType(variant), containerId);
         this.variant = variant;
         this.layout = layout;
         this.rewardOnly=rewardOnly;
@@ -102,18 +102,39 @@ public class WoodenChestMenu extends AbstractContainerMenu {
 
         for (int index = 0; index < layout.visibleSlots(); index++) {
             this.addSlot(new Slot(container, index, layout.slotX(index), layout.slotY(index)) {
-                @Override public boolean mayPlace(ItemStack stack) { return !WoodenChestMenu.this.rewardOnly; }
+                @Override public boolean mayPlace(ItemStack stack) {
+                    return !WoodenChestMenu.this.rewardOnly && (layout != ChestMenuLayout.ENRICHER || container.canPlaceItem(0, stack));
+                }
             });
         }
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, layout.playerX() + col * 18, layout.playerY() + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, layout.playerSlotX(row * 9 + col), layout.playerSlotY(row * 9 + col)));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, layout.playerX() + col * 18, layout.hotbarY()));
+            this.addSlot(new Slot(playerInventory, col, layout.playerSlotX(27 + col), layout.playerSlotY(27 + col)));
         }
     }
+
+    public static WoodenChestMenu hopper(int id, Inventory player, Container bin) {
+        return new WoodenChestMenu(id, player, bin, null, null, -1, false, ChestMenuLayout.NORMAL,
+                com.stardew.craft.block.utility.ChestVariant.WOOD);
+    }
+
+    public static WoodenChestMenu enricher(int id, Inventory player, Container hopper) {
+        return new WoodenChestMenu(id, player, hopper, null, null, -1, false, ChestMenuLayout.ENRICHER, null);
+    }
+
+    public static WoodenChestMenu enricherClient(int id, Inventory player) {
+        return enricher(id, player, new SimpleContainer(1) {
+            @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+                return com.stardew.craft.blockentity.EnricherBlockEntity.fertilizer(stack) != null;
+            }
+        });
+    }
+
+    public boolean uses(Container other) { return container == other; }
 
     public ChestMenuLayout layout() { return layout; }
     public com.stardew.craft.block.utility.ChestVariant previewVariant() { return variant; }

@@ -1,0 +1,111 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "texture_size": [
+    256,
+    256
+  ],
+  "textures": {
+    "0": "stardewcraft:block/community_center/cc_fish_tank_ruined",
+    "particle": "stardewcraft:block/community_center/cc_fish_tank_metal_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        7,
+        7
+      ],
+      "to": [
+        24,
+        30,
+        7
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.5625,
+            6.25,
+            10.0625,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            10.125,
+            6.25,
+            11.625,
+            7.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        7,
+        25
+      ],
+      "to": [
+        24,
+        30,
+        25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.5,
+            7.75,
+            5.0,
+            9.1875
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            5.0625,
+            7.75,
+            6.5625,
+            9.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        25,
+        7,
+        8
+      ],
+      "to": [
+        25,
+        30,
+        24
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            10.125,
+            7.75,
+            11.125,
+            9.1875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            11.1875,
+            7.75,
+            12.1875,
+            9.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -1,8 +1,12 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.npc.runtime.NpcDialogueEventData;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.festival.ActiveFestivalHandler;
+import com.stardew.craft.festival.ActiveFestivalHandlers;
 import com.stardew.craft.festival.desert.DesertFestivalService;
 import com.stardew.craft.interior.CrossDimensionTeleporter;
 import com.stardew.craft.interior.InteriorPortalRegistry;
@@ -14,6 +18,8 @@ import com.stardew.craft.shop.ShopHoursService;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.mining.MineEntranceBootstrap;
 import com.stardew.craft.warp.ModTeleport;
+import net.minecraft.core.BlockPos;
+
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -63,12 +69,6 @@ public class InteriorPortalInteractionEvents {
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             return;
         }
-        if (target.getTags().contains(com.stardew.craft.festival.nightmarket.NightMarketWarperService.INTERACTION_MARKER_TAG)) {
-            com.stardew.craft.festival.nightmarket.NightMarketWarperService.open(player);
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-            return;
-        }
         Optional<String> targetId = findTagValue(target.getTags(), TAG_TARGET_PREFIX);
         if (targetId.isEmpty()) return;
 
@@ -85,12 +85,6 @@ public class InteriorPortalInteractionEvents {
         Entity target = event.getTarget();
         if (target.getTags().contains(com.stardew.craft.festival.desert.DesertFestivalSpecialInteractionService.WARPER_MARKER_TAG)) {
             com.stardew.craft.festival.desert.DesertFestivalSpecialInteractionService.openWarper(player);
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-            return;
-        }
-        if (target.getTags().contains(com.stardew.craft.festival.nightmarket.NightMarketWarperService.INTERACTION_MARKER_TAG)) {
-            com.stardew.craft.festival.nightmarket.NightMarketWarperService.open(player);
             event.setCanceled(true);
             event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
             return;
@@ -114,6 +108,8 @@ public class InteriorPortalInteractionEvents {
      * @param targetId 传送目标 ID（如 "pierre_house_enter", "farm_exit_south" 等）
      */
     public static void handlePortalInteraction(ServerPlayer player, String targetId) {
+        var festival = ActiveFestivalHandlers.getParticipating(player).orElse(null);
+        if (festival != null && !allowsFestivalTarget(festival, targetId)) return;
         if (com.stardew.craft.interior.TownDoorSystem.replacesLegacy(player.level().dimension(), targetId)) {
             com.stardew.craft.interior.door.TownDoorRuntime.handleLegacyInteraction(player, targetId);
             return;
@@ -163,13 +159,6 @@ public class InteriorPortalInteractionEvents {
             return;
         }
 
-        // Fair participants stay on the festival map. Consume every ordinary building/mine/bus
-        // portal before it can start a fade transition, while preserving the dedicated Fair targets.
-        if (com.stardew.craft.festival.FairFestivalService.isParticipant(player)
-                && !isFairPortalTarget(targetId)) {
-            return;
-        }
-
         if (com.stardew.craft.world.MutantBugLairService.ENTRANCE_TARGET_ID.equals(targetId)) {
             com.stardew.craft.world.MutantBugLairService.enter(player);
             return;
@@ -177,16 +166,6 @@ public class InteriorPortalInteractionEvents {
 
         if (com.stardew.craft.world.MutantBugLairService.EXIT_TARGET_ID.equals(targetId)) {
             com.stardew.craft.world.MutantBugLairService.exit(player);
-            return;
-        }
-
-        if (com.stardew.craft.world.WitchAreaService.HUT_ENTRANCE_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.world.WitchAreaService.enterHut(player);
-            return;
-        }
-
-        if (com.stardew.craft.world.WitchAreaService.HUT_EXIT_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.world.WitchAreaService.exitHut(player);
             return;
         }
 
@@ -198,7 +177,7 @@ public class InteriorPortalInteractionEvents {
 
         // 沙漠节三花蛋商店
         if (DesertFestivalService.EGG_SHOP_TARGET_ID.equals(targetId)) {
-            DesertFestivalService.openEggShop(player);
+            DesertFestivalService.visitEggShop(player);
             return;
         }
 
@@ -223,9 +202,6 @@ public class InteriorPortalInteractionEvents {
         }
 
         if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.TARGET_ID.equals(targetId)) {
-            if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.tryCompleteChallengeAtBoard(player)) {
-                return;
-            }
             com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.openChallengeBoard(player);
             return;
         }
@@ -235,38 +211,8 @@ public class InteriorPortalInteractionEvents {
             return;
         }
 
-        if (com.stardew.craft.festival.fair.FairSlingshotGameService.TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.fair.FairSlingshotGameService.open(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.fair.FairFishingGameService.TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.fair.FairFishingGameService.open(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_SHOP_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.FairFestivalService.openStarTokenShop(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.FairFestivalService.openStarTokenPurchase(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.FairFestivalService.FORTUNE_TELLER_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.FairFestivalService.openFortuneTeller(player);
-            return;
-        }
-
         if (com.stardew.craft.festival.FestivalOfIceService.TRAVELING_MERCHANT_TARGET_ID.equals(targetId)) {
             com.stardew.craft.festival.FestivalOfIceService.openTravelingMerchantShop(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.nightmarket.NightMarketPainterService.TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.nightmarket.NightMarketPainterService.open(player);
             return;
         }
 
@@ -275,10 +221,6 @@ public class InteriorPortalInteractionEvents {
             return;
         }
 
-        if (com.stardew.craft.festival.nightmarket.NightMarketWarperService.TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.nightmarket.NightMarketWarperService.open(player);
-            return;
-        }
 
         if (com.stardew.craft.festival.nightmarket.NightMarketShopService.DECORATION_BOAT_TARGET_ID.equals(targetId)) {
             com.stardew.craft.festival.nightmarket.NightMarketShopService.openDecorationBoat(player);
@@ -290,22 +232,6 @@ public class InteriorPortalInteractionEvents {
             return;
         }
 
-        if (com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.ENTRANCE_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.openEntrance(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.EXIT_TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.openExit(player);
-            return;
-        }
-
-        if (com.stardew.craft.festival.nightmarket.NightMarketMermaidService.TARGET_ID.equals(targetId)) {
-            com.stardew.craft.festival.nightmarket.NightMarketMermaidService.open(player);
-            return;
-        }
-
-        // 骷髅矿入口（沙漠 → floor 121）
         if ("desert_mine_enter".equals(targetId)) {
             handleDesertMineEntrance(player);
             return;
@@ -371,17 +297,7 @@ public class InteriorPortalInteractionEvents {
             return;
         }
 
-        // 采石场入口（需要完成工艺室献祭）
-        if ("quarry_entrance".equals(targetId)) {
-            handleQuarryEntrance(player);
-            return;
-        }
 
-        // 采石场出口（无条件返程）
-        if ("quarry_exit".equals(targetId)) {
-            handleQuarryExit(player);
-            return;
-        }
 
         // 下水道入口（需要生锈的钥匙）
         if ("sewer_enter".equals(targetId)) {
@@ -423,12 +339,6 @@ public class InteriorPortalInteractionEvents {
                 }
             }
             // 任务已完成 或 来自星露谷 → 走下面的通用 portal 逻辑
-        }
-
-        // 巫师塔入口（记录来源维度）
-        if ("wizard_tower_enter".equals(targetId)) {
-            com.stardew.craft.player.PlayerStardewData pdata = com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-            pdata.setWizardSourceDimension(ModDimensions.STARDEW_VALLEY);
         }
 
         if (LuckyPurpleShortsWorldEvents.LEWIS_BASEMENT_EXIT_TARGET.equals(targetId)) {
@@ -495,12 +405,16 @@ public class InteriorPortalInteractionEvents {
         return Optional.empty();
     }
 
-    private static boolean isFairPortalTarget(String targetId) {
-        return com.stardew.craft.festival.fair.FairSlingshotGameService.TARGET_ID.equals(targetId)
-            || com.stardew.craft.festival.fair.FairFishingGameService.TARGET_ID.equals(targetId)
-            || com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_SHOP_TARGET_ID.equals(targetId)
-            || com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID.equals(targetId)
-            || com.stardew.craft.festival.FairFestivalService.FORTUNE_TELLER_TARGET_ID.equals(targetId);
+    public static boolean isFestivalPortalEntity(ActiveFestivalHandler festival, Entity target) {
+        return findTagValue(target.getTags(), TAG_TARGET_PREFIX).filter(id -> allowsFestivalTarget(festival, id)).isPresent();
+    }
+
+    public static boolean allowsFestivalTarget(ActiveFestivalHandler festival, String targetId) {
+        if (festival.blocksNpcInteractionDuringMainEvent()) return false;
+        return switch (festival.festivalId()) {
+            case "winter8" -> com.stardew.craft.festival.FestivalOfIceService.TRAVELING_MERCHANT_TARGET_ID.equals(targetId);
+            default -> false;
+        };
     }
 
     private static void applyInteriorFlag(ServerPlayer player, InteriorPortalRegistry.PortalMode mode) {
@@ -510,6 +424,18 @@ public class InteriorPortalInteractionEvents {
         }
         if (mode == InteriorPortalRegistry.PortalMode.EXIT) {
             clearInteriorState(player);
+        }
+    }
+
+    /** A player saved inside the old trailer can still leave after the new house opens. */
+    public static void leaveFormerPamTrailer(ServerPlayer player) {
+        var level = player.serverLevel();
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY
+                || !com.stardew.craft.interior.PamHouse.inFormerInterior(player.blockPosition())
+                || com.stardew.craft.cutscene.server.ServerCutsceneTracker.isActive(player.getUUID())) return;
+        long now = level.getGameTime();
+        if (now - player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK) >= PORTAL_COOLDOWN_TICKS) {
+            beginPortalTransition(player, com.stardew.craft.interior.PamHouse.RETIRED_EXIT, now);
         }
     }
 
@@ -549,6 +475,10 @@ public class InteriorPortalInteractionEvents {
                 target.yaw(), target.pitch()
             );
             applyInteriorFlag(player, target.mode());
+            if ("wizard_tower_enter".equals(targetId)) {
+                com.stardew.craft.player.PlayerDataManager.getPlayerData(player).setWizardSourceDimension(ModDimensions.STARDEW_VALLEY);
+                com.stardew.craft.interior.WizardQuestHandler.completeMeetWizardQuest(player);
+            }
         } else if (elapsed == PORTAL_FADE_IN_AT) {
             PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte) 1, PORTAL_FADE_IN_TICKS));
         } else if (elapsed >= PORTAL_TOTAL_TICKS) {
@@ -691,6 +621,7 @@ public class InteriorPortalInteractionEvents {
     }
 
     private static void handleMineEntrance(ServerPlayer player) {
+        if (!com.stardew.craft.mining.MountainLandslide.isCleared()) return;
         ServerLevel mineLevel = player.server.getLevel(ModMiningDimensions.STARDEW_MINING);
         if (mineLevel == null) {
             StardewCraft.LOGGER.warn("[MINE_PORTAL] Mine dimension not available");
@@ -752,8 +683,7 @@ public class InteriorPortalInteractionEvents {
         // session 清理（若本层无其他玩家则重置）
         com.stardew.craft.mining.SkullCavernSessionManager.onPlayerLeave(player, player.serverLevel());
 
-        net.minecraft.core.BlockPos arrival = com.stardew.craft.desert.DesertConstants.worldPos(
-                com.stardew.craft.desert.DesertConstants.SKULL_CAVERN_EXIT_OFFSET);
+        net.minecraft.core.BlockPos arrival = com.stardew.craft.desert.DesertConstants.SKULL_CAVERN_EXIT_OFFSET;
         ModTeleport.to(player, stardewLevel,
                 arrival.getX() + 0.5D, arrival.getY(), arrival.getZ() + 0.5D,
                 180.0F, 0.0F);
@@ -797,43 +727,38 @@ public class InteriorPortalInteractionEvents {
     // ════════════════════════════════════════════════════════════════
 
     private static void handleCCEntry(ServerPlayer player) {
-        com.stardew.craft.player.PlayerStardewData data =
-                com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        // 本项目简化：Joja 会员视同"CC 已被 Joja 接管"，不可进入。
-        // SDV 原版是进入后看到仓库外观；我们服务器共享地图不做两套装饰层，直接拦入口。
-        if (data.hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.JOJA_MEMBER)) {
-            ObjectDialogueService.show(player, "stardewcraft.portal.cc.joja_warehouse");
-            return;
-        }
-        // SDV parity: CC door is locked until event 611439 (lewis_cc_tour) sets ccDoorUnlock
-        if (!data.hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_DOOR_UNLOCKED)) {
+        if (com.stardew.craft.communitycenter.CinemaAdmission.CENTER.open(player)) return;
+        boolean warehouse = CCStoryFlags.farmHasFlag(player, CCStoryFlags.JOJA_MEMBER);
+        if (!warehouse && !CCStoryFlags.farmHasFlag(player, CCStoryFlags.CC_DOOR_UNLOCKED)) {
             ObjectDialogueService.show(player, "stardewcraft.portal.cc.locked");
             return;
         }
-        handleCCEntryCore(player);
+        handleCCEntryCore(player, warehouse);
     }
 
     /**
      * Public entry for cutscene use — skips cooldown check.
      */
     public static void handleCCEntryForCutscene(ServerPlayer player) {
-        handleCCEntryCore(player);
+        handleCCEntryCore(player, CCStoryFlags.farmHasFlag(player, CCStoryFlags.JOJA_MEMBER));
     }
 
-    private static void handleCCEntryCore(ServerPlayer player) {
+    private static void handleCCEntryCore(ServerPlayer player, boolean warehouse) {
         ServerLevel level = player.serverLevel();
         InteriorSubspaceManager.ensureLoaded(level, "cc_entry");
 
         PlayerInteriorAllocator alloc = PlayerInteriorAllocator.get(level);
-        net.minecraft.core.BlockPos ccOrigin = alloc.ensureCCLoaded(level, player.getUUID());
+        net.minecraft.core.BlockPos ccOrigin = warehouse ? alloc.ensureWarehouseLoaded(level, player.getUUID())
+                : alloc.ensureCCLoaded(level, player.getUUID());
+        if (ccOrigin == null) return;
         net.minecraft.core.BlockPos spawnPos = ccOrigin.offset(InteriorSubspaceManager.CC_INDOOR_SPAWN_OFFSET);
 
         player.closeContainer();
         player.stopUsingItem();
 
         player.teleportTo(level,
-            spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
-            -90.0F, 0.0F);
+            spawnPos.getX() + 1.0D, spawnPos.getY(), spawnPos.getZ() + 0.5D,   // 两格宽楼梯的正中
+            180.0F, 0.0F);
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, player.serverLevel().getGameTime());
         applyInteriorFlag(player, InteriorPortalRegistry.PortalMode.ENTRANCE);
 
@@ -851,9 +776,25 @@ public class InteriorPortalInteractionEvents {
 
         player.teleportTo(player.serverLevel(),
             exitPos.getX() + 0.5D, exitPos.getY(), exitPos.getZ() + 0.5D,
-            180.0F, 0.0F);
+            0.0F, 0.0F);   // 原版出门落在镇上门口、面朝南
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
         applyInteriorFlag(player, InteriorPortalRegistry.PortalMode.EXIT);
+    }
+
+    @SubscribeEvent
+    public static void onGreenhouseDoor(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND
+                || player.level().dimension() != ModDimensions.STARDEW_VALLEY) return;
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        if (farm == null) return;
+        var record = com.stardew.craft.greenhouse.GreenhouseBuildings.findForFarm(player.serverLevel(), farm.getInstanceId());
+        if (record == null || record.phase() != com.stardew.craft.building.runtime.BuildingRecord.Phase.READY) return;
+        BlockPos door = com.stardew.craft.greenhouse.GreenhouseBuildings.door(record);
+        if ((!event.getPos().equals(door) && !event.getPos().equals(door.above()))
+                || !player.level().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.OAK_DOOR)) return;
+        handleGreenhouseEntry(player);
+        event.setCanceled(true);
+        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
     }
 
     private static void handleGreenhouseEntry(ServerPlayer player) {
@@ -862,10 +803,18 @@ public class InteriorPortalInteractionEvents {
         if (now - last < PORTAL_COOLDOWN_TICKS) return;
 
         ServerLevel level = player.serverLevel();
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        if (farm == null) return;
+        var record = com.stardew.craft.greenhouse.GreenhouseBuildings.findForFarm(level, farm.getInstanceId());
+        if (record == null || record.phase() != com.stardew.craft.building.runtime.BuildingRecord.Phase.READY
+                || !com.stardew.craft.greenhouse.GreenhouseBuildings.portal(record).closerToCenterThan(player.position(), 6))
+            return;
         InteriorSubspaceManager.ensureLoaded(level, "greenhouse_entry");
 
         PlayerInteriorAllocator alloc = PlayerInteriorAllocator.get(level);
-        net.minecraft.core.BlockPos ghOrigin = alloc.ensureGreenhouseLoaded(level, player.getUUID());
+        var owner = farm.getOwnerUUID();
+        BlockPos ghOrigin = alloc.ensureGreenhouseLoaded(level, owner);
+        if (!alloc.getPlayersWithGreenhouse().contains(owner)) return;
         net.minecraft.core.BlockPos spawnPos = ghOrigin.offset(InteriorSubspaceManager.GREENHOUSE_INDOOR_SPAWN_OFFSET);
 
         player.closeContainer();
@@ -892,50 +841,6 @@ public class InteriorPortalInteractionEvents {
         com.stardew.craft.interior.FarmCaveRuntime.exit(player);
     }
 
-    // ════════════════════════════════════════════════════════════════
-    //  采石场访问（工艺室献祭解锁）
-    // ════════════════════════════════════════════════════════════════
-
-    private static void handleQuarryEntrance(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
-
-        com.stardew.craft.player.PlayerStardewData data =
-                com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        if (!data.hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM)) {
-            ObjectDialogueService.show(player, "stardewcraft.portal.quarry.blocked");
-            player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-            return;
-        }
-
-        player.closeContainer();
-        player.stopUsingItem();
-        player.teleportTo(player.serverLevel(),
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.ENTRY_DEST_X,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.ENTRY_DEST_Y,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.ENTRY_DEST_Z,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.ENTRY_DEST_YAW,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.ENTRY_DEST_PITCH);
-        player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-    }
-
-    private static void handleQuarryExit(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
-
-        player.closeContainer();
-        player.stopUsingItem();
-        player.teleportTo(player.serverLevel(),
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.EXIT_DEST_X,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.EXIT_DEST_Y,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.EXIT_DEST_Z,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.EXIT_DEST_YAW,
-                com.stardew.craft.communitycenter.quarry.QuarryAccessManager.EXIT_DEST_PITCH);
-        player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-    }
-
     private static void handleSewerEntrance(ServerPlayer player) {
         long now = player.serverLevel().getGameTime();
         long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
@@ -959,6 +864,7 @@ public class InteriorPortalInteractionEvents {
                 com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_PITCH);
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
         com.stardew.craft.sewer.SewerService.markOpenedSewer(player);
+        NpcDialogueEventData.get(player.getServer()).activate(player.getUUID(), "firstVisit_Sewer");
     }
 
     private static void handleSewerExit(ServerPlayer player) {

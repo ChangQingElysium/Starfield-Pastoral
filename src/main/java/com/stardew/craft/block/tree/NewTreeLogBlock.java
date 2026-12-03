@@ -23,7 +23,7 @@ public class NewTreeLogBlock extends RotatedPillarBlock implements EntityBlock {
 	@SuppressWarnings("null")
 	@Override
 	public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!level.isClientSide && !isMoving && !state.equals(newState)
+		if (!level.isClientSide && !isMoving && !state.equals(newState) && !TreeMoss.changedOnlyAppearance(state, newState)
 				&& level.getBlockEntity(pos) instanceof NewTreePartBlockEntity treePart) {
 			treePart.clearGeneratedTreeMarker();
 		}

@@ -28,6 +28,7 @@
     },
     {
       "type": "mail",
+      "farm_mail": true,
       "mail": "robinDeluxeBed",
       "no_letter": true
     },

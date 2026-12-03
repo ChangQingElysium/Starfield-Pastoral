@@ -32,8 +32,16 @@ public final class PrefabTrees {
 			case "pine" -> 3;
 			case "mahogany" -> 4;
 			case "mystic_tree" -> 5;
+			case "mushroom_tree" -> 6;
+            case "green_rain_tree_10" -> 10;
+            case "green_rain_tree_11" -> 11;
+            case "green_rain_tree_12" -> 12;
 			default -> 0;
 		};
+	}
+
+	public static int variantCount(WildTrees.Def def) {
+		return speciesIndex(def) >= 6 ? 1 : VARIANTS_PER_SPECIES;
 	}
 
 	public static WildTrees.Def defById(String id) {
@@ -53,8 +61,8 @@ public final class PrefabTrees {
 	/** 砍伐时掉落的「原木」物品（每个算作原木的方块掉 1 个）。 */
 	public static Item logItem(WildTrees.Def def) {
 		return switch (def.id()) {
-			case "oak" -> ModItems.OAK_LOG.get();
-			case "maple" -> ModItems.MAPLE_LOG.get();
+			case "oak", "green_rain_tree_10" -> ModItems.OAK_LOG.get();
+			case "maple", "green_rain_tree_11" -> ModItems.MAPLE_LOG.get();
 			case "pine" -> ModItems.PINE_LOG.get();
 			case "mahogany" -> ModItems.MAHOGANY_LOG.get();
 			case "mystic_tree" -> ModItems.MYSTIC_TREE_LOG.get();
@@ -67,7 +75,9 @@ public final class PrefabTrees {
 	 * （木板及其楼梯/台阶/栅栏等是加工件，属装饰，不计入掉落。）
 	 */
 	public static boolean countsAsLog(WildTrees.Def def, Block block) {
-		if (block == def.modernLog().get() || block == def.modernBranch().get()) {
+		if (def == WildTrees.GREEN_10 || def == WildTrees.GREEN_11)
+            return block == def.modernLog().get() || block == (def == WildTrees.GREEN_10 ? ModBlocks.OAK_BRANCH.get() : ModBlocks.MAPLE_BRANCH.get());
+        if (block == def.modernLog().get() || block == def.modernBranch().get()) {
 			return true;
 		}
 		DeferredBlock<? extends Block> stairs = ModBlocks.NEW_TREE_BUILDING_BLOCKS.get(def.id() + "_log_stairs");

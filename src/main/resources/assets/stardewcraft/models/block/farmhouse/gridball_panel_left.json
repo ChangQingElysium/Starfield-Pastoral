@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/farmhouse/gridball_panel_left",
+    "particle": "stardewcraft:block/farmhouse/gridball_panel_left"
+  }
+}

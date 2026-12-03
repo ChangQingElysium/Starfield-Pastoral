@@ -1,0 +1,70 @@
+{
+  "id": "sandy_oasis_welcome",
+  "legacy_ids": [
+    "67"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "oasis",
+    "on_entry": true,
+    "area_min": [
+      -255,
+      29,
+      -151
+    ],
+    "area_max": [
+      -238,
+      33,
+      -146
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sandy_oasis_welcome"
+    },
+    {
+      "type": "earned_money",
+      "min": 10
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 6},
+    {"cmd": "stop_music"},
+    {"cmd": "hide_npc", "npc_id": "sandy"},
+    {"cmd": "spawn_actor", "actor": "sandy", "npc_id": "sandy", "x": -253.5, "y": 30, "z": -149.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": -251.5, "y": 30, "z": -145.93, "relative": false, "facing": 180},
+    {"cmd": "camera", "relative": false, "x": -254.77, "y": 30.48, "z": -146.65, "yaw": -128.66, "pitch": 19.74},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": -251.5, "y": 30, "z": -147.52, "speed": 0.095},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "emote", "actor": "sandy", "emote": "question"},
+    {"cmd": "pause", "ticks": 13},
+    {"cmd": "speak", "npc_id": "sandy", "text": "event.sandy_oasis_welcome.customer"},
+    {"cmd": "navigate_actor", "actor": "sandy", "x": -251.5, "y": 30, "z": -149.5, "speed": 0.155},
+    {"cmd": "face_actor", "actor": "sandy", "yaw": 0},
+    {"cmd": "navigate_actor", "actor": "sandy", "x": -251.5, "y": 30, "z": -148.53, "speed": 0.155},
+    {"cmd": "face_actor", "actor": "sandy", "yaw": 0},
+    {"cmd": "emote", "actor": "sandy", "emote": "exclamation"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sandy", "text": "event.sandy_oasis_welcome.welcome"},
+    {"cmd": "emote", "actor": "sandy", "emote": "happy"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "navigate_actor", "actor": "sandy", "x": -251.5, "y": 30, "z": -149.5, "speed": 0.155},
+    {"cmd": "face_actor", "actor": "sandy", "yaw": 180},
+    {"cmd": "navigate_actor", "actor": "sandy", "x": -253.5, "y": 30, "z": -149.5, "speed": 0.155},
+    {"cmd": "face_actor", "actor": "sandy", "yaw": 0},
+    {"cmd": "emote", "actor": "sandy", "emote": "happy"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "queue_npc_dialogue", "npc": "sandy", "text": "event.sandy_oasis_welcome.visit_again"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "remove_actor", "actor": "sandy"},
+    {"cmd": "camera", "action": "reset"},
+    {"cmd": "unlock_player"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "end"}
+  ]
+}

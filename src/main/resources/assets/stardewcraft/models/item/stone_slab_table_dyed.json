@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/stone_slab_table/held_dyed",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        140,
+        0
+      ],
+      "scale": [
+        1.03,
+        1.03,
+        1.03
+      ]
+    }
+  }
+}

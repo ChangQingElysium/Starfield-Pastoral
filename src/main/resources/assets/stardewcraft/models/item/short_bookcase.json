@@ -1,0 +1,24 @@
+{
+  "parent": "stardewcraft:block/festival/short_bookcase_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/festival/short_bookcase_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/desert_festival/short_bookcase"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:block/festival/short_bookcase_held_dyed"
+    }
+  ]
+}

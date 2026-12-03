@@ -1,0 +1,48 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.85186025,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.5,
+    "halfStance": 2.18,
+    "rightZ": 0.12,
+    "leftZ": -0.2,
+    "rightYaw": -3,
+    "leftYaw": 4,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 8,
+    "pitch": 3
+  },
+  "cloth": {
+    "bone": "skirt",
+    "kind": "skirt",
+    "anchorY": 12.6,
+    "hemY": 3.0,
+    "margin": 0.7,
+    "clearancePart": "skirt",
+    "standingDepthMargin": 0.25,
+    "contactBlend": 1.4,
+    "preserveLayerOffset": true
+  },
+  "requiredClips": [
+    "animation.marnie.idle",
+    "animation.marnie.blink",
+    "animation.marnie.exercise",
+    "animation.marnie.exercise_pose",
+    "animation.marnie.drink",
+    "animation.marnie.drink_pose",
+    "animation.marnie.sleep_enter",
+    "animation.marnie.sleep_play",
+    "animation.marnie.sleep_exit"
+  ]
+}

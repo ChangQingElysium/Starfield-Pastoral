@@ -45,7 +45,7 @@ PORT_OWNED_RESOURCES = {
     "pack.mcmeta",
 }
 # Version-independent build inputs compiled into resources by build.gradle.
-MIRRORED_PATHS = ["assets-src/npc", "assets-src/furniture/sebastian_computer", "tools/art", "tools/npc"]
+MIRRORED_PATHS = ["assets-src/npc", "assets-src/ginger_island", "assets-src/furniture/sebastian_computer", "tools/art", "tools/npc"]
 RESOURCE_PREFIX = "src/main/resources"
 CONFLICT_MARKERS = (b"<<<<<<< ", b"=======", b">>>>>>> ")
 
@@ -363,6 +363,8 @@ def convert_resources(resources: Path) -> None:
             raise SystemExit("resource conversion failed")
     finally:
         sys.argv = argv
+    if (resources / "pregen/stardew_valley").is_dir():
+        load_conversion("bake_fresh_pregen").bake(resources / "pregen/stardew_valley")
     nbt = load_conversion("nbt_downgrade_1201")
     nbt.RES = resources
     if nbt.main(["convert"]) != 0:

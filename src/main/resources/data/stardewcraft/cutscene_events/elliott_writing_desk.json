@@ -1,0 +1,112 @@
+{
+  "id": "elliott_writing_desk",
+  "legacy_ids": [
+    "39"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "elliotthouse",
+    "on_entry": true,
+    "area_min": [
+      72,
+      44,
+      95
+    ],
+    "area_max": [
+      87,
+      50,
+      104
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "elliott_writing_desk"
+    },
+    {
+      "type": "friendship",
+      "npc": "elliott",
+      "min": 500
+    },
+    {
+      "type": "npc_present",
+      "npc": "elliott",
+      "area_min": [
+        72,
+        44,
+        95
+      ],
+      "area_max": [
+        87,
+        50,
+        104
+      ]
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "elliott"},
+    {"cmd": "temporary_block", "id": "desk_plant", "block": "minecraft:air", "x": 74, "y": 46, "z": 96, "replaces": "stardewcraft:potted_plant_2"},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/decor/house/blue_flowerpot/winter/blue_flowerpot", "x": 74.63, "y": 46, "z": 96.59, "scale": 0.52},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/crop3d/fairy_rose/phase_04_mature_04", "x": 74.63, "y": 46.24, "z": 96.59, "scale": 0.27},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 75.5, "y": 45, "z": 101.5, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "elliott", "npc_id": "elliott", "x": 73.5, "y": 45, "z": 97.5, "facing": 180},
+    {"cmd": "camera", "x": 78.36, "y": 46.28, "z": 101.05, "yaw": 117.58, "pitch": 22.3, "relative": false},
+    {"cmd": "music", "track": "MUSIC_50S"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 75.5, "y": 45, "z": 100.5, "ticks": 8, "relative": false},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": 0},
+    {"cmd": "emote", "actor": "elliott", "emote": "exclamation"},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.greeting"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 75.5, "y": 45, "z": 98.5, "ticks": 16, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 90},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 73.5, "y": 45, "z": 98.5, "ticks": 16, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 76.73, "y": 45.4, "z": 99.08, "yaw": 111.87, "pitch": 14.8, "relative": false},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.cabin"},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": 180},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.desk"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": 0},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.dream"},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": -90},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.critics"},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": 0},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.believe"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "elliott", "emote": "exclamation"},
+    {"cmd": "question", "npc_id": "elliott", "text": "event.elliott.desk.question", "choices": [{"text": "event.elliott.desk.mystery", "commands": [{"cmd": "record_dialogue_answer", "id": "958699"}, {"cmd": "add_friendship", "npc": "elliott", "points": 30}, {"cmd": "speak", "npc_id": "elliott", "text": "stardewcraft.npc.elliott.event_idea1"}]}, {"text": "event.elliott.desk.romance", "commands": [{"cmd": "record_dialogue_answer", "id": "958700"}, {"cmd": "add_friendship", "npc": "elliott", "points": 30}, {"cmd": "speak", "npc_id": "elliott", "text": "stardewcraft.npc.elliott.event_idea2"}]}, {"text": "event.elliott.desk.scifi", "commands": [{"cmd": "record_dialogue_answer", "id": "958701"}, {"cmd": "add_friendship", "npc": "elliott", "points": 30}, {"cmd": "speak", "npc_id": "elliott", "text": "stardewcraft.npc.elliott.event_idea3"}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.enough"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "emote", "actor": "elliott", "emote": "exclamation"},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.plants"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "elliott", "yaw": -90},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.rose"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "camera", "x": 77.66, "y": 45.97, "z": 99.12, "yaw": 118.44, "pitch": 24.03, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 75.5, "y": 45, "z": 98.5, "ticks": 16, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "move_actor", "actor": "fake_player", "x": 75.5, "y": 45, "z": 96.5, "ticks": 16, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 90},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "animate", "actor": "fake_player", "anim": "place_item_at_feet"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.elliott.desk.goodbye"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "remove_actor", "actor": "elliott"},
+    {"cmd": "show_npc", "npc_id": "elliott"},
+    {"cmd": "stop_music"},
+    {"cmd": "camera", "action": "reset"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

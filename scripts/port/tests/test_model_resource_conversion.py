@@ -14,6 +14,25 @@ SPEC.loader.exec_module(CONVERSION)
 
 
 class ModelResourceConversionTest(unittest.TestCase):
+    def test_advancement_icon_uses_native_schema(self):
+        data = {"display": {"icon": {"id": "stardewcraft:blue_ribbon"}}, "criteria": {}}
+        result = CONVERSION.convert_advancement(data)
+        self.assertEqual({"item": "stardewcraft:blue_ribbon"}, result["display"]["icon"])
+        self.assertEqual(result, CONVERSION.convert_advancement(copy.deepcopy(result)))
+
+    def test_separate_transforms_converts_base_and_perspective_models(self):
+        model = {"loader": "neoforge:separate_transforms",
+                 "base": {"elements": [{"neoforge_data": {"color": "ffffffff"}}]},
+                 "perspectives": {"gui": {"loader": "neoforge:composite",
+                                          "children": {"sprite": {"loader": "neoforge:item_layers", "neoforge_data": {"layers": {}}}}}}}
+        converted = CONVERSION.convert_model_metadata(model)
+        self.assertEqual("forge:separate_transforms", converted["loader"])
+        self.assertIn("forge_data", converted["base"]["elements"][0])
+        self.assertEqual("forge:composite", converted["perspectives"]["gui"]["loader"])
+        sprite = converted["perspectives"]["gui"]["children"]["sprite"]
+        self.assertEqual({"loader": "forge:item_layers", "forge_data": {"layers": {}}}, sprite)
+        self.assertEqual(converted, CONVERSION.convert_model_metadata(copy.deepcopy(converted)))
+
     def test_loot_block_state_components_keep_variant_and_conditions(self):
         function = {"function": "minecraft:set_components",
                     "components": {"minecraft:block_state": {"variant": "3", "facing": "east"}},
@@ -121,7 +140,7 @@ class ModelResourceConversionTest(unittest.TestCase):
         resources = SCRIPT.parents[2] / "src/main/resources"
         catalog = json.loads((resources / "data/stardewcraft/ginger_island/assets.json").read_text(encoding="utf-8"))
         seen = set()
-        supported = {"forge:composite", "stardewcraft:crop_geometry", "stardewcraft:geometry"}
+        supported = {"forge:composite", "forge:separate_transforms", "forge:item_layers", "stardewcraft:crop_geometry", "stardewcraft:geometry"}
 
         def visit_model(model_id):
             namespace, name = model_id.split(":", 1) if ":" in model_id else ("minecraft", model_id)

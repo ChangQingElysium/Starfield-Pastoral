@@ -1,0 +1,1372 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "false",
+        "north": "true",
+        "west": "false",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_lower"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "true",
+        "north": "true",
+        "west": "false",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_lower"
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "false",
+        "north": "false",
+        "west": "true",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "true",
+        "north": "false",
+        "west": "true",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "false",
+        "north": "false",
+        "west": "false",
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "true",
+        "north": "false",
+        "west": "false",
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "false",
+        "north": "false",
+        "west": "false",
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "lower",
+        "desert": "true",
+        "north": "false",
+        "west": "false",
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "north": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "north": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "west": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "west": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "west": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "west": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "south": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "south": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "false",
+            "east": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "false",
+            "east": "true",
+            "south": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "desert": "true",
+            "east": "true",
+            "north": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "desert": "true",
+            "east": "true",
+            "south": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "lower",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "lower",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "lower",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "half": "lower",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "lower",
+            "west": "true",
+            "east": "true"
+          },
+          {
+            "half": "lower",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/pivot_lower"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_upper"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_upper"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_end_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_end_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "false",
+        "north": "true",
+        "west": "false",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_upper"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "true",
+        "north": "true",
+        "west": "false",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_upper"
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "false",
+        "north": "false",
+        "west": "true",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "true",
+        "north": "false",
+        "west": "true",
+        "south": "false",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "false",
+        "north": "false",
+        "west": "false",
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "true",
+        "north": "false",
+        "west": "false",
+        "south": "true",
+        "east": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "false",
+        "north": "false",
+        "west": "false",
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_span_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "half": "upper",
+        "desert": "true",
+        "north": "false",
+        "west": "false",
+        "south": "false",
+        "east": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_span_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "north": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_upper"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "north": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_upper"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "west": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "west": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "west": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "west": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "south": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "south": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "south": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "false",
+            "east": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "false",
+            "east": "true",
+            "south": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/clinic_junction_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "desert": "true",
+            "east": "true",
+            "north": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "east": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "desert": "true",
+            "east": "true",
+            "south": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/desert_junction_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "true",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_upper"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "true"
+          },
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "north": "true",
+            "west": "false",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "z"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "true",
+            "south": "false",
+            "east": "false"
+          },
+          {
+            "half": "upper",
+            "north": "false",
+            "west": "false",
+            "south": "false",
+            "east": "false",
+            "axis": "x"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/foot_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "half": "upper",
+            "north": "true",
+            "west": "true"
+          },
+          {
+            "half": "upper",
+            "north": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "north": "true",
+            "east": "true"
+          },
+          {
+            "half": "upper",
+            "west": "true",
+            "south": "true"
+          },
+          {
+            "half": "upper",
+            "west": "true",
+            "east": "true"
+          },
+          {
+            "half": "upper",
+            "south": "true",
+            "east": "true"
+          }
+        ]
+      },
+      "apply": {
+        "model": "stardewcraft:block/medical_privacy_screen/pivot_upper"
+      }
+    }
+  ]
+}

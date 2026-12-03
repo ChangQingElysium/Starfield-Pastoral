@@ -1,0 +1,76 @@
+{
+  "broken": [
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_broken_lower",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_broken_middle",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    }
+  ],
+  "repaired": [
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_repaired_lower",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_repaired_middle",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    }
+  ],
+  "running": [
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_running_lower",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_running_middle",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    }
+  ],
+  "boiler_decor": [
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_legacy_boiler_decor",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "broken_boiler": [
+    {
+      "model": "stardewcraft:block/communitycenter/boiler_legacy_broken_boiler",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

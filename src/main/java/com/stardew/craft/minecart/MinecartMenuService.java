@@ -3,6 +3,8 @@ package com.stardew.craft.minecart;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.mail.MailService;
+import com.stardew.craft.mining.MountainLandslide;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.warp.ModTeleport;
@@ -62,25 +64,17 @@ public final class MinecartMenuService {
         return null;
     }
 
-    /**
-     * Data/Minecarts.json: the Mines destination needs mail landslideDone, which Mountain.DayUpdate
-     * grants once DaysPlayed >= 5 (the project has no landslide event, so the day count is the source).
-     */
     private static boolean destinationUnlocked(Destination d, PlayerStardewData data) {
         if (d.gatingFlag != null && !data.hasMailFlag(d.gatingFlag)) return false;
-        if (d == MINES) {
-            var clock = com.stardew.craft.time.StardewTimeManager.get();
-            int daysPlayed = (clock.getCurrentYear() - 1) * 112 + clock.getCurrentSeason() * 28 + clock.getCurrentDay();
-            return daysPlayed >= 5;
-        }
-        return true;
+        return d != MINES || PlayerDataManager.get().getAllPlayerData().values().stream()
+                .anyMatch(farmer -> MailService.hasOrWillReceiveMail(farmer, MountainLandslide.LETTER));
     }
 
     /** 服务端：打开菜单（已在 MinecartStationEntity.interact 里先做了 ccBoilerRoom 校验）。 */
     public static void openFor(ServerPlayer player, String currentStationId) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         // 双重校验（防止客户端作弊直接发 select 包）
-        if (!data.hasMailFlag(CCStoryFlags.CC_BOILER_ROOM)) return;
+        if (!MinecartRepair.operational(player)) return;
 
         List<String> available = new ArrayList<>();
         for (Destination d : ALL) {
@@ -98,7 +92,7 @@ public final class MinecartMenuService {
     /** 服务端：玩家在菜单里选定后的处理。 */
     public static void handleSelection(ServerPlayer player, String currentStationId, String chosenId) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (!data.hasMailFlag(CCStoryFlags.CC_BOILER_ROOM)) return;
+        if (!MinecartRepair.operational(player)) return;
 
         Destination dest = byId(chosenId);
         if (dest == null) return;

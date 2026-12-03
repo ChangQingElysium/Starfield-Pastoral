@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "connections=0": {
+      "model": "stardewcraft:decor/joja/counter/counter_00"
+    },
+    "connections=1": {
+      "model": "stardewcraft:decor/joja/counter/counter_01"
+    },
+    "connections=2": {
+      "model": "stardewcraft:decor/joja/counter/counter_02"
+    },
+    "connections=3": {
+      "model": "stardewcraft:decor/joja/counter/counter_03"
+    },
+    "connections=4": {
+      "model": "stardewcraft:decor/joja/counter/counter_04"
+    },
+    "connections=5": {
+      "model": "stardewcraft:decor/joja/counter/counter_05"
+    },
+    "connections=6": {
+      "model": "stardewcraft:decor/joja/counter/counter_06"
+    },
+    "connections=7": {
+      "model": "stardewcraft:decor/joja/counter/counter_07"
+    },
+    "connections=8": {
+      "model": "stardewcraft:decor/joja/counter/counter_08"
+    },
+    "connections=9": {
+      "model": "stardewcraft:decor/joja/counter/counter_09"
+    },
+    "connections=10": {
+      "model": "stardewcraft:decor/joja/counter/counter_10"
+    },
+    "connections=11": {
+      "model": "stardewcraft:decor/joja/counter/counter_11"
+    },
+    "connections=12": {
+      "model": "stardewcraft:decor/joja/counter/counter_12"
+    },
+    "connections=13": {
+      "model": "stardewcraft:decor/joja/counter/counter_13"
+    },
+    "connections=14": {
+      "model": "stardewcraft:decor/joja/counter/counter_14"
+    },
+    "connections=15": {
+      "model": "stardewcraft:decor/joja/counter/counter_15"
+    }
+  }
+}

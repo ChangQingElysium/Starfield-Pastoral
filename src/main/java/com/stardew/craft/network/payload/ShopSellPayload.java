@@ -40,6 +40,7 @@ public record ShopSellPayload(
     public static void handle(ShopSellPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof net.minecraft.server.level.ServerPlayer player)) return;
+            if (com.stardew.craft.telephone.GuildTelephone.browsingPrices(player)) return;
             try {
                 handleServer(payload, player);
             } catch (RuntimeException exception) {
@@ -56,7 +57,8 @@ public record ShopSellPayload(
 
         com.stardew.craft.shop.ShopRegistry.ShopDefinition shop =
             com.stardew.craft.shop.ShopRegistry.get(payload.shopId());
-        if (shop == null) {
+        var festivalShop = shop == null ? null : com.stardew.craft.festival.ActiveFestivalShop.forShop(shop.shopId());
+        if (shop == null || festivalShop != null && !festivalShop.canTrade(player)) {
             sendResult(player, false, slot, 0, 0);
             return;
         }

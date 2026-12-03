@@ -1,0 +1,91 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "West drip edge",
+   "from": [
+    0,
+    12.5,
+    1
+   ],
+   "to": [
+    12,
+    14.5,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.15625,
+      3.96875,
+      10.53125,
+      4.03125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      10.5625,
+      3.96875,
+      10.59375,
+      4.03125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.625,
+      3.96875,
+      11.0,
+      4.03125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      11.03125,
+      3.96875,
+      11.0625,
+      4.03125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      11.09375,
+      3.96875,
+      11.46875,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      11.5,
+      3.96875,
+      11.875,
+      4.0
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     12,
+     14,
+     14
+    ]
+   }
+  }
+ ]
+}

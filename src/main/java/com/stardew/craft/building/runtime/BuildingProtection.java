@@ -27,6 +27,8 @@ public final class BuildingProtection {
         if (WRITES.get() > 0 || !level.getServer().isSameThread()) return false;
         var data = BuildingWorldData.peek(level.getServer());
         if (level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
+            if (com.stardew.craft.farm.FarmhouseInterior.protects(level, pos)) return true;
+            if (com.stardew.craft.farm.FarmhouseExterior.protects(level, pos)) return true;
             var pets = com.stardew.craft.pet.PetWorldData.peek(level.getServer());
             // During placement, onPlace has not yet committed bowl identity. Protect saved bowls only,
             // so MinecraftForge can accept or roll back the item transaction before creating its building.

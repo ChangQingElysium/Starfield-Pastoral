@@ -1,7 +1,7 @@
 {
-  "parent": "block/block",
-  "elements": [],
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/decor/festival/lawn_flamingo"
-  }
+    "particle": "stardewcraft:block/decor/festival/lawn_flamingo_particle"
+  },
+  "elements": []
 }

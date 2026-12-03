@@ -1,0 +1,134 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:translucent",
+  "ambientocclusion": false,
+  "texture_size": [
+    256,
+    256
+  ],
+  "textures": {
+    "0": "stardewcraft:block/community_center/cc_fish_tank_repaired",
+    "particle": "stardewcraft:block/community_center/cc_fish_tank_metal_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        7,
+        7
+      ],
+      "to": [
+        32,
+        30,
+        7
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5.0625,
+            6.25,
+            6.5625,
+            7.6875
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            13.625,
+            6.25,
+            15.125,
+            7.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        7,
+        25
+      ],
+      "to": [
+        32,
+        30,
+        25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            7.75,
+            1.5,
+            9.1875
+          ],
+          "texture": "#0"
+        },
+        "north": {
+          "uv": [
+            8.5625,
+            7.75,
+            10.0625,
+            9.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        7,
+        8
+      ],
+      "to": [
+        7,
+        30,
+        24
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            12.25,
+            7.75,
+            13.25,
+            9.1875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.3125,
+            7.75,
+            14.3125,
+            9.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        28,
+        8
+      ],
+      "to": [
+        32,
+        28,
+        24
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0,
+            10.25,
+            3.5,
+            9.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

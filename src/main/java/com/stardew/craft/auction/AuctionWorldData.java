@@ -1,6 +1,8 @@
 package com.stardew.craft.auction;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.festival.desert.CalicoEggs;
+import com.stardew.craft.money.SharedMoneyService;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -51,6 +53,59 @@ public class AuctionWorldData extends SavedData {
         }
         pendingItems.computeIfAbsent(playerId, id -> new ArrayList<>()).add(stack.copy());
         setDirty();
+    }
+
+    /** Only stacks still held by the auction house, excluding its historical sale catalog. */
+    public boolean anyHeldItem(java.util.function.BiPredicate<UUID, ItemStack> matches) {
+        for (var entry : pendingItems.entrySet())
+            for (var stack : entry.getValue()) if (matches.test(entry.getKey(), stack)) return true;
+        for (var auction : auctions.values()) {
+            if (auction.status() == Status.ENDED || auction.status() == Status.CANCELLED) continue;
+            for (int i = Math.max(0, auction.currentLotIndex()); i < auction.lots().size(); i++) {
+                var lot = auction.lots().get(i);
+                if (matches.test(lot.sellerId(), lot.stack())) return true;
+            }
+        }
+        return false;
+    }
+
+    public void expireCalicoEggs() {
+        for (var stacks : pendingItems.values()) {
+            if (CalicoEggs.remove(stacks) > 0) {
+                stacks.removeIf(ItemStack::isEmpty);
+                setDirty();
+            }
+        }
+        for (var entry : auctions.entrySet()) {
+            AuctionRecord auction = entry.getValue();
+            if (auction.status() == Status.ENDED || auction.status() == Status.CANCELLED) continue;
+            var lots = new ArrayList<>(auction.lots());
+            boolean changed = false;
+            // Earlier lots are already settled. Their records describe completed transactions.
+            for (int i = lots.size() - 1; i >= Math.max(0, auction.currentLotIndex()); i--) {
+                var lot = lots.get(i);
+                var remaining = lot.stack().copy();
+                if (CalicoEggs.remove(remaining) == 0) continue;
+                changed = true;
+                if (lot.highestBidderId() != null && lot.highestBid() > 0) {
+                    SharedMoneyService.addMoney(lot.highestBidderId(), lot.highestBid());
+                }
+                if (remaining.isEmpty()) {
+                    lots.remove(i);
+                } else {
+                    lots.set(i, new AuctionLot(lot.id(), lot.sellerId(), lot.sellerName(), remaining,
+                        lot.startingPrice(), null, "", 0));
+                }
+            }
+            if (!changed) continue;
+            if (lots.size() <= auction.currentLotIndex()) {
+                // Terminal records keep their original catalog. No item or bid can be collected from it.
+                entry.setValue(auction.withStatus(lots.isEmpty() ? Status.CANCELLED : Status.ENDED));
+            } else {
+                entry.setValue(auction.withLots(lots));
+            }
+            setDirty();
+        }
     }
 
     @Override

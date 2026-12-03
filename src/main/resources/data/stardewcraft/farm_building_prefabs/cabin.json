@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "family": "cabin",
+  "authored_front": "south",
+  "reservation_bounds_from_anchor": {
+    "min": [
+      0,
+      0,
+      0
+    ],
+    "max_exclusive": [
+      5,
+      6,
+      3
+    ]
+  },
+  "tiers": [
+    {
+      "tier": 1,
+      "structure": "stardewcraft:farm_buildings/cabin",
+      "size": [
+        5,
+        6,
+        3
+      ],
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "bounds_from_anchor": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max_exclusive": [
+          5,
+          6,
+          3
+        ]
+      },
+      "manager": {
+        "position": [
+          1,
+          1,
+          1
+        ],
+        "facing": "south",
+        "approach": [
+          1,
+          1,
+          2
+        ]
+      },
+      "animal_spawn": [
+        2,
+        1,
+        2
+      ]
+    }
+  ]
+}

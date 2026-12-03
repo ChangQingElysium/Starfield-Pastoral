@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/poster_case/case",
+  "particle": "stardewcraft:block/cinema/poster_case/enamel"
+ },
+ "elements": [
+  {
+   "name": "Right return",
+   "from": [
+    6,
+    0,
+    12
+   ],
+   "to": [
+    8,
+    23,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.375,
+      0.0,
+      9.625,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      9.75,
+      0.0,
+      10.0,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      10.125,
+      0.0,
+      10.375,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      10.5,
+      0.0,
+      10.75,
+      0.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      10.875,
+      0.0,
+      11.125,
+      0.25
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

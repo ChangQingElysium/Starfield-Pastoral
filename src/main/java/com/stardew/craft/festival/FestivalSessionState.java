@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.festival.nightmarket.SubmarineVoyage;
 import com.stardew.craft.api.v1.festival.StardewFestivalSessionPersistentData;
 import com.stardew.craft.api.v1.festival.StardewFestivalSessionEvent;
 import com.stardew.craft.api.v1.festival.StardewFestivalSessionEventType;
@@ -25,6 +26,7 @@ public final class FestivalSessionState {
     private final int season;
     private final int day;
     private FestivalSessionPhase phase;
+    private boolean startAnnounced;
     private FestivalMapOverlayPhase mapOverlayPhase;
     private final Set<UUID> participants = new LinkedHashSet<>();
     private final Map<ResourceLocation, Set<UUID>> rewardClaims =
@@ -32,6 +34,59 @@ public final class FestivalSessionState {
     private StardewFestivalSessionPersistentData persistentData =
             StardewFestivalSessionPersistentData.empty();
     private transient ServerLevel level;
+    private SubmarineVoyage submarine =
+            SubmarineVoyage.DOCKED;
+
+    public SubmarineVoyage submarine() { return submarine; }
+
+    public void setSubmarine(SubmarineVoyage voyage) {
+        submarine = voyage;
+    }
+
+    private MoonlightJelliesRound moonlightJellies;
+    private CompoundTag unreadableJellies;
+
+    MoonlightJelliesRound moonlightJellies() { return moonlightJellies; }
+    void setMoonlightJellies(MoonlightJelliesRound round) { moonlightJellies = round; }
+
+    private LuauRound luau;
+    private CompoundTag unreadableLuau;
+
+    LuauRound luau() { return luau; }
+    boolean unreadableLuau() { return unreadableLuau != null; }
+    void setLuau(LuauRound round) { luau = round; }
+
+    private FlowerDanceRound flowerDance;
+    private CompoundTag unreadableFlowerDance;
+
+    FlowerDanceRound flowerDance() { return flowerDance; }
+
+    void setFlowerDance(FlowerDanceRound round) {
+        flowerDance = round;
+        unreadableFlowerDance = null;
+    }
+
+    boolean unreadableFlowerDance() { return unreadableFlowerDance != null; }
+
+    private IceFishingRound iceFishing;
+    private CompoundTag unreadableIceFishing;
+
+    IceFishingRound iceFishing() { return iceFishing; }
+
+    void setIceFishing(IceFishingRound round) {
+        iceFishing = round;
+        unreadableIceFishing = null;
+    }
+
+    private EggHuntRound eggHunt;
+    private CompoundTag unreadableEggHunt;
+
+    EggHuntRound eggHunt() { return eggHunt; }
+
+    void setEggHunt(EggHuntRound round) {
+        eggHunt = round;
+        unreadableEggHunt = null;
+    }
 
     public FestivalSessionState(String festivalId, int year, int season, int day) {
         this(festivalId, year, season, day, FestivalSessionPhase.SCHEDULED, FestivalMapOverlayPhase.NONE);
@@ -74,8 +129,16 @@ public final class FestivalSessionState {
         if (previous == next) {
             return;
         }
+        boolean wasOpen = admitsParticipants();
+        if (previous == FestivalSessionPhase.OPEN) ActiveFestivalShop.closeSession(this);
         this.phase = next;
         if (level != null) {
+            if (wasOpen && !admitsParticipants()) {
+                for (UUID guest : participants) {
+                    com.stardew.craft.cutscene.server.ServerCutsceneTracker.withdrawFestivalViewer(
+                        level.getServer().getPlayerList().getPlayer(guest), this);
+                }
+            }
             StardewFestivalSessionEventRegistry.dispatch(
                     new StardewFestivalSessionEvent(
                             StardewFestivalSessionEventType.PHASE_CHANGED,
@@ -139,6 +202,10 @@ public final class FestivalSessionState {
             return false;
         }
         if (level != null) {
+            ActiveFestivalShop.leave(level.getServer().getPlayerList().getPlayer(playerId));
+            FestivalWorldData.get(level).forgetVisit(playerId, FestivalHomecoming.Visit.of(this));
+            com.stardew.craft.cutscene.server.ServerCutsceneTracker.withdrawFestivalViewer(
+                    level.getServer().getPlayerList().getPlayer(playerId), this);
             StardewFestivalSessionEventRegistry.dispatch(
                     new StardewFestivalSessionEvent(
                             StardewFestivalSessionEventType
@@ -182,6 +249,26 @@ public final class FestivalSessionState {
                 .add(playerId);
     }
 
+    private boolean admitsParticipants() {
+        return phase == FestivalSessionPhase.OPEN || phase == FestivalSessionPhase.MAIN_EVENT;
+    }
+
+    boolean hasActiveParticipant(UUID playerId) {
+        return admitsParticipants() && participants.contains(playerId);
+    }
+
+    boolean shouldFreezeClock(java.util.function.Predicate<UUID> present) {
+        return admitsParticipants() && participants.stream().anyMatch(present);
+    }
+
+    boolean markStartAnnounced() {
+        if (startAnnounced) {
+            return false;
+        }
+        startAnnounced = true;
+        return true;
+    }
+
     CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putString("FestivalId", festivalId);
@@ -189,6 +276,30 @@ public final class FestivalSessionState {
         tag.putInt("Season", season);
         tag.putInt("Day", day);
         tag.putString("Phase", phase.name());
+        tag.putBoolean("StartAnnounced", startAnnounced);
+        if (!submarine.docked()) {
+            tag.putLong("SubmarineStartedAt", submarine.startedAt());
+            tag.putBoolean("SubmarineReturning", submarine.returning());
+        }
+        if (moonlightJellies != null) tag.put("MoonlightJellies", moonlightJellies.save());
+        else if (unreadableJellies != null) tag.put("MoonlightJellies", unreadableJellies.copy());
+        if (luau != null) tag.put("Luau", luau.save());
+        else if (unreadableLuau != null) tag.put("Luau", unreadableLuau.copy());
+        if (flowerDance != null) {
+            tag.put("FlowerDance", flowerDance.save());
+        } else if (unreadableFlowerDance != null) {
+            tag.put("FlowerDance", unreadableFlowerDance.copy());
+        }
+        if (iceFishing != null) {
+            tag.put("IceFishing", iceFishing.save());
+        } else if (unreadableIceFishing != null) {
+            tag.put("IceFishing", unreadableIceFishing.copy());
+        }
+        if (eggHunt != null) {
+            tag.put("EggHunt", eggHunt.save());
+        } else if (unreadableEggHunt != null) {
+            tag.put("EggHunt", unreadableEggHunt.copy());
+        }
         tag.putString("MapOverlayPhase", mapOverlayPhase.name());
         ListTag participantList = new ListTag();
         for (UUID participant : participants) {
@@ -226,6 +337,52 @@ public final class FestivalSessionState {
             parsePhase(tag.getString("Phase")),
             parseOverlayPhase(tag.getString("MapOverlayPhase"))
         );
+        if (tag.contains("SubmarineStartedAt", Tag.TAG_LONG)) {
+            state.submarine = new SubmarineVoyage(
+                    tag.getLong("SubmarineStartedAt"), tag.getBoolean("SubmarineReturning"));
+        }
+        state.startAnnounced = tag.getBoolean("StartAnnounced");
+        if (tag.contains("MoonlightJellies", Tag.TAG_COMPOUND)) {
+            var saved = tag.getCompound("MoonlightJellies");
+            state.moonlightJellies = MoonlightJelliesRound.load(saved);
+            if (state.moonlightJellies == null) {
+                state.unreadableJellies = saved.copy();
+                com.stardew.craft.StardewCraft.LOGGER.warn("[FESTIVAL] Preserving unreadable jelly ceremony for year {}", state.year);
+            }
+        }
+        if (tag.contains("Luau", Tag.TAG_COMPOUND)) {
+            var saved = tag.getCompound("Luau");
+            state.luau = LuauRound.load(saved);
+            if (state.luau == null) {
+                state.unreadableLuau = saved.copy();
+                com.stardew.craft.StardewCraft.LOGGER.warn("[FESTIVAL] Preserving unreadable Luau for year {}", state.year);
+            }
+        }
+        if (tag.contains("FlowerDance", Tag.TAG_COMPOUND)) {
+            var saved = tag.getCompound("FlowerDance");
+            state.flowerDance = FlowerDanceRound.load(saved);
+            if (state.flowerDance == null) {
+                state.unreadableFlowerDance = saved.copy();
+                com.stardew.craft.StardewCraft.LOGGER.warn("[FESTIVAL] Preserving unreadable flower dance for year {}", state.year);
+            }
+        }
+        if (tag.contains("IceFishing", Tag.TAG_COMPOUND)) {
+            var saved = tag.getCompound("IceFishing");
+            state.iceFishing = IceFishingRound.load(saved);
+            if (state.iceFishing == null) {
+                state.unreadableIceFishing = saved.copy();
+                com.stardew.craft.StardewCraft.LOGGER.warn("[FESTIVAL] Preserving unreadable ice contest for year {}", state.year);
+            }
+        }
+        if (tag.contains("EggHunt", Tag.TAG_COMPOUND)) {
+            var saved = tag.getCompound("EggHunt");
+            state.eggHunt = EggHuntRound.load(saved);
+            if (state.eggHunt == null) {
+                state.unreadableEggHunt = saved.copy();
+                com.stardew.craft.StardewCraft.LOGGER.warn("[FESTIVAL] Preserving unreadable contest for {} year {}",
+                    state.festivalId, state.year);
+            }
+        }
         ListTag participantList = tag.getList("Participants", Tag.TAG_COMPOUND);
         for (int i = 0; i < participantList.size(); i++) {
             CompoundTag participantTag = participantList.getCompound(i);

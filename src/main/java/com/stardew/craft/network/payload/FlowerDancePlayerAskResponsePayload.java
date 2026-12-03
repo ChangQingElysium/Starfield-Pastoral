@@ -12,13 +12,13 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 import java.util.UUID;
 
 @SuppressWarnings("null")
-public record FlowerDancePlayerAskResponsePayload(UUID targetPlayerId, boolean confirmed) implements CustomPacketPayload {
+public record FlowerDancePlayerAskResponsePayload(UUID askId, boolean confirmed) implements CustomPacketPayload {
     public static final Type<FlowerDancePlayerAskResponsePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "flower_dance_player_ask_response"));
 
     public static final StreamCodec<FriendlyByteBuf, FlowerDancePlayerAskResponsePayload> STREAM_CODEC = StreamCodec.of(
         (buf, payload) -> {
-            buf.writeUUID(payload.targetPlayerId());
+            buf.writeUUID(payload.askId());
             buf.writeBoolean(payload.confirmed());
         },
         buf -> new FlowerDancePlayerAskResponsePayload(buf.readUUID(), buf.readBoolean())
@@ -32,7 +32,7 @@ public record FlowerDancePlayerAskResponsePayload(UUID targetPlayerId, boolean c
     public static void handle(FlowerDancePlayerAskResponsePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
-                FlowerDanceService.handlePlayerDanceAskResponse(player, payload.targetPlayerId(), payload.confirmed());
+                FlowerDanceService.handlePlayerDanceAskResponse(player, payload.askId(), payload.confirmed());
             }
         });
     }

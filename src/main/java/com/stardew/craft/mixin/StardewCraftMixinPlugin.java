@@ -24,6 +24,11 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.equals("com.stardew.craft.mixin.RenovationTerrainMixin")) {
+            // Sodium replaces vanilla setupRender and positions terrain from the camera itself.
+            LoadingModList list = LoadingModList.get();
+            return list != null && list.getModFileById("embeddium") == null;
+        }
         // PORT(1.20.1): audited against Embeddium 0.3.31 / Oculus 1.8.0 release bytecode.
         // Unknown versions retain the ordinary rendering path without applying internal hooks.
         if (isRendererModMixin(mixinClassName) && !targetClassPresent(targetClassName)) {

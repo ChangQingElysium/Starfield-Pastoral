@@ -1,0 +1,133 @@
+{
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "art": "stardewcraft:block/festival/fair_grange_stand",
+  "particle": "stardewcraft:block/wood/oak_planks"
+ },
+ "elements": [
+  {
+   "name": "后挡",
+   "from": [
+    0,
+    6,
+    0
+   ],
+   "to": [
+    16,
+    16,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.0,
+      0.5,
+      2.0,
+      1.125
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      4.4375,
+      0.5,
+      5.4375,
+      0.625
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      7.5,
+      0.5,
+      8.5,
+      0.625
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "后挡唇",
+   "from": [
+    0,
+    12,
+    2
+   ],
+   "to": [
+    16,
+    16,
+    2
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      10.5625,
+      0.5,
+      11.5625,
+      0.75
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "后挡底缘",
+   "from": [
+    0,
+    6,
+    2
+   ],
+   "to": [
+    16,
+    10,
+    2
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      13.625,
+      0.5,
+      14.625,
+      0.75
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "后铺板",
+   "from": [
+    0,
+    10,
+    2
+   ],
+   "to": [
+    16,
+    12,
+    16
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      3.6875,
+      4.0,
+      4.6875,
+      4.875
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      6.5,
+      4.0,
+      7.5,
+      4.875
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

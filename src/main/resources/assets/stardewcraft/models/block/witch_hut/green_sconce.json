@@ -1,0 +1,444 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "body": "stardewcraft:block/witch_hut/green_sconce/fixture",
+    "flame": "stardewcraft:block/witch_hut/green_sconce/flame",
+    "particle": "stardewcraft:block/desert/trader_camp/yard_lamp/brass_particle"
+  },
+  "elements": [
+    {
+      "name": "mount",
+      "from": [
+        6,
+        1,
+        15
+      ],
+      "to": [
+        10,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.25
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            0.0,
+            1.5,
+            1.25
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            0.0,
+            2.75,
+            1.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            0.0,
+            3.25,
+            1.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            0.0,
+            4.5,
+            0.25
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            4.75,
+            0.0,
+            5.75,
+            0.25
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "arm",
+      "from": [
+        7,
+        2,
+        12
+      ],
+      "to": [
+        9,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            0.0,
+            6.5,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            0.0,
+            7.5,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            0.0,
+            8.25,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            0.0,
+            9.25,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            0.0,
+            10.0,
+            0.75
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            0.0,
+            10.75,
+            0.75
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "heel",
+      "from": [
+        6,
+        1,
+        8
+      ],
+      "to": [
+        10,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            0.0,
+            12.0,
+            0.25
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            0.0,
+            13.25,
+            0.25
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            0.0,
+            14.5,
+            0.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            14.75,
+            0.0,
+            15.75,
+            0.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            1.5,
+            1.0,
+            2.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            1.25,
+            1.5,
+            2.25,
+            2.5
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "saucer",
+      "from": [
+        4,
+        2,
+        6
+      ],
+      "to": [
+        12,
+        4,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            1.5,
+            4.5,
+            2.0
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            4.75,
+            1.5,
+            6.25,
+            2.0
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            1.5,
+            8.5,
+            2.0
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            1.5,
+            10.25,
+            2.0
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            1.5,
+            12.5,
+            3.0
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            1.5,
+            14.75,
+            3.0
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "wax",
+      "from": [
+        6,
+        4,
+        8
+      ],
+      "to": [
+        9,
+        8,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            1.5,
+            15.75,
+            2.5
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            3.25,
+            0.75,
+            4.25
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            3.25,
+            1.75,
+            4.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            3.25,
+            2.75,
+            4.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            3.25,
+            3.75,
+            4.0
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            3.25,
+            4.75,
+            4.0
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "flame_face",
+      "from": [
+        5,
+        8,
+        9.5
+      ],
+      "to": [
+        10,
+        15,
+        9.5
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            7
+          ],
+          "texture": "#flame",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            5,
+            0,
+            0,
+            7
+          ],
+          "texture": "#flame",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "flame_edge",
+      "from": [
+        7.5,
+        8,
+        8
+      ],
+      "to": [
+        7.5,
+        15,
+        11
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            4,
+            0,
+            1,
+            7
+          ],
+          "texture": "#flame",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            1,
+            0,
+            4,
+            7
+          ],
+          "texture": "#flame",
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/free_cactus/stem/02",
+    "particle": "stardewcraft:block/festival/free_cactus/stem/02_particle"
+  },
+  "elements": [
+    {
+      "name": "主茎",
+      "from": [
+        4,
+        0,
+        5
+      ],
+      "to": [
+        12,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.125,
+            0.0,
+            1.875,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            0.0,
+            3.0,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.125,
+            0.0,
+            3.875,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            0.0,
+            5.0,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "左肋",
+      "from": [
+        3,
+        2,
+        7
+      ],
+      "to": [
+        4,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.125,
+            0.0,
+            5.25,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.375,
+            0.0,
+            5.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            0.0,
+            5.875,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            0.0,
+            6.125,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            6.25,
+            0.0,
+            6.375,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "右肋",
+      "from": [
+        12,
+        2,
+        7
+      ],
+      "to": [
+        13,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.5,
+            0.0,
+            6.625,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.75,
+            0.0,
+            7.0,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.125,
+            0.0,
+            7.25,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.375,
+            0.0,
+            7.5,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.625,
+            0.0,
+            7.75,
+            0.25
+          ]
+        }
+      }
+    }
+  ]
+}

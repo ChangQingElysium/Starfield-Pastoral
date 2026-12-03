@@ -21,7 +21,6 @@ import com.stardew.craft.item.weapon.IStardewWeapon;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.Holder;
-import com.stardew.craft.port.net.minecraft.core.component.DataComponentType;
 import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -172,7 +171,7 @@ public final class ForgeRuleService {
         if (isDiamond(right)) {
             return DIAMOND_FORGE_COST;
         }
-        if (isOrdinaryGem(right)) {
+        if (isOrdinaryGem(right) || (right.isEmpty() && isWeaponForgeTarget(left))) {
             return getForgeCostAtLevel(totalGemForgeLevels(left));
         }
         if (isWeaponAppearanceCraft(left, right)) {
@@ -428,17 +427,8 @@ public final class ForgeRuleService {
                 || !(right.getItem() instanceof IStardewWeapon rightWeapon)) {
             return false;
         }
-        if (leftWeapon.getWeaponData() == null
-                || rightWeapon.getWeaponData() == null
-                || leftWeapon.getWeaponData().getWeaponType() != rightWeapon.getWeaponData().getWeaponType()) {
-            return false;
-        }
-        String appearanceWeaponId = BuiltInRegistries.ITEM.getKey(right.getItem()).toString();
-        WeaponForgeData.State state = WeaponForgeData.read(left);
-        if (state.appearanceWeaponId().isEmpty()) {
-            return !ItemStack.isSameItem(left, right);
-        }
-        return !state.appearanceWeaponId().equals(appearanceWeaponId);
+        return leftWeapon.getWeaponData() != null && rightWeapon.getWeaponData() != null
+                && leftWeapon.getWeaponData().getWeaponType() == rightWeapon.getWeaponData().getWeaponType();
     }
 
     private static boolean isRingCombinationCraft(ItemStack left, ItemStack right) {
@@ -543,7 +533,7 @@ public final class ForgeRuleService {
             }
             for (int i = 0; i < remaining && !candidates.isEmpty(); i++) {
                 int index = random.nextInt(candidates.size());
-                addGemForgeLevel(gemForges, candidates.remove(index));
+                gemForges.add(new WeaponForgeData.GemForge(candidates.remove(index), 1, true));
             }
         }
 
@@ -571,9 +561,11 @@ public final class ForgeRuleService {
                 return ItemStack.EMPTY;
             }
             result = transformedItem.getDefaultInstance();
-            copyComponent(left, result, DataComponents.ENCHANTMENTS);
-            copyComponent(left, result, DataComponents.CUSTOM_NAME);
-            copyComponent(left, result, DataComponents.LORE);
+            // MeleeWeapon.transform keeps the old item's metadata but reloads
+            // its base stats before applying the retained forges.
+            WeaponStats infinityBase = WeaponStats.fromItemStack(result);
+            com.stardew.craft.port.PortItemStacks.applyComponentsPatch(result, left);
+            infinityBase.writeToItemStack(result);
             newLevel = 0;
             appearanceWeaponId = "";
         }
@@ -588,6 +580,20 @@ public final class ForgeRuleService {
                 oldState.diamondForge()));
         refreshWeaponAttributeModifiers(result);
         return result;
+    }
+
+    /** Original dropped weapons have a one-in-two roll for innate enchantments. */
+    public static ItemStack rollFreshWeapon(ItemStack weapon, RandomSource random) {
+        // A bare loot stack has not run the weapon's inventory tick. Initialize
+        // its base damage and speed before baking the enchanted attributes.
+        if (weapon.getItem() instanceof IStardewWeapon && !WeaponStats.hasCurrentDataVersion(weapon)) {
+            WeaponStats base = WeaponStats.fromItemStack(weapon.getItem().getDefaultInstance());
+            weapon = weapon.copy();
+            base.writeToItemStack(weapon);
+        }
+        if (!random.nextBoolean()) return weapon;
+        var forged = craftDragonToothForge(weapon, random);
+        return forged.isEmpty() ? weapon : forged;
     }
 
     private static ItemStack craftDragonToothForge(ItemStack left, RandomSource random) {
@@ -632,13 +638,16 @@ public final class ForgeRuleService {
 
     private static int getUnforgeCinderShardRefund(WeaponForgeData.State state) {
         int totalCost = 0;
-        int forgeLevel = 0;
-        for (WeaponForgeData.GemForge forge : state.gemForges()) {
-            int levels = Math.max(0, forge.level());
-            for (int i = 0; i < levels; i++) {
-                totalCost += getForgeCostAtLevel(forgeLevel);
-                forgeLevel++;
-            }
+        // Tool.GetTotalForgeLevels(for_unforge: true) stops at the diamond.
+        int paidLevels = state.gemForges().stream().filter(gem -> !gem.fromDiamond())
+                .mapToInt(gem -> Math.max(0, gem.level())).sum();
+        if (state.diamondForge()) {
+            // Older stacks have no origin flags. At least the last level was
+            // granted by the diamond. Allow the largest possible paid refund.
+            paidLevels = Math.min(paidLevels, MAX_WEAPON_FORGE_LEVELS - 1);
+        }
+        for (int level = 0; level < paidLevels; level++) {
+            totalCost += getForgeCostAtLevel(level);
         }
         if (!state.appearanceWeaponId().isEmpty()) {
             totalCost += APPEARANCE_FORGE_COST;
@@ -660,13 +669,6 @@ public final class ForgeRuleService {
         return BuiltInRegistries.ITEM.getOptional(location)
                 .map(item -> new ItemStack(item, 1))
                 .orElse(ItemStack.EMPTY);
-    }
-
-    private static <T> void copyComponent(ItemStack source, ItemStack target, DataComponentType<T> type) {
-        T value = PortItemData.get(source, type);
-        if (value != null) {
-            PortItemData.set(target, type, value);
-        }
     }
 
     private static int totalLevels(List<WeaponForgeData.GemForge> gemForges) {
@@ -754,14 +756,21 @@ public final class ForgeRuleService {
 
     private static List<WeaponForgeData.DragonToothBonus> rollDragonToothBonuses(IStardewWeapon weapon, RandomSource random) {
         List<WeaponForgeData.DragonToothBonus> bonuses = new ArrayList<>();
-        int weaponLevel = Math.max(1, weapon.getWeaponData().getLevel());
+        // These clubs use custom combat levels here. The source talent roll uses
+        // MeleeWeapon.getItemLevel on the original unmodified weapon.
+        int weaponLevel = switch (weapon.getWeaponData().getId()) {
+            case "wood_club" -> 2;
+            case "wood_mallet" -> 3;
+            case "the_slammer" -> 7;
+            default -> Math.max(1, weapon.getWeaponData().getLevel());
+        };
 
-        if (random.nextFloat() < 0.125f && weaponLevel <= 10) {
+        if (random.nextDouble() < 0.125 && weaponLevel <= 10) {
             bonuses.add(new WeaponForgeData.DragonToothBonus("defense",
                     Math.max(1, Math.min(2, random.nextInt(weaponLevel + 1) / 2 + 1))));
-        } else if (random.nextFloat() < 0.125f) {
+        } else if (random.nextDouble() < 0.125) {
             bonuses.add(new WeaponForgeData.DragonToothBonus("lightweight", random.nextInt(5) + 1));
-        } else if (random.nextFloat() < 0.125f) {
+        } else if (random.nextDouble() < 0.125) {
             bonuses.add(new WeaponForgeData.DragonToothBonus("slime_gatherer", 1));
         }
 

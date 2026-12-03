@@ -79,7 +79,7 @@ public final class ShapedTerrainModels {
         @Override public List<BakedQuad> getQuads(@Nullable BlockState ignored,@Nullable Direction side,RandomSource random,ModelData data,@Nullable RenderType type){
             var context=data.get(ShapedMaterialContext.PROPERTY);
             if(full&&context==null)return originalModel.getQuads(state,side,random,data,type);
-            Key key=new Key(side,type,TerrainSeasonTextures.currentTextureSet(),context);
+            Key key=new Key(side,type,context == null ? TerrainSeasonTextures.currentTextureSet() : context.season(),context);
             List<BakedQuad> cached=cache.get(key);
             if(cached!=null)return cached;
             // Source models can query this cache again; never hold its lock while building.
@@ -102,7 +102,10 @@ public final class ShapedTerrainModels {
         }
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state,RandomSource random,ModelData data){return materialModel().getRenderTypes(material,random,ModelData.EMPTY);}
         @Override public TextureAtlasSprite getParticleIcon(){return materialModel().getParticleIcon(ModelData.EMPTY);}
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data){return getParticleIcon();}
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data){
+            var context = data.get(ShapedMaterialContext.PROPERTY);
+            return context == null ? materialModel().getParticleIcon(data) : context.particle(materialModel(), material);
+        }
         @Override public ItemOverrides getOverrides(){
             if(!item)return super.getOverrides();
             return new ItemOverrides(){@Override public BakedModel resolve(BakedModel model,ItemStack stack,@Nullable ClientLevel level,@Nullable LivingEntity entity,int seed){

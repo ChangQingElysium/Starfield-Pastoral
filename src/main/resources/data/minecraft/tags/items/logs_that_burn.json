@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "stardewcraft:palm_log"
+    "stardewcraft:palm_log",
+    "stardewcraft:palm_wood",
+    "stardewcraft:stripped_palm_log",
+    "stardewcraft:stripped_palm_wood"
   ]
 }

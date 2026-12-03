@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=east,working=false,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 270
+    },
+    "facing=east,working=true,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 270
+    },
+    "facing=east,working=false,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 270
+    },
+    "facing=east,working=true,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 270
+    },
+    "facing=north,working=false,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 180
+    },
+    "facing=north,working=true,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 180
+    },
+    "facing=north,working=false,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 180
+    },
+    "facing=north,working=true,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 180
+    },
+    "facing=south,working=false,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine"
+    },
+    "facing=south,working=true,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine"
+    },
+    "facing=south,working=false,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension"
+    },
+    "facing=south,working=true,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension"
+    },
+    "facing=west,working=false,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 90
+    },
+    "facing=west,working=true,part=main": {
+      "model": "stardewcraft:block/utility/soda_machine",
+      "y": 90
+    },
+    "facing=west,working=false,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 90
+    },
+    "facing=west,working=true,part=extension": {
+      "model": "stardewcraft:block/utility/soda_machine_extension",
+      "y": 90
+    }
+  }
+}

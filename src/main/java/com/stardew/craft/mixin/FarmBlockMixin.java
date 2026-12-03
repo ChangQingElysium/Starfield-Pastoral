@@ -56,23 +56,11 @@ public class FarmBlockMixin {
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
     public void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random, CallbackInfo ci) {
         if (level.dimension().location().equals(ModDimensions.STARDEW_VALLEY.location())) {
-            // 星露谷维度中：
-            // 1. 下雨时会自动湿润 (原版逻辑) -> 我们保留这个逻辑？
-            //    原版Stardew下雨天不需要浇水。Minecraft randomTick里会检查 isRainingAt(pos.above())
-            
-            // 星露谷规则：雨天无条件湿润所有耕地（不检查天空遮挡）
-            // 注意：必须用 WeatherManager 判断，不能用 level.isRaining()，
-            // 因为后者读的是所有维度共享的 PrimaryLevelData 天气（= 主世界天气）。
-            if (!WeatherManager.isRaining(level)) {
-                // 非雨天，禁止随机刻改变湿度（保持当前湿度）
-                ci.cancel(); 
-            } else {
-                // 雨天，允许原版逻辑执行（会将 moisture 设为 7）
-                // 注意：原版 randomTick 内部还会调用 isRainingAt 检查天空，
-                // 为保证无遮挡要求也能湿润，直接手动设置 moisture=7 并 cancel。
-                level.setBlock(pos, state.setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7), 2);
-                ci.cancel();
+            if (state.getValue(FarmBlock.MOISTURE) < 7 && WeatherManager.isRaining(level, pos)
+                    && !com.stardew.craft.gingerisland.IslandFarmhouse.roomBounds(pos)) {
+                level.setBlock(pos, state.setValue(FarmBlock.MOISTURE, 7), 2);
             }
+            ci.cancel();
         }
     }
 }

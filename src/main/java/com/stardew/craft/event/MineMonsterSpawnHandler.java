@@ -6,6 +6,7 @@ import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.monster.GreenSlimeEntity;
 import com.stardew.craft.entity.monster.MineBugEntity;
+import com.stardew.craft.entity.monster.RoyalSerpentEntity;
 import com.stardew.craft.mining.*;
 import com.stardew.craft.monster.*;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.EntityTickEvent;
 import java.util.*;
 import java.util.function.Consumer;
@@ -25,7 +27,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid=StardewCraft.MODID)
 @SuppressWarnings("null")
 public final class MineMonsterSpawnHandler {
-    private static final List<String> IDS=List.of("green_slime","frost_jelly","sludge","bat","frost_bat","lava_bat","iridium_bat","rock_crab","lava_crab","iridium_crab","bug","armored_bug","mummy","pepper_rex","serpent","big_slime","grub","fly","duggy","dust_sprite","ghost","carbon_ghost","skeleton","rock_golem","wilderness_golem","iridium_golem","metal_head","shadow_brute","shadow_shaman","squid_kid");
+    private static final List<String> IDS=List.of("green_slime","tiger_slime","frost_jelly","sludge","magma_sprite","magma_sparker","bat","frost_bat","lava_bat","iridium_bat","haunted_skull","rock_crab","lava_crab","iridium_crab","false_magma_cap","stick_bug","bug","armored_bug","mummy","pepper_rex","serpent",RoyalSerpentEntity.ID,"big_slime","grub","fly","duggy","magma_duggy","dust_sprite","ghost","carbon_ghost","putrid_ghost","skeleton","skeleton_mage","rock_golem","wilderness_golem","iridium_golem","metal_head","hot_head","lava_lurk","dwarvish_sentry","spiker","shadow_brute","shadow_sniper","shadow_shaman","squid_kid","blue_squid","leaper");
     private static final Set<String> prismaticSlimeFloors=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private static boolean profilesRegistered;
     private MineMonsterSpawnHandler() {}
@@ -46,26 +48,45 @@ public final class MineMonsterSpawnHandler {
     private static Set<String> progressTags(String id) {
         return switch(id) {
             case "pepper_rex"->Set.of("sd_mob_dino");case "serpent"->Set.of("sd_mob_serpent");case "mummy"->Set.of("sd_mob_mummy");case "big_slime"->Set.of("sd_mob_big_slime");
-            case "green_slime"->Set.of("sd_mob_slime");
+            case RoyalSerpentEntity.ID -> Set.of("sd_mob_serpent", "sd_mob_royal_serpent");
+            case "green_slime","tiger_slime"->Set.of("sd_mob_slime");
             case "frost_jelly"->Set.of("sd_mob_slime","sd_tier_2");
             case "sludge"->Set.of("sd_mob_slime","sd_tier_3");
+            case "haunted_skull" -> Set.of("sd_mob_haunted_skull");
+            case "magma_sprite" -> Set.of("sd_mob_magma_sprite");
+            case "magma_sparker" -> Set.of("sd_mob_magma_sparker");
             case "bat"->Set.of("sd_mob_bat");
             case "frost_bat"->Set.of("sd_mob_bat","sd_tier_2");
             case "lava_bat"->Set.of("sd_mob_bat","sd_tier_3");
             case "iridium_bat"->Set.of("sd_mob_bat","sd_tier_4");
             case "rock_crab","lava_crab","iridium_crab"->Set.of("sd_mob_crab");
+            case "stick_bug"->Set.of("sd_mob_stick_bug");
             case "bug"->Set.of("sd_mob_bug");case "armored_bug"->Set.of("sd_mob_bug","sd_mob_armored_bug");
-            case "squid_kid"->Set.of("sd_mob_squid_kid");case "shadow_shaman"->Set.of("sd_mob_shadow_shaman");case "shadow_brute"->Set.of("sd_mob_shadow_brute");case "metal_head"->Set.of("sd_mob_metal_head");case "rock_golem"->Set.of("sd_mob_rock_golem");case "wilderness_golem"->Set.of("sd_mob_wilderness_golem");case "iridium_golem"->Set.of("sd_mob_iridium_golem");case "skeleton"->Set.of("sd_mob_skeleton");case "ghost"->Set.of("sd_mob_ghost");case "carbon_ghost"->Set.of("sd_mob_ghost","sd_mob_carbon_ghost");case "dust_sprite"->Set.of("sd_mob_dust_sprite");case "duggy"->Set.of("sd_mob_duggy");case "grub"->Set.of("sd_mob_grub");case "fly"->Set.of("sd_mob_fly");
+            case "blue_squid"->Set.of("sd_mob_blue_squid");
+            case "leaper"->Set.of("sd_mob_leaper");
+            case "shadow_sniper"->Set.of("sd_mob_shadow_sniper");
+            case "putrid_ghost"->Set.of("sd_mob_ghost","sd_mob_putrid_ghost");
+            case "squid_kid"->Set.of("sd_mob_squid_kid");case "shadow_shaman"->Set.of("sd_mob_shadow_shaman");case "shadow_brute"->Set.of("sd_mob_shadow_brute");case "metal_head"->Set.of("sd_mob_metal_head");case "rock_golem"->Set.of("sd_mob_rock_golem");case "wilderness_golem"->Set.of("sd_mob_wilderness_golem");case "iridium_golem"->Set.of("sd_mob_iridium_golem");case "skeleton","skeleton_mage"->Set.of("sd_mob_skeleton");case "ghost"->Set.of("sd_mob_ghost");case "carbon_ghost"->Set.of("sd_mob_ghost","sd_mob_carbon_ghost");case "dust_sprite"->Set.of("sd_mob_dust_sprite");case "duggy","magma_duggy"->Set.of("sd_mob_duggy");case "grub"->Set.of("sd_mob_grub");case "fly"->Set.of("sd_mob_fly");
             default->Set.of();
         };
     }
     private static EntityType<? extends StardewMonsterEntity> type(String id) {
         return switch(id) {
             case "pepper_rex"->ModEntities.PEPPER_REX.get();case "serpent"->ModEntities.SERPENT.get();case "mummy"->ModEntities.MUMMY.get();case "big_slime"->ModEntities.BIG_SLIME.get();
-            case "green_slime"->ModEntities.GREEN_SLIME.get();case "frost_jelly"->ModEntities.FROST_JELLY.get();case "sludge"->ModEntities.SLUDGE.get();
+            case RoyalSerpentEntity.ID -> ModEntities.ROYAL_SERPENT.get();
+            case "tiger_slime"->ModEntities.TIGER_SLIME.get();case "green_slime"->ModEntities.GREEN_SLIME.get();case "frost_jelly"->ModEntities.FROST_JELLY.get();case "sludge"->ModEntities.SLUDGE.get();
+            case "haunted_skull" -> ModEntities.HAUNTED_SKULL.get();
+            case "magma_sprite" -> ModEntities.MAGMA_SPRITE.get();
+            case "magma_sparker" -> ModEntities.MAGMA_SPARKER.get();
             case "bat"->ModEntities.BAT.get();case "frost_bat"->ModEntities.FROST_BAT.get();case "lava_bat"->ModEntities.LAVA_BAT.get();case "iridium_bat"->ModEntities.IRIDIUM_BAT.get();
+            case "false_magma_cap"->ModEntities.FALSE_MAGMA_CAP.get();
+            case "stick_bug"->ModEntities.STICK_BUG.get();
             case "rock_crab"->ModEntities.ROCK_CRAB.get();case "lava_crab"->ModEntities.LAVA_CRAB.get();case "iridium_crab"->ModEntities.IRIDIUM_CRAB.get();case "bug"->ModEntities.BUG.get();case "armored_bug"->ModEntities.ARMORED_BUG.get();
-            case "grub"->ModEntities.GRUB.get();case "fly"->ModEntities.FLY.get();case "duggy"->ModEntities.DUGGY.get();case "dust_sprite"->ModEntities.DUST_SPIRIT.get();case "squid_kid"->ModEntities.SQUID_KID.get();case "shadow_shaman"->ModEntities.SHADOW_SHAMAN.get();case "shadow_brute"->ModEntities.SHADOW_BRUTE.get();case "metal_head"->ModEntities.METAL_HEAD.get();case "rock_golem"->ModEntities.ROCK_GOLEM.get();case "wilderness_golem"->ModEntities.WILDERNESS_GOLEM.get();case "iridium_golem"->ModEntities.IRIDIUM_GOLEM.get();case "skeleton"->ModEntities.SKELETON.get();case "ghost"->ModEntities.GHOST.get();case "carbon_ghost"->ModEntities.CARBON_GHOST.get();default->null;
+            case "blue_squid"->ModEntities.BLUE_SQUID.get();
+            case "leaper"->ModEntities.LEAPER.get();
+            case "putrid_ghost"->ModEntities.PUTRID_GHOST.get();
+            case "shadow_sniper"->ModEntities.SHADOW_SNIPER.get();
+            case "grub"->ModEntities.GRUB.get();case "fly"->ModEntities.FLY.get();case "magma_duggy"->ModEntities.MAGMA_DUGGY.get();case "duggy"->ModEntities.DUGGY.get();case "dust_sprite"->ModEntities.DUST_SPIRIT.get();case "squid_kid"->ModEntities.SQUID_KID.get();case "shadow_shaman"->ModEntities.SHADOW_SHAMAN.get();case "shadow_brute"->ModEntities.SHADOW_BRUTE.get();case "metal_head"->ModEntities.METAL_HEAD.get();case "hot_head"->ModEntities.HOT_HEAD.get();case "lava_lurk"->ModEntities.LAVA_LURK.get();case "spiker"->ModEntities.SPIKER.get();case "dwarvish_sentry"->ModEntities.DWARVISH_SENTRY.get();case "rock_golem"->ModEntities.ROCK_GOLEM.get();case "wilderness_golem"->ModEntities.WILDERNESS_GOLEM.get();case "iridium_golem"->ModEntities.IRIDIUM_GOLEM.get();case "skeleton"->ModEntities.SKELETON.get();case "skeleton_mage"->ModEntities.SKELETON_MAGE.get();case "ghost"->ModEntities.GHOST.get();case "carbon_ghost"->ModEntities.CARBON_GHOST.get();default->null;
         };
     }
     public static Mob spawnConfiguredMonster(ServerLevel level,String id,Vec3 position,float yaw,int floor) {
@@ -84,8 +105,10 @@ public final class MineMonsterSpawnHandler {
         id=switch(id.toLowerCase(Locale.ROOT)){case "slime"->"green_slime";case "crab"->"rock_crab";default->id.toLowerCase(Locale.ROOT);};
         // Original area 121 selects Armored Bug in the Bug constructor.
         if(id.equals("bug")&&(context.source()==MonsterSpawnContext.Source.SKULL_CAVERN||context.generation()!=null&&context.floor()>120))id="armored_bug";
-        var type=type(id);if(type==null)return null;
+        boolean assassin=id.equals("assassin_bug");
+        var type=type(assassin?"bug":id);if(type==null)return null;
         var mob=type.create(level);if(mob==null)return null;
+        if(assassin && mob instanceof MineBugEntity bug)bug.enableFestivalVariant();
         mob.moveTo(position.x,position.y,position.z,yaw,0);
         if(context.generation()==null) {
             int floor=switch(id){
@@ -93,7 +116,7 @@ public final class MineMonsterSpawnHandler {
                 case "frost_jelly","frost_bat"->com.stardew.craft.port.PortJava.clamp(context.floor(),40,79);
                 case "lava_bat"->com.stardew.craft.port.PortJava.clamp(context.floor(),80,170);
                 case "iridium_bat"->Math.max(171,context.floor());case "sludge"->Math.max(80,context.floor());default->context.floor();};
-            context=new MonsterSpawnContext(context.source(),floor,context.bottomReached(),null);
+            context=new MonsterSpawnContext(context.source(),floor,context.bottomReached(),null,0,context.difficulty());
         }
         if(beforeInitialize!=null)beforeInitialize.accept(mob);
         mob.initialize(context);
@@ -112,7 +135,7 @@ public final class MineMonsterSpawnHandler {
                 && (mob.getType().getCategory()==MobCategory.MONSTER||mob.getTags().stream().anyMatch(t->t.startsWith("sd_mob_")));
     }
     private static void removePopulation(ServerLevel level,Mob mob) {
-        int floor=OrdinaryMineRuntime.floorAt(mob.blockPosition());var manager=MineFloorDataManager.get(level);var data=manager.getFloorData(floor);
+        var floor=com.stardew.craft.mining.MineFloorAddress.at(mob.blockPosition());var manager=MineFloorDataManager.get(level);var data=manager.getFloorData(floor);
         if(data!=null&&data.removeGeneratedMonster(mob.getUUID()))manager.setFloorData(floor,data);
     }
     @SubscribeEvent public static void onEntityJoinLevel(EntityJoinLevelEvent event) {
@@ -123,6 +146,15 @@ public final class MineMonsterSpawnHandler {
     @SubscribeEvent public static void cleanupLoaded(EntityTickEvent.Post event) {
         if(event.getEntity() instanceof Mob mob&&mob.level() instanceof ServerLevel level&&level.dimension()==ModMiningDimensions.STARDEW_MINING&&isRetiredMineMob(mob)) {
             removePopulation(level,mob);mob.discard();
+        }
+    }
+    @SubscribeEvent public static void unregisterDiscardedCombatMob(EntityLeaveLevelEvent event) {
+        if(!(event.getEntity() instanceof StardewMonsterEntity monster) || !monster.initialized()
+                || monster.getRemovalReason()!=Entity.RemovalReason.DISCARDED || OrdinaryMineRuntime.isRebuilding()) return;
+        var data=MonsterFactory.ownedFloor(monster);
+        if(data!=null && data.isMonsterArea() && data.removeGeneratedMonster(monster.getUUID())) {
+            var level=(ServerLevel)event.getLevel();
+            MineFloorDataManager.get(level).setFloorData(monster.monsterState().context().address(),data);
         }
     }
 
@@ -137,6 +169,9 @@ public final class MineMonsterSpawnHandler {
         if (!com.stardew.craft.specialorder.SpecialOrderManager.hasActiveIncompleteOrder(serverLevel, "Wizard2")) {
             return;
         }
+        // Wizard2 replaces a MineShaft slime during population. VolcanoDungeon
+        // creates its own tiger slimes even while that order is active.
+        if (com.stardew.craft.gingerisland.VolcanoPassages.floorAt(serverLevel, mob.blockPosition()) >= 0) return;
         double chance = prismaticSlimeChance(averageDailyLuckForMineArea(serverLevel, floor));
         if (mob.getRandom().nextDouble() > chance) {
             return;
@@ -148,7 +183,8 @@ public final class MineMonsterSpawnHandler {
         mob.setHealth(1000);
         var stats=slime.monsterState().stats();
         slime.replaceCombatStats(com.stardew.craft.combat.MonsterStats.builder().damage(35)
-                .resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience()).build());
+                .resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience())
+                .isDangerous(stats.isDangerous()).build());
     }
 
     static double prismaticSlimeChance(double averageDailyLuck) {

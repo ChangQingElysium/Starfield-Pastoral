@@ -5,6 +5,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.interior.InteriorSubspaceManager;
 import com.stardew.craft.mining.StructureLoader;
+import com.stardew.craft.gingerisland.GourmandCavePlacement;
+import com.stardew.craft.gingerisland.ResortRestoration;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -31,11 +35,50 @@ public final class StructureDebugCommand {
     private StructureDebugCommand() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        var resort = Commands.argument("origin", BlockPosArgument.blockPos());
+        for (String mode : new String[]{"check", "apply"})
+            resort.then(Commands.literal(mode).executes(ctx -> {
+                var source = ctx.getSource();
+                var result = ResortRestoration.apply(source.getLevel(), BlockPosArgument.getBlockPos(ctx, "origin"), mode.equals("apply"));
+                source.sendSuccess(() -> Component.translatable("stardewcraft.command.structure.resort."
+                        + result.name().toLowerCase(java.util.Locale.ROOT)), false);
+                return switch (result) { case READY, PLACED, ALREADY_RESTORED -> 1; default -> 0; };
+            }));
+        dispatcher.register(Commands.literal("stardew").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("debug").then(Commands.literal("resort_restore").then(resort))));
         dispatcher.register(Commands.literal("stardew")
             .requires(source -> source.hasPermission(2))
             .then(Commands.literal("debug")
                 .then(Commands.literal("spawn_wizard_tower")
                     .executes(StructureDebugCommand::spawnWizardTower))));
+        var cave = Commands.argument("origin", BlockPosArgument.blockPos())
+                .executes(ctx -> spawnGourmandCave(ctx, Rotation.NONE));
+        cave.then(Commands.literal("north").executes(ctx -> spawnGourmandCave(ctx, Rotation.NONE)));
+        cave.then(Commands.literal("east").executes(ctx -> spawnGourmandCave(ctx, Rotation.CLOCKWISE_90)));
+        cave.then(Commands.literal("south").executes(ctx -> spawnGourmandCave(ctx, Rotation.CLOCKWISE_180)));
+        cave.then(Commands.literal("west").executes(ctx -> spawnGourmandCave(ctx, Rotation.COUNTERCLOCKWISE_90)));
+        dispatcher.register(Commands.literal("stardew").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("debug").then(Commands.literal("spawn_gourmand_cave").then(cave))));
+    }
+
+    private static int spawnGourmandCave(CommandContext<CommandSourceStack> ctx, Rotation rotation)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var source = ctx.getSource();
+        BlockPos origin = BlockPosArgument.getBlockPos(ctx, "origin");
+        var result = GourmandCavePlacement.place(source.getLevel(), origin, rotation);
+        if (result == GourmandCavePlacement.Result.PLACED) {
+            source.sendSuccess(() -> Component.translatable("stardewcraft.command.structure.gourmand_success",
+                    origin.toShortString(), GourmandCavePlacement.entrance(origin, rotation).toShortString()), true);
+            return 1;
+        }
+        String key = switch (result) {
+            case BLOCKED -> "stardewcraft.command.structure.gourmand_blocked";
+            case UNLOADED -> "argument.pos.unloaded";
+            case OUTSIDE_WORLD -> "argument.pos.outofworld";
+            default -> "commands.place.template.failed";
+        };
+        source.sendFailure(Component.translatable(key));
+        return 0;
     }
 
     private static int spawnWizardTower(CommandContext<CommandSourceStack> ctx) {

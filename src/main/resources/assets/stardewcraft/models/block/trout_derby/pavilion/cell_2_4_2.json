@@ -1,0 +1,116 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/trout_derby/pavilion",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "name": "rail_ridge_0",
+      "from": [
+        -1.5,
+        0,
+        -9
+      ],
+      "to": [
+        1.5,
+        2.5,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.5625,
+            0.78125,
+            6.3125,
+            0.84375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.34375,
+            0.78125,
+            7.09375,
+            0.84375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.125,
+            0.78125,
+            7.21875,
+            1.53125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            0.78125,
+            7.34375,
+            1.53125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "ridge_binding_1",
+      "from": [
+        -0.9,
+        2.55,
+        -9
+      ],
+      "to": [
+        0.9,
+        3.75,
+        15
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.0,
+            3.125,
+            6.75,
+            3.15625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.78125,
+            3.125,
+            7.53125,
+            3.15625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.5625,
+            3.125,
+            7.625,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.65625,
+            3.125,
+            7.71875,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

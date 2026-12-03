@@ -98,6 +98,12 @@ public final class BookService {
 
     public static void readBook(ServerPlayer player, BookDefinition definition, ItemStack stack) {
         if (definition.kind() == BookDefinition.BookKind.ANIMAL_CATALOGUE) {
+            var data = PlayerStardewDataAPI.getData(player);
+            if (data.getStat(definition.statKey()) == 0) {
+                data.incrementStat(definition.statKey(), 1);
+                if (definition.wellReadPower() && hasWellRead(player)) com.stardew.craft.player.HatShopAchievements.readAllBooks(player);
+                PlayerDataEventHandler.syncPlayerData(player, data);
+            }
             player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
             finishReadingVisual(player);
             LivestockShop.openForPlayer(player);
@@ -121,7 +127,10 @@ public final class BookService {
     }
 
     public static boolean hasRead(ServerPlayer player, BookDefinition definition) {
-        return PlayerStardewDataAPI.getStat(player, definition.statKey()) > 0;
+        return PlayerStardewDataAPI.getStat(player, definition.statKey()) > 0
+                || (definition.kind() == BookDefinition.BookKind.ANIMAL_CATALOGUE
+                && player.getStats().getValue(Stats.ITEM_USED.get(
+                        com.stardew.craft.item.ModItems.BOOK_ANIMAL_CATALOGUE.get())) > 0);
     }
 
     public static boolean hasWellRead(ServerPlayer player) {
@@ -147,12 +156,13 @@ public final class BookService {
 
     private static void grantPowerBook(ServerPlayer player, BookDefinition definition) {
         PlayerStardewData data = PlayerStardewDataAPI.getData(player);
-        if (data.getStat(definition.statKey()) <= 0) {
+        if (data.getStat(definition.statKey()) <= 0 || "Book_PriceCatalogue".equals(definition.statKey())) {
             data.incrementStat(definition.statKey(), 1);
             data.addMailFlag(READ_A_BOOK_FLAG);
             PlayerDataEventHandler.syncPlayerData(player, data);
             scheduleMessage(player, Component.translatable("stardewcraft.book.message.learned_power"));
             if (hasWellRead(player)) {
+                com.stardew.craft.player.HatShopAchievements.readAllBooks(player);
                 scheduleMessage(player, Component.translatable("stardewcraft.book.message.well_read"));
             }
             return;

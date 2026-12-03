@@ -3,7 +3,9 @@ package com.stardew.craft.block.utility;
 import com.stardew.craft.animal.data.AnimalWorldData;
 import com.stardew.craft.api.v1.agriculture.StardewCropRuntime;
 import com.stardew.craft.api.v1.agriculture.StardewCropState;
-import com.stardew.craft.block.crop.StardewCropBlock;
+import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.gingerisland.IslandFarmField;
+import com.stardew.craft.gingerisland.IslandFarmhouse;
 import com.stardew.craft.block.nature.ForageBlock;
 import com.stardew.craft.blockentity.MushroomBoxBlockEntity;
 import com.stardew.craft.blockentity.UtilityMachineInfo;
@@ -39,11 +41,36 @@ public record FarmComputerReport(
         int unwateredCrops,
         int forageItems,
         int machinesReady,
-        boolean farmCaveReady
+        boolean farmCaveReady,
+        boolean islandLocation
 ) {
     private static final int GREENHOUSE_SCAN_SIZE = 64;
 
+    public FarmComputerReport(String farmName, int hay, int hayCapacity, int totalCrops, int openHoeDirt,
+                              int cropsReady, int greenhouseCropsReady, boolean hasGreenhouse, int unwateredCrops,
+                              int forageItems, int machinesReady, boolean farmCaveReady) {
+        this(farmName, hay, hayCapacity, totalCrops, openHoeDirt, cropsReady, greenhouseCropsReady, hasGreenhouse,
+                unwateredCrops, forageItems, machinesReady, farmCaveReady, false);
+    }
+
     public static FarmComputerReport create(ServerLevel level, BlockPos computerPos, ServerPlayer player) {
+        boolean islandRoom = level.dimension() == ModDimensions.STARDEW_VALLEY && IslandFarmhouse.indoors(computerPos);
+        if (islandRoom || IslandFarmField.soil(level, computerPos.atY(59))
+                && computerPos.getY() >= 60 && computerPos.getY() <= 61) {
+            Counts island = new Counts();
+            if (islandRoom) {
+                scanIslandRoom(level, island);
+            } else {
+                IslandFarmField.forEachRow((first, last) -> scanIsland(level, first, last.above(2), island));
+                if (IslandFarmhouse.restored(level)) {
+                    Counts indoor = new Counts();
+                    scanIslandRoom(level, indoor);
+                    island.machinesReady += indoor.machinesReady;
+                }
+            }
+            return new FarmComputerReport("", 0, 0, island.totalCrops, island.openHoeDirt, island.cropsReady,
+                    0, false, island.unwateredCrops, island.forageItems, island.machinesReady, false, true);
+        }
         FarmInstance farm = FarmAreaResolver.getFarmAt(computerPos);
         if (farm == null) {
             farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
@@ -77,7 +104,7 @@ public record FarmComputerReport(
                 counts.unwateredCrops,
                 counts.forageItems,
                 counts.machinesReady,
-                counts.farmCaveReady
+                counts.farmCaveReady, false
         );
     }
 
@@ -87,15 +114,20 @@ public record FarmComputerReport(
 
     public Component toDialogue() {
         Component report = Component.empty();
-        if (farmName == null || farmName.isBlank()) {
+        if (islandLocation) {
+            report = Component.translatable("stardewcraft.farm_computer.intro.named_location",
+                    Component.translatable("stardewcraft.jei.location.ginger_island"));
+        } else if (farmName == null || farmName.isBlank()) {
             report = report.copy().append(Component.translatable("stardewcraft.farm_computer.intro.generic"));
         } else {
             report = report.copy().append(Component.translatable("stardewcraft.farm_computer.intro.farm", farmName));
         }
+        report = report.copy().append(Component.literal("^--------------^"));
+        if (!islandLocation) {
+            report = report.copy().append(Component.translatable("stardewcraft.farm_computer.hay", hay, hayCapacity))
+                    .append(Component.literal(" ^"));
+        }
         report = report.copy()
-                .append(Component.literal("^--------------^"))
-                .append(Component.translatable("stardewcraft.farm_computer.hay", hay, hayCapacity))
-                .append(Component.literal(" ^"))
                 .append(Component.translatable("stardewcraft.farm_computer.total_crops", totalCrops))
                 .append(Component.literal("  ^"))
                 .append(Component.translatable("stardewcraft.farm_computer.crops_ready", cropsReady))
@@ -107,15 +139,30 @@ public record FarmComputerReport(
                     .append(Component.translatable("stardewcraft.farm_computer.greenhouse_crops_ready", greenhouseCropsReady))
                     .append(Component.literal("  ^"));
         }
-        return report.copy()
+        report = report.copy()
                 .append(Component.translatable("stardewcraft.farm_computer.open_hoe_dirt", openHoeDirt))
                 .append(Component.literal("  ^"))
                 .append(Component.translatable("stardewcraft.farm_computer.forage", forageItems))
                 .append(Component.literal("  ^"))
-                .append(Component.translatable("stardewcraft.farm_computer.machines_ready", machinesReady))
-                .append(Component.literal("  ^"))
+                .append(Component.translatable("stardewcraft.farm_computer.machines_ready", machinesReady));
+        if (islandLocation) return report;
+        return report.copy().append(Component.literal("  ^"))
                 .append(Component.translatable("stardewcraft.farm_computer.farm_cave",
                         Component.translatable(farmCaveReady ? "stardewcraft.ui.yes" : "stardewcraft.ui.no")));
+    }
+
+    private static void scanIslandRoom(ServerLevel level, Counts counts) {
+        BlockPos floor = IslandFarmhouse.ROOM;
+        scanIsland(level, floor.above(), floor.offset(29, 6, 17), counts);
+    }
+
+    private static void scanIsland(ServerLevel level, BlockPos min, BlockPos max, Counts counts) {
+        for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) {
+            for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) {
+                if (!level.hasChunk(x, z)) level.getChunk(x, z);
+            }
+        }
+        scan(level, min, max, counts, null, false);
     }
 
     private static boolean scanGreenhouse(ServerLevel level, UUID owner, Counts counts) {

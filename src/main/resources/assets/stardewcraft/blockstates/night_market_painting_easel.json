@@ -1,0 +1,274 @@
+{
+  "variants": {
+    "facing=north,painting=0,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_easel"
+    },
+    "facing=north,painting=0,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=0,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_easel",
+      "y": 90
+    },
+    "facing=east,painting=0,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=0,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_easel",
+      "y": 180
+    },
+    "facing=south,painting=0,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=0,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_easel",
+      "y": 270
+    },
+    "facing=west,painting=0,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=1,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_red_eagle"
+    },
+    "facing=north,painting=1,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=1,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_red_eagle",
+      "y": 90
+    },
+    "facing=east,painting=1,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=1,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_red_eagle",
+      "y": 180
+    },
+    "facing=south,painting=1,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=1,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_red_eagle",
+      "y": 270
+    },
+    "facing=west,painting=1,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=2,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_portrait_of_a_mermaid"
+    },
+    "facing=north,painting=2,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=2,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_portrait_of_a_mermaid",
+      "y": 90
+    },
+    "facing=east,painting=2,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=2,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_portrait_of_a_mermaid",
+      "y": 180
+    },
+    "facing=south,painting=2,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=2,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_portrait_of_a_mermaid",
+      "y": 270
+    },
+    "facing=west,painting=2,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=3,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_solar_kingdom"
+    },
+    "facing=north,painting=3,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=3,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_solar_kingdom",
+      "y": 90
+    },
+    "facing=east,painting=3,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=3,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_solar_kingdom",
+      "y": 180
+    },
+    "facing=south,painting=3,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=3,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_solar_kingdom",
+      "y": 270
+    },
+    "facing=west,painting=3,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=4,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_clouds"
+    },
+    "facing=north,painting=4,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=4,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_clouds",
+      "y": 90
+    },
+    "facing=east,painting=4,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=4,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_clouds",
+      "y": 180
+    },
+    "facing=south,painting=4,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=4,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_clouds",
+      "y": 270
+    },
+    "facing=west,painting=4,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=5,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_1000_years_from_now"
+    },
+    "facing=north,painting=5,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=5,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_1000_years_from_now",
+      "y": 90
+    },
+    "facing=east,painting=5,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=5,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_1000_years_from_now",
+      "y": 180
+    },
+    "facing=south,painting=5,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=5,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_1000_years_from_now",
+      "y": 270
+    },
+    "facing=west,painting=5,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=6,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_three_trees"
+    },
+    "facing=north,painting=6,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=6,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_three_trees",
+      "y": 90
+    },
+    "facing=east,painting=6,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=6,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_three_trees",
+      "y": 180
+    },
+    "facing=south,painting=6,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=6,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_three_trees",
+      "y": 270
+    },
+    "facing=west,painting=6,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=7,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_the_serpent"
+    },
+    "facing=north,painting=7,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=7,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_the_serpent",
+      "y": 90
+    },
+    "facing=east,painting=7,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=7,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_the_serpent",
+      "y": 180
+    },
+    "facing=south,painting=7,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=7,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_the_serpent",
+      "y": 270
+    },
+    "facing=west,painting=7,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=8,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_tropical_fish_173"
+    },
+    "facing=north,painting=8,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=8,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_tropical_fish_173",
+      "y": 90
+    },
+    "facing=east,painting=8,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=8,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_tropical_fish_173",
+      "y": 180
+    },
+    "facing=south,painting=8,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=8,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_tropical_fish_173",
+      "y": 270
+    },
+    "facing=west,painting=8,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=north,painting=9,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_land_of_clay"
+    },
+    "facing=north,painting=9,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=east,painting=9,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_land_of_clay",
+      "y": 90
+    },
+    "facing=east,painting=9,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=south,painting=9,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_land_of_clay",
+      "y": 180
+    },
+    "facing=south,painting=9,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "facing=west,painting=9,part=main": {
+      "model": "stardewcraft:festival/night_market/lupini_land_of_clay",
+      "y": 270
+    },
+    "facing=west,painting=9,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    }
+  }
+}

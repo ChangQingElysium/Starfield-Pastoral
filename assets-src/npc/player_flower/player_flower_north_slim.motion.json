@@ -1,0 +1,12 @@
+{
+  "intervalMin": 2.3,
+  "intervalMax": 5.1,
+  "durationMin": 0.11,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 1,
+  "requiredClips": [
+    "animation.player_flower_north_slim.flower_dance"
+  ]
+}

@@ -1,5 +1,6 @@
 {
   "variants": {
-    "": { "model": "stardewcraft:block/magic_warp_circle" }
+    "red=true": { "model": "stardewcraft:block/witch_hut/red_warp_circle" },
+    "red=false": { "model": "stardewcraft:block/magic_warp_circle" }
   }
 }

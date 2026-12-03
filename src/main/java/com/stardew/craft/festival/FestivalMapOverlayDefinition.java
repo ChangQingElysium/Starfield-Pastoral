@@ -16,7 +16,8 @@ public record FestivalMapOverlayDefinition(
     boolean requiresBlackFade,
     boolean cleanupDroppedItems,
     boolean cleanupTaggedEntities,
-    TreeClearance treeClearance
+    TreeClearance treeClearance,
+    String evenYearSchematicPath
 ) {
     public FestivalMapOverlayDefinition(
         String overlayId,
@@ -35,6 +36,29 @@ public record FestivalMapOverlayDefinition(
             requiresBlackFade, cleanupDroppedItems, cleanupTaggedEntities, TreeClearance.NONE);
     }
 
+    public FestivalMapOverlayDefinition(
+        String overlayId,
+        String regionKey,
+        BlockPos origin,
+        String baseSchematicPath,
+        String festivalSchematicPath,
+        BlockPos boundsMin,
+        BlockPos boundsMax,
+        List<BlockPos> safePositions,
+        boolean requiresBlackFade,
+        boolean cleanupDroppedItems,
+        boolean cleanupTaggedEntities,
+        TreeClearance treeClearance
+    ) {
+        this(overlayId, regionKey, origin, baseSchematicPath, festivalSchematicPath, boundsMin, boundsMax, safePositions,
+            requiresBlackFade, cleanupDroppedItems, cleanupTaggedEntities, treeClearance, "");
+    }
+
+    public String festivalSchematicPath(int year) {
+        return year > 1 && year % 2 == 0 && !evenYearSchematicPath.isBlank()
+            ? evenYearSchematicPath : festivalSchematicPath;
+    }
+
     public FestivalMapOverlayDefinition {
         if (overlayId == null || overlayId.isBlank()) {
             throw new IllegalArgumentException("overlay id must not be blank");
@@ -43,6 +67,7 @@ public record FestivalMapOverlayDefinition(
         origin = origin == null ? BlockPos.ZERO : origin;
         baseSchematicPath = baseSchematicPath == null ? "" : baseSchematicPath;
         festivalSchematicPath = festivalSchematicPath == null ? "" : festivalSchematicPath;
+        evenYearSchematicPath = evenYearSchematicPath == null ? "" : evenYearSchematicPath;
         boundsMin = boundsMin == null ? BlockPos.ZERO : boundsMin;
         boundsMax = boundsMax == null ? BlockPos.ZERO : boundsMax;
         safePositions = safePositions == null ? List.of() : List.copyOf(safePositions);

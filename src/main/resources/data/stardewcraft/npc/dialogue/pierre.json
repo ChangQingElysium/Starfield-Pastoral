@@ -1,5 +1,89 @@
 {
   "npc_id": "pierre",
+  "interactions": {
+    "Introduction": {
+      "count": 2
+    },
+    "eventSeen_3102768_memory_oneday": {
+      "count": 2
+    },
+    "GreenRain_2": {
+      "count": 2
+    },
+    "eventSeen_4": {
+      "count": 2
+    },
+    "cc_Complete": {
+      "count": 2
+    },
+    "Tue": {
+      "count": 2
+    },
+    "Wed": {
+      "event_seen_any": "191393",
+      "seen": {
+        "count": 1,
+        "text": "stardewcraft.npc.pierre.wed.joja_closed"
+      },
+      "unseen": {
+        "count": 2,
+        "text": "stardewcraft.npc.pierre.wed.joja_open"
+      }
+    },
+    "Wed4": {
+      "count": 2,
+      "first_time_flag": "pierre1"
+    },
+    "Thu8": {
+      "count": 2,
+      "first_time_flag": "pierre2"
+    },
+    "Fri": {
+      "count": 3,
+      "first_time_flag": "pierreJoja"
+    },
+    "Sat8": {
+      "count": 2
+    },
+    "Sun": {
+      "count": 3,
+      "first_time_flag": "pierreBlue"
+    },
+    "Wed6": {
+      "event_seen_any": "191393",
+      "seen": {
+        "count": 1,
+        "text": "stardewcraft.npc.pierre.wed6.joja_closed"
+      },
+      "unseen": {
+        "count": 2,
+        "text": "stardewcraft.npc.pierre.wed6.joja_open"
+      }
+    },
+    "winter_Mon": {
+      "count": 2
+    },
+    "winter_Thu": {
+      "count": 2,
+      "first_time_flag": "pierreDin"
+    },
+    "winter_Sun": {
+      "count": 2
+    },
+    "fall_Fri": {
+      "count": 3,
+      "first_time_flag": "pierreMEGA"
+    },
+    "fall_Sat": {
+      "count": 3
+    },
+    "fall_Sun": {
+      "count": 2
+    },
+    "Fair_Judged_PlayerLost": {
+      "count": 2
+    }
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.pierre.introduction",
     "AcceptGift_(O)StardropTea": "stardewcraft.npc.pierre.acceptgift_(o)stardroptea",

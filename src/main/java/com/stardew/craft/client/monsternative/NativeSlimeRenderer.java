@@ -32,6 +32,9 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
     private static final ResourceLocation MODEL = new ResourceLocation(StardewCraft.MODID, "monster_native/green_slime.json");
     private static final ResourceLocation TEXTURE = new ResourceLocation(StardewCraft.MODID, "textures/entity/monster_native/green_slime.png");
     private static volatile NativeNpcModel loaded;
+    private static final ResourceLocation TIGER_MODEL = new ResourceLocation(StardewCraft.MODID,"monster_native/tiger_slime.json");
+    private static final ResourceLocation TIGER_TEXTURE = new ResourceLocation(StardewCraft.MODID,"textures/entity/monster_native/tiger_slime.png");
+    private static volatile NativeNpcModel tiger;
     private NativeNpcModel posedModel;
     private final java.util.Map<GreenSlimeEntity, NativeSlimeMotion> motions = new java.util.WeakHashMap<>();
     private final Vector3f vertex = new Vector3f(), normal = new Vector3f();
@@ -42,6 +45,7 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
         shadowRadius = .35F;
     }
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.TIGER_SLIME.get(), NativeSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.GREEN_SLIME.get(), NativeSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.FROST_JELLY.get(), NativeSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.SLUDGE.get(), NativeSlimeRenderer::new);
@@ -50,10 +54,15 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
         event.registerReloadListener((ResourceManagerReloadListener) NativeSlimeRenderer::load);
     }
     private static void load(ResourceManager resources) {
-        try (var reader = resources.getResourceOrThrow(MODEL).openAsReader()) {
+        var standard = load(resources,MODEL,TEXTURE);
+        tiger = load(resources,TIGER_MODEL,TIGER_TEXTURE);
+        loaded = standard;
+    }
+    private static NativeNpcModel load(ResourceManager resources, ResourceLocation modelId, ResourceLocation texture) {
+        try (var reader = resources.getResourceOrThrow(modelId).openAsReader()) {
             NativeNpcModel model = new Gson().fromJson(reader, NativeNpcModel.class);
             if (model == null || model.version() != 1 || model.bones() == null || model.bones().isEmpty()
-                    || model.quads() == null || model.quads().isEmpty() || !TEXTURE.toString().equals(model.texture())) {
+                    || model.quads() == null || model.quads().isEmpty() || !texture.toString().equals(model.texture())) {
                 throw new IllegalArgumentException("Invalid native slime model header");
             }
             for (int i = 0; i < model.bones().size(); i++) {
@@ -83,11 +92,11 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
                     }
                 }
             }
-            resources.getResourceOrThrow(TEXTURE);
-            loaded = model;
+            resources.getResourceOrThrow(texture);
+            return model;
         } catch (Exception ex) {
             // A broken resource pack must be diagnosable, not a silently invisible monster.
-            throw new IllegalStateException("Cannot load " + MODEL, ex);
+            throw new IllegalStateException("Cannot load " + modelId, ex);
         }
     }
     private static void finite(float[] values, int size) {
@@ -95,10 +104,12 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
         for (float v : values) if (!Float.isFinite(v)) throw new IllegalArgumentException("Non-finite coordinate");
     }
     @Override protected boolean shouldShowName(GreenSlimeEntity entity) { return false; }
-    @Override public ResourceLocation getTextureLocation(GreenSlimeEntity entity) { return TEXTURE; }
+    @Override public ResourceLocation getTextureLocation(GreenSlimeEntity entity) { return entity.variant() == com.stardew.craft.entity.monster.SlimeVariant.TIGER ? TIGER_TEXTURE : TEXTURE; }
     @Override public void render(GreenSlimeEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
-        var model = loaded;
+        var texture = getTextureLocation(entity);
+        boolean striped = texture == TIGER_TEXTURE;
+        var model = striped ? tiger : loaded;
         if (model == null || entity.isInvisible()) return;
         if (posedModel != model) { posedModel = model; motions.clear(); }
         var motion = motions.computeIfAbsent(entity, key -> new NativeSlimeMotion(model));
@@ -128,14 +139,14 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
         for (int pass = 0; pass < 2; pass++) {
             boolean translucent = pass == 1;
-            var consumer = buffers.getBuffer(translucent ? RenderType.entityTranslucentCull(TEXTURE) : RenderType.entityCutout(TEXTURE));
+            var consumer = buffers.getBuffer(translucent ? RenderType.entityTranslucentCull(texture) : RenderType.entityCutout(texture));
             for (var quad : model.quads()) {
                 if (quad.translucent() != translucent) continue;
                 String part = quad.sourcePart();
                 if (!NativeMonsterPresentation.slimePartVisible(part, entity.antenna())) continue;
                 boolean tint = part.startsWith("gel_") || part.startsWith("male_")
                         || part.startsWith("antenna_") && entity.antenna() == 1;
-                int c = part.endsWith("_outline") ? outlineColor : bodyColor;
+                int c = striped ? 0xffffff : part.endsWith("_outline") ? outlineColor : bodyColor;
                 normal.set(quad.normal());
                 // The visible inner hull normal already faces the viewer. Negating it lights
                 // the hidden outward side and makes the rim darker than the matching body face.

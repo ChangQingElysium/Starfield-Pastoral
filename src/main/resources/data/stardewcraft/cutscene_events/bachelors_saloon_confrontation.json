@@ -1,0 +1,378 @@
+{
+  "id": "bachelors_saloon_confrontation",
+  "legacy_ids": ["195013"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "saloon",
+    "area_min": [15, 35, -2],
+    "area_max": [58, 40, 19],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "195013"},
+    {"type": "friendship", "npc": "shane", "min": 2500},
+    {"type": "friendship", "npc": "sebastian", "min": 2500},
+    {"type": "friendship", "npc": "sam", "min": 2500},
+    {"type": "friendship", "npc": "harvey", "min": 2500},
+    {"type": "friendship", "npc": "alex", "min": 2500},
+    {"type": "friendship", "npc": "elliott", "min": 2500},
+    {"type": "not_spouse", "npc": "abigail"},
+    {"type": "not_spouse", "npc": "penny"},
+    {"type": "not_spouse", "npc": "leah"},
+    {"type": "not_spouse", "npc": "emily"},
+    {"type": "not_spouse", "npc": "maru"},
+    {"type": "not_spouse", "npc": "haley"},
+    {"type": "not_spouse", "npc": "shane"},
+    {"type": "not_spouse", "npc": "harvey"},
+    {"type": "not_spouse", "npc": "sebastian"},
+    {"type": "not_spouse", "npc": "sam"},
+    {"type": "not_spouse", "npc": "elliott"},
+    {"type": "not_spouse", "npc": "alex"},
+    {"type": "saw_event", "id": "911526"},
+    {"type": "saw_event", "id": "528052"},
+    {"type": "saw_event", "id": "9581348"},
+    {"type": "saw_event", "id": "43"},
+    {"type": "saw_event", "id": "384882"},
+    {"type": "saw_event", "id": "233104"},
+    {"type": "not_saw_event", "id": "195099"},
+    {"type": "not_has_item", "item": "stardewcraft:rabbits_foot"}
+  ],
+  "skippable": false,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 46.7, "y": 36, "z": 13.65, "facing": -90, "relative": false},
+    {"cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "x": 54.0, "y": 36, "z": 14.3, "facing": -72, "relative": false},
+    {"cmd": "spawn_actor", "actor": "sebastian", "npc_id": "sebastian", "x": 55.1, "y": 36, "z": 11.6, "facing": -32, "relative": false},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 56.8, "y": 36, "z": 10.6, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "shane", "npc_id": "shane", "x": 58.9, "y": 36, "z": 10.55, "facing": 30, "relative": false},
+    {"cmd": "spawn_actor", "actor": "elliott", "npc_id": "elliott", "x": 59.0, "y": 36, "z": 12.6, "facing": 65, "relative": false},
+    {"cmd": "spawn_actor", "actor": "alex", "npc_id": "alex", "x": 58.9, "y": 36, "z": 15.2, "facing": 108, "relative": false},
+    {"cmd": "set_actor_outfit", "actor": "shane", "outfit": "saloon_drink"},
+    {"cmd": "animate", "actor": "shane", "anim": "saloon_drink", "loop": true},
+    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_PLAYFUL"},
+    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "move_actor", "actor": "farmer", "x": 51.15, "y": 36, "z": 13.65, "relative": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "actor_async", "motion": {"cmd": "shake_actor", "actor": "farmer", "amplitude": 0.04, "ticks": 8}},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+        {"cmd": "pause", "ticks": 40}
+      ]
+    },
+    {"cmd": "animate", "actor": "farmer", "anim": "idle"},
+    {"cmd": "play_sound", "sound": "stardewcraft:thud_step"},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "actor_async", "motion": {"cmd": "shake_actor", "actor": "farmer", "amplitude": 0.04, "ticks": 64}},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+        {"cmd": "face_actor", "actor": "elliott", "face_actor": "farmer"},
+        {"cmd": "face_actor", "actor": "harvey", "face_actor": "farmer"},
+        {"cmd": "face_actor", "actor": "alex", "face_actor": "farmer"},
+        {"cmd": "face_actor", "actor": "shane", "face_actor": "farmer"},
+        {"cmd": "face_actor", "actor": "sebastian", "face_actor": "farmer"}
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "text_above_head", "actor": "sam", "text": "event.bachelors.confrontation.26", "ticks": 45, "background": true, "offset_y": 0.04},
+        {"cmd": "text_above_head", "actor": "alex", "text": "event.bachelors.confrontation.27", "ticks": 45, "background": true, "offset_y": 0.18},
+        {"cmd": "text_above_head", "actor": "shane", "text": "event.bachelors.confrontation.28", "ticks": 45, "background": true, "offset_y": 0.38}
+      ]
+    },
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "move_actor", "actor": "farmer", "x": 53.45, "y": 36, "z": 13.65, "relative": false},
+    {"cmd": "stop_music"},
+    {"cmd": "emote", "actor": "farmer", "emote": "sad"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.confrontation.38"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 54.5, "y": 36.22, "z": 13.24, "yaw": -122.64, "pitch": 8.97, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.confrontation.40"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 54.5, "y": 36.22, "z": 13.24, "yaw": -122.64, "pitch": 8.97, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "shane", "text": "event.bachelors.confrontation.42"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 55.8, "y": 36.35, "z": 12.4, "yaw": -47.91, "pitch": 9.78, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "alex", "text": "event.bachelors.confrontation.44"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": 55.9, "y": 36.36, "z": 13.7, "yaw": -109.25, "pitch": 12.83, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "elliott", "text": "event.bachelors.confrontation.46"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "music", "track": "MUSIC_WEDDING"},
+    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.confrontation.49"},
+    {"cmd": "text_above_head", "actor": "alex", "text": "event.bachelors.confrontation.50", "ticks": 45, "background": true, "offset_y": 0.18},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.bachelors.confrontation.52"},
+    {"cmd": "pause", "ticks": 20},
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.bachelors.confrontation.54.1",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "text_above_head", "actor": "alex", "text": "event.bachelors.confrontation.57", "ticks": 45, "background": true, "offset_y": 0.18},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "shane", "text": "event.bachelors.confrontation.59"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "stop_music"},
+            {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.confrontation.62"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.confrontation.64"},
+            {"cmd": "speak", "npc_id": "elliott", "text": "event.bachelors.confrontation.65"},
+            {"cmd": "pause", "ticks": 20},
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                {"cmd": "pause", "ticks": 20}
+              ]
+            },
+            {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.confrontation.74"}
+          ]
+        },
+        {
+          "text": "event.bachelors.confrontation.54.2",
+          "commands": [
+            {"cmd": "pause", "ticks": 2},
+            {"cmd": "text_above_head", "actor": "shane", "text": "event.bachelors.explain.1", "ticks": 45, "background": true, "offset_y": 0.38},
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "choices": [
+                {
+                  "text": "event.bachelors.explain.4.1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "text_above_head", "actor": "sam", "text": "event.bachelors.explain.7", "ticks": 45, "background": true, "offset_y": 0.04},
+                        {"cmd": "text_above_head", "actor": "alex", "text": "event.bachelors.explain.8", "ticks": 45, "background": true, "offset_y": 0.18}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "elliott", "text": "event.bachelors.explain.9"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "sam", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.explain.13"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.explain.15"},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.bachelors.explain.16"},
+                    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.explain.40"}
+                  ]
+                },
+                {
+                  "text": "event.bachelors.explain.4.2",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "text_above_head", "actor": "sam", "text": "event.bachelors.explain.7", "ticks": 45, "background": true, "offset_y": 0.04},
+                        {"cmd": "text_above_head", "actor": "alex", "text": "event.bachelors.explain.8", "ticks": 45, "background": true, "offset_y": 0.18}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "elliott", "text": "event.bachelors.explain.9"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "sam", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.explain.13"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.explain.15"},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.bachelors.explain.16"},
+                    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.explain.40"}
+                  ]
+                },
+                {
+                  "text": "event.bachelors.explain.4.3",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "face_actor", "actor": "farmer", "yaw": 180},
+                    {"cmd": "emote", "actor": "farmer", "emote": "sad"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "emote", "actor": "harvey", "emote": "angry"},
+                        {"cmd": "emote", "actor": "sebastian", "emote": "angry"},
+                        {"cmd": "emote", "actor": "shane", "emote": "angry"},
+                        {"cmd": "emote", "actor": "sam", "emote": "angry"},
+                        {"cmd": "emote", "actor": "elliott", "emote": "angry"},
+                        {"cmd": "emote", "actor": "alex", "emote": "angry"}
+                      ]
+                    },
+                    {"cmd": "camera", "x": 51.5, "y": 36.9, "z": 10.3, "yaw": -60.64, "pitch": 12.49, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.cry.10"},
+                    {"cmd": "speak", "npc_id": "alex", "text": "event.bachelors.cry.11"},
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.bachelors.cry.13"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "sam", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.cry.17"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "speak", "npc_id": "harvey", "text": "event.bachelors.cry.19"},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.bachelors.cry.20"},
+                    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "sam", "visual_height": 0.89, "sound": true},
+                        {"cmd": "jump", "actor": "sebastian", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "elliott", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "shane", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "alex", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "harvey", "visual_height": 0.89, "sound": false},
+                        {"cmd": "pause", "ticks": 20}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.bachelors.cry.44"}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+        {"cmd": "play_sound", "sound": "stardewcraft:slimedead"},
+        {"cmd": "pause", "ticks": 40}
+      ]
+    },
+    {"cmd": "fade", "mode": "out", "ticks": 15},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

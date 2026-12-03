@@ -16,6 +16,7 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 
 public final class FestivalWorldData extends SavedData {
     private static final String DATA_NAME = "stardew_festival_world";
@@ -24,6 +25,26 @@ public final class FestivalWorldData extends SavedData {
     private final Map<String, FestivalSessionState> sessions = new LinkedHashMap<>();
     private final Map<String, FestivalMapOverlayState> overlayStates = new LinkedHashMap<>();
     private transient ServerLevel level;
+    private boolean pierRopesChecked;
+
+    boolean pierRopesChecked() { return pierRopesChecked; }
+    void finishPierRopes() { pierRopesChecked = true; setDirty(); }
+
+    final MoonlightJellyLights moonlightLights = new MoonlightJellyLights();
+    private final Map<UUID, FestivalHomecoming.Visit> visitsAwaitingReturn = new LinkedHashMap<>();
+
+    FestivalHomecoming.Visit visitFor(UUID guest) {
+        return visitsAwaitingReturn.get(guest);
+    }
+
+    void rememberVisit(UUID guest, FestivalSessionState session) {
+        var visit = FestivalHomecoming.Visit.of(session);
+        if (!visit.equals(visitsAwaitingReturn.put(guest, visit))) setDirty();
+    }
+
+    void forgetVisit(UUID guest, FestivalHomecoming.Visit visit) {
+        if (visitsAwaitingReturn.remove(guest, visit)) setDirty();
+    }
 
     public static FestivalWorldData get(ServerLevel level) {
         FestivalWorldData data =
@@ -116,6 +137,15 @@ public final class FestivalWorldData extends SavedData {
             sessionList.add(session.save());
         }
         tag.put("Sessions", sessionList);
+        tag.putBoolean("BeachPierRopesChecked", pierRopesChecked);
+        ListTag returns = new ListTag();
+        visitsAwaitingReturn.forEach((guest, visit) -> {
+            var row = visit.save();
+            row.putUUID("Guest", guest);
+            returns.add(row);
+        });
+        tag.put("FestivalReturns", returns);
+        if (!moonlightLights.isEmpty()) tag.put("MoonlightLights", moonlightLights.save());
 
         ListTag overlayList = new ListTag();
         for (FestivalMapOverlayState overlayState : overlayStates.values()) {
@@ -127,6 +157,7 @@ public final class FestivalWorldData extends SavedData {
 
     private static FestivalWorldData load(CompoundTag tag, HolderLookup.Provider provider) {
         FestivalWorldData data = new FestivalWorldData();
+        data.pierRopesChecked = tag.getBoolean("BeachPierRopesChecked");
         ListTag activeList = tag.getList("ActivePassiveFestivals", Tag.TAG_COMPOUND);
         for (int i = 0; i < activeList.size(); i++) {
             String id = activeList.getCompound(i).getString("Id");
@@ -140,6 +171,14 @@ public final class FestivalWorldData extends SavedData {
             FestivalSessionState session = FestivalSessionState.load(sessionList.getCompound(i));
             if (!session.festivalId().isBlank()) {
                 data.sessions.put(key(session.festivalId()), session);
+            }
+        }
+
+        data.moonlightLights.load(tag.getList("MoonlightLights", Tag.TAG_COMPOUND));
+        for (var raw : tag.getList("FestivalReturns", Tag.TAG_COMPOUND)) {
+            var row = (CompoundTag) raw;
+            if (row.hasUUID("Guest") && !row.getString("Festival").isBlank()) {
+                data.visitsAwaitingReturn.put(row.getUUID("Guest"), FestivalHomecoming.Visit.load(row));
             }
         }
 

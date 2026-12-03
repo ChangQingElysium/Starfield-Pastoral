@@ -28,16 +28,35 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
 
-/** The approved 64 x 40 x 32 model occupies 4 x 2 floor cells and three height cells. */
+/** Freestanding aquariums with one shared inventory across all occupied cells. */
 public final class LargeFishTankBlock extends MapDecorStaticBlock implements EntityBlock {
-    public LargeFishTankBlock(Properties properties) { super(properties, "stardewcraft:block/large_fish_tank"); }
+    public enum Design {
+        LARGE("large_fish_tank", 4, 40), DELUXE("deluxe_fish_tank", 5, 40), SANCTUARY("aquatic_sanctuary", 7, 41);
+
+        public final String model;
+        public final int width;
+        public final int height;
+
+        Design(String model, int width, int height) {
+            this.model = model;
+            this.width = width;
+            this.height = height;
+        }
+    }
+
+    public final Design design;
+    public LargeFishTankBlock(Properties properties) { this(properties, Design.LARGE); }
+    public LargeFishTankBlock(Properties properties, Design design) {
+        super(properties, "stardewcraft:block/" + design.model);
+        this.design = design;
+    }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
         // This authored model's viewing pane faces +Z, opposite the shared decor convention.
         var facing = context.getHorizontalDirection();
         return canPlaceAtFacing(context.getLevel(), context.getClickedPos(), facing, context)
                 ? defaultBlockState().setValue(PART, Part.MAIN).setValue(FACING, facing) : null;
     }
-    @Override protected VoxelShape canonicalShape() { return Block.box(0, 0, 0, 64, 40, 32); }
+    @Override protected VoxelShape canonicalShape() { return Block.box(0, 0, 0, design.width * 16, design.height, 32); }
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {
         if (!super.canPlaceAtFacing(level, pos, facing, context)) return false;
         for (CellOffset cell : occupiedOffsets(facing)) {

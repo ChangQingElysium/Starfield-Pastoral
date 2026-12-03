@@ -1,0 +1,98 @@
+{
+  "id": "penny_bathhouse",
+  "legacy_ids": [
+    "38"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "bathhouse_pool",
+    "area_min": [
+      -32,
+      78,
+      -197
+    ],
+    "area_max": [
+      -13,
+      82,
+      -186
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "penny_bathhouse"
+    },
+    {
+      "type": "friendship",
+      "npc": "penny",
+      "min": 2500
+    },
+    {
+      "type": "time",
+      "min": 1900,
+      "max": 2400
+    },
+    {
+      "type": "mail",
+      "id": "pennySpa"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": -24.5, "y": 80, "z": -194.5, "visible_blocks": [[-26, 78, -196], [-24, 79, -197]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -18.5, "y": 78.64, "z": -189.5, "facing": -180},
+    {"cmd": "spawn_actor", "actor": "penny", "npc_id": "penny", "x": -22.5, "y": 78.64, "z": -195.5, "facing": -90},
+    {"cmd": "set_actor_outfit", "actor": "penny", "outfit": "bathhouse"},
+    {"cmd": "animate", "actor": "farmer", "anim": "water_tread", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "animate", "actor": "penny", "anim": "water_tread", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "camera", "x": -23.4, "y": 80.22, "z": -190.32, "yaw": -139.43, "pitch": 20.52},
+    {"cmd": "music", "track": "MUSIC_ECHOS"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "skippable"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "play_sound", "sound": "stardewcraft:slosh"},
+    {"cmd": "swim_actor", "actor": "farmer", "x": -18.5, "y": 78.64, "z": -195.5, "ticks": 76},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.bathhouse.arrive"},
+    {"cmd": "play_sound", "sound": "stardewcraft:slosh"},
+    {"cmd": "animate", "actor": "penny", "anim": "water_stroke", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "swim_actor", "actor": "penny", "x": -21.5, "y": 78.64, "z": -195.5, "ticks": 21},
+    {"cmd": "animate", "actor": "penny", "anim": "water_tread", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 0},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.bathhouse.alone"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.bathhouse.water"},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "pause", "ticks": 26},
+    {"cmd": "face_actor", "actor": "penny", "yaw": -90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:slosh"},
+    {"cmd": "animate", "actor": "penny", "anim": "water_stroke", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "swim_actor", "actor": "penny", "x": -20.5, "y": 78.64, "z": -195.5, "ticks": 21},
+    {"cmd": "animate", "actor": "penny", "anim": "water_tread", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"},
+    {"cmd": "camera", "x": -19.56, "y": 79.36, "z": -192.48, "yaw": 173.53, "pitch": 12.33},
+    {"cmd": "question", "text": "event.penny.bathhouse.why", "npc_id": "penny", "skip_default_branch": false, "choices": [{"text": "event.penny.bathhouse.why1", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_pool1"}]}, {"text": "event.penny.bathhouse.why2", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_pool2"}]}, {"text": "event.penny.bathhouse.why3", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_pool3"}]}]},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 90},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.bathhouse.hesitate"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "play_sound", "sound": "stardewcraft:slosh"},
+    {"cmd": "animate", "actor": "penny", "anim": "water_stroke", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "swim_actor", "actor": "penny", "x": -19.5, "y": 78.64, "z": -195.5, "ticks": 21},
+    {"cmd": "animate", "actor": "penny", "anim": "water_tread", "loop": true, "blend_seconds": 0.2},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.bathhouse.confess"},
+    {"cmd": "question", "text": "event.penny.bathhouse.feelings", "npc_id": "penny", "skip_default_branch": false, "choices": [{"text": "event.penny.bathhouse.feelings1", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_pool4"}, {"cmd": "pause", "ticks": 20}, {"cmd": "camera", "x": -19.26, "y": 79.06, "z": -193.11, "yaw": -173.32, "pitch": 6.64}, {"cmd": "animate", "actor": "penny", "anim": "water_kiss", "loop": false, "blend_seconds": 0.2}, {"cmd": "animate", "actor": "farmer", "anim": "water_kiss", "loop": true, "blend_seconds": 0.2}, {"cmd": "pause", "ticks": 4}, {"cmd": "play_sound", "sound": "stardewcraft:slosh"}, {"cmd": "simultaneous", "commands": [{"cmd": "swim_actor", "actor": "penny", "x": -19.19, "y": 78.64, "z": -195.5, "ticks": 13}, {"cmd": "swim_actor", "actor": "farmer", "x": -18.68, "y": 78.64, "z": -195.46, "ticks": 13}]}, {"cmd": "close_player_eyes", "actor": "farmer", "ticks": 75}, {"cmd": "particle", "type": "heart", "x": -18.96, "y": 80.76, "z": -195.46, "count": 1, "ticks": 1, "spread": 0, "height": 0}, {"cmd": "pause", "ticks": 24}, {"cmd": "fade", "mode": "out", "ticks": 15}, {"cmd": "pause", "ticks": 40}]}, {"text": "event.penny.bathhouse.feelings2", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": -1500}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_pool5"}, {"cmd": "camera", "x": -21.84, "y": 79.42, "z": -191.95, "yaw": -139.04, "pitch": 13.15}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "animate", "actor": "penny", "anim": "water_stroke", "loop": true, "blend_seconds": 0.2}, {"cmd": "swim_actor", "actor": "penny", "x": -19.5, "y": 78.64, "z": -193.5, "ticks": 36}, {"cmd": "animate", "actor": "penny", "anim": "water_tread", "loop": true, "blend_seconds": 0.2}, {"cmd": "face_actor", "actor": "farmer", "yaw": 0}, {"cmd": "shake_actor", "actor": "penny", "ticks": 100, "amplitude": 0.029}, {"cmd": "fade", "mode": "out", "ticks": 15}]}]},
+    {"cmd": "stop_music"},
+    {"cmd": "place_player", "x": -25.5, "y": 80, "z": -184.5, "yaw": 0, "pitch": 0, "apply_on_skip": false},
+    {"cmd": "end"}
+  ]
+}

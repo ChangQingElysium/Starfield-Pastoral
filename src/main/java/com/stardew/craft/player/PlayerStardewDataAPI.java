@@ -232,6 +232,7 @@ public class PlayerStardewDataAPI {
         int beforeExp = data.getSkillExperience(skill);
         int beforeDisplayLevel = data.getSkillLevel(skill);
         boolean leveledUp = data.addExperience(skill, amount);
+        if (leveledUp && skill == SkillType.FARMING) com.stardew.craft.shop.MarnieService.scheduleAutoGrabberNotice(player);
         int afterExp = data.getSkillExperience(skill);
         int afterDisplayLevel = data.getSkillLevel(skill);
         PlayerDataEventHandler.syncPlayerData(player, data);
@@ -257,6 +258,7 @@ public class PlayerStardewDataAPI {
     public static void setExperience(ServerPlayer player, SkillType skill, int amount) {
         PlayerStardewData data = getData(player);
         data.setSkillExperience(skill, Math.max(0, amount));
+        if (skill == SkillType.FARMING) com.stardew.craft.shop.MarnieService.scheduleAutoGrabberNotice(player);
         PlayerDataEventHandler.syncPlayerData(player, data);
     }
     
@@ -743,12 +745,14 @@ public class PlayerStardewDataAPI {
     public static void addFishCatchCount(ServerPlayer player, String itemId, int amount) {
         PlayerStardewData data = getData(player);
         if (data.addFishCatchCount(itemId, amount)) {
+            HatShopAchievements.catches(player);
             PlayerDataEventHandler.syncPlayerData(player, data);
         }
     }
 
     public static boolean isSpecialOrderRuleActive(ServerPlayer player, String ruleId) {
-        return getData(player).isSpecialOrderRuleActive(ruleId);
+        return getData(player).isSpecialOrderRuleActive(ruleId)
+                || com.stardew.craft.specialorder.QiChallengeOrders.isRuleActive(player, ruleId);
     }
 
     public static void setSpecialOrderRuleActive(ServerPlayer player, String ruleId, boolean active) {
@@ -943,6 +947,7 @@ public class PlayerStardewDataAPI {
         PlayerStardewData data = getData(player);
         boolean changed = data.recordRecipeCrafted(recipeId, craftedAmount);
         if (changed) {
+            HatShopAchievements.recipes(player);
             PlayerDataEventHandler.syncPlayerData(player, data);
         }
         return changed;

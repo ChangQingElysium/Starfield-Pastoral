@@ -2,6 +2,21 @@
   "location": "IslandSouthEastCave",
   "fish": [
     {
+      "id": "gourmand_statue",
+      "precedence": -10,
+      "item": "stardewcraft:gourmand_statue",
+      "chance": 0.05,
+      "canBeInherited": false,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "difficulty": 0,
+      "minFishSize": 0,
+      "maxFishSize": 0,
+      "biomeTags": [
+        "#stardewcraft:is_pirate_cove"
+      ]
+    },
+    {
       "id": "super_cucumber",
       "precedence": 0,
       "item": "stardewcraft:super_cucumber",
@@ -23,10 +38,6 @@
       "spawnRate": 0.1,
       "biomeTags": [
         "#stardewcraft:is_pirate_cove"
-      ],
-      "seasons": [
-        "summer",
-        "winter"
       ]
     },
     {
@@ -51,10 +62,6 @@
       "spawnRate": 0.15,
       "biomeTags": [
         "#stardewcraft:is_pirate_cove"
-      ],
-      "seasons": [
-        "summer",
-        "winter"
       ]
     },
     {
@@ -79,9 +86,6 @@
       "spawnRate": 0.3,
       "biomeTags": [
         "#stardewcraft:is_pirate_cove"
-      ],
-      "seasons": [
-        "summer"
       ]
     },
     {
@@ -106,10 +110,6 @@
       "spawnRate": 0.15,
       "biomeTags": [
         "#stardewcraft:is_pirate_cove"
-      ],
-      "seasons": [
-        "spring",
-        "summer"
       ]
     },
     {
@@ -159,12 +159,6 @@
       "spawnRate": 0.2,
       "biomeTags": [
         "#stardewcraft:is_pirate_cove"
-      ],
-      "seasons": [
-        "spring",
-        "summer",
-        "fall",
-        "winter"
       ]
     }
   ]

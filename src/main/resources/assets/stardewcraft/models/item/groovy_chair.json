@@ -1,0 +1,28 @@
+{
+  "parent": "stardewcraft:block/decor/groovy_chair",
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/groovy_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/groovy_chair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/groovy_chair_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/groovy_chair_dyed"
+    }
+  ]
+}

@@ -1,17 +1,21 @@
 package com.stardew.craft.block.mine;
 
+import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -22,37 +26,74 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 @SuppressWarnings("null")
 public class ElevatorBlock extends MapDecorStaticBlock {
     public static final IntegerProperty SECTION = IntegerProperty.create("section", 0, 3);
+    public static final BooleanProperty SHALE = BooleanProperty.create("shale");
     private static final VoxelShape BUTTON = Block.box(18, 23, -3, 23, 31, 0);
     private static final VoxelShape BODY = Shapes.or(
             ModelVoxelShapeCache.shapeFromModelId("stardewcraft:block/elevator"),
             ModelVoxelShapeCache.shapeFromModelId("stardewcraft:block/elevator_middle").move(0, 1, 0),
             ModelVoxelShapeCache.shapeFromModelId("stardewcraft:block/elevator_upper").move(0, 2, 0)).optimize();
     private static final VoxelShape[] COLLISIONS = new VoxelShape[4];
+    private static final VoxelShape[] SHALE_COLLISIONS = new VoxelShape[4];
+    private static final VoxelShape[] SHALE_OUTLINES = new VoxelShape[4];
 
     static {
+        String shale = "stardewcraft:block/mine/architecture/danger_shale/";
+        VoxelShape shaleBody = Shapes.or(
+                ModelVoxelShapeCache.shapeFromModelId(shale + "elevator"),
+                ModelVoxelShapeCache.shapeFromModelId(shale + "elevator_middle").move(0, 1, 0),
+                ModelVoxelShapeCache.shapeFromModelId(shale + "elevator_upper").move(0, 2, 0)).optimize();
+        VoxelShape shaleOutline = Shapes.or(shaleBody, BUTTON);
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            COLLISIONS[ModelVoxelShapeCache.horizontalIndex(facing)] = rotateShapeForFacing(BODY, facing);
+            int index = ModelVoxelShapeCache.horizontalIndex(facing);
+            COLLISIONS[index] = rotateShapeForFacing(BODY, facing);
+            SHALE_COLLISIONS[index] = rotateShapeForFacing(shaleBody, facing);
+            SHALE_OUTLINES[index] = rotateShapeForFacing(shaleOutline, facing);
         }
     }
 
     public ElevatorBlock(Properties properties) {
         super(properties.lightLevel(state -> state.getValue(SECTION) == 2 ? 12 : 0), "block/elevator");
-        registerDefaultState(defaultBlockState().setValue(SECTION, 0).setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH));
+        registerDefaultState(defaultBlockState().setValue(SECTION, 0)
+                .setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH).setValue(SHALE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(SECTION, MineBuildingTheme.PROPERTY);
+        builder.add(SECTION, MineBuildingTheme.PROPERTY, SHALE);
     }
 
     @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
         BlockState state = super.getStateForPlacement(context);
-        return state == null ? null : state.setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.forPlacement(context));
+        if (state == null) return null;
+        var data = PortItemData.getOrDefault(context.getItemInHand(), DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        var behind = context.getClickedPos().relative(state.getValue(FACING).getOpposite());
+        boolean shale = Boolean.TRUE.equals(data.get(SHALE)) || (data.get(MineBuildingTheme.PROPERTY) == null && data.get(SHALE) == null
+                && context.getLevel().getBlockState(behind).is(MineGroundMaterial.DANGEROUS_SHALE.wall()));
+        return shale ? shaleFinish(state) : state.setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.forPlacement(context));
     }
 
     @Override public net.minecraft.world.item.ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
-        return MineBuildingTheme.picked(this, state);
+        var stack = MineBuildingTheme.picked(this, state);
+        if (state.getValue(SHALE))
+            PortItemData.set(stack, DataComponents.BLOCK_STATE, PortItemData.getOrDefault(stack, DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
+                    .with(SHALE, state));
+        return stack;
+    }
+
+    private static BlockState shaleFinish(BlockState state) {
+        return state.setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH_DARK).setValue(SHALE, true);
+    }
+
+    /** Retheme the existing assembly without replacing any adjacent architecture. */
+    public void applyShaleFinish(Level level, BlockPos root, BlockState main) {
+        for (CellOffset offset : occupiedOffsets(main.getValue(FACING))) {
+            BlockPos target = root.offset(offset.dx(), offset.dy(), offset.dz());
+            BlockState state = level.getBlockState(target);
+            if (!state.is(this) || !root.equals(findMainPos(level, target, state))) continue;
+            BlockState finished = shaleFinish(state);
+            if (state != finished) level.setBlock(target, finished, Block.UPDATE_CLIENTS);
+        }
     }
 
     @Override
@@ -84,9 +125,20 @@ public class ElevatorBlock extends MapDecorStaticBlock {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (state.getValue(SECTION) == 3) return Shapes.empty();
+        return shapeAtPart(state.getValue(SHALE) ? SHALE_COLLISIONS : COLLISIONS, state, level, pos);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(SHALE)
+                ? shapeAtPart(SHALE_OUTLINES, state, level, pos)
+                : super.getShape(state, level, pos, context);
+    }
+
+    private VoxelShape shapeAtPart(VoxelShape[] shapes, BlockState state, BlockGetter level, BlockPos pos) {
         BlockPos main = findMainPos(level, pos, state);
         if (main == null) return Shapes.empty();
-        return COLLISIONS[ModelVoxelShapeCache.horizontalIndex(state.getValue(FACING))]
+        return shapes[ModelVoxelShapeCache.horizontalIndex(state.getValue(FACING))]
                 .move(main.getX() - pos.getX(), main.getY() - pos.getY(), main.getZ() - pos.getZ());
     }
 

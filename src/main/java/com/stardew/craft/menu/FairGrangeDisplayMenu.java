@@ -83,6 +83,8 @@ public class FairGrangeDisplayMenu extends AbstractContainerMenu {
         return result;
     }
 
+    public boolean edits(Container display) { return container == display; }
+
     @Override
     public boolean stillValid(Player player) {
         return stillValidPredicate.test(player);
@@ -91,7 +93,6 @@ public class FairGrangeDisplayMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
-        onChanged.run();
         container.stopOpen(player);
     }
 

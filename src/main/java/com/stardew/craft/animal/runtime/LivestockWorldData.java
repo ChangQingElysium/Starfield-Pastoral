@@ -47,12 +47,39 @@ public final class LivestockWorldData extends SavedData {
     private long nextRandomId = 2;
     private final Map<UUID, Integer> hay = new HashMap<>();
     private final Map<UUID, Integer> feedDays = new HashMap<>();
+    private final Map<UUID, Integer> spouseFeedDays = new HashMap<>();
+
+    boolean spouseFedHome(UUID home, int day) { return spouseFeedDays.getOrDefault(home, -1) == day; }
+
+    void prepareSpouseFeeding(Batch batch) {
+        prepare(batch);
+        spouseFeedDays.put(batch.home(), batch.day());
+    }
+
+    private final Map<UUID, Integer> pausedHomes = new HashMap<>();
     private final Set<UUID> closedHomes = new HashSet<>();
     public boolean outdoorsAllowed(UUID home) { return !closedHomes.contains(home); }
     public void outdoorsAllowed(UUID home, boolean allowed) { if (allowed) closedHomes.remove(home); else closedHomes.add(home); setDirty(); }
     public int hay(UUID farm) { return hay.getOrDefault(farm, 0); }
     public void hay(UUID farm, int amount) { if (amount < 0) throw new IllegalArgumentException("Negative hay"); hay.put(farm, amount); setDirty(); }
     public int feedDay(UUID home) { return feedDays.getOrDefault(home, -1); }
+
+    /** Missing/temporarily hidden housing pauses care instead of banking future starvation days. */
+    public void pauseHome(UUID home, int day) {
+        if (pausedHomes.getOrDefault(home, -1) < day) { pausedHomes.put(home, day); setDirty(); }
+        if (feedDay(home) < day) { feedDays.put(home, day); setDirty(); }
+    }
+    public void resumeHome(UUID home, int environmentStamp) {
+        var day = pausedHomes.remove(home); if (day == null) return;
+        for (var animal : all()) if (animal.home().equals(home)) {
+            var location = animal.location();
+            var resumed = animal.withCare(Math.max(day, animal.settledDay()), animal.care());
+            if (location != null) resumed = resumed.at(new LivestockLocation(location.position(), location.homeAnchor(),
+                    location.outside(), Math.max(environmentStamp, location.environmentStamp()), location.leftOut()));
+            put(resumed);
+        }
+        setDirty();
+    }
 
     public record Product(UUID id, UUID animal, UUID home, boolean large, int quality, String item, int count, BlockPos position, CompoundTag stackData) {
         public Product {stackData=stackData.copy();}
@@ -100,7 +127,7 @@ public final class LivestockWorldData extends SavedData {
         var removed = animals.values().stream().filter(a -> a.farm().equals(farm)).map(LivestockRecord::id).collect(java.util.stream.Collectors.toSet());
         animals.keySet().removeAll(removed); newborns.removeAll(removed);
         eggs.values().removeIf(e -> homes.contains(e.home()) || removed.contains(e.animal()));
-        hay.remove(farm); birthDays.remove(farm); feedDays.keySet().removeAll(homes); closedHomes.removeAll(homes); setDirty();
+        hay.remove(farm); birthDays.remove(farm); feedDays.keySet().removeAll(homes); spouseFeedDays.keySet().removeAll(homes); pausedHomes.keySet().removeAll(homes); closedHomes.removeAll(homes); setDirty();
     }
     /** Utility.areThereAnyOtherAnimalsWithThisName: exact name match among the farm's other animals. */
     public boolean nameTaken(UUID farm, String name, UUID except) {
@@ -132,7 +159,11 @@ public final class LivestockWorldData extends SavedData {
         var births = new CompoundTag(); birthDays.forEach((id,day)->births.putInt(id.toString(),day)); tag.put("BirthDays",births);
         var babies = new ListTag(); newborns.forEach(id->babies.add(net.minecraft.nbt.StringTag.valueOf(id.toString())));tag.put("Newborns",babies);
         var feed = new CompoundTag(); hay.forEach((id, amount) -> feed.putInt(id.toString(), amount)); tag.put("FarmHay", feed);
+        var spouseDays = new CompoundTag();
+        spouseFeedDays.forEach((id, day) -> spouseDays.putInt(id.toString(), day));
+        tag.put("SpouseFeedDays", spouseDays);
         var days = new CompoundTag(); feedDays.forEach((id, day) -> days.putInt(id.toString(), day)); tag.put("FeedDays", days);
+        var paused = new CompoundTag(); pausedHomes.forEach((id, day) -> paused.putInt(id.toString(), day)); tag.put("PausedHomes", paused);
         var doors = new ListTag(); closedHomes.forEach(id -> doors.add(net.minecraft.nbt.StringTag.valueOf(id.toString()))); tag.put("ClosedHomes", doors);
         if (pending != null) tag.put("Pending", pending.save()); return tag;
     }
@@ -146,7 +177,10 @@ public final class LivestockWorldData extends SavedData {
         var births = tag.getCompound("BirthDays");for(var key:births.getAllKeys())data.birthDays.put(UUID.fromString(key),births.getInt(key));
         for(var value:tag.getList("Newborns",Tag.TAG_STRING))data.newborns.add(UUID.fromString(value.getAsString()));
         var feed = tag.getCompound("FarmHay"); for (var key : feed.getAllKeys()) data.hay.put(UUID.fromString(key), feed.getInt(key));
+        var spouseDays = tag.getCompound("SpouseFeedDays");
+        for (var key : spouseDays.getAllKeys()) data.spouseFeedDays.put(UUID.fromString(key), spouseDays.getInt(key));
         var days = tag.getCompound("FeedDays"); for (var key : days.getAllKeys()) data.feedDays.put(UUID.fromString(key), days.getInt(key));
+        var paused = tag.getCompound("PausedHomes"); for (var key : paused.getAllKeys()) data.pausedHomes.put(UUID.fromString(key), paused.getInt(key));
         for (var value : tag.getList("ClosedHomes", Tag.TAG_STRING)) data.closedHomes.add(UUID.fromString(value.getAsString()));
         if (tag.contains("Pending")) data.pending = Batch.load(tag.getCompound("Pending")); return data;
     }

@@ -233,20 +233,44 @@
   ],
   "stardewcraft:collision": {
     "mode": "custom",
+    "policy": "compound_roof_shell",
     "boxes": [
       {
         "from": [
-          0.0,
-          -1.4144,
-          -0.7073
+          0,
+          0,
+          0
         ],
         "to": [
-          16.0,
+          16,
+          6,
+          4
+        ]
+      },
+      {
+        "from": [
+          0,
+          3,
+          4
+        ],
+        "to": [
+          16,
           11,
-          16.7073
+          12
+        ]
+      },
+      {
+        "from": [
+          0,
+          0,
+          12
+        ],
+        "to": [
+          16,
+          6,
+          16
         ]
       }
-    ],
-    "policy": "aabb"
+    ]
   }
 }

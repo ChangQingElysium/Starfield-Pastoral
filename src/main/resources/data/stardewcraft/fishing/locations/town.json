@@ -114,8 +114,8 @@
         "#stardewcraft:is_town_river"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "weather": "any",
       "spawnRate": 0.05,
       "curiosityLureBuff": 0.05,
@@ -125,7 +125,9 @@
         "summer",
         "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 0,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "bream",

@@ -13,7 +13,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
  */
 @SuppressWarnings("null")
 public record EquipmentSyncPayload(ItemStack leftRing, ItemStack rightRing, ItemStack boots, ItemStack trinket,
-                                   String hat, String shirt, String pants) implements CustomPacketPayload {
+                                   ItemStack hat, ItemStack shirt, ItemStack pants) implements CustomPacketPayload {
 
     public static final Type<EquipmentSyncPayload> TYPE =
             new Type<>(new ResourceLocation(StardewCraft.MODID, "equipment_sync"));
@@ -24,13 +24,14 @@ public record EquipmentSyncPayload(ItemStack leftRing, ItemStack rightRing, Item
                 com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.rightRing);
                 com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.boots);
                 com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.trinket);
-                buf.writeUtf(payload.hat);
-                buf.writeUtf(payload.shirt);
-                buf.writeUtf(payload.pants);
+                com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.hat);
+                com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.shirt);
+                com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.encode(buf, payload.pants);
             },
             buf -> new EquipmentSyncPayload(com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf),
                     com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf), com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf),
-                    com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf), buf.readUtf(), buf.readUtf(), buf.readUtf())
+                    com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf), com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf),
+                    com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf), com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf))
     );
 
     @Override
@@ -44,9 +45,9 @@ public record EquipmentSyncPayload(ItemStack leftRing, ItemStack rightRing, Item
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedRightRingStack(payload.rightRing);
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedBootsStack(payload.boots);
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedTrinket(payload.trinket);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedHat(payload.hat);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedShirt(payload.shirt);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedPants(payload.pants);
+            com.stardew.craft.client.ClientPlayerDataCache.setEquippedHatStack(payload.hat);
+            com.stardew.craft.client.ClientPlayerDataCache.setEquippedShirtStack(payload.shirt);
+            com.stardew.craft.client.ClientPlayerDataCache.setEquippedPantsStack(payload.pants);
             if (context.player() != null) {
                 com.stardew.craft.client.ClientPlayerDataCache.setCosmeticAppearance(
                         context.player().getUUID(), payload.hat, payload.shirt, payload.pants);

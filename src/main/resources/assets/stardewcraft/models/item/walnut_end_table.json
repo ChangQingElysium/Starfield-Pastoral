@@ -1,0 +1,35 @@
+{
+  "parent": "stardewcraft:block/decor/penny/walnut_end_table",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/walnut_end_table"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/walnut_end_table"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/wood_end_table/birch"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 2
+      },
+      "model": "stardewcraft:item/wood_end_table/mahogany"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 3
+      },
+      "model": "stardewcraft:item/wood_end_table/oak"
+    }
+  ]
+}

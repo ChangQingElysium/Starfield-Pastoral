@@ -6,6 +6,11 @@
     "questId": "13"
   },
   {
+    "id": "landslideDone",
+    "text": "stardewcraft.mail.landslideDone",
+    "background": 4
+  },
+  {
     "id": "joja_welcome",
     "text": "stardewcraft.mail.joja_welcome",
     "background": 4
@@ -42,7 +47,8 @@
     "id": "spring_11_1",
     "text": "stardewcraft.mail.spring_11_1",
     "background": 0,
-    "questId": "100"
+    "questId": "100",
+    "offer_quest": true
   },
   {
     "id": "spring_12",
@@ -58,7 +64,8 @@
     "id": "spring_19_1",
     "text": "stardewcraft.mail.spring_19_1",
     "background": 0,
-    "questId": "101"
+    "questId": "101",
+    "offer_quest": true
   },
   {
     "id": "spring_20_1",
@@ -85,7 +92,8 @@
     "id": "spring_15_2",
     "text": "stardewcraft.mail.spring_15_2",
     "background": 0,
-    "questId": "116"
+    "questId": "116",
+    "offer_quest": true
   },
   {
     "id": "spring_21_2",

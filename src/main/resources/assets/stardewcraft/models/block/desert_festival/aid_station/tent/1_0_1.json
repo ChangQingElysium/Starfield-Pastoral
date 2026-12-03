@@ -1,0 +1,52 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "地席",
+      "from": [
+        -16.0,
+        0.03,
+        -14.75
+      ],
+      "to": [
+        20.0,
+        0.48,
+        17.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.59375,
+            8.71875,
+            6.59375,
+            8.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.75,
+            8.71875,
+            9.875,
+            8.75
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            13.0625,
+            9.71875,
+            14.1875,
+            10.71875
+          ]
+        }
+      }
+    }
+  ]
+}

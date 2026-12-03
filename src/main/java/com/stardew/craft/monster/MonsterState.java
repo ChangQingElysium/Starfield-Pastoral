@@ -17,7 +17,7 @@ public final class MonsterState {
     public enum Settlement { DROPS_AND_PROGRESS, WEAPON_REWARDS, RINGS, POPULATION }
     private final ResourceLocation identity;
     private final MonsterSpawnContext context;
-    private final int sourceMaxHealth;
+    private int sourceMaxHealth;
     private final List<MonsterDefinition.Drop> dropTable;
     private final List<String> bornDrops;
     private final EnumSet<Settlement> settled = EnumSet.noneOf(Settlement.class);
@@ -37,6 +37,7 @@ public final class MonsterState {
     public ResourceLocation identity() { return identity; }
     public MonsterSpawnContext context() { return context; }
     public int sourceMaxHealth() { return sourceMaxHealth; }
+    void sourceMaxHealth(int value) { sourceMaxHealth = value; }
     public MonsterStats stats() { return stats; }
     public void stats(MonsterStats value) { stats = value; }
     public Life life() { return life; }

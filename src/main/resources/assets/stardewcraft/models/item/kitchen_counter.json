@@ -1,6 +1,11 @@
 {
-	"parent": "stardewcraft:decor/common/kitchen_counter",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/kitchen_counter"
-	}
+  "parent": "stardewcraft:decor/common/kitchen_counter",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:decor/common/kitchen_counter_drawer"
+    }
+  ]
 }

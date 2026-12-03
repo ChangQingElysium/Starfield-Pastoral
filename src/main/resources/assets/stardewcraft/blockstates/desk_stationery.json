@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:decor/joja/stationery"
+    },
+    "facing=east": {
+      "model": "stardewcraft:decor/joja/stationery",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:decor/joja/stationery",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:decor/joja/stationery",
+      "y": 270
+    }
+  }
+}

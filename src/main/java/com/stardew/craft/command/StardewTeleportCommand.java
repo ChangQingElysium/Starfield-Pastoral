@@ -366,7 +366,7 @@ public class StardewTeleportCommand {
             MiningDataManager.savePlayerData(player, playerData);
 
             MiningCoordinates.teleportPlayerToFloor(player, mineLevel, targetFloor);
-            PacketDistributor.sendToPlayer(player, new MiningFloorSyncPacket(targetFloor));
+            PacketDistributor.sendToPlayer(player, MiningFloorSyncPacket.of(player, targetFloor));
 
             context.getSource().sendSuccess(
                 () -> Component.translatable("stardewcraft.command.teleport.mine_floor_success", targetFloor),
@@ -408,7 +408,7 @@ public class StardewTeleportCommand {
             MiningDataManager.savePlayerData(player, playerData);
 
             MiningCoordinates.teleportPlayerToFloor(player, mineLevel, targetFloor);
-            PacketDistributor.sendToPlayer(player, new MiningFloorSyncPacket(targetFloor));
+            PacketDistributor.sendToPlayer(player, MiningFloorSyncPacket.of(player, targetFloor));
 
             final int displayFloor = relative;
             final int internal = targetFloor;

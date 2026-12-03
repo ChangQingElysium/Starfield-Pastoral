@@ -1,5 +1,8 @@
 package com.stardew.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.serialization.Codec;
+import com.stardew.craft.item.LegacyMapFixtureItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
@@ -25,6 +28,13 @@ public abstract class ItemStackLargeCountMixin {
     @Shadow
     private int count;
 
+    @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE",
+            target = "Lcom/mojang/serialization/codecs/RecordCodecBuilder;create(Ljava/util/function/Function;)Lcom/mojang/serialization/Codec;",
+            remap = false))
+    private static Codec<ItemStack> stardewcraft$decodeOldMapBlocks(Codec<ItemStack> codec) {
+        return LegacyMapFixtureItem.readOldStacks(codec);
+    }
+
     @Redirect(method = "save",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;putByte(Ljava/lang/String;B)V"))
     private void stardewcraft$saveLargeCount(CompoundTag tag, String key, byte value) {
@@ -40,5 +50,6 @@ public abstract class ItemStackLargeCountMixin {
         if (tag.contains("Count", Tag.TAG_INT)) {
             count = tag.getInt("Count");
         }
+        LegacyMapFixtureItem.restoreOldBlock((ItemStack) (Object) this, tag.getString("id"));
     }
 }

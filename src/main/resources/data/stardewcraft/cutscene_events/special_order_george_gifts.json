@@ -5,133 +5,174 @@
     "type": "enter_area",
     "location": "joshhouse",
     "area_min": [37, 22, -19],
-    "area_max": [64, 26, 5]
+    "area_max": [64, 26, 5],
+    "on_entry": true
   },
   "preconditions": [
-    { "type": "not_saw_event", "id": "special_order_george_gifts" },
-    { "type": "mail", "id": "georgeGifts" }
+    {"type": "not_saw_event", "id": "special_order_george_gifts"},
+    {"type": "mail", "id": "georgeGifts"}
   ],
   "commands": [
-    { "cmd": "comment", "text": "=== SDV Event 5837189: George leek gifts special order reward ===" },
-
-    { "cmd": "lock_player" },
-    { "cmd": "fade", "mode": "out", "ticks": 10 },
-
-    { "cmd": "hide_npc", "npc_id": "george" },
-    { "cmd": "hide_npc", "npc_id": "evelyn" },
-    { "cmd": "spawn_actor", "actor": "george", "npc_id": "george",
-      "x": 59.5, "y": 22, "z": -1.5, "relative": false, "facing": 0 },
-    { "cmd": "spawn_actor", "actor": "evelyn", "npc_id": "evelyn",
-      "x": 40.5, "y": 22, "z": -1.5, "relative": false, "facing": 180 },
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 48.5, "y": 22, "z": 4.5, "relative": false, "facing": -90 },
-
-    { "cmd": "temporary_block", "id": "george_leek_gift_0",
-      "block": "stardewcraft:forage_leek", "x": 58, "y": 22, "z": -2 },
-    { "cmd": "temporary_block", "id": "george_leek_gift_1",
-      "block": "stardewcraft:forage_leek", "x": 57, "y": 22, "z": -1 },
-    { "cmd": "temporary_block", "id": "george_leek_gift_2",
-      "block": "stardewcraft:forage_leek", "x": 56, "y": 22, "z": -2 },
-
-    { "cmd": "camera", "x": 55.862, "y": 24.165, "z": -3.589,
-      "yaw": -1.1, "pitch": 46.6, "relative": false },
-    { "cmd": "music", "track": "jaunty" },
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "skippable" },
-
-    { "cmd": "pause", "ticks": 100 },
-    { "cmd": "play_sound", "sound": "stardewcraft:door_close" },
-    { "cmd": "navigate_actor", "actor": "fake_player",
-      "x": 58.5, "y": 22, "z": 0.5, "speed": 0.11, "relative": false },
-    { "cmd": "face_actor", "actor": "george", "face_actor": "fake_player" },
-    { "cmd": "face_actor", "actor": "fake_player", "face_actor": "george" },
-    { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.meaning" },
-    { "cmd": "pause", "ticks": 10 },
-
-    { "cmd": "question", "text": "event.special_order.george.question", "choices": [
-      {
-        "text": "event.special_order.george.choice.appreciation",
-        "commands": [
-          { "cmd": "stop_music" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "play_sound", "sound": "stardewcraft:ship" },
-          { "cmd": "pause", "ticks": 16 },
-          { "cmd": "play_sound", "sound": "stardewcraft:coin" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.leek" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.favorite" },
-          { "cmd": "pause", "ticks": 40 },
-          { "cmd": "face_actor", "actor": "george", "yaw": 0 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.hmmph" },
-          { "cmd": "emote", "actor": "george", "emote": "pause" },
-          { "cmd": "pause", "ticks": 10 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.not_forgotten" },
-          { "cmd": "face_actor", "actor": "george", "face_actor": "fake_player" },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.thanks" },
-          { "cmd": "pause", "ticks": 10 },
-          { "cmd": "emote", "actor": "fake_player", "emote": "happy" }
-        ]
-      },
-      {
-        "text": "event.special_order.george.choice.wife",
-        "commands": [
-          { "cmd": "stop_music" },
-          { "cmd": "pause", "ticks": 6 },
-          { "cmd": "jump", "actor": "george" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.fool_me" },
-          { "cmd": "pause", "ticks": 10 },
-          { "cmd": "face_actor", "actor": "george", "yaw": 0 },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.inconvenience" },
-          { "cmd": "face_actor", "actor": "george", "face_actor": "fake_player" },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.know_better" },
-          { "cmd": "pause", "ticks": 8 },
-          { "cmd": "face_actor", "actor": "george", "yaw": -90 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.scram" },
-          { "cmd": "emote", "actor": "fake_player", "emote": "sad" }
-        ]
-      },
-      {
-        "text": "event.special_order.george.choice.prank",
-        "commands": [
-          { "cmd": "stop_music" },
-          { "cmd": "pause", "ticks": 6 },
-          { "cmd": "jump", "actor": "george" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.prankster" },
-          { "cmd": "emote", "actor": "george", "emote": "pause" },
-          { "cmd": "music", "track": "playful" },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.back_day" },
-          { "cmd": "face_actor", "actor": "george", "yaw": 0 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.laugh" },
-          { "cmd": "pause", "ticks": 40 },
-          { "cmd": "face_actor", "actor": "george", "face_actor": "fake_player" },
-          { "cmd": "emote", "actor": "george", "emote": "question" },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.open_them" },
-          { "cmd": "jump", "actor": "george" },
-          { "cmd": "pause", "ticks": 20 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.exploding_present" },
-          { "cmd": "face_actor", "actor": "george", "yaw": 0 },
-          { "cmd": "speak", "npc_id": "george", "text": "event.special_order.george.trash" },
-          { "cmd": "pause", "ticks": 6 },
-          { "cmd": "face_actor", "actor": "fake_player", "yaw": 0 },
-          { "cmd": "jump", "actor": "fake_player" }
-        ]
-      }
-    ] },
-
-    { "cmd": "pause", "ticks": 40 },
-    { "cmd": "fade", "mode": "out", "ticks": 20 },
-    { "cmd": "pause", "ticks": 20 },
-    { "cmd": "stop_music" },
-    { "cmd": "remove_actor", "actor": "george" },
-    { "cmd": "remove_actor", "actor": "evelyn" },
-    { "cmd": "remove_actor", "actor": "fake_player" },
-    { "cmd": "show_npc", "npc_id": "george" },
-    { "cmd": "show_npc", "npc_id": "evelyn" },
-    { "cmd": "unlock_player" },
-    { "cmd": "end" }
-  ]
+    {"cmd": "comment", "text": "=== SDV Event 5837189: George leek gifts special order reward ==="},
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "george_gifts", "open": false},
+    {"cmd": "spawn_actor", "actor": "george", "npc_id": "george", "x": 58.45, "y": 22, "z": -0.68, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "evelyn", "npc_id": "evelyn", "x": 40.5, "y": 22, "z": -1.5, "relative": false, "facing": 180},
+    {"cmd": "animate", "actor": "george", "anim": "leek_look"},
+    {"cmd": "camera", "x": 58, "y": 23.8, "z": 4.7, "yaw": -175, "pitch": 30, "relative": false},
+    {"cmd": "music", "track": "MUSIC_JAUNTY"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 100},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 48.5, "y": 22, "z": 4.5, "relative": false, "facing": 180},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "camera", "x": 50.9, "y": 22.46, "z": -1.1, "yaw": 34, "pitch": 14, "relative": false},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 48.5, "y": 22, "z": 0.5, "speed": 0.11, "relative": false},
+    {"cmd": "camera", "x": 49.55, "y": 22.35, "z": 2.55, "yaw": 153, "pitch": 17, "relative": false},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "navigate_actor", "actor": "fake_player", "x": 55.55, "y": 22, "z": 0.5, "speed": 0.11, "relative": false},
+        {"cmd": "camera", "x": 54.4, "y": 22.42, "z": 2.65, "yaw": -155, "pitch": 16, "relative": false, "ticks": 54}
+      ]
+    },
+    {"cmd": "camera", "x": 57.55, "y": 22.53, "z": 2.9, "yaw": 172, "pitch": 17, "relative": false},
+    {"cmd": "animate", "actor": "george", "anim": "idle"},
+    {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "george"},
+    {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.meaning"},
+    {"cmd": "pause", "ticks": 10},
+    {
+      "cmd": "question",
+      "text": "event.special_order.george.question",
+      "choices": [
+        {
+          "text": "event.special_order.george.choice.appreciation",
+          "commands": [
+            {"cmd": "stop_music"},
+            {"cmd": "pause", "ticks": 20},
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "position_offset", "actor": "george", "x": -0.0625, "ticks": 4},
+                {"cmd": "play_sound", "sound": "stardewcraft:cowboy_footstep"},
+                {"cmd": "pause", "ticks": 10}
+              ]
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "position_offset", "actor": "george", "x": -0.0625, "ticks": 4},
+                {"cmd": "play_sound", "sound": "stardewcraft:cowboy_footstep"},
+                {"cmd": "pause", "ticks": 10}
+              ]
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "position_offset", "actor": "george", "x": -0.0625, "ticks": 4},
+                {"cmd": "play_sound", "sound": "stardewcraft:cowboy_footstep"},
+                {"cmd": "pause", "ticks": 10}
+              ]
+            },
+            {"cmd": "george_gifts", "open": true},
+            {"cmd": "play_sound", "sound": "stardewcraft:ship"},
+            {"cmd": "simultaneous", "commands": [
+              {"cmd": "face_actor", "actor": "george", "yaw": 0},
+              {"cmd": "camera", "x": 57.48, "y": 22.34, "z": 1.96, "yaw": -163, "pitch": 16, "ticks": 16},
+              {"cmd": "pause", "ticks": 16}
+            ]},
+            {"cmd": "animate", "actor": "george", "anim": "leek_hold"},
+            {"cmd": "play_sound", "sound": "stardewcraft:coin"},
+            {"cmd": "music", "track": "MUSIC_ECHOS"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.leek"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.favorite"},
+            {"cmd": "pause", "ticks": 40},
+            {"cmd": "animate", "actor": "george", "anim": "idle"},
+            {"cmd": "face_actor", "actor": "george", "yaw": 0},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.hmmph"},
+            {"cmd": "emote", "actor": "george", "emote": "pause"},
+            {"cmd": "pause", "ticks": 28},
+            {"cmd": "animate", "actor": "george", "anim": "leek_reflect"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.not_forgotten"},
+            {"cmd": "animate", "actor": "george", "anim": "idle"},
+            {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"},
+            {"cmd": "camera", "x": 57.55, "y": 22.53, "z": 2.9, "yaw": 172, "pitch": 17},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.thanks"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "emote", "actor": "fake_player", "emote": "happy"},
+            {"cmd": "pause", "ticks": 28}
+          ]
+        },
+        {
+          "text": "event.special_order.george.choice.wife",
+          "commands": [
+            {"cmd": "stop_music"},
+            {"cmd": "pause", "ticks": 6},
+            {"cmd": "animate", "actor": "george", "anim": "leek_startle"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.fool_me"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "face_actor", "actor": "george", "yaw": 0},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "animate", "actor": "george", "anim": "leek_reflect"},
+            {"cmd": "pause", "ticks": 12},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.inconvenience"},
+            {"cmd": "animate", "actor": "george", "anim": "idle"},
+            {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.know_better"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "face_actor", "actor": "george", "yaw": -90},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.scram"},
+            {"cmd": "emote", "actor": "fake_player", "emote": "sad"},
+            {"cmd": "pause", "ticks": 28}
+          ]
+        },
+        {
+          "text": "event.special_order.george.choice.prank",
+          "commands": [
+            {"cmd": "stop_music"},
+            {"cmd": "pause", "ticks": 6},
+            {"cmd": "animate", "actor": "george", "anim": "leek_startle"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.prankster"},
+            {"cmd": "emote", "actor": "george", "emote": "pause"},
+            {"cmd": "pause", "ticks": 28},
+            {"cmd": "music", "track": "MUSIC_PLAYFUL"},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.back_day"},
+            {"cmd": "face_actor", "actor": "george", "yaw": 0},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.laugh"},
+            {"cmd": "pause", "ticks": 40},
+            {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"},
+            {"cmd": "emote", "actor": "george", "emote": "question"},
+            {"cmd": "pause", "ticks": 28},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.open_them"},
+            {"cmd": "animate", "actor": "george", "anim": "leek_startle"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.exploding_present"},
+            {"cmd": "face_actor", "actor": "george", "yaw": 0},
+            {"cmd": "speak", "npc_id": "george", "text": "event.special_order.george.trash"},
+            {"cmd": "pause", "ticks": 6},
+            {"cmd": "face_actor", "actor": "fake_player", "yaw": 0},
+            {"cmd": "jump", "actor": "fake_player"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "fade", "mode": "out", "ticks": 15},
+    {"cmd": "stop_music"},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "remove_actor", "actor": "george"},
+    {"cmd": "remove_actor", "actor": "evelyn"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ],
+  "legacy_ids": ["5837189"]
 }

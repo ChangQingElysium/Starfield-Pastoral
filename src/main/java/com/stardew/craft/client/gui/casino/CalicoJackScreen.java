@@ -118,7 +118,7 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
                 width - viewport.ui(128) - textWidth(label),
                 viewport.centerY(centerYOffset),
                 buttonWidth,
-                viewport.ui(64));
+                buttonHeight());
     }
 
     private CasinoViewport.Rect centeredButton(Component label, int centerYOffset) {
@@ -127,7 +127,12 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
                 width / 2 - buttonWidth / 2,
                 viewport.centerY(centerYOffset),
                 buttonWidth,
-                viewport.ui(64));
+                buttonHeight());
+    }
+
+    /** The 64 px accept box, grown to the native SpriteText line when the text is taller. */
+    private int buttonHeight() {
+        return Math.max(viewport.ui(64), renderedTextHeight());
     }
 
     @Override
@@ -391,7 +396,7 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
     ) {
         int coinSpace = leadingCoin || trailingCoin ? viewport.ui(48) : 0;
         int boxWidth = textWidth(text) + viewport.ui(48) + coinSpace;
-        int boxHeight = viewport.ui(72);
+        int boxHeight = Math.max(viewport.ui(72), renderedTextHeight());
         int x = viewport.ui(sourceX);
         int y = viewport.ui(sourceY);
         CommonGuiTextures.drawScrollBannerBox(
@@ -416,7 +421,7 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
     ) {
         int coinSpace = trailingCoin ? viewport.ui(48) : 0;
         int boxWidth = textWidth(text) + viewport.ui(80) + coinSpace;
-        int boxHeight = viewport.ui(72);
+        int boxHeight = Math.max(viewport.ui(72), renderedTextHeight());
         int x = width / 2 - boxWidth / 2;
         int y = viewport.ui(sourceY);
         CommonGuiTextures.drawScrollBannerBox(
@@ -479,12 +484,9 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
                 : ModSounds.FISH_ESCAPE.get());
     }
 
+    /** SpriteText at its native size (pose scale 1); boxes and buttons are measured from it. */
     private float textScale() {
-        return SdvFontAdapter.scale(
-                font,
-                Minecraft.getInstance().getLanguageManager().getSelected(),
-                viewport.effectiveGuiScale(),
-                SdvFontAdapter.Style.SPRITE_TEXT_COLORED);
+        return 1.0F;
     }
 
     private int textWidth(Component text) {
@@ -493,7 +495,8 @@ public final class CalicoJackScreen extends Screen implements com.stardew.craft.
     }
 
     private int renderedTextHeight() {
-        return Math.max(1, Math.round(StardewFonts.lineHeight(font) * textScale()));
+        return Math.max(1, Math.round(StardewFonts.lineHeight(
+                SdvFontAdapter.font(SdvFontAdapter.Style.SPRITE_TEXT_COLORED)) * textScale()));
     }
 
     private void drawText(

@@ -98,34 +98,16 @@ public final class WizardQuestHandler {
             completeMeetWizardQuest(player);
         }
 
-        // 只在需要自动触发时才继续检测
-        boolean needsIntro = !data.isWizardFirstMet();
-        boolean needsE112 = CCStoryFlags.hasSeenJunimoNote(player) && !CCStoryFlags.canReadJunimoText(player);
-        if (!needsIntro && !needsE112) return;
-
-        // 检测是否在巫师附近
-        double distSq = player.blockPosition().distSqr(WIZARD_POS);
-        if (distSq > PROXIMITY_RANGE_SQ) {
+        // The Overworld tower also hosts the project's farm-creation introduction.
+        // The forest tower visit uses its own location-entry event.
+        if (data.isWizardFirstMet() || !net.minecraft.world.level.Level.OVERWORLD.equals(data.getWizardSourceDimension())) return;
+        if (player.blockPosition().distSqr(WIZARD_POS) > PROXIMITY_RANGE_SQ) {
             player.getPersistentData().remove(PROXIMITY_COOLDOWN_TAG);
             return;
         }
-
-        // 冷却检测：进入范围后只触发一次
-        if (player.getPersistentData().contains(PROXIMITY_COOLDOWN_TAG)) return;
-
-        if (needsIntro) {
-            // Commit wizardFirstMet through the cutscene's set_flag command. If the
-            // event cannot start, leave it unset so a manual interaction can retry.
-            // Mark this proximity visit before starting to avoid retrying every 10 ticks.
+        if (!player.getPersistentData().contains(PROXIMITY_COOLDOWN_TAG)
+                && triggerCutscene(player, "wizard_intro")) {
             player.getPersistentData().putBoolean(PROXIMITY_COOLDOWN_TAG, true);
-            triggerCutscene(player, "wizard_intro");
-        } else {
-            player.getPersistentData().putBoolean(PROXIMITY_COOLDOWN_TAG, true);
-            // 看过 JunimoNote 但未解锁文字 → 自动触发 wizard_e112
-            completeMeetWizardQuest(player);
-            CCStoryFlags.addFlag(player, CCStoryFlags.CAN_READ_JUNIMO);
-            com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
-            triggerCutscene(player, "wizard_e112");
         }
     }
 
@@ -137,17 +119,9 @@ public final class WizardQuestHandler {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         com.stardew.craft.farm.FarmInstanceRegistry farmRegistry = com.stardew.craft.farm.FarmInstanceRegistry.get();
 
-        // ── SDV Event 112 parity: 巫师森林魔法药水 → 解锁 Junimo 文字 ──
-        // 玩家看过 JunimoNote（收到巫师邀请信）但尚未解锁 → 触发 cutscene 过场
-        if (CCStoryFlags.hasSeenJunimoNote(player) && !CCStoryFlags.canReadJunimoText(player)) {
-            // 完成 meetTheWizard 任务 (Quest ID 1)
-            completeMeetWizardQuest(player);
-            // 直接在服务端设 flag，不依赖 cutscene 内的 set_flag 命令
-            // 防止 cutscene 失败/跳过导致 flag 永远不被设置，锁死交互
-            CCStoryFlags.addFlag(player, CCStoryFlags.CAN_READ_JUNIMO);
-            com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
-            triggerCutscene(player, "wizard_e112");
-            return true;
+        if (farmRegistry.hasFarm(player.getUUID())
+                && !net.minecraft.world.level.Level.OVERWORLD.equals(data.getWizardSourceDimension())) {
+            return false;
         }
 
         if (data.isWizardQuestComplete()) {
@@ -193,7 +167,7 @@ public final class WizardQuestHandler {
         return true;
     }
 
-    private static void completeMeetWizardQuest(ServerPlayer player) {
+    public static void completeMeetWizardQuest(ServerPlayer player) {
         com.stardew.craft.quest.QuestManager.of(player).completeActiveQuest("1", player);
     }
 

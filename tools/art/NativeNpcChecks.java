@@ -1,6 +1,7 @@
 import com.google.gson.Gson;
 import com.stardew.craft.npc.animation.SamActivity;
 import com.stardew.craft.client.npcnative.IdleBlinkClock;
+import com.stardew.craft.client.npcnative.NativeActivityStandingPose;
 import com.stardew.craft.client.npcnative.NativeNpcModel;
 import com.stardew.craft.client.npcnative.NativeNpcPose;
 import com.stardew.craft.client.npcnative.NativeSamAttentionPose;
@@ -19,6 +20,11 @@ public final class NativeNpcChecks {
         if (Math.abs(a-b) > epsilon) throw new AssertionError(label + ": " + a + " != " + b);
     }
     public static void main(String[] args) throws Exception {
+        near(NativeActivityStandingPose.standingWeight(.1,.1,false,false),0,1e-9,"two-tick entry completes the standing fade");
+        near(NativeActivityStandingPose.standingWeight(.1,.1,true,false),1,1e-9,"two-tick exit completes the standing fade");
+        near(NativeActivityStandingPose.standingWeight(.3,.5,true,false),0,1e-9,"long exit keeps the authored motion before the standing blend");
+        near(NativeActivityStandingPose.standingWeight(.25,.5,true,true),.5,1e-9,"supported held pose blends for the full exit");
+
         var gson = new Gson();
         var model = gson.fromJson(Files.readString(Path.of(args[0])), NativeNpcModel.class);
         var pose = new NativeNpcPose(model);
@@ -412,21 +418,29 @@ public final class NativeNpcChecks {
             pose.groundFeet(model.profile().groundOffset());checkSoles(model,pose);
         }
         double reference=Double.NaN;
-        for(int fps:new int[]{15,30,60,144}) {
-            var clock=new NativeWalkClock(stride);
+        for(int fps:new int[]{15,30,60,144}) for(double speed:new double[]{.4,1.6,4.8}) {
+            var clock=new NativeWalkClock(model.profile());
             NativeWalkClock.Sample s=null;
-            for(int i=0;i<=fps*4;i++)s=clock.sample(i/(double)fps,0,-1.6*i/fps,true);
-            near(s.phase(),.3+6.4/stride,1e-8,"distance-driven phase");
+            for(int i=0;i<=fps*4;i++)s=clock.sample(i/(double)fps,0,-speed*i/fps,true);
+            double rate=Math.min(1,model.profile().gait().previewSpeed()/stride);
+            near(s.phase(),.3+4*rate,1e-8,"walking cadence independent of movement speed");
             near(s.weight(),1,1e-8,"fully entered walk");
             if(Double.isNaN(reference))reference=s.phase();else near(s.phase(),reference,1e-8,"FPS independence");
             double frozen=s.phase();
-            for(int i=1;i<=fps;i++)s=clock.sample(4+i/(double)fps,0,-6.4,true);
+            for(int i=1;i<=fps;i++)s=clock.sample(4+i/(double)fps,0,-4*speed,true);
             near(s.phase(),frozen,1e-8,"stationary phase freezes");near(s.weight(),0,1e-8,"stop returns to idle");
             s=clock.sample(5.1,0,-40,true);near(s.weight(),0,0,"teleport resets, never spins feet");
             for(int i=1;i<=fps;i++)s=clock.sample(5.1+i/(double)fps,0,-40-i/(double)fps,false);
             near(s.weight(),0,0,"airborne cannot walk");
         }
-        System.out.println("PASS: walking support contacts, inflated soles, 660 transition samples, authored seam, fixed eyes, distance/FPS/stop/teleport/airborne");
+        var catchUpClock = new NativeWalkClock(model.profile());
+        catchUpClock.sample(0, 0, 0, 0, true);
+        var beforeCatchUp = catchUpClock.sample(.05, .05, .1, 0, true);
+        var afterCatchUp = catchUpClock.sample(.30, .07, .6, 0, true);
+        double authoredRate = Math.min(1, model.profile().gait().previewSpeed()/stride);
+        near(afterCatchUp.phase() - beforeCatchUp.phase(), .02 * authoredRate, 1e-8,
+                "five recovered game ticks advance the legs by only the displayed 20 ms");
+        System.out.println("PASS: walking support contacts, inflated soles, 660 transition samples, authored seam, fixed eyes, cadence across speeds/FPS/stop/teleport/airborne and tick catch-up");
         System.out.println("PASS: body height/velocity across two cycles; max 1/120-cycle height change="+maxBodyDelta+"; body excursion="+(maxBody-minBody));
         System.out.println("PASS: attached hips, rigid shins, knee range="+kneeMin+".."+kneeMax+", shoulder lateral travel="+(shoulderMax-shoulderMin));
     }
@@ -450,7 +464,7 @@ public final class NativeNpcChecks {
             pose.reset();pose.apply("animation.sam.walk",phase);
             parity.add(Map.of("time",phase,"walk",phase,"blink",-1,"breath",0,"matrices",transforms(pose)));
         }
-        var clock=new NativeWalkClock(model.profile().walkStride());
+        var clock=new NativeWalkClock(model.profile());
         var blinkClock=new IdleBlinkClock(UUID.fromString("423de551-a9b4-4a97-9c6b-6bbfcfcdf361"),model.profile());
         double distance=0;
         for(int i=0;i<480;i++) {

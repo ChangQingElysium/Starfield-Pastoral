@@ -19,12 +19,15 @@ public record SpecialOrderDefinition(
     List<RewardDefinition> rewards,
     List<RandomElement> randomElements,
     String itemToRemoveOnEnd,
-    String mailToRemoveOnEnd
+    String mailToRemoveOnEnd,
+    boolean qiChallenge,
+    List<String> specialRules
 ) {
     public enum Duration {
         WEEK,
         TWO_WEEKS,
-        MONTH
+        MONTH,
+        THREE_DAYS
     }
 
     public enum ObjectiveType {
@@ -33,13 +36,17 @@ public record SpecialOrderDefinition(
         DELIVER,
         FISH,
         SHIP,
-        SLAY
+        SLAY,
+        GIFT,
+        REACH_MINE_FLOOR,
+        ARCADE_SCORE
     }
 
     public enum RewardType {
         MONEY,
         MAIL,
-        FRIENDSHIP
+        FRIENDSHIP,
+        GEMS
     }
 
     public record ObjectiveDefinition(
@@ -51,14 +58,15 @@ public record SpecialOrderDefinition(
         String targetName,
         int minimumCapacity,
         String messageKey,
+        boolean useShipmentValue,
         @Nullable StardewSpecialOrderObjective extension,
         String typeName
     ) {
         public ObjectiveDefinition(
                 ObjectiveType type, String textKey, int requiredCount, String acceptedTags,
-                String dropBoxId, String targetName, int minimumCapacity, String messageKey) {
+                String dropBoxId, String targetName, int minimumCapacity, String messageKey, boolean useShipmentValue) {
             this(type, textKey, requiredCount, acceptedTags, dropBoxId, targetName,
-                    minimumCapacity, messageKey, null, type.name().toLowerCase(java.util.Locale.ROOT));
+                    minimumCapacity, messageKey, useShipmentValue, null, type.name().toLowerCase(java.util.Locale.ROOT));
         }
     }
 
@@ -68,9 +76,15 @@ public record SpecialOrderDefinition(
         String mailId,
         boolean noLetter,
         boolean host,
+        boolean farmMail,
         @Nullable StardewSpecialOrderReward extension,
         String typeName
     ) {
+        public RewardDefinition(RewardType type, int amount, String mailId, boolean noLetter, boolean host,
+                                @Nullable StardewSpecialOrderReward extension, String typeName) {
+            this(type, amount, mailId, noLetter, host, false, extension, typeName);
+        }
+
         public RewardDefinition(RewardType type, int amount, String mailId, boolean noLetter, boolean host) {
             this(type, amount, mailId, noLetter, host, null,
                     type.name().toLowerCase(java.util.Locale.ROOT));

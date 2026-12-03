@@ -113,8 +113,9 @@ final class TemplateBakedModel extends BakedModelWrapper<BakedModel> implements 
         BlockState material = material(data);
         BlockState fill = fillMaterial(data);
         int phase = !itemModel && data.has(ROOF_PHASE) ? data.get(ROOF_PHASE) : 0;
+        var surface = data.get(ShapedMaterialContext.PROPERTY);
         CacheKey key = new CacheKey(material, fill, renderType, side,
-                com.stardew.craft.client.model.terrain.TerrainSeasonTextures.currentTextureSet(), phase,
+                surface == null ? com.stardew.craft.client.model.terrain.TerrainSeasonTextures.currentTextureSet() : surface.season(), phase,
                 data.has(ROOF_EDGES) ? data.get(ROOF_EDGES) : 15,
                 data.has(ROOF_HIDDEN_SECTIONS) ? data.get(ROOF_HIDDEN_SECTIONS) : 0, usesStudy(data), data.get(ShapedMaterialContext.PROPERTY));
         List<BakedQuad> cached = quadCache.get(key);
@@ -231,7 +232,10 @@ final class TemplateBakedModel extends BakedModelWrapper<BakedModel> implements 
         BlockState material = shape == TemplateShape.WINDOW_FRAME
                 && com.stardew.craft.templates.ConnectedFacadeTemplateBlock.connections(templateState) == 15
                 ? fillMaterial(data) : material(data);
-        return (usesStudy(data) ? originalModel : Minecraft.getInstance().getBlockRenderer().getBlockModel(material)).getParticleIcon(ModelData.EMPTY);
+        if (usesStudy(data)) return originalModel.getParticleIcon(data);
+        var model = Minecraft.getInstance().getBlockRenderer().getBlockModel(material);
+        var context = data.get(ShapedMaterialContext.PROPERTY);
+        return context == null ? model.getParticleIcon(data) : context.particle(model, material);
     }
 
     /**

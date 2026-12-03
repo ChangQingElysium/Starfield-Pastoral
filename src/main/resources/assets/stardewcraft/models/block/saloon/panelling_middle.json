@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/saloon/panelling_middle",
+    "particle": "stardewcraft:block/saloon/panelling_middle"
+  }
+}

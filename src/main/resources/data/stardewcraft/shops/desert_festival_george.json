@@ -1,8 +1,13 @@
 {
   "legacy_id": "DesertFestival_George",
   "owner_npc": "george",
-  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
+  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.shop_george",
   "entries": [
+    {
+      "item": "stardewcraft:retro_tv",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 200
+    },
     {
       "item": "stardewcraft:coffee",
       "stock": 10,

@@ -28,13 +28,11 @@ public final class PierreService {
 
     private PierreService() {}
 
+    private static final ShopCounterFront CUSTOMER_AREA = new ShopCounterFront(COUNTER_MIN_X, COUNTER_MIN_Y,
+            COUNTER_MIN_Z, COUNTER_MAX_X, COUNTER_MAX_Y, COUNTER_MAX_Z);
+
     public static boolean isPlayerAtCounter(ServerPlayer player) {
-        int px = (int) Math.floor(player.getX());
-        int py = (int) Math.floor(player.getY());
-        int pz = (int) Math.floor(player.getZ());
-        return px >= COUNTER_MIN_X && px <= COUNTER_MAX_X
-            && py >= COUNTER_MIN_Y && py <= COUNTER_MAX_Y
-            && pz >= COUNTER_MIN_Z && pz <= COUNTER_MAX_Z;
+        return CUSTOMER_AREA.contains(player);
     }
 
     public static InteractionResult handlePierreInteraction(ServerPlayer player, StardewNpcEntity pierre) {

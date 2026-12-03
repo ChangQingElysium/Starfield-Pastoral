@@ -1,5 +1,8 @@
 {
   "id": "marlon_mine_intro",
+  "legacy_ids": [
+    "100162"
+  ],
   "skippable": true,
   "trigger": {
     "type": "enter_area",
@@ -71,6 +74,9 @@
       "quest_id": "14"
     },
     {
+      "cmd": "skippable"
+    },
+    {
       "cmd": "fade",
       "mode": "in",
       "ticks": 20
@@ -90,7 +96,16 @@
     },
     {
       "cmd": "pause",
-      "ticks": 30
+      "ticks": 10
+    },
+    {
+      "cmd": "animate",
+      "actor": "marlon",
+      "anim": "peer_down"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
     },
     {
       "cmd": "speak",
@@ -103,11 +118,11 @@
     },
     {
       "cmd": "camera",
-      "x": 2.2,
-      "y": 67.58,
-      "z": 0.1,
-      "yaw": 142.125,
-      "pitch": 63.127,
+      "x": -2.25,
+      "y": 67.55,
+      "z": -5.55,
+      "yaw": -52,
+      "pitch": 17,
       "relative": false
     },
     {
@@ -152,6 +167,11 @@
       "ticks": 10
     },
     {
+      "cmd": "animate",
+      "actor": "marlon",
+      "anim": "look_back_up"
+    },
+    {
       "cmd": "face_actor",
       "actor": "marlon",
       "face_actor": "fake_player"
@@ -179,9 +199,23 @@
       "ticks": 10
     },
     {
+      "cmd": "animate",
+      "actor": "marlon",
+      "anim": "peer_down"
+    },
+    {
       "cmd": "speak",
       "npc_id": "marlon",
       "text": "event.marlon_mine_intro.danger"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "animate",
+      "actor": "marlon",
+      "anim": "look_back_up"
     },
     {
       "cmd": "pause",
@@ -202,7 +236,7 @@
       "y": 66.68,
       "z": 0.25,
       "yaw": -124.743,
-      "pitch": 14.846,
+      "pitch": 8.0,
       "relative": false
     },
     {
@@ -210,20 +244,44 @@
       "sound": "stardewcraft:dwop"
     },
     {
-      "cmd": "add_item",
-      "item": "stardewcraft:rusty_sword",
-      "count": 1
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
     },
     {
       "cmd": "hold_item",
       "actor": "fake_player",
       "item": "stardewcraft:rusty_sword",
       "ticks": 66,
-      "offset_y": 0.2
+      "offset_y": -0.55
+    },
+    {
+      "cmd": "add_item",
+      "item": "stardewcraft:rusty_sword",
+      "count": 1,
+      "if_missing_on_skip": true
     },
     {
       "cmd": "pause",
       "ticks": 6
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
     },
     {
       "cmd": "face_actor",

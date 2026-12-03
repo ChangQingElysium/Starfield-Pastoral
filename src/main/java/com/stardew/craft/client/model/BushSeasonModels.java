@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.nature.BerryBushBlock;
@@ -24,7 +25,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.ChunkRenderTypeSet;
 import net.minecraftforge.client.event.ModelEvent;
-import net.minecraftforge.client.model.BakedModelWrapper;
 import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 
@@ -79,7 +79,7 @@ public final class BushSeasonModels {
         }
     }
 
-    private static final class SeasonalModel extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class SeasonalModel extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[] seasons;
 
         SeasonalModel(BakedModel original, BakedModel[] seasons) {
@@ -87,28 +87,28 @@ public final class BushSeasonModels {
             this.seasons = seasons;
         }
 
-        private BakedModel current() {
+        private BakedModel current(ModelData data) {
             var level = Minecraft.getInstance().level;
             if (level == null || !level.dimension().equals(ModDimensions.STARDEW_VALLEY)
                     || !StardewTimeHud.isTimeSynced()) return originalModel;
-            int season = StardewTimeHud.getClientTimeCache().getCurrentSeason();
+            int season = season(data);
             return seasons[Math.floorMod(season, seasons.length)];
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random) {
-            return current().getQuads(state, side, random);
+            return current(ModelData.EMPTY).getQuads(state, side, random);
         }
 
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                 RandomSource random, ModelData data, @Nullable RenderType type) {
-            return current().getQuads(state, side, random, data, type);
+            return current(data).getQuads(state, side, random, data, type);
         }
 
         @Override public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource random, ModelData data) {
             return ChunkRenderTypeSet.of(RenderType.cutout());
         }
 
-        @Override public TextureAtlasSprite getParticleIcon() { return current().getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current().getParticleIcon(data); }
+        @Override public TextureAtlasSprite getParticleIcon() { return current(ModelData.EMPTY).getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return current(data).getParticleIcon(data); }
     }
 }

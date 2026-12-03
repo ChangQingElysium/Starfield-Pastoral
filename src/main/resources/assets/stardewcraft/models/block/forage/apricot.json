@@ -1,8 +1,186 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "stardewcraft:item/fruit/apricot",
-    "particle": "stardewcraft:item/fruit/apricot"
+    "skin": "stardewcraft:block/forage/apricot",
+    "particle": "stardewcraft:block/forage/apricot_particle"
   },
-  "render_type": "minecraft:cutout"
+  "elements": [
+    {
+      "name": "金黄主瓣",
+      "from": [
+        5.58,
+        0,
+        5.95
+      ],
+      "to": [
+        9.58,
+        4,
+        9.95
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          7.58,
+          2,
+          7.95
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1.25,
+            0.0,
+            2.25,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.0,
+            3.5,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            0.0,
+            4.75,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            0.0,
+            6.0,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            6.25,
+            0.0,
+            7.25,
+            1.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "橙红副瓣",
+      "from": [
+        7.25,
+        0.48,
+        6.32
+      ],
+      "to": [
+        10.25,
+        3.48,
+        10.32
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          8.75,
+          1.98,
+          8.32
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            0.0,
+            8.25,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            0.0,
+            9.5,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            9.75,
+            0.0,
+            10.5,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            10.75,
+            0.0,
+            11.75,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            0.0,
+            12.75,
+            1.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            13.0,
+            0.0,
+            13.75,
+            1.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          4.966874070247247,
+          0,
+          5.336874070247248
+        ],
+        "to": [
+          10.709844447314564,
+          4,
+          10.563125929752752
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
 }

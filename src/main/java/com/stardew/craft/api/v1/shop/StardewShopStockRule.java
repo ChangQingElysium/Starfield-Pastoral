@@ -49,7 +49,8 @@ public record StardewShopStockRule(
 
     public enum Scope {
         PLAYER,
-        WORLD;
+        WORLD,
+        FARM;
 
         public static final Codec<Scope> CODEC =
                 enumCodec(Scope.class, "stock scope");

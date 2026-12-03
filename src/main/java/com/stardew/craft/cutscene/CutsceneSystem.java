@@ -38,6 +38,8 @@ public final class CutsceneSystem {
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            com.stardew.craft.cutscene.server.ServerCutsceneTracker.recoverGameMode(player);
+            com.stardew.craft.cutscene.server.SamConcert.recoverOnLogin(player);
             // Sync cutscene event JSON data so client can play them on dedicated servers
             PacketDistributor.sendToPlayer(player, SyncEventRegistryPayload.current());
 
@@ -57,6 +59,16 @@ public final class CutsceneSystem {
     }
 
     @SubscribeEvent
+    public static void onReturnToWeddingValley(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getTo() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && event.getEntity() instanceof ServerPlayer player
+                && com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(
+                        com.stardew.craft.cutscene.server.WakeUpEventQueueData.get(player.serverLevel()).peekFirst(player.getUUID()))) {
+            com.stardew.craft.cutscene.server.WakeUpEventScheduler.dispatchNext(player);
+        }
+    }
+
+    @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0) return;
         long startedAt = ServerPerformanceRecorder.startTiming();
@@ -68,11 +80,15 @@ public final class CutsceneSystem {
     }
 
     private static void scanTriggers(ServerPlayer player) {
+        com.stardew.craft.cutscene.server.FarmArrivalScene.sample(player);
+        com.stardew.craft.cutscene.server.ForestTownArrival.sample(player);
+        if (com.stardew.craft.cutscene.server.HouseholdFarmVisit.dispatchPending(player)) return;
         EventSeenData seen = EventSeenData.get(player.serverLevel());
         for (var cutscene : EventRegistry.all()) {
             String rawType = cutscene.trigger().type();
             if (rawType == null || rawType.indexOf(':') < 1) continue;
-            if (seen.hasSeen(player.getUUID(), cutscene.id())) continue;
+            if (!com.stardew.craft.farm.GrandpaEvaluation.LIGHT_CANDLES.equals(cutscene.id())
+                    && seen.hasSeen(player.getUUID(), cutscene.id())) continue;
             if (!com.stardew.craft.cutscene.server.ServerPreconditionEvaluator.evaluate(
                     player, player.serverLevel(), cutscene.preconditions())) continue;
             var type = net.minecraft.resources.ResourceLocation.tryParse(rawType);

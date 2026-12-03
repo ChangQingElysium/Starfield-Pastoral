@@ -25,7 +25,7 @@ public final class BlacksmithVentilatorBlockEntityRenderer implements LargeDecor
         pose.mulPose(Axis.YP.rotationDegrees(yaw)); pose.translate(-.5, 0, -.5);
         // Cutout preserves the shell silhouette; native face culling preserves its chamfers.
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        for (var part : BlacksmithVentilatorModels.parts(TerrainSeasonTextures.currentTextureSet())) {
+        for (var part : BlacksmithVentilatorModels.parts(TerrainSeasonTextures.at(entity))) {
             pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
             for (var quad : part.quads()) PortVertex.putBulkData(consumer, pose.last(), quad, 1, 1, 1, 1, light, overlay);
             pose.popPose();

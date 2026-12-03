@@ -33,6 +33,13 @@ public final class MailEntry {
                 .map(item -> new AttachedItem(item.item().toString(), item.count()))
                 .toList();
     }
+    public List<AttachedItem> rollAttachedItems(net.minecraft.util.RandomSource random) {
+        List<AttachedItem> items = getAttachedItems();
+        if (definition.chooseOneAttachment() && items.size() > 1) {
+            return List.of(items.get(random.nextInt(items.size())));
+        }
+        return items;
+    }
     public int getMoney() { return definition.money(); }
     @Nullable public String getLearnedRecipe() { return definition.learnedRecipe().orElse(null); }
     public boolean isRecipeIsCooking() { return definition.recipeIsCooking(); }

@@ -82,7 +82,7 @@ public final class MaxChargeRangeClientTooltipComponent implements ClientTooltip
 
         // Draw label only on the centered row (so 3x3 puts it on row 2)
         int labelY = gridTop + labelRow * rowHeight + (TILE_SIZE - font.lineHeight) / 2;
-        graphics.drawString(font, LABEL, x, labelY, 0xFFFFFF, false);
+        com.stardew.craft.client.gui.common.sdv.SdvHoverText.text(graphics, font, LABEL.getVisualOrderText(), x, labelY, 1);
 
         // Draw grid
         // Slight tint to match stardew vibe (soft green)

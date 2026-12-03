@@ -33,7 +33,7 @@ public final class PrefabTreeDebugCommand {
 
 	private static final SuggestionProvider<CommandSourceStack> SPECIES_SUGGESTIONS =
 			(ctx, builder) -> SharedSuggestionProvider.suggest(
-					new String[] { "oak", "maple", "pine", "mahogany", "mystic_tree" }, builder);
+					WildTrees.ALL.stream().map(WildTrees.Def::id), builder);
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(

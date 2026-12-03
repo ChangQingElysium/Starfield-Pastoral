@@ -2,6 +2,8 @@ package com.stardew.craft.npc.runtime;
 
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import com.stardew.craft.npc.data.NpcRoutePoints;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -26,7 +28,18 @@ public record NpcSquareArea(BlockPos min, BlockPos max) {
                 &&feet.y>=min.getY()-.01&&feet.y<max.getY()+1.;
     }
     public static NpcSquareArea forPoint(String point) {
-        var p=com.stardew.craft.npc.data.NpcRoutePoints.get(point);
+        return readBounds(NpcRoutePoints.get(point));
+    }
+
+    static NpcSquareArea resolve(ServerLevel level, String pointId) {
+        var point = NpcRoutePoints.get(NpcRoutePoints.activeId(level, pointId));
+        var area = readBounds(point);
+        if (area == null || !point.has("relative_to")) return area;
+        var origin = NpcRoutePlanner.communityCenterOrigin(level);
+        return origin == null ? null : new NpcSquareArea(area.min.offset(origin), area.max.offset(origin));
+    }
+
+    private static NpcSquareArea readBounds(JsonObject p) {
         return p!=null&&p.has("square_area")?decode(p.getAsJsonObject("square_area")):null;
     }
 }

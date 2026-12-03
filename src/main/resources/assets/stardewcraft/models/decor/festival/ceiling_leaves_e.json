@@ -1,0 +1,362 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/festival/ceiling_leaves_e",
+  "particle": "stardewcraft:block/decor/festival/ceiling_leaves_e"
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    -135,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "gui": {
+   "rotation": [
+    18,
+    -26,
+    0
+   ],
+   "translation": [
+    0,
+    -3,
+    0
+   ],
+   "scale": [
+    0.48,
+    0.48,
+    0.48
+   ]
+  },
+  "fixed": {
+   "translation": [
+    0,
+    -3.25,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "elements": [
+  {
+   "name": "藤",
+   "from": [
+    6,
+    15,
+    14.5
+   ],
+   "to": [
+    10,
+    16,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      0.5,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.625,
+      0.0,
+      0.75,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.875,
+      0.0,
+      1.0,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      1.125,
+      0.0,
+      1.625,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      1.75,
+      0.0,
+      2.25,
+      0.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "枝",
+   "from": [
+    8,
+    10,
+    14.6
+   ],
+   "to": [
+    9,
+    15,
+    15.6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.375,
+      0.0,
+      2.5,
+      0.625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.625,
+      0.0,
+      2.75,
+      0.625
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      2.875,
+      0.0,
+      3.0,
+      0.625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      3.125,
+      0.0,
+      3.25,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      3.375,
+      0.0,
+      3.5,
+      0.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "叶_1",
+   "from": [
+    5.5,
+    2.5,
+    14.3
+   ],
+   "to": [
+    11.5,
+    13.5,
+    14.3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.625,
+      0.0,
+      4.375,
+      1.375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.5,
+      0.0,
+      5.25,
+      1.375
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8.5,
+     10.5,
+     14.3
+    ]
+   }
+  },
+  {
+   "name": "叶_2",
+   "from": [
+    1.5,
+    7.5,
+    14.3
+   ],
+   "to": [
+    11.5,
+    15.5,
+    14.3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.375,
+      0.0,
+      6.625,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.75,
+      0.0,
+      8.0,
+      1.0
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8.5,
+     12.5,
+     14.3
+    ]
+   }
+  },
+  {
+   "name": "叶_3",
+   "from": [
+    5.5,
+    6.0,
+    14.3
+   ],
+   "to": [
+    15.5,
+    15.0,
+    14.3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.125,
+      0.0,
+      9.375,
+      1.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      9.5,
+      0.0,
+      10.75,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8.5,
+     12.0,
+     14.3
+    ]
+   }
+  }
+ ]
+}

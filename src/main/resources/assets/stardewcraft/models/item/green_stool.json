@@ -1,0 +1,21 @@
+{
+  "parent": "stardewcraft:block/utility/stool_item",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/utility/stool_item"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "forge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/green_stool",
+        "particle": "stardewcraft:block/decor/common/stool_particle"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/stool_particle"
+  }
+}

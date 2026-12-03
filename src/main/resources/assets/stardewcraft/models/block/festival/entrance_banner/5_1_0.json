@@ -1,0 +1,71 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/fair_entrance_banner",
+  "particle": "minecraft:block/purple_wool",
+  "ink": "stardewcraft:festival_signs/fair_entrance_banner"
+ },
+ "elements": [
+  {
+   "name": "中右",
+   "from": [
+    -16,
+    -16,
+    8
+   ],
+   "to": [
+    30,
+    16,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.375,
+      0.0,
+      15.25,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      2.0625,
+      2.875,
+      4.0625
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "中右字绣",
+   "from": [
+    -16,
+    -16,
+    8.25
+   ],
+   "to": [
+    30,
+    16,
+    8.25
+   ],
+   "faces": {
+    "south": {
+     "uv": [
+      8.0,
+      0,
+      13.75,
+      16
+     ],
+     "texture": "#ink"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1196 @@
+{
+  "textures": {
+    "woodwork": "stardewcraft:block/emily_dye_pots",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        5
+      ],
+      "to": [
+        15,
+        2,
+        15
+      ],
+      "name": "cabinet plinth",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            0.0,
+            1.75,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            1.875,
+            0.0,
+            3.625,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            3.75,
+            0.0,
+            5.0,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            5.125,
+            0.0,
+            6.375,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            6.5,
+            0.0,
+            8.25,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        3
+      ],
+      "to": [
+        16,
+        4,
+        15
+      ],
+      "name": "lower sill",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            8.375,
+            0.0,
+            10.375,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.5,
+            0.0,
+            12.5,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            12.625,
+            0.0,
+            14.125,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            14.25,
+            0.0,
+            15.75,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            1.375,
+            2.0,
+            2.875
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            2.125,
+            1.375,
+            4.125,
+            2.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        13
+      ],
+      "to": [
+        13,
+        9,
+        14
+      ],
+      "name": "recess lower",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            4.25,
+            1.375,
+            5.5,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.625,
+            1.375,
+            6.875,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        11,
+        13
+      ],
+      "to": [
+        13,
+        16,
+        14
+      ],
+      "name": "recess upper",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            7.0,
+            1.375,
+            8.25,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            8.375,
+            1.375,
+            9.625,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        4
+      ],
+      "to": [
+        3,
+        9,
+        14
+      ],
+      "name": "left lower stile",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            9.75,
+            1.375,
+            10.0,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.125,
+            1.375,
+            10.375,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            10.5,
+            1.375,
+            11.75,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            11.875,
+            1.375,
+            13.125,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        11,
+        4
+      ],
+      "to": [
+        3,
+        16,
+        14
+      ],
+      "name": "left upper stile",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            13.25,
+            1.375,
+            13.5,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            13.625,
+            1.375,
+            13.875,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            14.0,
+            1.375,
+            15.25,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            3.0,
+            1.25,
+            3.625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        4,
+        4
+      ],
+      "to": [
+        15,
+        9,
+        14
+      ],
+      "name": "right lower stile",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            1.375,
+            3.0,
+            1.625,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            1.75,
+            3.0,
+            2.0,
+            3.625
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            2.125,
+            3.0,
+            3.375,
+            3.625
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            3.5,
+            3.0,
+            4.75,
+            3.625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        11,
+        4
+      ],
+      "to": [
+        15,
+        16,
+        14
+      ],
+      "name": "right upper stile",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            4.875,
+            3.0,
+            5.125,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.25,
+            3.0,
+            5.5,
+            3.625
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            5.625,
+            3.0,
+            6.875,
+            3.625
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            7.0,
+            3.0,
+            8.25,
+            3.625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        9,
+        4
+      ],
+      "to": [
+        15,
+        11,
+        14
+      ],
+      "name": "display shelf",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            8.375,
+            3.0,
+            10.125,
+            3.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.25,
+            3.0,
+            12.0,
+            3.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            12.125,
+            3.0,
+            13.375,
+            3.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            13.5,
+            3.0,
+            14.75,
+            3.25
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            3.75,
+            1.75,
+            5.0
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            1.875,
+            3.75,
+            3.625,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        4,
+        7
+      ],
+      "to": [
+        13,
+        7,
+        10
+      ],
+      "name": "bottle ochre",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            15.5,
+            3.75,
+            15.75,
+            4.125
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            5.375,
+            0.25,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            0.375,
+            5.375,
+            0.75,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            0.875,
+            5.375,
+            1.25,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            1.375,
+            5.375,
+            1.625,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        8
+      ],
+      "to": [
+        12,
+        8,
+        9
+      ],
+      "name": "stopper ochre",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            1.75,
+            5.375,
+            1.875,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            2.0,
+            5.375,
+            2.125,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            2.25,
+            5.375,
+            2.375,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            2.5,
+            5.375,
+            2.625,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            2.75,
+            5.375,
+            2.875,
+            5.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        4,
+        7
+      ],
+      "to": [
+        10,
+        7,
+        10
+      ],
+      "name": "bottle jade",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            3.0,
+            5.375,
+            3.25,
+            5.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            3.375,
+            5.375,
+            3.625,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            3.75,
+            5.375,
+            4.125,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            4.25,
+            5.375,
+            4.625,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            4.75,
+            5.375,
+            5.0,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        7,
+        8
+      ],
+      "to": [
+        9,
+        8,
+        9
+      ],
+      "name": "stopper jade",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            5.125,
+            5.375,
+            5.25,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.375,
+            5.375,
+            5.5,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            5.625,
+            5.375,
+            5.75,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            5.875,
+            5.375,
+            6.0,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            6.125,
+            5.375,
+            6.25,
+            5.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        7
+      ],
+      "to": [
+        7,
+        7,
+        10
+      ],
+      "name": "bottle orchid",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            6.375,
+            5.375,
+            6.625,
+            5.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            6.75,
+            5.375,
+            7.0,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            7.125,
+            5.375,
+            7.5,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            7.625,
+            5.375,
+            8.0,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            8.125,
+            5.375,
+            8.375,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        7,
+        8
+      ],
+      "to": [
+        6,
+        8,
+        9
+      ],
+      "name": "stopper orchid",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            8.5,
+            5.375,
+            8.625,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            8.75,
+            5.375,
+            8.875,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            9.0,
+            5.375,
+            9.125,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            9.25,
+            5.375,
+            9.375,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            9.5,
+            5.375,
+            9.625,
+            5.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        7
+      ],
+      "to": [
+        5,
+        7,
+        10
+      ],
+      "name": "bottle rose",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            9.75,
+            5.375,
+            10.0,
+            5.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.125,
+            5.375,
+            10.375,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            10.5,
+            5.375,
+            10.875,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            11.0,
+            5.375,
+            11.375,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            11.5,
+            5.375,
+            11.75,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        7,
+        8
+      ],
+      "to": [
+        4,
+        8,
+        9
+      ],
+      "name": "stopper rose",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            11.875,
+            5.375,
+            12.0,
+            5.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            12.125,
+            5.375,
+            12.25,
+            5.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            12.375,
+            5.375,
+            12.5,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            12.625,
+            5.375,
+            12.75,
+            5.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            12.875,
+            5.375,
+            13.0,
+            5.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        11,
+        7
+      ],
+      "to": [
+        13,
+        15,
+        10
+      ],
+      "name": "reel blue",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            13.125,
+            5.375,
+            13.375,
+            5.875
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            13.5,
+            5.375,
+            13.75,
+            5.875
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            13.875,
+            5.375,
+            14.25,
+            5.875
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            14.375,
+            5.375,
+            14.75,
+            5.875
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            14.875,
+            5.375,
+            15.125,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        11,
+        7
+      ],
+      "to": [
+        10,
+        15,
+        10
+      ],
+      "name": "reel jade",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            15.25,
+            5.375,
+            15.5,
+            5.875
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            15.625,
+            5.375,
+            15.875,
+            5.875
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            6.0,
+            0.375,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            0.5,
+            6.0,
+            0.875,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            1.0,
+            6.0,
+            1.25,
+            6.375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        11,
+        7
+      ],
+      "to": [
+        7,
+        15,
+        10
+      ],
+      "name": "reel red",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            1.375,
+            6.0,
+            1.625,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            1.75,
+            6.0,
+            2.0,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            2.125,
+            6.0,
+            2.5,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            2.625,
+            6.0,
+            3.0,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            3.125,
+            6.0,
+            3.375,
+            6.375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        11,
+        7
+      ],
+      "to": [
+        5,
+        15,
+        10
+      ],
+      "name": "reel rose",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            3.5,
+            6.0,
+            3.75,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            3.875,
+            6.0,
+            4.125,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            4.25,
+            6.0,
+            4.625,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            4.75,
+            6.0,
+            5.125,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            5.25,
+            6.0,
+            5.5,
+            6.375
+          ]
+        }
+      }
+    }
+  ]
+}

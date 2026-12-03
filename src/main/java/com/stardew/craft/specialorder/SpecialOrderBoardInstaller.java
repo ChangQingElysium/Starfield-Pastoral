@@ -23,6 +23,7 @@ public final class SpecialOrderBoardInstaller extends SavedData {
     public static final BlockPos TICKET_BOX_POS = BOARD_POS.west(2);
 
     private int placedVersion = 0;
+    private boolean pierreBoxInstalled;
 
     public SpecialOrderBoardInstaller() {
     }
@@ -41,12 +42,23 @@ public final class SpecialOrderBoardInstaller extends SavedData {
     }
 
     public void ensurePlaced(ServerLevel stardewLevel) {
-        if (placedVersion >= SITE_VERSION) {
-            return;
+        if (!ModDimensions.STARDEW_VALLEY.equals(stardewLevel.dimension())) return;
+        if (!pierreBoxInstalled) {
+            BlockPos pos = SpecialOrderDropBoxAnchor.PIERRE_BOX.min();
+            if (stardewLevel.getBlockState(pos.below()).is(ModBlocks.FLOORING_BLOCK.get())) {
+                if (stardewLevel.isEmptyBlock(pos)) {
+                    var crate = ModBlocks.SHOP_PACK_BOX.get().defaultBlockState()
+                            .setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+                    if (stardewLevel.setBlock(pos, crate, FLAGS)) {
+                        pierreBoxInstalled = true;
+                    }
+                } else {
+                    pierreBoxInstalled = true;
+                }
+                if (pierreBoxInstalled) setDirty();
+            }
         }
-        if (!ModDimensions.STARDEW_VALLEY.equals(stardewLevel.dimension())) {
-            return;
-        }
+        if (placedVersion >= SITE_VERSION) return;
 
         StardewCraft.LOGGER.info("[SPECIAL_ORDERS] Installing special orders board (version {} -> {})", placedVersion, SITE_VERSION);
         if (placeSite(stardewLevel, BOARD_POS)) {
@@ -93,12 +105,14 @@ public final class SpecialOrderBoardInstaller extends SavedData {
     @Nonnull
     public CompoundTag save(@Nonnull CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         tag.putInt("PlacedVersion", placedVersion);
+        tag.putBoolean("PierreBoxInstalled", pierreBoxInstalled);
         return tag;
     }
 
     private static SpecialOrderBoardInstaller load(CompoundTag tag, HolderLookup.Provider provider) {
         SpecialOrderBoardInstaller installer = new SpecialOrderBoardInstaller();
         installer.placedVersion = tag.getInt("PlacedVersion");
+        installer.pierreBoxInstalled = tag.getBoolean("PierreBoxInstalled");
         return installer;
     }
 

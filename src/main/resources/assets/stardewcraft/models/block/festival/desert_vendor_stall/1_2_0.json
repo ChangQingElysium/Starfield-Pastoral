@@ -1,0 +1,127 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/glass_particle"
+  },
+  "elements": [
+    {
+      "name": "0底托",
+      "from": [
+        2.0,
+        12.0,
+        2.0
+      ],
+      "to": [
+        6.0,
+        14.0,
+        6.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.0625,
+            12.40625,
+            9.1875,
+            12.46875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            9.21875,
+            12.40625,
+            9.34375,
+            12.46875
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.375,
+            12.40625,
+            9.5,
+            12.46875
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.53125,
+            12.40625,
+            9.65625,
+            12.46875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.6875,
+            12.40625,
+            9.8125,
+            12.53125
+          ]
+        }
+      }
+    },
+    {
+      "name": "0灯窗",
+      "from": [
+        2.0,
+        14.0,
+        2.0
+      ],
+      "to": [
+        6.0,
+        16.0,
+        6.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.84375,
+            12.46875,
+            9.96875,
+            12.53125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            10.0,
+            12.46875,
+            10.125,
+            12.53125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            10.15625,
+            12.46875,
+            10.28125,
+            12.53125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            10.3125,
+            12.46875,
+            10.4375,
+            12.53125
+          ]
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

@@ -1,31 +1,59 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "facing=north,part=main,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper",
       "y": 0
     },
-    "facing=north,part=extension": {
+    "facing=north,part=main,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_body",
+      "y": 0
+    },
+    "facing=north,part=extension,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper_extension"
     },
-    "facing=east,part=main": {
+    "facing=north,part=extension,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_extension"
+    },
+    "facing=east,part=main,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper",
       "y": 90
     },
-    "facing=east,part=extension": {
+    "facing=east,part=main,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_body",
+      "y": 90
+    },
+    "facing=east,part=extension,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper_extension"
     },
-    "facing=south,part=main": {
+    "facing=east,part=extension,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_extension"
+    },
+    "facing=south,part=main,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper",
       "y": 180
     },
-    "facing=south,part=extension": {
+    "facing=south,part=main,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_body",
+      "y": 180
+    },
+    "facing=south,part=extension,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper_extension"
     },
-    "facing=west,part=main": {
+    "facing=south,part=extension,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_extension"
+    },
+    "facing=west,part=main,open=false": {
       "model": "stardewcraft:block/ginger_island/hopper",
       "y": 270
     },
-    "facing=west,part=extension": {
+    "facing=west,part=main,open=true": {
+      "model": "stardewcraft:block/ginger_island/hopper_body",
+      "y": 270
+    },
+    "facing=west,part=extension,open=false": {
+      "model": "stardewcraft:block/ginger_island/hopper_extension"
+    },
+    "facing=west,part=extension,open=true": {
       "model": "stardewcraft:block/ginger_island/hopper_extension"
     }
   }

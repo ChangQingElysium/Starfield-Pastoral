@@ -1215,5 +1215,13 @@
         0.25
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:mine_shale_approach": 1
+      },
+      "model": "stardewcraft:item/elevator_danger_shale"
+    }
+  ]
 }

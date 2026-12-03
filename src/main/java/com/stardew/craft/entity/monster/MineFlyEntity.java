@@ -25,6 +25,7 @@ public final class MineFlyEntity extends StardewMonsterEntity {
     public static final double FLIGHT_LIFT=.8;
     private static final EntityDataAccessor<Long> BIRTH=SynchedEntityData.defineId(MineFlyEntity.class,EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> HIT=SynchedEntityData.defineId(MineFlyEntity.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> SOURCE_HARD=SynchedEntityData.defineId(MineFlyEntity.class,EntityDataSerializers.BOOLEAN);
     private final FlySteering steering=new FlySteering();
     private final MonsterFlightWander wander=new MonsterFlightWander();
     private double flightLift;
@@ -35,15 +36,23 @@ public final class MineFlyEntity extends StardewMonsterEntity {
     @Override protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level){return new MonsterFlightRoute(this,level);}
     private MonsterFlightRoute route(){return (MonsterFlightRoute)getNavigation();}
     @Override protected ResourceLocation definitionId(){return new ResourceLocation("stardewcraft:fly");}
+    public void useHardConstructor(){if(initialized())throw new IllegalStateException("Hard fly must be chosen before spawn");entityData.set(SOURCE_HARD,true);}
+    public boolean hardConstructor(){return entityData.get(SOURCE_HARD);}
     @Override protected void configureSpawn(MonsterDefinition d,MonsterSpawnContext c){var r=MonsterStatResolver.base(d,c,random);setInitialHealth(r.initialHealth());replaceCombatStats(r.combat());
+        if(hardConstructor()){
+            setSourceMaximumAndRefill(d.health()*3);
+            var stats=r.combat();
+            replaceCombatStats(com.stardew.craft.combat.MonsterStats.builder().damage(stats.getDamage()*2)
+                    .resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience()).build());
+        }
         steering.initialize(random);entityData.set(BIRTH,level().getGameTime());
         flightLift=.04;setPos(getX(),getY()+flightLift,getZ());MonsterFlightPlacement.ensureSpawnAir(this);}
-    @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(BIRTH,0L);this.entityData.define(HIT,-100L);}
+    @Override protected void defineSynchedData(){super.defineSynchedData();this.entityData.define(BIRTH,0L);this.entityData.define(HIT,-100L);this.entityData.define(SOURCE_HARD,false);}
     public double spawnTime(float p){return (level().getGameTime()-entityData.get(BIRTH)+p)/20.;}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public FlySteering steering(){return steering;}
     private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS.get())
-            &&(monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+            &&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
         if(isRemoved())return;
@@ -76,7 +85,7 @@ public final class MineFlyEntity extends StardewMonsterEntity {
     }
     private boolean outsideSourceMap(){
         if(monsterState().context().generation()==null)return false;
-        int floor=monsterState().context().floor();
+        var floor=monsterState().context().address();
         var layout=com.stardew.craft.mining.OrdinaryMineLayout.load((ServerLevel)level(),floor);
         var origin=layout.origin(floor);
         double x=getX()-origin.getX()-layout.tileX,z=getZ()-origin.getZ()-layout.tileZ;
@@ -93,6 +102,6 @@ public final class MineFlyEntity extends StardewMonsterEntity {
     @Override protected SoundEvent getHurtSound(DamageSource source){return ModSounds.MONSTER_BAT_HIT.get();}
     @Override protected SoundEvent getDeathSound(){return ModSounds.MONSTER_CRAB_DEATH.get();}
     @Override protected void onFinalDeath(DamageSource source){steering.stop();((ServerLevel)level()).sendParticles(new DustParticleOptions(new Vector3f(1,.41F,.71F),.65F),getX(),getY()+.4,getZ(),18,.22,.16,.22,.03);}
-    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);t.put("FlyFlight",steering.save());t.put("FlyWander",wander.save());t.putDouble("FlyLift",flightLift);t.putLong("FlyAge",level().getGameTime()-entityData.get(BIRTH));}
-    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);if(t.contains("FlyFlight"))steering.load(t.getCompound("FlyFlight"));wander.load(t.getCompound("FlyWander"));route().invalidate();flightLift=t.getDouble("FlyLift");entityData.set(BIRTH,level().getGameTime()-t.getLong("FlyAge"));setNoGravity(true);noPhysics=false;}
+    @Override public void addAdditionalSaveData(CompoundTag t){super.addAdditionalSaveData(t);if(hardConstructor())t.putBoolean("HardFly",true);t.put("FlyFlight",steering.save());t.put("FlyWander",wander.save());t.putDouble("FlyLift",flightLift);t.putLong("FlyAge",level().getGameTime()-entityData.get(BIRTH));}
+    @Override public void readAdditionalSaveData(CompoundTag t){super.readAdditionalSaveData(t);entityData.set(SOURCE_HARD,t.getBoolean("HardFly"));if(t.contains("FlyFlight"))steering.load(t.getCompound("FlyFlight"));wander.load(t.getCompound("FlyWander"));route().invalidate();flightLift=t.getDouble("FlyLift");entityData.set(BIRTH,level().getGameTime()-t.getLong("FlyAge"));setNoGravity(true);noPhysics=false;}
 }

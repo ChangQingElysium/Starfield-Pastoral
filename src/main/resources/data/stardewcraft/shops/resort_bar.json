@@ -1,0 +1,36 @@
+{
+  "legacy_id": "ResortBar",
+  "owner_npc": "Gus",
+  "owner_dialogue": "stardewcraft.shop.resort.gus_1",
+  "entries": [
+    {
+      "item": "stardewcraft:pina_colada",
+      "price": 600
+    },
+    {
+      "item": "stardewcraft:beer",
+      "price": 500
+    },
+    {
+      "item": "stardewcraft:pale_ale",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:mead",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:cranberry_candy",
+      "price": 400
+    },
+    {
+      "item": "stardewcraft:wine",
+      "price": 5000
+    },
+    {
+      "item": "recipe:stardewcraft:tropical_curry",
+      "price": 2000,
+      "stock": 1
+    }
+  ]
+}

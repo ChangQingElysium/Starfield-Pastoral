@@ -21,7 +21,7 @@ public final class TownDoorNetwork {
     private TownDoorNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        var registrar = event.registrar("town_native_2");
+        var registrar = event.registrar("town_native_5");
         // The registrar already dispatches on the game thread. A second enqueue reorders moves.
         registrar.playToServer(Cross.TYPE, Cross.CODEC, (payload, context) -> {
             if (context.player() instanceof ServerPlayer player) TownDoorRuntime.cross(player, payload);
@@ -65,13 +65,16 @@ public final class TownDoorNetwork {
     }
 
     public record Cross(int sequence, int doorId, int revision, boolean entering,
-                        Vec3 before, Vec3 after) implements CustomPacketPayload {
+                        Vec3 before, Vec3 after, boolean needsPositionSync) implements CustomPacketPayload {
+        public Cross(int sequence, int doorId, int revision, boolean entering, Vec3 before, Vec3 after) {
+            this(sequence, doorId, revision, entering, before, after, false);
+        }
         public static final Type<Cross> TYPE = TownDoorNetwork.type("town_door_cross");
         public static final StreamCodec<FriendlyByteBuf, Cross> CODEC = StreamCodec.of((buf, p) -> {
             buf.writeVarInt(p.sequence); buf.writeVarInt(p.doorId); buf.writeVarInt(p.revision); buf.writeBoolean(p.entering);
-            com.stardew.craft.port.PortCodecs.writeVec3(buf, p.before); com.stardew.craft.port.PortCodecs.writeVec3(buf, p.after);
+            com.stardew.craft.port.PortCodecs.writeVec3(buf, p.before); com.stardew.craft.port.PortCodecs.writeVec3(buf, p.after); buf.writeBoolean(p.needsPositionSync);
         }, buf -> new Cross(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
-                com.stardew.craft.port.PortCodecs.readVec3(buf), com.stardew.craft.port.PortCodecs.readVec3(buf)));
+                com.stardew.craft.port.PortCodecs.readVec3(buf), com.stardew.craft.port.PortCodecs.readVec3(buf), buf.readBoolean()));
         @Override public Type<Cross> type() { return TYPE; }
     }
 
@@ -87,11 +90,18 @@ public final class TownDoorNetwork {
         com.stardew.craft.port.PortCodecs.writeVec3(buf, connection.outside());
         com.stardew.craft.port.PortCodecs.writeVec3(buf, connection.inside());
         buf.writeDouble(connection.width());
-        buf.writeByte(connection.outsideDirectionZ());
-        buf.writeByte(connection.insideDirectionZ());
+        buf.writeByte(connection.outsideSign());
+        buf.writeByte(connection.insideSign());
+        buf.writeDouble(connection.height());
+        buf.writeByte((connection.turns() << 1) | (connection.eastWest() ? 1 : 0));
     }
 
     private static DoorConnection readConnection(FriendlyByteBuf buf) {
-        return new DoorConnection(com.stardew.craft.port.PortCodecs.readVec3(buf), com.stardew.craft.port.PortCodecs.readVec3(buf), buf.readDouble(), buf.readByte(), buf.readByte());
+        Vec3 outside = com.stardew.craft.port.PortCodecs.readVec3(buf), inside = com.stardew.craft.port.PortCodecs.readVec3(buf);
+        double width = buf.readDouble();
+        int outsideSign = buf.readByte(), insideSign = buf.readByte();
+        double height = buf.readDouble();
+        int orientation = buf.readUnsignedByte();
+        return new DoorConnection(outside, inside, width, outsideSign, insideSign, height, (orientation & 1) != 0, orientation >> 1);
     }
 }

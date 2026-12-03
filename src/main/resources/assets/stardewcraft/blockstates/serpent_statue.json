@@ -1,0 +1,121 @@
+{
+  "variants": {
+    "cell=0,facing=north,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_0",
+      "y": 0
+    },
+    "cell=0,facing=east,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_0",
+      "y": 90
+    },
+    "cell=0,facing=south,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_0",
+      "y": 180
+    },
+    "cell=0,facing=west,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_0",
+      "y": 270
+    },
+    "cell=1,facing=north,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_1",
+      "y": 0
+    },
+    "cell=1,facing=east,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_1",
+      "y": 90
+    },
+    "cell=1,facing=south,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_1",
+      "y": 180
+    },
+    "cell=1,facing=west,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_1",
+      "y": 270
+    },
+    "cell=2,facing=north,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_2",
+      "y": 0
+    },
+    "cell=2,facing=east,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_2",
+      "y": 90
+    },
+    "cell=2,facing=south,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_2",
+      "y": 180
+    },
+    "cell=2,facing=west,violet=false": {
+      "model": "stardewcraft:block/cinema/serpent_statue/green_2",
+      "y": 270
+    },
+    "cell=0,facing=north,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_0",
+      "y": 0
+    },
+    "cell=0,facing=east,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_0",
+      "y": 90
+    },
+    "cell=0,facing=south,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_0",
+      "y": 180
+    },
+    "cell=0,facing=west,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_0",
+      "y": 270
+    },
+    "cell=1,facing=north,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_1",
+      "y": 0
+    },
+    "cell=1,facing=east,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_1",
+      "y": 90
+    },
+    "cell=1,facing=south,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_1",
+      "y": 180
+    },
+    "cell=1,facing=west,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_1",
+      "y": 270
+    },
+    "cell=2,facing=north,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_2",
+      "y": 0
+    },
+    "cell=2,facing=east,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_2",
+      "y": 90
+    },
+    "cell=2,facing=south,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_2",
+      "y": 180
+    },
+    "cell=2,facing=west,violet=true": {
+      "model": "stardewcraft:block/cinema/serpent_statue/purple_2",
+      "y": 270
+    },
+    "cell=3": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=4": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=5": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=6": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=7": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=8": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    },
+    "cell=9": {
+      "model": "stardewcraft:block/cinema/serpent_statue/unused"
+    }
+  }
+}

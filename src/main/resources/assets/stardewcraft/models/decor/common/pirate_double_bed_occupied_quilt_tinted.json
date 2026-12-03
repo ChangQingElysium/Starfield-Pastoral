@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/pirate_double_bed_occupied_quilt",
+  "textures": {
+    "fabric_default": "stardewcraft:block/decor/common/pirate_double_bed_tint"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "source_name": "Stick Bug",
+  "family": "rock_crab",
+  "health": 700,
+  "damage": 20,
+  "resilience": 1,
+  "miss_chance": 0,
+  "experience": 4,
+  "mine_monster": true,
+  "drops": []
+}

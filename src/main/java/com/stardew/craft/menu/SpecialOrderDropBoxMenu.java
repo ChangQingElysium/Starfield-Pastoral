@@ -2,6 +2,7 @@ package com.stardew.craft.menu;
 
 import com.stardew.craft.specialorder.SpecialOrderDropBoxAnchor;
 import com.stardew.craft.specialorder.SpecialOrderManager;
+import com.stardew.craft.specialorder.QiChallengeOrders;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -22,21 +23,28 @@ public class SpecialOrderDropBoxMenu extends AbstractContainerMenu {
     private final Container container;
     @Nullable
     private final SpecialOrderDropBoxAnchor anchor;
+    @Nullable
+    private final QiChallengeOrders.DonationSession qiSession;
     private boolean committed;
 
     public SpecialOrderDropBoxMenu(int containerId, Inventory playerInventory) {
-        this(containerId, playerInventory, new SimpleContainer(DROPBOX_SIZE), null);
+        this(containerId, playerInventory, null, null);
     }
 
     public SpecialOrderDropBoxMenu(int containerId, Inventory playerInventory, SpecialOrderDropBoxAnchor anchor) {
-        this(containerId, playerInventory, new SimpleContainer(DROPBOX_SIZE), anchor);
+        this(containerId, playerInventory, anchor, null);
     }
 
-    private SpecialOrderDropBoxMenu(int containerId, Inventory playerInventory, Container container,
-                                    @Nullable SpecialOrderDropBoxAnchor anchor) {
+    public SpecialOrderDropBoxMenu(int containerId, Inventory playerInventory, QiChallengeOrders.DonationSession session) {
+        this(containerId, playerInventory, null, session);
+    }
+
+    private SpecialOrderDropBoxMenu(int containerId, Inventory playerInventory, @Nullable SpecialOrderDropBoxAnchor anchor,
+                                    @Nullable QiChallengeOrders.DonationSession qiSession) {
         super(ModMenuTypes.SPECIAL_ORDER_DROPBOX.get(), containerId);
-        this.container = container;
+        this.container = new SimpleContainer(DROPBOX_SIZE);
         this.anchor = anchor;
+        this.qiSession = qiSession;
 
         checkContainerSize(container, DROPBOX_SIZE);
         container.startOpen(playerInventory.player);
@@ -68,6 +76,9 @@ public class SpecialOrderDropBoxMenu extends AbstractContainerMenu {
     private boolean mayDonate(Player player, ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
+        }
+        if (qiSession != null && player instanceof ServerPlayer serverPlayer) {
+            return qiSession.mayPlace(serverPlayer, stack);
         }
         if (anchor == null) {
             return true;
@@ -108,15 +119,19 @@ public class SpecialOrderDropBoxMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return true;
+        return qiSession == null || !(player instanceof ServerPlayer serverPlayer) || qiSession.stillValid(serverPlayer);
     }
 
     @Override
     public void removed(Player player) {
         super.removed(player);
-        if (!committed && anchor != null && player instanceof ServerPlayer serverPlayer) {
+        if (!committed && player instanceof ServerPlayer serverPlayer) {
             committed = true;
-            SpecialOrderManager.confirmDropBoxDonations(serverPlayer, anchor, container);
+            if (qiSession != null) {
+                qiSession.commit(serverPlayer, container);
+            } else if (anchor != null) {
+                SpecialOrderManager.confirmDropBoxDonations(serverPlayer, anchor, container);
+            }
         }
         clearContainer(player, container);
         container.stopOpen(player);

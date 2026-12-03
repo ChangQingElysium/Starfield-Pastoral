@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source_name": "Magma Duggy",
+  "family": "duggy",
+  "health": 380,
+  "damage": 16,
+  "resilience": 0,
+  "miss_chance": 0,
+  "experience": 18,
+  "mine_monster": true,
+  "drops": [
+    {
+      "item": "stardewcraft:taro_tuber",
+      "chance": 0.5
+    },
+    {
+      "item": "stardewcraft:taro_tuber",
+      "chance": 0.5
+    },
+    {
+      "item": "stardewcraft:mega_bomb",
+      "chance": 0.4
+    },
+    {
+      "item": "stardewcraft:cinder_shard",
+      "chance": 0.4
+    },
+    {
+      "item": "stardewcraft:cinder_shard",
+      "chance": 0.15
+    }
+  ]
+}

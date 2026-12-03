@@ -1,6 +1,11 @@
 {
-	"parent": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
-	"textures": {
-		"particle": "stardewcraft:block/decor/wall_decor/common/wall_kitchen_cabinet"
-	}
+  "parent": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:decor/wall_decor/common/wall_kitchen_cabinet_bowls"
+    }
+  ]
 }

@@ -16,6 +16,8 @@
     "Morris_CommunityDevelopmentForm":                    "stardewcraft.npc.morris.cd_form_offer",
     "Morris_JojaCDConfirm":                               "stardewcraft.npc.morris.cd_confirm",
     "Morris_StillProcessingOrder":                        "stardewcraft.npc.morris.processing",
+    "Morris_BuyMovieTheater":                             "stardewcraft.npc.morris.theater_offer",
+    "Morris_TheaterBought":                               "stardewcraft.npc.morris.theater_bought",
     "Morris_NoMoreCD":                                    "stardewcraft.npc.morris.no_more_cd"
   }
 }

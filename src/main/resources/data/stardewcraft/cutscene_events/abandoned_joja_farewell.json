@@ -1,0 +1,345 @@
+{
+  "id": "abandoned_joja_farewell",
+  "legacy_ids": [
+    "192393"
+  ],
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": true,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lost_junimo_stage",
+      "stage": "room"
+    },
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 110.65,
+      "y": -39.8,
+      "z": -19.3,
+      "yaw": 148,
+      "pitch": 18,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_COMMUNITY_CENTER"
+    },
+    {
+      "cmd": "spawn_entity",
+      "entity_type": "junimo",
+      "tag": "lost_junimo",
+      "x": 108.5,
+      "y": -41,
+      "z": -22.5,
+      "color": 16107593,
+      "facing": -27
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 15
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "jump",
+      "actor": "lost_junimo",
+      "visual_height": 0.34,
+      "sound": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 54
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:junimo_meep1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:junimo_meep1"
+    },
+    {
+      "cmd": "jump",
+      "actor": "lost_junimo",
+      "visual_height": 0.34,
+      "sound": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 54
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "lost_junimo_stage",
+      "stage": "spotlight"
+    },
+    {
+      "cmd": "camera",
+      "x": 109.15,
+      "y": -40,
+      "z": -20.65,
+      "yaw": 161,
+      "pitch": 13,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:junimo_meep1"
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "event.abandoned_joja.farewell.1"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:junimo_meep1"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "event.abandoned_joja.farewell.2"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "jump",
+      "actor": "lost_junimo",
+      "visual_height": 0.34,
+      "sound": false
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:junimo_meep1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 100
+    },
+    {
+      "cmd": "screen_flash",
+      "ticks": 5,
+      "white": true
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "lost_junimo"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:wand"
+    },
+    {
+      "cmd": "lost_junimo_stage",
+      "stage": "stars"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 80
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 3
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 3
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 7
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 5
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 3
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 3
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 3
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 7
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:boulder_crack"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "event.abandoned_joja.farewell.3"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 21
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

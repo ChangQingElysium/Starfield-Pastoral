@@ -99,7 +99,7 @@ public final class NativeBugRenderer extends EntityRenderer<MineBugEntity> {
     private static ResourceLocation texture(String variant) {
         return new ResourceLocation(StardewCraft.MODID, "textures/entity/monster_native/" + variant + ".png");
     }
-    @Override public ResourceLocation getTextureLocation(MineBugEntity entity) { return texture(entity.variant()); }
+    @Override public ResourceLocation getTextureLocation(MineBugEntity entity) { return texture(entity.assassin()?"assassin_bug":entity.variant()); }
     @Override public void render(MineBugEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
         var model = loaded.get(entity.variant());
@@ -116,7 +116,9 @@ public final class NativeBugRenderer extends EntityRenderer<MineBugEntity> {
         stack.scale(scale,scale,scale);
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
         for (boolean translucent : new boolean[]{false,true}) {
-            var consumer = buffers.getBuffer(translucent?(entity.armored()?NativeBugRenderTypes.ARMORED_MEMBRANE:NativeBugRenderTypes.MEMBRANE):RenderType.entityCutout(getTextureLocation(entity)));
+            RenderType membrane = entity.assassin() ? NativeBugRenderTypes.ASSASSIN_MEMBRANE
+                    : entity.armored() ? NativeBugRenderTypes.ARMORED_MEMBRANE : NativeBugRenderTypes.MEMBRANE;
+            var consumer = buffers.getBuffer(translucent ? membrane : RenderType.entityCutout(getTextureLocation(entity)));
             for (var quad : model.quads()) {
                 if(quad.translucent()!=translucent)continue;
                 normal.set(quad.normal());

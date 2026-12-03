@@ -3,16 +3,23 @@ package com.stardew.craft.cutscene.command;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 
 /**
- * Marks the event as skippable from this point onward.
+ * Changes the live skip gate at this point in the script.
  */
 public class SkippableCommand implements EventCommand {
 
-    private boolean done = false;
+    private final boolean enabled;
+
+    public SkippableCommand() {
+        this(true);
+    }
+
+    public SkippableCommand(boolean enabled) {
+        this.enabled = enabled;
+    }
 
     @Override
     public void start(EventPlayer player) {
-        player.setSkippable(true);
-        done = true;
+        player.setSkippable(enabled);
     }
 
     @Override
@@ -20,6 +27,6 @@ public class SkippableCommand implements EventCommand {
 
     @Override
     public boolean isComplete() {
-        return done;
+        return true;
     }
 }

@@ -1,0 +1,68 @@
+{
+  "textures": {
+    "particle": "stardewcraft:block/mine/challenge_shrine/particle",
+    "stone": "stardewcraft:block/mine/challenge_shrine/stone",
+    "flame": "stardewcraft:block/mine/challenge_shrine/blue_fire"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        14,
+        2,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#stone",
+          "uv": [
+            1.875,
+            1.625,
+            2.75,
+            1.75
+          ]
+        },
+        "south": {
+          "texture": "#stone",
+          "uv": [
+            2.8125,
+            1.625,
+            3.6875,
+            1.75
+          ]
+        },
+        "east": {
+          "texture": "#stone",
+          "uv": [
+            3.75,
+            1.625,
+            4.375,
+            1.75
+          ]
+        },
+        "west": {
+          "texture": "#stone",
+          "uv": [
+            4.4375,
+            1.625,
+            5.0625,
+            1.75
+          ]
+        },
+        "up": {
+          "texture": "#stone",
+          "uv": [
+            5.125,
+            1.625,
+            6.0,
+            2.25
+          ]
+        }
+      }
+    }
+  ]
+}

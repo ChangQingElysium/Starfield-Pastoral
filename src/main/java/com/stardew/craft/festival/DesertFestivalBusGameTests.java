@@ -87,14 +87,27 @@ public final class DesertFestivalBusGameTests {
                 if (legacy.block(x, y, z).isAir()) continue;
                 var local = DesertFestivalBusLayout.LEGACY_ORIGIN.offset(x, y, z).subtract(definition.origin());
                 var current = snapshot.block(local.getX(), local.getY(), local.getZ());
-                h.assertTrue(current.isAir() || current.is(bus), "Retired bus material remains in the festival template");
+                h.assertTrue(current.is(Blocks.STRUCTURE_VOID) || current.is(bus), "Retired bus material remains in the festival template");
             }
         for (BlockPos pos : List.of(DesertConstants.ARRIVAL_OFFSET, DesertConstants.ARRIVAL_OFFSET.above())) {
             var local = pos.subtract(definition.origin());
-            h.assertTrue(snapshot.block(local.getX(), local.getY(), local.getZ()).isAir(), "Bus arrival obstructed by the new model");
+            var landing = snapshot.block(local.getX(), local.getY(), local.getZ());
+            h.assertTrue(landing.is(Blocks.STRUCTURE_VOID) || landing.getCollisionShape(h.getLevel(), pos).isEmpty(),
+                    "Desert template obstructs the bus landing: " + landing);
         }
+        for (var foot : List.of(new BlockPos(-201, 64, -200), new BlockPos(-198, 64, -205),
+                new BlockPos(-195, 64, -200), new BlockPos(-247, 64, -215), new BlockPos(-251, 64, -143))) {
+            var local = foot.subtract(definition.origin());
+            for (int dy = 0; dy < 3; dy++) {
+                h.assertTrue(snapshot.block(local.getX(), local.getY() + dy, local.getZ()).is(Blocks.STRUCTURE_VOID),
+                        "Festival replaced a permanent pillar or doorway at " + foot.above(dy));
+            }
+        }
+        var can = com.stardew.craft.festival.desert.DesertFestivalMap.tile(33, 8).subtract(definition.origin());
+        h.assertTrue(snapshot.block(can.getX(), can.getY(), can.getZ()).is(ModBlocks.TRASH_BIN.get()),
+                "The DesertFestival garbage action has no usable bin");
         var planter = new BlockPos(-227, 64, -183).subtract(definition.origin());
-        h.assertTrue(snapshot.block(planter.getX(), planter.getY(), planter.getZ()).is(Blocks.SPRUCE_TRAPDOOR), "Bus update removed adjacent planter");
+        h.assertTrue(snapshot.block(planter.getX(), planter.getY(), planter.getZ()).is(Blocks.STRUCTURE_VOID), "Festival replaces the adjacent native parcel");
         h.succeed();
     }
 
@@ -153,8 +166,12 @@ public final class DesertFestivalBusGameTests {
             worldOverlay.begin(persisted.festivalId(), persisted.year(), persisted.season(), persisted.day(), persisted.phase());
             worldOverlay.setRuntimePatch(persisted.runtimePatch());
             var backup = worldOverlay.save();
-            h.assertTrue(FestivalMapOverlayManager.beginApply(level, FestivalRegistry.get("DesertFestival").orElseThrow(), 1, 0, 15),
+            var definition = FestivalRegistry.get("DesertFestival").orElseThrow();
+            var today = FestivalWorldData.get(level).getOrCreateSession(definition, 1, 0, 16);
+            h.assertTrue(FestivalMapOverlayManager.beginApply(level, definition, 1, 0, 16),
                     "Already-applied saved overlay could not resume");
+            h.assertTrue(FestivalWorldData.get(level).getSession(definition.id()).orElseThrow() == today,
+                    "The overlay backup replaced the current day's festival session");
             h.assertTrue(backup.equals(worldOverlay.save()), "Repair rewrote the persisted original map backup");
             h.assertTrue(DesertFestivalBusLayout.repair(level), "Repaired bus is not idempotent");
             h.assertTrue(level.getBlockEntity(DesertFestivalBusLayout.BUS_ANCHOR) instanceof ParkedVehicleBlockEntity, "Missing native bus renderer");

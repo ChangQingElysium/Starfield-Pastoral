@@ -183,7 +183,8 @@ public final class OfflineFarmCatchUp {
             if (!level.isLoaded(pos)) continue;
 
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof com.stardew.craft.block.tree.WildTreeSaplingBlock)) {
+            if (!(state.getBlock() instanceof com.stardew.craft.block.tree.WildTreeSaplingBlock
+                    || state.getBlock() instanceof com.stardew.craft.block.tree.MushroomTreeSaplingBlock)) {
                 continue;
             }
             treeMgr.growBy(level, pos, daysMissed);

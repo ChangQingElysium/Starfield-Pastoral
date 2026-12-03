@@ -10,6 +10,12 @@ public interface UtilityAutomationAccess {
 
     ItemStack insertAutomation(ItemStack stack, boolean simulate);
 
+    /** Attempt one input on bin close or collection. Supplementary ingredients come from this bin. */
+    default ItemStack insertFromIslandHopper(ItemStack stack, net.minecraft.world.Container bin,
+                                            net.minecraft.server.level.ServerPlayer player) {
+        return insertAutomation(stack, false);
+    }
+
     ItemStack extractAutomation(int amount, boolean simulate);
 
     default boolean isAutomationReady() {

@@ -33,8 +33,14 @@ public class GroundItemCommand implements EventCommand {
     private final double z;
     private final float scale;
     private final float yaw;
+    private final int customModelData;
 
     public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw) {
+        this(id, itemId, x, y, z, scale, yaw, 0);
+    }
+
+    public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw, int customModelData) {
+        this.customModelData = customModelData;
         this.id = id;
         this.itemId = itemId;
         this.x = x;
@@ -53,7 +59,7 @@ public class GroundItemCommand implements EventCommand {
         }
 
         Display.ItemDisplay display = createClientDisplay(
-                level, id, itemId, x, y, z, scale, yaw);
+                level, id, itemId, x, y, z, scale, yaw, customModelData);
         if (display != null) {
             ACTIVE_DISPLAYS.add(display);
         }
@@ -69,6 +75,11 @@ public class GroundItemCommand implements EventCommand {
             float scale,
             float yaw
     ) {
+        return createClientDisplay(level, id, itemId, x, y, z, scale, yaw, 0);
+    }
+
+    private static Display.ItemDisplay createClientDisplay(ClientLevel level, String id, String itemId,
+            double x, double y, double z, float scale, float yaw, int customModelData) {
         ResourceLocation loc = new ResourceLocation(itemId);
         Item item = BuiltInRegistries.ITEM.get(loc);
         if (item == net.minecraft.world.item.Items.AIR) {
@@ -96,7 +107,9 @@ public class GroundItemCommand implements EventCommand {
         }
 
         // Assign the stack directly so the display never depends on a version-specific item tag.
-        display.getSlot(0).set(new ItemStack(item));
+        var stack = new ItemStack(item);
+        if (customModelData != 0) stack.getOrCreateTag().putInt("CustomModelData", customModelData);
+        display.getSlot(0).set(stack);
         int fakeId = -(("grounditem_" + id).hashCode() & 0x7FFFFFFF) - 1;
         display.setId(fakeId);
         level.putNonPlayerEntity(display.getId(), display); // PORT(1.20.1): 1.21 ClientLevel#addEntity(entity)
@@ -120,6 +133,15 @@ public class GroundItemCommand implements EventCommand {
     @Override
     public void onSkip(EventPlayer player) {
         start(player);
+    }
+
+    public static void remove(String id) {
+        int entityId = -(("grounditem_" + id).hashCode() & 0x7FFFFFFF) - 1;
+        ACTIVE_DISPLAYS.removeIf(display -> {
+            if (display.getId() != entityId) return false;
+            display.discard();
+            return true;
+        });
     }
 
     public static void clearAll() {

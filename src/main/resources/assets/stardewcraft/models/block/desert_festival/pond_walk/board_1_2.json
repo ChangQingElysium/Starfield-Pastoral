@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/desert_festival/pond_walk/board_1_2",
+    "side": "stardewcraft:block/terrain/sand/spring/sand",
+    "bottom": "stardewcraft:block/terrain/sand/spring/sand",
+    "particle": "stardewcraft:block/desert_festival/pond_walk/wood_particle"
+  }
+}

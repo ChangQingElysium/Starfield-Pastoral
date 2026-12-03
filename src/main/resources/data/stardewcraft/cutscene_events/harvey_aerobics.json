@@ -1,0 +1,194 @@
+{
+  "id": "harvey_aerobics",
+  "legacy_ids": ["58"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "seedshop",
+    "area_min": [16, 35, -44],
+    "area_max": [60, 40, -7],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "harvey_aerobics"},
+    {"type": "friendship", "npc": "harvey", "min": 1500},
+    {"type": "time", "min": 1100, "max": 1500}
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 51.5, "y": 36, "z": -14.5, "relative": false, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 42.5, "y": 36, "z": -22.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "marnie", "npc_id": "marnie", "x": 42.5, "y": 36, "z": -20.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": 42.5, "y": 36, "z": -18.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "robin", "npc_id": "robin", "x": 40.5, "y": 36, "z": -20.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "pam", "npc_id": "pam", "x": 40.5, "y": 36, "z": -18.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "caroline", "npc_id": "caroline", "x": 41.5, "y": 36, "z": -16.5, "relative": false, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "jodi", "npc_id": "jodi", "x": 38.5, "y": 36, "z": -18.5, "relative": false, "facing": 0},
+    {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "x": 38.5, "y": 36, "z": -20.5, "relative": false, "facing": 0},
+    {"cmd": "set_actor_outfit", "actor": "harvey", "outfit": "aerobics"},
+    {"cmd": "animate", "actor": "harvey", "anim": "aerobics_ready", "loop": true},
+    {"cmd": "camera", "x": 40.68, "y": 37.94, "z": -25.62, "yaw": -5.49, "pitch": 23.19, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_AEROBICS"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {
+      "cmd": "aerobics_class",
+      "beats": [
+        {
+          "tick": 0,
+          "faces": {"harvey": 180}
+        },
+        {
+          "tick": 10,
+          "faces": {"caroline": -90}
+        },
+        {
+          "tick": 20,
+          "faces": {"harvey": -90, "marnie": -90, "leah": -90, "jodi": -90, "pam": -90, "robin": -90, "emily": -90},
+          "flash": true
+        },
+        {
+          "tick": 30,
+          "faces": {"leah": 90, "jodi": 90, "caroline": 90}
+        },
+        {
+          "tick": 40,
+          "faces": {"harvey": 90, "marnie": 90, "pam": 90, "robin": 90, "emily": 90}
+        },
+        {
+          "tick": 50,
+          "faces": {"caroline": 180}
+        },
+        {
+          "tick": 60,
+          "faces": {"leah": 0, "jodi": 0, "marnie": 0, "pam": 0, "robin": 0, "emily": 0}
+        },
+        {
+          "tick": 66,
+          "faces": {"harvey": 180}
+        },
+        {
+          "tick": 80,
+          "faces": {"caroline": -90}
+        },
+        {
+          "tick": 90,
+          "faces": {"leah": -90, "jodi": -90, "marnie": -90, "pam": -90, "robin": -90, "emily": -90}
+        },
+        {
+          "tick": 97,
+          "faces": {"harvey": -90}
+        },
+        {
+          "tick": 100,
+          "faces": {"caroline": 90}
+        },
+        {
+          "tick": 110,
+          "faces": {"leah": 90, "jodi": 90, "harvey": 90, "marnie": 90, "pam": 90, "robin": 90, "emily": 90}
+        },
+        {
+          "tick": 120,
+          "faces": {"caroline": 180}
+        },
+        {
+          "tick": 130,
+          "faces": {"leah": 0, "jodi": 0, "marnie": 0, "pam": 0, "robin": 0, "emily": 0, "harvey": 180}
+        },
+        {
+          "tick": 140,
+          "faces": {"marnie": 0, "pam": 0, "robin": 0, "emily": 0, "harvey": 180, "caroline": 0}
+        },
+        {
+          "tick": 160,
+          "faces": {"leah": 90, "jodi": 90, "marnie": 90, "pam": 90, "robin": 90, "emily": 90, "harvey": 90, "caroline": 90}
+        },
+        {
+          "tick": 180,
+          "faces": {"leah": 180, "jodi": 180, "marnie": 180, "pam": 180, "robin": 180, "emily": 180, "harvey": 0, "caroline": 180}
+        },
+        {
+          "tick": 200,
+          "faces": {"leah": -90, "jodi": -90, "marnie": -90, "pam": -90, "robin": -90, "emily": -90, "harvey": -90, "caroline": -90}
+        },
+        {
+          "tick": 220,
+          "faces": {"leah": 0, "jodi": 0, "marnie": 0, "pam": 0, "robin": 0, "emily": 0, "harvey": 180, "caroline": 0}
+        },
+        {
+          "tick": 230,
+          "faces": {"marnie": 0, "pam": 0, "robin": 0, "emily": 0, "harvey": 180, "caroline": 0}
+        },
+        {
+          "tick": 250,
+          "faces": {"leah": 90, "jodi": 90, "marnie": 90, "pam": 90, "robin": 90, "emily": 90, "harvey": 90, "caroline": 90}
+        },
+        {
+          "tick": 270,
+          "faces": {"leah": 180, "jodi": 180, "marnie": 180, "pam": 180, "robin": 180, "emily": 180, "harvey": 0, "caroline": 180}
+        },
+        {
+          "tick": 290,
+          "faces": {"leah": -90, "jodi": -90, "marnie": -90, "pam": -90, "robin": -90, "emily": -90, "harvey": -90, "caroline": -90}
+        },
+        {
+          "tick": 310,
+          "faces": {"leah": 0, "jodi": 0, "marnie": 0, "pam": 0, "robin": 0, "emily": 0, "harvey": 180, "caroline": 180},
+          "flash": true
+        }
+      ],
+      "ticks": 350
+    },
+    {"cmd": "animate", "actor": "harvey", "anim": "aerobics_winded", "loop": true},
+    {"cmd": "speak", "npc_id": "caroline", "text": "event.harvey_aerobics.class_end"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_aerobics.breath"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "pam", "x": 41.5, "y": 36, "z": -18.5, "relative": false, "speed": 0.105}, {"cmd": "face_actor", "actor": "jodi", "yaw": 180}, {"cmd": "face_actor", "actor": "emily", "yaw": 90}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "fake_player", "x": 48.5, "y": 36, "z": -14.5, "relative": false, "speed": 0.105}, {"cmd": "camera", "x": 45.13, "y": 37.06, "z": -17.23, "yaw": 145.46, "pitch": 21.2, "ticks": 60, "relative": false}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "robin", "yaw": -90}, {"cmd": "face_actor", "actor": "marnie", "yaw": 90}]},
+    {"cmd": "animate", "actor": "harvey", "anim": "aerobics_ready", "loop": true},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 45.5, "y": 36, "z": -22.5, "relative": false, "speed": 0.105},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "harvey", "x": 45.5, "y": 36, "z": -14.5, "relative": false, "speed": 0.105}, {"cmd": "camera", "x": 44.35, "y": 36.42, "z": -16.18, "yaw": -54.76, "pitch": 15.17, "ticks": 75, "relative": false}]},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "emote", "actor": "harvey", "emote": "exclamation"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_aerobics.embarrassed"},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 47.5, "y": 36, "z": -14.5, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "harvey"},
+    {"cmd": "camera", "x": 47.94, "y": 36.26, "z": -16.0, "yaw": -1.9, "pitch": 18.99, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_aerobics.health"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "harvey", "yaw": 90},
+    {"cmd": "face_actor", "actor": "harvey", "yaw": -90},
+    {
+      "cmd": "question",
+      "npc_id": "harvey",
+      "text": "event.harvey_aerobics.promise",
+      "choices": [
+        {
+          "text": "event.harvey_aerobics.keep",
+          "commands": [
+            {"cmd": "add_friendship", "npc": "harvey", "points": 20},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_aerobics1"}
+          ]
+        },
+        {
+          "text": "event.harvey_aerobics.refuse",
+          "commands": [
+            {"cmd": "add_friendship", "npc": "harvey", "points": -50},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_aerobics2"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "queue_npc_dialogue", "npc": "harvey", "text": "event.harvey_aerobics.after"},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

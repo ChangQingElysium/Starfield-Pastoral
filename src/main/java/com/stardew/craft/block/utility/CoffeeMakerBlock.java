@@ -12,10 +12,11 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class CoffeeMakerBlock extends AbstractTwoBlockUtilityBlock<CoffeeMakerBlockEntity> {
     public CoffeeMakerBlock(Properties properties) {
-        super(properties,
-            "stardewcraft:block/utility/coffee_maker",
-            "stardewcraft:block/utility/coffee_maker_extension",
-            Direction.SOUTH);
+        this(properties, "stardewcraft:block/utility/coffee_maker");
+    }
+
+    protected CoffeeMakerBlock(Properties properties, String model) {
+        super(properties, model, model + "_extension", Direction.SOUTH);
     }
 
     @Override

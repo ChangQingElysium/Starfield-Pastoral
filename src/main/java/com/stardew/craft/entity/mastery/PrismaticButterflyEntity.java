@@ -83,6 +83,26 @@ public class PrismaticButterflyEntity extends Entity {
         return entity;
     }
 
+    public static PrismaticButterflyEntity createFestivalVisual(Level level, double x, double y, double z) {
+        var entity = createBlessingVisual(level,x,y,z);
+        var r=entity.random;
+        int base=(r.nextBoolean()?128:148)+4*r.nextInt(3);
+        if (r.nextDouble()<.05) base=169+4*r.nextInt(2);
+        if (r.nextDouble()<.01) base=480+4*r.nextInt(2);
+        entity.entityData.set(BASE_FRAME,base);
+        entity.festivalOrigin=entity.position();
+        return entity;
+    }
+
+    private Vec3 festivalOrigin;
+
+    public boolean isFestivalVisual() { return festivalOrigin != null; }
+
+    public int festivalFrame() {
+        int phase=Math.floorMod(tickCount+getId(),16);
+        return getBaseFrame() + (phase<2?1:phase<4?2:phase<6?3:phase<8?2:phase<10?1:0);
+    }
+
     public static PrismaticButterflyEntity createPowderVisual(Level level, double x, double y, double z) {
         PrismaticButterflyEntity entity = new PrismaticButterflyEntity(ModEntities.PRISMATIC_BUTTERFLY.get(), level);
         entity.entityData.set(VISUAL_ONLY, true);
@@ -149,6 +169,12 @@ public class PrismaticButterflyEntity extends Entity {
         this.setGlowingTag(!isVisualOnly());
 
         if (level().isClientSide) {
+            if (isFestivalVisual()) {
+                var home=festivalOrigin.subtract(position());
+                if (home.horizontalDistanceSqr()>16) motion=new Vec3(home.x*.012,motion.y,home.z*.012);
+                if (Math.abs(home.y)>.4) motion=new Vec3(motion.x,home.y*.03,motion.z);
+                tickFlightMotion();
+            }
             return;
         }
 

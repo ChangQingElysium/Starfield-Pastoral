@@ -147,7 +147,8 @@ public final class TerrainFaceTransitionModels {
                     donor=this.state.setValue(FarmBlock.MOISTURE, donor.getValue(FarmBlock.MOISTURE));
                 int donorSeason=TerrainSeasonTextures.textureSetAt(faces.calendarSeason(),faces.dimension(),
                         faces.pos().offset(connection.offset()),donor);
-                paints.add(new TerrainFaceQuads.Paint(connection,nativeFace(raw.get(donor)[donorSeason],donor,connection.face())));
+                paints.add(new TerrainFaceQuads.Paint(connection,TerrainTextureRotation.apply(donor, faces.pos().offset(connection.offset()),
+                        nativeFace(raw.get(donor)[donorSeason],donor,connection.face()))));
             }
             BakedQuad nativeQuad=nativeFace(raw.get(this.state)[season],this.state,side);
             List<BakedQuad> result=new ArrayList<>();

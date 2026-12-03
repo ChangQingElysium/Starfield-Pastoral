@@ -1,0 +1,85 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "glow": "stardewcraft:block/ginger_island/pirate_wall_glow",
+    "cord": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+    "particle": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+  },
+  "elements": [
+    {
+      "from": [
+        7.5,
+        7.872583002030478,
+        0.0
+      ],
+      "to": [
+        8.5,
+        8.872583002030478,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 0
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 0
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 90
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 0
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            1,
+            16
+          ],
+          "texture": "#cord",
+          "rotation": 0
+        }
+      }
+    }
+  ]
+}

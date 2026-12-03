@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/medical_privacy_screen"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:medical_screen_desert": 1
+      },
+      "model": "stardewcraft:item/medical_privacy_screen_desert"
+    }
+  ]
+}

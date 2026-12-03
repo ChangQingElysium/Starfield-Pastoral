@@ -82,6 +82,14 @@ public final class ModMobEffects {
 
     public static final DeferredHolder<MobEffect, MobEffect> JINXED = MOB_EFFECTS.register(
             "jinxed", () -> new SimpleHarmfulEffect(0xFF69B4));
+    public static final DeferredHolder<MobEffect, MobEffect> NAUSEATED = MOB_EFFECTS.register(
+            "nauseated", () -> new SimpleHarmfulEffect(0x81AC3E));
+    public static final DeferredHolder<MobEffect, MobEffect> SQUID_WEAKNESS = MOB_EFFECTS.register(
+            "squid_weakness", () -> new SimpleHarmfulEffect(0x0096FF));
+    public static final DeferredHolder<MobEffect, MobEffect> BURNT = MOB_EFFECTS.register(
+            "burnt", () -> new SimpleHarmfulEffect(0xca652f).addAttributeModifier(
+                    Attributes.MOVEMENT_SPEED, com.stardew.craft.port.PortAttributeModifiers.uuidString(new ResourceLocation(StardewCraft.MODID, "effect.burnt")),
+                    -.4D, AttributeModifier.Operation.MULTIPLY_TOTAL));
     public static final DeferredHolder<MobEffect, MobEffect> SQUID_INK_RAVIOLI = MOB_EFFECTS.register(
             "squid_ink_ravioli", () -> new SimpleBeneficialEffect(0x504A64));
 
@@ -238,6 +246,13 @@ public final class ModMobEffects {
         /**
          * 速度：用于可乐等短时移速增益（图标来自 mob_effect/speed.png）。
          */
+        public static final DeferredHolder<MobEffect, MobEffect> CALICO_STATUE_SPEED = MOB_EFFECTS.register(
+            "calico_statue_speed", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x7CAFC6) {
+                @Override public String getDescriptionId() { return "stardewcraft.desert_festival.mine.calico_statue.name.10"; }
+            }.addAttributeModifier(Attributes.MOVEMENT_SPEED,
+                    com.stardew.craft.port.PortAttributeModifiers.uuidString(new ResourceLocation(StardewCraft.MODID, "effect.calico_statue_speed")),
+                    .2, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+
         public static final DeferredHolder<MobEffect, MobEffect> SPEED = MOB_EFFECTS.register(
             "speed",
             () -> new SpeedEffect(0x7CAFC6)

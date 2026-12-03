@@ -1,0 +1,303 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "stardewcraft:block/wizard_tower/loose_boards",
+    "particle": "stardewcraft:block/wizard_tower/sealed_barrel_particle"
+  },
+  "elements": [
+    {
+      "name": "后侧旧板",
+      "from": [
+        1,
+        0,
+        2
+      ],
+      "to": [
+        29,
+        2,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            0.0,
+            3.5,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            3.625,
+            0.0,
+            4.0,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            4.125,
+            0.0,
+            7.625,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            7.75,
+            0.0,
+            8.125,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            8.25,
+            0.0,
+            11.75,
+            0.375
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            11.875,
+            0.0,
+            15.375,
+            0.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "左端短垫木",
+      "from": [
+        2,
+        0,
+        10
+      ],
+      "to": [
+        9,
+        2,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            0.5,
+            0.875,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            1.0,
+            0.5,
+            1.625,
+            0.75
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            1.75,
+            0.5,
+            2.625,
+            0.75
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            2.75,
+            0.5,
+            3.375,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            3.5,
+            0.5,
+            4.375,
+            1.125
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            4.5,
+            0.5,
+            5.375,
+            1.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "前侧长板",
+      "from": [
+        1,
+        2,
+        6
+      ],
+      "to": [
+        31,
+        4,
+        10
+      ],
+      "rotation": {
+        "origin": [
+          16,
+          2,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      },
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            5.5,
+            0.5,
+            9.25,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            9.375,
+            0.5,
+            9.875,
+            0.75
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            10.0,
+            0.5,
+            13.75,
+            0.75
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            13.875,
+            0.5,
+            14.375,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            1.25,
+            3.75,
+            1.75
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            3.875,
+            1.25,
+            7.625,
+            1.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "斜压短板",
+      "from": [
+        4,
+        4,
+        5
+      ],
+      "to": [
+        18,
+        6,
+        9
+      ],
+      "rotation": {
+        "origin": [
+          11,
+          4,
+          7
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            7.75,
+            1.25,
+            9.5,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            9.625,
+            1.25,
+            10.125,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            10.25,
+            1.25,
+            12.0,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            12.125,
+            1.25,
+            12.625,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            12.75,
+            1.25,
+            14.5,
+            1.75
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            1.875,
+            1.75,
+            2.375
+          ]
+        }
+      }
+    }
+  ]
+}

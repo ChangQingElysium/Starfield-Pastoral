@@ -45,6 +45,7 @@ public final class TapperItem extends StardewBlockItem {
         var player = context.getPlayer();
         BlockPos clicked = context.getClickedPos();
         var tree = PrefabTreeManager.findOrRestoreForTapper(level, clicked);
+        boolean fern = tree != null && tree.species().equals(com.stardew.craft.tree.WildTrees.GREEN_12.id());
         List<BlockPos> supports = new ArrayList<>();
         BlockPos root;
         if (tree != null) {
@@ -54,7 +55,8 @@ public final class TapperItem extends StardewBlockItem {
             if (def == null) return InteractionResult.FAIL;
             for (BlockPos member : tree.members()) {
                 var state = level.getBlockState(member);
-                if (def.isModernRoot(state) || def.isModernLog(state)) supports.add(member);
+                if ((def.isModernRoot(state) || def.isModernLog(state))
+                        && (!fern || com.stardew.craft.tree.WildTrees.findTapperSupportDef(level, member) != null)) supports.add(member);
             }
         } else {
             var addon = StardewTreeRuntimeRegistry.inspectAddon(level, clicked);
@@ -81,6 +83,20 @@ public final class TapperItem extends StardewBlockItem {
                 if (player instanceof ServerPlayer serverPlayer
                         && !com.stardew.craft.gingerisland.IslandContext.canModifyAt(serverPlayer, place)) continue;
                 Vec3 hit = Vec3.atCenterOf(support).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.499));
+                // On a mushroom the visible stipe is narrower than its grid cell.
+                // Aim inside that surface so the sight ray can reach it.
+                if (level.getBlockState(support).getBlock() instanceof com.stardew.craft.block.tree.MushroomTreeStipeBlock) {
+                    hit = Vec3.atCenterOf(support).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.25));
+                }
+                if (fern) {
+                    if (clicked.equals(support) && context.getClickedFace() == face) {
+                        hit = context.getClickLocation().subtract(Vec3.atLowerCornerOf(face.getNormal()).scale(.01));
+                    } else {
+                        var shape = level.getBlockState(support).getShape(level, support);
+                        if (shape.isEmpty()) continue;
+                        hit = shape.bounds().getCenter().add(Vec3.atLowerCornerOf(support));
+                    }
+                }
                 var sight = level.clip(new ClipContext(player.getEyePosition(), hit,
                         ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
                 if (sight.getType() != HitResult.Type.BLOCK || !sight.getBlockPos().equals(support)

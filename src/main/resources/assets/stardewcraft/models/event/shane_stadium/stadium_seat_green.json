@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:event/shane_stadium/stadium_seat_blue",
+  "textures": {
+    "seat": "stardewcraft:block/event/shane_stadium/stadium_seat_green",
+    "particle": "minecraft:block/polished_andesite"
+  }
+}

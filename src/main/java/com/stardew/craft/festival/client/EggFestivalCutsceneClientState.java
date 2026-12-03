@@ -6,6 +6,8 @@ import java.util.UUID;
 public final class EggFestivalCutsceneClientState {
     private static int participantCount;
     private static boolean playerWon;
+    private static boolean leoAttends;
+    private static boolean evenYear;
     private static int winnerMask;
     private static String winnerText = "";
     private static List<UUID> participantIds = List.of();
@@ -13,9 +15,11 @@ public final class EggFestivalCutsceneClientState {
     private EggFestivalCutsceneClientState() {
     }
 
-    public static void set(int count, boolean won, int mask, String text, List<UUID> ids) {
+    public static void set(int count, boolean won, int mask, String text, List<UUID> ids, boolean includeLeo, boolean isEvenYear) {
         participantCount = Math.max(0, count);
         playerWon = won;
+        leoAttends = includeLeo;
+        evenYear = isEvenYear;
         winnerMask = mask;
         winnerText = text == null ? "" : text;
         participantIds = ids == null ? List.of() : List.copyOf(ids);
@@ -23,6 +27,14 @@ public final class EggFestivalCutsceneClientState {
 
     public static int participantCount() {
         return participantCount;
+    }
+
+    public static boolean leoAttends() {
+        return leoAttends;
+    }
+
+    public static boolean evenYear() {
+        return evenYear;
     }
 
     public static boolean playerWon() {

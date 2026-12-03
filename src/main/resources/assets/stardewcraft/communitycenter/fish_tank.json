@@ -1,0 +1,106 @@
+{
+  "ruined_solid": [
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_solid_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_solid_x32",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_solid_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    }
+  ],
+  "ruined_glass": [
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_glass_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_glass_x32",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_ruined_glass_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    }
+  ],
+  "repaired_solid": [
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_solid_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_solid_x32",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_solid_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    }
+  ],
+  "repaired_glass": [
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_glass_x0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_glass_x32",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_fish_tank_repaired_glass_x64",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    }
+  ]
+}

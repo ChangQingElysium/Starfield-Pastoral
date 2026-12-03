@@ -1,0 +1,751 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "piece": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/floor_830"
+      }
+    },
+    {
+      "when": {
+        "piece": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/floor_124"
+      }
+    },
+    {
+      "when": {
+        "piece": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/warehouse_metal_barrel"
+      }
+    },
+    {
+      "when": {
+        "piece": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/warehouse_wood_barrel_small"
+      }
+    },
+    {
+      "when": {
+        "piece": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/warehouse_wood_barrel_wide"
+      }
+    },
+    {
+      "when": {
+        "piece": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_warehouse_wood_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_warehouse_wood_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_warehouse_wood_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_warehouse_shipping_long_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/warehouse_shipping_small",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/warehouse_shipping_long",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/floor_1889"
+      }
+    },
+    {
+      "when": {
+        "piece": "12"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_supermarket_shelf_2_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "13"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/supermarket_shelf_2_fit"
+      }
+    },
+    {
+      "when": {
+        "piece": "14"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_supermarket_shelf_2_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "15"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_cold_case_6ee3acbe1b58782a"
+      }
+    },
+    {
+      "when": {
+        "piece": "16"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/cold_case_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "17"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/purple_jar"
+      }
+    },
+    {
+      "when": {
+        "piece": "18"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/red_bag"
+      }
+    },
+    {
+      "when": {
+        "piece": "19"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/green_bottle"
+      }
+    },
+    {
+      "when": {
+        "piece": "20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/cyan_can"
+      }
+    },
+    {
+      "when": {
+        "piece": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/cold_case_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/cold_case_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "23"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/orange_tin"
+      }
+    },
+    {
+      "when": {
+        "piece": "24"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stacked_joja_boxes",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "25"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/entrance_empty_basket"
+      }
+    },
+    {
+      "when": {
+        "piece": "26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_entrance_empty_basket_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "27"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_stacked_joja_boxes_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "28"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_entrance_empty_basket_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "29"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_entrance_empty_basket_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "30"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_supermarket_shelf_1_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "31"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/supermarket_shelf_1_fit"
+      }
+    },
+    {
+      "when": {
+        "piece": "32"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_supermarket_shelf_1_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "33"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_shopping_cart_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "34"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/shopping_cart",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "35"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/shopping_cart"
+      }
+    },
+    {
+      "when": {
+        "piece": "36"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/empty_shopping_cart_particle"
+      }
+    },
+    {
+      "when": {
+        "piece": "37"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_998"
+      }
+    },
+    {
+      "when": {
+        "piece": "38"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1710"
+      }
+    },
+    {
+      "when": {
+        "piece": "39"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1714"
+      }
+    },
+    {
+      "when": {
+        "piece": "40"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1849"
+      }
+    },
+    {
+      "when": {
+        "piece": "41"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1851"
+      }
+    },
+    {
+      "when": {
+        "piece": "42"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1850"
+      }
+    },
+    {
+      "when": {
+        "piece": "43"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1754"
+      }
+    },
+    {
+      "when": {
+        "piece": "44"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1755"
+      }
+    },
+    {
+      "when": {
+        "piece": "45"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1625"
+      }
+    },
+    {
+      "when": {
+        "piece": "46"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_866"
+      }
+    },
+    {
+      "when": {
+        "piece": "47"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1821"
+      }
+    },
+    {
+      "when": {
+        "piece": "48"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1537"
+      }
+    },
+    {
+      "when": {
+        "piece": "49"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1539"
+      }
+    },
+    {
+      "when": {
+        "piece": "50"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_170"
+      }
+    },
+    {
+      "when": {
+        "piece": "51"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1820"
+      }
+    },
+    {
+      "when": {
+        "piece": "52"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1435"
+      }
+    },
+    {
+      "when": {
+        "piece": "53"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1848"
+      }
+    },
+    {
+      "when": {
+        "piece": "54"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "55"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "56"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "57"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "58"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "59"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_tray_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "60"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_silver_can",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "61"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_green_bottle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "62"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_yellow_carton",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "63"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_cyan_can",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "64"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_red_bag",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "65"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/stock_purple_jar",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "66"
+      },
+      "apply": {
+        "model": "stardewcraft:block/crop3d/forage_common_mushroom/mature"
+      }
+    },
+    {
+      "when": {
+        "piece": "67"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1043"
+      }
+    },
+    {
+      "when": {
+        "piece": "68"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1075"
+      }
+    },
+    {
+      "when": {
+        "piece": "69"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/tile_1499"
+      }
+    },
+    {
+      "when": {
+        "piece": "70"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_leaf"
+      }
+    },
+    {
+      "when": {
+        "piece": "71"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_honey"
+      }
+    },
+    {
+      "when": {
+        "piece": "72"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/tins_mint"
+      }
+    },
+    {
+      "when": {
+        "piece": "73"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/bottles_gold"
+      }
+    },
+    {
+      "when": {
+        "piece": "74"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/east_north"
+      }
+    },
+    {
+      "when": {
+        "piece": "75"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_red"
+      }
+    },
+    {
+      "when": {
+        "piece": "76"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_ochre"
+      }
+    },
+    {
+      "when": {
+        "piece": "77"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/bottles_green"
+      }
+    },
+    {
+      "when": {
+        "piece": "78"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/tins_blue"
+      }
+    },
+    {
+      "when": {
+        "piece": "79"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/east_middle"
+      }
+    },
+    {
+      "when": {
+        "piece": "80"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_blue"
+      }
+    },
+    {
+      "when": {
+        "piece": "81"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/cell_teal"
+      }
+    },
+    {
+      "when": {
+        "piece": "82"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/east_south"
+      }
+    },
+    {
+      "when": {
+        "piece": "83"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel_east"
+      }
+    },
+    {
+      "when": {
+        "piece": "84"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick_east"
+      }
+    },
+    {
+      "when": {
+        "piece": "85"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel_south"
+      }
+    },
+    {
+      "when": {
+        "piece": "86"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick_south"
+      }
+    },
+    {
+      "when": {
+        "piece": "87"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel_west"
+      }
+    },
+    {
+      "when": {
+        "piece": "88"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick_west"
+      }
+    },
+    {
+      "when": {
+        "piece": "89"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel_north"
+      }
+    },
+    {
+      "when": {
+        "piece": "90"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja/warehouse_scene/chilled/grey_brick_north"
+      }
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadContext;
 
-/** Client → Server: releases an authorized session the client could not start. */
+/** Release the matching playback when its viewer leaves or the client cannot start it. */
 public record AbortCutscenePayload(String eventId, long sessionId) implements CustomPacketPayload {
     public static final Type<AbortCutscenePayload> TYPE = new Type<>(
             new ResourceLocation(StardewCraft.MODID, "abort_cutscene"));
@@ -22,7 +22,10 @@ public record AbortCutscenePayload(String eventId, long sessionId) implements Cu
     @SuppressWarnings("null")
     public static void handle(AbortCutscenePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            ServerPlayer player = (ServerPlayer) context.player();
+            if (!(context.player() instanceof ServerPlayer player)) {
+                com.stardew.craft.cutscene.runtime.EventPlayer.get().cancelFromServer(payload.eventId, payload.sessionId);
+                return;
+            }
             boolean aborted = com.stardew.craft.cutscene.server.ServerCutsceneTracker.abortSession(
                     player, payload.sessionId, payload.eventId);
             if (aborted) {

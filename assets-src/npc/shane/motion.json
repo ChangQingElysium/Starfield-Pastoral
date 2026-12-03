@@ -1,4 +1,5 @@
 {
+  "sleepMotionSource": "sam_sleep",
   "intervalMin": 3.9,
   "intervalMax": 7.4,
   "durationMin": 0.94,

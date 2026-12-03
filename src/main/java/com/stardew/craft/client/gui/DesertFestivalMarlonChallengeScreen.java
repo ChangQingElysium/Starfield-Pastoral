@@ -10,6 +10,7 @@ import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.DesertFestivalMarlonChallengeChoicePayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalMarlonChallengesPayload;
 import com.stardew.craft.sound.ModSounds;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -103,7 +104,7 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
             : Component.translatable(activeRewardClaimed
                 ? "stardewcraft.desert_festival.marlon.challenge.board_complete"
                 : "stardewcraft.desert_festival.marlon.challenge.board_chosen");
-        drawScaledCenteredString(graphics, chooseOne, boardSdvX + BOARD_SDV_W / 2, Math.max(10, boardSdvY - 70), 0xFFFFD76A, 1.0F, true);
+        drawScaledCenteredString(graphics, chooseOne, boardSdvX + BOARD_SDV_W / 2, Math.max(10, boardSdvY - 70), 0xFFFFD76A, uiFont(), true);
 
         int leftX = boardSdvX + 96;
         int rightX = boardSdvX + 736;
@@ -131,24 +132,25 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
             px(x), px(headerY), portraitSize, portraitSize, 0.0f, 0.0f, 16, 16, 16, 24);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        Component title = Component.translatable(entry.titleKey()).withStyle(net.minecraft.ChatFormatting.BOLD);
-        drawScaledCenteredString(graphics, title, x + 256, headerY, textColor, 1.0F, !dehighlight);
+        Component title = Component.translatable(entry.titleKey());
+        drawScaledCenteredString(graphics, title, x + 256, headerY, textColor, uiFont(), !dehighlight);
 
         int textX = x;
         int textY = boardSdvY + 192;
         Component description = description(entry);
-        float textScale = fittingDescriptionScale(description);
-        List<FormattedCharSequence> lines = splitSdv(description, ORDER_SDV_W, textScale);
-        int maxLines = Math.min(lines.size(), Math.max(1, (int)((boardSdvY + 552 - textY) / lineStepSdv(textScale))));
+        // SpecialOrdersBoard-style description: dialogueFont, smallFont when it would not fit (native size only).
+        Font descFont = fittingDescriptionFont(description);
+        List<FormattedCharSequence> lines = splitSdv(description, ORDER_SDV_W, descFont);
+        int maxLines = Math.min(lines.size(), Math.max(1, (int)((boardSdvY + 552 - textY) / lineStepSdv(descFont))));
         for (int i = 0; i < maxLines; i++) {
-            drawScaledString(graphics, lines.get(i), textX, textY, textColor, textScale, !dehighlight);
-            textY += lineStepSdv(textScale);
+            drawScaledString(graphics, lines.get(i), textX, textY, textColor, descFont, !dehighlight);
+            textY += lineStepSdv(descFont);
         }
 
         int dueY = boardSdvY + 576;
         CommonGuiTextures.drawQuestTimed(graphics, px(textX), px(dueY), scale);
         drawScaledString(graphics, Component.translatable("stardewcraft.desert_festival.marlon.challenge.one_day"),
-            textX + 48, dueY, textColor, 1.0F, !dehighlight);
+            textX + 48, dueY, textColor, uiFont(), !dehighlight);
         renderReward(graphics, entry, x, dueY, alpha);
 
         if (activeId().isBlank()) {
@@ -158,7 +160,7 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
 
     private void renderAcceptButton(GuiGraphics graphics, OpenDesertFestivalMarlonChallengesPayload.ChallengeEntry entry,
                                     int slot, int mouseX, int mouseY) {
-        Component accept = Component.translatable("gui.stardewcraft.billboard.accept").withStyle(net.minecraft.ChatFormatting.BOLD);
+        Component accept = Component.translatable("gui.stardewcraft.billboard.accept");
         int buttonX = acceptButtonSdvX(slot);
         int buttonY = acceptButtonSdvY();
         int buttonW = acceptButtonSdvW(accept);
@@ -169,18 +171,18 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
         }
         CommonGuiTextures.drawBillboardAcceptBox(graphics, px(buttonX), px(buttonY), px(buttonW), px(buttonH), scale);
         graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-        drawScaledString(graphics, accept, buttonX + 12, buttonY + 12, TEXT_COLOR, 1.0F, true);
+        drawScaledString(graphics, accept, buttonX + 12, buttonY + 12, TEXT_COLOR, StardewFonts.dialogue(), true);
     }
 
     private void renderReward(GuiGraphics graphics, OpenDesertFestivalMarlonChallengesPayload.ChallengeEntry entry,
                               int orderX, int dueY, float alpha) {
-        Component amount = Component.literal(String.valueOf(entry.rewardEggs())).withStyle(net.minecraft.ChatFormatting.BOLD);
-        int countWidthSdv = Math.round(font.width(amount) * 4.0F);
+        Component amount = Component.literal(String.valueOf(entry.rewardEggs()));
+        int countWidthSdv = Math.round(uiFont().width(amount) * 4.0F);
         int itemX = orderX + ORDER_SDV_W - countWidthSdv - 72;
         int itemY = dueY - 8;
         CommonGuiTextures.drawItemTint(graphics, new ItemStack(ModItems.CALICO_EGG.get()), px(itemX), px(itemY), scale, 1.0F, 1.0F, 1.0F, alpha);
         drawScaledString(graphics, amount, orderX + ORDER_SDV_W - countWidthSdv - 4, dueY,
-            alpha < 1.0F ? FADED_TEXT_COLOR : REWARD_COLOR, 1.0F, alpha >= 1.0F);
+            alpha < 1.0F ? FADED_TEXT_COLOR : REWARD_COLOR, uiFont(), alpha >= 1.0F);
     }
 
     @Override
@@ -196,7 +198,7 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
         if (activeId().isBlank()) {
             for (int i = 0; i < entries.size() && i < 2; i++) {
                 OpenDesertFestivalMarlonChallengesPayload.ChallengeEntry entry = entries.get(i);
-                Component accept = Component.translatable("gui.stardewcraft.billboard.accept").withStyle(net.minecraft.ChatFormatting.BOLD);
+                Component accept = Component.translatable("gui.stardewcraft.billboard.accept");
                 int buttonX = acceptButtonSdvX(i);
                 int buttonY = acceptButtonSdvY();
                 int buttonW = acceptButtonSdvW(accept);
@@ -246,33 +248,36 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
     }
 
     private int acceptButtonSdvW(Component label) {
-        return Math.max(112, Math.round(font.width(label) * 4.0F) + 24);
+        return Math.max(112, Math.round(StardewFonts.dialogue().width(label) * 4.0F) + 24);
     }
 
     private int acceptButtonSdvH() {
-        return Math.round(StardewFonts.lineHeight(font) * 4.0F) + 24;
+        return Math.round(StardewFonts.lineHeight(StardewFonts.dialogue()) * 4.0F) + 24;
     }
 
-    private float fittingDescriptionScale(Component description) {
-        float textScale = 1.0F;
-        while (textScale > 0.5F) {
-            List<FormattedCharSequence> lines = splitSdv(description, ORDER_SDV_W, textScale);
-            int height = lines.size() * lineStepSdv(textScale);
-            if (height <= 360) {
-                return textScale;
-            }
-            textScale -= 0.05F;
+    /** SpecialOrdersBoard.cs:272: dialogueFont, smallFont for Korean. */
+    private static Font uiFont() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        boolean korean = mc != null && mc.getLanguageManager() != null
+            && mc.getLanguageManager().getSelected().startsWith("ko");
+        return korean ? StardewFonts.small() : StardewFonts.dialogue();
+    }
+
+    private Font fittingDescriptionFont(Component description) {
+        Font font = uiFont();
+        if (splitSdv(description, ORDER_SDV_W, font).size() * lineStepSdv(font) <= 360) {
+            return font;
         }
-        return textScale;
+        return StardewFonts.small();
     }
 
-    private List<FormattedCharSequence> splitSdv(Component text, int sdvWidth, float textScale) {
-        int wrappedWidth = Math.max(20, Math.round(sdvWidth / (4.0F * textScale)));
+    private List<FormattedCharSequence> splitSdv(Component text, int sdvWidth, Font font) {
+        int wrappedWidth = Math.max(20, Math.round(sdvWidth / 4.0F));
         return font.split(text, wrappedWidth);
     }
 
-    private int lineStepSdv(float textScale) {
-        return Math.round(StardewFonts.lineHeight(font) * 4.0F * textScale + 8.0F);
+    private int lineStepSdv(Font font) {
+        return Math.round(StardewFonts.lineHeight(font) * 4.0F + 8.0F);
     }
 
     private int px(int sdvPixels) {
@@ -283,26 +288,19 @@ public class DesertFestivalMarlonChallengeScreen extends Screen implements com.s
         return sdvPixels / guiScale;
     }
 
-    private void drawScaledString(GuiGraphics graphics, Component text, int sdvX, int sdvY, int color, float textScale, boolean shadow) {
-        drawScaledString(graphics, text.getVisualOrderText(), sdvX, sdvY, color, textScale, shadow);
+    /** Native-size text (no pose scaling) at a source-pixel position. */
+    private void drawScaledString(GuiGraphics graphics, Component text, int sdvX, int sdvY, int color, Font font, boolean shadow) {
+        drawScaledString(graphics, text.getVisualOrderText(), sdvX, sdvY, color, font, shadow);
     }
 
-    private void drawScaledString(GuiGraphics graphics, FormattedCharSequence text, int sdvX, int sdvY, int color, float textScale, boolean shadow) {
-        float drawScale = scale * textScale;
-        graphics.pose().pushPose();
-        graphics.pose().scale(drawScale, drawScale, 1.0F);
-        graphics.drawString(font, text, Math.round(px((float)sdvX) / drawScale), Math.round(px((float)sdvY) / drawScale), color, shadow);
-        graphics.pose().popPose();
+    private void drawScaledString(GuiGraphics graphics, FormattedCharSequence text, int sdvX, int sdvY, int color, Font font, boolean shadow) {
+        graphics.drawString(font, text, Math.round(px((float)sdvX)), Math.round(px((float)sdvY)), color, shadow);
     }
 
-    private void drawScaledCenteredString(GuiGraphics graphics, Component text, int centerSdvX, int sdvY, int color, float textScale, boolean shadow) {
+    private void drawScaledCenteredString(GuiGraphics graphics, Component text, int centerSdvX, int sdvY, int color, Font font, boolean shadow) {
         FormattedCharSequence sequence = text.getVisualOrderText();
-        float drawScale = scale * textScale;
-        float x = px((float)centerSdvX) - font.width(sequence) * drawScale / 2.0F;
-        graphics.pose().pushPose();
-        graphics.pose().scale(drawScale, drawScale, 1.0F);
-        graphics.drawString(font, sequence, Math.round(x / drawScale), Math.round(px((float)sdvY) / drawScale), color, shadow);
-        graphics.pose().popPose();
+        int x = Math.round(px((float)centerSdvX)) - font.width(sequence) / 2;
+        graphics.drawString(font, sequence, x, Math.round(px((float)sdvY)), color, shadow);
     }
 
     private void playSound(SoundEvent sound) {

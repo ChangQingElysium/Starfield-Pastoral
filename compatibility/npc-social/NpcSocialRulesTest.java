@@ -25,7 +25,7 @@ class NpcSocialRulesTest {
                 assertEquals(eligible && tab.equals("AlwaysShown"), NpcSocialRules.shouldCreateFriendshipForSocialPage(id), id);
                 for (boolean met : List.of(false, true)) {
                     var friendship = met ? new NpcFriendshipDataManager.FriendshipState() : null;
-                    boolean visible = eligible && !id.equals("sandy") && !tab.equals("HiddenAlways")
+                    boolean visible = eligible && !tab.equals("HiddenAlways")
                             && (!tab.equals("HiddenUntilMet") || met);
                     assertEquals(visible, NpcSocialRules.shouldShowOnSocialPage(id, profile(id), friendship, null), id + " met=" + met);
                 }

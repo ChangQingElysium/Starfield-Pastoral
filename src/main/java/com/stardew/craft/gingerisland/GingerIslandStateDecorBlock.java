@@ -2,6 +2,7 @@ package com.stardew.craft.gingerisland;
 
 import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.decor.DaylightWindow;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import java.util.Map;
 import java.util.List;
@@ -34,7 +35,7 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
     public static final EnumProperty<Gem> GEM = EnumProperty.create("gem", Gem.class);
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
     public static final BooleanProperty SOLVED = BooleanProperty.create("solved");
-    public static final BooleanProperty NIGHT = BooleanProperty.create("night");
+    public static final BooleanProperty NIGHT = DaylightWindow.NIGHT;
     public static final BooleanProperty FLOWING = BooleanProperty.create("flowing");
     public static final BooleanProperty REPAIRED = BooleanProperty.create("repaired");
     private final String property;
@@ -53,7 +54,8 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
 
     public static GingerIslandStateDecorBlock create(Properties properties, GingerIslandAssets.BlockAsset asset) {
         return switch (asset.state_property()) {
-            case "variant" -> new Variant(properties, asset);
+            case "variant" -> asset.id().equals("ginger_golden_walnut_bush_rework")
+                    ? new WalnutBush(properties, asset) : new Variant(properties, asset);
             case "gem" -> new GingerIslandGemPedestalBlock(properties, asset);
             case "active" -> new Active(properties, asset);
             case "solved" -> new Solved(properties, asset);
@@ -156,6 +158,7 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
     }
 
     @Override public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        if (asItem() == net.minecraft.world.item.Items.AIR) return ItemStack.EMPTY;
         if (!buildingVariants) return new ItemStack(this);
         BlockPos main = findMainPos(level, pos, state);
         if (main != null) state = level.getBlockState(main);
@@ -165,7 +168,7 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
     }
 
     @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        if (state.getValue(PART) == Part.EXTENSION) return List.of();
+        if (state.getValue(PART) == Part.EXTENSION || asItem() == net.minecraft.world.item.Items.AIR) return List.of();
         if (!buildingVariants) return List.of(new ItemStack(this));
         String value = visualValue(state);
         return List.of(GingerIslandVariantStacks.nameStack(stackForVisualState(
@@ -182,7 +185,26 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
         @Override public String toString() { return getSerializedName(); }
     }
 
-    private static final class Variant extends GingerIslandStateDecorBlock {
+    private static final class WalnutBush extends Variant {
+        private WalnutBush(Properties properties, GingerIslandAssets.BlockAsset asset) { super(properties, asset); }
+
+        @Override public void tick(BlockState state, net.minecraft.server.level.ServerLevel level,
+                BlockPos pos, net.minecraft.util.RandomSource random) {
+            super.tick(state, level, pos, random);
+            if (state.getValue(PART) == Part.MAIN && state.getValue(VARIANT) == 1)
+                AuthoredEastJungle.rustle(level, pos);
+        }
+
+        @Override public net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+            if (state.getValue(PART) != Part.MAIN || !AuthoredEastJungle.isRewardPoint(level, pos)) return super.useWithoutItem(state, level, pos, player, hit);
+            if (level.isClientSide) return net.minecraft.world.InteractionResult.SUCCESS;
+            return player instanceof net.minecraft.server.level.ServerPlayer server && AuthoredEastJungle.harvest(server, pos, state)
+                    ? net.minecraft.world.InteractionResult.CONSUME : net.minecraft.world.InteractionResult.PASS;
+        }
+    }
+
+    private static class Variant extends GingerIslandStateDecorBlock {
         private Variant(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(VARIANT, 0)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(VARIANT); }
     }
@@ -191,11 +213,27 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(ACTIVE); }
     }
     private static final class Solved extends GingerIslandStateDecorBlock {
+        @Override public net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                net.minecraft.world.entity.player.Player player, net.minecraft.world.phys.BlockHitResult hit) {
+            if (state.getValue(PART) != Part.MAIN || !GemBirdShrine.isShrine(level, pos))
+                return super.useWithoutItem(state, level, pos, player, hit);
+            if (player instanceof net.minecraft.server.level.ServerPlayer actor)
+                com.stardew.craft.network.ObjectDialogueService.show(actor, "ginger.shrine.riddle");
+            return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+        }
+
         private Solved(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(SOLVED, false)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(SOLVED); }
     }
     private static final class Night extends GingerIslandStateDecorBlock {
         private Night(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(NIGHT, false)); }
+        @Override public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+            super.onPlace(state, level, pos, old, moved);
+            if (!old.is(this) && !level.isClientSide) level.scheduleTick(pos, this, 1);
+        }
+        @Override public void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            DaylightWindow.refresh(level, pos, state);
+        }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(NIGHT); }
     }
     private static final class Flowing extends GingerIslandStateDecorBlock {

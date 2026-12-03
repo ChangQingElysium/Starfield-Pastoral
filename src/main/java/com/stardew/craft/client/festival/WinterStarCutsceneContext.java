@@ -7,10 +7,16 @@ public final class WinterStarCutsceneContext {
     private static String afterKey = "stardewcraft.festival.winter_star.giver.default_after";
     private static String itemId = "minecraft:air";
 
+    private static boolean awaitingGift;
+    public static void awaitGift() { awaitingGift = true; }
+    public static void giftDelivered() { awaitingGift = false; }
+    public static boolean awaitingGift() { return awaitingGift; }
+
     private WinterStarCutsceneContext() {
     }
 
     public static void configure(String giver, String before, String after, String item) {
+        awaitingGift = false;
         giverId = giver == null || giver.isBlank() ? "lewis" : giver;
         beforeKey = before == null ? "" : before;
         afterKey = after == null ? "" : after;

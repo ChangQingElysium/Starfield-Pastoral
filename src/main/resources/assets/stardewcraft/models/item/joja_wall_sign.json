@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:item/joja_wall_sign_store",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:joja_sign_style": 1
+      },
+      "model": "stardewcraft:item/joja_wall_sign_fresh"
+    },
+    {
+      "predicate": {
+        "stardewcraft:joja_sign_style": 2
+      },
+      "model": "stardewcraft:item/joja_wall_sign_slogan"
+    }
+  ]
+}

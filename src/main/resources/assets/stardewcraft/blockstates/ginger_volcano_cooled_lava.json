@@ -1,52 +1,100 @@
 {
   "variants": {
-    "neighbors=0": {
+    "neighbors=0,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/0"
     },
-    "neighbors=1": {
+    "neighbors=0,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/0_surface"
+    },
+    "neighbors=1,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/1"
     },
-    "neighbors=2": {
+    "neighbors=1,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/1_surface"
+    },
+    "neighbors=2,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/2"
     },
-    "neighbors=3": {
+    "neighbors=2,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/2_surface"
+    },
+    "neighbors=3,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/3"
     },
-    "neighbors=4": {
+    "neighbors=3,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/3_surface"
+    },
+    "neighbors=4,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/4"
     },
-    "neighbors=5": {
+    "neighbors=4,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/4_surface"
+    },
+    "neighbors=5,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/5"
     },
-    "neighbors=6": {
+    "neighbors=5,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/5_surface"
+    },
+    "neighbors=6,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/6"
     },
-    "neighbors=7": {
+    "neighbors=6,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/6_surface"
+    },
+    "neighbors=7,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/7"
     },
-    "neighbors=8": {
+    "neighbors=7,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/7_surface"
+    },
+    "neighbors=8,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/8"
     },
-    "neighbors=9": {
+    "neighbors=8,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/8_surface"
+    },
+    "neighbors=9,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/9"
     },
-    "neighbors=10": {
+    "neighbors=9,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/9_surface"
+    },
+    "neighbors=10,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/10"
     },
-    "neighbors=11": {
+    "neighbors=10,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/10_surface"
+    },
+    "neighbors=11,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/11"
     },
-    "neighbors=12": {
+    "neighbors=11,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/11_surface"
+    },
+    "neighbors=12,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/12"
     },
-    "neighbors=13": {
+    "neighbors=12,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/12_surface"
+    },
+    "neighbors=13,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/13"
     },
-    "neighbors=14": {
+    "neighbors=13,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/13_surface"
+    },
+    "neighbors=14,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/14"
     },
-    "neighbors=15": {
+    "neighbors=14,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/14_surface"
+    },
+    "neighbors=15,surface=false": {
       "model": "stardewcraft:block/ginger_island/cooled_lava/15"
+    },
+    "neighbors=15,surface=true": {
+      "model": "stardewcraft:block/ginger_island/cooled_lava/15_surface"
     }
   }
 }

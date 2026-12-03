@@ -1,0 +1,79 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "门楣帘卷",
+      "from": [
+        -10.8,
+        -1.0,
+        1.4
+      ],
+      "to": [
+        12.8,
+        2.0,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.46875,
+            6.75,
+            14.21875,
+            6.84375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            14.25,
+            6.75,
+            14.34375,
+            6.84375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            14.375,
+            6.75,
+            15.125,
+            6.84375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            15.15625,
+            6.75,
+            15.25,
+            6.84375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            8.71875,
+            0.75,
+            8.8125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.78125,
+            8.71875,
+            1.53125,
+            8.8125
+          ]
+        }
+      }
+    }
+  ]
+}

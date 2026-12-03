@@ -1,31 +1,34 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "part=main,facing=north": {
       "model": "stardewcraft:decor/festival/pastel_banner"
     },
-    "facing=east,part=main": {
+    "part=main,facing=east": {
       "model": "stardewcraft:decor/festival/pastel_banner",
       "y": 90
     },
-    "facing=south,part=main": {
+    "part=main,facing=south": {
       "model": "stardewcraft:decor/festival/pastel_banner",
       "y": 180
     },
-    "facing=west,part=main": {
+    "part=main,facing=west": {
       "model": "stardewcraft:decor/festival/pastel_banner",
       "y": 270
     },
-    "facing=north,part=extension": {
+    "part=extension,facing=north": {
       "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty"
     },
-    "facing=east,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty"
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty",
+      "y": 90
     },
-    "facing=south,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty"
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty",
+      "y": 180
     },
-    "facing=west,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty"
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/decor/extensions/pastel_banner_extension_empty",
+      "y": 270
     }
   }
 }

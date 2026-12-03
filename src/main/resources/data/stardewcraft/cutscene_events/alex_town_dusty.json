@@ -1,0 +1,723 @@
+{
+  "id": "alex_town_dusty",
+  "legacy_ids": [
+    "2481135"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "alex_town_dusty"
+    },
+    {
+      "type": "friendship",
+      "npc": "alex",
+      "min": 1000
+    },
+    {
+      "type": "time",
+      "min": 900,
+      "max": 1600
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "scene_location",
+      "x": 36.5,
+      "y": 64,
+      "z": 13.5,
+      "visible_blocks": [
+        [
+          42,
+          64,
+          10
+        ],
+        [
+          37,
+          63,
+          11
+        ]
+      ]
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "alex",
+      "npc_id": "alex",
+      "x": 37.35,
+      "y": 64,
+      "z": 11.7,
+      "facing": -101,
+      "relative": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "x": 34.5,
+      "y": 64,
+      "z": 8.5,
+      "facing": -90,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": 41.55,
+      "y": 63.5,
+      "z": 12.68,
+      "yaw": -152.34,
+      "pitch": 12.81,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SWEET"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dusty.boy"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "camera",
+      "x": 36.15,
+      "y": 65.88,
+      "z": 15.78,
+      "yaw": -140.82,
+      "pitch": 22.14,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dusty.understand"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "sad"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "camera",
+      "x": 34.1,
+      "y": 64.33,
+      "z": 13.25,
+      "yaw": -129.72,
+      "pitch": 11.37,
+      "relative": false,
+      "ticks": 0
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 37.35,
+      "y": 64,
+      "z": 8.5,
+      "ticks": 29,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "alex",
+      "yaw": 180
+    },
+    {
+      "cmd": "jump",
+      "actor": "alex",
+      "strength": 0.36
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dusty.overhear"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "fake_player",
+      "x": 37.35,
+      "y": 64,
+      "z": 9.5,
+      "ticks": 11,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "fake_player",
+      "yaw": 0
+    },
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.alex_dusty.heard",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dusty_reflect",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 12
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_DESOLATE"
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "sad"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.explain"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "idle",
+              "loop": true
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 180
+            },
+            {
+              "cmd": "camera",
+              "x": 35.6,
+              "y": 64.15,
+              "z": 9.15,
+              "yaw": -34.46,
+              "pitch": 7.92,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.father"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -101
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.anyway"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.mother"
+            },
+            {
+              "cmd": "camera",
+              "x": 34.1,
+              "y": 64.33,
+              "z": 13.25,
+              "yaw": -129.72,
+              "pitch": 11.37,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "fake_player",
+              "x": 37.35,
+              "y": 64,
+              "z": 10.5,
+              "ticks": 11,
+              "relative": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": -90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "pause"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 180
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_SPRING_DAY_AMBIENT"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.trust"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.show"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -101
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": -88
+            },
+            {
+              "cmd": "camera",
+              "x": 37.83,
+              "y": 64.0,
+              "z": 13.53,
+              "yaw": 173.88,
+              "pitch": 12.58,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dusty_offer",
+              "loop": true
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:dwop"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "camera",
+              "x": 41.55,
+              "y": 63.5,
+              "z": 12.68,
+              "yaw": -152.34,
+              "pitch": 12.81,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.slobber"
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:dog_whining"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            }
+          ]
+        },
+        {
+          "text": "event.alex_dusty.didnt",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -101
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.talking"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dusty_reflect",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 12
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_DESOLATE"
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "sad"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.explain_no"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "idle",
+              "loop": true
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 180
+            },
+            {
+              "cmd": "camera",
+              "x": 35.6,
+              "y": 64.15,
+              "z": 9.15,
+              "yaw": -34.46,
+              "pitch": 7.92,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.father_no"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -101
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.anyway_no"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.mother_no"
+            },
+            {
+              "cmd": "camera",
+              "x": 34.1,
+              "y": 64.33,
+              "z": 13.25,
+              "yaw": -129.72,
+              "pitch": 11.37,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "fake_player",
+              "x": 37.35,
+              "y": 64,
+              "z": 10.5,
+              "ticks": 11,
+              "relative": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": -90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "pause"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": 180
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_SPRING_DAY_AMBIENT"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": 0
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.trust_no"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.show_no"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "alex",
+              "yaw": -101
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "fake_player",
+              "yaw": -88
+            },
+            {
+              "cmd": "camera",
+              "x": 37.83,
+              "y": 64.0,
+              "z": 13.53,
+              "yaw": 173.88,
+              "pitch": 12.58,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dusty_offer",
+              "loop": true
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:dwop"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "camera",
+              "x": 41.55,
+              "y": 63.5,
+              "z": 12.68,
+              "yaw": -152.34,
+              "pitch": 12.81,
+              "relative": false,
+              "ticks": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dusty.slobber_no"
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:dog_whining"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "place_player",
+      "x": 37.35,
+      "y": 64,
+      "z": 10.5,
+      "yaw": -88,
+      "pitch": 0
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

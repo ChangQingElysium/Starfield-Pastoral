@@ -47,7 +47,7 @@ public final class PortPayloadContext implements IPayloadContext {
     }
 
     /** Play-phase payload received by the server from {@code sender}. */
-    static PortPayloadContext serverPlay(Connection connection, @Nullable ServerPlayer sender) {
+    public static PortPayloadContext serverPlay(Connection connection, @Nullable ServerPlayer sender) {
         return new PortPayloadContext(connection, LogicalSide.SERVER, false, sender, payload -> {
             if (sender == null) {
                 throw new IllegalStateException("Cannot reply: no player bound to this connection");

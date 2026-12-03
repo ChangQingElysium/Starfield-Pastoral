@@ -1,0 +1,68 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "print": "stardewcraft:block/festival/art_photo",
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        15
+      ],
+      "to": [
+        14,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            5.0
+          ],
+          "texture": "#print"
+        },
+        "east": {
+          "uv": [
+            5.5,
+            0.0,
+            6.0,
+            5.0
+          ],
+          "texture": "#print"
+        },
+        "south": {
+          "uv": [
+            6.5,
+            0.0,
+            11.5,
+            5.0
+          ],
+          "texture": "#print"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            0.0,
+            12.5,
+            5.0
+          ],
+          "texture": "#print"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            6.0,
+            5.0,
+            6.5
+          ],
+          "texture": "#print"
+        }
+      }
+    }
+  ]
+}

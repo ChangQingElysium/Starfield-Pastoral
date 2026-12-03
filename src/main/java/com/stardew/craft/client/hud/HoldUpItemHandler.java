@@ -31,6 +31,24 @@ public final class HoldUpItemHandler {
             if (item == null || item == Items.AIR) return;
             ItemStack stack = new ItemStack(item);
 
+            if (stack.is(com.stardew.craft.item.ModItems.MAGIC_INK.get())) {
+                com.stardew.craft.client.gingerisland.ParcelReceipt.begin(stack,
+                        net.minecraft.network.chat.Component.translatable("stardewcraft.witch_hut.magic_ink_received", stack.getHoverName()));
+                return;
+            }
+
+            if (stack.is(com.stardew.craft.item.ModItems.STATUE_OF_PERFECTION.get())) {
+                com.stardew.craft.client.gingerisland.ParcelReceipt.begin(stack,
+                        net.minecraft.network.chat.Component.translatable("stardewcraft.grandpa.statue_found"));
+                return;
+            }
+
+            if (stack.is(com.stardew.craft.item.ModItems.MERMAIDS_PENDANT.get())) {
+                com.stardew.craft.client.gingerisland.ParcelReceipt.begin(stack,
+                        net.minecraft.network.chat.Component.translatable("beach.mariner.received", stack.getHoverName()));
+                return;
+            }
+
             // Totem-like item activation animation (same as FishingCatchVisuals.start)
             mc.gameRenderer.displayItemActivation(stack);
 

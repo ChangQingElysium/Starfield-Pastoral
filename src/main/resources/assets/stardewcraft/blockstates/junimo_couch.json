@@ -1,0 +1,211 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_base_tint"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_left_tint"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_right_tint"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_mid_tint"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_base_tint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_left_tint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_right_tint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_mid_tint",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_base_tint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_left_tint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_right_tint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_mid_tint",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_base_tint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_left_tint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "false",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_right_tint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "left_connected": "true",
+        "right_connected": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/sofa_mid_tint",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/couch_back_leaves"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/couch_back_leaves",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/couch_back_leaves",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/couch_back_leaves",
+        "y": 270
+      }
+    }
+  ]
+}

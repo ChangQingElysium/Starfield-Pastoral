@@ -2,17 +2,15 @@ package com.stardew.craft.event;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.network.WeatherSyncPacket;
 import com.stardew.craft.weather.ClientWeatherCache;
 import com.stardew.craft.weather.WeatherManager;
-import com.stardew.craft.weather.WeatherSavedData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
+import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * 天气数据同步事件处理器
@@ -50,21 +48,17 @@ public class WeatherSyncEvents {
             return;
         }
 
-        WeatherSavedData data = WeatherSavedData.get(level);
-        WeatherManager.WeatherState state = data.getWeatherState(level.dimension());
-        
-        String dimStr = level.dimension().location().toString();
-        WeatherSyncPacket packet = new WeatherSyncPacket(
-            dimStr,
-            state.getWeatherType(),
-            state.getWeatherForTomorrow(),
-            state.isRaining(),
-            state.isThundering()
-        );
-        
-        PacketDistributor.sendToPlayer(player, packet);
+        WeatherManager.syncPlayer(player, true);
     }
-    
+
+    @SubscribeEvent
+    public static void onWeatherContextTick(PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 10 == 0
+                && ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())) {
+            WeatherManager.syncPlayer(player, false);
+        }
+    }
+
     /**
      * 客户端事件处理器
      */

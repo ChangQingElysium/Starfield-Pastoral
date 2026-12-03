@@ -1,5 +1,6 @@
 package com.stardew.craft.block.nature;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.blockentity.WildWeedsBlockEntity;
 import com.stardew.craft.core.ModDimensions;
@@ -94,7 +95,7 @@ public class WildWeedsBlock extends Block implements EntityBlock {
 		if (context.getLevel().dimension() != ModDimensions.STARDEW_VALLEY) {
 			season = 0;
 		}
-		season = clampSeason(season);
+		season = IslandClimate.seasonAt(context.getLevel(), context.getClickedPos(), clampSeason(season));
 		int variant = pickVariantForSeason(season, context.getLevel().getRandom());
 		return defaultBlockState().setValue(SEASON, season).setValue(VARIANT, variant);
 	}
@@ -216,9 +217,10 @@ public class WildWeedsBlock extends Block implements EntityBlock {
 		// schematic/world data whose block entity was not saved.
 		for (BlockPos pos : chunk.getBlockEntities().keySet()) {
 			BlockState state = level.getBlockState(pos);
+			int localSeason = IslandClimate.seasonAt(level, pos, normalizedSeason);
 			if (state.getBlock() instanceof WildWeedsBlock
-					&& state.getValue(SEASON) != normalizedSeason) {
-				level.setBlock(pos, state.setValue(SEASON, normalizedSeason), 3);
+					&& state.getValue(SEASON) != localSeason) {
+				level.setBlock(pos, state.setValue(SEASON, localSeason), 3);
 			}
 		}
 		int minX = chunk.getPos().getMinBlockX();
@@ -234,11 +236,12 @@ public class WildWeedsBlock extends Block implements EntityBlock {
 				for (int y = minY; y <= maxY; y++) {
 					BlockPos pos = new BlockPos(worldX, y, worldZ);
 					BlockState state = level.getBlockState(pos);
-					if (!(state.getBlock() instanceof WildWeedsBlock)
-							|| state.getValue(SEASON) == normalizedSeason) {
+					if (!(state.getBlock() instanceof WildWeedsBlock)) continue;
+					int localSeason = IslandClimate.seasonAt(level, pos, normalizedSeason);
+					if (state.getValue(SEASON) == localSeason) {
 						continue;
 					}
-					level.setBlock(pos, state.setValue(SEASON, normalizedSeason), 3);
+					level.setBlock(pos, state.setValue(SEASON, localSeason), 3);
 				}
 			}
 		}
@@ -247,11 +250,15 @@ public class WildWeedsBlock extends Block implements EntityBlock {
 	@SuppressWarnings("null")
 	private static void spawnWeedDrops(ServerLevel level, BlockPos pos, RandomSource random, Player player) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			ItemStack secretNote = SecretNoteService.tryCreateFromSource(serverPlayer, random, 0.009F);
+			ItemStack secretNote = SecretNoteService.tryCreateFromSource(serverPlayer, random, 0.009F, pos);
 			if (!secretNote.isEmpty()) {
 				popResource(level, pos, secretNote);
 			}
 		}
+		if (random.nextDouble() < 0.00001D) {
+			popResource(level, pos, ModItems.LIVING_HAT.toStack());
+		}
+		if (com.stardew.craft.gingerisland.EastJungleWeeds.specialDrop(level,pos)) return;
 		// 原版 cutWeed：
 		// - 50% 掉 Fiber（这里按 1 个 Fiber 实现）
 		// - 否则，小概率掉 Mixed Seeds

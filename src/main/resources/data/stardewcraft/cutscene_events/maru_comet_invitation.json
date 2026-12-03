@@ -1,0 +1,60 @@
+{
+  "id": "maru_comet_invitation",
+  "legacy_ids": [
+    "3917666"
+  ],
+  "skippable": false,
+  "trigger": {
+    "type": "stardewcraft:spouse_home_entry",
+    "npc": "maru"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "3917666"
+    },
+    {
+      "type": "friendship",
+      "npc": "maru",
+      "min": 3500
+    },
+    {
+      "type": "time",
+      "min": 610,
+      "max": 1700
+    },
+    {
+      "type": "day_of_week",
+      "days": [
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+      ]
+    },
+    {
+      "type": "not_season",
+      "season": "winter"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "music", "track": "MUSIC_SWEET"},
+    {"cmd": "hide_npc", "npc_id": "maru"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "home_farmer", "target_anchor": "home_spouse"},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "anchor": "home_spouse", "target_anchor": "home_farmer"},
+    {"cmd": "camera", "anchor": "home_camera", "target_anchor": "home_focus"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.invite"},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "emote", "actor": "farmer", "emote": "happy"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.meet"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "end"}
+  ]
+}

@@ -211,11 +211,11 @@ public final class PrefabDefinitions {
         if(!(binding.blueprint().get() instanceof BuildingBlueprintItem item)||!item.family().equals(family))throw new IllegalArgumentException("Wrong blueprint binding for "+family);
         if (com.stardew.craft.pet.PetBowlBuildings.isBowl(family)) {
             if (!(binding.manager().get() instanceof com.stardew.craft.pet.PetBowlBlock bowl) || !com.stardew.craft.pet.PetBowlBuildings.family(bowl.style).equals(family)) throw new IllegalArgumentException("Wrong bowl binding for " + family);
-        } else if(!(binding.manager().get().asItem() instanceof BuildingManagerItem managerItem)||!managerItem.family().equals(family))throw new IllegalArgumentException("Wrong manager binding for "+family);
+        } else if(!(binding.manager().get().asItem() instanceof BuildingManagerItem managerItem)||!managerItem.family().equals(family) && !(UtilityBuildings.authoredCabin(family) && UtilityBuildings.CABIN.equals(managerItem.family())))throw new IllegalArgumentException("Wrong manager binding for "+family);
         for(var tier:get(family).tiers()){
             var template=template(level,tier);
             if(template.cells().stream().noneMatch(c->c.pos().equals(tier.manager())&&c.state().is(binding.manager().get())))throw new IllegalArgumentException("Wrong template manager for "+family+" tier "+tier.level());
-            if(tier.level()>1){var permit=binding.upgrades().get(tier.level());if(permit==null||!(permit.get() instanceof BuildingUpgradePermitItem upgrade)||!upgrade.family().equals(family)||upgrade.targetTier()!=tier.level())throw new IllegalArgumentException("Missing upgrade permit for "+family+" tier "+tier.level());}
+            if(tier.level()>1 && !UtilityBuildings.isCabin(family)){var permit=binding.upgrades().get(tier.level());if(permit==null||!(permit.get() instanceof BuildingUpgradePermitItem upgrade)||!upgrade.family().equals(family)||upgrade.targetTier()!=tier.level())throw new IllegalArgumentException("Missing upgrade permit for "+family+" tier "+tier.level());}
         }
     }
     public static CompoundTag previewTag(ServerLevel level, ResourceLocation family, int number) {

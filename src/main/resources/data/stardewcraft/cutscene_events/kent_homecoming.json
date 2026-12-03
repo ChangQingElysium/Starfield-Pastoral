@@ -1,0 +1,93 @@
+{
+  "id": "kent_homecoming",
+  "legacy_ids": [
+    "63"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:farm_owner_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "kent_homecoming"
+    },
+    {
+      "type": "year",
+      "min": 2
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 1800
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "kent"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "anchor": "farm_spawn",
+      "target_anchor": "kent_visit_guest"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "kent",
+      "npc_id": "kent",
+      "anchor": "kent_visit_guest",
+      "target_anchor": "farm_spawn"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "kent_visit_camera",
+      "target_anchor": "kent_visit_focus"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "kent",
+      "text": "event.kent.homecoming.introduction"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "kent",
+      "text": "event.kent.homecoming.farewell"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "kent"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "kent"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

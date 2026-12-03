@@ -3,6 +3,10 @@ package com.stardew.craft.manager;
 import com.stardew.craft.block.tree.fruit.FruitTreeBlock;
 import com.stardew.craft.block.tree.fruit.FruitTreeSaplingBlock;
 import com.stardew.craft.blockentity.FruitTreeBlockEntity;
+import com.stardew.craft.core.FarmAreaResolver;
+import com.stardew.craft.farm.FarmInstanceRegistry;
+import com.stardew.craft.gingerisland.IslandWeather;
+import com.stardew.craft.network.GlobalHudMessagePayload;
 import com.stardew.craft.tree.fruit.FruitTreeRules;
 import com.stardew.craft.tree.fruit.FruitTreeType;
 import net.minecraft.core.BlockPos;
@@ -11,6 +15,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -125,6 +130,18 @@ public class FruitTreeGrowthManager extends SavedData {
     public void growDaily(ServerLevel level) {
         processing = true;
         try {
+            // A newly matured sapling produces its first fruit at age zero.
+            for (GlobalPos globalPos : new java.util.ArrayList<>(matureTrees)) {
+                if (globalPos.dimension() != level.dimension()) {
+                    continue;
+                }
+                BlockPos pos = globalPos.pos();
+                if (!com.stardew.craft.farm.FarmDailyProcessHelper.shouldProcessPosition(level, pos) || !level.isLoaded(pos)) {
+                    continue;
+                }
+                processMatureTreeDay(level, pos);
+            }
+
             for (Map.Entry<GlobalPos, SaplingEntry> entry : new java.util.ArrayList<>(saplings.entrySet())) {
                 GlobalPos globalPos = entry.getKey();
                 if (globalPos.dimension() != level.dimension()) {
@@ -135,17 +152,6 @@ public class FruitTreeGrowthManager extends SavedData {
                     continue;
                 }
                 processSaplingDay(level, pos, entry.getValue());
-            }
-
-            for (GlobalPos globalPos : new java.util.ArrayList<>(matureTrees)) {
-                if (globalPos.dimension() != level.dimension()) {
-                    continue;
-                }
-                BlockPos pos = globalPos.pos();
-                if (!com.stardew.craft.farm.FarmDailyProcessHelper.shouldProcessPosition(level, pos) || !level.isLoaded(pos)) {
-                    continue;
-                }
-                processMatureTreeDay(level, pos);
             }
         } finally {
             processing = false;
@@ -203,6 +209,7 @@ public class FruitTreeGrowthManager extends SavedData {
         }
 
         if (FruitTreeRules.isGrowthBlocked(level, pos)) {
+            if (processing) notifyBlockedFarm(level, pos, type);
             updateVisualStage(level, pos, state, type.visualStageFromDaysRemaining(entry.daysRemaining));
             return;
         }
@@ -219,6 +226,18 @@ public class FruitTreeGrowthManager extends SavedData {
             matureSapling(level, pos, type);
         }
         setDirty();
+    }
+
+    private void notifyBlockedFarm(ServerLevel level, BlockPos pos, FruitTreeType type) {
+        var farm = IslandWeather.host(level, pos)
+                .map(FarmInstanceRegistry.get(level.getServer())::getFarmByInstanceId)
+                .orElseGet(() -> FarmAreaResolver.getFarmAt(pos));
+        if (farm == null) return;
+        var message = Component.translatable("stardewcraft.message.fruit_tree_blocked_overnight",
+                type.fruitItem().getDescription());
+        for (var player : level.getServer().getPlayerList().getPlayers()) {
+            if (farm.isFarmer(player.getUUID())) GlobalHudMessagePayload.sendTo(player, message);
+        }
     }
 
     private void processMatureTreeDay(ServerLevel level, BlockPos pos) {

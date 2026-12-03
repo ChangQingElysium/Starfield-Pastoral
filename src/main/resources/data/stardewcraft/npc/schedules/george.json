@@ -11,19 +11,19 @@
   },
 
   "GreenRain": {
-    "0": "joshhouse @george_schedule_04 0"
+    "0": "joshhouse @george_schedule_04 1"
   },
 
   "DesertFestival_3": {
     "610": "joshhouse @george_schedule_01 0",
-    "1000": "desert @desert_festival_visit_george 0 dialogue:stardewcraft.npc.schedule.george.desert_festival",
+    "856": "desert @desert_festival_visit_george 0 dialogue:stardewcraft.npc.schedule.george.desert_festival",
     "2250": "joshhouse @george_schedule_03 2 george_sleep"
   },
 
   "23": {
     "630": "joshhouse @george_schedule_02 3 dialogue:stardewcraft.npc.schedule.george.23.000",
-    "1030": "hospital @george_schedule_05 2 dialogue:stardewcraft.npc.schedule.george.23.001",
-    "1330": "hospital @george_schedule_06 2 dialogue:stardewcraft.npc.schedule.george.23.002",
+    "1030": "hospital @george_schedule_05 0 dialogue:stardewcraft.npc.schedule.george.23.001",
+    "1330": "hospital @george_schedule_06 1 dialogue:stardewcraft.npc.schedule.george.23.002",
     "1600": "joshhouse @george_schedule_01 0",
     "2000": "joshhouse @george_schedule_03 2 george_sleep"
   },

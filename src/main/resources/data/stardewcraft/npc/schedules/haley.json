@@ -1,53 +1,107 @@
 {
+  "marriage_DesertFestival_1": {
+    "900": "desert @haley_desert_walk 2 square_5_3 dialogue:stardewcraft.npc.schedule.haley.desertfestival_haley_marriage",
+    "2400": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_2": {
+    "900": "desert @desert_festival_visit_haley 2 haley_desert_festival dialogue:stardewcraft.npc.schedule.haley.desertfestival_haley2_marriage",
+    "2100": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "930": "haleyhouse @haley_haleyhouse_living 2 dialogue:stardewcraft.npc.schedule.haley.marriage_mon.000",
+    "1540": "farmhouse 0 0 0"
+  },
   "npc_id": "haley",
   "override_vanilla": true,
-  "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
-  "GreenRain": {
-    "800": "saloon @saloon_indoor_entry 1"
-  },
+  "_context": "any_player",
   "rain": {
-    "830": "haleyhouse @haley_haleyhouse_mirror 0",
-    "1030": "haleyhouse @haley_haleyhouse_closet 0",
-    "1200": "haleyhouse @haley_haleyhouse_living 2",
-    "1600": "haleyhouse @haley_haleyhouse_kitchen 1",
-    "1900": "haleyhouse @haley_haleyhouse_living 2",
-    "2200": "haleyhouse @haley_haleyhouse_sleep 2 haley_sleep"
+    "830": "haleyhouse @haley_bed_edge 2 dialogue:stardewcraft.npc.schedule.haley.rain.000",
+    "1030": "haleyhouse @haley_room_dresser 0",
+    "1130": "haleyhouse @haley_desk 1",
+    "1200": "haleyhouse @haley_stove 0 square_5_1_0",
+    "1600": "haleyhouse @haley_bedroom_walk 2 square_5_5",
+    "1900": "haleyhouse @haley_living_cabinet 0",
+    "2200": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
+  },
+  "GreenRain": {
+    "0": "saloon @haley_saloon_hearth 0"
+  },
+  "DesertFestival_1": {
+    "700": "haleyhouse @haley_bed_edge 2",
+    "900": "desert @haley_desert_walk 2 square_5_3 dialogue:stardewcraft.npc.schedule.haley.desertfestival_haley",
+    "2500": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
+  },
+  "DesertFestival_2": {
+    "700": "haleyhouse @haley_bed_edge 2",
+    "900": "desert @desert_festival_visit_haley 2 haley_desert_festival dialogue:stardewcraft.npc.schedule.haley.desertfestival_haley2",
+    "2100": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
+  },
+  "winter_9": {
+    "900": "haleyhouse @haley_room_dresser 0",
+    "950": "haleyhouse @haley_desk 1",
+    "1030": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.haley.winter_9.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.haley.winter_9.001",
+    "1600": "haleyhouse @haley_stove 0 square_5_1_0",
+    "2000": "haleyhouse @haley_bedroom_walk 0 square_5_5",
+    "2230": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
+  },
+  "winter_16": {
+    "830": "haleyhouse @haley_bed_edge 2 dialogue:stardewcraft.npc.schedule.haley.winter_16.000",
+    "1030": "haleyhouse @haley_room_dresser 0",
+    "1130": "haleyhouse @haley_desk 1",
+    "1200": "haleyhouse @haley_stove 0 square_5_1_0",
+    "1630": "beach @night_market_day2_haley 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.haley",
+    "2400": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
   },
   "winter": {
-    "830": "haleyhouse @haley_haleyhouse_mirror 0",
-    "1030": "haleyhouse @haley_haleyhouse_closet 0",
-    "1200": "haleyhouse @haley_haleyhouse_living 2",
-    "1600": "haleyhouse @haley_haleyhouse_kitchen 1",
-    "1900": "haleyhouse @haley_haleyhouse_living 2",
-    "2200": "haleyhouse @haley_haleyhouse_sleep 2 haley_sleep"
+    "830": "haleyhouse @haley_bed_edge 2 dialogue:stardewcraft.npc.schedule.haley.winter.000",
+    "1030": "haleyhouse @haley_room_dresser 0",
+    "1130": "haleyhouse @haley_desk 1",
+    "1200": "haleyhouse @haley_stove 0 square_5_1_0",
+    "1600": "haleyhouse @haley_bedroom_walk 2 square_5_5",
+    "1900": "haleyhouse @haley_living_cabinet 0",
+    "2200": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
+  },
+  "Wed_6": {
+    "_goto": "season"
+  },
+  "Wed": {
+    "_condition": "NOT friendship Alex 6",
+    "900": "haleyhouse @haley_room_dresser 0",
+    "950": "haleyhouse @haley_desk 1",
+    "1200": "haleyhouse @haley_coffee_table 2",
+    "1630": "haleyhouse @haley_stove 0 square_5_1_0",
+    "2000": "haleyhouse @haley_bedroom_walk 0 square_5_5",
+    "2230": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep",
+    "_fallback": "spring"
+  },
+  "summer": {
+    "840": "haleyhouse @haley_room_dresser 0",
+    "930": "haleyhouse @haley_desk 1",
+    "1030": "beach @haley_beach_sunbathe 2",
+    "1330": "town @haley_ice_stand 3",
+    "1700": "haleyhouse @haley_stove 0 square_5_1",
+    "2000": "haleyhouse @haley_bedroom_walk 2 square_5_5",
+    "2300": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
   },
   "spring_Mon": {
-    "800": "haleyhouse @haley_haleyhouse_closet 0",
-    "1000": "haleyhouse @haley_haleyhouse_living 2",
-    "1100": "forest @haley_forest_photo 2",
-    "1630": "haleyhouse @haley_haleyhouse_living 2",
-    "2000": "haleyhouse @haley_haleyhouse_kitchen 1",
-    "2300": "haleyhouse @haley_haleyhouse_sleep 2 haley_sleep"
+    "800": "haleyhouse @haley_room_dresser 0",
+    "830": "haleyhouse @haley_plant 2",
+    "1000": "haleyhouse @haley_stove 0",
+    "1100": "forest @haley_forest_photo 2 haley_photo",
+    "1630": "haleyhouse @haley_stove 0 square_5_1",
+    "2000": "haleyhouse @haley_bedroom_walk 2 square_5_5",
+    "2300": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
   },
   "fall_Mon": {
     "_goto": "spring_Mon"
   },
   "spring": {
-    "900": "haleyhouse @haley_haleyhouse_closet 0",
-    "1100": "town @haley_town_square 0",
-    "1630": "haleyhouse @haley_haleyhouse_living 2",
-    "2000": "haleyhouse @haley_haleyhouse_kitchen 1",
-    "2230": "haleyhouse @haley_haleyhouse_sleep 2 haley_sleep"
-  },
-  "summer": {
-    "840": "haleyhouse @haley_haleyhouse_closet 0",
-    "1030": "beach @haley_beach_sunbathe 2",
-    "1330": "town @haley_town_square 0",
-    "1700": "haleyhouse @haley_haleyhouse_living 2",
-    "2000": "haleyhouse @haley_haleyhouse_kitchen 1",
-    "2300": "haleyhouse @haley_haleyhouse_sleep 2 haley_sleep"
-  },
-  "fall": {
-    "_goto": "spring"
+    "900": "haleyhouse @haley_room_dresser 0",
+    "950": "haleyhouse @haley_desk 1",
+    "1100": "town @haley_park_fountain 2",
+    "1630": "haleyhouse @haley_stove 0 square_5_1_0",
+    "2000": "haleyhouse @haley_bedroom_walk 0 square_5_5",
+    "2230": "haleyhouse @haley_haleyhouse_sleep 3 haley_sleep"
   }
 }

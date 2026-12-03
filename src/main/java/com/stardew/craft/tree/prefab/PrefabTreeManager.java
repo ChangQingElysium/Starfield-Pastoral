@@ -40,7 +40,10 @@ public final class PrefabTreeManager {
 	private static final Map<String, StructureLoader.StructureBlocks> CACHE = new ConcurrentHashMap<>();
 
 	private static StructureLoader.StructureBlocks structure(int speciesIndex, int variant) {
-		String path = PrefabTrees.structurePath(speciesIndex, variant);
+		return structure(PrefabTrees.structurePath(speciesIndex, variant));
+	}
+
+	private static StructureLoader.StructureBlocks structure(String path) {
 		StructureLoader.StructureBlocks cached = CACHE.get(path);
 		if (cached != null) {
 			return cached;
@@ -82,14 +85,17 @@ public final class PrefabTreeManager {
 	 */
 	public static boolean place(ServerLevel level, BlockPos worldRootPos, WildTrees.Def def, int variant, boolean validate) {
 		int speciesIndex = PrefabTrees.speciesIndex(def);
-		if (speciesIndex == 0) {
+		if (speciesIndex == 0 || variant < 1 || variant > PrefabTrees.variantCount(def)) {
 			return false;
 		}
-		StructureLoader.StructureBlocks schem = structure(speciesIndex, variant);
+		boolean bare = def == WildTrees.GREEN_10 && PrefabGreenRain.leaflessSeason(level, worldRootPos,
+                com.stardew.craft.time.StardewTimeManager.get().getCurrentSeason());
+        String path = bare ? LEAFLESS_OAK : PrefabTrees.structurePath(speciesIndex, variant);
+        StructureLoader.StructureBlocks schem = structure(path);
 		if (schem == null) {
 			return false;
 		}
-		BlockPos rootRel = findRootRel(schem, def.modernRoot().get(), PrefabTrees.structurePath(speciesIndex, variant));
+		BlockPos rootRel = findRootRel(schem, def.modernRoot().get(), path);
 		if (rootRel == null) {
 			return false;
 		}
@@ -110,13 +116,54 @@ public final class PrefabTreeManager {
 			members.add(wp.immutable());
 		}
 
-		PrefabTreeRegistry.get(level).register(worldRootPos, def.id(), variant, members);
+		var registry = PrefabTreeRegistry.get(level);
+        registry.register(worldRootPos, def.id(), variant, members);
+        registry.getByRoot(worldRootPos).leafless = bare;
 		// 让预制树参与「每日带种 / 摇树掉种 / 种子扩散」（与现成的 WildTreeShakeEvents 复用）。
 		WildTreeSeedManager.get(level).trackTree(level, worldRootPos, def);
 		// 按登记的木质成员写入同一棵树的标记，供采集器识别。
 		WildTrees.markGeneratedModernTree(level, worldRootPos, def);
 		return true;
 	}
+
+    public static Map<BlockPos, BlockState> layout(BlockPos root, WildTrees.Def def, int variant) {
+        return layout(root, def, PrefabTrees.structurePath(PrefabTrees.speciesIndex(def), variant));
+    }
+
+    static final String LEAFLESS_OAK = "data/stardewcraft/structures/tree/10_leafless.nbt";
+
+    static Map<BlockPos, BlockState> layout(BlockPos root, WildTrees.Def def, String path) {
+        var prefab = structure(path);
+        if (prefab == null) return Map.of();
+        var rel = findRootRel(prefab, def.modernRoot().get(), path);
+        if (rel == null) return Map.of();
+        var origin = root.subtract(rel);
+        var result = new java.util.LinkedHashMap<BlockPos, BlockState>();
+        for (var cell : prefab.states()) result.put(origin.offset(cell.dx(), cell.dy(), cell.dz()), cell.state());
+        return result;
+    }
+
+    /** Install only the surviving fern base. A player's neighbouring block always takes precedence. */
+    static Set<BlockPos> placeFernStump(ServerLevel level, BlockPos root) {
+        var block = com.stardew.craft.block.ModBlocks.GREEN_RAIN_TREE_12_ROOT.get();
+        var path = "data/stardewcraft/structures/tree/12_stump.nbt";
+        var structure = CACHE.computeIfAbsent(path, StructureLoader::readStructureNbtBlocks);
+        if (structure == null) throw new IllegalStateException("Missing fern stump structure");
+        var origin = root.subtract(findRootRel(structure, block, path));
+        var members = new HashSet<BlockPos>();
+        for (var cell : structure.states()) {
+            var pos = origin.offset(cell.dx(), cell.dy(), cell.dz());
+            var state = cell.state();
+            if (pos.equals(root)) {
+                state = state.setValue(com.stardew.craft.weather.ecology.GreenRainTreeBlocks.FernRoot.FELLED, true);
+            } else if (!level.isEmptyBlock(pos)) {
+                continue;
+            }
+            level.setBlock(pos, state, PLACE_FLAGS);
+            members.add(pos);
+        }
+        return members;
+    }
 
 	/** Repair old map trees only after matching an entire shipped prefab, never loose placed wood. */
 	public static PrefabTreeInstance findOrRestoreForTapper(ServerLevel level, BlockPos clicked) {
@@ -134,38 +181,46 @@ public final class PrefabTreeManager {
 		// Largest shipped canopy is nine blocks wide; tallest tree is twenty high.
 		for (BlockPos root : BlockPos.betweenClosed(clicked.offset(-5, -24, -5), clicked.offset(5, 0, 5))) {
 			if (!level.hasChunkAt(root) || !def.isModernRoot(level.getBlockState(root))) continue;
-			// Never adopt a felled tree or attach player-added wood to an existing tree.
-			if (registry.getByRoot(root) != null) continue;
-			for (int variant = 1; variant <= PrefabTrees.VARIANTS_PER_SPECIES; variant++) {
-				var layout = structure(PrefabTrees.speciesIndex(def), variant);
-				if (layout == null) continue;
-				BlockPos relativeRoot = findRootRel(layout, def.modernRoot().get(), "tapper legacy lookup");
-				if (relativeRoot == null) continue;
-				BlockPos origin = root.subtract(relativeRoot);
-				Set<BlockPos> members = new HashSet<>();
-				boolean matches = true;
-				for (StructureLoader.PositionedState part : layout.states()) {
-					if (part.state().isAir()) continue;
-					BlockPos pos = origin.offset(part.dx(), part.dy(), part.dz());
-					if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(part.state().getBlock())
-							|| registry.getByMember(pos) != null) { matches = false; break; }
-					members.add(pos.immutable());
-				}
-				if (!matches || !members.contains(clicked)) continue;
-				registry.register(root, def.id(), variant, members);
-				WildTrees.markGeneratedModernTree(level, root, def);
-				WildTreeSeedManager.get(level).trackTree(level, root, def);
-				return registry.getByRoot(root);
-			}
+            var match = restoreMatchingTree(level, registry, root, def, clicked);
+            if (match != null) return match;
 		}
 		return null;
 	}
 
+    /** Region-only maps may contain the full structure without a tree registry entry. */
+    public static PrefabTreeInstance restoreMatchingTree(ServerLevel level, PrefabTreeRegistry registry,
+            BlockPos root, WildTrees.Def def, BlockPos clicked) {
+		// Never adopt a felled tree or attach player-added wood to an existing tree.
+		if (registry.getByRoot(root) != null) return null;
+		for (int variant = 1; variant <= PrefabTrees.variantCount(def); variant++) {
+			var layout = structure(PrefabTrees.speciesIndex(def), variant);
+			if (layout == null) continue;
+			BlockPos relativeRoot = findRootRel(layout, def.modernRoot().get(), "tapper legacy lookup");
+			if (relativeRoot == null) continue;
+			BlockPos origin = root.subtract(relativeRoot);
+			Set<BlockPos> members = new HashSet<>();
+			boolean matches = true;
+			for (StructureLoader.PositionedState part : layout.states()) {
+				if (part.state().isAir()) continue;
+				BlockPos pos = origin.offset(part.dx(), part.dy(), part.dz());
+				if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null || !level.getBlockState(pos).is(part.state().getBlock())
+						|| registry.getByMember(pos) != null) { matches = false; break; }
+				members.add(pos.immutable());
+			}
+			if (!matches || !members.contains(clicked)) continue;
+			registry.register(root, def.id(), variant, members);
+			WildTrees.markGeneratedModernTree(level, root, def);
+			WildTreeSeedManager.get(level).trackTree(level, root, def);
+			return registry.getByRoot(root);
+		}
+        return null;
+    }
+
 	/** 随机挑一个变体放置（校验占地）。用于树苗成熟时生成。 */
 	public static boolean tryPlaceRandomVariant(ServerLevel level, BlockPos worldRootPos, WildTrees.Def def) {
 		RandomSource random = level.random;
-		List<Integer> order = new ArrayList<>(PrefabTrees.VARIANTS_PER_SPECIES);
-		for (int v = 1; v <= PrefabTrees.VARIANTS_PER_SPECIES; v++) {
+		List<Integer> order = new ArrayList<>(PrefabTrees.variantCount(def));
+		for (int v = 1; v <= PrefabTrees.variantCount(def); v++) {
 			order.add(v);
 		}
 		java.util.Collections.shuffle(order, new java.util.Random(random.nextLong()));
@@ -184,7 +239,7 @@ public final class PrefabTreeManager {
 			return false;
 		}
 		Block rootBlock = def.modernRoot().get();
-		for (int v = 1; v <= PrefabTrees.VARIANTS_PER_SPECIES; v++) {
+		for (int v = 1; v <= PrefabTrees.variantCount(def); v++) {
 			StructureLoader.StructureBlocks schem = structure(speciesIndex, v);
 			if (schem == null) {
 				continue;

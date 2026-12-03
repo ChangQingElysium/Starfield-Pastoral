@@ -1,0 +1,428 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/festival/jungle_decal_a",
+  "particle": "stardewcraft:block/decor/festival/jungle_decal_a"
+ },
+ "display": {
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0,
+    2.5,
+    0
+   ],
+   "scale": [
+    0.375,
+    0.375,
+    0.375
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    -135,
+    0
+   ],
+   "scale": [
+    0.4,
+    0.4,
+    0.4
+   ]
+  },
+  "ground": {
+   "translation": [
+    0,
+    3,
+    0
+   ],
+   "scale": [
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "gui": {
+   "rotation": [
+    18,
+    -26,
+    0
+   ],
+   "translation": [
+    0,
+    -3,
+    0
+   ],
+   "scale": [
+    0.26,
+    0.26,
+    0.26
+   ]
+  },
+  "fixed": {
+   "translation": [
+    0,
+    -3.25,
+    0
+   ],
+   "scale": [
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "elements": [
+  {
+   "name": "茎",
+   "from": [
+    7,
+    -10,
+    14.5
+   ],
+   "to": [
+    8,
+    -2,
+    15.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      0.125,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      0.25,
+      0.0,
+      0.375,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.5,
+      0.0,
+      0.625,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.75,
+      0.0,
+      0.875,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      1.0,
+      0.0,
+      1.125,
+      0.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "叶_1",
+   "from": [
+    2.5,
+    -8,
+    14.5
+   ],
+   "to": [
+    14.5,
+    29,
+    14.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.25,
+      0.0,
+      2.75,
+      4.625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.875,
+      0.0,
+      4.375,
+      4.625
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     7.5,
+     -3,
+     14.5
+    ]
+   }
+  },
+  {
+   "name": "叶_2",
+   "from": [
+    0.5,
+    -12,
+    14.2
+   ],
+   "to": [
+    7.5,
+    -4,
+    14.2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      0.0,
+      5.375,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      5.5,
+      0.0,
+      6.375,
+      1.0
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     5.5,
+     -10,
+     14.2
+    ]
+   }
+  },
+  {
+   "name": "叶_3",
+   "from": [
+    2.5,
+    -12,
+    14.07
+   ],
+   "to": [
+    8.5,
+    -2,
+    14.07
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      0.0,
+      7.25,
+      1.25
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.375,
+      0.0,
+      8.125,
+      1.25
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     6.5,
+     -10,
+     14.07
+    ]
+   }
+  },
+  {
+   "name": "叶_4",
+   "from": [
+    6.5,
+    -12,
+    13.94
+   ],
+   "to": [
+    11.5,
+    -3,
+    13.94
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.25,
+      0.0,
+      8.875,
+      1.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      9.0,
+      0.0,
+      9.625,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     8.5,
+     -10,
+     13.94
+    ]
+   }
+  },
+  {
+   "name": "叶_5",
+   "from": [
+    7.5,
+    -12,
+    13.81
+   ],
+   "to": [
+    15.5,
+    -3,
+    13.81
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.75,
+      0.0,
+      10.75,
+      1.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.875,
+      0.0,
+      11.875,
+      1.125
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     9.5,
+     -10,
+     13.81
+    ]
+   }
+  },
+  {
+   "name": "叶_6",
+   "from": [
+    5.5,
+    -12,
+    13.68
+   ],
+   "to": [
+    12.5,
+    -5,
+    13.68
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.0,
+      0.0,
+      12.875,
+      0.875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.0,
+      0.0,
+      13.875,
+      0.875
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     7.5,
+     -10,
+     13.68
+    ]
+   }
+  }
+ ]
+}

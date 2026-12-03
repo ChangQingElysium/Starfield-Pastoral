@@ -23,7 +23,7 @@ public final class ClientNpcVisibilityState {
     }
 
     public static boolean isHidden(String npcId) {
-        return HIDDEN_NPC_IDS.contains(npcId);
+        return HIDDEN_NPC_IDS.contains("*") || HIDDEN_NPC_IDS.contains(npcId);
     }
 
     /**

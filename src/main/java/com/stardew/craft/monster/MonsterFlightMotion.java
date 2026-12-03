@@ -17,6 +17,7 @@ public class MonsterFlightMotion {
     protected final void slipperiness(int value) { slipperiness=value; }
     public final double speedLimit() { return speedLimit; }
     public final int hitMilliseconds() { return hitMilliseconds; }
+    protected final void setVelocity(Vec3 value) { velocity = value; }
     public Vec3 velocity() { return velocity; }
     public Vec3 heading() { return heading; }
     public void hit() { hitMilliseconds = 500; }

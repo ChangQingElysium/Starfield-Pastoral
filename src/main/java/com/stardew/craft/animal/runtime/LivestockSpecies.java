@@ -94,8 +94,8 @@ public final class LivestockSpecies {
     public CoopAnimalVariant asset() { return Objects.requireNonNull(ASSETS.get(id), "No builtin animal asset for " + id); }
     private static final Map<String,CoopAnimalVariant> ASSETS = Map.ofEntries(
         Map.entry("white_chicken", CoopAnimalVariant.WHITE_CHICKEN),
-        Map.entry("brown_chicken", CoopAnimalVariant.WHITE_CHICKEN),
-        Map.entry("blue_chicken", CoopAnimalVariant.WHITE_CHICKEN),
+        Map.entry("brown_chicken", CoopAnimalVariant.BROWN_CHICKEN),
+        Map.entry("blue_chicken", CoopAnimalVariant.BLUE_CHICKEN),
         Map.entry("void_chicken", CoopAnimalVariant.VOID_CHICKEN),
         Map.entry("golden_chicken", CoopAnimalVariant.GOLDEN_CHICKEN),
         Map.entry("duck", CoopAnimalVariant.DUCK),

@@ -11,7 +11,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 /**
  * 服务端 → 客户端：广播睡眠投票进度。
  * <p>
- * 客户端收到后更新 SleepWaitingOverlayScreen 的进度文字。
+ * 客户端收到后更新等待其他玩家入睡的进度文字。
  */
 public record SleepVoteUpdatePayload(int votedCount, int requiredCount) implements CustomPacketPayload {
     @SuppressWarnings("null")

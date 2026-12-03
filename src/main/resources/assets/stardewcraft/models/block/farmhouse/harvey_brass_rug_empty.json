@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "cloth": "stardewcraft:block/farmhouse/harvey_brass_rug",
+    "particle": "minecraft:block/yellow_wool"
+  },
+  "elements": []
+}

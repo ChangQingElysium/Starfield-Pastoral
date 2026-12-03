@@ -1,0 +1,363 @@
+{
+  "parent": "stardewcraft:decor/common/barrel_5",
+  "textures": {
+    "barrel": "stardewcraft:block/festival/decorative_barrel",
+    "particle": "stardewcraft:block/festival/decorative_barrel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        3.5,
+        0,
+        3.5
+      ],
+      "to": [
+        4.5,
+        5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.125,
+            7.875,
+            8.25,
+            8.5
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            0.0,
+            1.125,
+            0.6250000000000001
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            8.25,
+            3.375,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            1.25,
+            0.0,
+            2.375,
+            0.6250000000000001
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            0.125,
+            6.625,
+            0.0,
+            5.5
+          ],
+          "texture": "#barrel"
+        }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        0,
+        2.5
+      ],
+      "to": [
+        13.5,
+        2.5,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.25,
+            2.75,
+            2.625,
+            3.0625
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            2.75,
+            2.75,
+            4.125,
+            3.0625
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            0.0,
+            5.125,
+            0.3125
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            2.125,
+            5.625,
+            2.4375
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            8.25,
+            6.25,
+            6.875,
+            4.875
+          ],
+          "texture": "#barrel"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        3.5
+      ],
+      "to": [
+        11.5,
+        5,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            4.25,
+            5.125,
+            4.875
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            8.25,
+            3.625,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            1.25,
+            4.875,
+            2.125,
+            5.5
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            8.25,
+            3.875,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            6.625,
+            3.375,
+            5.75,
+            3.25
+          ],
+          "texture": "#barrel"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        0,
+        3.5
+      ],
+      "to": [
+        12.5,
+        5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            8.25,
+            4.125,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            0.0,
+            3.625,
+            0.6250000000000001
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            4.25,
+            8.25,
+            4.375,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.75,
+            1.125,
+            3.375
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            0.625,
+            6.625,
+            0.5,
+            5.5
+          ],
+          "texture": "#barrel"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        0,
+        11.5
+      ],
+      "to": [
+        11.5,
+        5,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            4.875,
+            3.125,
+            5.5
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            8.25,
+            4.625,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            3.25,
+            4.875,
+            4.125,
+            5.5
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            4.75,
+            8.25,
+            4.875,
+            8.875
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            6.625,
+            3.875,
+            5.75,
+            3.75
+          ],
+          "texture": "#barrel"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        1,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            7.5,
+            5.75,
+            7.625
+          ],
+          "texture": "#barrel"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.625,
+            1.5,
+            7.75
+          ],
+          "texture": "#barrel"
+        },
+        "south": {
+          "uv": [
+            1.625,
+            7.625,
+            3.125,
+            7.75
+          ],
+          "texture": "#barrel"
+        },
+        "west": {
+          "uv": [
+            3.25,
+            7.875,
+            4.75,
+            8.0
+          ],
+          "texture": "#barrel"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            3.125,
+            5.75,
+            1.625
+          ],
+          "texture": "#barrel"
+        }
+      }
+    }
+  ]
+}

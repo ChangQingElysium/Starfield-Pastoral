@@ -1,12 +1,20 @@
 package com.stardew.craft.item.tool;
 
 import com.stardew.craft.port.PortItemData;
+import com.stardew.craft.block.mine.DiggableMineSoilBlock;
+import com.stardew.craft.mining.MineBuriedItems;
+import com.stardew.craft.gingerisland.SandDuggy;
 import com.stardew.craft.item.IStardewItem;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.gingerisland.CoveBuriedWalnut;
+import com.stardew.craft.gingerisland.IslandBuriedTreasure;
+import com.stardew.craft.gingerisland.IslandWildGinger;
+import com.stardew.craft.gingerisland.WildGingerBlock;
+import com.stardew.craft.gingerisland.IslandFarmField;
 import com.stardew.craft.secretnote.SecretNoteBuriedTreasureService;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
@@ -143,9 +151,11 @@ public class HoeItem extends Item implements IStardewItem {
         if (!supportsCharging()) {
             Level level = context.getLevel();
             InteractionHand hand = context.getHand();
-            BlockPos pos = com.stardew.craft.manager.ArtifactSpotDigService.target(level, context.getClickedPos());
+            BlockPos pos = hoeTarget(level, context.getClickedPos());
 
-            if (!canTill(level, player, hand, pos)) {
+            if (SandDuggy.isHole(level, pos) && !SandDuggy.withinToolReach(player, pos)) return InteractionResult.PASS;
+            boolean tillable = canTill(level, player, hand, pos);
+            if (!tillable && !DiggableMineSoilBlock.canSwing(level, pos, level.getBlockState(pos), player)) {
                 return InteractionResult.PASS;
             }
 
@@ -158,22 +168,13 @@ public class HoeItem extends Item implements IStardewItem {
             }
 
             if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
-                BlockState preTillState = level.getBlockState(pos);
-                boolean secretTreasureDug = player instanceof ServerPlayer serverPlayer
-                        && SecretNoteBuriedTreasureService.tryDig(
-                                serverLevel, serverPlayer, pos, preTillState);
-                boolean tilled = secretTreasureDug || tillTile(serverLevel, player, hand, pos);
-                if (tilled) {
+                if (tillable && digTile(serverLevel, player, hand, pos, stackFromContext(context))) {
                     if (player instanceof ServerPlayer serverPlayer) {
                         com.stardew.craft.player.PlayerDataManager.getPlayerData(serverPlayer)
                                 .incrementStat("dirtHoed", 1);
                     }
-                    if (!secretTreasureDug) {
-                        rollBuriedDrops(serverLevel, pos, preTillState,
-                                player instanceof ServerPlayer sp ? sp : null, stackFromContext(context));
-                    }
-                    applyCooldown(player);
                 }
+                applyCooldown(player);
             }
             return InteractionResult.SUCCESS;
         }
@@ -267,6 +268,11 @@ public class HoeItem extends Item implements IStardewItem {
                 }
                 // 远古斑点（含沙漠变体）：在小镇/沙漠等公共区域也允许锄取古物
                 BlockState stateHere = level.getBlockState(pos);
+                if (SandDuggy.isHole(level, pos)) return !SandDuggy.ready(sp, pos);
+                if (IslandBuriedTreasure.isSite(level, pos, stateHere)) return !IslandBuriedTreasure.canDig(sp, pos);
+                if (CoveBuriedWalnut.isSite(level, pos, stateHere)) {
+                    return !CoveBuriedWalnut.canDig(sp);
+                }
                 if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(stateHere)) {
                     return !com.stardew.craft.manager.ArtifactSpotDigService.allowed(sp, pos);
                 }
@@ -280,7 +286,8 @@ public class HoeItem extends Item implements IStardewItem {
         }
 
         boolean willTill = targets.stream().anyMatch(pos -> canTill(level, player, usedHand, pos));
-        if (!level.isClientSide && willTill && !payStamina(player, stack, chargeLevel)) {
+        boolean mineSwing = DiggableMineSoilBlock.canSwing(level, startPos, level.getBlockState(startPos), player);
+        if (!level.isClientSide && (willTill || mineSwing) && !payStamina(player, stack, chargeLevel)) {
             return;
         }
 
@@ -289,7 +296,7 @@ public class HoeItem extends Item implements IStardewItem {
             // 点按：按 direct 流程（p0->p1->p2->p0）。
             // 注意：第一人称“抬手蓄力”会在 TAP_THRESHOLD 之后才开始，所以从 p1 起砸下去也需要加上该偏移。
             boolean fromP1 = supportsCharging() && activeTicks >= (TAP_THRESHOLD_TICKS + RAISE_TO_P1_TICKS);
-            if (!targets.isEmpty()) {
+            if (!targets.isEmpty() || mineSwing) {
                 startClientStrike(stack, player, fromP1);
             }
         }
@@ -298,17 +305,9 @@ public class HoeItem extends Item implements IStardewItem {
             boolean tilledAny = false;
             int tilledCount = 0;
             for (BlockPos pos : targets) {
-                BlockState preTillState = level.getBlockState(pos);
-                boolean secretTreasureDug = player instanceof ServerPlayer serverPlayer
-                        && SecretNoteBuriedTreasureService.tryDig(
-                                (ServerLevel) level, serverPlayer, pos, preTillState);
-                if (secretTreasureDug || tillTile((ServerLevel) level, player, usedHand, pos)) {
+                if (digTile((ServerLevel) level, player, usedHand, pos, stack)) {
                     tilledAny = true;
                     tilledCount++;
-                    if (!secretTreasureDug) {
-                        rollBuriedDrops((ServerLevel) level, pos, preTillState,
-                                player instanceof ServerPlayer sp ? sp : null, stack);
-                    }
                 }
             }
 
@@ -317,8 +316,8 @@ public class HoeItem extends Item implements IStardewItem {
                     com.stardew.craft.player.PlayerDataManager.getPlayerData(serverPlayer)
                             .incrementStat("dirtHoed", tilledCount);
                 }
-                applyCooldown(player);
             }
+            if (tilledAny || mineSwing) applyCooldown(player);
         } else {
             // 客户端仅做一点粒子反馈（避免完全无反馈）
             if (chargeLevel > 0) {
@@ -371,7 +370,8 @@ public class HoeItem extends Item implements IStardewItem {
     private boolean payStamina(Player player, ItemStack stack, int chargeLevel) {
         if (player.isCreative()
                 || !(player instanceof ServerPlayer serverPlayer)
-                || player.level().dimension() != ModDimensions.STARDEW_VALLEY
+                || (player.level().dimension() != ModDimensions.STARDEW_VALLEY
+                    && player.level().dimension() != com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING)
                 || StardewEnchantments.has(stack, StardewEnchantments.EFFICIENT)) {
             return true;
         }
@@ -426,22 +426,28 @@ public class HoeItem extends Item implements IStardewItem {
 
     @SuppressWarnings("null")
     public List<BlockPos> getAffectedBlocks(Level level, BlockPos startPos, Player player, InteractionHand hand, int chargeLevel) {
-        if (level.getBlockState(startPos).getBlock() instanceof com.stardew.craft.block.nature.SurfaceArtifactSpotBlock)
+        if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(level.getBlockState(startPos))
+                || WildGingerBlock.isPlant(level.getBlockState(startPos)))
             startPos = startPos.below();
+        else startPos = IslandBuriedTreasure.target(level, startPos);
         List<BlockPos> list = collectAffectedBlockPattern(startPos, player, chargeLevel);
-        list.replaceAll(pos -> com.stardew.craft.manager.ArtifactSpotDigService.target(level, pos));
+        list.replaceAll(pos -> hoeTarget(level, pos));
 
         // 只保留“看起来能锄”的格子：上方必须无碰撞体积（空气/作物等），且方块支持 HOE_TILL
+        if (!SandDuggy.withinToolReach(player, startPos)) list.removeIf(pos -> SandDuggy.isHole(level, pos));
         list.removeIf(pos -> !canTill(level, player, hand, pos));
 
         return list;
     }
 
     public List<BlockPos> getPreviewBlocks(Level level, BlockPos startPos, Player player, int chargeLevel) {
-        if (level.getBlockState(startPos).getBlock() instanceof com.stardew.craft.block.nature.SurfaceArtifactSpotBlock)
+        if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(level.getBlockState(startPos))
+                || WildGingerBlock.isPlant(level.getBlockState(startPos)))
             startPos = startPos.below();
+        else startPos = IslandBuriedTreasure.target(level, startPos);
         List<BlockPos> list = collectAffectedBlockPattern(startPos, player, chargeLevel);
-        list.replaceAll(pos -> com.stardew.craft.manager.ArtifactSpotDigService.target(level, pos));
+        list.replaceAll(pos -> hoeTarget(level, pos));
+        if (!SandDuggy.withinToolReach(player, startPos)) list.removeIf(pos -> SandDuggy.isHole(level, pos));
         list.removeIf(pos -> !hasClearHoeSpace(level, pos));
         return list;
     }
@@ -496,14 +502,25 @@ public class HoeItem extends Item implements IStardewItem {
     // 由于 getAffectedBlocks 需要在客户端预览也可用，这里避免直接用 server-only API。
     @SuppressWarnings("null")
     private boolean canTill(Level level, Player player, InteractionHand hand, BlockPos pos) {
+        if (SandDuggy.isHole(level, pos)) return !(player instanceof ServerPlayer sp) || SandDuggy.ready(sp, pos);
+        if (WildGingerBlock.isPlant(level.getBlockState(pos)))
+            return !(player instanceof ServerPlayer farmer) || IslandWildGinger.canDig(farmer, pos);
         if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(level.getBlockState(pos)))
             return !(player instanceof ServerPlayer serverPlayer)
                     || com.stardew.craft.manager.ArtifactSpotDigService.allowed(serverPlayer, pos);
+        if (IslandFarmField.soil(level, pos) && player instanceof ServerPlayer farmer
+                && !farmer.isCreative() && !IslandFarmField.canCultivate(farmer, pos)) return false;
         if (!hasClearHoeSpace(level, pos)) {
             return false;
         }
 
         BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof DiggableMineSoilBlock && DiggableMineSoilBlock.inMine(level, pos)) return DiggableMineSoilBlock.canDig(level, pos, state, player);
+        if (IslandBuriedTreasure.isSite(level, pos, state))
+            return level.isClientSide || player instanceof ServerPlayer sp && IslandBuriedTreasure.canDig(sp, pos);
+        if (CoveBuriedWalnut.isSite(level, pos, state)) {
+            return level.isClientSide || player instanceof ServerPlayer sp && CoveBuriedWalnut.canDig(sp);
+        }
         if (SecretNoteBuriedTreasureService.isConfiguredDigSurface(level, pos, state)) {
             return level.isClientSide
                     || player instanceof ServerPlayer serverPlayer
@@ -523,7 +540,34 @@ public class HoeItem extends Item implements IStardewItem {
     }
 
     private static boolean hasClearHoeSpace(Level level, BlockPos pos) {
-        return level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+        return IslandBuriedTreasure.target(level, pos.above()).equals(pos)
+                || level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
+    }
+
+    private static BlockPos hoeTarget(Level level, BlockPos pos) {
+        return IslandBuriedTreasure.target(level, WildGingerBlock.target(level, com.stardew.craft.manager.ArtifactSpotDigService.target(level, pos)));
+    }
+
+    private boolean digTile(ServerLevel level, Player player, InteractionHand hand, BlockPos pos, ItemStack tool) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof DiggableMineSoilBlock && DiggableMineSoilBlock.inMine(level, pos)) {
+            if (!DiggableMineSoilBlock.canDig(level, pos, state, player)
+                    || !level.setBlock(pos, DiggableMineSoilBlock.dugState(level, pos, state), 11)) return false;
+            level.playSound(null, pos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0f, 1.0f);
+            level.levelEvent(2001, pos, Block.getId(state));
+            MineBuriedItems.drop(level, pos, player instanceof ServerPlayer farmer ? farmer : null, tool);
+            return true;
+        }
+        if (SandDuggy.isHole(level, pos)) return player instanceof ServerPlayer sp && SandDuggy.hit(sp, pos);
+        if (WildGingerBlock.isPlant(state)) return player instanceof ServerPlayer sp && WildGingerBlock.dig(sp, pos);
+        if (IslandBuriedTreasure.isSite(level, pos, state)) return player instanceof ServerPlayer sp && IslandBuriedTreasure.dig(sp, pos);
+        if (CoveBuriedWalnut.isSite(level, pos, state)) {
+            return player instanceof ServerPlayer sp && CoveBuriedWalnut.dig(sp, pos);
+        }
+        if (player instanceof ServerPlayer sp && SecretNoteBuriedTreasureService.tryDig(level, sp, pos, state)) return true;
+        if (!tillTile(level, player, hand, pos)) return false;
+        rollBuriedDrops(level, pos, state, player instanceof ServerPlayer sp ? sp : null, tool);
+        return true;
     }
 
     @SuppressWarnings("null")
@@ -612,7 +656,7 @@ public class HoeItem extends Item implements IStardewItem {
 
     private static boolean shouldRollWinterBuriedForage(ServerLevel level, BlockPos pos) {
         return level.dimension() == ModDimensions.STARDEW_VALLEY
-                && StardewTimeManager.get().getCurrentSeason() == 3
+                && com.stardew.craft.gingerisland.IslandClimate.seasonAt(level, pos, StardewTimeManager.get().getCurrentSeason()) == 3
                 && level.canSeeSky(pos.above())
                 && !com.stardew.craft.core.FarmAreaResolver.isInAnyFarm(level, pos)
                 && !com.stardew.craft.desert.DesertConstants.isInDesertRegion(pos)
@@ -620,7 +664,8 @@ public class HoeItem extends Item implements IStardewItem {
     }
 
     private static boolean isPublicYellowDirt(Level level, BlockPos pos, BlockState state) {
-        return (state.is(com.stardew.craft.block.ModBlocks.YELLOW_DIRT.get()) || state.is(com.stardew.craft.block.ModBlocks.DIRT.get()))
+        return !IslandFarmField.soil(level, pos)
+                && (state.is(com.stardew.craft.block.ModBlocks.YELLOW_DIRT.get()) || state.is(com.stardew.craft.block.ModBlocks.DIRT.get()))
                 && com.stardew.craft.core.FarmAreaResolver.isInStardewButNotFarm(level, pos)
                 && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos);
     }

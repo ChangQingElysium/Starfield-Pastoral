@@ -120,8 +120,9 @@ public final class MuseumRewardRegistry {
                 target = reward.threshold();
             }
             case "artifact_count" -> {
-                current = counts.artifacts();
-                target = reward.threshold();
+                current = reward.requiredIds().isEmpty() ? counts.artifacts() : Math.min(counts.artifacts(), reward.threshold());
+                target = reward.threshold() + reward.requiredIds().size();
+                for (String required : reward.requiredIds()) if (donated.contains(required)) current++;
             }
             case "specific_items" -> {
                 current = 0;

@@ -1,43 +1,35 @@
 package com.stardew.craft.festival;
 
-import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
+import com.stardew.craft.port.PortItemStacks;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.tool.FishingRodItem;
-import com.stardew.craft.network.TimeSyncPacket;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.IceFishingCutsceneStatePayload;
 import com.stardew.craft.network.payload.IceFishingHudStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.PlayerDisplayName;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
+import com.stardew.craft.festival.IceFishingRound.Phase;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
-import net.minecraftforge.server.ServerLifecycleHooks;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -54,8 +46,6 @@ public final class FestivalOfIceService {
     public static final String TRAVELING_MERCHANT_TARGET_ID = "festival_of_ice_traveling_merchant";
 
     private static final String OVERLAY_ID = "Forest-IceFestival";
-    private static final String SHOP_ID = "Festival_FestivalOfIce_TravelingMerchant";
-    private static final String TRAVELING_MERCHANT_MARKER_TAG = "sdv_festival_marker:festival_of_ice_traveling_merchant";
     private static final String MAIN_EVENT_CUTSCENE_ID = "festival_of_ice_main_event";
     private static final String END_CUTSCENE_ID = "festival_of_ice_award";
     private static final String ICE_FISHING_SCOREBOARD_OBJECTIVE = "sdvIceFish";
@@ -64,16 +54,12 @@ public final class FestivalOfIceService {
     private static final String TAG_PARTICIPATING = "stardewcraft_festival_of_ice_participating";
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_festival_of_ice_music_synced";
 
-    private static final int FESTIVAL_START_MINUTE = 9 * 60;
-    private static final int FESTIVAL_END_MINUTE = 22 * 60;
-    private static final int ICE_FISHING_DURATION_TICKS = 120 * 20;
-    private static final int FISH_TO_WIN = 5;
     private static final float SOUTH_YAW = 0.0F;
 
     // Clear arrival space inside the shipped festival venue, independent of the approach direction.
     private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(-115.5D, 64.0D, 40.5D);
     private static final AABB ENTRY_EXIT_BOUNDS = inclusiveBox(new BlockPos(-187, 95, 13), new BlockPos(-61, 61, 82)).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final BlockPos TRAVELING_MERCHANT_INTERACTION_POS = new BlockPos(-128, 65, 54);
+    static final BlockPos TRAVELING_MERCHANT_INTERACTION_POS = new BlockPos(-128, 65, 54);
     private static final BlockPos PLAYER_CONTEST_POS = new BlockPos(-110, 64, 57);
     // 原版 Event.caughtFish (winter8)：仅 who.TilePoint.X < 79 且 Y < 43 的鱼计分。
     // 原版主事件把所有参赛者 warp 到 tile (71,35)，对应本项目 PLAYER_CONTEST_POS(-110,57)，按 1:1 换算：
@@ -83,26 +69,24 @@ public final class FestivalOfIceService {
     private static final AABB TEMP_ROD_CLEANUP_BOUNDS = AABB.ofSize(
         new Vec3(-110.0D, 64.0D, 57.0D), 48.0D, 10.0D, 48.0D);
 
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(FestivalOfIceService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START);
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_PARTICIPANTS = new LinkedHashSet<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_DONE = new LinkedHashSet<>();
     private static final Set<UUID> LEWIS_DIALOGUE_SEEN = new LinkedHashSet<>();
-    private static final Set<UUID> WINNERS = new LinkedHashSet<>();
-    private static final Map<UUID, IceFishingPlayerState> ICE_FISHING_PLAYERS = new HashMap<>();
+    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = new LinkedHashSet<>();
+    private static final String STASH = "stardewcraft_ice_fishing_stash";
+    private static final String PENDING_PRIZE = "stardewcraft_ice_fishing_prize_year";
+    private static final ResourceLocation PRIZE_ID = new ResourceLocation("stardewcraft", "ice_fishing");
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
 
-    private static Integer frozenMinute;
     private static boolean debugRequested;
-    private static MainEventPhase mainEventPhase = MainEventPhase.FREE;
-    private static int iceFishingTicksRemaining;
+    private static IceFishingRound round = new IceFishingRound();
+    private static FestivalSessionState boundSession;
+    private static ServerLevel cleanedInactiveLevel;
     private static int iceFishingHudSyncTicks;
-    private static Component winnerDialogue = Component.empty();
-    private static boolean playerCanWinPrize;
 
     private FestivalOfIceService() {
     }
@@ -112,11 +96,18 @@ public final class FestivalOfIceService {
             return;
         }
         if (!isActiveFestivalOfIceDay() && !FestivalService.isDebugActiveFestival(FESTIVAL_ID) && !debugRequested) {
-            clearRuntimeState(level);
+            if (cleanedInactiveLevel != level) {
+                clearRuntimeState(level);
+                cleanedInactiveLevel = level;
+            }
             return;
         }
-        if (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
-            stopTimeFreeze();
+        cleanedInactiveLevel = null;
+        bindRound(level);
+        if (boundSession != null && boundSession.phase() == FestivalSessionPhase.MAIN_EVENT
+            && boundSession.iceFishing() == null && !onlineParticipants(level).isEmpty()) {
+            finishFestival(level);
+            return;
         }
         syncFestivalInteractions(level);
         tickIceFishingContest(level);
@@ -124,14 +115,16 @@ public final class FestivalOfIceService {
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
+        advanceCompletedCutscene(level);
     }
 
     public static void startDebugFestival(ServerLevel level) {
         if (level == null) {
             return;
         }
+        clearFestivalState();
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         debugRequested = true;
         CONFIRM_STATE.clearAll();
         for (ServerPlayer player : level.players()) {
@@ -147,11 +140,12 @@ public final class FestivalOfIceService {
         FestivalService.clearDebugActiveFestival(FESTIVAL_ID);
         if (level != null) {
             for (ServerPlayer player : level.players()) {
-                removeTemporaryFishingRods(player);
+                returnContestEquipment(player);
                 player.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
                 clearClientStateIfNeeded(player);
             }
             removeFestivalInteractions(level);
+            removeDroppedTemporaryFishingRods(level);
             clearIceFishingScoreboard(level);
             restoreNpcs(level);
         }
@@ -181,34 +175,45 @@ public final class FestivalOfIceService {
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
-            return true;
-        }
-        return currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
         if (player == null || !(player.level() instanceof ServerLevel level)) {
             return;
         }
+        if (isParticipant(player)) {
+            bindRound(level);
+            if (boundSession != null && round.phase == Phase.AWARD_CUTSCENE
+                && round.winners.containsKey(player.getUUID()) && !boundSession.hasRewardClaim(PRIZE_ID, player.getUUID())) {
+                player.getPersistentData().putInt(PENDING_PRIZE, boundSession.year());
+            }
+        }
+        if (!isFishingContestActive(player)) returnContestEquipment(player);
+        if (!isParticipant(player) || round.phase != Phase.AWARD_CUTSCENE || !round.winners.containsKey(player.getUUID())) {
+            deliverPendingPrize(player);
+        }
         if (!isActiveFestivalOfIceDay() && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
             clearClientStateIfNeeded(player);
             return;
         }
-        boolean sessionParticipant = currentSession(level)
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
-        if (sessionParticipant || player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
+        if (isParticipant(player)) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
-            startTimeFreeze(level);
+
             syncFestivalMusic(player, currentFestivalMusicTrack());
             player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
+            if (isFishingContestActive(player)) {
+                equipContestRod(player);
+            }
             syncIceFishingHud(player, isFishingContestActive(player));
+            if (FestivalCutsceneBarrier.needsPlayback(player.getUUID(), round.cast, round.done)) {
+                if (round.phase == Phase.INTRO_CUTSCENE) {
+                    ActiveFestivalHandlers.startCutsceneOrRecover(player, MAIN_EVENT_CUTSCENE_ID);
+                } else if (round.phase == Phase.AWARD_CUTSCENE) {
+                    sendCutsceneState(player);
+                    ActiveFestivalHandlers.startCutsceneOrRecover(player, END_CUTSCENE_ID);
+                }
+            }
             return;
         }
         clearClientStateIfNeeded(player);
@@ -237,29 +242,17 @@ public final class FestivalOfIceService {
         return FestivalOfIceNpcService.resolveDialogueKey(player, npcId);
     }
 
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.EXIT, OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START),
-            FestivalOfIceService::isParticipant,
-            FestivalOfIceService::isActiveFestivalOfIceDay
-        );
-    }
-
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
         if (player == null || action == null) {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             }
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START);
             if (confirmed) {
                 castStartVote(player);
             } else {
@@ -270,7 +263,7 @@ public final class FestivalOfIceService {
         if (action != OpenFestivalConfirmPayload.Action.EXIT) {
             return;
         }
-        CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
+
         if (!isParticipant(player)) {
             return;
         }
@@ -286,32 +279,39 @@ public final class FestivalOfIceService {
     }
 
     public static boolean openTravelingMerchantShop(ServerPlayer player) {
-        if (player == null || !isParticipant(player)) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return false;
-        }
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            PlayerStardewDataAPI.getMoney(player),
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            List.copyOf(shop.acceptedSellTypes())
-        ));
-        return true;
+        return ActiveFestivalShop.ICE.open(player);
+    }
+
+    public static boolean ownsForestArrival() {
+        return FestivalService.isDebugActiveFestival(FESTIVAL_ID) || FestivalService.getActiveFestivalToday()
+                .filter(f -> FESTIVAL_ID.equals(f.id()) && FestivalService.currentTimeOfDay() >= f.startTime()
+                        && FestivalService.currentTimeOfDay() < f.endTime()).isPresent();
+    }
+
+    public static boolean isFishingHole(BlockPos pos) {
+        return IceFestivalForest.current().isHole(pos);
+    }
+
+    static int elapsedFishingTicks() {
+        return IceFishingRound.DURATION_TICKS - round.remainingTicks;
+    }
+
+    static boolean fishingNow() {
+        return round.phase == Phase.FISHING;
+    }
+
+    private static void moveToContestStation(ServerPlayer player, ServerLevel level) {
+        int slot = new java.util.ArrayList<>(round.scores.keySet()).indexOf(player.getUUID());
+        Vec3 p = IceFestivalForest.current().farmer(slot);
+        ModTeleport.to(player, level, p.x, p.y, p.z, 180.0F, 0.0F);
     }
 
     public static boolean isMainEventActive() {
-        return mainEventPhase != MainEventPhase.FREE;
+        return round.phase != Phase.FREE;
     }
 
     public static boolean tryStartMainEvent(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventPhase != MainEventPhase.FREE
+        if (player == null || !isParticipant(player) || round.phase != Phase.FREE
             || !LEWIS_DIALOGUE_SEEN.contains(player.getUUID())) {
             return false;
         }
@@ -329,18 +329,23 @@ public final class FestivalOfIceService {
         if (player == null || eventId == null) {
             return;
         }
-        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId) && mainEventPhase == MainEventPhase.INTRO_CUTSCENE) {
-            MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-            if (MAIN_EVENT_CUTSCENE_DONE.containsAll(MAIN_EVENT_CUTSCENE_PARTICIPANTS)) {
-                beginIceFishingContest(player.serverLevel());
-            }
-            return;
+        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId) && round.phase == Phase.INTRO_CUTSCENE
+            && round.cast.contains(player.getUUID())) {
+            if (round.done.add(player.getUUID())) FestivalWorldData.get(player.serverLevel()).setDirty();
         }
-        if (END_CUTSCENE_ID.equals(eventId) && mainEventPhase == MainEventPhase.AWARD_CUTSCENE) {
-            MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-            if (MAIN_EVENT_CUTSCENE_DONE.containsAll(MAIN_EVENT_CUTSCENE_PARTICIPANTS)) {
-                finishFestival(player.serverLevel());
-            }
+        if (END_CUTSCENE_ID.equals(eventId) && round.phase == Phase.AWARD_CUTSCENE
+            && round.cast.contains(player.getUUID())) {
+            if (round.done.add(player.getUUID())) FestivalWorldData.get(player.serverLevel()).setDirty();
+        }
+    }
+
+    private static void advanceCompletedCutscene(ServerLevel level) {
+        if (round.phase == Phase.INTRO_CUTSCENE
+            && FestivalCutsceneBarrier.ready(level, round.cast, round.done, FestivalOfIceService::isParticipant)) {
+            beginIceFishingContest(level);
+        } else if (round.phase == Phase.AWARD_CUTSCENE
+            && FestivalCutsceneBarrier.ready(level, round.cast, round.done, FestivalOfIceService::isParticipant)) {
+            finishFestival(level);
         }
     }
 
@@ -348,11 +353,11 @@ public final class FestivalOfIceService {
         if (!isFishingContestActive(player)) {
             return true;
         }
-        return mainEventPhase == MainEventPhase.FISHING && iceFishingTicksRemaining > 0;
+        return round.phase == Phase.FISHING && round.remainingTicks > 0;
     }
 
     public static boolean isFishingContestActive(ServerPlayer player) {
-        return player != null && mainEventPhase == MainEventPhase.FISHING && ICE_FISHING_PLAYERS.containsKey(player.getUUID());
+        return player != null && round.phase == Phase.FISHING && round.scores.containsKey(player.getUUID()) && isParticipant(player);
     }
 
     public static boolean isUsableFishingContestRod(ServerPlayer player, ItemStack rodStack) {
@@ -362,48 +367,23 @@ public final class FestivalOfIceService {
         return FishingRodItem.isFairTemporaryRod(rodStack, TEMPORARY_ROD_OWNER);
     }
 
-    public static void onFishingCatch(ServerPlayer player, boolean fish) {
+    public static void onFishingCatch(ServerPlayer player, BlockPos bobber, boolean fish) {
         if (player == null || !isFishingContestActive(player)) {
             return;
         }
-        if (!fish || iceFishingTicksRemaining <= 0) {
+        if (!fish || round.remainingTicks <= 0 || !IceFestivalForest.current().isHole(bobber)) {
             return;
         }
         BlockPos catchPos = player.blockPosition();
         if (catchPos.getX() >= ICE_FISHING_SCORE_MAX_X_EXCLUSIVE || catchPos.getZ() >= ICE_FISHING_SCORE_MAX_Z_EXCLUSIVE) {
             return;
         }
-        IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(player.getUUID());
-        if (state == null) {
-            return;
-        }
-        state.fishCaught++;
+        round.scores.computeIfPresent(player.getUUID(), (id, score) -> score + 1);
+        FestivalWorldData.get(player.serverLevel()).setDirty();
         player.playNotifySound(ModSounds.NEW_ARTIFACT.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         syncIceFishingHud(player, true);
-        updateIceFishingScoreboard(player.serverLevel());
-    }
-
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null && (FestivalService.isDebugActiveFestival(FESTIVAL_ID)
-            || stardewLevel.players().stream().anyMatch(FestivalOfIceService::isParticipant));
-    }
-
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID))) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
+        for (var other : onlineContestants(player.serverLevel()))
+            if (other != player) syncIceFishingHud(other, true);
     }
 
     public static String debugStatus(ServerLevel level) {
@@ -414,11 +394,11 @@ public final class FestivalOfIceService {
             + ", debug=" + FestivalService.isDebugActiveFestival(FESTIVAL_ID)
             + ", debugRequested=" + debugRequested
             + ", participants=" + participants
-            + ", timeFreeze=" + isTimeFreezeActive()
+            + ", timeFreeze=" + FestivalService.isVenueClockPaused(FESTIVAL_ID)
             + ", npcActors=confirmed"
-            + ", shop=travelingMerchant@" + TRAVELING_MERCHANT_INTERACTION_POS.toShortString()
-            + ", iceFishing=" + mainEventPhase
-            + ", ticks=" + iceFishingTicksRemaining;
+            + ", shop=travelingMerchant@" + IceFestivalForest.current().merchant.toShortString()
+            + ", iceFishing=" + round.phase
+            + ", ticks=" + round.remainingTicks;
     }
 
     public static void tickNpcActors(ServerLevel level) {
@@ -431,9 +411,9 @@ public final class FestivalOfIceService {
         boolean venueActive = activeDay
             && overlayApplied
             && hasCurrentSessionParticipant(level);
-        boolean fishingStage = mainEventPhase == MainEventPhase.INTRO_CUTSCENE
-            || mainEventPhase == MainEventPhase.FISHING
-            || mainEventPhase == MainEventPhase.AWARD_CUTSCENE;
+        boolean fishingStage = round.phase == Phase.INTRO_CUTSCENE
+            || round.phase == Phase.FISHING
+            || round.phase == Phase.AWARD_CUTSCENE;
         FestivalOfIceNpcService.tick(level, venueActive || debugActive, fishingStage);
     }
 
@@ -449,7 +429,7 @@ public final class FestivalOfIceService {
         }
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
-        startTimeFreeze(player.serverLevel());
+
         syncFestivalMusic(player, FestivalMusicStatePayload.CHRISTMAS_THEME);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
         LAST_INSIDE_ENTRY.put(player.getUUID(), SAFE_ENTRY_RETURN);
@@ -457,7 +437,7 @@ public final class FestivalOfIceService {
     }
 
     private static void castStartVote(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventPhase != MainEventPhase.FREE) {
+        if (player == null || !isParticipant(player) || round.phase != Phase.FREE) {
             return;
         }
         List<ServerPlayer> online = onlineParticipants(player.serverLevel());
@@ -504,17 +484,19 @@ public final class FestivalOfIceService {
             return;
         }
         setSessionPhase(level, FestivalSessionPhase.MAIN_EVENT);
-        mainEventPhase = MainEventPhase.INTRO_CUTSCENE;
+        bindRound(level);
+        round = new IceFishingRound();
+        var entrants = participants.stream().map(ServerPlayer::getUUID).toList();
+        entrants.forEach(id -> round.scores.put(id, 0));
+        round.stage(Phase.INTRO_CUTSCENE, entrants);
+        if (boundSession != null) boundSession.setIceFishing(round);
+        FestivalWorldData.get(level).setDirty();
         START_VOTES.clear();
         START_VOTE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        prepareIceFishingPlayers(participants);
         broadcastFestivalMusic(level, FestivalMusicStatePayload.NONE);
         tickNpcActors(level);
         for (ServerPlayer participant : participants) {
-            ModTeleport.to(participant, level, PLAYER_CONTEST_POS, SOUTH_YAW, 0.0F);
+            moveToContestStation(participant, level);
             participant.setDeltaMovement(Vec3.ZERO);
             ActiveFestivalHandlers.startCutsceneOrRecover(
                     participant, MAIN_EVENT_CUTSCENE_ID);
@@ -522,36 +504,30 @@ public final class FestivalOfIceService {
     }
 
     private static void beginIceFishingContest(ServerLevel level) {
-        List<ServerPlayer> participants = onlineParticipants(level);
+        List<ServerPlayer> participants = onlineContestants(level);
         if (level == null || participants.isEmpty()) {
             finishFestival(level);
             return;
         }
-        mainEventPhase = MainEventPhase.FISHING;
-        iceFishingTicksRemaining = ICE_FISHING_DURATION_TICKS;
+        round.phase = Phase.FISHING;
+        round.remainingTicks = IceFishingRound.DURATION_TICKS;
         iceFishingHudSyncTicks = 0;
-        prepareIceFishingPlayers(participants);
-        startIceFishingScoreboard(level);
+        FestivalWorldData.get(level).setDirty();
         broadcastFestivalMusic(level, FestivalMusicStatePayload.FALL_FEST);
         for (ServerPlayer participant : participants) {
             ServerCutsceneTracker.clear(participant);
-            ModTeleport.to(participant, level, PLAYER_CONTEST_POS, SOUTH_YAW, 0.0F);
-            removeTemporaryFishingRods(participant);
-            IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(participant.getUUID());
-            if (state != null) {
-                giveTemporaryFishingRod(participant, state);
-            }
+            moveToContestStation(participant, level);
+            equipContestRod(participant);
             syncIceFishingHud(participant, true);
         }
     }
 
     private static void tickIceFishingContest(ServerLevel level) {
-        if (mainEventPhase != MainEventPhase.FISHING) {
+        if (round.phase != Phase.FISHING) {
             return;
         }
-        List<ServerPlayer> participants = onlineParticipants(level);
+        List<ServerPlayer> participants = onlineContestants(level);
         if (participants.isEmpty()) {
-            endIceFishingContest(level);
             return;
         }
         for (ServerPlayer participant : participants) {
@@ -563,19 +539,15 @@ public final class FestivalOfIceService {
             for (ServerPlayer participant : participants) {
                 syncIceFishingHud(participant, true);
             }
-            updateIceFishingScoreboard(level);
         }
-        iceFishingTicksRemaining--;
-        if (iceFishingTicksRemaining > 0) {
+        round.remainingTicks--;
+        FestivalOfIceNpcService.catchSounds(level, elapsedFishingTicks());
+        FestivalWorldData.get(level).setDirty();
+        if (round.remainingTicks > 0) {
             return;
         }
-        iceFishingTicksRemaining = 0;
+        round.remainingTicks = 0;
         var fishing = com.stardew.craft.fishing.server.FishingSessionManager.get(level.getServer());
-        for (ServerPlayer participant : participants) {
-            if (shouldWaitForActiveFishingAction(fishing.getState(participant))) {
-                return;
-            }
-        }
         for (ServerPlayer participant : participants) {
             fishing.cancel(participant);
         }
@@ -583,85 +555,79 @@ public final class FestivalOfIceService {
         endIceFishingContest(level);
     }
 
-    private static boolean shouldWaitForActiveFishingAction(com.stardew.craft.fishing.server.FishingSession.State state) {
-        return state == com.stardew.craft.fishing.server.FishingSession.State.HOOKED_ANIM
-            || state == com.stardew.craft.fishing.server.FishingSession.State.MINIGAME;
-    }
-
     private static void endIceFishingContest(ServerLevel level) {
-        List<ServerPlayer> participants = onlineParticipants(level);
-        calculateWinners(participants);
-        mainEventPhase = MainEventPhase.AWARD_CUTSCENE;
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
+        List<ServerPlayer> participants = onlineContestants(level);
+        round.stage(Phase.AWARD_CUTSCENE, participants.stream().map(ServerPlayer::getUUID).toList());
+        int best = participants.stream().mapToInt(p -> round.scores.get(p.getUUID())).max().orElse(0);
+        for (ServerPlayer participant : participants) {
+            if (best >= IceFishingRound.MIN_WINNING_SCORE && round.scores.get(participant.getUUID()) == best) {
+                round.winners.put(participant.getUUID(), PlayerDisplayName.get(participant));
+                if (boundSession != null) {
+                    participant.getPersistentData().putInt(PENDING_PRIZE, boundSession.year());
+                    com.stardew.craft.npc.runtime.NpcDialogueEventData.get(participant.server)
+                        .activate(participant.getUUID(), "wonIceFishing");
+                }
+            }
+        }
+        FestivalWorldData.get(level).setDirty();
         clearIceFishingScoreboard(level);
         broadcastFestivalMusic(level, FestivalMusicStatePayload.EVENT1);
         for (ServerPlayer participant : participants) {
-            removeTemporaryFishingRods(participant);
-            IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(participant.getUUID());
-            if (state != null) {
-                restoreDisplacedSelectedItem(participant, state);
-            }
+            returnContestEquipment(participant);
             syncIceFishingHud(participant, false);
             sendCutsceneState(participant);
-            ModTeleport.to(participant, level, PLAYER_CONTEST_POS, SOUTH_YAW, 0.0F);
+            moveToContestStation(participant, level);
             participant.setDeltaMovement(Vec3.ZERO);
             ActiveFestivalHandlers.startCutsceneOrRecover(
                     participant, END_CUTSCENE_ID);
         }
     }
 
-    private static void calculateWinners(List<ServerPlayer> participants) {
-        WINNERS.clear();
-        int best = 0;
-        for (ServerPlayer participant : participants) {
-            IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(participant.getUUID());
-            if (state != null) {
-                best = Math.max(best, state.fishCaught);
-            }
-        }
-        if (best >= FISH_TO_WIN) {
-            for (ServerPlayer participant : participants) {
-                IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(participant.getUUID());
-                if (state != null && state.fishCaught == best) {
-                    WINNERS.add(participant.getUUID());
-                }
-            }
-        }
-        playerCanWinPrize = !WINNERS.isEmpty();
-        winnerDialogue = createWinnerDialogue(participants, best);
-    }
-
-    private static Component createWinnerDialogue(List<ServerPlayer> participants, int best) {
-        if (WINNERS.isEmpty()) {
-            return Component.translatable("event.festival_of_ice.award.winner.willy");
-        }
-        List<String> names = new ArrayList<>();
-        for (ServerPlayer participant : participants) {
-            if (WINNERS.contains(participant.getUUID())) {
-                names.add(PlayerDisplayName.get(participant));
-            }
-        }
-        if (names.size() == 1) {
-            return Component.translatable("event.festival_of_ice.award.winner.player",
-                Component.literal(names.get(0)), best);
-        }
-        return Component.translatable("event.festival_of_ice.award.winner.players",
-            Component.literal(String.join(", ", names)), best);
+    private static Component winnerDialogue() {
+        if (round.winners.isEmpty()) return Component.translatable("event.festival_of_ice.award.winner.willy");
+        var winner = round.winners.keySet().iterator().next();
+        return Component.translatable(round.winners.size() == 1 ? "event.festival_of_ice.award.winner.player"
+                : "event.festival_of_ice.award.winner.players",
+            Component.literal(String.join(", ", round.winners.values())), round.scores.get(winner));
     }
 
     private static void sendCutsceneState(ServerPlayer participant) {
         PacketDistributor.sendToPlayer(participant, new IceFishingCutsceneStatePayload(
-            WINNERS.contains(participant.getUUID()),
-            Component.Serializer.toJson(winnerDialogue)
+            round.winners.containsKey(participant.getUUID()), !round.winners.isEmpty(),
+            Component.Serializer.toJson(winnerDialogue())
         ));
     }
 
-    private static void awardIceFishingPrize(ServerPlayer player) {
-        if (!WINNERS.contains(player.getUUID())) {
-            return;
+    public static void claimCutscenePrize(ServerPlayer player) {
+        if (round.phase == Phase.AWARD_CUTSCENE && round.winners.containsKey(player.getUUID()) && isParticipant(player)) {
+            if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
+                if (DEBUG_PRIZE_CLAIMS.add(player.getUUID())) giveIcePrize(player);
+                return;
+            }
+            if (boundSession == null) return;
+            player.getPersistentData().putInt(PENDING_PRIZE, boundSession.year());
+            deliverPendingPrize(player);
         }
+    }
+
+    private static void deliverPendingPrize(ServerPlayer player) {
+        var stored = player.getPersistentData();
+        if (!stored.contains(PENDING_PRIZE, Tag.TAG_INT)) return;
+        int year = stored.getInt(PENDING_PRIZE);
+        stored.remove(PENDING_PRIZE);
+        var level = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (level != null) {
+            var world = FestivalWorldData.get(level);
+            var session = world.getSession(FESTIVAL_ID).filter(s -> s.year() == year).orElse(null);
+            if (session != null) {
+                if (!session.addRewardClaim(PRIZE_ID, player.getUUID())) return;
+                world.setDirty();
+            }
+        }
+        giveIcePrize(player);
+    }
+
+    private static void giveIcePrize(ServerPlayer player) {
         var data = PlayerStardewDataAPI.getData(player);
         if (data.hasMailFlag(ICE_FESTIVAL_WIN_FLAG)) {
             giveOrDrop(player, new ItemStack(ModItems.PRIZE_TICKET.get()));
@@ -673,67 +639,44 @@ public final class FestivalOfIceService {
             giveOrDrop(player, new ItemStack(ModItems.BARBED_HOOK.get()));
             giveOrDrop(player, new ItemStack(ModItems.MAGNET.get()));
         }
-        player.playNotifySound(ModSounds.COIN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        player.inventoryMenu.broadcastChanges();
     }
 
     private static void giveOrDrop(ServerPlayer player, ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return;
         }
-        if (!player.getInventory().add(stack.copy())) {
-            player.drop(stack.copy(), false);
-        }
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) player.drop(stack, false);
     }
 
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
         setSessionPhase(level, FestivalSessionPhase.ENDING);
-        jumpToFestivalEndTime(level, participants);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
-            awardIceFishingPrize(participant);
-            removeTemporaryFishingRods(participant);
+            if (FestivalService.isDebugActiveFestival(FESTIVAL_ID) && round.winners.containsKey(participant.getUUID())
+                && DEBUG_PRIZE_CLAIMS.add(participant.getUUID())) giveIcePrize(participant);
+            deliverPendingPrize(participant);
+            returnContestEquipment(participant);
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             clearClientStateIfNeeded(participant);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         if (level != null) {
             removeFestivalInteractions(level);
+            removeDroppedTemporaryFishingRods(level);
             clearIceFishingScoreboard(level);
             restoreNpcs(level);
             FestivalService.endFestival(level, FESTIVAL_ID);
         }
         clearFestivalState();
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        if (level == null) {
-            return;
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
-        }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
-        }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     private static void castExitVote(ServerPlayer player) {
@@ -751,7 +694,11 @@ public final class FestivalOfIceService {
     private static void checkExitVote(ServerLevel level) {
         List<ServerPlayer> voters = onlineVoteParticipants(level, EXIT_VOTE_PARTICIPANTS);
         int voteCount = voteCount(voters, EXIT_VOTES);
-        if (voters.isEmpty() || voteCount >= voters.size()) {
+        if (voters.isEmpty()) {
+            CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.EXIT);
+            return;
+        }
+        if (voteCount >= voters.size()) {
             finishFestival(level);
         }
     }
@@ -825,87 +772,57 @@ public final class FestivalOfIceService {
         LAST_INSIDE_ENTRY.put(player.getUUID(), target);
     }
 
-    private static void prepareIceFishingPlayers(List<ServerPlayer> participants) {
-        for (ServerPlayer participant : participants) {
-            IceFishingPlayerState state = ICE_FISHING_PLAYERS.computeIfAbsent(participant.getUUID(), ignored -> new IceFishingPlayerState());
-            state.fishCaught = 0;
+    private static void equipContestRod(ServerPlayer player) {
+        var inventory = player.getInventory();
+        if (inventory.items.stream().anyMatch(s -> FishingRodItem.isFairTemporaryRod(s, TEMPORARY_ROD_OWNER))
+            || inventory.offhand.stream().anyMatch(s -> FishingRodItem.isFairTemporaryRod(s, TEMPORARY_ROD_OWNER))) return;
+        var stored = player.getPersistentData();
+        if (!stored.contains(STASH, Tag.TAG_COMPOUND)) {
+            var stash = new CompoundTag();
+            stash.putInt("Selected", inventory.selected);
+            if (!inventory.items.get(0).isEmpty()) stash.put("Item", com.stardew.craft.port.PortItemStacks.save(inventory.items.get(0), player.level().registryAccess()));
+            if (!inventory.offhand.get(0).isEmpty()) stash.put("Offhand", com.stardew.craft.port.PortItemStacks.save(inventory.offhand.get(0), player.level().registryAccess()));
+            stored.put(STASH, stash);
+            inventory.items.set(0, ItemStack.EMPTY);
+            inventory.offhand.set(0, ItemStack.EMPTY);
         }
-        ICE_FISHING_PLAYERS.keySet().retainAll(participants.stream().map(ServerPlayer::getUUID).toList());
+        var rod = new ItemStack(ModItems.FISHING_ROD.get());
+        FishingRodItem.configureFairTemporaryRod(rod, TEMPORARY_ROD_OWNER, ItemStack.EMPTY, new ItemStack(ModItems.DRESSED_SPINNER.get()));
+        // A replacement rod may be needed after reconnecting. Preserve anything now in slot zero.
+        var displaced = inventory.items.set(0, rod);
+        if (!displaced.isEmpty()) giveOrDrop(player, displaced);
+        inventory.selected = 0;
+        inventory.setChanged();
     }
 
-    private static void giveTemporaryFishingRod(ServerPlayer player, IceFishingPlayerState state) {
-        ItemStack rod = new ItemStack(ModItems.FISHING_ROD.get());
-        FishingRodItem.configureFairTemporaryRod(
-            rod,
-            TEMPORARY_ROD_OWNER,
-            ItemStack.EMPTY,
-            new ItemStack(ModItems.DRESSED_SPINNER.get())
-        );
-        if (player.getInventory().add(rod)) {
-            selectTemporaryFishingRod(player);
-        } else {
-            int selected = player.getInventory().selected;
-            ItemStack displaced = player.getInventory().items.get(selected);
-            state.displacedSelectedSlot = selected;
-            state.displacedSelectedStack = displaced.copy();
-            player.getInventory().items.set(selected, rod);
-            player.getInventory().setChanged();
+    private static void returnContestEquipment(ServerPlayer player) {
+        removeTemporaryFishingRods(player);
+        var stored = player.getPersistentData();
+        if (!stored.contains(STASH, Tag.TAG_COMPOUND)) return;
+        var stash = stored.getCompound(STASH);
+        var inventory = player.getInventory();
+        var main = stash.contains("Item") ? PortItemStacks.parse(player.level().registryAccess(), stash.get("Item")) : Optional.of(ItemStack.EMPTY);
+        var offhand = stash.contains("Offhand") ? PortItemStacks.parse(player.level().registryAccess(), stash.get("Offhand")) : Optional.of(ItemStack.EMPTY);
+        // Do not partially return a stash with an unavailable item or component.
+        if (main.isEmpty() || offhand.isEmpty()) return;
+        if (!main.get().isEmpty()) {
+            if (inventory.items.get(0).isEmpty()) inventory.items.set(0, main.get());
+            else giveOrDrop(player, main.get());
         }
-    }
-
-    private static void restoreDisplacedSelectedItem(ServerPlayer player, IceFishingPlayerState state) {
-        if (state.displacedSelectedStack.isEmpty()) {
-            return;
+        if (!offhand.get().isEmpty()) {
+            if (inventory.offhand.get(0).isEmpty()) inventory.offhand.set(0, offhand.get());
+            else giveOrDrop(player, offhand.get());
         }
-        int slot = state.displacedSelectedSlot;
-        if (slot >= 0 && slot < player.getInventory().items.size()
-            && player.getInventory().items.get(slot).isEmpty()) {
-            player.getInventory().items.set(slot, state.displacedSelectedStack.copy());
-        } else if (!player.getInventory().add(state.displacedSelectedStack.copy())) {
-            player.drop(state.displacedSelectedStack.copy(), false);
-        }
-        state.displacedSelectedStack = ItemStack.EMPTY;
-        state.displacedSelectedSlot = -1;
-        player.getInventory().setChanged();
-    }
-
-    private static void selectTemporaryFishingRod(ServerPlayer player) {
-        for (int i = 0; i < 9; i++) {
-            if (FishingRodItem.isFairTemporaryRod(player.getInventory().items.get(i), TEMPORARY_ROD_OWNER)) {
-                player.getInventory().selected = i;
-                player.getInventory().setChanged();
-                return;
-            }
-        }
-        for (int i = 9; i < player.getInventory().items.size(); i++) {
-            if (FishingRodItem.isFairTemporaryRod(player.getInventory().items.get(i), TEMPORARY_ROD_OWNER)) {
-                ItemStack rod = player.getInventory().items.get(i);
-                int selected = player.getInventory().selected;
-                player.getInventory().items.set(i, player.getInventory().items.get(selected));
-                player.getInventory().items.set(selected, rod);
-                player.getInventory().setChanged();
-                return;
-            }
-        }
+        inventory.selected = com.stardew.craft.port.PortJava.clamp(stash.getInt("Selected"), 0, 8);
+        inventory.setChanged();
+        stored.remove(STASH);
     }
 
     private static void removeTemporaryFishingRods(ServerPlayer player) {
-        for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack stack = player.getInventory().items.get(i);
-            if (FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER)) {
-                player.getInventory().items.set(i, ItemStack.EMPTY);
-            }
-        }
-        for (int i = 0; i < player.getInventory().offhand.size(); i++) {
-            ItemStack stack = player.getInventory().offhand.get(i);
-            if (FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER)) {
-                player.getInventory().offhand.set(i, ItemStack.EMPTY);
-            }
-        }
-        player.getInventory().setChanged();
-        if (player.level() instanceof ServerLevel level) {
-            removeDroppedTemporaryFishingRods(level);
-        }
+        var inventory = player.getInventory();
+        if (inventory.clearOrCountMatchingItems(
+            stack -> FishingRodItem.isFairTemporaryRod(stack, TEMPORARY_ROD_OWNER), -1,
+            player.inventoryMenu.getCraftSlots()) > 0) inventory.setChanged();
     }
 
     private static void removeDroppedTemporaryFishingRods(ServerLevel level) {
@@ -916,43 +833,11 @@ public final class FestivalOfIceService {
         }
     }
 
-    private static void startIceFishingScoreboard(ServerLevel level) {
-        runServerCommand(level, "scoreboard objectives remove " + ICE_FISHING_SCOREBOARD_OBJECTIVE);
-        runServerCommand(level, "scoreboard objectives add " + ICE_FISHING_SCOREBOARD_OBJECTIVE
-                + " dummy {\"translate\":\"stardewcraft.festival.ice_fishing.scoreboard\"}");
-        runServerCommand(level, "scoreboard objectives setdisplay sidebar " + ICE_FISHING_SCOREBOARD_OBJECTIVE);
-        updateIceFishingScoreboard(level);
-    }
-
-    private static void updateIceFishingScoreboard(ServerLevel level) {
-        if (level == null) {
-            return;
-        }
-        var scoreboard = level.getScoreboard();
-        var objective = scoreboard.getObjective(ICE_FISHING_SCOREBOARD_OBJECTIVE);
-        if (objective == null) {
-            return;
-        }
-        for (ServerPlayer participant : onlineParticipants(level)) {
-            IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(participant.getUUID());
-            int count = state == null ? 0 : state.fishCaught;
-            // PORT(1.20.1): no ScoreHolder / ScoreAccess#display before 1.20.3; the 1.20.1 sidebar prints the holder
-            // name, so the display name the 1.21 entry showed becomes the holder.
-            var score = scoreboard.getOrCreatePlayerScore(PlayerDisplayName.get(participant), objective);
-            score.setScore(count);
-        }
-    }
-
+    /** A saved round from an older world can still own the vanilla sidebar. */
     private static void clearIceFishingScoreboard(ServerLevel level) {
-        runServerCommand(level, "scoreboard objectives remove " + ICE_FISHING_SCOREBOARD_OBJECTIVE);
-    }
-
-    private static void runServerCommand(ServerLevel level, String command) {
-        if (level == null || command == null || command.isBlank()) {
-            return;
-        }
-        level.getServer().getCommands().performPrefixedCommand(
-            level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
+        var board = level.getScoreboard();
+        var old = board.getObjective(ICE_FISHING_SCOREBOARD_OBJECTIVE);
+        if (old != null) board.removeObjective(old);
     }
 
     private static List<ServerPlayer> onlineParticipants(ServerLevel level) {
@@ -960,6 +845,21 @@ public final class FestivalOfIceService {
             return List.of();
         }
         return level.players().stream().filter(FestivalOfIceService::isParticipant).toList();
+    }
+
+    private static List<ServerPlayer> onlineContestants(ServerLevel level) {
+        return onlineParticipants(level).stream().filter(p -> !p.hasDisconnected() && round.scores.containsKey(p.getUUID())).toList();
+    }
+
+    private static void bindRound(ServerLevel level) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
+        var session = currentSession(level).orElse(null);
+        if (session == boundSession) return;
+        clearFestivalState();
+        boundSession = session;
+        if (session != null && session.phase() == FestivalSessionPhase.MAIN_EVENT && session.iceFishing() != null) {
+            round = session.iceFishing();
+        }
     }
 
     private static List<ServerPlayer> onlineVoteParticipants(ServerLevel level, Set<UUID> participantIds) {
@@ -1028,23 +928,14 @@ public final class FestivalOfIceService {
         data.setDirty();
     }
 
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
-        }
-    }
-
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
-    }
-
     private static void clearRuntimeState(ServerLevel level) {
         if (level != null) {
             for (ServerPlayer player : level.players()) {
-                removeTemporaryFishingRods(player);
+                returnContestEquipment(player);
                 clearClientStateIfNeeded(player);
             }
             removeFestivalInteractions(level);
+            removeDroppedTemporaryFishingRods(level);
             clearIceFishingScoreboard(level);
             restoreNpcs(level);
         }
@@ -1061,32 +952,18 @@ public final class FestivalOfIceService {
         if (!FestivalService.isDebugActiveFestival(FESTIVAL_ID) && !hasCurrentSessionParticipant(level)) {
             return;
         }
-        installFestivalInteraction(level, TRAVELING_MERCHANT_INTERACTION_POS,
-            TRAVELING_MERCHANT_TARGET_ID, TRAVELING_MERCHANT_MARKER_TAG);
-    }
-
-    private static void installFestivalInteraction(ServerLevel level, BlockPos pos, String targetId, String markerTag) {
-        if (level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())
-            && level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity
-            && targetId.equals(blockEntity.getTargetId())) {
-            return;
-        }
-        level.setBlock(pos, ModBlocks.PORTAL_TRIGGER.get().defaultBlockState(), Block.UPDATE_ALL);
-        if (level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity) {
-            blockEntity.configure(targetId, markerTag);
-        }
+        if (level.getGameTime() % 20 != 0) return;
+        FestivalInteractionBlocks.remove(level, TRAVELING_MERCHANT_INTERACTION_POS, TRAVELING_MERCHANT_TARGET_ID);
+        if (round.phase == Phase.FREE) IceFestivalMerchant.refresh(level);
+        else IceFestivalMerchant.clear(level);
     }
 
     private static void removeFestivalInteractions(ServerLevel level) {
         if (level == null || level.dimension() != ModDimensions.STARDEW_VALLEY) {
             return;
         }
-        if (level.getBlockState(TRAVELING_MERCHANT_INTERACTION_POS).is(ModBlocks.PORTAL_TRIGGER.get())
-            && level.getBlockEntity(TRAVELING_MERCHANT_INTERACTION_POS) instanceof PortalTriggerBlockEntity blockEntity
-            && TRAVELING_MERCHANT_TARGET_ID.equals(blockEntity.getTargetId())) {
-            level.setBlock(TRAVELING_MERCHANT_INTERACTION_POS, Blocks.AIR.defaultBlockState(),
-                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
+        IceFestivalMerchant.clear(level);
+        FestivalInteractionBlocks.remove(level, TRAVELING_MERCHANT_INTERACTION_POS, TRAVELING_MERCHANT_TARGET_ID);
     }
 
     private static void clearFestivalState() {
@@ -1097,17 +974,11 @@ public final class FestivalOfIceService {
         EXIT_VOTE_PARTICIPANTS.clear();
         START_VOTES.clear();
         START_VOTE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
         LEWIS_DIALOGUE_SEEN.clear();
-        WINNERS.clear();
-        ICE_FISHING_PLAYERS.clear();
-        mainEventPhase = MainEventPhase.FREE;
-        iceFishingTicksRemaining = 0;
+        DEBUG_PRIZE_CLAIMS.clear();
+        round = new IceFishingRound();
+        boundSession = null;
         iceFishingHudSyncTicks = 0;
-        winnerDialogue = Component.empty();
-        playerCanWinPrize = false;
-        stopTimeFreeze();
         debugRequested = false;
     }
 
@@ -1128,7 +999,7 @@ public final class FestivalOfIceService {
     }
 
     private static String currentFestivalMusicTrack() {
-        return switch (mainEventPhase) {
+        return switch (round.phase) {
             case INTRO_CUTSCENE -> FestivalMusicStatePayload.NONE;
             case FISHING -> FestivalMusicStatePayload.FALL_FEST;
             case AWARD_CUTSCENE -> FestivalMusicStatePayload.EVENT1;
@@ -1153,12 +1024,14 @@ public final class FestivalOfIceService {
         if (player == null) {
             return;
         }
-        IceFishingPlayerState state = ICE_FISHING_PLAYERS.get(player.getUUID());
-        int count = state == null ? 0 : state.fishCaught;
+        int count = round.scores.getOrDefault(player.getUUID(), 0);
         PacketDistributor.sendToPlayer(player, new IceFishingHudStatePayload(
             active,
-            Math.max(0, iceFishingTicksRemaining * 50),
-            count
+            Math.max(0, round.remainingTicks * 50),
+            count,
+            active ? onlineContestants(player.serverLevel()).stream()
+                .map(p -> new IceFishingHudStatePayload.Standing(PlayerDisplayName.get(p), round.scores.get(p.getUUID())))
+                .toList() : List.of()
         ));
     }
 
@@ -1187,16 +1060,4 @@ public final class FestivalOfIceService {
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
     }
 
-    private enum MainEventPhase {
-        FREE,
-        INTRO_CUTSCENE,
-        FISHING,
-        AWARD_CUTSCENE
-    }
-
-    private static final class IceFishingPlayerState {
-        private int fishCaught;
-        private int displacedSelectedSlot = -1;
-        private ItemStack displacedSelectedStack = ItemStack.EMPTY;
-    }
 }

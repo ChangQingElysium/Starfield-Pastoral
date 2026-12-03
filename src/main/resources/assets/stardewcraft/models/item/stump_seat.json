@@ -1,0 +1,20 @@
+{
+  "parent": "stardewcraft:block/decor/stump_seat",
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/stump_seat"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/stump_seat"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/stump_seat_particle"
+  }
+}

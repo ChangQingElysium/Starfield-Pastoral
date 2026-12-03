@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "variant=0": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_0"
+    },
+    "variant=1": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_1"
+    },
+    "variant=2": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_2"
+    },
+    "variant=3": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_3"
+    },
+    "variant=4": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_4"
+    },
+    "variant=5": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_5"
+    },
+    "variant=6": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_6"
+    },
+    "variant=7": {
+      "model": "stardewcraft:block/green_rain/green_rain_weeds_7"
+    }
+  }
+}

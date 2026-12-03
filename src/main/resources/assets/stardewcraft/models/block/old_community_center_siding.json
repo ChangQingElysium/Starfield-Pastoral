@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "stardewcraft:block/building/old_community_center_siding_north",
+    "east": "stardewcraft:block/building/old_community_center_siding_east",
+    "south": "stardewcraft:block/building/old_community_center_siding_south",
+    "west": "stardewcraft:block/building/old_community_center_siding_west",
+    "up": "stardewcraft:block/building/old_community_center_siding_up",
+    "down": "stardewcraft:block/building/old_community_center_siding_down",
+    "particle": "#north"
+  }
+}
