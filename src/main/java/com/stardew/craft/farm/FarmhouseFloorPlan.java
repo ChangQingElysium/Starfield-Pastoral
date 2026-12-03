@@ -5,7 +5,9 @@ import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
 import com.stardew.craft.block.decor.DesertPrizeFurniture;
+import com.stardew.craft.block.decor.MapDecorCeilingStaticBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.decor.MapDecorWallStaticBlock;
 import com.stardew.craft.block.utility.WallpaperBlock;
 import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.building.runtime.PrefabDefinitions;
@@ -155,7 +157,7 @@ final class FarmhouseFloorPlan {
     }
 
     private static Map<BlockPos,Cell> template(ServerLevel level, String name, BlockPos offset) throws IOException {
-        var path = new ResourceLocation("stardewcraft","structure/farmhouse/"+name+".nbt");
+        var path = new ResourceLocation("stardewcraft","structures/farmhouse/"+name+".nbt");
         try (var stream=level.getServer().getResourceManager().open(path)) {
             var root=com.stardew.craft.port.PortNbtIo.readCompressed(stream,new NbtAccounter(4L << 20));
             var palette=new ArrayList<BlockState>();
@@ -732,9 +734,14 @@ final class FarmhouseFloorPlan {
             edits.add(new Edit(pos,after));
         }
         if (!write) return true;
-        // An adjoining table refreshes its neighbours on placement. Write furniture extensions
-        // after their anchors even where the previous resident's furniture had a different footprint.
-        edits.sort(Comparator.comparing(edit -> isExtension(edit.target().state())));
+        // A wall or ceiling attachment can break when a neighbouring fitting updates before its support exists.
+        // Finish the supports first, then attached anchors, then furniture extensions.
+        edits.sort(Comparator.comparingInt(edit -> {
+            BlockState state = edit.target().state();
+            if (isExtension(state)) return 2;
+            return state.getBlock() instanceof MapDecorWallStaticBlock
+                    || state.getBlock() instanceof MapDecorCeilingStaticBlock ? 1 : 0;
+        }));
         var undo = new ArrayList<Edit>(edits.size());
         boolean[] completed = {false};
         BuildingProtection.internal(() -> {

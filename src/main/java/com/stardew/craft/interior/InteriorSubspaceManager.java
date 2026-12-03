@@ -410,7 +410,7 @@ public final class InteriorSubspaceManager {
     private static final String TAG_PORTAL_MARKER_GREENHOUSE_OUTSIDE = "sdv_portal_marker:greenhouse_outside";
 
     // ---- 农场洞穴：实际运行使用已审核的矿井风格原生结构 ----
-    public static final String FARM_CAVE_PATH = "data/stardewcraft/structure/farm_layouts/cave.nbt";
+    public static final String FARM_CAVE_PATH = "data/stardewcraft/structures/farm_layouts/cave.nbt";
     public static final BlockPos LEGACY_FARM_CAVE_INTERIOR_ORIGIN = new BlockPos(18944,70,19392);
     public static final BlockPos FARM_CAVE_INTERIOR_ORIGIN = FarmCaveLayout.BASE;
     public static final BlockPos FARM_CAVE_INDOOR_SPAWN_OFFSET = FarmCaveLayout.SPAWN;

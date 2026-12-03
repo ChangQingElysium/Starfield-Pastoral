@@ -18,7 +18,7 @@ final class VolcanoRoomTemplates {
     private VolcanoRoomTemplates() {}
 
     static CompoundTag read(ResourceManager resources, String name) throws IOException {
-        var id = new ResourceLocation("stardewcraft", "structure/ginger_island/volcano_" + name + ".nbt");
+        var id = new ResourceLocation("stardewcraft", "structures/ginger_island/volcano_" + name + ".nbt");
         try (var stream = resources.open(id)) {
             return com.stardew.craft.port.PortNbtIo.readCompressed(stream, new NbtAccounter(32L << 20));
         }

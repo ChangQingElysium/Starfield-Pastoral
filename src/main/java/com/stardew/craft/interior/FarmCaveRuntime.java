@@ -80,7 +80,7 @@ public final class FarmCaveRuntime {
         void close() { lease.close();if(rescue)player.setNoGravity(gravity); }
     }
     private static Map<BlockPos,BlockState> read(String name) {
-        var parsed=StructureLoader.readStructureNbtBlocks("data/stardewcraft/structure/farm_layouts/"+name+".nbt");
+        var parsed=StructureLoader.readStructureNbtBlocks("data/stardewcraft/structures/farm_layouts/"+name+".nbt");
         if(parsed==null)throw new IllegalStateException("Missing cave template "+name);
         Map<BlockPos,BlockState> result=new LinkedHashMap<>();
         for(var b:parsed.states())result.put(new BlockPos(b.dx(),b.dy(),b.dz()),b.state());

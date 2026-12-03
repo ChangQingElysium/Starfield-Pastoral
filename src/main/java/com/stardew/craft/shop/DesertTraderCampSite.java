@@ -11,6 +11,7 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -26,7 +27,15 @@ final class DesertTraderCampSite {
             for (var old : DesertTraderCampBlock.resource("legacy", Legacy[].class)) {
                 var state = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK.asLookup(), old.state(), false).blockState();
                 var pos = CamelMerchantEvents.POS.offset(old.offset()[0], old.offset()[1], old.offset()[2]);
-                matches.add(new Match(pos, state, old.nbt() == null ? null : TagParser.parseTag(old.nbt())));
+                var data = old.nbt() == null ? null : TagParser.parseTag(old.nbt());
+                if (data != null && state.getBlock() instanceof SignBlock sign) {
+                    // Serialize the shipped baseline with the same native sign codec as the live block.
+                    // 1.20 writes {"text":""} for the blank literal stored as "" in the 1.21 map.
+                    var baseline = sign.newBlockEntity(pos, state);
+                    baseline.load(data);
+                    data = baseline.saveWithoutMetadata();
+                }
+                matches.add(new Match(pos, state, data));
             }
         } catch (CommandSyntaxException e) {
             throw new IllegalStateException("Invalid desert trader baseline", e);
