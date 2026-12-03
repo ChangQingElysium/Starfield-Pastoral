@@ -1,0 +1,92 @@
+// Filter only the two archives. The source-set outputs used by Forge's GameTest server stay complete.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.gradle.api.tasks.util.PatternSet
+
+def inventoryFile = layout.buildDirectory.file('player-jar/inventory.txt')
+def playerMetadata = layout.buildDirectory.dir('player-jar/metadata')
+def mixinFile = "${mod_id}.mixins.json"
+def refmapFile = "${mod_id}.refmap.json"
+def compiledRefmap = layout.buildDirectory.file("tmp/compileJava/${refmapFile}")
+
+def inventory = tasks.register('preparePlayerJarInventory', Exec) {
+    inputs.file('scripts/port/player_jar.py')
+    inputs.files(fileTree('src/main/java'), fileTree('src/port/java'), fileTree('src/main/resources/data'),
+            fileTree('src/port/resources/data'))
+    outputs.file(inventoryFile)
+    commandLine 'python3', 'scripts/port/player_jar.py', '--root', projectDir,
+            '--inventory', inventoryFile.get().asFile
+    doFirst { inventoryFile.get().asFile.parentFile.mkdirs() }
+}
+
+def metadata = tasks.register('prepareForgePlayerMixins') {
+    dependsOn tasks.named('compileJava')
+    def configSource = file("src/main/resources/${mixinFile}")
+    inputs.files(configSource, compiledRefmap)
+    outputs.dir(playerMetadata)
+    doLast {
+        def directory = playerMetadata.get().asFile
+        directory.mkdirs()
+        def config = new JsonSlurper().parse(configSource)
+        def harness = config.mixins.findAll { it.startsWith('PortGameTest') }
+        def mixinKeys = harness.collect { config.package.replace('.', '/') + '/' + it } as Set
+        config.mixins.removeAll(harness)
+        def refmap = new JsonSlurper().parse(compiledRefmap.get().asFile)
+        ([refmap.mappings] + refmap.data.values()).each { mappings -> mappings.keySet().removeAll(mixinKeys) }
+        new File(directory, mixinFile).text = JsonOutput.prettyPrint(JsonOutput.toJson(config)) + '\n'
+        new File(directory, refmapFile).text = JsonOutput.toJson(refmap) + '\n'
+    }
+}
+
+def omissions = {
+    def patterns = new PatternSet().include(inventoryFile.get().asFile.readLines())
+    patterns.include('com/stardew/craft/mixin/PortGameTest*.class',
+            'com/stardew/craft/port/PortGameTest*.class')
+    patterns.asSpec
+}.memoize()
+
+['jar', 'jarJar'].each { name ->
+    tasks.named(name, Jar) {
+        dependsOn inventory, metadata
+        inputs.file(inventoryFile)
+        from(playerMetadata)
+        exclude { entry ->
+            if (entry.path == mixinFile || entry.path == refmapFile)
+                return entry.file.parentFile != playerMetadata.get().asFile
+            return !entry.directory && omissions().isSatisfiedBy(entry)
+        }
+    }
+}
+
+tasks.register('checkPlayerJars') {
+    group = 'verification'
+    description = 'Verifies the reobfuscated Forge slim and install archives.'
+    dependsOn 'reobfJar', 'reobfJarJar'
+    def archives = ['jar', 'jarJar'].collect { name -> tasks.named(name, Jar).flatMap { it.archiveFile } }
+    inputs.files(archives)
+    doLast {
+        archives.each { archive ->
+            new java.util.zip.ZipFile(archive.get().asFile).withCloseable { jar ->
+                def config = new JsonSlurper().parse(jar.getInputStream(jar.getEntry(mixinFile)))
+                def names = ['mixins', 'client', 'server'].collectMany { config[it] ?: [] }
+                def missing = names.findAll { name ->
+                    !jar.getEntry((config.package + '.' + name).replace('.', '/') + '.class')
+                }
+                if (missing || names.any { it.startsWith('PortGameTest') }) {
+                    throw new GradleException("Invalid player Mixin configuration in ${archive.get().asFile.name}: ${missing}")
+                }
+                def refmap = new JsonSlurper().parse(jar.getInputStream(jar.getEntry(config.refmap)))
+                if (([refmap.mappings] + refmap.data.values()).any { mappings ->
+                        mappings.keySet().any { it.startsWith('com/stardew/craft/mixin/PortGameTest') }
+                }) {
+                    throw new GradleException("Player refmap contains a GameTest Mixin in ${archive.get().asFile.name}")
+                }
+            }
+            exec {
+                commandLine 'python3', 'scripts/port/player_jar.py', '--root', projectDir,
+                        '--check', archive.get().asFile, '--exclude-prefix', 'com/stardew/craft/mixin/PortGameTest',
+                        '--exclude-prefix', 'com/stardew/craft/port/PortGameTest'
+            }
+        }
+    }
+}

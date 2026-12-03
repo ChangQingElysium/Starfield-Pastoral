@@ -17,7 +17,7 @@ properties = dict(line.split('=', 1) for line in Path('gradle.properties').read_
 mod_id = properties['mod_id'].strip()
 version = properties['mod_version'].strip()
 refmap_name = mod_id + '.refmap.json'
-generated = Path('build/tmp/compileJava') / refmap_name
+generated = Path('build/player-jar/metadata') / refmap_name
 install_jar = Path('build/libs') / (mod_id + '-' + version + '.jar')
 if not generated.is_file() or not install_jar.is_file():
     raise SystemExit('Missing generated refmap or default install JAR; run build check first.')
@@ -26,8 +26,8 @@ with zipfile.ZipFile(install_jar) as jar:
     if config.get('refmap') != refmap_name or jar.namelist().count(refmap_name) != 1:
         raise SystemExit('Default install JAR does not contain its declared Mixin refmap exactly once.')
     if jar.read(refmap_name) != generated.read_bytes():
-        raise SystemExit('Default install JAR refmap differs from the current compileJava output.')
-print('PASS default install JAR: declared refmap matches current compileJava output')
+        raise SystemExit('Default install JAR refmap differs from the production Mixin mappings.')
+print('PASS default install JAR: declared refmap matches the production Mixin mappings')
 PYTHON
         ;;
     *) echo "Usage: bash $0 [--check-install-jar]" >&2; exit 1 ;;

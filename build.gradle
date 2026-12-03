@@ -218,3 +218,5 @@ tasks.register('printCompileClasspath') {
 apply from: 'gradle/port-generated-resources.gradle'
 apply from: 'gradle/api-compatibility.gradle'
 apply from: 'gradle/npc-runtime.gradle'
+
+apply from: 'gradle/forge-player-jar.gradle'
