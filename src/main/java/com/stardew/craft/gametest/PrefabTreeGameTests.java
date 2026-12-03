@@ -80,7 +80,15 @@ public final class PrefabTreeGameTests {
                 var tree = registry.getByRoot(root);
                 members = Set.copyOf(tree.members());
                 BlockPos log = members.stream().filter(pos -> def.isModernLog(level.getBlockState(pos))).findFirst().orElseThrow();
-                helper.assertTrue(WildTrees.findTapperSupportDef(level, log) == def, "Natural log does not support a tapper: " + def.id());
+                var tapper = def == WildTrees.GREEN_10 || def == WildTrees.GREEN_11 ? null : def;
+                helper.assertTrue(WildTrees.findTapperSupportDef(level, root) == tapper, "Wrong trunk base tapper eligibility: " + def.id());
+                if (def == WildTrees.GREEN_12) {
+                    var branch = members.stream().filter(pos -> def.isModernLog(level.getBlockState(pos)) && pos.getY() > root.getY() + 1)
+                            .findFirst().orElseThrow();
+                    helper.assertTrue(WildTrees.findTapperSupportDef(level, branch) == null, "Tall fiddlehead branch accepted a tapper");
+                } else {
+                    helper.assertTrue(WildTrees.findTapperSupportDef(level, log) == tapper, "Wrong natural log tapper eligibility: " + def.id());
+                }
                 var partBreak = new BlockEvent.BreakEvent(level, log, level.getBlockState(log), player);
                 PrefabTreeChopHandler.onBlockBreak(player, level, log, partBreak);
                 helper.assertTrue(partBreak.isCanceled() && !level.isEmptyBlock(log), "Tree component protection failed");

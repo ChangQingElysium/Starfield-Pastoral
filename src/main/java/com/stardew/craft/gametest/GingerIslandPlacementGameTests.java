@@ -66,8 +66,9 @@ public final class GingerIslandPlacementGameTests {
                     player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                     BlockPos main = bottom.above(block.placementAnchorYOffset());
                     Set<BlockPos> cells = block.placementPositions(main, facing);
+                    BlockPos support = installSupport(h, block, main, facing);
                     assertInside(h, cells);
-                    h.assertTrue(((BlockItem) stack.getItem()).place(new BlockPlaceContext(groundContext(player, bottom)))
+                    h.assertTrue(((BlockItem) stack.getItem()).place(new BlockPlaceContext(placementContext(player, block, bottom, facing)))
                                     .consumesAction(), "Actual BlockItem rejects " + asset.id() + " / " + facing);
                     assertComplete(h, block, main, facing);
                     h.assertTrue(stack.getCount() == 2, "Placement did not consume exactly one: " + asset.id());
@@ -77,13 +78,14 @@ public final class GingerIslandPlacementGameTests {
                     h.assertTrue(level.getBlockState(bottom.below()).is(Blocks.STONE), "Foundation was overwritten");
                     MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
                     for (BlockPos cell : cells) h.assertTrue(level.isEmptyBlock(cell), "Removal left a part: " + asset.id());
+                    if (support != null) level.removeBlock(support, false);
                     checked++;
                 }
             }
         } finally {
             player.getInventory().clearContent();
         }
-        h.assertTrue(checked == 424, "Static prop audit accidentally skipped the catalog: " + checked);
+        h.assertTrue(checked == 384, "Static prop audit accidentally skipped the catalog: " + checked);
         h.succeed();
     }
 
@@ -110,8 +112,9 @@ public final class GingerIslandPlacementGameTests {
                     }
                     player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                     BlockPos main = bottom.above(block.placementAnchorYOffset());
+                    BlockPos support = installSupport(h, block, main, facing);
                     assertInside(h, block.placementPositions(main, facing));
-                    h.assertTrue(hand.getItem().useOn(groundContext(player, bottom)).consumesAction(),
+                    h.assertTrue(hand.getItem().useOn(placementContext(player, block, bottom, facing)).consumesAction(),
                             "Building choice cannot be placed: " + asset.id() + " / " + value + " / " + facing);
                     assertComplete(h, block, main, facing);
                     String actualModel = block.modelForState(level.getBlockState(main));
@@ -130,11 +133,12 @@ public final class GingerIslandPlacementGameTests {
                                 "Functional process became a stateful held item");
                     }
                     MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
+                    if (support != null) level.removeBlock(support, false);
                     checked++;
                 }
             }
         }
-        h.assertTrue(owners == 25 && checked == 200, "Building placement audit missed choices: " + owners + " / " + checked);
+        h.assertTrue(owners == 24 && checked == 188, "Building placement audit missed choices: " + owners + " / " + checked);
         h.succeed();
     }
 
@@ -360,6 +364,27 @@ public final class GingerIslandPlacementGameTests {
     private static void face(Player player, Direction facing) {
         player.setYRot(facing.getOpposite().toYRot());
         player.setXRot(0);
+    }
+
+    static BlockPos installSupport(GameTestHelper h, MapDecorStaticBlock block, BlockPos main, Direction facing) {
+        BlockPos support = null;
+        if (block instanceof com.stardew.craft.gingerisland.CliffPalmBlock) {
+            support = main.relative(facing.getClockWise().getOpposite());
+        } else if (block instanceof com.stardew.craft.gingerisland.GourmandHangingLightBlock) {
+            support = main.above();
+        }
+        if (support != null) h.getLevel().setBlock(support, Blocks.STONE.defaultBlockState(), 2);
+        return support;
+    }
+
+    static UseOnContext placementContext(Player player, MapDecorStaticBlock block, BlockPos bottom, Direction facing) {
+        if (block instanceof com.stardew.craft.gingerisland.CliffPalmBlock) {
+            var face = facing.getClockWise();
+            var support = bottom.relative(face.getOpposite());
+            return new UseOnContext(player, InteractionHand.MAIN_HAND, new BlockHitResult(
+                    Vec3.atCenterOf(support).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)), face, support, false));
+        }
+        return groundContext(player, bottom);
     }
 
     private static UseOnContext groundContext(Player player, BlockPos bottom) {

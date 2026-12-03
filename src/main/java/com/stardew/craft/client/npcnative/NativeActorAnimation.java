@@ -11,6 +11,13 @@ public final class NativeActorAnimation {
         return model.clips().containsKey(qualified) ? qualified : null;
     }
 
+    public static void dinnerReach(NativeNpcPose pose, double ticks) {
+        double t = Math.clamp(ticks / 8, 0, 1);
+        double extend = t*t*t*(10+t*(-15+6*t));
+        pose.addRotation("arm_right", 46*extend, -4*extend, -7*extend);
+        pose.addRotation("forearm_right", 25*extend, 0, 0);
+    }
+
     public static void apply(NativeNpcPose pose, NativeNpcModel model, String clip,
                              double elapsed, boolean loop) {
         double length = model.clips().get(clip).length();

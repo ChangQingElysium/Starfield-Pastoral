@@ -75,7 +75,12 @@ public final class NpcContentRecoveryGameTests {
         var runtime=NpcRuntimeDataManager.get(h.getLevel());
         var old=new HashMap<String,NpcRuntimeState>();
         var spawns=NpcDataRegistry.events().get("default_spawns").getAsJsonObject("spawns");
+        var level = h.getLevel();
+        var bedPos = net.minecraft.core.BlockPos.containing(local.values().stream()
+                .filter(anchor -> anchor.id().getPath().endsWith("sebastian_room_bed")).findFirst().orElseThrow().position());
+        var priorBed = level.getBlockState(bedPos);
         try {
+            level.setBlock(bedPos, com.stardew.craft.block.ModBlocks.BLUE_PINSTRIPE_BED.get().defaultBlockState(), 2 | 16);
             WorldAnchorRegistry.replaceLegacyNpcAnchors(local);
             for(String id:List.of("sebastian","marnie")) {
                 old.put(id,runtime.states().get(id));
@@ -87,10 +92,12 @@ public final class NpcContentRecoveryGameTests {
                 Vec3 target=NpcScheduleRuntimeService.resolveWorldTarget(h.getLevel(),state,null).position();
                 h.assertTrue(target.y==(id.equals("sebastian")?46:34),"Official floor changed");
                 Vec3 home=(Vec3)call("resolveConfiguredHome",new Class<?>[]{ServerLevel.class,JsonObject.class},h.getLevel(),config);
-                h.assertTrue(home.equals(target),"Bootstrap and schedule point diverge");
+                var support = com.stardew.craft.npc.runtime.NpcSupportTarget.resolve(level, state.namedPointId());
+                h.assertTrue(support == null ? home.equals(target) : net.minecraft.core.BlockPos.containing(home).equals(support.block())
+                        && target.equals(support.approach()), "Bootstrap anchor and approach diverge");
                 // The named point must remain authoritative even if legacy XYZ is stale.
                 var stale=config.deepCopy();stale.addProperty("y",80);
-                h.assertTrue(target.equals(call("resolveConfiguredHome",new Class<?>[]{ServerLevel.class,JsonObject.class},h.getLevel(),stale)),"Home reference lost to stale raw coordinates");
+                h.assertTrue(home.equals(call("resolveConfiguredHome",new Class<?>[]{ServerLevel.class,JsonObject.class},h.getLevel(),stale)),"Home reference lost to stale raw coordinates");
                 for(var entry:config.getAsJsonArray("retired_positions")) {
                     var p=entry.getAsJsonObject();
                     state.rememberPosition(new NpcRuntimeState.ActualPosition(h.getLevel().dimension().location().toString(),p.get("x").getAsDouble(),p.get("y").getAsDouble(),p.get("z").getAsDouble(),0,StardewTimeManager.get().getAbsoluteDay()));
@@ -102,6 +109,7 @@ public final class NpcContentRecoveryGameTests {
                 h.assertTrue(travelling.equals(call("resolveRuntimeScheduleSpawn",new Class<?>[]{ServerLevel.class,String.class},h.getLevel(),id)),"Ordinary movement progress was discarded");
             }
         } finally {
+            level.setBlock(bedPos, priorBed, 2 | 16);
             WorldAnchorRegistry.replaceLegacyNpcAnchors(original);
             old.forEach((id,state)->{if(state==null)runtime.states().remove(id);else runtime.states().put(id,state);});
         }

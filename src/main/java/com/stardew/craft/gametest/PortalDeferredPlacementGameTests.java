@@ -35,15 +35,13 @@ public final class PortalDeferredPlacementGameTests {
         h.assertTrue(pending!=null && pending.size()==1,"Unloaded placement must enter the level-tick queue");
         for(int i=0;i<2;i++) InteriorSubspaceManager.placePortalTriggerArea(level,pos,1,1,1,"audit_deferred","audit_target");
         h.assertTrue(pending.size()<=1,"Repeated requests must not multiply pending placements");
-        h.onEachTick(()->{
-            // Called by the real LevelTickEvent; also safe if test harness ordering differs.
-            InteriorSubspaceManager.tickPendingPortals(level);
-            if(level.getChunkSource().getChunkNow(cx,cz)==null) return;
-            if(!level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())) return;
-            h.assertTrue(pending.isEmpty(),"Successful placement remains queued");
-            level.removeBlock(pos,false);
-            level.setChunkForced(cx,cz,false);
-            h.succeed();
+        h.succeedWhen(() -> {
+            h.assertTrue(!InteriorSubspaceManager.isPortalPlacementPending(level, pos), "Placement still queued");
+            level.getChunkAt(pos);
+            h.assertTrue(level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get()), "Completed placement has no portal");
+            h.assertTrue(level.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.PortalTriggerBlockEntity trigger
+                    && "audit_target".equals(trigger.getTargetId()), "Completed placement lost its target");
+            level.removeBlock(pos, false);
         });
     }
 }

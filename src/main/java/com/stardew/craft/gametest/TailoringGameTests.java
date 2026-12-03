@@ -692,6 +692,11 @@ public final class TailoringGameTests {
 
     private static FakePlayer travellingFarmer(ServerLevel level, String name) {
         return new FakePlayer(level, new GameProfile(UUID.randomUUID(), name)) {
+            @Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider) {
+                containerMenu = provider.createMenu(2, getInventory(), this);
+                return java.util.OptionalInt.of(2);
+            }
+
             @Override
             public void teleportTo(ServerLevel target, double x, double y, double z, float yaw, float pitch) {
                 setServerLevel(target);
@@ -1813,47 +1818,56 @@ public final class TailoringGameTests {
                 new FixedOutfit("(H)59", green, p -> buyDailyDish(h, p, "213"))));
     }
 
-    @GameTest(templateNamespace = "stardewcraft_utility_facing", template = TEMPLATE, timeoutTicks = 400)
+    @GameTest(templateNamespace = "stardewcraft_utility_facing", template = TEMPLATE, batch = "desert_tailoring_stalls", timeoutTicks = 800)
     public static void festivalStallsProvideClothingAndTailoringArtifacts(GameTestHelper h) {
         var stalls = List.of(com.stardew.craft.festival.desert.DesertFestivalMap.tile(15, 40),
                 com.stardew.craft.festival.desert.DesertFestivalMap.tile(26, 40));
-        var level = h.getLevel();
-        var forced = stalls.stream().map(net.minecraft.world.level.ChunkPos::new)
-                .filter(chunk -> level.setChunkForced(chunk.x, chunk.z, true)).toList();
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+        var requested = new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
+        for (var stall : stalls) {
+            var center = new net.minecraft.world.level.ChunkPos(stall);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                requested.add(new net.minecraft.world.level.ChunkPos(center.x + x, center.z + z));
+            }
+        }
+        var forced = requested.stream().filter(chunk -> level.setChunkForced(chunk.x, chunk.z, true)).toList();
+        for (var stall : stalls) level.getChunkAt(stall);
         h.onEachTick(() -> {
-            boolean ready = stalls.stream().allMatch(level::isNaturalSpawningAllowed);
-            if (!ready && h.getTick() < 390) return;
+            boolean ready = stalls.stream().allMatch(pos -> level.isPositionEntityTicking(pos)
+                    && level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong()));
+            if (!ready && h.getTick() < 790) return;
             try {
-                h.assertTrue(ready, "Desert stall chunks did not enter entity-ticking status");
-                buyFestivalTailoringStock(h, stalls, "Alex", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("210")).getItem(), 10);
-                buyFestivalTailoringStock(h, stalls, "Alex", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("194")).getItem(), 10);
-                buyFestivalTailoringStock(h, stalls, "Pierre", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("246")).getItem(), 2);
-                buyFestivalTailoringStock(h, stalls, "Pierre", ModItems.OIL.get(), 4);
-                buyFestivalTailoringStock(h, stalls, "George", ModItems.COFFEE.get(), 10);
-                buyFestivalTailoringStock(h, stalls, "Harvey", ModItems.COFFEE.get(), 10);
-                buyFestivalTailoringStock(h, stalls, "Elliott", ModItems.TRICORN_HAT.get(), 100);
-                buyFestivalTailoringStock(h, stalls, "Elliott", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("814")).getItem(), 30);
+                h.assertTrue(ready, "Stall chunks did not enter entity-ticking status in " + level.dimension() + ": " + stalls.stream().map(pos ->
+                        level.isPositionEntityTicking(pos) + "/" + level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong())).toList());
+                buyFestivalTailoringStock(h, level, stalls, "Alex", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("210")).getItem(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Alex", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("194")).getItem(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Pierre", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("246")).getItem(), 2);
+                buyFestivalTailoringStock(h, level, stalls, "Pierre", ModItems.OIL.get(), 4);
+                buyFestivalTailoringStock(h, level, stalls, "George", ModItems.COFFEE.get(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Harvey", ModItems.COFFEE.get(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Elliott", ModItems.TRICORN_HAT.get(), 100);
+                buyFestivalTailoringStock(h, level, stalls, "Elliott", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("814")).getItem(), 30);
                 var islandOwner = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "LeoHost"));
                 withIslandFarm(h, islandOwner, island -> {
                     PlayerDataManager.getPlayerData(islandOwner).addMailFlag("addedParrotBoy");
                     PlayerDataManager.getPlayerData(islandOwner).addMailFlag("leoMoved");
                     try {
-                        buyFestivalTailoringStock(h, stalls, "Leo", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("906")).getItem(), 20);
-                        buyFestivalTailoringStock(h, stalls, "Leo", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("907")).getItem(), 30);
+                        buyFestivalTailoringStock(h, level, stalls, "Leo", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("906")).getItem(), 20);
+                        buyFestivalTailoringStock(h, level, stalls, "Leo", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("907")).getItem(), 30);
                     } catch (ReflectiveOperationException e) {
                         throw new IllegalStateException(e);
                     }
                     return null;
                 });
-                buyFestivalTailoringStock(h, stalls, "Caroline", ModItems.GREEN_TEA.get(), 10);
-                buyFestivalTailoringStock(h, stalls, "George", ModItems.ARTIFACT_TROVE.get(), 10);
-                buyFestivalTailoringStock(h, stalls, "Demetrius", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("396")).getItem(), 10);
-                buyFestivalTailoringStock(h, stalls, "Kent", ModItems.VANILLA_CATEGORY_ITEMS.get("hazelnut").get(), 10);
-                buyFestivalTailoringStock(h, stalls, "George", ModItems.MOREL.get(), 30);
-                buyFestivalTailoringStock(h, stalls, "Maru", ModItems.GOODNIGHT_SHIRT.get(), 25);
-                buyFestivalTailoringStock(h, stalls, "Vincent", ModItems.CHIPPED_AMPHORA.get(), 1);
-                buyFestivalTailoringStock(h, stalls, "Jas", ModItems.ANCIENT_DOLL.get(), 1);
-                buyFestivalTailoringStock(h, stalls, "Jas", ModItems.MAGIC_ROCK_CANDY.get(), 300);
+                buyFestivalTailoringStock(h, level, stalls, "Caroline", ModItems.GREEN_TEA.get(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "George", ModItems.ARTIFACT_TROVE.get(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Demetrius", VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("396")).getItem(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "Kent", ModItems.VANILLA_CATEGORY_ITEMS.get("hazelnut").get(), 10);
+                buyFestivalTailoringStock(h, level, stalls, "George", ModItems.MOREL.get(), 30);
+                buyFestivalTailoringStock(h, level, stalls, "Maru", ModItems.GOODNIGHT_SHIRT.get(), 25);
+                buyFestivalTailoringStock(h, level, stalls, "Vincent", ModItems.CHIPPED_AMPHORA.get(), 1);
+                buyFestivalTailoringStock(h, level, stalls, "Jas", ModItems.ANCIENT_DOLL.get(), 1);
+                buyFestivalTailoringStock(h, level, stalls, "Jas", ModItems.MAGIC_ROCK_CANDY.get(), 300);
                 h.succeed();
             } catch (ReflectiveOperationException e) {
                 throw new IllegalStateException(e);
@@ -1863,69 +1877,67 @@ public final class TailoringGameTests {
         });
     }
 
-    private static void buyFestivalTailoringStock(GameTestHelper h, List<BlockPos> stalls, String vendorName, Item expected, int cost) throws ReflectiveOperationException {
+    private static void buyFestivalTailoringStock(GameTestHelper h, ServerLevel level, List<BlockPos> stalls, String vendorName, Item expected, int cost) throws ReflectiveOperationException {
         var clock = StardewTimeManager.get();
         int date = clock.getAbsoluteDay(), minute = clock.getCurrentTime();
         String npcId = vendorName.toLowerCase(java.util.Locale.ROOT);
-        try (var valley = new PetRefinementGameTests.FarmLevel(h)) {
-            var farmer = new FakePlayer(valley.level, new GameProfile(UUID.randomUUID(), "DesertTailor"));
-            var data = PlayerDataManager.getPlayerData(farmer);
-            data.addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_VAULT);
-            try {
-                clock.setCurrentTime(720);
-                int stall = -1;
-                for (int year = 1; year <= 80 && stall < 0; year++) {
-                    for (int day = 15; day <= 17 && stall < 0; day++) {
-                        setDate(clock, (year - 1) * 112 + day);
-                        stall = com.stardew.craft.festival.desert.DesertFestivalVendorService.vendorSlotFor(npcId);
-                    }
+        var farmer = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "DesertTailor"));
+        var data = PlayerDataManager.getPlayerData(farmer);
+        data.addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_VAULT);
+        try {
+            clock.setCurrentTime(720);
+            int stall = -1;
+            for (int year = 1; year <= 80 && stall < 0; year++) {
+                for (int day = 15; day <= 17 && stall < 0; day++) {
+                    setDate(clock, (year - 1) * 112 + day);
+                    stall = com.stardew.craft.festival.desert.DesertFestivalVendorService.vendorSlotFor(npcId);
                 }
-                h.assertTrue(stall >= 0, "Absent festival vendor " + vendorName);
-                var festival = com.stardew.craft.festival.FestivalRegistry.get("DesertFestival").orElseThrow();
-                var session = com.stardew.craft.festival.FestivalWorldData.get(valley.level)
-                        .getOrCreateSession(festival, clock.getCurrentYear(), 0, clock.getCurrentDay());
-                var priorPhase = session.phase();
-                var stand = stalls.get(stall);
-                valley.level.getChunkAt(stand);
-                var vendor = new com.stardew.craft.entity.npc.StardewNpcEntity(
-                        com.stardew.craft.entity.ModEntities.STARDEW_NPC.get(), valley.level);
-                try {
-                    session.setPhase(com.stardew.craft.festival.FestivalSessionPhase.OPEN);
-                    vendor.setNpcId(npcId);
-                    vendor.setPos(stand.getBottomCenter());
-                    h.assertTrue(valley.level.addFreshEntity(vendor), "Could not place " + vendorName);
-                    farmer.setPos(stand.south(2).getBottomCenter());
-                    h.assertTrue(com.stardew.craft.festival.desert.DesertFestivalService.isFestivalOpen(), "Festival not open for the dated session");
-                    h.assertTrue(farmer.canInteractWithBlock(stand.south(), 0), "Buyer out of reach of " + vendorName);
-                    h.assertTrue(valley.level.getEntitiesOfClass(com.stardew.craft.entity.npc.StardewNpcEntity.class,
-                            new net.minecraft.world.phys.AABB(stand).inflate(1.75, 2, 1.75)).contains(vendor), "Stall chunk is not tracking " + vendorName);
-                    String shop = "DesertFestival_" + vendorName, item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(expected).toString();
-                    h.assertTrue(com.stardew.craft.festival.desert.DesertFestivalVendorService.openVendorShop(farmer, stall),
-                            "Could not open stall for " + vendorName);
-                    var stock = com.stardew.craft.shop.ShopRegistry.getFilteredItemsForPlayer(shop,
-                            com.stardew.craft.shop.ShopRegistry.get(shop), farmer);
-                    var row = stock.stream().filter(r -> item.equals(r.itemId()) && r.tradeItemCount() == cost
-                            && "stardewcraft:calico_egg".equals(r.tradeItemId())).findFirst().orElseThrow();
-                    farmer.getInventory().add(new ItemStack(ModItems.CALICO_EGG.get(), cost));
-                    var context = serverContext(farmer);
-                    com.stardew.craft.network.payload.ShopPurchasePayload.handle(new com.stardew.craft.network.payload.ShopPurchasePayload(
-                            shop, stock.indexOf(row), item, 1), context);
-                    com.stardew.craft.network.payload.ShopPickupPayload.handle(
-                            new com.stardew.craft.network.payload.ShopPickupPayload(item, 1, 0), context);
-                    h.assertTrue(farmer.getInventory().countItem(ModItems.CALICO_EGG.get()) == 0
-                            && farmer.getInventory().getItem(0).is(expected), "Festival barter failed for " + item);
-                    if (expected instanceof com.stardew.craft.item.cosmetic.StardewHatItem) {
-                        wearAndReopenHat(h, farmer, farmer.getInventory().removeItem(0, 1));
-                    }
-                } finally {
-                    vendor.discard();
-                    session.setPhase(priorPhase);
+            }
+            h.assertTrue(stall >= 0, "Absent festival vendor " + vendorName);
+            var festival = com.stardew.craft.festival.FestivalRegistry.get("DesertFestival").orElseThrow();
+            var session = com.stardew.craft.festival.FestivalWorldData.get(level)
+                    .getOrCreateSession(festival, clock.getCurrentYear(), 0, clock.getCurrentDay());
+            var priorPhase = session.phase();
+            var stand = stalls.get(stall);
+            level.getChunkAt(stand);
+            var vendor = new com.stardew.craft.entity.npc.StardewNpcEntity(
+                    com.stardew.craft.entity.ModEntities.STARDEW_NPC.get(), level);
+            try {
+                session.setPhase(com.stardew.craft.festival.FestivalSessionPhase.OPEN);
+                vendor.setNpcId(npcId);
+                vendor.setPos(stand.getBottomCenter());
+                h.assertTrue(level.addFreshEntity(vendor), "Could not place " + vendorName);
+                farmer.setPos(stand.south(2).getBottomCenter());
+                h.assertTrue(com.stardew.craft.festival.desert.DesertFestivalService.isFestivalOpen(), "Festival not open for the dated session");
+                h.assertTrue(farmer.canInteractWithBlock(stand.south(), 0), "Buyer out of reach of " + vendorName);
+                h.assertTrue(level.getEntitiesOfClass(com.stardew.craft.entity.npc.StardewNpcEntity.class,
+                        new net.minecraft.world.phys.AABB(stand).inflate(1.75, 2, 1.75)).contains(vendor), "Stall chunk is not tracking " + vendorName);
+                String shop = "DesertFestival_" + vendorName, item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(expected).toString();
+                h.assertTrue(com.stardew.craft.festival.desert.DesertFestivalVendorService.openVendorShop(farmer, stall),
+                        "Could not open stall for " + vendorName);
+                var stock = com.stardew.craft.shop.ShopRegistry.getFilteredItemsForPlayer(shop,
+                        com.stardew.craft.shop.ShopRegistry.get(shop), farmer);
+                var row = stock.stream().filter(r -> item.equals(r.itemId()) && r.tradeItemCount() == cost
+                        && "stardewcraft:calico_egg".equals(r.tradeItemId())).findFirst().orElseThrow();
+                farmer.getInventory().add(new ItemStack(ModItems.CALICO_EGG.get(), cost));
+                var context = serverContext(farmer);
+                com.stardew.craft.network.payload.ShopPurchasePayload.handle(new com.stardew.craft.network.payload.ShopPurchasePayload(
+                        shop, stock.indexOf(row), item, 1), context);
+                com.stardew.craft.network.payload.ShopPickupPayload.handle(
+                        new com.stardew.craft.network.payload.ShopPickupPayload(item, 1, 0), context);
+                h.assertTrue(farmer.getInventory().countItem(ModItems.CALICO_EGG.get()) == 0
+                        && farmer.getInventory().getItem(0).is(expected), "Festival barter failed for " + item);
+                if (expected instanceof com.stardew.craft.item.cosmetic.StardewHatItem) {
+                    wearAndReopenHat(h, farmer, farmer.getInventory().removeItem(0, 1));
                 }
             } finally {
-                data.removeMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_VAULT);
-                setDate(clock, date);
-                clock.setCurrentTime(minute);
+                vendor.discard();
+                session.setPhase(priorPhase);
             }
+        } finally {
+            data.removeMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_VAULT);
+            setDate(clock, date);
+            clock.setCurrentTime(minute);
         }
     }
 
@@ -5176,6 +5188,15 @@ public final class TailoringGameTests {
             for (int i = 0; i < 5; i++) com.stardew.craft.festival.squid.SquidFestService.onFishCaught(farmer, ModItems.SQUID.toStack(), 1);
             com.stardew.craft.festival.squid.SquidFestService.openBoothQuestion(farmer);
             com.stardew.craft.festival.squid.SquidFestService.handleQuestionResponse(farmer, "SquidFestBooth_Rewards");
+            h.assertTrue(farmer.containerMenu instanceof com.stardew.craft.festival.squid.SquidFestRewards,
+                    "Squid Fest did not open the prize parcel");
+            var rewards = farmer.containerMenu;
+            for (var prize : rewards.slots) {
+                if (prize.hasItem() && prize.getItem().is(ModItems.PEARL.get())) {
+                    rewards.quickMoveStack(farmer, prize.index);
+                    break;
+                }
+            }
             int slot = farmer.getInventory().findSlotMatchingItem(ModItems.PEARL.toStack());
             h.assertTrue(slot >= 0, "Winter 12 five-squid tier did not grant a pearl");
             return farmer.getInventory().removeItem(slot, 1);

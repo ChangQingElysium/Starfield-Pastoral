@@ -41,52 +41,34 @@ public final class NativeCharacterChecks {
             for(int i=0;i<16;i++)near(a[i],b[i],1e-5,"fixed eye/eyebrow "+n);
         }
     }
-    static void marlonEyelid(NativeNpcModel m) {
-        var p=new NativeNpcPose(m);
-        for(double time:new double[]{-1,0,.07,.23}) {
-            p.reset();p.apply("animation.marlon.idle",0);
-            if(time>=0)p.apply("animation.marlon.blink",time);
-            var inverse=new org.joml.Matrix4f(p.boneMatrix("head")).invert();
-            var mask=m.quads().stream().filter(q->q.sourcePart().equals("mask_left")).findFirst().orElseThrow();
-            var transform=new org.joml.Matrix4f(inverse).mul(p.matrices()[mask.bone()]);
-            var bounds=new Vector3f[]{new Vector3f(Float.POSITIVE_INFINITY),new Vector3f(Float.NEGATIVE_INFINITY)};
-            for(var v:mask.vertices()) {
-                var point=transform.transformPosition(new Vector3f(v[0],v[1],v[2]));bounds[0].min(point);bounds[1].max(point);
-            }
-            boolean closed=time==.07;
-            for(var q:m.quads())if(Set.of("eye_right_white","eye_right_iris").contains(q.sourcePart()))for(var v:q.vertices()) {
-                var eye=new org.joml.Matrix4f(inverse).mul(p.matrices()[q.bone()]).transformPosition(new Vector3f(v[0],v[1],v[2]));
-                if(closed) {
-                    if(bounds[1].z>=eye.z || eye.x<bounds[0].x-.001 || eye.x>bounds[1].x+.001 || eye.y<bounds[0].y-.001 || eye.y>bounds[1].y+.001)
-                        throw new AssertionError("Marlon closed eyelid leaves eye exposed");
-                } else if(bounds[0].z<=eye.z)throw new AssertionError("Marlon open eyelid hides eye white");
-            }
-        }
-    }
-    static void guntherEyelids(NativeNpcModel m) {
-        var p=new NativeNpcPose(m);
-        for(double time:new double[]{-1,0,.065,.09,.23}) {
-            p.reset();p.apply("animation.gunther.idle",0);
-            if(time>=0)p.apply("animation.gunther.blink",time);
-            var inverse=new org.joml.Matrix4f(p.boneMatrix("head")).invert();
-            for(String side:List.of("left","right")) {
-                var mask=m.quads().stream().filter(q->q.sourcePart().equals("mask_"+side)).findFirst().orElseThrow();
-                var transform=new org.joml.Matrix4f(inverse).mul(p.matrices()[mask.bone()]);
-                var lo=new Vector3f(Float.POSITIVE_INFINITY);var hi=new Vector3f(Float.NEGATIVE_INFINITY);
-                for(var v:mask.vertices()) {var point=transform.transformPosition(new Vector3f(v[0],v[1],v[2]));lo.min(point);hi.max(point);}
-                boolean closed=time==.065 || time==.09;
-                for(var q:m.quads())if(q.bone()==bone(m,"eye_"+side))for(var v:q.vertices()) {
-                    var eye=new org.joml.Matrix4f(inverse).mul(p.matrices()[q.bone()]).transformPosition(new Vector3f(v[0],v[1],v[2]));
-                    if(closed) {
-                        if(hi.z>=eye.z || eye.x<lo.x-.001 || eye.x>hi.x+.001 || eye.y<lo.y-.001 || eye.y>hi.y+.001)
-                            throw new AssertionError("Gunther closed eyelid leaves eye exposed");
-                    } else if(lo.z<=eye.z)throw new AssertionError("Gunther open eyelid covers eye");
+    static void checkBlinkCoverage(NativeNpcModel model, Set<String> eyeParts, double... closedTimes) {
+        var pose = new NativeNpcPose(model);
+        for (String part : eyeParts) {
+            var patches = model.quads().stream().filter(q -> q.sourcePart().equals(part)).toList();
+            if (patches.isEmpty()) throw new AssertionError("Missing eye patch " + part);
+            for (var patch : patches) {
+                var lid = Objects.requireNonNull(patch.eyelid(), "Missing eyelid for " + part);
+                if (patch.bone() != bone(model, "head")) throw new AssertionError("Eye patch detached from head");
+                for (float[] v : patch.vertices()) {
+                    if (v[1] < lid.bottom() - .001f || v[1] > lid.top() + .001f)
+                        throw new AssertionError("Closed eyelid leaves eye exposed: " + part);
+                }
+                for (double time : new double[]{-1, 0, .23}) {
+                    pose.reset();
+                    pose.apply("animation." + ID + ".idle", 0);
+                    if (time >= 0) pose.apply("animation." + ID + ".blink", time);
+                    near(pose.eyelidClosure(lid.bone()), 0, .001, "open " + part);
+                }
+                for (double time : closedTimes) {
+                    pose.reset();
+                    pose.apply("animation." + ID + ".idle", 0);
+                    pose.apply("animation." + ID + ".blink", time);
+                    near(pose.eyelidClosure(lid.bone()), 1, .001, "closed " + part);
                 }
             }
         }
-        for(var q:m.quads())if(q.sourcePart().startsWith("glasses_") && !q.translucent())
-            throw new AssertionError("Gunther glasses lost their translucent pass");
     }
+
     static Vector3f handPoint(NativeNpcModel m) {
         int arm=bone(m,probeArm);
         float minX=Float.POSITIVE_INFINITY,maxX=Float.NEGATIVE_INFINITY;
@@ -191,8 +173,14 @@ public final class NativeCharacterChecks {
         // while checking both authored walk amplitudes independently below.
         if(setting("armScaleLeft",1)<setting("armScaleRight",1)) probeArm="arm_right";
         var p=new NativeNpcPose(m);var rig=m.profile().attentionRig();
-        if(ID.equals("marlon"))marlonEyelid(m);
-        if(ID.equals("gunther"))guntherEyelids(m);
+        if (ID.equals("marlon")) checkBlinkCoverage(m, Set.of("eye_right_white", "eye_right_iris"), .07);
+        if (ID.equals("gunther")) {
+            checkBlinkCoverage(m, Set.of("eye_left", "eye_right"), .065, .09);
+            for (var quad : m.quads()) {
+                if (quad.sourcePart().startsWith("glasses_") && !quad.translucent())
+                    throw new AssertionError("Gunther glasses lost their translucent pass");
+            }
+        }
         int r=bone(m,"leg_right"),l=bone(m,"leg_left"),body=bone(m,"body"),hand=bone(m,probeArm);
         near(m.bones().get(r).origin()[1],rig.hipHeight(),1e-6,"measured hip");
         p.reset();near(sole(m,p,r),0,1e-6,"inflated sole baseline");

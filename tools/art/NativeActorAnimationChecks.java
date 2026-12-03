@@ -1,6 +1,7 @@
 import com.google.gson.Gson;
 import com.google.gson.JsonParser;
 import com.stardew.craft.client.npcnative.NativeActorAnimation;
+import com.stardew.craft.client.npcnative.NativeGeorgePose;
 import com.stardew.craft.client.npcnative.NativeNpcModel;
 import com.stardew.craft.client.npcnative.NativeNpcPose;
 import com.stardew.craft.npc.animation.SamActivity;
@@ -47,25 +48,57 @@ public final class NativeActorAnimationChecks {
                     if (!type.equals("animate")) continue;
                     String tag = command.get("actor").getAsString();
                     String id = actors.get(tag);
+                    if ("$wedding_spouse".equals(id)) {
+                        String request = command.get("anim").getAsString();
+                        for (String spouse : List.of("abigail", "alex", "elliott", "emily", "haley", "harvey",
+                                "leah", "maru", "penny", "sam", "sebastian", "shane")) {
+                            var model = models.get(outfits.getOrDefault(tag, id).replace(id, spouse));
+                            if (model == null) throw new AssertionError("Missing wedding outfit: " + spouse);
+                            String clip = NativeActorAnimation.resolve(model, spouse, request);
+                            if (clip == null) throw new AssertionError("Missing wedding clip: " + spouse + "/" + request);
+                            var pose = new NativeNpcPose(model);
+                            NativeActorAnimation.apply(pose, model, clip, .37, command.has("loop") && command.get("loop").getAsBoolean());
+                            finite(pose);
+                            commands++;
+                        }
+                        continue;
+                    }
                     var model = models.get(outfits.getOrDefault(tag, id));
                     if (model == null && outfits.containsKey(tag))
                         throw new AssertionError("Missing cutscene outfit: " + outfits.get(tag));
                     if (model == null) continue; // Player actors and characters not yet migrated.
                     String request = command.get("anim").getAsString();
+                    // Empty requests explicitly clear the event overlay and resume the normal pose.
+                    if (request.isEmpty()) {
+                        if (NativeActorAnimation.resolve(model, id, request) != null)
+                            throw new AssertionError("Empty request resolved as a custom clip");
+                        continue;
+                    }
                     var activity = "sam".equals(id) ? SamActivity.fromAnimation(request) : null;
                     if (activity != null) model = models.get(activity.asset());
                     String clip = NativeActorAnimation.resolve(model, id,
                             activity != null ? activity.scriptClip(request) : request);
-                    if (clip == null) {
-                        if (!(id.equals("willy") && request.equals("fishing")))
-                            throw new AssertionError("Unresolved cutscene clip: " + id + "/" + request);
-                        if (Files.exists(Path.of(args[2], "willy.animation.json")))
-                            throw new AssertionError("Retired Willy animation is still packaged");
-                        // Missing actions retain this same native model and its normal idle pose.
-                        clip = NativeActorAnimation.resolve(model, id, "idle");
-                    }
                     var pose = new NativeNpcPose(model);
-                    NativeActorAnimation.apply(pose, model, clip, .37, command.has("loop") && command.get("loop").getAsBoolean());
+                    if ("spouse_kiss".equals(request)) {
+                        var wedding = models.get(id + "_wedding");
+                        if (wedding == null) throw new AssertionError("Missing wedding pose model: " + id);
+                        var kiss = wedding.clips().get("animation." + id + ".wedding_kiss");
+                        if (kiss == null) throw new AssertionError("Missing wedding kiss: " + id);
+                        pose.sampleCostumeClip(wedding, kiss, .5, 1);
+                    } else if (id.equals("harvey") && request.equals("dinner_reach")) {
+                        NativeActorAnimation.dinnerReach(pose, 8);
+                    } else if (id.equals("george") && request.equals("leek_look")) {
+                        NativeGeorgePose.gift(pose, request, 8);
+                    } else {
+                        if (clip == null) {
+                            if (!(id.equals("willy") && request.equals("fishing")))
+                                throw new AssertionError(file.getFileName() + ": unresolved cutscene clip " + id + "/" + request);
+                            if (Files.exists(Path.of(args[2], "willy.animation.json")))
+                                throw new AssertionError("Retired Willy animation is still packaged");
+                            clip = NativeActorAnimation.resolve(model, id, "idle");
+                        }
+                        NativeActorAnimation.apply(pose, model, clip, .37, command.has("loop") && command.get("loop").getAsBoolean());
+                    }
                     finite(pose);
                     commands++;
                 }

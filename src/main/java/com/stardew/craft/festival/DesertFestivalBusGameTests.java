@@ -92,7 +92,9 @@ public final class DesertFestivalBusGameTests {
             }
         for (BlockPos pos : List.of(DesertConstants.ARRIVAL_OFFSET, DesertConstants.ARRIVAL_OFFSET.above())) {
             var local = pos.subtract(definition.origin());
-            h.assertTrue(snapshot.block(local.getX(), local.getY(), local.getZ()).is(Blocks.STRUCTURE_VOID), "Desert template overwrites the bus landing");
+            var landing = snapshot.block(local.getX(), local.getY(), local.getZ());
+            h.assertTrue(landing.is(Blocks.STRUCTURE_VOID) || landing.getCollisionShape(h.getLevel(), pos).isEmpty(),
+                    "Desert template obstructs the bus landing: " + landing);
         }
         for (var foot : List.of(new BlockPos(-201, 64, -200), new BlockPos(-198, 64, -205),
                 new BlockPos(-195, 64, -200), new BlockPos(-247, 64, -215), new BlockPos(-251, 64, -143))) {

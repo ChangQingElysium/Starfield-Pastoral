@@ -165,6 +165,11 @@ public final class InteriorSubspaceManager {
         InteriorPortalTickets.clear();
     }
 
+    public static boolean isPortalPlacementPending(ServerLevel level, BlockPos pos) {
+        var pending = PENDING_PORTALS.get(level);
+        return pending != null && pending.containsKey(portalKey(level.dimension(), pos));
+    }
+
     /** Retry only during a real level tick. TickTask timestamps do not delay event-loop execution. */
     public static void tickPendingPortals(ServerLevel level) {
         var pending = PENDING_PORTALS.get(level);

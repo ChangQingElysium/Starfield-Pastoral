@@ -174,7 +174,9 @@ public final class GingerIslandVariantGameTests {
                     assertPlainPickAndDrop(h, block, main, plain);
                     if (extension != null) {
                         var part = level.getBlockState(extension);
-                        h.assertTrue(ItemStack.isSameItemSameComponents(plain, block.getCloneItemStack(level, extension, part)),
+                        var picked = block.getCloneItemStack(level, extension, part);
+                        h.assertTrue(block.asItem() == net.minecraft.world.item.Items.AIR ? picked.isEmpty()
+                                : ItemStack.isSameItemSameComponents(plain, picked),
                                 "Picking a functional EXT leaks its owner's progress: " + asset.id());
                         h.assertTrue(net.minecraft.world.level.block.Block.getDrops(part, level, extension,
                                 level.getBlockEntity(extension)).isEmpty(), "Functional EXT duplicates its owner drop");

@@ -213,7 +213,7 @@ public final class BugCollectionGameTests {
                 var command = element.getAsJsonObject(); var kind = command.get("cmd").getAsString();
                 if ((!kind.equals("spawn_actor") && !kind.equals("navigate_actor")) || !command.has("x")) continue;
                 var feet = BlockPos.containing(command.get("x").getAsDouble(), command.get("y").getAsDouble(), command.get("z").getAsDouble());
-                h.assertTrue(shippedBlock(feet).equals("minecraft:air") && shippedBlock(feet.above()).equals("minecraft:air"),
+                h.assertTrue(shippedPassable(h, feet) && shippedPassable(h, feet.above()),
                         "Linus four-heart actor or walk target is inside the shipped terrain at " + feet);
             }
         }
@@ -236,7 +236,16 @@ public final class BugCollectionGameTests {
         h.succeed();
     }
 
+    private static boolean shippedPassable(GameTestHelper h, BlockPos pos) throws Exception {
+        var state = net.minecraft.nbt.NbtUtils.readBlockState(h.getLevel().holderLookup(net.minecraft.core.registries.Registries.BLOCK), shippedState(pos));
+        return state.getCollisionShape(h.getLevel(), pos).isEmpty();
+    }
+
     private static String shippedBlock(BlockPos pos) throws Exception {
+        return shippedState(pos).getString("Name");
+    }
+
+    private static net.minecraft.nbt.CompoundTag shippedState(BlockPos pos) throws Exception {
         int cx = pos.getX() >> 4, cz = pos.getZ() >> 4;
         byte[] region;
         try (var stream = BugCollectionGameTests.class.getResourceAsStream("/pregen/stardew_valley/region/r." + (cx >> 5) + "." + (cz >> 5) + ".mca")) {
@@ -259,9 +268,9 @@ public final class BugCollectionGameTests {
             int index = (pos.getY() & 15) * 256 + (pos.getZ() & 15) * 16 + (pos.getX() & 15);
             var data = states.getLongArray("data");
             int selected = data.length == 0 ? 0 : (int) ((data[index / per] >>> ((index % per) * bits)) & ((1L << bits) - 1));
-            return palette.getCompound(selected).getString("Name");
+            return palette.getCompound(selected);
         }
-        return "minecraft:air";
+        return net.minecraft.nbt.NbtUtils.writeBlockState(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
     }
 
     @GameTest(template = "empty")

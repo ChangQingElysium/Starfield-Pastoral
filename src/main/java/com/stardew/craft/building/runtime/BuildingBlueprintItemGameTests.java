@@ -64,8 +64,10 @@ public final class BuildingBlueprintItemGameTests {
         }).thenExecute(() -> {
             h.assertTrue(!a.received(b.outerChunk()) && !a.received(b.innerChunk())
                     && !b.received(a.innerChunk()) && !b.received(a.outerChunk()),"Two concurrent doorway views never send the other farm's chunks");
-            h.assertTrue(a.receivedBlock(a.inside().above(4),Blocks.BLUE_WOOL),"Outside receives the actual cabin interior");
-            h.assertTrue(b.receivedBlock(b.outside().above(4),Blocks.GOLD_BLOCK),"Inside receives the actual farm exterior");
+            h.assertTrue(a.receivedBlock(a.inside().above(4), Blocks.BLUE_WOOL),
+                    "Outside receives the actual cabin interior at " + a.inside() + "; current block " + level.getBlockState(a.inside().above(4)));
+            h.assertTrue(b.receivedBlock(b.outside().above(4), Blocks.GOLD_BLOCK),
+                    "Inside receives the actual farm exterior at " + b.outside() + "; current block " + level.getBlockState(b.outside().above(4)));
             for (var viewer : far) {
                 boolean entering = !viewer.startingInside();
                 var target = viewer.door().connection().destination(entering);
@@ -155,7 +157,7 @@ public final class BuildingBlueprintItemGameTests {
         }
         boolean receivedBlock(BlockPos pos, net.minecraft.world.level.block.Block expected) {
             var target = new ChunkPos(pos);
-            for (var packet : packets) {
+            for (var packet : packets.reversed()) {
                 if (!(packet instanceof ClientboundLevelChunkWithLightPacket chunk)
                         || chunk.getX()!=target.x || chunk.getZ()!=target.z) continue;
                 var copy = new net.minecraft.world.level.chunk.LevelChunk(player.serverLevel(),target);

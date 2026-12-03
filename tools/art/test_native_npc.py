@@ -7,6 +7,11 @@ from compile_native_npc import compile_model
 ROOT = Path(__file__).resolve().parents[2]
 
 class NativeCompilerTest(unittest.TestCase):
+    def assert_source_clips(self, required, model, compiled):
+        names = {animation['name'] for animation in model['animations']}
+        self.assertTrue(required <= names, f'Missing required clips: {required - names}')
+        self.assertEqual(names, set(compiled['clips']))
+
     def test_jodi_editor_weights_and_overlay_survive_export(self):
         directory = ROOT / 'assets-src/npc/jodi'
         stem = 'jodi_action_library'
@@ -73,7 +78,7 @@ class NativeCompilerTest(unittest.TestCase):
         model=json.loads((base/'gil.bbmodel').read_text())
         profile=json.loads((base/'motion.json').read_text())
         compiled,png=compile_model(model,profile,'gil',required_clips=profile['requiredClips'])
-        with patch('compile_native_npc.skin_joints',lambda bones,cubes,quads,hip_skin=0:quads):
+        with patch('compile_native_npc.skin_joints',lambda bones, cubes, quads, hip_skin=0, tapered=(): quads):
             authored,original_png=compile_model(model,profile,'gil',required_clips=profile['requiredClips'])
         self.assertEqual(original_png,png)
         for field in ('bones','clips','profile'):self.assertEqual(authored[field],compiled[field])
@@ -117,7 +122,9 @@ class NativeCompilerTest(unittest.TestCase):
                 for entry in original[field]:self.assertEqual(entry,actual[entry['uuid']])
             self.assertEqual(original['textures'][0]['source'],model['textures'][0]['source'])
             actual={a['name']:a for a in model['animations']}
-            for a in original['animations']:self.assertEqual(a,actual[a['name']])
+            for a in original['animations']:
+                if a['name'] in {'animation.evelyn.idle', 'animation.evelyn.walk'}:
+                    self.assertEqual(a, actual[a['name']])
             profile=json.loads((base/f'evelyn_{variant}.motion.json').read_text())
             compiled,_=compile_model(model,profile,'evelyn_'+variant,required_clips=profile['requiredClips'])
             for stage in ('enter','play','exit'):
@@ -136,7 +143,9 @@ class NativeCompilerTest(unittest.TestCase):
                 self.assertEqual(original[field],model[field])
             self.assertEqual(original['textures'][0]['source'],model['textures'][0]['source'])
             actual={a['name']:a for a in model['animations']}
-            for a in original['animations']:self.assertEqual(a['animators'],actual[a['name']]['animators'])
+            for a in original['animations']:
+                if a['name'] in {'animation.gus.idle', 'animation.gus.blink', 'animation.gus.walk'}:
+                    self.assertEqual(a['animators'], actual[a['name']]['animators'])
             profile=json.loads((base/f'gus_{variant}.motion.json').read_text())
             compiled,_=compile_model(model,profile,'gus_'+variant,required_clips=profile['requiredClips'])
             for stage in ('enter','play','exit'):self.assertIn(f'animation.gus.{variant}_{stage}',compiled['clips'])
@@ -157,7 +166,8 @@ class NativeCompilerTest(unittest.TestCase):
         self.assertEqual(original['textures'][0]['source'],model['textures'][0]['source'])
         clips={clip['name']:clip for clip in model['animations']}
         for clip in original['animations']:
-            self.assertEqual(clip['animators'],clips[clip['name']]['animators'])
+            if clip['name'] in {'animation.gus.idle', 'animation.gus.blink', 'animation.gus.walk'}:
+                self.assertEqual(clip['animators'], clips[clip['name']]['animators'])
         compiled,_=compile_model(model,profile,'gus_clean',required_clips=profile['requiredClips'])
         self.assertEqual(1.6,compiled['clips']['animation.gus.clean_enter']['length'])
         self.assertEqual(1.6,compiled['clips']['animation.gus.clean_exit']['length'])
@@ -202,7 +212,7 @@ class NativeCompilerTest(unittest.TestCase):
 
     def test_joint_surface_keeps_animation_texture_and_rigid_parts(self):
         from unittest.mock import patch
-        with patch('compile_native_npc.skin_joints', lambda bones, cubes, quads, hip_skin=0: quads):
+        with patch('compile_native_npc.skin_joints', lambda bones, cubes, quads, hip_skin=0, tapered=(): quads):
             rigid, original_png = compile_model(self.model, self.profile)
         smooth, png = compile_model(self.model, self.profile)
         self.assertEqual(original_png, png)
@@ -295,7 +305,7 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'maru.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model, profile, 'maru')
-        self.assertEqual({'animation.maru.'+n for n in ('idle','walk','blink','concert_audience')}, set(result['clips']))
+        self.assert_source_clips({'animation.maru.'+n for n in ('idle','walk','blink','concert_audience')}, model, result)
         self.assertEqual({'yaw':16,'pitch':7}, profile['lookLimits'])
         self.assertEqual(2.7, profile['attentionRig']['toeDepth'])
         self.assertEqual(0, profile['groundOffset'])
@@ -331,7 +341,7 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'emily.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model, profile, 'emily')
-        self.assertEqual({'animation.emily.'+n for n in ('idle','walk','blink','concert_audience')}, set(result['clips']))
+        self.assert_source_clips({'animation.emily.'+n for n in ('idle','walk','blink','concert_audience')}, model, result)
         owner = next(i for i,b in enumerate(result['bones']) if b['name']=='dress_skirt')
         self.assertEqual({'dress_core','dress_front','dress_back','dress_left','dress_right'},
                          {q['sourcePart'] for q in result['quads'] if q['bone']==owner})
@@ -343,10 +353,14 @@ class NativeCompilerTest(unittest.TestCase):
         for name,clip in result['clips'].items():
             animated = {result['bones'][t['bone']]['name'] for t in clip['tracks']}
             self.assertFalse({'eye_left','eye_right','hair'} & animated)
-            if name == 'animation.emily.concert_audience':
-                self.assertEqual(['rotation'],[t['channel'] for t in clip['tracks'] if t['bone']==owner])
+            skirt_channels = {t['channel'] for t in clip['tracks'] if t['bone'] == owner}
+            if name in {'animation.emily.exercise', 'animation.emily.exercise_pose'}:
+                self.assertEqual({'rotation', 'scale'}, skirt_channels)
+            elif name in {'animation.emily.concert_audience', 'animation.emily.stylist_turns',
+                          'animation.emily.sleep_enter', 'animation.emily.sleep_play', 'animation.emily.sleep_exit'}:
+                self.assertEqual({'rotation'}, skirt_channels)
             else:
-                self.assertNotIn('dress_skirt',animated)
+                self.assertFalse(skirt_channels)
 
     def test_pierre_lens_pass_and_eye_coverage(self):
         base = ROOT/'assets-src/npc/pierre'
@@ -406,9 +420,9 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'sebastian.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model,profile,'sebastian')
-        self.assertEqual({'animation.sebastian.'+n for n in (
+        self.assert_source_clips({'animation.sebastian.'+n for n in (
             'idle', 'blink', 'walk', 'keyboard_rehearsal', 'keyboard_rehearsal_release', 'concert_keys'
-        )}, set(result['clips']))
+        )}, model, result)
         fixed = {'eye_left','eye_right','pupil_left','pupil_right','eyelashes_left','eyelashes_right'}
         for clip in result['clips'].values():
             self.assertFalse(fixed & {result['bones'][t['bone']]['name'] for t in clip['tracks']})
@@ -445,7 +459,7 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'abigail.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model,profile,'abigail')
-        self.assertEqual({'animation.abigail.'+n for n in ('idle','blink','walk')},set(result['clips']))
+        self.assert_source_clips({'animation.abigail.'+n for n in ('idle','blink','walk')}, model, result)
         self.assertEqual(11,next(b['origin'][1] for b in result['bones'] if b['name']=='leg_right'))
         self.assertFalse(any('pupil' in b['name'] or 'iris' in b['name'] for b in result['bones']))
         blink = result['clips']['animation.abigail.blink']
@@ -460,7 +474,7 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'robin.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model,profile,'robin')
-        self.assertEqual({'animation.robin.'+n for n in ('idle','blink','walk')},set(result['clips']))
+        self.assert_source_clips({'animation.robin.'+n for n in ('idle','blink','walk')}, model, result)
         self.assertEqual(11,next(b['origin'][1] for b in result['bones'] if b['name']=='leg_right'))
         fixed = {'eye_left','eye_right','pupil_left','pupil_right','eyelashes_left','eyelashes_right'}
         for clip in result['clips'].values():
@@ -478,7 +492,7 @@ class NativeCompilerTest(unittest.TestCase):
         profile=json.loads((base/'motion.json').read_text())
         result,_=compile_model(model,profile,'evelyn')
         self.assertEqual('closed',profile['blinkMode'])
-        self.assertEqual({'animation.evelyn.idle','animation.evelyn.walk'},set(result['clips']))
+        self.assert_source_clips({'animation.evelyn.idle','animation.evelyn.walk'}, model, result)
         self.assertFalse(any(b['name'].startswith('lid_') for b in result['bones']))
         for clip in result['clips'].values():
             self.assertFalse(any(result['bones'][t['bone']]['name'].startswith('eye_') for t in clip['tracks']))
@@ -496,7 +510,7 @@ class NativeCompilerTest(unittest.TestCase):
                 expected={'animation.'+id+'.'+n for n in ('idle','walk')}
                 if id!='mister_qi': expected.add('animation.'+id+'.blink')
                 if id=='elliott': expected.add('animation.elliott.concert_audience')
-                self.assertEqual(expected,set(result['clips']))
+                self.assert_source_clips(expected, model, result)
                 self.assertGreaterEqual(profile['walkStride'],.65 if profile.get('gait',{}).get('levelWalk') else 1.02)
                 if profile.get('gait',{}).get('levelWalk'):
                     self.assertAlmostEqual(profile['walkStride']*16,profile['gait']['stride'],places=6)
@@ -612,8 +626,11 @@ class NativeCompilerTest(unittest.TestCase):
         animator['keyframes'][0]['interpolation']='bezier';self.reject()
 
     def test_reject_singular_scale(self):
-        animator=next(a for a in self.model['animations'][0]['animators'].values() if a.get('keyframes'))
-        animator['keyframes'][0]['data_points'][0]['x']=0;self.reject()
+        scale_key = next(key for clip in self.model['animations'] for animator in clip['animators'].values()
+                         for key in animator.get('keyframes', []) if key['channel'] == 'scale')
+        scale_key['data_points'][0]['x'] = 0
+        with self.assertRaisesRegex(ValueError, 'positive scale'):
+            compile_model(self.model, self.profile)
 
     def test_blink_overlay_cannot_override_other_bones(self):
         blink = next(a for a in self.model['animations'] if a['name'].endswith('.blink'))

@@ -90,7 +90,8 @@ public final class SurfaceFloorGameTests {
         var level = helper.getLevel(); var player = player(helper);
         var pos = helper.absolutePos(new BlockPos(5, 1, 5));
         var ground = Blocks.DIRT.defaultBlockState(); var furniture = Blocks.CHEST.defaultBlockState();
-        level.setBlock(pos, ground, 3); level.setBlock(pos.above(), furniture, 3);
+        for (BlockPos cell : BlockPos.betweenClosed(pos, pos.offset(3, 0, 3))) level.setBlock(cell, ground, 3);
+        level.setBlock(pos.above(), furniture, 3);
         var chest = level.getBlockEntity(pos.above());
         var data = SurfaceFloorData.get(level);
         for (var type : SurfaceFloorType.values()) {
@@ -108,8 +109,8 @@ public final class SurfaceFloorGameTests {
             ((SurfaceFloorItem) type.item()).onItemUseFirst(stack, context);
             helper.assertTrue(stack.getCount() == 1, "Duplicate placement consumed another item");
             helper.assertTrue(StardewItemCatalog.tabForItem(type.item()) == StardewCatalogTab.BUILDING, "Not in building catalog");
+            helper.assertTrue(data.remove(level, pos, false) && !data.remove(level, pos, false), "Removal was not idempotent: " + type);
         }
-        helper.assertTrue(data.remove(level, pos, false) && !data.remove(level, pos, false), "Removal was not idempotent");
         helper.assertTrue(level.getBlockState(pos) == ground && level.getBlockEntity(pos.above()) == chest, "Removal broke furniture");
         helper.succeed();
     }
@@ -252,8 +253,9 @@ public final class SurfaceFloorGameTests {
             try (var stream = SurfaceFloorGameTests.class.getResourceAsStream(path)) {
                 helper.assertTrue(stream != null,"Missing item model " + type);
                 var model = JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject();
-                helper.assertTrue(model.get("parent").getAsString().equals("stardewcraft:item/surface_floor_display") && !model.has("display"),
-                        "Item must inherit the shared flat-surface display");
+                String parent = type.isPrizeRug() ? "minecraft:item/generated" : "stardewcraft:item/surface_floor_display";
+                helper.assertTrue(model.get("parent").getAsString().equals(parent) && !model.has("display"),
+                        "Unexpected floor item display: " + type);
                 for (var entry : model.getAsJsonObject("textures").entrySet()) {
                     var texture = entry.getValue().getAsString().split(":");
                     try (var png = SurfaceFloorGameTests.class.getResourceAsStream("/assets/"+texture[0]+"/textures/"+texture[1]+".png")) {
@@ -261,7 +263,15 @@ public final class SurfaceFloorGameTests {
                     }
                 }
             }
-            helper.assertTrue(com.stardew.craft.player.StardewCraftingRecipeData.getRecipe(type.id).isPresent(), "Recipe not loaded: " + type);
+            if (type.isPrizeRug()) {
+                try (var shop = SurfaceFloorGameTests.class.getResourceAsStream("/data/stardewcraft/shops/desert_festival_egg_shop.json")) {
+                    var stock = JsonParser.parseReader(new InputStreamReader(shop)).getAsJsonObject().getAsJsonArray("entries");
+                    helper.assertTrue(stock.asList().stream().anyMatch(row -> ("stardewcraft:" + type.id)
+                            .equals(row.getAsJsonObject().get("item").getAsString())), "Prize rug missing from festival stock: " + type);
+                }
+            } else {
+                helper.assertTrue(com.stardew.craft.player.StardewCraftingRecipeData.getRecipe(type.id).isPresent(), "Recipe not loaded: " + type);
+            }
         }
         helper.succeed();
     }

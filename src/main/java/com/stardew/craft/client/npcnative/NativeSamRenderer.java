@@ -279,9 +279,7 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
                 spouseKiss(pose, npcId, elapsed / duration);
             } else if ("harvey".equals(npcId) && "dinner_reach".equals(requested)) {
                 double elapsed = entity.level().getGameTime() - actor.getCustomAnimationStartTick() + partialTick;
-                double extend = smooth(Math.clamp(elapsed / 8,0,1));
-                pose.addRotation("arm_right",46*extend,-4*extend,-7*extend);
-                pose.addRotation("forearm_right",25*extend,0,0);
+                NativeActorAnimation.dinnerReach(pose, elapsed);
             } else if (HarveyAerobicsClass.PIVOT.equals(requested)) {
                 HarveyAerobicsClass.pose(actor, pose, model, partialTick);
             } else if ("leo".equals(npcId) && "hut_ladder_descent".equals(requested)) {

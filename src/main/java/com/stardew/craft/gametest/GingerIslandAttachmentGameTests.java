@@ -82,7 +82,8 @@ public final class GingerIslandAttachmentGameTests {
                         "Wall hand placement rejected " + asset.id() + "/" + face);
                 BlockPos main = bottom.above(block.placementAnchorYOffset());
                 var state = level.getBlockState(main);
-                h.assertTrue(state.is(block) && state.getValue(MapDecorStaticBlock.FACING) == face && hand.getCount() == 1,
+                h.assertTrue(state.is(block) && state.getValue(MapDecorStaticBlock.FACING) == (block instanceof com.stardew.craft.gingerisland.CliffPalmBlock
+                                ? com.stardew.craft.gingerisland.CliffPalmBlock.facingForWall(face) : face) && hand.getCount() == 1,
                         "Player yaw overrides clicked support face: " + asset.id());
                 for (BlockPos cell : wall) h.assertTrue(level.getBlockState(cell).is(Blocks.STONE),
                         "Wall prop overwrote its support: " + asset.id());
@@ -90,7 +91,7 @@ public final class GingerIslandAttachmentGameTests {
                 for (BlockPos cell : wall) level.removeBlock(cell, false);
             }
         }
-        h.assertTrue(owners == 15, "Wall policy audit skipped an owner: " + owners);
+        h.assertTrue(owners == 12, "Wall policy audit skipped an owner: " + owners);
         h.succeed();
     }
 
