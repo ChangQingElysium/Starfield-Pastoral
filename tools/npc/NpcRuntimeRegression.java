@@ -11,7 +11,7 @@ public final class NpcRuntimeRegression {
     private static int assertions;
     public static void main(String[] args) throws Exception {
         Path resources=Path.of(args[0]);
-        verifyUnimplementedSocialNpcs(resources);
+        verifySocialRoster(resources);
         var compiled=NpcScheduleCompiler.compile(json("""
                 {"day":{"1100":"3 4 2 next","600":"Town @first 0 idle"}}
                 """));
@@ -135,7 +135,7 @@ public final class NpcRuntimeRegression {
             }
         System.out.println("NPC runtime regression: "+assertions+" assertions; "+documents+" schedules; "+nodes+" nodes.");
     }
-    private static void verifyUnimplementedSocialNpcs(Path resources) throws Exception {
+    private static void verifySocialRoster(Path resources) throws Exception {
         Map<String,NpcCapabilityProfile> profiles=new LinkedHashMap<>();
         for(var entry:json(Files.readString(resources.resolve("capabilities/base_profiles.json"))).getAsJsonArray("npcs")) {
             var npc=entry.getAsJsonObject();
@@ -147,14 +147,14 @@ public final class NpcRuntimeRegression {
         }
         for(String id:List.of("kent","leo")) {
             var profile=profiles.get(id);
-            check(profile!=null && !profile.implemented() && !profile.pathingEnabled(),id+": unfinished NPC is disabled");
-            check(!profile.canRunPathing(),id+": unfinished NPC cannot enter the movement roster");
-            check(!NpcSocialRules.canSocialize(id) && !NpcSocialRules.canSocialize(id,null),id+": unfinished NPC cannot socialize");
-            check(!NpcSocialRules.shouldCreateFriendshipForSocialPage(id),id+": overview cannot create a friendship record");
-            check(!NpcSocialRules.shouldShowOnSocialPage(id,profile,null,null),id+": absent from a new player's social page");
-            var existing=new NpcFriendshipDataManager.FriendshipState();
-            existing.addPoints(1500,3500);
-            check(!NpcSocialRules.shouldShowOnSocialPage(id,profile,existing,null),id+": existing friendship cannot restore the social row");
+            check(profile != null && profile.implemented() && profile.canRunPathing(), id + ": playable later arrival");
+            check(NpcSocialRules.canSocialize(id) && NpcSocialRules.canSocialize(id, null),
+                    id + ": eligible social NPC profile");
+            check(NpcSocialRules.shouldCreateFriendshipForSocialPage(id), id + ": initial friendship row");
+            check(NpcSocialRules.shouldShowOnSocialPage(id, profile, null, null), id + ": visible in ungated overview");
+            var existing = new NpcFriendshipDataManager.FriendshipState();
+            existing.addPoints(1500, 3500);
+            check(NpcSocialRules.shouldShowOnSocialPage(id, profile, existing, null), id + ": existing friendship visible");
             check(!NpcSocialRules.isIntroductionsNpc(id,profile),id+": excluded from introductions");
         }
         for(String id:List.of("lewis","robin","abigail")) {
