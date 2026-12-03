@@ -2,6 +2,12 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 candidate — cabin streaming fixture overwrote its roof (2026-12-03)
+
+Both Ubuntu jobs for `bd547986e` ran 1,011 required GameTests. The only failure was `distantCabinsStreamBothWaysPerPlayer`. The exterior gold marker occupied cabin template cell (2, 5, 1), an authored roof ridge. While the two clients waited for their distant chunks, the completed-building reconciliation restored that roof block. Both failures reported the same roof ridge in the world at the marker. Running reconciliation immediately after placing the old marker reproduced its loss in the buildings suite. [Push job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032466447/job/144000612694) · [PR job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032479517/job/144000672979)
+
+The fixture now places the gold marker one block above the cabin claim, in the same column and chunk as the exterior door. It runs the production reconciliation before registering the watchers, checks that the marker survives, then decodes each player's real chunk packets and exercises both crossings and remote-chunk removal. All 82 required building tests passed with the repaired fixture.
+
 ### 0.7.0 candidate — Linux runtime snapshot verification (2026-12-03)
 
 Both Ubuntu jobs for `44778a5444` completed build and check, then stopped before the GameTest server started. The runtime snapshot compared the size and exact modification timestamp of every class against its copy. Java's Unix copy implementation can round timestamps to microseconds while preserving every byte. The script treated that metadata difference as an unstable class directory. [First job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47029289347/job/143990086274) · [Second job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47029307504/job/143990138237)

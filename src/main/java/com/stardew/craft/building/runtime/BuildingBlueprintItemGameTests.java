@@ -66,8 +66,8 @@ public final class BuildingBlueprintItemGameTests {
                     && !b.received(a.innerChunk()) && !b.received(a.outerChunk()),"Two concurrent doorway views never send the other farm's chunks");
             h.assertTrue(a.receivedBlock(a.inside().above(4), Blocks.BLUE_WOOL),
                     "Outside receives the actual cabin interior at " + a.inside() + "; current block " + level.getBlockState(a.inside().above(4)));
-            h.assertTrue(b.receivedBlock(b.outside().above(4), Blocks.GOLD_BLOCK),
-                    "Inside receives the actual farm exterior at " + b.outside() + "; current block " + level.getBlockState(b.outside().above(4)));
+            h.assertTrue(b.receivedBlock(b.exteriorMarker(), Blocks.GOLD_BLOCK),
+                    "Inside receives the actual farm exterior at " + b.exteriorMarker() + "; current block " + level.getBlockState(b.exteriorMarker()));
             for (var viewer : far) {
                 boolean entering = !viewer.startingInside();
                 var target = viewer.door().connection().destination(entering);
@@ -121,11 +121,14 @@ public final class BuildingBlueprintItemGameTests {
         data.registerCabinRoom(house.id(),room);
         h.assertTrue(CabinRoom.prepare(level,data,house,farm)!=null,"Prepare a distant furnished room");
         var outer = CabinRoom.outside(house);
+        var exteriorMarker = outer.atY(house.claim().maxExclusive().getY());
         BuildingProtection.internal(() -> {
             level.setBlockAndUpdate(room.door().above(4),Blocks.BLUE_WOOL.defaultBlockState());
-            level.setBlockAndUpdate(outer.above(4),Blocks.GOLD_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(exteriorMarker,Blocks.GOLD_BLOCK.defaultBlockState());
         });
-        h.assertTrue(level.getBlockState(outer.above(4)).is(Blocks.GOLD_BLOCK),"Install the exterior test marker");
+        // The normal projection repair can run before the remote chunk is sent.
+        BuildingPlacementService.reconcileCompleted(level, house);
+        h.assertTrue(level.getBlockState(exteriorMarker).is(Blocks.GOLD_BLOCK),"The exterior marker survives cabin projection repair");
         var packets = new java.util.ArrayList<net.minecraft.network.protocol.Packet<?>>();
         player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server,
                 new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),player,
@@ -142,10 +145,10 @@ public final class BuildingBlueprintItemGameTests {
         level.addNewPlayer(player);
         h.assertTrue(!player.getChunkTrackingView().contains(new ChunkPos(startingInside ? outer : room.door())),
                 "Test room starts beyond the client's normal chunk watch");
-        return new DistantCabinViewer(player,outer,room.door(),-1-room.slot(),startingInside,packets);
+        return new DistantCabinViewer(player,outer,exteriorMarker,room.door(),-1-room.slot(),startingInside,packets);
     }
 
-    private record DistantCabinViewer(ServerPlayer player, BlockPos outside, BlockPos inside, int id, boolean startingInside,
+    private record DistantCabinViewer(ServerPlayer player, BlockPos outside, BlockPos exteriorMarker, BlockPos inside, int id, boolean startingInside,
                                      java.util.List<net.minecraft.network.protocol.Packet<?>> packets) {
         ChunkPos innerChunk() { return new ChunkPos(inside); }
         ChunkPos outerChunk() { return new ChunkPos(outside); }
