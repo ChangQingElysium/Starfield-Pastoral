@@ -1,0 +1,80 @@
+{
+  "intent": "Older field researcher: relaxed stable stance, short measured steps, explanatory hand gesture followed by nod; no invented limp.",
+  "intervalMin": 4.1,
+  "intervalMax": 7.4,
+  "durationMin": 1.0626086956521739,
+  "durationMax": 1.2434782608695654,
+  "doubleChance": 0.06,
+  "groundOffset": 0,
+  "walkStride": 0.6119620971106499,
+  "gait": {
+    "id": "professor_snail",
+    "revision": "professor-offline-1",
+    "rootMean": 0.38,
+    "bob": 0.21,
+    "sway": 0.32,
+    "rootYaw": 1.3,
+    "bodyPitch": -2,
+    "bodyNod": 0.65,
+    "bodyYaw": 3.6,
+    "bodyRoll": 0.6,
+    "headPitch": 1.8,
+    "headNod": 0.35,
+    "headYaw": 1.5,
+    "headRoll": 0.35,
+    "halfStance": 2.35,
+    "groundOffset": 0,
+    "stride": 9.791393553770398,
+    "stance": 0.6,
+    "footLift": 0.4,
+    "heelPitch": 4,
+    "toePitch": 7,
+    "swingPeak": 0.54,
+    "armSwing": 12,
+    "armOpening": 6,
+    "elbowBase": 5,
+    "elbowSwing": 5,
+    "sides": {
+      "right": {
+        "hip": [
+          -2.25,
+          9,
+          0
+        ],
+        "knee": 5,
+        "ankle": 2,
+        "sole": 0,
+        "heel": 2,
+        "toe": -2
+      },
+      "left": {
+        "hip": [
+          2.25,
+          9,
+          0
+        ],
+        "knee": 5,
+        "ankle": 2,
+        "sole": 0,
+        "heel": 2,
+        "toe": -2
+      }
+    },
+    "reachMargin": 0.04350738801202336,
+    "duration": 1,
+    "previewSpeed": 0.4533052571189999,
+    "previewCycleSeconds": 1.35
+  },
+  "requiredClips": [
+    "animation.safariguy.walk",
+    "animation.safariguy.idle",
+    "animation.safariguy.dialogue",
+    "animation.safariguy.blink",
+    "animation.safariguy.shudder",
+    "animation.safariguy.farewell"
+  ],
+  "translucentParts": [
+    "lens_right",
+    "lens_left"
+  ]
+}

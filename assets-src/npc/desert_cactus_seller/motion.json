@@ -1,0 +1,12 @@
+{
+  "intervalMin": 4,
+  "intervalMax": 5,
+  "durationMin": 0.1,
+  "durationMax": 0.5,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "idle"
+  ]
+}

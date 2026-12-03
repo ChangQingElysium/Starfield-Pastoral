@@ -4135,6 +4135,9 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> SHOP_COUNTER_3 = BLOCKS.register("shop_counter_3",
                         () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(1.0F, 1.0F), "stardewcraft:decor/pierre_shop/5_3", true));
 
+        public static final DeferredBlock<Block> CINEMA_CARPET = BLOCKS.register("cinema_carpet",
+                        com.stardew.craft.communitycenter.block.CinemaCarpetBlock::new);
+
         public static final DeferredBlock<Block> CINEMA_SEAT = BLOCKS.register("cinema_seat",
                         com.stardew.craft.block.utility.CinemaSeatBlock::new);
 

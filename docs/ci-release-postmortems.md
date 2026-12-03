@@ -2,6 +2,14 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 candidate — required inputs and platform drift (2026-12-02)
+
+The first tracked-only checkout, `cd79ee050`, passed the repository content gate and translation checks. NeoForge compilation exposed a cinema carpet registration captured without its block class. The NPC compiler required Fizz and registered character models and motion profiles that the public file rules omitted. Resolve the entire registered input set with the compiler's variant and winter fallback rules, and include the cinema blockstate's model and texture dependencies.
+
+The shop regression still looked for the object catalog in `ShopRegistry` after the traveling merchant switched to a dedicated stock pool. API maturity evidence had changed with new production and GameTest callers. Several native NPC fixtures treated the original list of clips as exhaustive, and the zero-scale fixture altered the first available key even when it belonged to a different channel. Keep case-sensitive resource checks, variant-specific motion contracts, and an explicit zero-scale fixture.
+
+Fabric stopped at the source fingerprint gate. Nineteen overrides had different upstream contents, including startup, persisted machine and crop behavior, and a festival payload. Each platform implementation requires a source comparison and its own build and runtime checks.
+
 ## 0.6.3fix2 candidate — retired palm fixtures and Fabric model enumeration (2026-10-23)
 
 The shared Ginger Island fixtures still required the retired whole-tree palm to be placeable and counted it as a live model owner. Forge's full default suite had already established the intended retirement contract. Port only those fixture changes back to 1.21.1: reject new placement, migrate legacy MAIN/EXT cells, preserve neighbors and later player replacements, and retain the remaining ground-variant tests. Do not reinstate the withdrawn model to satisfy old assertions.

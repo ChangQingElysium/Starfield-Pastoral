@@ -1,0 +1,14 @@
+{
+  "intervalMin": 4,
+  "intervalMax": 6,
+  "durationMin": 0.1,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "animation.derby_attendant.idle",
+    "animation.derby_attendant.blink",
+    "animation.derby_attendant.hand_over"
+  ]
+}
