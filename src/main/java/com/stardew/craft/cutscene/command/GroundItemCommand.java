@@ -13,6 +13,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -82,11 +83,6 @@ public class GroundItemCommand implements EventCommand {
         tag.putFloat("shadow_strength", 0.0F);
         tag.putFloat("view_range", 32.0F);
 
-        CompoundTag itemTag = new CompoundTag();
-        itemTag.putString("id", itemId);
-        itemTag.putInt("count", 1);
-        tag.put("item", itemTag);
-
         CompoundTag transform = new CompoundTag();
         transform.put("translation", floatList(0.0F, 0.0F, 0.0F));
         transform.put("left_rotation", floatList(0.70710677F, 0.0F, 0.0F, 0.70710677F));
@@ -99,6 +95,8 @@ public class GroundItemCommand implements EventCommand {
             return null;
         }
 
+        // Assign the stack directly so the display never depends on a version-specific item tag.
+        display.getSlot(0).set(new ItemStack(item));
         int fakeId = -(("grounditem_" + id).hashCode() & 0x7FFFFFFF) - 1;
         display.setId(fakeId);
         level.putNonPlayerEntity(display.getId(), display); // PORT(1.20.1): 1.21 ClientLevel#addEntity(entity)

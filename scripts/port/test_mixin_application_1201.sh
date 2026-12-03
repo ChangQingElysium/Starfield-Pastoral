@@ -19,7 +19,7 @@ OUT="$(mktemp -d build/port-mixin-application.XXXXXX)"
 CP="$TASK_MIXIN_CLASSES:$(<build/port-classpath.txt)"
 SIDES="CLIENT SERVER"
 DISABLE_REFMAP=true
-if [ "$TASK_MIXIN_MODE" = optional ]; then
+if [ "$TASK_MIXIN_MODE" = optional ] || [ "$TASK_MIXIN_MODE" = town-door ]; then
     # Run test_optional_integrations_1201.sh first to fetch and verify the pinned official dependency jars.
     TASK_MIXIN_SRG=build/fg_cache/net/minecraftforge/forge/1.20.1-47.4.10/forge-1.20.1-47.4.10-srg.jar
     if [ ! -f "$TASK_MIXIN_SRG" ] || [ ! -f build/tmp/compileJava/stardewcraft.refmap.json ]; then
@@ -27,8 +27,20 @@ if [ "$TASK_MIXIN_MODE" = optional ]; then
         exit 1
     fi
     CP="$TASK_MIXIN_CLASSES:$TASK_MIXIN_SRG:$(<build/port-classpath.txt):build/port-optional-audit/*"
+    if [ "$TASK_MIXIN_MODE" = town-door ]; then
+        for TASK_DOOR_JAR in emberbium-9491632.jar emberlens-9491651.jar; do
+            if [ ! -f "build/port-town-door-renderers/$TASK_DOOR_JAR" ]; then
+                echo "Run test_town_door_forks_1201.sh to fetch the pinned fork pair first." >&2
+                exit 1
+            fi
+        done
+        CP="$TASK_MIXIN_CLASSES:$TASK_MIXIN_SRG:build/port-town-door-renderers/emberbium-9491632.jar:build/port-town-door-renderers/emberlens-9491651.jar:$(<build/port-classpath.txt)"
+        # Native @Shadow fields use Forge's name remapper rather than the refmap. As with the
+        # executable Embeddium fixture, translate release bytecode to the mapped namespace.
+    fi
     SIDES=CLIENT
     DISABLE_REFMAP=false
+    if [ "$TASK_MIXIN_MODE" = town-door ]; then DISABLE_REFMAP=true; fi
 elif [ "$TASK_MIXIN_MODE" = embeddium-runtime ]; then
     if [ ! -f build/createMcpToSrg/output.tsrg ]; then
         echo "Missing generated official/SRG mapping; run classes first." >&2
@@ -37,7 +49,7 @@ elif [ "$TASK_MIXIN_MODE" = embeddium-runtime ]; then
     CP="$TASK_MIXIN_CLASSES:$(<build/port-classpath.txt):build/port-optional-audit/*"
     SIDES=CLIENT
 elif [ "$TASK_MIXIN_MODE" != native ]; then
-    echo "Usage: bash scripts/port/test_mixin_application_1201.sh [native|optional|embeddium-runtime]" >&2
+    echo "Usage: bash scripts/port/test_mixin_application_1201.sh [native|optional|embeddium-runtime|town-door]" >&2
     exit 1
 fi
 "$JAVAC_CMD" --release 17 -proc:none -encoding UTF-8 -cp "$CP" -d "$OUT" scripts/port/checks/OfflineMixinApplicationCheck.java

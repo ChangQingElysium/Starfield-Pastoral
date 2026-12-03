@@ -232,12 +232,15 @@ final class TownDoorRenderer implements AutoCloseable {
         // Re-read after outer preparation: a dimension change can have replaced the pipeline.
         Object parent = shaderViews.activePipeline();
         if (parent == null) return;
-        TownDoorShaderView.View child = shaderViews.acquire(state.id(), entering, parent, main);
+        Vec3 center = state.connection().origin(entering).subtract(camera.getPosition());
+        TownDoorViewArea area = TownDoorViewArea.project(center, state.connection().width(), view, projection,
+                main.viewWidth, main.viewHeight);
+        TownDoorShaderView.View child = shaderViews.acquire(state.id(), entering, parent, main, area);
         try {
             shaderViews.bindStorage(child.pipeline());
             minecraft.stardewcraft$setMainRenderTarget(child.target());
             TownDoorShaderView.clearTarget(child.target());
-            renderContent(delta, finishNanoTime, camera, state, entering, view, viewNormal, projection, child.pipeline());
+            renderContent(delta, finishNanoTime, camera, state, entering, view, viewNormal, area.projection(projection), child.pipeline());
         } finally {
             minecraft.stardewcraft$setMainRenderTarget(main);
             main.bindWrite(true);
@@ -245,8 +248,8 @@ final class TownDoorRenderer implements AutoCloseable {
             shaderViews.bindStorage(parent);
         }
         try {
-            TownDoorComposite.draw(child.target(), shaderViews.opaqueDepth(parent), state.connection().origin(entering).subtract(camera.getPosition()),
-                    state.connection().width(), view, projection);
+            TownDoorComposite.draw(child.target(), shaderViews.opaqueDepth(parent), center,
+                    state.connection().width(), view, projection, area);
         } finally {
             restoreWorldRenderState(view);
             GL11.glDisable(GL11.GL_STENCIL_TEST);
@@ -440,6 +443,7 @@ final class TownDoorRenderer implements AutoCloseable {
                 GL11.glDisable(GL32.GL_DEPTH_CLAMP);
                 GL11.glDisable(GL11.GL_STENCIL_TEST);
             }
+            gameRenderer.stardewcraft$resetProjectionMatrix(projection);
             PoseStack viewStack = new PoseStack();
             viewStack.last().pose().set(view);
             viewStack.last().normal().set(viewNormal);
@@ -703,7 +707,7 @@ final class TownDoorRenderer implements AutoCloseable {
         private void initialize(net.minecraft.client.renderer.LevelRenderer renderer) throws Exception {
             if (initialized) return;
             initialized = true;
-            if (!StardewCraftMixinPlugin.hasAuditedEmbeddium()) return;
+            if (!StardewCraftMixinPlugin.hasAuditedTownDoorRenderer("embeddium")) return;
             try {
                 ClassLoader loader = renderer.getClass().getClassLoader();
                 Class<?> extension = Class.forName("me.jellysquid.mods.sodium.client.world.WorldRendererExtended", false, loader);

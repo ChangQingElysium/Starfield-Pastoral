@@ -184,6 +184,7 @@ public final class TownDoorShaderGpuCheck {
         try {
             GL33.glUseProgram(program);
             GL33.glUniform2f(GL33.glGetUniformLocation(program, "ScreenSize"), 64, 64);
+            GL33.glUniform4f(GL33.glGetUniformLocation(program, "ViewRect"), 0, 0, 64, 64);
             for (int i = 0; i < textures.length; i++) {
                 GL33.glActiveTexture(GL33.GL_TEXTURE0 + i);
                 GL33.glBindTexture(GL33.GL_TEXTURE_2D, textures[i]);
@@ -218,6 +219,25 @@ public final class TownDoorShaderGpuCheck {
                     throw new AssertionError("Incorrect aperture/foreground depth: " + depth[0]);
                 assertions++;
             }
+            // The crop uses child-local UVs, while foreground occlusion stays in main-screen UVs.
+            GL33.glUniform4f(GL33.glGetUniformLocation(program, "ViewRect"), 32, 0, 32, 64);
+            GL33.glActiveTexture(GL33.GL_TEXTURE0);
+            GL33.glTexImage2D(GL33.GL_TEXTURE_2D, 0, GL33.GL_RGBA32F, 2, 1, 0,
+                    GL33.GL_RGBA, GL33.GL_FLOAT, new float[]{0, 1, 0, 1, 1, 0, 0, 1});
+            GL33.glActiveTexture(GL33.GL_TEXTURE1);
+            GL33.glTexImage2D(GL33.GL_TEXTURE_2D, 0, GL33.GL_R32F, 2, 1, 0,
+                    GL33.GL_RED, GL33.GL_FLOAT, new float[]{.25f, .75f});
+            GL33.glActiveTexture(GL33.GL_TEXTURE2);
+            GL33.glTexImage2D(GL33.GL_TEXTURE_2D, 0, GL33.GL_R32F, 2, 1, 0,
+                    GL33.GL_RED, GL33.GL_FLOAT, new float[]{.2f, .8f});
+            GL33.glClearColor(0, 0, 1, 1);
+            GL33.glClear(GL33.GL_COLOR_BUFFER_BIT | GL33.GL_DEPTH_BUFFER_BIT);
+            GL33.glDrawArrays(GL33.GL_TRIANGLES, 0, 3);
+            pixel(40, 32, false);
+            float[] croppedDepth = new float[1];
+            GL33.glReadPixels(40, 32, 1, 1, GL33.GL_DEPTH_COMPONENT, GL33.GL_FLOAT, croppedDepth);
+            if (Math.abs(croppedDepth[0] - .2f) > 1e-5) throw new AssertionError("Cropped child depth UV mismatch");
+            assertions++;
         } finally {
             GL33.glDeleteProgram(program);
             for (int texture : textures) GL33.glDeleteTextures(texture);

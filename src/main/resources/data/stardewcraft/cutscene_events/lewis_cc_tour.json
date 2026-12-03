@@ -1,5 +1,6 @@
 {
   "id": "lewis_cc_tour",
+  "legacy_ids": ["611439"],
   "skippable": true,
   "trigger": {
     "type": "enter_area",
@@ -115,7 +116,7 @@
     { "cmd": "comment", "text": "Lewis turns south and walks 1 block toward CC" },
     { "cmd": "face_actor", "actor": "lewis", "yaw": 180 },
     { "cmd": "move_actor", "actor": "lewis",
-      "x": 54.5, "y": 66, "z": -48.5, "ticks": 15, "relative": false },
+      "x": 54.5, "y": 67, "z": -48.5, "ticks": 15, "relative": false },
 
     { "cmd": "comment", "text": "Lewis turns back to face player for Joja speech" },
     { "cmd": "face_actor", "actor": "lewis", "yaw": 0 },
@@ -130,7 +131,7 @@
 
     { "cmd": "comment", "text": "Lewis walks to door (ground-snapped, handles stairs)" },
     { "cmd": "move_actor", "actor": "lewis",
-      "x": 54.5, "y": 67, "z": -50.5, "ticks": 30, "relative": false },
+      "x": 54.5, "y": 67, "z": -49.5, "ticks": 30, "relative": false },
 
     { "cmd": "pause", "ticks": 6 },
     { "cmd": "play_sound", "sound": "stardewcraft:open_box" },
@@ -142,7 +143,7 @@
     { "cmd": "comment", "text": "Player walks to door (ground-snapped)" },
     { "cmd": "face_actor", "actor": "fake_player", "yaw": 180 },
     { "cmd": "move_actor", "actor": "fake_player",
-      "x": 54.5, "y": 67, "z": -50.5, "ticks": 50, "relative": false },
+      "x": 54.5, "y": 67, "z": -49.5, "ticks": 50, "relative": false },
 
     { "cmd": "play_sound", "sound": "stardewcraft:door_close" },
     { "cmd": "remove_actor", "actor": "fake_player" },
@@ -302,7 +303,7 @@
 
     { "cmd": "face_actor", "actor": "lewis", "yaw": -90 },
     { "cmd": "move_actor", "actor": "lewis", "anchor": "cc_interior",
-      "x": 16.5, "y": 3, "z": 38.5, "ticks": 80, "relative": false },
+      "x": 16.5, "y": 1, "z": 38.5, "ticks": 80, "relative": false },
 
     { "cmd": "remove_actor", "actor": "lewis" },
     { "cmd": "pause", "ticks": 20 },

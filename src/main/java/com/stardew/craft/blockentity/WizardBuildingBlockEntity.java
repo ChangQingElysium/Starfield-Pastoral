@@ -246,7 +246,7 @@ public final class WizardBuildingBlockEntity extends net.minecraft.world.level.b
         int time = StardewTimeManager.get().getCurrentTime();
         return StardewTimeManager.get().getCurrentSeason() != 3
                 && !WeatherManager.isRaining(serverLevel)
-                && time >= 360 && time <= 1140;
+                && time >= 360 && time < 1140;
     }
 
     @Nullable

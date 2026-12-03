@@ -27,6 +27,14 @@ public final class BuildingLedgerService {
         var session = new Session(UUID.randomUUID(), record.id(), record.revision(), player.server.getTickCount() + 6000L); sessions.put(player.getUUID(), session);
         var tag = record.save(); if(reply!=null)tag.putUUID("ReplySession",reply); tag.putUUID("Session",session.token); tag.putString("Title",record.title().getString());
         var order = data.order(record.id()); tag.putInt("Days",order == null ? 0 : order.remainingDays());
+        if (order != null && order.remainingDays() == 0 && record.phase() == BuildingRecord.Phase.UPGRADING && data.transfer(record.id()) == null) {
+            try { BuildingTransfer.upgrade(level, record); }
+            catch (BuildingTransfer.Collision collision) {
+                BuildingPlacementService.flashProblems(player, java.util.List.of(collision.pos));
+                com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable(
+                        "building.stardewcraft.work_collision", collision.pos.getX(), collision.pos.getY(), collision.pos.getZ()));
+            }
+        }
         if (scan != null) {
             tag.putBoolean("Loaded",scan.loaded()); tag.putInt("Eligible",scan.eligibleTier());
             tag.putIntArray("Counts",new int[]{scan.troughs()+scan.automaticTroughs(),scan.automaticTroughs(),scan.hoppers(),scan.incubators()});

@@ -62,11 +62,11 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
             return hasAuditedEmbeddium();
         }
         if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")) {
-            return hasAuditedEmbeddium();
+            return hasAuditedTownDoorRenderer("embeddium");
         }
         if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")
                 || mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorOculus")) {
-            return hasAuditedOculus();
+            return hasAuditedTownDoorRenderer("oculus");
         }
         // These hooks target renderer internals, not a stable public RGB-light API.
         // Unknown versions retain normal block light instead of risking a startup failure.
@@ -85,6 +85,23 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
 
     public static boolean hasAuditedOculus() {
         return hasExactModVersion("oculus", "1.8.0");
+    }
+
+    /** Portal hooks have a separate audit from light/bounds hooks, whose fork internals differ. */
+    public static boolean hasAuditedTownDoorRenderer(String id) {
+        LoadingModList list = LoadingModList.get();
+        var file = list == null ? null : list.getModFileById(id);
+        return file != null && file.getMods().stream().anyMatch(mod -> mod.getModId().equals(id)
+                && isAuditedTownDoorVersion(id, mod.getVersion().toString()));
+    }
+
+    public static boolean isAuditedTownDoorVersion(String id, String version) {
+        return switch (id) {
+            case "embeddium" -> "0.3.31+mc1.20.1".equals(version)
+                    || "0.3.32-beta.118-dirty+mc1.20.1".equals(version);
+            case "oculus" -> "1.8.0".equals(version) || "1.8.9".equals(version);
+            default -> false;
+        };
     }
 
     private static boolean hasExactModVersion(String id, String version) {

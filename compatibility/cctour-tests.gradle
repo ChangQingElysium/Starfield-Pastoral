@@ -1,0 +1,17 @@
+// Headless checks against the shipped event, town region and CC schematic.
+// ./gradlew -I compatibility/cctour-tests.gradle classes test
+allprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin('java')) {
+            dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2' }
+            sourceSets.test.java.setSrcDirs([project.layout.projectDirectory.dir('compatibility/cctour').asFile])
+            sourceSets.test.resources.setSrcDirs([])
+            tasks.named('test') {
+                useJUnitPlatform()
+                include 'com/stardew/craft/cutscene/**'
+                reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/cctour')
+                reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/cctour')
+            }
+        }
+    }
+}

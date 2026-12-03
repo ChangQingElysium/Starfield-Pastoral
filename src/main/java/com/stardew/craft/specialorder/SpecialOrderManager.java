@@ -92,15 +92,17 @@ public final class SpecialOrderManager {
 
     public static void syncState(ServerPlayer player) {
         boolean unlocked = isUnlockedFor(player);
-        refreshAvailableIfNeeded(player.serverLevel(), false, unlocked, mailFlagsFor(player));
         migrateQueuedDonations(player);
         SpecialOrderWorldData data = SpecialOrderWorldData.get(player.serverLevel());
+        settleCompletedOrders(player, data);
+        refreshAvailableIfNeeded(player.serverLevel(), false, unlocked, mailFlagsFor(player));
         PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.SpecialOrderStateSyncPayload(snapshot(player, data)));
         SpecialOrderDropBoxService.syncHints(player);
     }
 
     public static void sendBoard(ServerPlayer player) {
         SpecialOrderWorldData data = SpecialOrderWorldData.get(player.serverLevel());
+        settleCompletedOrders(player, data);
         PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.OpenSpecialOrdersBoardPayload(snapshot(player, data)));
         SpecialOrderDropBoxService.syncHints(player);
     }
@@ -176,8 +178,9 @@ public final class SpecialOrderManager {
         }
         var before = StardewProgressRegistry.specialOrderSnapshot(
                 player, order, null);
-        grantRewards(player, definition, order);
-        cleanupTemporaryOrderState(player.serverLevel(),List.of(player), definition);
+        grantCompletionRewards(player, data, definition, order);
+        int money = rewardMoney(definition, order);
+        if (money > 0) com.stardew.craft.player.PlayerStardewDataAPI.addMoney(player, money);
         order.markRewardClaimed(player.getUUID());
         if (order.allParticipantRewardsClaimed()) {
             // SDV SpecialOrder.CheckCompletion: completedSpecialOrders records repeatable orders too.
@@ -574,11 +577,22 @@ public final class SpecialOrderManager {
 
     public static void syncAll(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            var data = SpecialOrderWorldData.get(player.serverLevel());
+            settleCompletedOrders(player, data);
             SpecialOrderDropBoxService.syncHints(player);
-            if (player.containerMenu == player.inventoryMenu) {
-                PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.SpecialOrderStateSyncPayload(
-                    snapshot(player, SpecialOrderWorldData.get(player.serverLevel()))));
-            }
+            PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.SpecialOrderStateSyncPayload(snapshot(player, data)));
+        }
+    }
+
+    private static void settleCompletedOrders(ServerPlayer player, SpecialOrderWorldData data) {
+        for (var order : List.copyOf(data.active())) {
+            if (!order.complete() || !order.participants().contains(player.getUUID())) continue;
+            var definition = SpecialOrderDefinitions.get(order.orderId());
+            if (definition == null) continue;
+            if (data.completedOrderIds().add(order.orderId())) data.setDirty();
+            grantCompletionRewards(player, data, definition, order);
+            if (rewardMoney(definition, order) == 0 && order.markRewardClaimed(player.getUUID())) data.setDirty();
+            if (order.allParticipantRewardsClaimed() && data.active().remove(order)) data.setDirty();
         }
     }
 
@@ -704,6 +718,8 @@ public final class SpecialOrderManager {
                 player, order, null);
         order.setComplete(true);
         order.addParticipant(player.getUUID());
+        data.completedOrderIds().add(order.orderId());
+        grantCompletionRewards(player, data, definition, order);
         data.setDirty();
         dispatchProgress(
                 StardewProgressEventType.REWARD_BECAME_AVAILABLE,
@@ -753,12 +769,11 @@ public final class SpecialOrderManager {
                 cause));
     }
 
-    private static void grantRewards(ServerPlayer player, SpecialOrderDefinition definition, SpecialOrderInstance order) {
+    private static void grantCompletionRewards(ServerPlayer player, SpecialOrderWorldData world,
+                                               SpecialOrderDefinition definition, SpecialOrderInstance order) {
+        if (order.hasCompletionRewards(player.getUUID())) return;
+        cleanupTemporaryOrderState(player.serverLevel(), List.of(player), definition);
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        int money = rewardMoney(definition, order);
-        if (money > 0) {
-            com.stardew.craft.player.PlayerStardewDataAPI.addMoney(player, money);
-        }
         for (SpecialOrderDefinition.RewardDefinition reward : definition.rewards()) {
             if (reward.extension() != null) {
                 StardewSpecialOrderRewards.grant(
@@ -793,6 +808,8 @@ public final class SpecialOrderManager {
             }
         }
         data.addSpecialOrderPrizeTickets(1);
+        order.markCompletionRewardsGranted(player.getUUID());
+        world.setDirty();
         PlayerDataEventHandler.syncPlayerData(player, data);
     }
 

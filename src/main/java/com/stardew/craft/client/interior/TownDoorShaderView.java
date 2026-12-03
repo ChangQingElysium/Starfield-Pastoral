@@ -65,7 +65,7 @@ final class TownDoorShaderView implements AutoCloseable {
         // A null pipeline still needs the deferred path on the first frame after a reload.
         if (pipeline != null && !shaderPipeline.isInstance(pipeline)
                 && (boolean) isFallback.invoke(null)) return false;
-        if (!com.stardew.craft.mixin.StardewCraftMixinPlugin.hasAuditedOculus()) {
+        if (!com.stardew.craft.mixin.StardewCraftMixinPlugin.hasAuditedTownDoorRenderer("oculus")) {
             throw new IllegalStateException("Iris portal hooks were not applied; refusing to reuse an unsupported outer pipeline");
         }
         return true;
@@ -80,7 +80,8 @@ final class TownDoorShaderView implements AutoCloseable {
         return (int) depthTextureId.invoke(opaqueDepth.invoke(renderTargets.get(pipeline)));
     }
 
-    View acquire(int doorId, boolean entering, Object parent, RenderTarget main) throws ReflectiveOperationException {
+    View acquire(int doorId, boolean entering, Object parent, RenderTarget main,
+                 TownDoorViewArea area) throws ReflectiveOperationException {
         if (ownerPipeline != parent) {
             close();
             ownerPipeline = parent;
@@ -88,14 +89,14 @@ final class TownDoorShaderView implements AutoCloseable {
         ViewKey key = new ViewKey(doorId, entering);
         View view = views.get(key);
         if (view != null) {
-            if (view.target.width != main.width || view.target.height != main.height) {
-                view.target.resize(main.width, main.height, Minecraft.ON_OSX);
+            if (view.target.width != area.width() || view.target.height != area.height()) {
+                view.target.resize(area.width(), area.height(), Minecraft.ON_OSX);
             }
             return view;
         }
         if (views.size() == MAX_VIEWS) dispose(com.stardew.craft.port.PortJava.pollFirstEntry(views).getValue());
 
-        RenderTarget target = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+        RenderTarget target = new TextureTarget(area.width(), area.height(), true, Minecraft.ON_OSX);
         var minecraft = (com.stardew.craft.mixin.TownDoorMinecraftAccessor) Minecraft.getInstance();
         var snapshot = TownDoorRenderSnapshot.capture(settings, settingFields);
         Object child = null;

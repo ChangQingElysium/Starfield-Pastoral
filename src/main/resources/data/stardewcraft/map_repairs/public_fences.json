@@ -1,0 +1,1201 @@
+{
+  "segments": [
+    {
+      "id": "bus_stop",
+      "cells": [
+        {
+          "pos": [
+            -104,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -103,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -102,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -101,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -100,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -99,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -98,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -97,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -96,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -95,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -94,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -93,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -92,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -91,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -90,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -89,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -88,
+            64,
+            -57
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "robin_side",
+      "cells": [
+        {
+          "pos": [
+            17,
+            81,
+            -126
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -125
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "false",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -124
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -123
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "false",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -122
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -121
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "false",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -120
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -119
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "false",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -118
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -117
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "false",
+              "waterlogged": "false",
+              "south": "true",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -116
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            17,
+            81,
+            -115
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "true",
+              "west": "false"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            18,
+            81,
+            -115
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "robin_front",
+      "cells": [
+        {
+          "pos": [
+            21,
+            81,
+            -115
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            22,
+            81,
+            -115
+          ],
+          "base": {
+            "Name": "minecraft:spruce_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:air"
+          }
+        },
+        {
+          "pos": [
+            23,
+            81,
+            -115
+          ],
+          "base": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_spruce_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sam_back",
+      "cells": [
+        {
+          "pos": [
+            -37,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -36,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -35,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -34,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -33,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -32,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -31,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -30,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -29,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -28,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -27,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -26,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -25,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -24,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -23,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -22,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -21,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -20,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -19,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        },
+        {
+          "pos": [
+            -18,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:oak_fence",
+            "Properties": {
+              "east": "true",
+              "waterlogged": "false",
+              "south": "false",
+              "north": "false",
+              "west": "true"
+            }
+          }
+        },
+        {
+          "pos": [
+            -17,
+            64,
+            20
+          ],
+          "base": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          },
+          "upper": {
+            "Name": "minecraft:stripped_oak_wood",
+            "Properties": {
+              "axis": "y"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

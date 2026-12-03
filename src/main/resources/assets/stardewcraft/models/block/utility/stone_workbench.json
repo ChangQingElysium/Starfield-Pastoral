@@ -1725,7 +1725,7 @@
       ]
     }
   },
-  "parent": "minecraft:block",
+  "parent": "minecraft:block/block",
   "stardewcraft:collision": {
     "mode": "aabb"
   }

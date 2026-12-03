@@ -174,9 +174,10 @@ public final class OfflineMixinApplicationCheck {
         Path configPath = Path.of(args[0]);
         Path outputDirectory = Path.of(args[1]);
         Path productionClasses = Path.of(args[2]);
-        boolean optionalMode = args.length > 3 && args[3].equals("optional");
+        boolean townDoorMode = args.length > 3 && args[3].equals("town-door");
+        boolean optionalMode = townDoorMode || args.length > 3 && args[3].equals("optional");
         boolean embeddiumNormals = args.length > 3 && args[3].equals("embeddium-runtime");
-        if (embeddiumNormals) for (String line : Files.readAllLines(Path.of("build/createMcpToSrg/output.tsrg"))) {
+        if (embeddiumNormals || townDoorMode) for (String line : Files.readAllLines(Path.of("build/createMcpToSrg/output.tsrg"))) {
             if (!line.startsWith("\t") || line.startsWith("\t\t")) continue;
             String[] fields = line.strip().split(" ");
             String srg = fields[fields.length - 1];
@@ -199,7 +200,8 @@ public final class OfflineMixinApplicationCheck {
             if (config.has(group) && (!group.equals("client") || client) && (!group.equals("server") || !client)) {
                 for (var value : config.getAsJsonArray(group)) {
                     String name = value.getAsString();
-                    if (embeddiumNormals ? !runtimeMixins.contains(name) : optionalMode && !pinnedOptional(name)) continue;
+                    if (townDoorMode ? !name.startsWith("TownDoor")
+                            : embeddiumNormals ? !runtimeMixins.contains(name) : optionalMode && !pinnedOptional(name)) continue;
                     String relative = (PACKAGE + name).replace('.', '/');
                     Path source = Path.of("src/main/java", relative + ".java");
                     if (!Files.isRegularFile(source)) source = Path.of("src/port/java", relative + ".java");
@@ -218,8 +220,12 @@ public final class OfflineMixinApplicationCheck {
             }
             config.add(group, filtered);
         }
-        if (optionalMode && (!client || !included.contains("SodiumBlockEntityBoundsMixin"))) {
+        if (optionalMode && !townDoorMode && (!client || !included.contains("SodiumBlockEntityBoundsMixin"))) {
             throw new IllegalStateException("Optional client hooks not ready/registered (including SodiumBlockEntityBoundsMixin)");
+        }
+        if (townDoorMode && (!client || !included.containsAll(Set.of("TownDoorCameraMixin",
+                "TownDoorLevelRendererMixin", "TownDoorOculusProgramOverridesMixin", "TownDoorIrisShadowMixin")))) {
+            throw new IllegalStateException("Town door client hooks not registered");
         }
         if (embeddiumNormals && !included.containsAll(runtimeMixins)) throw new IllegalStateException("Missing registered runtime normal hooks");
         if (client && !optionalMode && !embeddiumNormals && !included.containsAll(REQUIRED_CLIENT)) {
@@ -229,7 +235,7 @@ public final class OfflineMixinApplicationCheck {
         }
         // Gate/version policy is checked separately; do not bootstrap Forge just to select an offline test set.
         config.remove("plugin");
-        if (optionalMode) {
+        if (optionalMode && !townDoorMode) {
             String refmap = config.get("refmap").getAsString();
             Path generated = Path.of("build/tmp/compileJava", refmap);
             for (String name : included) {
@@ -265,7 +271,7 @@ public final class OfflineMixinApplicationCheck {
             Files.writeString(outputDirectory.resolve(rendererName), rendererConfig.toString());
             Mixins.addConfiguration(rendererName);
         }
-        if (optionalMode) MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
+        if (optionalMode && !townDoorMode) MixinEnvironment.getDefaultEnvironment().setObfuscationContext("searge");
         if (factory == null) throw new IllegalStateException("No real Mixin transformer factory");
         IMixinTransformer transformer = factory.createTransformer();
         com.llamalad7.mixinextras.MixinExtrasBootstrap.init();
@@ -308,7 +314,7 @@ public final class OfflineMixinApplicationCheck {
             }
         }
         System.out.println("Mixin " + MixinEnvironment.getCurrentEnvironment().getVersion()
-                + " / Extras 0.4.1 " + (optionalMode ? "optional SRG-refmap" : embeddiumNormals ? "Embeddium official-name runtime" : "mapped") + " application: side=" + (client ? "CLIENT" : "SERVER")
+                + " / Extras 0.4.1 " + (townDoorMode ? "town-door mapped fork" : optionalMode ? "optional SRG-refmap" : embeddiumNormals ? "Embeddium official-name runtime" : "mapped") + " application: side=" + (client ? "CLIENT" : "SERVER")
                 + " registered=" + included.size() + " targets=" + byTarget.size()
                 + " transformed=" + transformed + " failed=" + failed + "; excluded optional=" + optional);
         if (failed != 0) throw new AssertionError("Offline Mixin application failed: " + failed);

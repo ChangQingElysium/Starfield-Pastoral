@@ -50,7 +50,7 @@ final class TownDoorComposite {
         }
     }
 
-    static void draw(RenderTarget child, int opaqueDepth, Vec3 center, double width, Matrix4f view, Matrix4f projection) {
+    static void draw(RenderTarget child, int opaqueDepth, Vec3 center, double width, Matrix4f view, Matrix4f projection, TownDoorViewArea area) {
         loadShader();
         TownDoorClipping.disable();
         GL11.glDisable(GL11.GL_STENCIL_TEST);
@@ -69,7 +69,9 @@ final class TownDoorComposite {
             shader.setSampler("Sampler2", child.getDepthTextureId());
             shader.MODEL_VIEW_MATRIX.set(view);
             shader.PROJECTION_MATRIX.set(projection);
-            shader.safeGetUniform("ScreenSize").set((float) child.viewWidth, (float) child.viewHeight);
+            shader.safeGetUniform("ScreenSize").set((float) area.screenWidth(), (float) area.screenHeight());
+            shader.safeGetUniform("ViewRect").set((float) area.x(), (float) area.y(),
+                    (float) area.width(), (float) area.height());
             shader.apply();
             try {
                 double half = width * .5;

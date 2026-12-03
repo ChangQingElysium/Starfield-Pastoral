@@ -8,8 +8,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
@@ -21,6 +23,9 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.core.Direction;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nonnull;
 import java.util.EnumMap;
@@ -38,6 +43,7 @@ import java.util.Map;
  * 版本升级：把 SITE_VERSION 加 1 即可强制旧存档重新铺设；幂等。
  */
 @SuppressWarnings("null")
+@Mod.EventBusSubscriber(modid = StardewCraft.MODID)
 public final class MasterySiteInstaller extends SavedData {
 
     private static final String DATA_NAME = "stardew_mastery_site";
@@ -185,15 +191,38 @@ public final class MasterySiteInstaller extends SavedData {
     static {
         DISPLAY_NBTS = new EnumMap<>(SkillType.class);
         DISPLAY_NBTS.put(SkillType.COMBAT,
-            "{item:{components:{\"minecraft:custom_data\":{StardewWeapon:{CritChance:0.02f,CritPower:0.0f,Defense:0,Knockback:0.0f,MaxDamage:8.0f,MinDamage:4.0f,Precision:0.0f,Speed:2,Type:0}}},count:1,id:\"stardewcraft:steel_smallsword\"},transformation:{left_rotation:[0.0f,0.0f,-0.3826835f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0000002f,1.0000002f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+            "{item:{Count:1b,id:\"stardewcraft:steel_smallsword\",tag:{StardewWeapon:{CritChance:0.02f,CritPower:0.0f,Defense:0,Knockback:0.0f,MaxDamage:8.0f,MinDamage:4.0f,Precision:0.0f,Speed:2,Type:0}}},transformation:{left_rotation:[0.0f,0.0f,-0.3826835f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0000002f,1.0000002f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
         DISPLAY_NBTS.put(SkillType.FORAGING,
-            "{item:{count:1,id:\"stardewcraft:steel_axe\"},transformation:{left_rotation:[0.0f,0.0f,0.38268346f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+            "{item:{Count:1b,id:\"stardewcraft:steel_axe\"},transformation:{left_rotation:[0.0f,0.0f,0.38268346f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
         DISPLAY_NBTS.put(SkillType.FARMING,
-            "{item:{count:1,id:\"stardewcraft:copper_watering_can\"},transformation:{left_rotation:[0.0f,0.0f,-0.37460658f,0.92718387f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+            "{item:{Count:1b,id:\"stardewcraft:copper_watering_can\"},transformation:{left_rotation:[0.0f,0.0f,-0.37460658f,0.92718387f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
         DISPLAY_NBTS.put(SkillType.FISHING,
-            "{item:{count:1,id:\"stardewcraft:fiberglass_rod\"},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+            "{item:{Count:1b,id:\"stardewcraft:fiberglass_rod\"},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
         DISPLAY_NBTS.put(SkillType.MINING,
-            "{item:{count:1,id:\"stardewcraft:steel_pickaxe\"},transformation:{left_rotation:[-0.38268346f,0.9238795f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+            "{item:{Count:1b,id:\"stardewcraft:steel_pickaxe\"},transformation:{left_rotation:[-0.38268346f,0.9238795f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}");
+    }
+
+    @SubscribeEvent
+    public static void repairSavedDisplay(EntityJoinLevelEvent event) {
+        if (!event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)
+            || !ModDimensions.STARDEW_VALLEY.equals(level.dimension())
+            || !(event.getEntity() instanceof Display.ItemDisplay display)
+            || !display.getSlot(0).get().isEmpty()) {
+            return;
+        }
+        // Older Forge builds saved an empty display at each authored station.
+        for (Map.Entry<SkillType, String> entry : DISPLAY_NBTS.entrySet()) {
+            MasterySite.SkillStation station = MasterySite.station(entry.getKey());
+            if (station != null && display.position().distanceToSqr(station.displayPos()) < 1.0E-6D) {
+                try {
+                    CompoundTag tag = TagParser.parseTag(entry.getValue());
+                    display.getSlot(0).set(ItemStack.of(tag.getCompound("item")));
+                } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+                    StardewCraft.LOGGER.error("[MASTERY_SITE] Failed to restore item_display for {}", entry.getKey(), exception);
+                }
+                return;
+            }
+        }
     }
 
     private static void spawnItemDisplays(ServerLevel level) {

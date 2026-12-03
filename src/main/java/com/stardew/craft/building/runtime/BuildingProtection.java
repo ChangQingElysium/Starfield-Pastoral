@@ -59,8 +59,30 @@ public final class BuildingProtection {
         if (record.phase() == BuildingRecord.Phase.CONSTRUCTING) return true;
         if (record.phase() == BuildingRecord.Phase.UPGRADING && PrefabDefinitions.transform(
                 PrefabDefinitions.get(record.family()).tier(record.tier() + 1).bounds(), record.anchor(),
-                PrefabDefinitions.rotation(record.facing())).contains(pos)) return true;
+                PrefabDefinitions.rotation(record.facing())).contains(pos)) return upgradeObstruction(level, pos) == null;
         if (level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) return true;
+        return nativeMask(level, record).contains(pos);
+    }
+
+    /** A real extra block may be removed after work finishes; air and authored cells stay locked. */
+    public static BuildingRecord upgradeObstruction(ServerLevel level, BlockPos pos) {
+        var data = BuildingWorldData.peek(level.getServer());
+        var id = data == null ? null : data.occupying(level.dimension().location(), pos);
+        var record = id == null ? null : data.find(id);
+        if (record == null || record.mode() != BuildingRecord.Mode.PREFAB || record.phase() != BuildingRecord.Phase.UPGRADING
+                || !PrefabDefinitions.available(record) || data.transfer(id) != null || data.moveLift(id) != null
+                || BuildingRemovalJournal.get(level.getServer()).contains(id)) return null;
+        var order = data.order(id);
+        if (order == null || order.remainingDays() != 0) return null;
+        var state = level.getBlockState(pos);
+        if (state.isAir() || state.is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get()) || nativeMask(level, record).contains(pos)) return null;
+        var next = PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier() + 1).bounds(),
+                record.anchor(), PrefabDefinitions.rotation(record.facing()));
+        return next.contains(pos) ? record : null;
+    }
+
+    private static Set<BlockPos> nativeMask(ServerLevel level, BuildingRecord record) {
+        UUID id = record.id();
         return masks.computeIfAbsent(id, ignored -> {
             var tier = PrefabDefinitions.get(record.family()).tier(record.tier());
             var rotation = PrefabDefinitions.rotation(record.facing());
@@ -70,7 +92,7 @@ public final class BuildingProtection {
             }
             result.addAll(FishPondPrefabs.supports(level,record));
             return Set.copyOf(result);
-        }).contains(pos);
+        });
     }
     public static boolean deniesReplacement(ServerLevel level, BlockPos pos, BlockState next) {
         if (!protects(level, pos)) return false;

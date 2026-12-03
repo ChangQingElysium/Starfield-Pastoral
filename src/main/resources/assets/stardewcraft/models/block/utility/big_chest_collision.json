@@ -2,19 +2,22 @@
   "textures": {
     "particle": "stardewcraft:block/wood/oak_planks"
   },
-  "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        21.5,
-        16
-      ],
-      "faces": {}
-    }
-  ]
+  "elements": [],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          16,
+          21.5,
+          16
+        ]
+      }
+    ]
+  }
 }

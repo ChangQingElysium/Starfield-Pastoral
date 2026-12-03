@@ -11,13 +11,17 @@ import java.util.Set;
 public final class ClientSpecialOrderBoardData {
     private static CompoundTag snapshot = new CompoundTag();
     private static final Set<String> viewedOrderIds = new HashSet<>();
+    private static long revision;
 
     private ClientSpecialOrderBoardData() {
     }
 
     public static void replace(CompoundTag data) {
         snapshot = data == null ? new CompoundTag() : data.copy();
+        revision++;
     }
+
+    public static long revision() { return revision; }
 
     public static CompoundTag snapshot() {
         return snapshot.copy();

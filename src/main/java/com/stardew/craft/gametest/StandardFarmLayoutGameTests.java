@@ -591,6 +591,11 @@ public final class StandardFarmLayoutGameTests {
                         && beach.totemOffset().equals(new BlockPos(183, 25, 111))
                         && beach.caveExitSpawn().equals(new BlockPos(108, 25, 87)),
                 "Beach Farm authored anchors changed");
+        helper.assertTrue(beach.entrySouth().teleportOffset().equals(new BlockPos(120, 29, 34))
+                        && beach.entrySouth().exitMin().equals(new BlockPos(119, 29, 33))
+                        && beach.entrySouth().exitMax().equals(new BlockPos(121, 31, 33))
+                        && StardewFarmLayouts.findRegistration(beach.id()).orElseThrow().version() == 2,
+                "Beach Farm north exit no longer follows the elevated three-wide authored road");
         helper.assertTrue(meadowlands.spawnOffset().equals(new BlockPos(199, 25, 93))
                         && meadowlands.greenhouseOffset().equals(new BlockPos(118, 24, 103))
                         && meadowlands.totemOffset().equals(new BlockPos(175, 25, 77))

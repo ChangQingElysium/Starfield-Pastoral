@@ -76,6 +76,7 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
     private float contentHeight;
     private float scissorRectHeight;
     private int lastRewardBoxY = -1;
+    private long specialOrderRevision = -1;
 
     public QuestLogScreen() {
         super(Component.translatable("gui.stardewcraft.quest_log"));
@@ -145,6 +146,7 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
     }
 
     private void paginateQuests() {
+        specialOrderRevision = ClientSpecialOrderBoardData.revision();
         pages.clear();
         List<StardewQuest> all = new ArrayList<>();
         all.addAll(ClientSpecialOrderBoardData.activeQuestLogEntries());
@@ -164,6 +166,26 @@ public class QuestLogScreen extends Screen implements com.stardew.craft.port.Por
         currentPage = Math.min(currentPage, pages.size() - 1);
         questPage = -1;
         shownQuest = null;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (specialOrderRevision == ClientSpecialOrderBoardData.revision()) return;
+        String selected = shownQuest == null ? null : shownQuest.getId();
+        boolean special = shownQuest instanceof SpecialOrderQuestView;
+        float scroll = scrollAmount;
+        paginateQuests();
+        if (selected == null) return;
+        for (int page = 0; page < pages.size(); page++) {
+            for (int index = 0; index < pages.get(page).size(); index++) {
+                var quest = pages.get(page).get(index);
+                if (selected.equals(quest.getId()) && special == (quest instanceof SpecialOrderQuestView)) {
+                    currentPage = page; questPage = index; shownQuest = quest; scrollAmount = scroll;
+                    return;
+                }
+            }
+        }
     }
 
     // ─── 渲染 ───

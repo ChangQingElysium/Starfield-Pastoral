@@ -3,6 +3,9 @@ package com.stardew.craft.cutscene.command;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * teleport_cc: requests server to teleport the real player into the Community Center interior.
@@ -11,9 +14,7 @@ import net.minecraft.client.player.LocalPlayer;
  */
 public class TeleportCCCommand implements EventCommand {
 
-    /** CC interior Y level is ~70; town Y is ~-10. Use Y > 50 as arrival check. */
-    private static final double CC_INTERIOR_Y_THRESHOLD = 50.0;
-    private static final int MAX_WAIT_TICKS = 200; // 10 second timeout
+    private static final int MAX_WAIT_TICKS = 20 * 30;
 
     private boolean sent;
     private int waitTicks;
@@ -41,18 +42,31 @@ public class TeleportCCCommand implements EventCommand {
 
         // Check if player has arrived in CC interior
         LocalPlayer localPlayer = Minecraft.getInstance().player;
-        if (localPlayer != null && localPlayer.getY() > CC_INTERIOR_Y_THRESHOLD) {
-            // Also verify chunk is loaded at player's position
-            if (localPlayer.level().hasChunk(localPlayer.blockPosition().getX() >> 4, localPlayer.blockPosition().getZ() >> 4)) {
-                done = true;
-                return;
-            }
+        if (localPlayer != null && hasArrived(localPlayer.position(),
+                com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.get("cc_interior"),
+                localPlayer.level()::hasChunk)) {
+            done = true;
+            return;
         }
 
         if (waitTicks > MAX_WAIT_TICKS) {
-            // Timeout — proceed anyway to avoid softlock
-            done = true;
+            throw new IllegalStateException("Community Center cutscene teleport did not receive a loaded destination");
         }
+    }
+
+    /** The town is also above Y=50. Require the server's actual per-player room, not height. */
+    static boolean hasArrived(Vec3 position, Vec3 origin, java.util.function.BiPredicate<Integer, Integer> chunkLoaded) {
+        if (origin == null || !new AABB(origin.x, origin.y, origin.z,
+                origin.x + 23, origin.y + 8, origin.z + 69).contains(position)) return false;
+        // Actors and cameras cover the room, not just the player's entry chunk.
+        var min = BlockPos.containing(origin);
+        var max = BlockPos.containing(origin.add(22, 7, 68));
+        for (int x = min.getX() >> 4; x <= max.getX() >> 4; x++) {
+            for (int z = min.getZ() >> 4; z <= max.getZ() >> 4; z++) {
+                if (!chunkLoaded.test(x, z)) return false;
+            }
+        }
+        return true;
     }
 
     @Override

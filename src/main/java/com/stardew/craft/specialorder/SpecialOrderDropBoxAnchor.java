@@ -13,7 +13,7 @@ public enum SpecialOrderDropBoxAnchor {
     PIERRE_BOX("PierreBox", "stardewcraft.special_orders.dropbox.pierre_box", box(37, 36, -9, 38, 36, -9)),
     ROBIN_WOOD("RobinWood", "stardewcraft.special_orders.dropbox.robin_wood", box(25, 51, -123)),
     GUS_FRIDGE("GusFridge", "stardewcraft.special_orders.dropbox.gus_fridge", box(31, 36, 8, 31, 37, 8)),
-    RAILROAD_DUMPSTER("Dumpster", "stardewcraft.special_orders.dropbox.railroad_dumpster", box(27, 86, -209, 28, 86, -208)),
+    RAILROAD_DUMPSTER("Dumpster", "stardewcraft.special_orders.dropbox.railroad_dumpster", box(5, 85, -212, 7, 86, -211)),
     EVELYN_KITCHEN("EvelynKitchen", "stardewcraft.special_orders.dropbox.evelyn_kitchen", box(41, 22, -4, 41, 23, -4)),
     GUNTHER("GuntherBox", "stardewcraft.special_orders.dropbox.gunther", box(108, 38, 35));
 

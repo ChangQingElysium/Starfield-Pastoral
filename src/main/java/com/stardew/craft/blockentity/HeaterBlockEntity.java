@@ -54,7 +54,15 @@ public class HeaterBlockEntity extends net.minecraft.world.level.block.entity.Bl
     private void refreshWorkingState(ServerLevel level, BlockPos pos, BlockState state) {
         AnimalBuildingRecord building = resolveSupportedBuilding(level, pos);
         boolean isWinter = StardewTimeManager.get().getCurrentSeason() == 3;
-        boolean workingNow = building != null && isWinter;
+        var buildings = com.stardew.craft.building.runtime.BuildingWorldData.peek(level.getServer());
+        var id = buildings == null ? null : buildings.occupying(level.dimension().location(), pos);
+        var home = id == null ? null : buildings.find(id);
+        boolean currentHome = home != null && (home.family().equals(com.stardew.craft.building.runtime.PrefabDefinitions.COOP)
+                || home.family().equals(com.stardew.craft.building.runtime.PrefabDefinitions.BARN))
+                && (home.phase() == com.stardew.craft.building.runtime.BuildingRecord.Phase.READY
+                    || home.phase() == com.stardew.craft.building.runtime.BuildingRecord.Phase.UPGRADING)
+                && com.stardew.craft.animal.runtime.LivestockHomes.bounds(home).contains(pos);
+        boolean workingNow = (currentHome || building != null) && isWinter;
 
         if (working != workingNow) {
             working = workingNow;

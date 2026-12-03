@@ -26,17 +26,17 @@ public final class TroutDerbyHandler implements PassiveFestivalHandler {
         new DisplaySpec(
             "rainbow_trout",
             new Vec3(-141.0625D, 67.5D, 88.0D),
-            "{item:{components:{\"minecraft:custom_data\":{Quality:0}},count:1,id:\"stardewcraft:rainbow_trout\"},transformation:{left_rotation:[0.0f,0.0f,0.38268346f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[2.0f,2.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
+            "{item:{Count:1b,id:\"stardewcraft:rainbow_trout\",tag:{Quality:0}},transformation:{left_rotation:[0.0f,0.0f,0.38268346f,0.9238795f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[2.0f,2.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
         ),
         new DisplaySpec(
             "mystery_box",
             new Vec3(-146.75D, 66.0D, 88.0D),
-            "{item:{components:{\"minecraft:custom_data\":{StardewForge:{AppearanceWeaponId:\"\",DiamondForge:0b,DragonToothEnchantment:\"\",GalaxySoulLevel:0,GemForges:[],PreviousEnchantments:[],PrismaticEnchantment:\"\"},StardewWeapon:{CritChance:0.02f,CritPower:0.0f,Defense:0,Knockback:0.0f,MaxDamage:5.0f,MinDamage:2.0f,Precision:0.0f,Speed:0,Type:0}},\"minecraft:custom_name\":'{\"color\":\"yellow\",\"italic\":false,\"text\":\"stardewcraft:item/forge_appearance/dwarf_sword\"}'},count:1,id:\"stardewcraft:mystery_box\"},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
+            "{item:{Count:1b,id:\"stardewcraft:mystery_box\",tag:{StardewForge:{AppearanceWeaponId:\"\",DiamondForge:0b,DragonToothEnchantment:\"\",GalaxySoulLevel:0,GemForges:[],PreviousEnchantments:[],PrismaticEnchantment:\"\"},StardewWeapon:{CritChance:0.02f,CritPower:0.0f,Defense:0,Knockback:0.0f,MaxDamage:5.0f,MinDamage:2.0f,Precision:0.0f,Speed:0,Type:0},display:{Name:'{\"color\":\"yellow\",\"italic\":false,\"text\":\"stardewcraft:item/forge_appearance/dwarf_sword\"}'}}},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
         ),
         new DisplaySpec(
             "golden_tag",
             new Vec3(-148.375D, 66.0D, 88.0D),
-            "{item:{count:1,id:\"stardewcraft:golden_tag\"},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
+            "{item:{Count:1b,id:\"stardewcraft:golden_tag\"},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[1.0f,1.0f,1.0f],translation:[0.0f,0.0f,0.0f]}}"
         )
     );
 

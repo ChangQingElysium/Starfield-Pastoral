@@ -187,6 +187,10 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
         if (level.isClientSide || state.getValue(PART) != Part.MAIN) {
             return;
         }
+        // Transplanting a mature bush must not reset its daily harvest allowance.
+        // Natural/worldgen bushes do not call setPlacedBy and retain their normal bloom roll.
+        if (level.getBlockEntity(pos) instanceof BushBlockEntity bush)
+            bush.setLastHarvestAbsoluteDay(StardewTimeManager.get().getAbsoluteDay());
         BlockState extensionState = state.setValue(PART, Part.EXTENSION);
         for (int[] offset : CELL_OFFSETS) {
             if (offset[0] == 0 && offset[1] == 0 && offset[2] == 0) {

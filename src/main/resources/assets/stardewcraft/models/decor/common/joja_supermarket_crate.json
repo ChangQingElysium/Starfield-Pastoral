@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block",
+  "parent": "minecraft:block/block",
   "textures": {
     "0": "stardewcraft:block/decor/common/joja_supermarket_crate",
     "particle": "stardewcraft:block/decor/common/joja_supermarket_crate_particle"

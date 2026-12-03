@@ -31,6 +31,12 @@ import java.util.List;
 /** The approved 64 x 40 x 32 model occupies 4 x 2 floor cells and three height cells. */
 public final class LargeFishTankBlock extends MapDecorStaticBlock implements EntityBlock {
     public LargeFishTankBlock(Properties properties) { super(properties, "stardewcraft:block/large_fish_tank"); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        // This authored model's viewing pane faces +Z, opposite the shared decor convention.
+        var facing = context.getHorizontalDirection();
+        return canPlaceAtFacing(context.getLevel(), context.getClickedPos(), facing, context)
+                ? defaultBlockState().setValue(PART, Part.MAIN).setValue(FACING, facing) : null;
+    }
     @Override protected VoxelShape canonicalShape() { return Block.box(0, 0, 0, 64, 40, 32); }
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {
         if (!super.canPlaceAtFacing(level, pos, facing, context)) return false;

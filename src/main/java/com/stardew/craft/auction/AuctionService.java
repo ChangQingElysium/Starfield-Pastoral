@@ -21,9 +21,8 @@ import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -535,6 +534,11 @@ public final class AuctionService {
             playInRoom(server, ModSounds.BUTTON_TAP.get(), 0.55f, 0.82f + nextStage * 0.12f);
         }
         if (tickCounter % 40 == 0) {
+            for (Display.ItemDisplay display : currentDisplays(level)) {
+                if (display.getSlot(0).get().isEmpty()) {
+                    display.getSlot(0).set(lot.stack().copyWithCount(1));
+                }
+            }
             syncCurrentLot(server, auction);
         }
     }
@@ -724,10 +728,10 @@ public final class AuctionService {
         if (lot == null || lot.stack().isEmpty()) {
             return;
         }
-        ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(lot.stack().getItem());
+        CompoundTag stack = lot.stack().copyWithCount(1).save(new CompoundTag());
         String command = String.format(Locale.ROOT,
-            "summon minecraft:item_display %.4f %.4f %.4f {Tags:[\"%s\"],item:{id:\"%s\",count:1},transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[3.0f,3.0f,3.0f],translation:[0.0f,0.0f,0.0f]}}",
-            DISPLAY_POS.x, DISPLAY_POS.y, DISPLAY_POS.z, DISPLAY_TAG, itemId);
+            "summon minecraft:item_display %.4f %.4f %.4f {Tags:[\"%s\"],item:%s,transformation:{left_rotation:[0.0f,1.0f,0.0f,0.0f],right_rotation:[0.0f,0.0f,0.0f,1.0f],scale:[3.0f,3.0f,3.0f],translation:[0.0f,0.0f,0.0f]}}",
+            DISPLAY_POS.x, DISPLAY_POS.y, DISPLAY_POS.z, DISPLAY_TAG, stack);
         runCommand(level, DISPLAY_POS, command);
     }
 
@@ -736,11 +740,12 @@ public final class AuctionService {
         if (level == null) {
             return;
         }
-        List<Display.ItemDisplay> displays = level.getEntities(EntityType.ITEM_DISPLAY, new AABB(DISPLAY_POS, DISPLAY_POS).inflate(8.0D),
+        currentDisplays(level).forEach(Entity::discard);
+    }
+
+    private static List<Display.ItemDisplay> currentDisplays(ServerLevel level) {
+        return level.getEntities(EntityType.ITEM_DISPLAY, new AABB(DISPLAY_POS, DISPLAY_POS).inflate(8.0D),
             entity -> entity.getTags().contains(DISPLAY_TAG));
-        for (Entity entity : displays) {
-            entity.discard();
-        }
     }
 
     private static void ensureAuctionExitPortal(MinecraftServer server, boolean force) {

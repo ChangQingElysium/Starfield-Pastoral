@@ -105,6 +105,12 @@ public class FarmInstanceInitializer {
                 StardewFarmLayoutMigrations.FailurePolicy.STOP,
                 StardewFarmLayoutMigrations.SnapshotPolicy.ADOPT_CURRENT_REGISTRATION,
                 FarmInstanceInitializer::migrateFourCornersSouthExit);
+        StardewFarmLayoutMigrations.register(
+                StardewFarmLayoutRegistry.builtinId(FarmType.BEACH),
+                2,
+                StardewFarmLayoutMigrations.FailurePolicy.STOP,
+                StardewFarmLayoutMigrations.SnapshotPolicy.ADOPT_CURRENT_REGISTRATION,
+                FarmInstanceInitializer::migrateBeachNorthExit);
     }
 
     /**
@@ -626,6 +632,31 @@ public class FarmInstanceInitializer {
             throw new IllegalStateException("Could not reserve the corrected Wilderness pet bowl site");
         }
         com.stardew.craft.building.runtime.BuildingLifecycleService.completeTransfer(level, transfer);
+    }
+
+    private static void migrateBeachNorthExit(StardewFarmLayoutMigrations.Context context) {
+        ServerLevel level = context.level();
+        BlockPos origin = context.farm().origin();
+        StardewFarmLayout current = StardewFarmLayoutRegistry.find(
+                StardewFarmLayoutRegistry.builtinId(FarmType.BEACH)).orElseThrow();
+        var entry = current.entrySouth();
+        // A migration must not overwrite a player's blocks in the corrected doorway.
+        for (var pos : BlockPos.betweenClosed(origin.offset(entry.exitMin()), origin.offset(entry.exitMax()))) {
+            if (!level.getBlockState(pos).isAir()
+                    && !(level.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.PortalTriggerBlockEntity portal
+                    && "farm_exit_south".equals(portal.getTargetId()))) {
+                throw new IllegalStateException("Beach Farm north exit is obstructed at " + pos);
+            }
+        }
+        for (var pos : BlockPos.betweenClosed(origin.offset(146, 25, 33), origin.offset(150, 27, 33))) {
+            if (level.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.PortalTriggerBlockEntity portal
+                    && "farm_exit_south".equals(portal.getTargetId())) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        spawnExitEntityRegion(level, origin, entry,
+                "sdv_portal_target:farm_exit_south", "sdv_portal_marker:farm_exit");
+        placeExitBarrierWall(level, origin, entry);
     }
 
     private static void migrateFourCornersSouthExit(

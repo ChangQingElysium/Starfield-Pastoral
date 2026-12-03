@@ -67,7 +67,12 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
             if (state.isAir() || state.is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) continue;
             if(pos.getY()==record.claim().min().getY() && (!current.contains(pos) || retainedGround.contains(pos))
                     && state.isCollisionShapeFullBlock(level,pos) && state.getFluidState().isEmpty() && level.getBlockEntity(pos)==null) continue;
-            if (current.contains(pos) || targetBounds.contains(pos)) throw new Collision(pos.immutable());
+            if (current.contains(pos) || targetBounds.contains(pos)) {
+                if (nextNative.containsKey(pos)) throw new Collision(pos.immutable());
+                // Extra content which fits the upgraded layout need not strand a paid order.
+                // Capture its complete block/entity data before the transfer clears the old footprint.
+                contents.put(pos.immutable(), capture(level, pos));
+            }
         }
         BuildingTransferExtras.requireUpgradeClear(level, record);
         // Pair native functional block entities by type and nearest anchor-relative position.

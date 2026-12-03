@@ -19,6 +19,7 @@ public final class SpecialOrderInstance {
     private final List<DonatedItem> donatedItems = new ArrayList<>();
     private final List<UUID> participants = new ArrayList<>();
     private final List<UUID> rewardClaimedBy = new ArrayList<>();
+    private final List<UUID> completionRewardsGrantedBy = new ArrayList<>();
     private boolean accepted;
     private boolean complete;
     private boolean failed;
@@ -50,6 +51,10 @@ public final class SpecialOrderInstance {
     public boolean rewardClaimed() { return rewardClaimed; }
     public List<UUID> participants() { return participants; }
     public List<UUID> rewardClaimedBy() { return rewardClaimedBy; }
+    public boolean hasCompletionRewards(UUID playerId) { return completionRewardsGrantedBy.contains(playerId); }
+    public void markCompletionRewardsGranted(UUID playerId) {
+        if (!completionRewardsGrantedBy.contains(playerId)) completionRewardsGrantedBy.add(playerId);
+    }
 
     public void setAccepted(boolean accepted) { this.accepted = accepted; }
     public void setComplete(boolean complete) { this.complete = complete; }
@@ -137,6 +142,9 @@ public final class SpecialOrderInstance {
             rewardClaimedByList.add(StringTag.valueOf(playerId.toString()));
         }
         tag.put("RewardClaimedBy", rewardClaimedByList);
+        ListTag granted = new ListTag();
+        for (UUID playerId : completionRewardsGrantedBy) granted.add(StringTag.valueOf(playerId.toString()));
+        tag.put("CompletionRewardsGrantedBy", granted);
         return tag;
     }
 
@@ -186,6 +194,13 @@ public final class SpecialOrderInstance {
         if (instance.rewardClaimed && instance.rewardClaimedBy.isEmpty()) {
             instance.rewardClaimedBy.addAll(instance.participants);
         }
+        var granted = tag.getList("CompletionRewardsGrantedBy", 8);
+        for (int i = 0; i < granted.size(); i++) {
+            try { instance.markCompletionRewardsGranted(UUID.fromString(granted.getString(i))); }
+            catch (IllegalArgumentException ignored) {}
+        }
+        // Older versions granted every reward together with the money claim.
+        for (UUID playerId : instance.rewardClaimedBy) instance.markCompletionRewardsGranted(playerId);
         return instance;
     }
 

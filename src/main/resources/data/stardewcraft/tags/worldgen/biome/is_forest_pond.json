@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:forest_pond",
     "stardewcraft:secret_woods_pond",
     "#minecraft:is_forest"
   ]

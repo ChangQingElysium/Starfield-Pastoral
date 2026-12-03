@@ -42,6 +42,19 @@ public final class OptionalIntegrationCheck {
     };
 
     public static void main(String[] args) throws Exception {
+        if (args.length == 1 && args[0].equals("town-door")) {
+            int count = 0;
+            for (String name : MIXINS) if (name.startsWith("TownDoor")) { checkMixin(name); count++; }
+            checkTownDoorRendererVersions();
+            checkDoorRendererFields();
+            checkListSnapshots();
+            checkVanillaPipelineSettings();
+            checkShaderSources();
+            checkChildPipelineReflection();
+            System.out.println("Town door fork contracts passed: " + count + " mixins, exact installed versions, visibility snapshots, child pipeline reflection and GLSL helpers.");
+            System.out.println("Boundary: bytecode/CPU contracts only; no client or shader-pack visual acceptance.");
+            return;
+        }
         for (String name : MIXINS) checkMixin(name);
         checkRendererVersionContract();
         checkRendererFields();
@@ -126,11 +139,31 @@ public final class OptionalIntegrationCheck {
         List<Integer> mutable = new ArrayList<>();
         for (int i = 0; i < args.length; i++) if (args[i].getDescriptor().equals("Lnet/minecraft/core/BlockPos$MutableBlockPos;")) mutable.add(i);
         require(mutable.equals(List.of(8, 9, 19)) && args[0].getDescriptor().equals("Lnet/minecraft/world/level/Level;"), "Xaero argument layout changed");
+        checkDoorRendererFields();
+    }
+
+    private static void checkDoorRendererFields() throws Exception {
         require(findMethod(node(EMB + "world/WorldRendererExtended"), "sodium$getWorldRenderer", "()L" + EMB + "render/SodiumWorldRenderer;") != null, "Missing world renderer extension");
         require(findMethod(node(EMB + "render/SodiumWorldRenderer"), "scheduleTerrainUpdate", "()V") != null, "Missing terrain dirty hook");
         field(node(EMB + "render/SodiumWorldRenderer"), "renderSectionManager", "L" + EMB + "render/chunk/RenderSectionManager;");
         field(node(EMB + "render/chunk/RenderSectionManager"), "renderLists", "L" + EMB + "render/chunk/lists/SortedRenderLists;");
         field(node(IRIS + "pipeline/PipelineManager"), "pipeline", "L" + IRIS + "pipeline/WorldRenderingPipeline;");
+    }
+
+    private static void checkTownDoorRendererVersions() throws Exception {
+        for (String[] renderer : new String[][]{{"embeddium", EMB + "render/SodiumWorldRenderer"},
+                {"oculus", IRIS + "pipeline/PipelineManager"}}) {
+            var resource = OptionalIntegrationCheck.class.getClassLoader().getResource(renderer[1] + ".class");
+            var connection = (java.net.JarURLConnection) resource.openConnection();
+            String metadata;
+            try (var stream = connection.getJarFile().getInputStream(connection.getJarFile().getJarEntry("META-INF/mods.toml"))) {
+                metadata = new String(stream.readAllBytes(), StandardCharsets.UTF_8).replaceAll("[ \\t]", "");
+            }
+            var version = java.util.regex.Pattern.compile("modId=\"" + renderer[0] + "\"\\Rversion=\"([^\"]+)\"").matcher(metadata);
+            require(version.find(), "Renderer version missing from release metadata: " + renderer[0]);
+            require(com.stardew.craft.mixin.StardewCraftMixinPlugin.isAuditedTownDoorVersion(renderer[0], version.group(1)),
+                    "Town door hooks reject the installed renderer: " + renderer[0] + " " + version.group(1));
+        }
     }
 
     private static void checkRendererVersionContract() throws Exception {

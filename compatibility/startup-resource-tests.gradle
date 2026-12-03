@@ -1,0 +1,16 @@
+// ./gradlew classes test -I compatibility/startup-resource-tests.gradle
+allprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin('java')) {
+            dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2' }
+            sourceSets.test.java.setSrcDirs([project.layout.projectDirectory.dir('compatibility/startup-resource').asFile])
+            sourceSets.test.resources.setSrcDirs([])
+            tasks.named('test') {
+                useJUnitPlatform()
+                include 'com/stardew/craft/resources/StartupModelResourcesTest*'
+                reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/startup-resource')
+                reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/startup-resource')
+            }
+        }
+    }
+}

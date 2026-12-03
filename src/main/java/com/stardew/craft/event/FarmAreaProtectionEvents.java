@@ -47,6 +47,15 @@ public class FarmAreaProtectionEvents {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
+        var obstruction = com.stardew.craft.building.runtime.BuildingProtection.upgradeObstruction(level, event.getPos());
+        if (obstruction != null) {
+            if (!(event.getPlayer() instanceof ServerPlayer player)
+                    || !com.stardew.craft.building.runtime.BuildingService.canManage(player, obstruction)) {
+                event.setCanceled(true);
+                if (event.getPlayer() instanceof ServerPlayer player) denyBuilding(player);
+            }
+            return;
+        }
         if (com.stardew.craft.building.runtime.BuildingProtection.protects(level,event.getPos())) {
             event.setCanceled(true);
             if(event.getPlayer() instanceof ServerPlayer player) denyBuilding(player);
@@ -155,6 +164,8 @@ public class FarmAreaProtectionEvents {
      */
     public static boolean canModifyAt(ServerPlayer player, BlockPos pos) {
         if(com.stardew.craft.interior.FarmCaveRuntime.fixed(player.serverLevel(),pos))return false;
+        var obstruction = com.stardew.craft.building.runtime.BuildingProtection.upgradeObstruction(player.serverLevel(), pos);
+        if (obstruction != null) return com.stardew.craft.building.runtime.BuildingService.canManage(player, obstruction);
         if (com.stardew.craft.building.runtime.BuildingProtection.protects(player.serverLevel(),pos)) return false;
         // 采石场区域：所有玩家都可以挖掘/放置（非农场但属于公共可操作区）
         if (com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isInQuarryArea(pos)) {

@@ -19,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
+import com.stardew.craft.port.PortVertex;
 public final class SpecialOrderBoardIndicatorRenderer {
     private static final double RENDER_RANGE = 16.0;
     private static final double RENDER_RANGE_SQ = RENDER_RANGE * RENDER_RANGE;
@@ -79,12 +80,20 @@ public final class SpecialOrderBoardIndicatorRenderer {
         Vec3 camera = event.getCamera().getPosition();
         double bob = Math.sin((level.getGameTime() + event.getPartialTick()) / 5.0) * 0.08;
         pose.pushPose();
-        pose.translate(pos.getX() + .5 - camera.x, pos.getY() + 1.85 + bob - camera.y, pos.getZ() + .5 - camera.z);
+        pose.translate(pos.getX() + .5 - camera.x, pos.getY() + 1.6 + bob - camera.y, pos.getZ() + .5 - camera.z);
         pose.mulPose(PortCamera.rotation(event.getCamera()));
-        pose.scale(.45F, .45F, .45F);
-        mc.getItemRenderer().renderStatic(new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.PRIZE_TICKET.get()),
-                net.minecraft.world.item.ItemDisplayContext.FIXED, 0xF000F0,
-                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose, mc.renderBuffers().bufferSource(), level, 0);
+        var buffers = mc.renderBuffers().bufferSource();
+        var vertices = buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(
+                new net.minecraft.resources.ResourceLocation("stardewcraft", "textures/gui/bubble.png")));
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        PortVertex.of(vertices).addVertex(pose.last().pose(), -.3125F, .75F, 0).setColor(-1).setUv(0, 0).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1).endVertex();
+        PortVertex.of(vertices).addVertex(pose.last().pose(), .3125F, .75F, 0).setColor(-1).setUv(1, 0).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1).endVertex();
+        PortVertex.of(vertices).addVertex(pose.last().pose(), .3125F, 0, 0).setColor(-1).setUv(1, 1).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1).endVertex();
+        PortVertex.of(vertices).addVertex(pose.last().pose(), -.3125F, 0, 0).setColor(-1).setUv(0, 1).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1).endVertex();
+        pose.translate(0, .4375, .001);
+        pose.scale(.4375F, .4375F, .001F);
+        BubbleItemRenderer.render(new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.PRIZE_TICKET.get()),
+                0xF000F0, pose, buffers, level);
         pose.popPose();
         mc.renderBuffers().bufferSource().endBatch();
     }
