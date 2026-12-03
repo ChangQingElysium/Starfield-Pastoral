@@ -60,6 +60,14 @@ def run_smoke(root, reports, temporary):
     run.mkdir()
     config = temporary / "config"
     config.mkdir()
+    command = [str(root / "gradlew"), "-p", "fabric", "runFabricCandidateServer",
+               f"-PfabricCandidateRunDir={run}", f"-PfabricSmokeConfig={config}", "--no-daemon", "--console=plain"]
+    verify_server_cycles("Fabric", command, root, config, reports)
+
+
+def verify_server_cycles(loader, command, cwd, config, reports, startup_markers=()):
+    """Boot the player artifact twice and check command storage across a full shutdown."""
+    marker = f"{loader.upper()}_SAVE_MARKER_OK"
     port, rcon = free_port(), free_port()
     while rcon == port:
         rcon = free_port()
@@ -74,38 +82,35 @@ def run_smoke(root, reports, temporary):
     for cycle in ("create", "reopen"):
         output = reports / f"{cycle}.log"
         with output.open("w") as stream:
-            process = subprocess.Popen([
-                str(root / "gradlew"), "-p", "fabric", "runFabricCandidateServer",
-                f"-PfabricCandidateRunDir={run}", f"-PfabricSmokeConfig={config}",
-                "--no-daemon", "--console=plain",
-            ], cwd=root, stdout=stream, stderr=subprocess.STDOUT, start_new_session=True)
+            process = subprocess.Popen(command, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT,
+                                       start_new_session=True)
             try:
                 deadline = time.monotonic() + 600
                 while True:
                     log = output.read_text(errors="replace")
                     if process.poll() is not None:
-                        raise RuntimeError(f"Fabric server exited before startup: {output}")
+                        raise RuntimeError(f"{loader} server exited before startup: {output}")
                     if "RCON running on" in log and re.search(r"Done \([\d.]+s\)!", log):
                         break
                     if time.monotonic() >= deadline:
-                        raise RuntimeError(f"Fabric startup exceeded 600 seconds: {output}")
+                        raise RuntimeError(f"{loader} startup exceeded 600 seconds: {output}")
                     time.sleep(1)
                 with socket.create_connection(("127.0.0.1", rcon), timeout=30) as sock:
                     packet(sock, 3, password)
                     if cycle == "create":
-                        packet(sock, 2, 'data modify storage stardewcraft:release_smoke marker set value "FABRIC_SAVE_MARKER_OK"')
+                        packet(sock, 2, f'data modify storage stardewcraft:release_smoke marker set value "{marker}"')
                     response = packet(sock, 2, "data get storage stardewcraft:release_smoke marker")
-                    if "FABRIC_SAVE_MARKER_OK" not in response:
+                    if marker not in response:
                         raise RuntimeError(f"Saved storage marker missing during {cycle}: {response}")
                     packet(sock, 2, "save-all flush")
                     packet(sock, 2, "stop")
                 code = process.wait(timeout=120)
                 log = output.read_text(errors="replace")
                 if code != 0:
-                    raise RuntimeError(f"Fabric shutdown exited {code}: {output}")
-                for marker in ("Stopping server", "Saving worlds", "All dimensions are saved"):
-                    if marker not in log:
-                        raise RuntimeError(f"Missing {marker!r}: {output}")
+                    raise RuntimeError(f"{loader} shutdown exited {code}: {output}")
+                for expected in (*startup_markers, "Stopping server", "Saving worlds", "All dimensions are saved"):
+                    if expected not in log:
+                        raise RuntimeError(f"Missing {expected!r}: {output}")
                 failures = ABI_FAILURE_PATTERNS + PALETTE_FAILURE_PATTERNS + (
                     r"Error saving", r"Failed to save", r"Exception stopping", r"Failed to start the minecraft server",
                 )
@@ -113,7 +118,7 @@ def run_smoke(root, reports, temporary):
                     if re.search(pattern, log):
                         raise RuntimeError(f"Runtime failure {pattern!r}: {output}")
                 results.append({"cycle": cycle, "exit": code, "save_marker": True, "all_dimensions_saved": True})
-                print(f"Fabric production {cycle}: startup, saved marker and complete shutdown passed", flush=True)
+                print(f"{loader} production {cycle}: startup, saved marker and complete shutdown passed", flush=True)
             finally:
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGTERM)

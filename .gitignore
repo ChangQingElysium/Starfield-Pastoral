@@ -219,6 +219,7 @@ scripts/port/*
 !scripts/port/prepare_fabric_sources.py
 !scripts/port/fabric_inventory.py
 !scripts/port/fabric_gametest_index.py
+!scripts/port/player_jar.py
 /fabric/run-client/
 /fabric/run-server/
 /fabric/run-candidate-server/

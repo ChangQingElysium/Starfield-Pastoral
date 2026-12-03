@@ -153,14 +153,36 @@ if (providers.gradleProperty('blubPetAddon').getOrElse('false').toBoolean()) {
     apply from: 'addons/blub-pet/development.gradle'
 }
 
+// Package player artifacts from main output. The GameTest run still uses that complete output.
+def playerJarTool = layout.projectDirectory.file('scripts/port/player_jar.py')
+def playerJarInventory = layout.buildDirectory.file('intermediates/player-jar/excludes.txt')
+def inventoryPlayerJar = tasks.register('inventoryPlayerJar', Exec) {
+    inputs.file(playerJarTool)
+    inputs.dir('src/main/java')
+    inputs.files(fileTree('src/main/resources/data') { include '*/structure/*.nbt' })
+    outputs.file(playerJarInventory)
+    commandLine 'python3', playerJarTool.asFile, '--root', projectDir, '--inventory', playerJarInventory.get().asFile
+}
+
 // Mixin Configuration
 jar {
+    dependsOn inventoryPlayerJar
+    inputs.file(playerJarInventory)
+    doFirst { task -> task.exclude(playerJarInventory.get().asFile.readLines('UTF-8')) }
     manifest {
         attributes([
             "MixinConfigs": "stardewcraft.mixins.json"
         ])
     }
 }
+
+def playerJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def checkPlayerJar = tasks.register('checkPlayerJar', Exec) {
+    dependsOn tasks.named('jar')
+    inputs.files(playerJarTool, playerJarInventory, playerJar)
+    commandLine 'python3', playerJarTool.asFile, '--root', projectDir, '--check', playerJar.get().asFile
+}
+tasks.named('check') { dependsOn checkPlayerJar }
 
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
