@@ -37,7 +37,8 @@ public final class DesertTraderCampGameTests {
     @GameTest(templateNamespace="stardewcraft_desert_trader", template="ring_utilities", timeoutTicks=200)
     public static void campMigrationAndSharedCounter(GameTestHelper h) {
         // This fixed map-site test belongs to the standalone GameTest server.
-        var level = h.getLevel();
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY), "The camp requires the valley map");
         if (!(level.getServer() instanceof net.minecraft.gametest.framework.GameTestServer))
             throw new IllegalStateException("Requires the isolated GameTest server");
         var anchor = CamelMerchantEvents.POS;
@@ -60,7 +61,8 @@ public final class DesertTraderCampGameTests {
     }
 
     private static void verify(GameTestHelper h) {
-        var level = h.getLevel();
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY), "The camp requires the valley map");
         var anchor = CamelMerchantEvents.POS;
         // The standalone runner reuses its test world across Gradle invocations.
         level.getDataStorage().set(CamelMerchantManager.DATA_NAME, new CamelMerchantManager());

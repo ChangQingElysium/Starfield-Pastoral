@@ -1628,6 +1628,7 @@ public final class ApiContractGameTests {
                 collected.get(), 1,
                 "machine did not emit COLLECTED");
 
+        BlockPos cyclePosition = helper.absolutePos(new BlockPos(1, 1, 1));
         ResourceLocation crystalariumId =
                 ResourceLocation.fromNamespaceAndPath(
                         "stardewcraft", "crystalarium");
@@ -1641,7 +1642,7 @@ public final class ApiContractGameTests {
                                 + UUID.randomUUID()),
                 1000,
                 (context, proposed) ->
-                        context.machineId().equals(crystalariumId)
+                        context.position().equals(cyclePosition) && context.machineId().equals(crystalariumId)
                                 && context.kind()
                                 == StardewMachineCycleKind.REPEATING
                                 ? Optional.of(
@@ -1674,7 +1675,7 @@ public final class ApiContractGameTests {
                 crystalarium =
                 new com.stardew.craft.blockentity
                         .CrystalariumBlockEntity(
-                        BlockPos.ZERO,
+                        cyclePosition,
                         ModBlocks.CRYSTALARIUM.get()
                                 .defaultBlockState());
         crystalarium.setLevel(helper.getLevel());
@@ -1723,9 +1724,8 @@ public final class ApiContractGameTests {
                                 + UUID.randomUUID()),
                 1000,
                 (context, proposed) ->
-                        context.machineId().equals(wormBinId)
-                                || context.machineId()
-                                        .equals(lightningRodId)
+                        context.position().equals(cyclePosition) && (context.machineId().equals(wormBinId)
+                                || context.machineId().equals(lightningRodId))
                                 ? Optional.of(
                                         new StardewProductionPlan(
                                                 proposed.output(), 0))
@@ -1752,14 +1752,14 @@ public final class ApiContractGameTests {
         com.stardew.craft.blockentity.WormBinBlockEntity
                 wormBin = new com.stardew.craft.blockentity
                 .WormBinBlockEntity(
-                        BlockPos.ZERO,
+                        cyclePosition,
                         ModBlocks.WORM_BIN.get()
                                 .defaultBlockState());
         wormBin.setLevel(helper.getLevel());
         com.stardew.craft.blockentity.WormBinBlockEntity
                 .serverTick(
                         helper.getLevel(),
-                        BlockPos.ZERO,
+                        cyclePosition,
                         ModBlocks.WORM_BIN.get()
                                 .defaultBlockState(),
                         wormBin);
@@ -1782,7 +1782,7 @@ public final class ApiContractGameTests {
                 lightningRod =
                 new com.stardew.craft.blockentity
                         .LightningRodBlockEntity(
-                        BlockPos.ZERO,
+                        cyclePosition,
                         ModBlocks.LIGHTNING_ROD.get()
                                 .defaultBlockState());
         lightningRod.setLevel(helper.getLevel());
@@ -3033,9 +3033,10 @@ public final class ApiContractGameTests {
                 "festival shop lost its purchase-compatible runtime ID");
 
         var definition = FestivalRegistry.get(festivalId).orElseThrow();
+        var today = com.stardew.craft.time.StardewTimeManager.get();
         FestivalSessionState session = FestivalWorldData
                 .get(helper.getLevel())
-                .getOrCreateSession(definition, 3, 0, 13);
+                .getOrCreateSession(definition, today.getCurrentYear(), today.getCurrentSeason(), today.getCurrentDay());
         session.setPhase(FestivalSessionPhase.OPEN);
         ServerPlayer player = new ServerPlayer(
                 helper.getLevel().getServer(),

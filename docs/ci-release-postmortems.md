@@ -10,6 +10,10 @@ The shop regression still looked for the object catalog in `ShopRegistry` after 
 
 Fabric stopped at the source fingerprint gate. Nineteen overrides had different upstream contents, including startup, persisted machine and crop behavior, and a festival payload. Each platform implementation requires a source comparison and its own build and runtime checks.
 
+Both supported vanilla GameTest servers construct world dimensions from the flat preset. The default flat preset omitted the valley. A dedicated test datapack adds the shipped valley definition so cabin streaming exercises two distant, independently watched areas on real connections. Counter tests now put customers in the dimension their shops require. The bowl move test starts at the layout's authored bowl site and confirms its ray and destination claim before verifying the complete move and stale-document behavior. The festival API fixture now opens the session for the server's current date. The public content catalog now resolves the mail dependency of the farm-owner-or-local-mail cutscene condition.
+
+Three registered character variants used different widths across an authored sleeve or trouser joint. The compiler now joins the explicitly paired sections at the same cut plane and retains the existing strict width tolerance for all other garments. The joint sweep covered 1,665 joints across 290 models and the compiler suite covered rigid and skinned output.
+
 ## 0.6.3fix2 candidate — retired palm fixtures and Fabric model enumeration (2026-10-23)
 
 The shared Ginger Island fixtures still required the retired whole-tree palm to be placeable and counted it as a live model owner. Forge's full default suite had already established the intended retirement contract. Port only those fixture changes back to 1.21.1: reject new placement, migrate legacy MAIN/EXT cells, preserve neighbors and later player replacements, and retain the remaining ground-variant tests. Do not reinstate the withdrawn model to satisfy old assertions.

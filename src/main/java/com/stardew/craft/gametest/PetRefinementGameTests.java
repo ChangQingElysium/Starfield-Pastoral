@@ -165,15 +165,14 @@ public final class PetRefinementGameTests {
 
     @GameTest(templateNamespace = "stardewcraft_pet_refinement", template = "empty", timeoutTicks = 200)
     public static void bowlMoveDocumentUsesBuildingConfirmFlow(GameTestHelper h) throws Exception {
-        try (var fixture = new FarmLevel(h)) {
-            var level = fixture.level;
-            var registry = FarmInstanceRegistry.get(level.getServer()); var owner = UUID.randomUUID();
-            var farm = registry.createFarm(owner, "Bowl document move", "Bowl document move", FarmType.STANDARD);
-            farm.markInitialized();
-            var source = farm.getOrigin().offset(183, 25, 77); clear(level, source);
-            var target = source.east(6);
-            var player = FakePlayerFactory.get(level, new GameProfile(owner, "BowlDocumentMove"));
-            try (var online = onlineLookup(player)) {
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY));
+        var registry = FarmInstanceRegistry.get(level.getServer()); var owner = UUID.randomUUID();
+        var farm = registry.createFarm(owner, "Bowl document move", "Bowl document move", FarmType.STANDARD);
+        farm.markInitialized();
+        var source = PetHomes.authoredBowl(farm); clear(level, source);
+        var target = source.west(5);
+        var player = FakePlayerFactory.get(level, new GameProfile(owner, "BowlDocumentMove"));
+        try (var online = onlineLookup(player)) {
             player.getInventory().clearContent(); player.moveTo(Vec3.atBottomCenterOf(source.north(2)));
             var block = ModBlocks.PET_BOWL_WOOD.get();
             level.setBlock(source, block.defaultBlockState(), 3);
@@ -201,6 +200,10 @@ public final class PetRefinementGameTests {
             var interruptedCopy = document.copy(); var staleOnUse = document.copy();
             var lastUse = BuildingBlueprintItem.class.getDeclaredField("LAST_USE"); lastUse.setAccessible(true);
             ((java.util.Map<?, ?>) lastUse.get(null)).clear();
+            h.assertTrue(BuildingBlueprintItem.aimsAtPinned(player, document, item.family()), "Confirm ray missed the pinned bowl");
+            var probe = BuildingPlacementService.probe(level, player, target, BuildingBlueprintItem.facing(document),
+                    before.mode() == BuildingRecord.Mode.SELF_BUILT, before.family(), before);
+            h.assertTrue(probe.valid(), "Bowl destination rejected: " + probe.issue() + " at " + probe.problem());
             item.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
             var after = BuildingWorldData.get(level.getServer()).find(before.id());
             h.assertTrue(level.isEmptyBlock(source) && level.getBlockState(target).is(block),
@@ -225,8 +228,7 @@ public final class PetRefinementGameTests {
             item.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
             h.assertTrue(staleOnUse.isEmpty() && BuildingBlueprintItem.pinned(staleOnUse, level) == null,
                     "A committed move's stale document pinned another ghost preview");
-            } finally { registry.deleteFarm(owner); }
-        }
+        } finally { registry.deleteFarm(owner); }
         h.succeed();
     }
 
