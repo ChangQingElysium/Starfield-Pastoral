@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.data.VanillaObjectCatalog;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -111,7 +112,8 @@ public final class FishPondQualifiedItemService {
         if (BuiltInRegistries.ITEM.containsKey(minecraftId)) {
             return minecraftId;
         }
-        return null;
+        var catalogStack = VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey(objectKey));
+        return catalogStack.isEmpty() ? null : BuiltInRegistries.ITEM.getKey(catalogStack.getItem());
     }
 
     private static String normalizeName(String name) {

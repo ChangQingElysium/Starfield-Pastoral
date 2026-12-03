@@ -253,6 +253,8 @@ public final class VanillaObjectCatalog {
         aliases.put("casino_firework_green", "895");
         aliases.put("bomb_item", "287");
         aliases.put("autumn_s_bounty", "235");
+        aliases.put("green_bean_seeds", "473");
+        aliases.put("hot_pepper_seeds", "482");
         aliases.put("wine", "348");
         aliases.put("juice", "350");
         aliases.put("strange_doll_green", "126");

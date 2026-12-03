@@ -16,6 +16,8 @@ public final class VanillaCategoryItemRegistrar {
 
     private static final List<Entry> ENTRIES = List.of(
         new Entry("green_slime_egg", "stardewcraft.type.resource", 1000, -300, false),
+        new Entry("red_slime_egg", "stardewcraft.type.resource", 2500, -300, false),
+        new Entry("purple_slime_egg", "stardewcraft.type.resource", 5000, -300, false),
         new Entry("tiger_slime_egg", "stardewcraft.type.resource", 8000, -300, false),
         new Entry("golden_coconut", "stardewcraft.type.resource", 0, -300, false),
         new Entry("cactus_seeds", "stardewcraft.type.seed", 0, -300, false),

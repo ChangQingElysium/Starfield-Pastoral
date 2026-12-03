@@ -722,6 +722,8 @@ public class StardewCraftClient {
 
     @SubscribeEvent
     static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> layer == 0 ? 0xFFF66A72 : -1, ModItems.VANILLA_CATEGORY_ITEMS.get("red_slime_egg").get());
+        event.register((stack, layer) -> layer == 0 ? 0xFFC88CFF : -1, ModItems.VANILLA_CATEGORY_ITEMS.get("purple_slime_egg").get());
         event.register((stack, layer) -> {
             int color = BedDecorBlock.itemColorIndex(stack);
             return layer == 0 && color >= 0 ? 0xFF000000 | WoodenChestColorPalette.tintRgbAt(
