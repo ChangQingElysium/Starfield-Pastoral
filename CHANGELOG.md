@@ -1,10 +1,18 @@
 # Changelog
 
-## 0.7.0 · 1.21.1 开发版 / Development version
+## 0.7.0
 
-- 主线更新姜岛任务与实例、火山和度假村相关内容，扩充村民事件、季节动作、婚礼场景、家具和农舍配置。
-- 维护资料增加了原版地图图块与项目资源的对应关系，开发环境按次隔离游戏运行快照。
-- The 1.21.1 development line expands Ginger Island quests, the volcano and resort, villager events and seasonal animations, wedding scenery, furniture and farmhouse layouts. The map tile catalog links source tiles to project assets.
+### 中文
+
+- 扩充姜岛任务、火山、度假村，以及村民事件、季节动作和婚礼场景。
+- 更新多人农舍、小屋、装修和家具，改进门两端的区块同步。更新影院、沙漠商人、节日会场和夜市相关资源与交互。
+- 发布包对应 Minecraft 1.20.1 Forge、1.21.1 NeoForge 和实验性 Fabric。安装前请备份完整存档，并按游戏版本与加载器选择安装包。
+
+### English
+
+- Expands Ginger Island quests, the volcano and resort, villager events, seasonal animations and wedding scenes.
+- Updates multiplayer farmhouses, cabins, renovations and furniture, including chunk streaming on both sides of cabin doors. Updates the cinema, desert trader, festival venues and Night Market.
+- Choose the package for Minecraft 1.20.1 Forge, 1.21.1 NeoForge or experimental 1.21.1 Fabric. Back up the entire world before upgrading.
 
 ## 0.6.3fix2 - 2026-10-23
 

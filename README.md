@@ -66,7 +66,7 @@ Current builds include farming, animals, fishing, NPC schedules, dialogue, mail,
 | Mod loader | Forge 47.4.10 | NeoForge 21.1.217 |
 | Java | 17 | 21 |
 | Environment | Client and server | Client and server |
-| Source version | 0.6.3fix2 | 0.7.0 |
+| Source version | 0.7.0 | 0.7.0 |
 
 Download the matching JAR from [GitHub Releases](https://github.com/ChangQingElysium/Starfield-Pastoral/releases), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/starfield-pastoral), or [Modrinth](https://modrinth.com/mod/starfield-pastoral). Do not install both packages together or downgrade a 1.21.1 save to 1.20.1.
 
@@ -128,7 +128,7 @@ Starfield Pastoral has no affiliation with ConcernedApe, Mojang, or Microsoft.
 <details>
 <summary><strong>简体中文简介</strong></summary>
 
-星野牧歌是适用于 Minecraft 1.21.1 的 NeoForge 非商业同人模组。玩家从主世界出发，找到法师塔，完成任务后进入星露谷维度，并在爷爷留下的农场开始生活。
+星野牧歌提供 Minecraft 1.20.1 Forge、1.21.1 NeoForge 和实验性 1.21.1 Fabric 安装包。玩家从主世界出发，找到法师塔，完成任务后进入星露谷维度，并在爷爷留下的农场开始生活。
 
 目前可体验种植、养殖、钓鱼、居民互动、矿洞、商店、社区中心和多人联机等内容。项目仍处于 Alpha 开发阶段，更新前请备份存档。
 
