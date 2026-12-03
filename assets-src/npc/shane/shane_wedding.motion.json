@@ -87,5 +87,9 @@
     "animation.shane.wedding_front",
     "animation.shane.wedding_side",
     "animation.shane.wedding_kiss"
+  ],
+  "taperedJointParts": [
+    ["leg_left_base", "leg_left_base_shin"],
+    ["leg_right_base", "leg_right_base_shin"]
   ]
 }

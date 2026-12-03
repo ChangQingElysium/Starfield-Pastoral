@@ -339,7 +339,7 @@ def compile_model(model, profile, variant='sam', required_clips=None, *, static_
     animated = {track['bone'] for clip in clips.values() for track in clip['tracks']}
     if not static_java:
         quads = compose_eyes(quads, bones, animated, png, w, h, clips)
-    quads = skin_joints(bones, cubes, quads, hip_skin)
+    quads = skin_joints(bones, cubes, quads, hip_skin, profile.get('taperedJointParts', []))
     for quad in quads:
         skin = quad.get('skin')
         if skin and quad['bone'] not in (skin['upper'], skin['lower']) and quad['bone'] in animated:

@@ -79,5 +79,9 @@
     "legLengthStride": 15.2,
     "previewSpeed": 0.777088,
     "levelWalk": true
-  }
+  },
+  "taperedJointParts": [
+    ["arm_left", "arm_left_forearm"],
+    ["arm_right", "arm_right_forearm"]
+  ]
 }

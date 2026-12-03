@@ -61,5 +61,9 @@
     "animation.sam.wedding_front",
     "animation.sam.wedding_side",
     "animation.sam.wedding_kiss"
+  ],
+  "taperedJointParts": [
+    ["thigh_left", "shin_left_pants"],
+    ["thigh_right", "shin_right_pants"]
   ]
 }
