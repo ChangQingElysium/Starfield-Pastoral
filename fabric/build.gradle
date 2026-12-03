@@ -285,4 +285,5 @@ if (providers.gradleProperty('fabricClientCommandProbe').orNull == 'true') {
 apply from: 'native-resources.gradle'
 ext.fabricCandidateServerTaskType = net.fabricmc.loom.task.prod.ServerProductionRunTask
 apply from: 'production-smoke.gradle'
+apply from: 'player-jar.gradle'
 apply from: 'client-runtime-snapshot.gradle'

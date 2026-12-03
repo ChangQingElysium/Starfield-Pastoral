@@ -249,8 +249,7 @@ public class StardewCraft {
     public void onServerStarted(
             com.stardew.craft.platform.fabric.event.ServerStartedEvent event
     ) {
-        if (com.stardew.craft.platform.fabric.gametest.GameTestHooks
-                .isGametestServer()) {
+        if (System.getProperty("fabric-api.gametest") != null) {
             LOGGER.info(
                     "Keeping extension registrations open for isolated GameTests");
             return;

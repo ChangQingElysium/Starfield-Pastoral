@@ -21,6 +21,7 @@ python3 -m unittest discover -s compatibility -p 'test_*fabric*.py'
 ```
 
 安装包任务为 `remapJar`，含必需依赖的分发 ZIP 任务为 `packageFabricCandidate`。
+玩家 JAR 和 ZIP 都剔除项目 GameTest、专用模板与测试入口。开发运行仍加载完整测试集，`verifyFabricPlayerJar` 检查玩家 JAR 的入口、事件订阅和测试依赖。
 完整发布检查以根目录 `.github/workflows/build.yml` 为准；结果保存在对应提交的 Actions 中。
 
 - [平台维护边界](../docs/porting/fabric-1.21.1.md)

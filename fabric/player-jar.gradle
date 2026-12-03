@@ -1,0 +1,96 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.apache.tools.ant.types.selectors.SelectorUtils
+import org.gradle.api.tasks.util.PatternSet
+import java.util.zip.ZipFile
+
+// Development still runs from the complete main/platform outputs. Only the archive used by Loom is filtered.
+def inventory = layout.buildDirectory.file('generated/player-jar/excludes.txt')
+def inventoryScript = file('../scripts/port/player_jar.py')
+def indexPath = 'META-INF/stardewcraft/fabric-subscribers.json'
+def gameTestIndex = 'META-INF/stardewcraft/fabric-gametest-index.json'
+def testPackage = 'com/stardew/craft/platform/fabric/gametest/'
+def metadataPaths = ['fabric.mod.json', indexPath]
+def metadataOutput = layout.buildDirectory.dir('generated/player-jar/metadata')
+def fullMetadata = tasks.named('processResources').map { it.destinationDir }
+
+def collectPlayerExcludes = tasks.register('collectFabricPlayerExcludes', Exec) {
+    inputs.file(inventoryScript)
+    inputs.dir('../src/main/java')
+    inputs.files(fileTree('../src/main/resources/data') { include '*/*/*.nbt' })
+    outputs.file(inventory)
+    commandLine 'python3', inventoryScript, '--root', '..', '--inventory', inventory.get().asFile
+}
+
+def preparePlayerMetadata = tasks.register('prepareFabricPlayerMetadata') {
+    dependsOn collectPlayerExcludes, tasks.named('processResources')
+    inputs.file(inventory)
+    metadataPaths.each { name -> inputs.file(fullMetadata.map { new File(it, name) }) }
+    outputs.dir(metadataOutput)
+    doLast {
+        def destination = metadataOutput.get().asFile
+        def source = fullMetadata.get()
+        def metadata = new JsonSlurper().parse(new File(source, 'fabric.mod.json'))
+        if (!metadata.entrypoints.remove('fabric-gametest')) {
+            throw new GradleException('Development metadata must expose the shared Fabric GameTests')
+        }
+        def index = new JsonSlurper().parse(new File(source, indexPath))
+        def classPatterns = inventory.get().asFile.readLines('UTF-8').findAll { it.endsWith('.class') || it.endsWith('/**') }
+        index.classes.removeAll { entry ->
+            def path = entry.className.replace('.', '/') + '.class'
+            classPatterns.any { SelectorUtils.matchPath(it, path) }
+        }
+        index.staticHandlers = index.classes.sum(0) { it.staticHandlers }
+        ['fabric.mod.json': metadata, (indexPath): index].each { path, contents ->
+            def output = new File(destination, path)
+            output.parentFile.mkdirs()
+            output.setText(JsonOutput.prettyPrint(JsonOutput.toJson(contents)) + '\n', 'UTF-8')
+        }
+    }
+}
+
+tasks.named('jar', Jar) {
+    dependsOn preparePlayerMetadata
+    inputs.file(inventory)
+    from(metadataOutput)
+    exclude testPackage + '**', gameTestIndex
+    includeEmptyDirs = false
+    def excluded
+    eachFile { entry ->
+        if (metadataPaths.contains(entry.path)) {
+            if (entry.file != metadataOutput.get().file(entry.path).asFile) entry.exclude()
+        } else {
+            if (excluded == null) {
+                excluded = new PatternSet().include(inventory.get().asFile.readLines('UTF-8')).asSpec
+            }
+            if (excluded.isSatisfiedBy(entry)) entry.exclude()
+        }
+    }
+}
+
+def remapped = tasks.named('remapJar').flatMap { it.archiveFile }
+def verifyPlayerJar = tasks.register('verifyFabricPlayerJar', Exec) {
+    group = 'verification'
+    dependsOn tasks.named('remapJar')
+    inputs.file(remapped)
+    commandLine 'python3', inventoryScript, '--root', '..', '--check', remapped.get().asFile, '--exclude-prefix', testPackage
+    doLast {
+        new ZipFile(remapped.get().asFile).withCloseable { jar ->
+            def json = { name -> jar.getInputStream(jar.getEntry(name)).withCloseable { new JsonSlurper().parse(it) } }
+            def metadata = json('fabric.mod.json')
+            if (metadata.entrypoints.containsKey('fabric-gametest') || jar.getEntry(gameTestIndex) != null) {
+                throw new GradleException('Fabric player JAR still contains project GameTest registration or helpers')
+            }
+            def index = json(indexPath)
+            if (!index.classes || index.classes.sum(0) { it.staticHandlers } != index.staticHandlers) {
+                throw new GradleException('Fabric player JAR subscriber index is empty or inconsistent')
+            }
+            (metadata.entrypoints.values().flatten() + index.classes*.className).each { name ->
+                if (jar.getEntry(name.replace('.', '/') + '.class') == null) {
+                    throw new GradleException("Fabric player JAR references a missing entrypoint or subscriber: ${name}")
+                }
+            }
+        }
+    }
+}
+tasks.named('packageFabricCandidate') { dependsOn verifyPlayerJar }
