@@ -2,6 +2,12 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 candidate — Linux runtime snapshot verification (2026-12-03)
+
+Both Ubuntu jobs for `44778a5444` completed build and check, then stopped before the GameTest server started. The runtime snapshot compared the size and exact modification timestamp of every class against its copy. Java's Unix copy implementation can round timestamps to microseconds while preserving every byte. The script treated that metadata difference as an unstable class directory. [First job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47029289347/job/143990086274) · [Second job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47029307504/job/143990138237)
+
+The snapshot now verifies relative paths and SHA-256 digests against the source before and after copying. The isolation check exercises both timestamp-only differences and same-size rewrites with the original timestamp restored. The launch action retains the resource inputs it needs without looking up the Gradle project during copying or failure cleanup.
+
 ## 0.7.0 Forge candidate (2026-12-02)
 
 The Forge 1.20.1 Mixin annotation processor rejected a static inventory helper on an accessor interface because it had no accessor target. Move that operation to PortItemStacks. Native client and server transformation checks and the packaged refmap verifier exercise the resulting accessors. The first packaging run exceeded the ZIP32 limit of 65,535 entries. Enable ZIP64 for the slim and install JARs.
