@@ -1,6 +1,6 @@
+// Upstream-SHA256: 8a803b8e1b42163f690ae9e2597b77f81547b18f307f0f46b82f0cbe2437ad6b
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: 8fa526f6ecc31d2c3a1e61ef3a29fa4e4df7d0e33c0ab1d505a0277620b40a66
 
 import com.stardew.craft.item.ModItems;
 import net.minecraft.core.BlockPos;
@@ -59,16 +59,16 @@ public class HeavyFurnaceBlockEntity extends FurnaceBlockEntity {
 
     @Override
     @SuppressWarnings("null")
-    public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
+    protected ItemStack insertWithFuel(ItemStack stack, boolean simulate, net.minecraft.world.Container bin) {
         if (stack.isEmpty() || !product.isEmpty() || readyAtAbsMinute >= 0) {
             return stack;
         }
         if (isCoalStack(stack)) {
-            return insertCoal(stack, simulate);
+            return bin == null ? insertCoal(stack, simulate) : stack;
         }
 
         var recipe = findRecipe(stack);
-        if (recipe == null || stack.getCount() < recipe.consumeCount() || coalBuffer < coalPerBatch()) {
+        if (recipe == null || stack.getCount() < recipe.consumeCount() || (bin == null ? coalBuffer : bin.countItem(ModItems.COAL.get())) < coalPerBatch()) {
             return stack;
         }
         if (simulate) {
@@ -83,8 +83,8 @@ public class HeavyFurnaceBlockEntity extends FurnaceBlockEntity {
         if (plan.isEmpty()) {
             return stack;
         }
-        coalBuffer = Math.max(
-                0, coalBuffer - coalPerBatch());
+        if (bin == null) coalBuffer -= coalPerBatch();
+        else IslandHopperBlockEntity.consume(bin, ModItems.COAL.get(), coalPerBatch());
         ItemStack inputCopy = stack.copy();
         startWork(
                 inputCopy, plan.get(),

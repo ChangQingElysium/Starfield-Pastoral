@@ -1,7 +1,7 @@
+// Upstream-SHA256: 741953abc0410d9756dc1b730e3e781b379210f38b11519d14e0549199167040
 package com.stardew.craft.manager;
 
-// Upstream-SHA256: 64249e90873e97424217dc3cedf75a2364acc1930a708803378595eb5866246f
-
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.api.v1.world.StardewLocation;
 import com.stardew.craft.block.nature.TeaBushBlock;
 import com.stardew.craft.block.utility.GardenPotBlock;
@@ -174,8 +174,8 @@ public final class TeaBushManager extends SavedData {
                     .onCropMatured(level.getServer(), "815");
         }
         BlockState desiredLower = lower.setValue(TeaBushBlock.STAGE, stage)
-                .setValue(TeaBushBlock.SEASON, cosmeticSeasonFor(
-                        StardewTimeManager.get().getCurrentSeason(), isSheltered(level, lowerPos)))
+                .setValue(TeaBushBlock.SEASON, IslandClimate.seasonAt(level, lowerPos,
+                        cosmeticSeasonFor(StardewTimeManager.get().getCurrentSeason(), isSheltered(level, lowerPos))))
                 .setValue(TeaBushBlock.HALF, DoubleBlockHalf.LOWER);
         if (!desiredLower.equals(lower)) {
             level.setBlock(lowerPos, desiredLower, Block.UPDATE_ALL);

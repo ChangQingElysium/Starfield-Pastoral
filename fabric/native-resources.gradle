@@ -13,6 +13,8 @@ def sharedNativeCompilerInputs = [
 def compileNativeNpcModels = tasks.register('compileNativeNpcModels', Exec) {
     group = 'build'
     description = 'Compile the registered native NPC models for the Fabric artifact.'
+    inputs.file(upstreamDirectory.file('assets-src/ginger_island/10_qi_room/fizz/fizz.bbmodel'))
+    inputs.file(upstreamDirectory.file('assets-src/ginger_island/10_qi_room/fizz/motion.json'))
     inputs.file(upstreamDirectory.file('assets-src/ginger_island/06_west_quests/birdie/birdie.bbmodel'))
     inputs.file(upstreamDirectory.file('assets-src/ginger_island/06_west_quests/birdie/motion.json'))
     inputs.file(upstreamDirectory.file('assets-src/ginger_island/07_resort/visitors/clint_beach/clint_beach.bbmodel'))

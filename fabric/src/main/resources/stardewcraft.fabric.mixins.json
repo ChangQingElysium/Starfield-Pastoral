@@ -92,6 +92,8 @@
     "event.sleep.mixin.SleepFinishedTimeMixin",
     "item.transfer.mixin.RandomSequencesStateMixin",
     "item.transfer.mixin.XoroshiroRandomStateMixin",
+    "entity.mixin.MultipartLevelMixin",
+    "entity.mixin.MultipartServerLevelMixin",
     "entity.mixin.DragonPartParentMixin",
     "event.entity.player.mixin.PlayerAttackDecisionsMixin",
     "extension.mixin.ItemDurabilityMixin",
@@ -185,7 +187,10 @@
     "event.entity.projectile.HurtingProjectileImpactMixin",
     "event.entity.projectile.LlamaSpitImpactMixin",
     "event.entity.projectile.ShulkerBulletImpactMixin",
-    "event.entity.projectile.ThrowableImpactMixin"
+    "event.entity.projectile.ThrowableImpactMixin",
+    "event.level.mixin.ServerSoundEventMixin",
+    "blockentity.mixin.PersistentBlockDataMixin",
+    "event.entity.player.mixin.PlayerDropMixin"
   ],
   "client": [
     "client.particle.BlockModelParticleMixin",
@@ -261,7 +266,11 @@
     "blockextension.clone.client.BlockPickStackMixin",
     "event.client.world.ClientLevelLoadEventMixin",
     "event.client.world.MinecraftLevelUnloadEventMixin",
-    "event.client.world.ClientChunkLifecycleEventMixin"
+    "event.client.world.ClientChunkLifecycleEventMixin",
+    "client.event.input.mixin.MovementInputMixin",
+    "client.render.mixin.FieldOfViewMixin",
+    "client.render.mixin.EntityNameTagMixin",
+    "client.event.mixin.MusicSelectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1

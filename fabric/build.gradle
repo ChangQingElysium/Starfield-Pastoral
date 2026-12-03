@@ -216,6 +216,10 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
 }
 
+tasks.withType(org.gradle.jvm.tasks.Jar).configureEach {
+    zip64 = true
+}
+
 tasks.named('jar', Jar) {
     from sourceSets.platform.output
     doFirst {

@@ -1,6 +1,6 @@
+// Upstream-SHA256: 955c1d14275be9b6a3b2aa12a78a7757440783567e554cc9963f135a0735b4ec
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: cfe61b16032fbb0b25e4e7a05840b9bf42ffc4d53ae2a5aeac76db678cb59b49
 
 import com.stardew.craft.production.MachineProductionData;
 import com.stardew.craft.api.v1.internal.machine.StardewArtisanResolverRegistry;
@@ -205,6 +205,11 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
             return false;
         }
 
+        if ((player != null || level != null && level.getBlockEntity(worldPosition) == this) && !inCellar()) {
+            if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.cask.cellar_only"), true);
+            return false;
+        }
+
         ItemStack output = stack.copy();
         output.setCount(1);
         QualityHelper.setQuality(output, quality);
@@ -248,9 +253,14 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         return ready ? product : ItemStack.EMPTY;
     }
 
+    private boolean inCellar() {
+        return level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.farm.FarmhouseInterior.isCellar(server,worldPosition);
+    }
+
     @Override
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !product.isEmpty()) {
+        if (stack.isEmpty() || !product.isEmpty() || !inCellar()) {
             return stack;
         }
         Float rate = resolveAgingRate(

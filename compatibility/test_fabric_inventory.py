@@ -123,7 +123,12 @@ class Example implements CustomPacketPayload {
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
-            self.write(root, "assets-src/npc/models.json", '{"sam":"sam"}')
+            self.write(root, "assets-src/npc/models.json", '{"sam":"sam","fizz":"../ginger_island/fizz"}')
+            external_model = "assets-src/ginger_island/fizz/fizz.bbmodel"
+            self.write(root, external_model, "island model")
+            self.write(root, "assets-src/ginger_island/fizz/motion.json", "island motion")
+            self.write(root, "tools/art/npc_armature_mesh.py", "armature compiler")
+            self.write(root, "tools/art/npc_face_layers.py", "face compiler")
             model = self.write(root, "assets-src/npc/sam/sam.bbmodel", "model source")
             self.write(root, "assets-src/npc/sam/motion.json", "motion source")
             self.write(root, "assets-src/npc/sam/sam_sit.motion.json", "activity motion")
@@ -133,6 +138,10 @@ class Example implements CustomPacketPayload {
             self.write(root, "assets-src/furniture/sebastian_computer/sebastian_computer.bbmodel", "furniture source")
             before = inventory.build_inventory(root)
             paths = {entry["path"] for entry in before["native_model_inputs"]["entries"]}
+            self.assertIn(external_model, paths)
+            self.assertIn("assets-src/ginger_island/fizz/motion.json", paths)
+            self.assertIn("tools/art/npc_armature_mesh.py", paths)
+            self.assertIn("tools/art/npc_face_layers.py", paths)
             self.assertIn("assets-src/npc/sam/sam.bbmodel", paths)
             self.assertIn("assets-src/npc/sam/sam_sit.motion.json", paths)
             self.assertIn("assets-src/npc/sam/motion.json", paths)

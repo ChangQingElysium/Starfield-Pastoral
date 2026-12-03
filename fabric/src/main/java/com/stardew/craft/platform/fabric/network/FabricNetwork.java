@@ -295,6 +295,14 @@ public final class FabricNetwork {
                 || peer.containsKey(serverbound);
     }
 
+    public static FabricPayloadContext serverboundContext(net.minecraft.server.network.ServerGamePacketListenerImpl listener) {
+        var player = listener.player;
+        var server = player.serverLevel().getServer();
+        return new FabricPayloadContext(listener, connection(listener), player,
+                payload -> ServerPlayNetworking.send(player, payload), listener::disconnect,
+                server, server::isSameThread, PacketFlow.SERVERBOUND, ConnectionProtocol.PLAY, null);
+    }
+
     static Connection connection(ServerCommonPacketListenerImpl handler) {
         return ((ServerCommonConnectionAccessor) handler).stardewcraft$getConnection();
     }

@@ -26,6 +26,16 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerSleepMixin extends Player {
     protected ServerPlayerSleepMixin(Level level, BlockPos pos, float yaw, GameProfile profile) { super(level, pos, yaw, profile); }
+    @org.spongepowered.asm.mixin.injection.Inject(method = "findRespawnAndUseSpawnBlock", at = @At("HEAD"), cancellable = true)
+    private static void stardewcraft$customRespawn(ServerLevel level, BlockPos pos, float yaw, boolean forced, boolean consume,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<java.util.Optional<ServerPlayer.RespawnPosAngle>> result) {
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof com.stardew.craft.platform.fabric.event.sleep.CustomBed bed) {
+            var location = bed.getRespawnPosition(state, net.minecraft.world.entity.EntityType.PLAYER, level, pos, yaw);
+            if (location.isPresent() || !forced) result.setReturnValue(location);
+        }
+    }
+
     @WrapMethod(method = "startSleepInBed")
     private Either<BedSleepingProblem, Unit> stardewcraft$attempt(BlockPos pos, Operation<Either<BedSleepingProblem, Unit>> original) {
         ServerPlayer player = (ServerPlayer) (Object) this;

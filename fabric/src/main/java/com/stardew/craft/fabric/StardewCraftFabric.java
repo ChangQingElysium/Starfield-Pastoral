@@ -5,6 +5,8 @@ import com.stardew.craft.platform.fabric.bootstrap.SubscriberIndex;
 import com.stardew.craft.platform.fabric.capability.RegisterCapabilitiesEvent;
 import com.stardew.craft.platform.fabric.datamap.DataMapSync;
 import com.stardew.craft.platform.fabric.datamap.RegisterDataMapTypesEvent;
+import com.stardew.craft.platform.fabric.entity.MultipartIndex;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import com.stardew.craft.platform.fabric.event.FabricEvents;
 import com.stardew.craft.platform.fabric.event.FabricPlayerEvents;
 import com.stardew.craft.platform.fabric.event.FabricServerEvents;
@@ -57,6 +59,8 @@ public final class StardewCraftFabric implements ModInitializer {
             // Install the server reference before the pre-createLevels region installer callback.
             FabricServerLifecycle.install();
             FabricServerEvents.install();
+            ServerEntityEvents.ENTITY_LOAD.register(MultipartIndex::add);
+            ServerEntityEvents.ENTITY_UNLOAD.register(MultipartIndex::remove);
             com.stardew.craft.platform.fabric.event.enchant.FabricEnchantingEvents.install(FabricEvents.GAME);
             com.stardew.craft.platform.fabric.event.sleep.FabricSleepEvents.install(FabricEvents.GAME);
             FabricPlayerEvents.install();

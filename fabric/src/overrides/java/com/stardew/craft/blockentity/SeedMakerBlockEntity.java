@@ -1,6 +1,6 @@
+// Upstream-SHA256: 5af3987bd9ca862b0bc2d4dc10b26132b1d832e4e19808b171856fa8e41ee755
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: abdc26dc211b3aba5d1b095faebe63a4fd467161be33cf533f376cdff81d9228
 
 import com.stardew.craft.core.ModTags;
 import com.stardew.craft.item.ModItems;
@@ -78,6 +78,9 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
         if (!be.modelFootprintChecked) {
             be.modelFootprintChecked = com.stardew.craft.block.utility.MachineModelFootprint.repair(level, pos, state);
         }
+        if (be.isExpiredQiStack(be.input) || be.isExpiredQiStack(be.product)) {
+            be.clearProduction();
+        }
         boolean newReady = be.refreshReady();
         if (newReady != be.ready) {
             be.ready = newReady;
@@ -152,6 +155,7 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
         if (stack.isEmpty()) {
             return InsertResult.fail();
         }
+        if (isExpiredQiStack(stack)) return InsertResult.fail();
         if (!product.isEmpty() || readyAtAbsMinute >= 0) {
             return InsertResult.fail();
         }
@@ -204,7 +208,11 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
 
         int range = Math.max(0, rule.seedMax() - rule.seedMin() + 1);
         int count = range == 0 ? rule.seedMin() : rule.seedMin() + random.nextInt(range);
-        return new ItemStack(seedItem, count);
+        ItemStack output = new ItemStack(seedItem, count);
+        if (output.is(ModItems.VANILLA_CATEGORY_ITEMS.get("qi_bean").get())) {
+            com.stardew.craft.specialorder.QiChallengeBeans.copyStamp(stack, output);
+        }
+        return output;
     }
 
     private void startWork(
@@ -217,6 +225,7 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
     }
 
     public ItemStack harvestOne() {
+        if (isExpiredQiStack(product)) return ItemStack.EMPTY;
         return collectProduction();
     }
 
@@ -233,7 +242,7 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
     @Override
     @SuppressWarnings("null")
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !product.isEmpty() || readyAtAbsMinute >= 0) {
+        if (stack.isEmpty() || !product.isEmpty() || readyAtAbsMinute >= 0 || isExpiredQiStack(stack)) {
             return stack;
         }
         if (stack.is(ModTags.Items.SEEDMAKER_BANNED)) {
@@ -264,7 +273,7 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
 
     @Override
     public ItemStack extractAutomation(int amount, boolean simulate) {
-        if (!ready || product.isEmpty()) {
+        if (!ready || product.isEmpty() || isExpiredQiStack(product)) {
             return ItemStack.EMPTY;
         }
         ItemStack out = AutomationStackHelper.extractUpTo(product, amount);
@@ -278,6 +287,12 @@ public class SeedMakerBlockEntity extends TimedProductionBlockEntity implements 
         setChanged();
         syncToClient();
         return out;
+    }
+
+    private boolean isExpiredQiStack(ItemStack stack) {
+        return level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.specialorder.QiChallengeBeans.expired(server.getServer(),
+                        com.stardew.craft.specialorder.QiChallengeBeans.stampOf(stack));
     }
 
     @SuppressWarnings("null")

@@ -65,4 +65,17 @@ public abstract class ViewportEvent extends Event {
         public void scaleNearPlaneDistance(float scale) { near *= scale; }
         public void scaleFarPlaneDistance(float scale) { far *= scale; }
     }
+
+    public static final class ComputeFov extends ViewportEvent {
+        private final boolean configured;
+        private double fov;
+        public ComputeFov(GameRenderer renderer, Camera camera, float tick, boolean configured, double fov) {
+            super(false, renderer, camera, tick);
+            this.configured = configured;
+            this.fov = fov;
+        }
+        public boolean usedConfiguredFov() { return configured; }
+        public double getFOV() { return fov; }
+        public void setFOV(double value) { fov = value; }
+    }
 }

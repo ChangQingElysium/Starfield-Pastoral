@@ -1,6 +1,6 @@
+// Upstream-SHA256: b07d64690c4660aa78b7dde6785b88f24c6df0c37f88a66dc861af65773455f4
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: d387286f6db4f59c81f0ee7e8d9163e543db1977696304a0a4456d6ea6eb0b9e
 
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.artisan.ArtisanRecipeDataManager;
@@ -224,11 +224,21 @@ public class FishSmokerBlockEntity extends TimedProductionBlockEntity
 
     @Override
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
+        return insertWithFuel(stack, simulate, null);
+    }
+
+    @Override
+    public ItemStack insertFromIslandHopper(ItemStack stack, net.minecraft.world.Container bin,
+                                            net.minecraft.server.level.ServerPlayer player) {
+        return insertWithFuel(stack, false, bin);
+    }
+
+    protected ItemStack insertWithFuel(ItemStack stack, boolean simulate, net.minecraft.world.Container bin) {
         if (stack.isEmpty()) {
             return stack;
         }
         if (isCoalStack(stack)) {
-            return insertCoal(stack, simulate);
+            return bin == null ? insertCoal(stack, simulate) : stack;
         }
         if (!product.isEmpty() || readyAtAbsMinute >= 0) {
             return stack;
@@ -248,13 +258,14 @@ public class FishSmokerBlockEntity extends TimedProductionBlockEntity
         if (plan.isEmpty()) {
             return stack;
         }
-        if (coalBuffer <= 0) {
+        if ((bin == null ? coalBuffer : bin.countItem(ModItems.COAL.get())) < 1) {
             return stack;
         }
         if (simulate) {
             return AutomationStackHelper.remainderAfterInsert(stack, 1);
         }
-        coalBuffer = Math.max(0, coalBuffer - 1);
+        if (bin == null) coalBuffer -= 1;
+        else IslandHopperBlockEntity.consume(bin, ModItems.COAL.get(), 1);
         ItemStack inputCopy = stack.copy();
         startWork(inputCopy, plan.get(), null);
         return AutomationStackHelper.remainderAfterInsert(stack, 1);

@@ -1,6 +1,6 @@
+// Upstream-SHA256: 8d2fbfe22ed68e8b25738b4ed09483ba0a46d2e0f75e9499fa75565da1e741b5
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: acee29aeb151f8fc3c2d171014e63a4d2bacf5baa99b99133eed1e5d0fdb81d6
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -236,6 +236,7 @@ public final class DailyStatueBlockEntity extends BlockEntity
         for (Map.Entry<String, JsonElement> entry
                 : birthdays.getAsJsonObject("birthdays").entrySet()) {
             JsonObject birthday = entry.getValue().getAsJsonObject();
+            if (birthday.has("min_year") && time.getCurrentYear() < birthday.get("min_year").getAsInt()) continue;
             Integer season = SEASONS.get(birthday.get("season").getAsString()
                     .toLowerCase(Locale.ROOT));
             if (season != null && season == time.getCurrentSeason()

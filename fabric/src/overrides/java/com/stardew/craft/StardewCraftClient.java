@@ -1,6 +1,8 @@
-// Upstream-SHA256: ea1587faf729d0425f99b1fc935c128f15144776cfe3430753e198241f0e4909
+// Upstream-SHA256: b2618ef955ebf807e887fa3576713ea080137b78aac61829341575e17e216ed9
 package com.stardew.craft;
 
+import com.stardew.craft.block.mine.MineObjectTint;
+import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.SpecificBaitItem;
@@ -79,6 +81,41 @@ public class StardewCraftClient {
     }
     }
 
+    private static int retroChairTint(int finish) {
+        return upholsteryTint(finish == 0 ? com.stardew.craft.item.UpholsteredSeatItem.BURNT_ORANGE + 1 : finish);
+    }
+
+    private static int junimoChairTint(int finish) {
+        return upholsteryTint(finish == 0 ? com.stardew.craft.item.UpholsteredSeatItem.GREEN + 1 : finish);
+    }
+
+    private static int wizardChairTint(int finish) {
+        return finish == 0 ? 0xFF97643F : upholsteryTint(finish);
+    }
+
+    // Four lacquer colors per scheme, rotated so the first puzzle piece carries the selected swatch.
+    private static final int[][] PUZZLE_SCHEMES = {
+            {10, 7, 1, 5}, {3, 8, 15, 4}, {12, 6, 14, 2},
+            {11, 19, 9, 16}, {0, 13, 18, 20, 17}
+    };
+
+    private static int puzzleTableTint(int finish, int layer) {
+        if (finish == 0 || layer < 1 || layer > 4) return -1;
+        for (int[] scheme : PUZZLE_SCHEMES) {
+            for (int i = 0; i < scheme.length; i++) {
+                if (scheme[i] == finish - 1) {
+                    return upholsteryTint(1 + scheme[(i + layer - 1) % scheme.length]);
+                }
+            }
+        }
+        return -1;
+    }
+
+    private static int upholsteryTint(int finish) {
+        return finish == 0 ? -1 : 0xFF000000 | com.stardew.craft.block.utility.WoodenChestColorPalette.tintRgbAt(
+                finish - 1, com.stardew.craft.block.utility.WoodenChestColorPalette.TintMaterial.DINING_CHAIR);
+    }
+
     @SubscribeEvent
     @SuppressWarnings({ "deprecation", "null" })
     static void onClientSetup(FMLClientSetupEvent event) {
@@ -105,7 +142,9 @@ public class StardewCraftClient {
                 ModBlocks.TEA_BUSH.get(),
                 ModBlocks.EGG_FESTIVAL_EGG.get(),
                 ModBlocks.EGG_FESTIVAL_STALL.get(),
+                ModBlocks.LUAU_FESTIVAL_STALL.get(),
                 ModBlocks.WATER_LANTERN.get(),
+                ModBlocks.NIGHT_MARKET_FLOATING_LAMP.get(),
                 // Forage blocks (cross model, cutout render)
                 ModBlocks.FORAGE_WILD_HORSERADISH.get(),
                 ModBlocks.FORAGE_DAFFODIL.get(),
@@ -238,6 +277,8 @@ public class StardewCraftClient {
                 ModBlocks.WALL_PHOTO_WHITE_HALL.get(),
                 ModBlocks.MOUNTED_TROUT.get(),
                 ModBlocks.SQUID_KID_PAINTING.get(),
+                ModBlocks.QUEEN_OF_THE_GEM_SEA.get(),
+                ModBlocks.BLUE_CITY.get(),
                 ModBlocks.RED_EAGLE.get(),
                 ModBlocks.PORTRAIT_OF_A_MERMAID.get(),
                 ModBlocks.SOLAR_KINGDOM.get(),
@@ -288,6 +329,12 @@ public class StardewCraftClient {
                 ModBlocks.CHAIR_1.get(),
                 ModBlocks.CHAIR_2.get(),
                 ModBlocks.CHAIR_3.get(),
+                ModBlocks.WALNUT_CHAIR.get(),
+                ModBlocks.MAHOGANY_CHAIR.get(),
+                ModBlocks.COUNTRY_CHAIR.get(), ModBlocks.KING_CHAIR.get(), ModBlocks.METAL_CHAIR.get(), ModBlocks.CUTE_CHAIR.get(), ModBlocks.GROOVY_CHAIR.get(), ModBlocks.WINTER_CHAIR.get(),
+                ModBlocks.BREAKFAST_CHAIR.get(),
+                ModBlocks.CARVED_DINING_CHAIR.get(), ModBlocks.PLUSH_SEAT.get(),
+                ModBlocks.DARK_THRONE.get(),
                 ModBlocks.CUSHION.get(),
                 ModBlocks.OFFICE_STOOL.get(),
                 ModBlocks.OFFICE_CHAIR_2.get(),
@@ -397,6 +444,7 @@ public class StardewCraftClient {
 
             ModRenderLayers.registerCutoutMipped(List.of(
                 ModBlocks.BLOSSOM_LEAVES.get(),
+                ModBlocks.SEASONAL_BLOSSOM_LEAVES.get(),
                 ModBlocks.FINE_LEAVES.get(),
                 ModBlocks.POINTED_LEAVES.get(),
                 ModBlocks.FOREST_LEAVES.get(),
@@ -481,6 +529,19 @@ public class StardewCraftClient {
     @SuppressWarnings("null")
     @SubscribeEvent
     static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, layer) -> puzzleTableTint(state.getValue(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY), layer), ModBlocks.PUZZLE_TABLE.get());
+        event.register((state, view, pos, tint) -> tint == 1 ? upholsteryTint(state.getValue(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY)) : -1,
+                ModBlocks.BOOKSHELF_TALL_1.get(), ModBlocks.ARTIST_BOOKCASE.get(), ModBlocks.MODERN_BOOKCASE.get(), ModBlocks.DARK_BOOKCASE.get(), ModBlocks.SHORT_BOOKCASE.get(), ModBlocks.COFFEE_TABLE.get(), ModBlocks.STONE_SLAB_TABLE.get(), ModBlocks.DARK_TABLE.get(), ModBlocks.LUAU_TABLE.get(), ModBlocks.CANDY_TABLE.get(), ModBlocks.NEOLITHIC_TABLE.get(), ModBlocks.WINTER_TABLE.get(), ModBlocks.WINTER_END_TABLE.get(), ModBlocks.GRANDMOTHER_END_TABLE.get(), ModBlocks.JOJA_TABLE.get(), ModBlocks.JOJA_DRESSER.get(), ModBlocks.LARGE_WIZARD_BOOKCASE.get(), ModBlocks.WIZARD_BOOKCASE.get(), ModBlocks.SHORT_WIZARD_BOOKCASE.get(), ModBlocks.SMALL_WIZARD_BOOKCASE.get(), ModBlocks.WIZARD_DRESSER.get(), ModBlocks.JUNIMO_BOOKCASE.get(), ModBlocks.JUNIMO_DRESSER.get(), ModBlocks.RETRO_DRESSER.get(), ModBlocks.RETRO_BOOKCASE.get(), ModBlocks.JOJA_BOOKCASE.get(), ModBlocks.JOJA_COFFEE_TABLE.get(), ModBlocks.JOJA_END_TABLE.get(), ModBlocks.WIZARD_TABLE.get(), ModBlocks.WIZARD_END_TABLE.get(), ModBlocks.JUNIMO_TABLE.get(), ModBlocks.JUNIMO_END_TABLE.get(), ModBlocks.RETRO_TABLE.get(), ModBlocks.RETRO_END_TABLE.get(), ModBlocks.DESERT_END_TABLE.get(), ModBlocks.DESERT_TABLE.get(), ModBlocks.LUXURY_TABLE.get(), ModBlocks.PUB_TABLE.get(), ModBlocks.MODERN_END_TABLE.get(), ModBlocks.MODERN_TEA_TABLE.get(), ModBlocks.MODERN_TABLE.get(), ModBlocks.MOON_TABLE.get(), ModBlocks.SUN_TABLE.get(), ModBlocks.BOUNTIFUL_DINING_TABLE.get(), ModBlocks.MODERN_DINING_TABLE.get(), ModBlocks.MAHOGANY_DINING_TABLE.get(), ModBlocks.WINTER_DINING_TABLE.get(), ModBlocks.FESTIVE_DINING_TABLE.get(), ModBlocks.PLASTIC_LAWN_CHAIR.get(), ModBlocks.COUNTRY_CHAIR.get(), ModBlocks.KING_CHAIR.get(), ModBlocks.MAHOGANY_BENCH.get(), ModBlocks.MODERN_BENCH.get(), ModBlocks.WIZARD_COUCH.get(), ModBlocks.DESERT_CHAIR.get(), com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_tropical_chair"), ModBlocks.CRYSTAL_CHAIR.get(), ModBlocks.METAL_CHAIR.get(), ModBlocks.CUTE_CHAIR.get(), ModBlocks.GROOVY_CHAIR.get(), ModBlocks.WINTER_CHAIR.get(), ModBlocks.BREAKFAST_CHAIR.get(), ModBlocks.DARK_THRONE.get(), ModBlocks.CARVED_DINING_CHAIR.get(), ModBlocks.PLUSH_SEAT.get());
+        event.register((state, level, pos, tint) -> tint == 1 ? retroChairTint(state.getValue(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY)) : -1, ModBlocks.RETRO_CHAIR.get());
+        event.register((state, level, pos, tint) -> tint == 1 ? junimoChairTint(state.getValue(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY)) : -1, ModBlocks.JUNIMO_CHAIR.get());
+        event.register((state, level, pos, tint) -> tint == 1 ? wizardChairTint(state.getValue(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY)) : -1, ModBlocks.WIZARD_CHAIR.get());
+        event.register((state, level, pos, tint) -> level == null || pos == null ? 0xff3f76e4
+                : 0xff000000 | BiomeColors.getAverageWaterColor(level, pos), ModBlocks.TROUT_DERBY_PAVILION.get());
         event.register((state, level, pos, tint) -> com.stardew.craft.block.decor.HarveyPlaneShelfBlock.paint(state),
                 ModBlocks.HARVEY_PLANE_SHELF.get());
         var mineObjects = ModBlocks.BLOCKS.getEntries().stream().map(holder -> holder.get())
@@ -535,30 +596,34 @@ public class StardewCraftClient {
                 ModBlocks.MYSTIC_TREE_LEAVES.get());
 
         event.register((state, level, pos, tintIndex) -> {
-            if (tintIndex != 0 || state == null) {
-                return 0xFFFFFFFF;
-            }
+            if (tintIndex != 0 || state == null || !state.getValue(BedDecorBlock.DYED)) return 0xFFFFFFFF;
+            int index = state.getValue(BedDecorBlock.COLOR);
+            return 0xFF000000 | (WoodenChestColorPalette.tintRgbAt(index, WoodenChestColorPalette.TintMaterial.BEDDING) & 0xFFFFFF);
+        }, ModBlocks.TROPICAL_SINGLE_BED.get(), ModBlocks.GINGER_ISLAND.get("ginger_tropical_bed").get(),
+                ModBlocks.EXOTIC_DOUBLE_BED.get(), ModBlocks.BLUE_PINSTRIPE_BED.get(), ModBlocks.BLUE_PINSTRIPE_DOUBLE_BED.get(), ModBlocks.DELUXE_RED_DOUBLE_BED.get(), ModBlocks.BIRCH_DOUBLE_BED.get(), ModBlocks.FISHER_DOUBLE_BED.get(), ModBlocks.WILD_DOUBLE_BED.get(), ModBlocks.MODERN_DOUBLE_BED.get());
+
+        event.register((state, level, pos, tintIndex) -> {
+            if (state != null && state.getBlock() instanceof SofaBlock)
+                return WoodenChestColorPalette.sofaTint(state.getValue(SofaBlock.COLOR), tintIndex);
+            if (tintIndex != 0 || state == null) return 0xFFFFFFFF;
             Integer indexValue = null;
             WoodenChestColorPalette.TintMaterial tintMaterial = WoodenChestColorPalette.TintMaterial.DIRECT;
-            if (state.hasProperty(SofaBlock.COLOR)) {
-                indexValue = state.getValue(SofaBlock.COLOR);
-                tintMaterial = WoodenChestColorPalette.TintMaterial.SOFA;
-            } else if (state.hasProperty(CushionBlock.COLOR)) {
+            if (state.getBlock() instanceof CushionBlock) {
                 indexValue = state.getValue(CushionBlock.COLOR);
                 tintMaterial = WoodenChestColorPalette.TintMaterial.CUSHION;
-            } else if (state.hasProperty(OfficeStoolBlock.COLOR)) {
+            } else if (state.getBlock() instanceof OfficeStoolBlock) {
                 indexValue = state.getValue(OfficeStoolBlock.COLOR);
                 tintMaterial = WoodenChestColorPalette.TintMaterial.OFFICE_SEATING;
-            } else if (state.hasProperty(OfficeStoolTopRenderBlock.COLOR)) {
+            } else if (state.getBlock() instanceof OfficeStoolTopRenderBlock) {
                 indexValue = state.getValue(OfficeStoolTopRenderBlock.COLOR);
                 tintMaterial = WoodenChestColorPalette.TintMaterial.OFFICE_SEATING;
-            } else if (state.hasProperty(OfficeChair2Block.COLOR)) {
+            } else if (state.getBlock() instanceof OfficeChair2Block) {
                 indexValue = state.getValue(OfficeChair2Block.COLOR);
                 tintMaterial = WoodenChestColorPalette.TintMaterial.OFFICE_SEATING;
-            } else if (state.hasProperty(OfficeChair2TopRenderBlock.COLOR)) {
+            } else if (state.getBlock() instanceof OfficeChair2TopRenderBlock) {
                 indexValue = state.getValue(OfficeChair2TopRenderBlock.COLOR);
                 tintMaterial = WoodenChestColorPalette.TintMaterial.OFFICE_SEATING;
-            } else if (state.hasProperty(DyeableChairBlock.COLOR)) {
+            } else if (state.getBlock() instanceof DyeableChairBlock) {
                 indexValue = state.getValue(DyeableChairBlock.COLOR);
                 tintMaterial = dyeableChairTintMaterial(state);
             } else if (state.hasProperty(BedDecorBlock.DYED)
@@ -571,19 +636,15 @@ public class StardewCraftClient {
                 && level != null
                 && pos != null
                 && level.getBlockEntity(pos) instanceof TableDisplayBlockEntity tableBe) {
-                if (tableBe.getFestivalSetting() != null) return com.stardew.craft.festival.FestivalTableSetting.MINT_CLOTH;
+                if (tableBe.getFestivalSetting() != null) return tableBe.getFestivalSetting().cloth();
                 indexValue = tableBe.getClothColor();
                 tintMaterial = WoodenChestColorPalette.TintMaterial.TABLECLOTH;
             }
             if (indexValue == null) {
                 return 0xFFFFFFFF;
             }
-            int index = WoodenChestColorPalette.clampIndex(indexValue);
-            if (index < 0) {
-                index = 0;
-            }
-            return 0xFF000000 | (WoodenChestColorPalette.tintRgbAt(index, tintMaterial) & 0xFFFFFF);
-        }, ModBlocks.SOFA.get(), ModBlocks.CUSHION.get(), ModBlocks.OFFICE_STOOL.get(), ModBlocks.OFFICE_STOOL_TOP_RENDER.get(), ModBlocks.OFFICE_CHAIR_2.get(), ModBlocks.OFFICE_CHAIR_2_TOP_RENDER.get(), ModBlocks.STOOL.get(), ModBlocks.IRON_STOOL.get(), ModBlocks.DINING_CHAIR_WOOD.get(), ModBlocks.DINING_CHAIR_IRON.get(), ModBlocks.OAK_TABLE.get(), ModBlocks.SPRUCE_TABLE.get(), ModBlocks.BIRCH_TABLE.get(), ModBlocks.BED_1.get(), ModBlocks.BED_2.get());
+            return 0xFF000000 | WoodenChestColorPalette.tintRgbAt(indexValue, tintMaterial);
+        }, ModBlocks.SOFA.get(), ModBlocks.CUSHION.get(), ModBlocks.OFFICE_STOOL.get(), ModBlocks.OFFICE_STOOL_TOP_RENDER.get(), ModBlocks.OFFICE_CHAIR_2.get(), ModBlocks.OFFICE_CHAIR_2_TOP_RENDER.get(), ModBlocks.STOOL.get(), ModBlocks.RETRO_STOOL.get(), ModBlocks.RETRO_COUCH.get(), ModBlocks.MOLDY_COUCH.get(), ModBlocks.JUNIMO_STOOL.get(), ModBlocks.JUNIMO_COUCH.get(), ModBlocks.WIZARD_STOOL.get(), ModBlocks.IRON_STOOL.get(), ModBlocks.DINING_CHAIR_WOOD.get(), ModBlocks.DINING_CHAIR_IRON.get(), ModBlocks.OAK_TABLE.get(), ModBlocks.SPRUCE_TABLE.get(), ModBlocks.BIRCH_TABLE.get(), ModBlocks.BED_1.get(), ModBlocks.CHILD_BED.get(), ModBlocks.BED_2.get(), ModBlocks.STARRY_DOUBLE_BED.get(), ModBlocks.STRAWBERRY_DOUBLE_BED.get(), ModBlocks.PIRATE_DOUBLE_BED.get());
 
     }
 
@@ -591,7 +652,10 @@ public class StardewCraftClient {
         if (state.is(ModBlocks.STOOL.get()) || state.is(ModBlocks.IRON_STOOL.get())) {
             return WoodenChestColorPalette.TintMaterial.STOOL;
         }
-        if (state.is(ModBlocks.DINING_CHAIR_WOOD.get()) || state.is(ModBlocks.DINING_CHAIR_IRON.get())) {
+        if (state.is(ModBlocks.DINING_CHAIR_IRON.get())) {
+            return WoodenChestColorPalette.TintMaterial.DINER_VINYL;
+        }
+        if (state.is(ModBlocks.DINING_CHAIR_WOOD.get())) {
             return WoodenChestColorPalette.TintMaterial.DINING_CHAIR;
         }
         return WoodenChestColorPalette.TintMaterial.DIRECT;
@@ -602,7 +666,7 @@ public class StardewCraftClient {
             return getVanillaGrassColor(level, pos);
         }
 
-        return switch (StardewTimeHud.getClientTimeCache().getCurrentSeason()) {
+        return switch (TerrainSeasonTextures.at(level, pos)) {
             case 0 -> STARDEW_GRASS_SPRING;
             case 1 -> STARDEW_GRASS_SUMMER;
             case 2 -> STARDEW_GRASS_FALL;
@@ -616,7 +680,7 @@ public class StardewCraftClient {
             return getVanillaLeafColor(state, level, pos);
         }
 
-        return switch (StardewTimeHud.getClientTimeCache().getCurrentSeason()) {
+        return switch (TerrainSeasonTextures.at(level, pos)) {
             case 0 -> STARDEW_GRASS_SPRING;
             case 1 -> STARDEW_GRASS_SUMMER;
             case 2 -> STARDEW_GRASS_FALL;
@@ -663,14 +727,47 @@ public class StardewCraftClient {
 
     @SubscribeEvent
     static void onRegisterItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register((stack, tintIndex) -> {
-            if (tintIndex != 0) {
-                return 0xFFFFFFFF;
+        event.register((stack, layer) -> {
+            int color = BedDecorBlock.itemColorIndex(stack);
+            return layer == 0 && color >= 0 ? 0xFF000000 | WoodenChestColorPalette.tintRgbAt(
+                    color, WoodenChestColorPalette.TintMaterial.BEDDING) : -1;
+        }, ModItems.BED_1.get(), ModItems.BED_2.get(), ModItems.CHILD_BED.get(),
+                ModItems.STARRY_DOUBLE_BED.get(), ModItems.STRAWBERRY_DOUBLE_BED.get(), ModItems.PIRATE_DOUBLE_BED.get(),
+                ModItems.DELUXE_RED_DOUBLE_BED.get(), ModItems.BIRCH_DOUBLE_BED.get(), ModItems.FISHER_DOUBLE_BED.get(), ModItems.WILD_DOUBLE_BED.get(), ModItems.MODERN_DOUBLE_BED.get(), ModItems.TROPICAL_SINGLE_BED.get(), ModItems.GINGER_ISLAND.get("ginger_tropical_bed").get());
+        event.register((stack, layer) -> puzzleTableTint(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack), layer), ModItems.PUZZLE_TABLE.get());
+        event.register((stack, tint) -> tint == 1 ? upholsteryTint(com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack)) : -1,
+                ModItems.BOOKSHELF_TALL_1.get(), ModItems.ARTIST_BOOKCASE.get(), ModItems.MODERN_BOOKCASE.get(), ModItems.DARK_BOOKCASE.get(), ModItems.SHORT_BOOKCASE.get(), ModItems.COFFEE_TABLE.get(), ModItems.STONE_SLAB_TABLE.get(), ModItems.DARK_TABLE.get(), ModItems.LUAU_TABLE.get(), ModItems.CANDY_TABLE.get(), ModItems.NEOLITHIC_TABLE.get(), ModItems.WINTER_TABLE.get(), ModItems.WINTER_END_TABLE.get(), ModItems.GRANDMOTHER_END_TABLE.get(), ModItems.JOJA_TABLE.get(), ModItems.JOJA_DRESSER.get(), ModItems.LARGE_WIZARD_BOOKCASE.get(), ModItems.WIZARD_BOOKCASE.get(), ModItems.SHORT_WIZARD_BOOKCASE.get(), ModItems.SMALL_WIZARD_BOOKCASE.get(), ModItems.WIZARD_DRESSER.get(), ModItems.JUNIMO_BOOKCASE.get(), ModItems.JUNIMO_DRESSER.get(), ModItems.RETRO_DRESSER.get(), ModItems.RETRO_BOOKCASE.get(), ModItems.JOJA_BOOKCASE.get(), ModItems.JOJA_COFFEE_TABLE.get(), ModItems.JOJA_END_TABLE.get(), ModItems.WIZARD_TABLE.get(), ModItems.WIZARD_END_TABLE.get(), ModItems.JUNIMO_TABLE.get(), ModItems.JUNIMO_END_TABLE.get(), ModItems.RETRO_TABLE.get(), ModItems.RETRO_END_TABLE.get(), ModItems.DESERT_END_TABLE.get(), ModItems.DESERT_TABLE.get(), ModItems.LUXURY_TABLE.get(), ModItems.PUB_TABLE.get(), ModItems.MODERN_END_TABLE.get(), ModItems.MODERN_TEA_TABLE.get(), ModItems.MODERN_TABLE.get(), ModItems.MOON_TABLE.get(), ModItems.SUN_TABLE.get(), ModItems.BOUNTIFUL_DINING_TABLE.get(), ModItems.MODERN_DINING_TABLE.get(), ModItems.MAHOGANY_DINING_TABLE.get(), ModItems.WINTER_DINING_TABLE.get(), ModItems.FESTIVE_DINING_TABLE.get(), ModItems.PLASTIC_LAWN_CHAIR.get(), ModItems.COUNTRY_CHAIR.get(), ModItems.KING_CHAIR.get(), ModItems.MAHOGANY_BENCH.get(), ModItems.MODERN_BENCH.get(), ModItems.WIZARD_COUCH.get(), ModItems.DESERT_CHAIR.get(), ModItems.JOJA_CHAIR.get(), com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_tropical_chair").asItem(), ModItems.CRYSTAL_CHAIR.get(), ModItems.METAL_CHAIR.get(), ModItems.CUTE_CHAIR.get(), ModItems.GROOVY_CHAIR.get(), ModItems.WINTER_CHAIR.get(), ModItems.BREAKFAST_CHAIR.get(), ModItems.DARK_THRONE.get(), ModItems.CARVED_DINING_CHAIR.get(), ModItems.PLUSH_SEAT.get());
+        event.register((stack, tint) -> tint == 1 ? retroChairTint(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack)) : -1, ModItems.RETRO_CHAIR.get());
+        event.register((stack, tint) -> tint == 1 ? junimoChairTint(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack)) : -1, ModItems.JUNIMO_CHAIR.get());
+        event.register((stack, tint) -> tint == 1 ? wizardChairTint(
+                com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack)) : -1, ModItems.WIZARD_CHAIR.get());
+        for (var holder : ModItems.ITEMS.getEntries()) {
+            if (holder.get() instanceof com.stardew.craft.item.cosmetic.StardewShirtItem garment
+                    && (garment.isPrismatic() || garment.components().has(net.minecraft.core.component.DataComponents.DYED_COLOR))) {
+                event.register((stack, layer) -> com.stardew.craft.client.render.PrismaticClothingColor.shirtLayer(garment, stack, layer), garment);
             }
+        }
+        event.register((stack, tintIndex) -> 0xFF000000 | net.minecraft.world.item.component.DyedItemColor
+                .getOrDefault(stack, 0xFFEBCB), ModItems.FARMER_PANTS.get(), ModItems.SHORTS.get(), ModItems.DRESS.get(),
+                ModItems.SKIRT.get(), ModItems.PLEATED_SKIRT.get(), ModItems.GENIE_PANTS.get(),
+                ModItems.TIGHT_PANTS.get(), ModItems.BAGGY_PANTS.get(), ModItems.SIMPLE_DRESS.get(), ModItems.RELAXED_FIT_PANTS.get(),
+                ModItems.RELAXED_FIT_SHORTS.get());
+        event.register((stack, tintIndex) -> com.stardew.craft.client.render.PrismaticClothingColor.current(),
+                ModItems.PRISMATIC_PANTS.get(), ModItems.PRISMATIC_GENIE_PANTS.get(),
+                ModItems.MAGIC_COWBOY_HAT.get(), ModItems.MAGIC_TURBAN.get());
+        event.register((stack, tintIndex) -> tintIndex == 0 ? 0xFF798548 : 0xFFBBAD62,
+                ModItems.GOURMAND_PLACER.get());
+        event.register((stack, tintIndex) -> {
             WoodenChestColorPalette.TintMaterial tintMaterial = furnitureItemTintMaterial(stack.getItem());
-            int rgb = WoodenChestColorPalette.tintRgbAt(WoodenChestColorPalette.defaultColorIndex(), tintMaterial);
+            if (tintMaterial == WoodenChestColorPalette.TintMaterial.SOFA)
+                return WoodenChestColorPalette.sofaTint(com.stardew.craft.item.UpholsteredSeatItem.color(stack), tintIndex);
+            if (tintIndex != 0) return 0xFFFFFFFF;
+            int rgb = WoodenChestColorPalette.tintRgbAt(com.stardew.craft.item.UpholsteredSeatItem.color(stack), tintMaterial);
             return 0xFF000000 | (rgb & 0xFFFFFF);
-        }, ModItems.SOFA.get(), ModItems.CUSHION.get(), ModItems.OFFICE_STOOL.get(), ModItems.OFFICE_CHAIR_2.get(), ModItems.STOOL.get(), ModItems.IRON_STOOL.get(), ModItems.DINING_CHAIR_WOOD.get(), ModItems.DINING_CHAIR_IRON.get());
+        }, ModItems.GREEN_STOOL.get(), ModItems.BLUE_STOOL.get(), ModItems.PINK_OFFICE_CHAIR.get(), ModItems.PURPLE_OFFICE_CHAIR.get(), ModItems.GREEN_OFFICE_STOOL.get(), ModItems.ORANGE_OFFICE_STOOL.get(), ModItems.RED_COUCH.get(), ModItems.BLUE_COUCH.get(), ModItems.LONG_SOFA.get(), ModItems.JOJA_COUCH.get(), ModItems.JOJA_STOOL.get(), ModItems.RED_DINER_CHAIR.get(), ModItems.BLUE_DINER_CHAIR.get(), ModItems.SOFA.get(), ModItems.CUSHION.get(), ModItems.OFFICE_STOOL.get(), ModItems.OFFICE_CHAIR_2.get(), ModItems.STOOL.get(), ModItems.RETRO_STOOL.get(), ModItems.RETRO_COUCH.get(), ModItems.MOLDY_COUCH.get(), ModItems.JUNIMO_STOOL.get(), ModItems.JUNIMO_COUCH.get(), ModItems.WIZARD_STOOL.get(), ModItems.IRON_STOOL.get(), ModItems.DINING_CHAIR_WOOD.get(), ModItems.DINING_CHAIR_IRON.get());
 
         event.register((stack, tintIndex) -> {
             if (tintIndex != 0) {
@@ -732,19 +829,25 @@ public class StardewCraftClient {
     }
 
     private static WoodenChestColorPalette.TintMaterial furnitureItemTintMaterial(Item item) {
-        if (item == ModItems.SOFA.get()) {
+        if (item instanceof net.minecraft.world.item.BlockItem blockItem
+                && blockItem.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock) {
             return WoodenChestColorPalette.TintMaterial.SOFA;
         }
         if (item == ModItems.CUSHION.get()) {
             return WoodenChestColorPalette.TintMaterial.CUSHION;
         }
-        if (item == ModItems.OFFICE_STOOL.get() || item == ModItems.OFFICE_CHAIR_2.get()) {
+        if (item instanceof net.minecraft.world.item.BlockItem seatItem
+                && seatItem.getBlock() instanceof com.stardew.craft.block.utility.OfficeSeatBlock) {
             return WoodenChestColorPalette.TintMaterial.OFFICE_SEATING;
         }
-        if (item == ModItems.STOOL.get() || item == ModItems.IRON_STOOL.get()) {
+        if (item == ModItems.STOOL.get() || item == ModItems.IRON_STOOL.get()
+                || item == ModItems.GREEN_STOOL.get() || item == ModItems.BLUE_STOOL.get() || item == ModItems.JOJA_STOOL.get()) {
             return WoodenChestColorPalette.TintMaterial.STOOL;
         }
-        if (item == ModItems.DINING_CHAIR_WOOD.get() || item == ModItems.DINING_CHAIR_IRON.get()) {
+        if (item == ModItems.DINING_CHAIR_IRON.get() || item instanceof com.stardew.craft.item.UpholsteredSeatItem seat && seat.getBlock() == ModBlocks.DINING_CHAIR_IRON.get()) {
+            return WoodenChestColorPalette.TintMaterial.DINER_VINYL;
+        }
+        if (item == ModItems.DINING_CHAIR_WOOD.get()) {
             return WoodenChestColorPalette.TintMaterial.DINING_CHAIR;
         }
         return WoodenChestColorPalette.TintMaterial.DIRECT;

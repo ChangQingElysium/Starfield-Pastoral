@@ -22,6 +22,23 @@ public final class FabricSleepEvents {
         Objects.requireNonNull(bus, "bus"); if (installedBus == bus) return;
         if (installedBus != null) throw new IllegalStateException("Sleep event bus already installed");
         installedBus = bus;
+        EntitySleepEvents.ALLOW_BED.register((entity, pos, state, vanilla) ->
+                state.getBlock() instanceof CustomBed bed
+                        ? (bed.isBed(state, entity.level(), pos, entity) ? InteractionResult.SUCCESS : InteractionResult.FAIL)
+                        : InteractionResult.PASS);
+        EntitySleepEvents.MODIFY_SLEEPING_DIRECTION.register((entity, pos, original) -> {
+            var state = entity.level().getBlockState(pos);
+            return state.getBlock() instanceof CustomBed bed ? bed.getBedDirection(state, entity.level(), pos) : original;
+        });
+        EntitySleepEvents.SET_BED_OCCUPATION_STATE.register((entity, pos, state, occupied) -> {
+            if (!(state.getBlock() instanceof CustomBed bed)) return false;
+            bed.setBedOccupied(state, entity.level(), pos, entity, occupied);
+            return true;
+        });
+        EntitySleepEvents.MODIFY_WAKE_UP_POSITION.register((entity, pos, state, original) ->
+                state.getBlock() instanceof CustomBed bed ? net.minecraft.world.level.block.BedBlock.findStandUpPosition(
+                        entity.getType(), entity.level(), pos, bed.getBedDirection(state, entity.level(), pos),
+                        entity.getYRot()).orElse(original) : original);
         EntitySleepEvents.ALLOW_SLEEP_TIME.register((player, pos, vanilla) -> {
             // FAPI invokes this API both for the initial ServerPlayer validation and the tick.
             // Only the tick is Neo's CanContinueSleeping stage; initial attempts use CanPlayerSleep.

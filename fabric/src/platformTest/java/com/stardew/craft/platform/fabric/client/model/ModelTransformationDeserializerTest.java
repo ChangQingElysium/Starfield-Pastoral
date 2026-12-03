@@ -58,14 +58,15 @@ class ModelTransformationDeserializerTest {
                 .getField("LOADER").get(null);
         RegisterGeometryLoadersCallback.EVENT.register(loaders -> {
             loaders.putIfAbsent(CompositeGeometry.LOADER_ID, CompositeGeometry.LOADER);
+            loaders.putIfAbsent(SeparateTransformsGeometry.ID, SeparateTransformsGeometry.LOADER);
             loaders.putIfAbsent(ResourceLocation.fromNamespaceAndPath("stardewcraft", "geometry"), imported);
         });
         GeometryLoaderManager.init();
     }
 
-    @Test void current46ModelFilesReproduceOldFailureThenParseThroughActualNativeAndPlDeserializers() throws Exception {
+    @Test void allAuthoredArrayTransformsReproduceOldFailureThenParseThroughActualNativeAndPlDeserializers() throws Exception {
         List<Path> models = transformModels();
-        assertEquals(46, models.size(), "Current tracked models with translation/matrix arrays");
+        assertEquals(413, models.size(), "Current tracked models with translation/matrix arrays");
         FixtureDeserializer oldDeserializer = new FixtureDeserializer();
         FixtureDeserializer fixedDeserializer = new FixtureDeserializer();
         Gson oldGson = modelGson(oldDeserializer, false);
@@ -79,15 +80,19 @@ class ModelTransformationDeserializerTest {
             expectedTransforms += countModelNodes(authored, true);
             JsonParseException previous = assertThrows(JsonParseException.class,
                     () -> oldGson.fromJson(source, BlockModel.class), path.toString());
-            assertTrue(previous.toString().contains("Expected BEGIN_OBJECT but was BEGIN_ARRAY"), path.toString());
+            String error = previous.toString();
+            assertTrue(error.contains("Expected BEGIN_OBJECT but was BEGIN_ARRAY")
+                    || error.contains("Expected BEGIN_OBJECT but was NUMBER"), path + ": " + error);
             FixtureModel parsed = (FixtureModel) fixedGson.fromJson(source, BlockModel.class);
             assertNotNull(parsed.custom.getRootTransform().getMatrix(), path.toString());
-            if (JsonParser.parseString(source).getAsJsonObject().has("loader")) {
-                assertInstanceOf(CompositeGeometry.class, parsed.custom.getCustomGeometry(), path.toString());
+            if (authored.has("loader")) {
+                Class<?> expected = authored.get("loader").getAsString().equals("neoforge:separate_transforms")
+                        ? SeparateTransformsGeometry.class : CompositeGeometry.class;
+                assertInstanceOf(expected, parsed.custom.getCustomGeometry(), path.toString());
             }
             if (path.toString().contains("ginger_island")) ginger++;
         }
-        assertEquals(43, ginger);
+        assertEquals(46, ginger);
         assertEquals(expectedModels, fixedDeserializer.parsed, "Real PL callback must parse every authored composite child");
         assertEquals(expectedTransforms, fixedDeserializer.transforms, "Every authored child and root transformation must be consumed");
     }
@@ -97,6 +102,12 @@ class ModelTransformationDeserializerTest {
         if (model.has("children")) {
             for (var child : model.getAsJsonObject("children").entrySet()) {
                 count += countModelNodes(child.getValue().getAsJsonObject(), transformsOnly);
+            }
+        }
+        if (model.has("base")) count += countModelNodes(model.getAsJsonObject("base"), transformsOnly);
+        if (model.has("perspectives")) {
+            for (var view : model.getAsJsonObject("perspectives").entrySet()) {
+                count += countModelNodes(view.getValue().getAsJsonObject(), transformsOnly);
             }
         }
         return count;

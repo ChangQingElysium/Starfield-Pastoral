@@ -38,3 +38,12 @@ accessible field net/minecraft/world/level/block/SculkCatalystBlock xpRange Lnet
 accessible method net/minecraft/world/level/block/Block popExperience (Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;I)V
 accessible field net/minecraft/client/gui/screens/Screen renderables Ljava/util/List;
 accessible method net/minecraft/world/entity/LivingEntity getCurrentSwingDuration ()I
+
+# Per-pillow custom bed respawn and item ownership on the 1.21.1 game classes.
+accessible class net/minecraft/server/level/ServerPlayer$RespawnPosAngle
+accessible field net/minecraft/world/entity/item/ItemEntity target Ljava/util/UUID;
+accessible field net/minecraft/world/entity/animal/horse/AbstractHorse inventory Lnet/minecraft/world/SimpleContainer;
+accessible method net/minecraft/world/level/block/FireBlock getBurnOdds (Lnet/minecraft/world/level/block/state/BlockState;)I
+
+# Reserve contiguous network ids for multipart monsters and their hit targets.
+accessible field net/minecraft/world/entity/Entity ENTITY_COUNTER Ljava/util/concurrent/atomic/AtomicInteger;

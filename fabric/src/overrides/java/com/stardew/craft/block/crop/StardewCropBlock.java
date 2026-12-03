@@ -1,6 +1,6 @@
+// Upstream-SHA256: 06752b583a28fa5ed19e1739c8aec1e6a8b8427c1f8601f62d389e728d407609
 package com.stardew.craft.block.crop;
 
-// Upstream-SHA256: 1484265686a00f60db9d405d2a6e03536f8619ee2f15ffaf106e9eef643005fb
 
 import com.stardew.craft.api.v1.agriculture.StardewAgricultureDataApi;
 import com.stardew.craft.api.v1.agriculture.StardewCropData;
@@ -8,6 +8,7 @@ import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farming.SeasonLocationRules;
+import com.stardew.craft.gingerisland.IslandFarmField;
 import com.stardew.craft.item.tool.WateringCanItem;
 import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.manager.FertilizerManager;
@@ -15,6 +16,7 @@ import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.ProfessionType;
 import com.stardew.craft.player.SkillType;
+import com.stardew.craft.item.crop.FlowerColorPalette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -529,8 +531,11 @@ public abstract class StardewCropBlock extends Block {
     @SuppressWarnings("null")
     @Override
     public ItemStack getCloneItemStack(@SuppressWarnings("null") net.minecraft.world.level.LevelReader level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") BlockState state) {
-        // 返回作物物品作为图标（防风草）
-        return new ItemStack(this.getCropItem().get());
+        ItemStack stack = new ItemStack(this.getCropItem().get());
+        if (state.getValue(AGE) == MAX_AGE && getColorVariantProperty() != null) {
+            return applyHarvestItemCustomization(stack, state);
+        }
+        return stack;
     }
 
     /**
@@ -633,6 +638,7 @@ public abstract class StardewCropBlock extends Block {
                 spawnHarvestDrops(serverLevel, interactionPos, interactionState, level.getRandom(), fertilizerLevel, farmingLevel, player);
                 if (!decorativePlacedFlower) {
                     spawnHarvestSideProducts(serverLevel, interactionPos, interactionState, level.getRandom(), player, fertilizerLevel, farmingLevel);
+                    if (!canRegrow()) IslandFarmField.rollHarvestWalnut(serverPlayer, interactionPos);
                 }
 
                 if (!decorativePlacedFlower) {
@@ -710,7 +716,10 @@ public abstract class StardewCropBlock extends Block {
             CropGrowthManager.get(level).setRegrowing(level, harvestPos, true, regrowDays, lastPhase);
         } else {
             // 一次性作物：移除方块
-            level.setBlock(harvestPos, getPostHarvestState(level, harvestPos, currentState), 3);
+            if (level.setBlock(harvestPos, getPostHarvestState(level, harvestPos, currentState), 3)
+                    && !decorativePlacedFlower && player instanceof ServerPlayer farmer) {
+                IslandFarmField.rollHarvestWalnut(farmer, harvestPos);
+            }
         }
     }
 
@@ -809,13 +818,13 @@ public abstract class StardewCropBlock extends Block {
         }
         ItemStack harvested = getHarvestItem(quality);
         harvested.setCount(1);
-        harvested = applyHarvestItemCustomization(harvested, harvestState);
+        harvested = prepareHarvestItem(level, harvestPos, harvested, harvestState);
         output.accept(harvested.copy());
         // 品质只给第一个，其余 numToHarvest-1 为普通品质
         if (numToHarvest > 1) {
             ItemStack extra = getHarvestItem(QualityHelper.NORMAL);
             extra.setCount(numToHarvest - 1);
-            output.accept(applyHarvestItemCustomization(extra, harvestState));
+            output.accept(prepareHarvestItem(level, harvestPos, extra, harvestState));
         }
         collectJunimoHarvestSideProducts(level, harvestPos, harvestState, random,
                 fertilizerLevel, farmingLevel, output);
@@ -926,12 +935,12 @@ public abstract class StardewCropBlock extends Block {
         // 只有第一个产物带品质，其余 numToHarvest-1 为普通品质
         ItemStack harvestItem = getHarvestItem(quality);
         harvestItem.setCount(1);
-        harvestItem = applyHarvestItemCustomization(harvestItem, state);
+        harvestItem = prepareHarvestItem(level, pos, harvestItem, state);
         popResource(level, pos, harvestItem);
         if (numToHarvest > 1) {
             ItemStack extra = getHarvestItem(QualityHelper.NORMAL);
             extra.setCount(numToHarvest - 1);
-            popResource(level, pos, applyHarvestItemCustomization(extra, state));
+            popResource(level, pos, prepareHarvestItem(level, pos, extra, state));
         }
     }
 
@@ -1039,7 +1048,21 @@ public abstract class StardewCropBlock extends Block {
     /**
      * 子类可在此根据方块状态调整收获物（例如写入颜色变体）。
      */
+    protected ItemStack prepareHarvestItem(ServerLevel level, BlockPos pos, ItemStack stack, BlockState state) {
+        return applyHarvestItemCustomization(stack, state);
+    }
+
     protected ItemStack applyHarvestItemCustomization(ItemStack stack, BlockState state) {
+        var property = getColorVariantProperty();
+        if (property != null && state.hasProperty(property)) {
+            var palette = FlowerColorPalette.forItem(stack.getItem());
+            if (palette != null) {
+                int itemColor = palette.itemColor(state.getValue(property));
+                net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                        stack, tag -> tag.putInt("FlowerColor", itemColor));
+                setFlowerVariantModelData(stack, itemColor);
+            }
+        }
         return stack;
     }
 

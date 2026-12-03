@@ -1,6 +1,6 @@
+// Upstream-SHA256: e9733b3409a36228e480e866b48a6beb720ac0488a500d7a4b79b94b70c04d0b
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: ff4b6fc639f1a15ab84801cbc069ccdfc292da2ac1cca13e59e6c8f5da38927b
 
 import com.stardew.craft.api.v1.machine.StardewTimedProduction;
 import com.stardew.craft.api.v1.machine.StardewMachineCycleContext;
@@ -521,6 +521,11 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
         ItemStack result = product.copy();
         emitProductionEvent(
                 StardewProductionPhase.COLLECTED);
+        clearProduction();
+        return result;
+    }
+
+    protected final void clearProduction() {
         product = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         readyAtAbsMinute = -1;
@@ -528,7 +533,6 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
         readyEventEmittedAt = Long.MIN_VALUE;
         setChanged();
         syncToClient();
-        return result;
     }
 
     protected final void emitProductionEvent(

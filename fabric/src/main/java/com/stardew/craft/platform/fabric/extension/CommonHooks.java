@@ -22,4 +22,10 @@ public final class CommonHooks {
         // ItemPlacementMixin wraps this real native call with the same snapshot transaction.
         return context.getItemInHand().useOn(context);
     }
+
+    public static InteractionResult onInteractEntityAt(Player player, Entity target, net.minecraft.world.phys.Vec3 point,
+            net.minecraft.world.InteractionHand hand) {
+        return com.stardew.craft.platform.fabric.event.entity.player.EntityInteractionHooks.interactAt(
+                target, player, point, hand, () -> null);
+    }
 }

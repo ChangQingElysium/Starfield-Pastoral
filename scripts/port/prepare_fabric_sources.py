@@ -157,7 +157,7 @@ PACKAGE_MOVES["net.neoforged.neoforge.client.model.pipeline.QuadBakingVertexCons
     "com.stardew.craft.platform.fabric.client.model.QuadBakingVertexConsumer")
 PACKAGE_MOVES["net.neoforged.neoforge.client.event.ModelEvent"] = (
     "com.stardew.craft.platform.fabric.client.model.ModelEvent")
-for type_name in ("RenderTooltipEvent", "RegisterClientTooltipComponentFactoriesEvent", "RenderHandEvent", "RenderFrameEvent", "ViewportEvent"):
+for type_name in ("RenderNameTagEvent", "MovementInputUpdateEvent", "RenderHighlightEvent", "SelectMusicEvent", "RegisterClientCommandsEvent", "RenderTooltipEvent", "RegisterClientTooltipComponentFactoriesEvent", "RenderHandEvent", "RenderFrameEvent", "ViewportEvent"):
     PACKAGE_MOVES[f"net.neoforged.neoforge.client.event.{type_name}"] = (
         f"com.stardew.craft.platform.fabric.client.event.{type_name}")
 PACKAGE_MOVES["net.neoforged.neoforge.event.entity.player.ItemTooltipEvent"] = (
@@ -175,6 +175,9 @@ PACKAGE_MOVES["net.neoforged.neoforge.client.gui.VanillaGuiLayers"] = (
 NEOFORGE_REFERENCE = re.compile(r"\bnet\.neoforged(?:\.[A-Za-z_$][\w$]*)+")
 NON_CODE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')
 BARE_PERSISTENT_DATA_CALLERS = {
+    "com/stardew/craft/entity/monster/MineDuggyEntity.java",
+    "com/stardew/craft/entity/monster/MagmaSpriteEntity.java",
+    "com/stardew/craft/entity/monster/LavaLurkEntity.java",
     "com/stardew/craft/entity/monster/MineBigSlimeEntity.java",
     "com/stardew/craft/monster/StardewMonsterEntity.java",
 }
@@ -185,6 +188,8 @@ ITEM_ABILITY_PROVIDERS = {
     "com/stardew/craft/item/weapon/StardewClubItem.java": "StardewClubItem",
 }
 ITEM_ABILITY_CALLERS = {
+    "com/stardew/craft/gingerisland/HutWalnutTree.java",
+    "com/stardew/craft/block/tree/StrippablePalmBlock.java",
     "com/stardew/craft/tree/prefab/PrefabTreeChopHandler.java",
     "com/stardew/craft/mixin/FishingHookRendererLineOriginMixin.java",
     "com/stardew/craft/manager/ArtifactSpotDigService.java",
@@ -196,6 +201,7 @@ ITEM_ABILITY_CALLERS = {
     "com/stardew/craft/block/utility/TapperBlock.java",
 }
 TOOL_MODIFICATION_PROVIDERS = {
+    "com/stardew/craft/block/tree/StrippablePalmBlock.java": "StrippablePalmBlock",
     "com/stardew/craft/block/terrain/TerrainGrassBlock.java": "TerrainGrassBlock",
     "com/stardew/craft/block/terrain/TerrainDirtBlock.java": "TerrainDirtBlock",
     "com/stardew/craft/block/terrain/TerrainSandBlock.java": "TerrainSandBlock",
@@ -210,6 +216,13 @@ TOOL_MODIFICATION_CALLERS = set(TOOL_MODIFICATION_PROVIDERS) | {
         "TerrainFarmlandGameTests", "PlantingSoilGameTests")],
 }
 BLOCK_ENTITY_LOAD_CLASSES = {
+    "com/stardew/craft/communitycenter/block/YarnCabinetBlockEntity.java",
+    "com/stardew/craft/communitycenter/block/VaultSafeBlockEntity.java",
+    "com/stardew/craft/blockentity/JojaShelfBlockEntity.java",
+    "com/stardew/craft/blockentity/IslandHopperBlockEntity.java",
+    "com/stardew/craft/blockentity/FairStrengthTesterBlockEntity.java",
+    "com/stardew/craft/blockentity/JojaEntryBlockEntity.java",
+    "com/stardew/craft/communitycenter/block/CommunityBoilerBlockEntity.java",
     *["com/stardew/craft/blockentity/" + name + ".java" for name in (
         "ShippingBinBlockEntity", "GingerIslandGemPedestalBlockEntity", "WoodenChestBlockEntity",
         "DecorBlockEntity", "StoneChestBlockEntity", "MuseumExhibitStandBlockEntity",
@@ -226,6 +239,11 @@ DATA_MAP_CALLERS = {
     "com/stardew/craft/api/v1/agriculture/StardewAgricultureDataApi.java",
 }
 LIGHT_EMISSION_PROVIDERS = {
+    "com/stardew/craft/communitycenter/block/CommunityBulletinBoardBlock.java": "CommunityBulletinBoardBlock",
+    "com/stardew/craft/communitycenter/block/CommunityBoilerBlock.java": "CommunityBoilerBlock",
+    "com/stardew/craft/block/decor/FestoonPostBlock.java": "FestoonPostBlock",
+    "com/stardew/craft/communitycenter/block/CommunityFireplaceBlock.java": "CommunityFireplaceBlock",
+    "com/stardew/craft/gingerisland/CrystalCaveStatueBlock.java": "CrystalCaveStatueBlock",
     "com/stardew/craft/block/utility/ToggleableDecorLightBlock.java": "ToggleableDecorLightBlock",
     "com/stardew/craft/block/decor/ToggleableCeilingLightBlock.java": "ToggleableCeilingLightBlock",
     "com/stardew/craft/block/decor/ToggleableWallLightBlock.java": "ToggleableWallLightBlock",
@@ -413,6 +431,9 @@ for _name in ("CriticalHitEvent", "SweepAttackEvent"):
 PACKAGE_MOVES["net.neoforged.neoforge.event.level.ExplosionEvent"] = "com.stardew.craft.platform.fabric.event.level.ExplosionEvent"
 PACKAGE_MOVES["net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent"] = "com.stardew.craft.platform.fabric.event.entity.living.LivingEntityUseItemEvent"
 
+PACKAGE_MOVES["net.neoforged.neoforge.event.entity.player.PlayerContainerEvent"] = "com.stardew.craft.platform.fabric.event.PlayerContainerEvent"
+PACKAGE_MOVES["net.neoforged.neoforge.event.entity.item.ItemTossEvent"] = "com.stardew.craft.platform.fabric.event.entity.player.ItemTossEvent"
+PACKAGE_MOVES["net.neoforged.neoforge.event.PlayLevelSoundEvent"] = "com.stardew.craft.platform.fabric.event.PlayLevelSoundEvent"
 PACKAGE_MOVES["net.neoforged.neoforge.event.level.ChunkDataEvent"] = "com.stardew.craft.platform.fabric.event.level.ChunkDataEvent"
 
 PACKAGE_MOVES["net.neoforged.neoforge.common.Tags"] = "com.stardew.craft.platform.fabric.extension.Tags"
@@ -533,6 +554,8 @@ def convert_light_calls(source: str, relative: str) -> tuple[str, int]:
 
 def convert_block_behaviors(source: str, relative: str) -> tuple[str, int]:
     providers = {
+        "com/stardew/craft/block/decor/SpousePatioPotBlock.java": "SpousePatioPotBlock",
+        "com/stardew/craft/gingerisland/GingerIslandGemPedestalBlock.java": "GingerIslandGemPedestalBlock",
         "com/stardew/craft/block/mine/MineTimberSupportBlock.java": "MineTimberSupportBlock",
         "com/stardew/craft/block/decor/PlaygroundBlock.java": "PlaygroundBlock",
     }
@@ -770,8 +793,134 @@ def convert_model_calls(source: str, relative: str) -> tuple[str, int]:
     return source, count + len(edits)
 
 
+def convert_seasonal_attachment(source: str) -> str:
+    """Register the per-chunk and per-entity day markers with Fabric's persistent attachment API."""
+    start = source.index("    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS")
+    end = source.index(".build());", start) + len(".build());")
+    declaration = source[start:end]
+    marker = re.search(r"AttachmentType<Integer>> (\w+) =", declaration).group(1)
+    identifier = re.search(r'ATTACHMENTS.register\("([^"]+)"', declaration).group(1)
+    copy = ".copyOnDeath()" if ".copyOnDeath()" in declaration else ""
+    source = source[:start] + (
+        f"    public static final AttachmentType<Integer> {marker} = AttachmentRegistry.create(\n"
+        f'            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "{identifier}"),\n'
+        f"            builder -> builder.initializer(() -> 0).persistent(Codec.INT){copy});"
+    ) + source[end:]
+    source = source.replace("import net.neoforged.neoforge.attachment.AttachmentType;",
+                            "import net.fabricmc.fabric.api.attachment.v1.AttachmentType;\n"
+                            "import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;\n"
+                            "import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;")
+    source = re.sub(r"import net\.neoforged\.neoforge\.registries\.(?:DeferredHolder|DeferredRegister|NeoForgeRegistries);\n", "", source)
+    source = re.sub(rf"(\w+)\.getData\({marker}\)", rf"((AttachmentTarget) \1).getAttachedOrCreate({marker})", source)
+    return re.sub(rf"(\w+)\.setData\({marker},", rf"((AttachmentTarget) \1).setAttached({marker},", source)
+
+
 def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
     changes = {}
+    if relative in {"com/stardew/craft/weather/ecology/GreenRainVegetation.java",
+                    "com/stardew/craft/festival/desert/CalicoEggExpiry.java"}:
+        source = convert_seasonal_attachment(source)
+        changes["Fabric persistent seasonal markers"] = 1
+    source = source.replace("import net.neoforged.neoforge.client.event.*;",
+                            "import com.stardew.craft.platform.fabric.client.event.*;\n"
+                            "import com.stardew.craft.platform.fabric.event.ClientTickEvent;\n"
+                            "import com.stardew.craft.platform.fabric.client.model.ModelEvent;")
+    source = source.replace("import net.neoforged.neoforge.common.util.*;",
+                            "import com.stardew.craft.platform.fabric.gametest.*;")
+    source = source.replace("import net.neoforged.neoforge.client.extensions.common.*;",
+                            "import com.stardew.craft.platform.fabric.client.extension.*;")
+    source = re.sub(r"(?<![\w.])(?:net\.minecraft\.world\.entity\.player\.)?Player\.PERSISTED_NBT_TAG\b",
+                    "com.stardew.craft.platform.fabric.data.PersistentEntityDataStorage.PLAYER_PERSISTED_KEY", source)
+    source = source.replace("FMLPaths.CONFIGDIR.get()", "net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()")
+    source = source.replace("import net.neoforged.fml.loading.FMLPaths;", "")
+    source = source.replace("FMLLoader.isProduction()", "(!net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment())")
+    if "FMLLoader." not in source:
+        source = source.replace("import net.neoforged.fml.loading.FMLLoader;", "")
+    source = source.replace("event.getItemStack().canPerformAction(",
+                            "com.stardew.craft.platform.fabric.extension.ItemActions.canPerformAction(event.getItemStack(), ")
+    source = source.replace("context.getItemInHand().canPerformAction(",
+                            "com.stardew.craft.platform.fabric.extension.ItemActions.canPerformAction(context.getItemInHand(), ")
+    if relative.endswith(("/GreenRainVegetation.java", "/GreenRainGameTests.java")):
+        source = re.sub(r"chunk\.(hasData|removeData|setData)\((BLOOM_DAY|stamp)",
+                        lambda m: "((net.fabricmc.fabric.api.attachment.v1.AttachmentTarget) chunk)." +
+                        {"hasData":"hasAttached","removeData":"removeAttached","setData":"setAttached"}[m[1]] + "(" + m[2], source)
+    if relative.endswith("/GingerIslandGemPedestalBlock.java"):
+        source = source.replace("super.getExplosionResistance(state, level, pos, explosion)", "super.getExplosionResistance()")
+    if relative.endswith("/CalicoEggs.java"):
+        source = source.replace("contents.getSlots() > 0", "!contents.equals(net.minecraft.world.item.component.ItemContainerContents.EMPTY)")
+    if relative.endswith("/SpawnEntityCommand.java"):
+        source = source.replace("level.registryAccess().holderOrThrow(", "level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.FROG_VARIANT).getHolderOrThrow(")
+    # A method-level environment annotation leaves synthetic lambda bodies on the common
+    # class. Keep these screen callbacks together so dedicated servers can link the codecs.
+    screen_handlers = {
+        "com/stardew/craft/animal/runtime/LivestockShopPayload.java": "client",
+        "com/stardew/craft/network/payload/OpenMarnieMenuPayload.java": "handleClient",
+        "com/stardew/craft/network/payload/ShopWithNotePayload.java": "show",
+    }
+    if relative in screen_handlers:
+        name = screen_handlers[relative]
+        boundary = re.search(r"(?m)^    @(?:net\.neoforged\.api\.distmarker\.)?OnlyIn\([^\n]+\)\s*\n    private static void " + name + r"\(", source)
+        if boundary is None or f"() -> {name}(payload)" not in source:
+            raise ValueError("Review physical client payload boundary: " + relative)
+        common = source[:boundary.start()].replace(f"() -> {name}(payload)", f"() -> Client.{name}(payload)")
+        helpers = source[boundary.start():].rstrip().removesuffix("}").rstrip()
+        source = (common + "    @net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)\n"
+                  "    private static final class Client {\n"
+                  + "\n".join("    " + line if line else "" for line in helpers.splitlines()) + "\n    }\n}\n")
+        changes["Physical client screen callbacks"] = 1
+    if relative.endswith("/RoyalSerpentEntity.java"):
+        source = source.replace("extends MineSerpentEntity {", "extends MineSerpentEntity implements com.stardew.craft.platform.fabric.entity.MultipartParent {")
+        source = source.replace("extends PartEntity<RoyalSerpentEntity>", "extends com.stardew.craft.platform.fabric.entity.MultipartChild<RoyalSerpentEntity>")
+    if relative.endswith("/BedDecorBlock.java"):
+        source = source.replace("extends MapDecorStaticBlock {", "extends MapDecorStaticBlock implements com.stardew.craft.platform.fabric.event.sleep.CustomBed {")
+    if relative.endswith("/PlayerFurnitureGameTests.java"):
+        source = re.sub(r"(level\.getBlockState\(pillow\)|ModBlocks\.CHILD_BED\.get\(\)\.defaultBlockState\(\))\.isBed\(", r"com.stardew.craft.platform.fabric.event.sleep.CustomBed.allows(\1, ", source)
+    if relative.endswith("/SeasonalBuildingLeavesGameTests.java"):
+        source = source.replace("state.getFlammability(level,pos,Direction.UP)", "((net.minecraft.world.level.block.FireBlock) net.minecraft.world.level.block.Blocks.FIRE).getBurnOdds(state)")
+    if relative.endswith("/StationeryBlock.java"):
+        source = source.replace("extends Block {", "extends Block implements com.stardew.craft.platform.fabric.extension.FireProperties {")
+    if relative.endswith("/ModBlocks.java"):
+        source = source.replace(".lootFrom(() -> net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)", ".dropsLike(net.minecraft.world.level.block.Blocks.BLACK_CONCRETE)")
+        source = source.replace("fire.setFlammable(SEASONAL_BLOSSOM_LEAVES",
+                                "com.stardew.craft.platform.fabric.extension.FireProperties.register(fire, DESK_STATIONERY.get());\n"
+                                "                fire.setFlammable(SEASONAL_BLOSSOM_LEAVES")
+    if relative.endswith("/CommunityFishTankRenderer.java"):
+        source = source.replace("import net.minecraft.client.renderer.blockentity.*;", "import net.minecraft.client.renderer.blockentity.*;\nimport net.minecraft.client.renderer.blockentity.BlockEntityRenderer;")
+    if relative.endswith("/PennyBedroomPacking.java"):
+        source = source.replace("Entity::isAddedToLevel","com.stardew.craft.platform.fabric.entity.EntityPresence::isAdded")
+    if relative.endswith("/FairFestivalService.java"):
+        source = source.replace("fairAnimal.isAddedToLevel()", "com.stardew.craft.platform.fabric.entity.EntityPresence.isAdded(fairAnimal)")
+    if relative.endswith("/CalicoEggExpiry.java"):
+        source = source.replace("horse.getInventory()", "horse.inventory")
+    if relative.endswith(("/SpringForestGoldPot.java", "/QiSkullEndurance.java", "/QiGemPickup.java", "/WalnutDebris.java")):
+        source = re.sub(r"(coin|entity|gem|item)\.getTarget\(\)", r"\1.target", source)
+    if relative.endswith("/EastJungleWeeds.java"):
+        source = source.replace("weed.getPersistentData()", "((com.stardew.craft.platform.fabric.blockentity.BlockData) weed).stardewcraft$data()")
+    if relative.endswith("/ItemPickupEventHandler.java"):
+        source = source.replace("event.getEntity().getPersistentData()", "com.stardew.craft.platform.fabric.data.PersistentEntityData.get(event.getEntity())")
+    if "ServerPayloadContext" in source:
+        source = source.replace("import net.neoforged.neoforge.network.handling.ServerPayloadContext;", "")
+        source = re.sub(r"new (?:net\.neoforged\.neoforge\.network\.handling\.)?ServerPayloadContext\((\w+\.connection),\s*\w+\.type\(\)\.id\(\)\)", r"com.stardew.craft.platform.fabric.network.FabricNetwork.serverboundContext(\1)", source)
+    if relative.endswith("/BananaShrineGameTests.java"):
+        source = source.replace("EVENT_BUS.addListener(listener)", "EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, listener)")
+    if relative.endswith("/GuiProofCommands.java"):
+        source = source.replace("net.minecraft.commands.CommandSourceStack", "net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource")
+        source = source.replace("net.minecraft.commands.Commands", "net.fabricmc.fabric.api.client.command.v2.ClientCommandManager")
+        source = re.sub(r"\bCommandSourceStack\b", "FabricClientCommandSource", source)
+        source = re.sub(r"\bCommands\.", "ClientCommandManager.", source).replace(".sendSystemMessage(", ".sendFeedback(")
+    if relative.endswith("/SdvTextBox.java"):
+        source = source.replace("setTextShadow(false);", "this.setTextShadow(false);")
+    if relative.endswith("/ItemPickupEventHandler.java"):
+        source = source.replace("event.getItemEntity().getPersistentData()", "com.stardew.craft.platform.fabric.data.PersistentEntityData.get(event.getItemEntity())")
+    if relative.endswith("/WalnutDebris.java"):
+        source = source.replace("item.getMaxHeightFluidType().isAir()", "(!item.isInWater() && !item.isInLava())")
+    if relative.endswith("/VaultSafeGameTests.java"):
+        source = source.replace("net.minecraft.world.MenuProvider provider,java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer", "net.minecraft.world.MenuProvider provider")
+    if relative.endswith("/PaintbrushItem.java"):
+        source = source.replace("implements ", "implements com.stardew.craft.platform.fabric.event.entity.player.ItemUseFirstProvider, ", 1)
+    if relative.endswith("/TownDoorRuntime.java"):
+        for owner in ("CabinDoorViews", "AbandonedJojaMart"):
+            source = source.replace(f"addListener({owner}::chunkSent)", f"addListener(com.stardew.craft.platform.fabric.event.level.ChunkWatchEvent.Sent.class, {owner}::chunkSent)")
     for original, replacement in PACKAGE_MOVES.items():
         pattern = r"\b" + r"\s*\.\s*".join(re.escape(segment) for segment in original.split(".")) + r"\b"
         source, count = re.subn(pattern, replacement, source)
@@ -1048,8 +1197,8 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         if count != 1:
             raise ValueError("Review the changed ConnectedTopQuads sprite opacity")
         changes["TextureAtlasSprite.nativeFrameOpacity"] = count
-    if relative.startswith("com/stardew/craft/client/model/"):
-        source, count = re.subn(r"\bModelResourceLocation\.standalone\(",
+    if "ModelResourceLocation.standalone(" in source:
+        source, count = re.subn(r"\b(?:net\.minecraft\.client\.resources\.model\.)?ModelResourceLocation\.standalone\(",
                 "com.stardew.craft.platform.fabric.client.model.BakedModels.standalone(", source)
         if count:
             changes["ModelResourceLocation.explicitStandaloneVariant"] = count

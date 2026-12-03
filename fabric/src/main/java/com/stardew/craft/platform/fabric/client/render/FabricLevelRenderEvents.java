@@ -1,9 +1,10 @@
 package com.stardew.craft.platform.fabric.client.render;
 
-import com.stardew.craft.platform.fabric.client.event.RenderLevelStageEvent;
-import com.stardew.craft.platform.fabric.client.event.RenderLevelStageEvent.Stage;
-import com.stardew.craft.platform.fabric.event.IEventBus;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.stardew.craft.platform.fabric.client.event.RenderHighlightEvent;
+import com.stardew.craft.platform.fabric.client.event.RenderLevelStageEvent.Stage;
+import com.stardew.craft.platform.fabric.client.event.RenderLevelStageEvent;
+import com.stardew.craft.platform.fabric.event.IEventBus;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.world.phys.BlockHitResult;
 import org.joml.Matrix4f;
 
 /** Per-invocation native frame data; Fabric callbacks retain their original draw-stage boundaries. */
@@ -26,6 +28,8 @@ public final class FabricLevelRenderEvents {
         Objects.requireNonNull(bus, "bus");
         if (installedBus == bus) return;
         if (installedBus != null) throw new IllegalStateException("Level render events already have an installed bus");
+        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, target) ->
+                !(target instanceof BlockHitResult block) || !bus.post(new RenderHighlightEvent.Block(block)).isCanceled());
         WorldRenderEvents.AFTER_ENTITIES.register(context -> postNativeStage(Stage.AFTER_ENTITIES, context.worldRenderer()));
         WorldRenderEvents.END.register(context -> postNativeStage(Stage.AFTER_LEVEL, context.worldRenderer()));
         installedBus = bus;

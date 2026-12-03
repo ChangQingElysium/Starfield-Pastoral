@@ -2,6 +2,7 @@ package com.stardew.craft.farm;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.stardew.craft.item.cosmetic.StartingClothing;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -21,7 +22,8 @@ class FarmJoinLifecycleTest {
 
     @Test void stoppingAnIntegratedServerDoesNotCarryRequestsIntoAnotherLanWorld() throws Exception {
         UUID applicant = UUID.randomUUID();
-        pending().put(applicant, new FarmJoinManager.JoinRequest(applicant, "Old", UUID.randomUUID(), 120000));
+        pending().put(applicant, new FarmJoinManager.JoinRequest(applicant, "Old", UUID.randomUUID(), 120000,
+                StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS));
         assertTrue(FarmJoinManager.hasPending(applicant));
         FarmJoinManager.onServerStopped(null);
         assertFalse(FarmJoinManager.hasPending(applicant)); assertNull(FarmJoinManager.getPending(applicant));
@@ -32,8 +34,10 @@ class FarmJoinLifecycleTest {
         field(PlayerList.class, "playersByUUID").set(players, new HashMap<>());
         server.setPlayerList(players); field(MinecraftServer.class, "tickCount").setInt(server, 6020);
         UUID expired = UUID.randomUUID(), current = UUID.randomUUID();
-        pending().put(expired, new FarmJoinManager.JoinRequest(expired, "Expired", UUID.randomUUID(), 0));
-        pending().put(current, new FarmJoinManager.JoinRequest(current, "Current", UUID.randomUUID(), 20));
+        pending().put(expired, new FarmJoinManager.JoinRequest(expired, "Expired", UUID.randomUUID(), 0,
+                StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS));
+        pending().put(current, new FarmJoinManager.JoinRequest(current, "Current", UUID.randomUUID(), 20,
+                StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS));
         FarmJoinManager.tick(new com.stardew.craft.platform.fabric.event.ServerTickEvent.Post(() -> true, server));
         assertFalse(FarmJoinManager.hasPending(expired)); assertTrue(FarmJoinManager.hasPending(current));
     }

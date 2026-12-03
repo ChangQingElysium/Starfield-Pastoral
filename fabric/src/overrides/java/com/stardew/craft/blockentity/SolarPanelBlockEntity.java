@@ -1,6 +1,6 @@
+// Upstream-SHA256: a4dcee323003cdbc95d5977fd6599b4628a58a0a2c8330e64315e38cb7417eec
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: fb234a283afe0c2685519b0f9229022edeea73c19cfd57a4c53f6b300eefbe4e
 
 import com.stardew.craft.production.MachineProductionData;
 import com.stardew.craft.time.StardewTimeManager;
@@ -150,11 +150,13 @@ public class SolarPanelBlockEntity extends BlockEntity implements UtilityAutomat
 
     @SuppressWarnings("null")
     private boolean computePaused(Level level, BlockPos pos) {
+        boolean raining = level instanceof net.minecraft.server.level.ServerLevel server
+                ? com.stardew.craft.weather.WeatherManager.isRaining(server, pos)
+                : com.stardew.craft.weather.WeatherManager.isRaining(level);
         BlockState state = getBlockState();
         if (!state.hasProperty(com.stardew.craft.block.utility.SolarPanelBlock.FACING)) {
             BlockPos above = pos.above();
             boolean openSky = level.canSeeSky(above);
-            boolean raining = com.stardew.craft.weather.WeatherManager.isRaining(level);
             return !openSky || raining;
         }
 
@@ -164,7 +166,6 @@ public class SolarPanelBlockEntity extends BlockEntity implements UtilityAutomat
         BlockPos extAbove = extPos.above();
 
         boolean openSky = level.canSeeSky(mainAbove) && level.canSeeSky(extAbove);
-        boolean raining = com.stardew.craft.weather.WeatherManager.isRaining(level);
         return !openSky || raining;
     }
 

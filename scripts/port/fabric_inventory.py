@@ -22,6 +22,7 @@ NATIVE_COMPILER_INPUTS = (
     "assets-src/furniture/sebastian_computer/sebastian_computer.bbmodel",
     "tools/art/compile_native_npc.py", "tools/art/compile_sebastian_computer.py",
     "tools/art/npc_texture_atlas.py", "tools/art/npc_joint_skin.py",
+    "tools/art/npc_armature_mesh.py", "tools/art/npc_face_layers.py",
     "requirements-build.txt",
 )
 CATEGORIES = {
@@ -85,6 +86,22 @@ def portable_files(root, relative):
 def native_model_inputs(root):
     paths = {root / relative for relative in NATIVE_COMPILER_INPUTS if (root / relative).is_file()}
     source = root / "assets-src/npc"
+    manifest = source / "models.json"
+    if manifest.is_file():
+        if not manifest.resolve().is_relative_to(root):
+            raise ValueError("Native model manifest points outside --root")
+        for variant, directory in json.loads(manifest.read_text()).items():
+            # The native compiler also accepts source directories outside assets-src/npc.
+            model_directory = (source / directory).resolve()
+            if not model_directory.is_relative_to(root):
+                raise ValueError(f"Native model directory points outside --root: {directory}")
+            for name in (f"{variant}.bbmodel", f"{variant}.motion.json",
+                         f"{variant.removesuffix('_winter')}.motion.json", "motion.json"):
+                candidate = model_directory / name
+                if not candidate.resolve().is_relative_to(root):
+                    raise ValueError(f"Native model input points outside --root: {name}")
+                if candidate.is_file():
+                    paths.add(candidate)
     for path in portable_files(root, "assets-src/npc"):
         # This matches native-resources.gradle's declared input allowlist.
         if (path == source / "models.json" or path.suffix == ".bbmodel"

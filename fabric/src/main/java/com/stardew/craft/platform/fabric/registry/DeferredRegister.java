@@ -34,6 +34,13 @@ public class DeferredRegister<T> {
     private final Map<ResourceLocation, Entry<T, ?>> entries = new LinkedHashMap<>();
     private final Collection<DeferredHolder<T, ? extends T>> holders = new LinkedHashSet<>();
     private final Collection<DeferredHolder<T, ? extends T>> holdersView = Collections.unmodifiableCollection(holders);
+    private final Map<ResourceLocation, ResourceLocation> aliases = new LinkedHashMap<>();
+
+    public synchronized void addAlias(ResourceLocation oldId, ResourceLocation newId) {
+        if (state != State.COLLECTING) throw new IllegalStateException("Registry already bootstrapped");
+        aliases.put(oldId, newId);
+    }
+
     private State state = State.COLLECTING;
     private Throwable failure;
     private IEventBus boundBus;
@@ -129,6 +136,10 @@ public class DeferredRegister<T> {
         state = State.REGISTERING;
         try {
             for (Entry<T, ?> entry : entries.values()) entry.register(registry);
+            if (!aliases.isEmpty()) {
+                var nativeRegistry = (net.fabricmc.fabric.api.event.registry.FabricRegistry) registry;
+                aliases.forEach(nativeRegistry::addAlias);
+            }
             state = State.REGISTERED;
         } catch (RuntimeException | Error exception) {
             failure = exception;

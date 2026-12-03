@@ -21,4 +21,8 @@ public abstract class ChunkDataEvent extends ChunkEvent {
         }
         public ChunkType getType() { return type; }
     }
+
+    public static final class Save extends ChunkDataEvent {
+        public Save(ChunkAccess chunk, LevelAccessor level, CompoundTag data) { super(chunk, level, data); }
+    }
 }

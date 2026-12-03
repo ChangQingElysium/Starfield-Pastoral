@@ -50,9 +50,15 @@ def main():
     root = Path(__file__).resolve().parents[1]
     reports = root / "fabric/build/reports/release-smoke"
     reports.mkdir(parents=True, exist_ok=True)
-    # Every invocation owns a fresh directory; never reset a developer's server world.
-    run = Path(tempfile.mkdtemp(prefix="world-", dir=reports))
-    config = reports / (run.name + "-config")
+    # The two boots share this world. Logs and verification results outlive the isolated server.
+    with tempfile.TemporaryDirectory(prefix="fabric-smoke-") as temporary:
+        run_smoke(root, reports, Path(temporary))
+
+
+def run_smoke(root, reports, temporary):
+    run = temporary / "server"
+    run.mkdir()
+    config = temporary / "config"
     config.mkdir()
     port, rcon = free_port(), free_port()
     while rcon == port:
@@ -116,7 +122,7 @@ def main():
                     except subprocess.TimeoutExpired:
                         os.killpg(process.pid, signal.SIGKILL)
                         process.wait()
-    (reports / "summary.json").write_text(json.dumps({"world": str(run), "results": results}, indent=2) + "\n")
+    (reports / "summary.json").write_text(json.dumps({"results": results}, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-// Upstream-SHA256: 2569ad6e3638a7a75c940155bf5e42bff5d99307edaa3bc073361496d25bd44b
+// Upstream-SHA256: 6cb7fd6a0e7c3de9ed4abbd4f0b7479e665a85951aa7eef3d3d4f613ef0a4d57
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
@@ -77,10 +77,19 @@ public record OpenDesertFestivalQuestionPayload(
 
         private static void handleClient(OpenDesertFestivalQuestionPayload payload) {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            if (mc.player == null || mc.level == null || payload.responses().isEmpty()) {
+            if (mc.player == null || mc.level == null) {
                 return;
             }
 
+            if ("cook_start".equals(payload.context()) || "cactus_intro".equals(payload.context())
+                    || "cactus_collect".equals(payload.context()) || "race_prize".equals(payload.context()) || "race_status".equals(payload.context())) {
+                mc.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
+                        List.of(parseComponent(payload.questionJson(), mc))).withAfterClose(() ->
+                        PacketDistributor.sendToServer(new DesertFestivalQuestionResponsePayload(
+                                payload.context(), payload.questionIndex(), "ready"))));
+                return;
+            }
+            if (payload.responses().isEmpty()) return;
             Runnable openQuestion = () -> {
                 Component question = parseComponent(payload.questionJson(), mc);
                 List<Component> labels = new ArrayList<>(payload.responses().size());
@@ -102,6 +111,18 @@ public record OpenDesertFestivalQuestionPayload(
             };
 
             if (payload.preDialogueKey() != null && !payload.preDialogueKey().isBlank()) {
+                if (payload.context().equals("shady_offer")) {
+                    String key = payload.preDialogueKey();
+                    mc.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(List.of(
+                            Component.translatable(key), Component.translatable(key + "_2"), Component.translatable(key + "_3")))
+                            .withAfterClose(openQuestion));
+                    return;
+                }
+                if (payload.context().equals("cactus") || payload.context().equals("scholar")) {
+                    mc.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
+                            List.of(Component.translatable(payload.preDialogueKey()))).withAfterClose(openQuestion));
+                    return;
+                }
                 String speaker = switch (payload.context()) {
                     case "scholar", "scholar_intro" -> "scholar";
                     case "warper" -> "warper";

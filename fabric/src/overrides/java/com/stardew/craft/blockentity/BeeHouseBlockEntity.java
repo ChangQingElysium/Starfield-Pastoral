@@ -1,6 +1,6 @@
+// Upstream-SHA256: f8e88abb8ea929ab4472547726d5157b41450a5ff39c4497f1f121ec75b8a5f4
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: 49dabc1859b94325b7c9ce8ef25ca3ebe1c15007e5f7240d98192f55db03458a
 
 import com.stardew.craft.production.MachineProductionData;
 import com.stardew.craft.block.ModBlocks;
@@ -339,7 +339,7 @@ public class BeeHouseBlockEntity extends TimedProductionBlockEntity
 			return false;
 		}
 		StardewTimeManager tm = StardewTimeManager.get();
-		return tm.getCurrentSeason() != 3;
+		return com.stardew.craft.gingerisland.IslandClimate.seasonAt(level, pos, tm.getCurrentSeason()) != 3;
 	}
 
 

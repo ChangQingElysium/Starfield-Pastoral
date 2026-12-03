@@ -72,8 +72,10 @@ public final class FabricModelEvents {
     }
 
     void registerGeometryLoaders(Map<ResourceLocation, IGeometryLoader<?>> loaders) {
-        new ModelEvent.RegisterGeometryLoaders(loaders).register(CompositeGeometry.LOADER_ID, CompositeGeometry.LOADER);
-        bus.post(new ModelEvent.RegisterGeometryLoaders(loaders));
+        var registration = new ModelEvent.RegisterGeometryLoaders(loaders);
+        registration.register(CompositeGeometry.LOADER_ID, CompositeGeometry.LOADER);
+        registration.register(SeparateTransformsGeometry.ID, SeparateTransformsGeometry.LOADER);
+        bus.post(registration);
     }
 
     void modifyBakingResult(Map<ModelResourceLocation, BakedModel> models,

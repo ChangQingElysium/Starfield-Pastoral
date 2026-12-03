@@ -14,6 +14,8 @@ import com.stardew.craft.platform.fabric.client.event.RegisterParticleProvidersE
 import com.stardew.craft.platform.fabric.client.render.FabricGuiRenderEvents;
 import com.stardew.craft.platform.fabric.client.render.FabricLevelRenderEvents;
 import com.stardew.craft.platform.fabric.datamap.client.FabricDataMapClient;
+import com.stardew.craft.platform.fabric.entity.MultipartIndex;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import com.stardew.craft.platform.fabric.event.FabricEvents;
 import com.stardew.craft.platform.fabric.event.client.FabricClientEvents;
 import com.stardew.craft.platform.fabric.fluid.client.FishPondFluidRendering;
@@ -30,6 +32,8 @@ public final class StardewCraftFabricClient implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         StardewCraftFabric.requireInitialized();
+        ClientEntityEvents.ENTITY_LOAD.register(MultipartIndex::add);
+        ClientEntityEvents.ENTITY_UNLOAD.register(MultipartIndex::remove);
         com.stardew.craft.platform.fabric.client.widget.SlotHighlights.install(com.stardew.craft.client.gui.common.StardewInventoryGui::renderSlotHighlight);
         com.stardew.craft.platform.fabric.client.event.registration.FabricRenderRegistrations.install(FabricEvents.MOD);
         com.stardew.craft.platform.fabric.client.event.registration.FabricSystemChatEvents.install(FabricEvents.GAME);
@@ -63,6 +67,9 @@ public final class StardewCraftFabricClient implements ClientModInitializer {
         FabricDataMapClient.install();
         FabricClientEvents.install();
         FabricClientPlayerEvents.install(FabricEvents.GAME);
+        net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT.register(
+                (dispatcher, registries) -> FabricEvents.GAME.post(
+                        new com.stardew.craft.platform.fabric.client.event.RegisterClientCommandsEvent(dispatcher)));
         FabricLevelRenderEvents.install(FabricEvents.GAME);
         FabricGuiRenderEvents.install(FabricEvents.GAME);
         com.stardew.craft.platform.fabric.client.render.FabricGuiLayers.install(FabricEvents.GAME);

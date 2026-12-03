@@ -1,6 +1,6 @@
+// Upstream-SHA256: 0a309f00565cb5356da095690c08e17e1025a7bbeccbc88398f300b11fa23dc8
 package com.stardew.craft.manager;
 
-// Upstream-SHA256: a8ec26ac54ae08e1b3c14d328158fc4cdb43d168b03a55d388816194afb541bd
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.agriculture.StardewCropRuntimeAdapter;
@@ -97,6 +97,8 @@ public class CropGrowthManager extends SavedData {
         public boolean lastDailyWatered;
         public int lastGiantDay = -1;
         public UUID planterUuid;
+        public UUID qiFarm;
+        public int qiOrderDay;
 
         public CropGrowthState() {
             this(0, 0, false, null);
@@ -292,7 +294,8 @@ public class CropGrowthManager extends SavedData {
                 if (growth.lastDailyDay > day) continue;
                 if (growth.lastDailyDay < day) {
                     // Preserve the existing offline watering policy; pass the actual historical date.
-                    boolean wet = offline || crop.soilPositions().stream().anyMatch(soil -> level.hasChunkAt(soil)
+                    boolean wet = offline || com.stardew.craft.gingerisland.IslandWeather.fieldRainOn(level, pos.below(), day - 1)
+                            || crop.soilPositions().stream().anyMatch(soil -> level.hasChunkAt(soil)
                             && level.getBlockState(soil).getBlock() instanceof FarmBlock
                             && level.getBlockState(soil).getValue(FarmBlock.MOISTURE) > 0);
                     var result = StardewCropRuntimeRegistry.growOneDay(level, pos, wet, offline, day, season);
@@ -404,6 +407,9 @@ public class CropGrowthManager extends SavedData {
          for (long key : chunkKeys) {
              int cx = net.minecraft.world.level.ChunkPos.getX(key);
              int cz = net.minecraft.world.level.ChunkPos.getZ(key);
+             BlockPos fieldRoot = com.stardew.craft.gingerisland.IslandFarmField.rootInChunk(level, key);
+             if (fieldRoot != null && !com.stardew.craft.farm.FarmDailyProcessHelper.shouldProcessPosition(level, fieldRoot, 0)
+                     && !level.hasChunk(cx, cz)) continue;
              net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunk(cx, cz, false);
              if (chunk != null) {
                  chunksToProcess.add(chunk);
@@ -412,6 +418,8 @@ public class CropGrowthManager extends SavedData {
 
          // 3. 遍历并干燥
          for (net.minecraft.world.level.chunk.LevelChunk chunk : chunksToProcess) {
+            BlockPos fieldRoot = com.stardew.craft.gingerisland.IslandFarmField.rootInChunk(level, chunk.getPos().toLong());
+            boolean inactiveField = fieldRoot != null && !com.stardew.craft.farm.FarmDailyProcessHelper.shouldProcessPosition(level, fieldRoot, 0);
             net.minecraft.world.level.chunk.LevelChunkSection[] sections = chunk.getSections();
             for (int i = 0; i < sections.length; i++) {
                 net.minecraft.world.level.chunk.LevelChunkSection section = sections[i];
@@ -436,10 +444,13 @@ public class CropGrowthManager extends SavedData {
                                 // SDV parity: 非农场区域的耕地过夜恢复为泥土
                                 // 仅当上方没有作物 / forage 时才恢复（有作物或采集物说明是合法种植区，可保土）
                                 // 温室内部豁免 — 温室是合法种植区域
+                                if (inactiveField && com.stardew.craft.gingerisland.IslandFarmField.soil(level, realPos)) continue;
                                 boolean permanentContainer = state.getBlock()
                                         instanceof com.stardew.craft.block.utility.GardenPotBlock;
+                                boolean publicSoil = !com.stardew.craft.gingerisland.IslandFarmField.soil(level, realPos)
+                                        && com.stardew.craft.core.FarmAreaResolver.isInStardewButNotFarm(level, realPos);
                                 if (!permanentContainer
-                                    && com.stardew.craft.core.FarmAreaResolver.isInStardewButNotFarm(level, realPos)
+                                    && publicSoil
                                     && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, realPos)) {
                                     BlockState above = level.getBlockState(realPos.above());
                                     if (!isSoilProtectingBlock(level, realPos.above(), above)) {
@@ -455,7 +466,7 @@ public class CropGrowthManager extends SavedData {
                                 // SDV GameLocation.GetDirtDecayChance: Farm/IslandWest → 0.1
                                 // 温室 0%（已在上面豁免），有作物 / forage 不衰退
                                 if (!permanentContainer
-                                    && !com.stardew.craft.core.FarmAreaResolver.isInStardewButNotFarm(level, realPos)
+                                    && !publicSoil
                                     && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, realPos)) {
                                     BlockState above = level.getBlockState(realPos.above());
                                     if (!isSoilProtectingBlock(level, realPos.above(), above)
@@ -475,6 +486,11 @@ public class CropGrowthManager extends SavedData {
                                         instanceof com.stardew.craft.block.crop.RiceCropBlock
                                         && com.stardew.craft.block.crop.RiceCropBlock
                                         .keepPaddySoilWatered(level, cropPos)) {
+                                    continue;
+                                }
+                                if (com.stardew.craft.gingerisland.IslandWeather.fieldRainOn(level, realPos,
+                                        com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay())) {
+                                    if (moisture < 7) level.setBlock(realPos, state.setValue(FarmBlock.MOISTURE, 7), 2);
                                     continue;
                                 }
                                 if (moisture > 0) {
@@ -537,6 +553,10 @@ public class CropGrowthManager extends SavedData {
                 if (state.planterUuid != null) {
                     posTag.putUUID("PlanterUuid", state.planterUuid);
                 }
+                if (state.qiFarm != null) {
+                    posTag.putUUID("QiFarm", state.qiFarm);
+                    posTag.putInt("QiOrderDay", state.qiOrderDay);
+                }
             }
 
             list.add(posTag);
@@ -575,6 +595,10 @@ public class CropGrowthManager extends SavedData {
                 growth.lastDailyDay = posTag.contains("LastDailyDay") ? posTag.getInt("LastDailyDay") : -1;
                 growth.lastDailyWatered = posTag.getBoolean("LastDailyWatered");
                 growth.lastGiantDay = posTag.contains("LastGiantDay") ? posTag.getInt("LastGiantDay") : -1;
+                if (posTag.hasUUID("QiFarm")) {
+                    growth.qiFarm = posTag.getUUID("QiFarm");
+                    growth.qiOrderDay = posTag.getInt("QiOrderDay");
+                }
                 manager.cropStates.put(gp, growth);
             }
         }

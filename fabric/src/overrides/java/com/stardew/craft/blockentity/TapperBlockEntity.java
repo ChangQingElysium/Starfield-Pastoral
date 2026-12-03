@@ -1,8 +1,12 @@
+// Upstream-SHA256: c37967909d43e9b28d2b55c23c645083e024f853e25ff6f272855ec92e791b45
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: c431ffc67be4b6532f957050732e2b0767e7687e56ed1f6264e3731bcd5e9684
 
 import com.stardew.craft.production.MachineProductionData;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.item.ModItems;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
 import com.stardew.craft.api.v1.internal.tree.StardewTreeRuntimeRegistry;
 import com.stardew.craft.api.v1.tree.StardewTreeRuntimeAdapter;
 import com.stardew.craft.api.v1.tree.StardewTreeState;
@@ -46,6 +50,7 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 
 
 	private String treeId;
+	private long lastSeasonalDay = Long.MIN_VALUE;
 
 	public record RemainingTime(int days, int hours, int minutes) {}
 
@@ -65,7 +70,19 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 			}
 			return;
 		}
-		boolean newReady = be.refreshReady();
+		if ((WildTrees.MUSHROOM.id().equals(be.treeId) || WildTrees.GREEN_12.id().equals(be.treeId)) && be.lastSeasonalDay != getCurrentDayIndex()) {
+            be.lastSeasonalDay = getCurrentDayIndex();
+            if (be.supportSeason() == 3 && !be.product.isEmpty()) {
+                be.product = ItemStack.EMPTY;
+                be.readyAtAbsMinute = -1;
+                be.ready = false;
+                be.setChanged();
+                be.syncToClient();
+            } else if (be.product.isEmpty()) {
+                be.startCycleIfEmpty();
+            }
+        }
+        boolean newReady = be.refreshReady();
 		if (newReady != be.ready) {
 			be.ready = newReady;
 			be.setChanged();
@@ -147,6 +164,10 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 
 	@SuppressWarnings("null")
 	public void startCycleIfEmpty(String treeId) {
+        startCycleIfEmpty(treeId, ItemStack.EMPTY);
+    }
+
+    private void startCycleIfEmpty(String treeId, ItemStack previous) {
 		if (!product.isEmpty()) {
 			return;
 		}
@@ -161,12 +182,17 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 			return;
 		}
 
-		var cycle = MachineProductionData.cycle("tapper", supportDef.id());
+		this.treeId = supportDef.id();
+        if (supportDef == WildTrees.GREEN_12 && supportSeason() == 3) {
+            setChanged();
+            return;
+        }
+        var cycle = supportDef == WildTrees.MUSHROOM ? mushroomCycle(previous)
+                : MachineProductionData.cycle("tapper", supportDef.id());
 		if (cycle == null) {
+            setChanged();
 			return;
 		}
-
-		this.treeId = supportDef.id();
 		product = cycle.createOutput(level.random);
 		readyAtAbsMinute = deadline(cycle);
 		ready = false;
@@ -174,7 +200,35 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 		syncToClient();
 	}
 
-	public void startCycleIfEmpty() {
+	private int supportSeason() {
+        return IslandClimate.seasonAt(level, currentSupportPosition(), StardewTimeManager.get().getCurrentSeason());
+    }
+
+    /** WildTrees[7].TapItems uses the first matching row, including on days 10 and 20. */
+    private MachineProductionData.Cycle mushroomCycle(ItemStack previous) {
+        int season = supportSeason();
+        if (season == 3) return null;
+        boolean fall = season == 2;
+        int day = StardewTimeManager.get().getCurrentDay();
+        var common = ModItems.COMMON_MUSHROOM.get();
+        var red = ModItems.RED_MUSHROOM.get();
+        var purple = ModItems.PURPLE_MUSHROOM.get();
+        Item output;
+        int mornings = fall ? 1 : 2;
+        if (previous.isEmpty()) {
+            output = fall ? red : common;
+        } else if (previous.is(purple)) {
+            output = red;
+            mornings = 1;
+        } else if (day == 10 || day == 20) {
+            output = purple;
+        } else {
+            output = fall ? previous.getItem() : common;
+        }
+        return new MachineProductionData.Cycle(BuiltInRegistries.ITEM.getKey(output), 1, 1, mornings, true);
+    }
+
+    public void startCycleIfEmpty() {
 		WildTrees.Def supportDef = currentValidSupportDef();
 		if (supportDef != null) {
 			startCycleIfEmpty(supportDef.id());
@@ -239,8 +293,9 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 		ready = false;
 		setChanged();
 		syncToClient();
-		// Immediately start next cycle.
-		startCycleIfEmpty();
+		// Mushroom production selects the next row using the harvested item.
+        if (WildTrees.MUSHROOM.id().equals(treeId)) startCycleIfEmpty(treeId, out);
+        else startCycleIfEmpty();
 		return out;
 	}
 
