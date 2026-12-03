@@ -1,0 +1,48 @@
+{
+  "intent": "成年女性，原版 Polite/Neutral；日常利落、双臂靠近身体，躯干柔和反向协调，肩前辫限制颈部角度。",
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.809690625,
+  "attentionRig": {
+    "hipHeight": 12,
+    "soleY": 0,
+    "toeDepth": 2,
+    "halfStance": 1.82,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 8,
+    "pitch": 5
+  },
+  "worldScenery": [
+    "kitchen_sink",
+    "chair_support",
+    "bed_support"
+  ],
+  "requiredClips": [
+    "animation.jodi.idle",
+    "animation.jodi.blink",
+    "animation.jodi.walk",
+    "animation.jodi.dishes",
+    "animation.jodi.exercise",
+    "animation.jodi.sit_down",
+    "animation.jodi.sleep",
+    "animation.jodi.jellies_kneel"
+  ],
+  "overlayBones": {
+    "animation.jodi.blink": [
+      "lid_left",
+      "lid_right"
+    ]
+  }
+}

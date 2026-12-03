@@ -1,19 +1,31 @@
 {
   "legacy_id": "DesertFestival_Jodi",
   "owner_npc": "jodi",
-  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
+  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.shop_jodi",
   "entries": [
+    {
+      "item": "stardewcraft:wallpaper_morewalls_4",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20
+    },
     {
       "item": "stardewcraft:crispy_bass",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
-      "trade_item_count": 25
+      "trade_item_count": 25,
+      "purchase_stack": 3
     },
     {
       "item": "stardewcraft:mixed_seeds",
       "stock": 25,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 5
+    },
+    {
+      "item": "stardewcraft:mixed_flower_seeds",
+      "stock": 50,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 2
     }
   ],
   "accepted_sell_types": []

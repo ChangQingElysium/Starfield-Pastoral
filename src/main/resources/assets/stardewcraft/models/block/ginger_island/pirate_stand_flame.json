@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "fire": "stardewcraft:block/ginger_island/pirate_stand_flame",
+    "particle": "stardewcraft:block/decor/common/floor_lamp_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        7,
+        8
+      ],
+      "to": [
+        11.5,
+        13.5,
+        8
+      ],
+      "shade": false,
+      "light_emission": 13,
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            2,
+            14,
+            13
+          ],
+          "texture": "#fire"
+        },
+        "south": {
+          "uv": [
+            2,
+            2,
+            14,
+            13
+          ],
+          "texture": "#fire"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        7,
+        4.5
+      ],
+      "to": [
+        8,
+        13.5,
+        11.5
+      ],
+      "shade": false,
+      "light_emission": 13,
+      "faces": {
+        "west": {
+          "uv": [
+            2,
+            2,
+            14,
+            13
+          ],
+          "texture": "#fire"
+        },
+        "east": {
+          "uv": [
+            2,
+            2,
+            14,
+            13
+          ],
+          "texture": "#fire"
+        }
+      }
+    }
+  ]
+}

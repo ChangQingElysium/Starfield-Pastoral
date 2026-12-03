@@ -1,0 +1,56 @@
+{
+  "restored": [
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_board_restored",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "ruined": [
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_board_ruined",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_heading",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    }
+  ],
+  "task": [
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_board_ruined",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_heading",
+      "offset": [
+        0,
+        16,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/community_center/cc_bulletin_marker",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

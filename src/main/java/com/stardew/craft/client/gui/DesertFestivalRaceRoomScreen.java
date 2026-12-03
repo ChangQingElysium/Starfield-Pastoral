@@ -1,187 +1,207 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
+import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
 import com.stardew.craft.network.payload.DesertFestivalRaceActionPayload;
 import com.stardew.craft.network.payload.DesertFestivalRaceSnapshot;
+import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
-import java.util.List;
-
+/**
+ * One betting room: dialogue box with the room as a SpriteText scroll title, a LoadGameMenu slot per
+ * racer (racer sprite at scale 1, pool and projected odds). The picked racer keeps a wheat slot with
+ * the Billboard "today" box and the "Picked" label so the choice reads at a glance. The bet amount uses
+ * the OptionsPlusMinus arrows (177,345 / 184,345); actions are OptionsButtons.
+ */
 @SuppressWarnings("null")
-public class DesertFestivalRaceRoomScreen extends Screen implements DesertFestivalRaceSnapshotScreen {
+public class DesertFestivalRaceRoomScreen extends SdvFarmMenuScreen implements DesertFestivalRaceSnapshotScreen {
+    private static final int WIDTH = 420;
+    private static final SdvFarmArt.Sprite MINUS = new SdvFarmArt.Sprite(StardewGuiUtil.CURSORS,
+            StardewGuiUtil.CURSORS_WIDTH, StardewGuiUtil.CURSORS_HEIGHT, 177, 345, 7, 8, 7, 8);
+    private static final SdvFarmArt.Sprite PLUS = new SdvFarmArt.Sprite(StardewGuiUtil.CURSORS,
+            StardewGuiUtil.CURSORS_WIDTH, StardewGuiUtil.CURSORS_HEIGHT, 184, 345, 7, 8, 7, 8);
     private DesertFestivalRaceSnapshot snapshot;
-    private final List<DesertFestivalRaceUi.ButtonHitbox> hitboxes = new ArrayList<>();
     private final String roomId;
     private int selectedRacer = -1;
     private int betAmount = 1;
 
     public DesertFestivalRaceRoomScreen(DesertFestivalRaceSnapshot snapshot, String roomId) {
-        super(Component.translatable("stardewcraft.desert_festival.race.room_detail"));
+        super(Component.translatable("stardewcraft.desert_festival.race.room_detail"), null);
         this.snapshot = snapshot;
         this.roomId = roomId;
-        if (!snapshot.racers().isEmpty()) {
-            selectedRacer = snapshot.racers().get(0).racerIndex();
-        }
+        if (!snapshot.racers().isEmpty()) selectedRacer = snapshot.racers().get(0).racerIndex();
     }
 
     @Override
     public void updateSnapshot(DesertFestivalRaceSnapshot snapshot) {
         this.snapshot = snapshot;
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
-
-    @Override
-    public void renderBackground(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        DesertFestivalRaceUi.backdrop(graphics, width, height);
-    }
-
-    @Override
-    public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        hitboxes.clear();
-        super.render(graphics, mouseX, mouseY, partialTick);
-        DesertFestivalRaceSnapshot.RoomEntry room = room();
-        DesertFestivalRaceUi.Layout layout = DesertFestivalRaceUi.layout(width, height, 560, 344);
-        DesertFestivalRaceUi.panel(graphics, layout.x(), layout.y(), layout.w(), layout.h());
-        Component title = room == null ? Component.translatable("stardewcraft.desert_festival.race.room_missing")
-            : Component.literal(room.roomId() + "  " + room.hostName());
-        DesertFestivalRaceUi.menuTitle(graphics, font, title, layout.x(), layout.y(), layout.w());
-        if (room == null) {
-            addButton(graphics, mouseX, mouseY, layout, 32, 310, 496, 24, "back", Component.translatable("gui.back"), true);
-            return;
-        }
-        DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.room_pool", room.totalPool()), layout.x(32), layout.y(42), layout.w(104), layout.h(12), DesertFestivalRaceUi.GOLD, false, 0.68f);
-        DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.room_bettors", room.bettorCount()), layout.x(144), layout.y(42), layout.w(104), layout.h(12), DesertFestivalRaceUi.DARK_TEXT, false, 0.68f);
-        DesertFestivalRaceUi.drawFitted(graphics, font, room.open()
-            ? Component.translatable("stardewcraft.desert_festival.race.room_open")
-            : Component.translatable("stardewcraft.desert_festival.race.room_locked"), layout.x(468), layout.y(42), layout.w(66), layout.h(12), room.open() ? 0xFF2F6F30 : 0xFF71410F, false, 0.68f);
-        DesertFestivalRaceUi.drawCentered(graphics, font, Component.translatable("stardewcraft.desert_festival.race.room_bet_help"),
-            layout.x(32), layout.y(58), layout.w(496), layout.h(12), DesertFestivalRaceUi.DARK_TEXT, false);
-
-        int cardY = 76;
-        for (DesertFestivalRaceSnapshot.RacerEntry racer : snapshot.racers()) {
-            int pool = poolFor(room, racer.racerIndex());
-            int odds = oddsFor(room, racer.racerIndex());
-            renderRacerCard(graphics, mouseX, mouseY, layout, 28, cardY, 504, 42, racer, pool, odds, room.playerRacer() == racer.racerIndex());
-            cardY += 48;
-        }
-
-        int stepY = cardY + 8;
-        DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.bet_amount"), layout.x(36), layout.y(stepY + 6), layout.w(54), layout.h(12), DesertFestivalRaceUi.GOLD, false, 0.68f);
-        addButton(graphics, mouseX, mouseY, layout, 84, stepY, 28, 24, "amount_down", Component.literal("-"), true);
-        DesertFestivalRaceUi.drawCentered(graphics, font, Component.literal(String.valueOf(betAmount)), layout.x(116), layout.y(stepY), layout.w(38), layout.h(24), DesertFestivalRaceUi.DARK_TEXT, false);
-        addButton(graphics, mouseX, mouseY, layout, 158, stepY, 28, 24, "amount_up", Component.literal("+"), true);
-        boolean canBet = room.open() && room.playerAmount() <= 0 && snapshot.canGuess();
-        addButton(graphics, mouseX, mouseY, layout, 210, stepY, 128, 24, "bet", Component.translatable("stardewcraft.desert_festival.race.bet"), canBet);
-        addButton(graphics, mouseX, mouseY, layout, 354, stepY, 112, 24, "watch", Component.translatable("stardewcraft.desert_festival.race.watch"), true);
-        if (room.host()) {
-            addButton(graphics, mouseX, mouseY, layout, 34, stepY + 34, 144, 24, "lock_room", Component.translatable("stardewcraft.desert_festival.race.lock"), room.open());
-            addButton(graphics, mouseX, mouseY, layout, 194, stepY + 34, 164, 24, "start_room", Component.translatable("stardewcraft.desert_festival.race.start"), snapshot.canGuess());
-        }
-        if (DesertFestivalRaceUi.roomRewardPending(room)) {
-            DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.room_reward", room.playerPayout()), layout.x(402), layout.y(stepY + 40), layout.w(130), layout.h(12), DesertFestivalRaceUi.GOLD, false, 0.68f);
-        }
-        addButton(graphics, mouseX, mouseY, layout, 192, 310, 176, 24, "claim", Component.translatable("stardewcraft.desert_festival.race.claim"), DesertFestivalRaceUi.roomRewardPending(room));
-        addButton(graphics, mouseX, mouseY, layout, 426, 310, 104, 24, "back", Component.translatable("gui.back"), true);
-    }
-
-    private void renderRacerCard(GuiGraphics graphics, int mouseX, int mouseY, DesertFestivalRaceUi.Layout layout,
-                                 int x, int y, int w, int h, DesertFestivalRaceSnapshot.RacerEntry racer, int pool, int odds, boolean mine) {
-        boolean selected = selectedRacer == racer.racerIndex();
-        DesertFestivalRaceUi.ButtonHitbox hitbox = DesertFestivalRaceUi.hitbox(layout, x, y, w, h, "select", racer.racerIndex(), 0, roomId);
-        DesertFestivalRaceUi.menuRow(graphics, font, mouseX, mouseY,
-            hitbox, Component.empty(), true, selected);
-        int iconSize = Math.min(layout.w(32), hitbox.h() - layout.h(10));
-        DesertFestivalRaceUi.drawRacerIconSize(graphics, racer.racerIndex(), hitbox.x() + layout.w(12), hitbox.y() + hitbox.h() / 2 - iconSize / 2, iconSize);
-        Component name = DesertFestivalRaceUi.racerName(racer.racerIndex());
-        DesertFestivalRaceUi.drawFitted(graphics, font, name, hitbox.x() + layout.w(54), hitbox.y() + layout.h(8), layout.w(210), layout.h(26), DesertFestivalRaceUi.DARK_TEXT, false, 0.68f);
-        DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.room_pool", pool), hitbox.x() + hitbox.w() - layout.w(196), hitbox.y() + layout.h(8), layout.w(86), layout.h(14), DesertFestivalRaceUi.GOLD, false, 0.68f);
-        DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.odds", odds <= 0 ? "--" : "x" + odds), hitbox.x() + hitbox.w() - layout.w(104), hitbox.y() + layout.h(8), layout.w(84), layout.h(14), DesertFestivalRaceUi.DARK_TEXT, false, 0.68f);
-        if (mine) {
-            DesertFestivalRaceUi.drawFitted(graphics, font, Component.translatable("stardewcraft.desert_festival.race.my_mark"), hitbox.x() + hitbox.w() - layout.w(104), hitbox.y() + layout.h(25), layout.w(84), layout.h(12), DesertFestivalRaceUi.GOLD, false, 0.68f);
-        }
-        hitboxes.add(hitbox);
+        if (minecraft != null) relayout();
     }
 
     private DesertFestivalRaceSnapshot.RoomEntry room() {
-        for (DesertFestivalRaceSnapshot.RoomEntry room : snapshot.rooms()) {
+        for (DesertFestivalRaceSnapshot.RoomEntry room : snapshot.rooms())
             if (room.roomId().equals(roomId)) return room;
-        }
         return null;
     }
 
-    private int poolFor(DesertFestivalRaceSnapshot.RoomEntry room, int racerIndex) {
-        for (DesertFestivalRaceSnapshot.OddsEntry odds : room.odds()) {
-            if (odds.racerIndex() == racerIndex) return odds.pool();
-        }
-        return 0;
+    private Component heading(DesertFestivalRaceSnapshot.RoomEntry room) {
+        return room == null ? Component.translatable("stardewcraft.desert_festival.race.room_missing")
+                : Component.literal(room.roomId() + "  " + room.hostName());
     }
 
-    private int oddsFor(DesertFestivalRaceSnapshot.RoomEntry room, int racerIndex) {
-        for (DesertFestivalRaceSnapshot.OddsEntry odds : room.odds()) {
-            if (odds.racerIndex() == racerIndex) return odds.projectedPayout();
-        }
-        return 0;
+    private Component help() {
+        return Component.translatable("stardewcraft.desert_festival.race.room_bet_help");
     }
 
-    private void addButton(GuiGraphics graphics, int mouseX, int mouseY, DesertFestivalRaceUi.Layout layout,
-                           int x, int y, int w, int h, String action, Component label, boolean enabled) {
-        DesertFestivalRaceUi.ButtonHitbox hitbox = DesertFestivalRaceUi.hitbox(layout, x, y, w, h, action, selectedRacer, betAmount, roomId);
-        DesertFestivalRaceUi.button(graphics, font, mouseX, mouseY, hitbox, label, enabled);
-        if (enabled) hitboxes.add(hitbox);
+    private int rowH() {
+        return Math.max(20, lineHeight() + 8);
+    }
+
+    private int helpH() {
+        return Math.min(2 * lineHeight(), wrappedHeight(help(), WIDTH - 32));
+    }
+
+    private int racersY() {
+        return y + 14 + lineHeight() + 4 + helpH() + 4;
+    }
+
+    private int controlsY() {
+        return racersY() + Math.max(1, snapshot.racers().size()) * rowH() + 4;
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        for (DesertFestivalRaceUi.ButtonHitbox hitbox : hitboxes) {
-            if (!hitbox.contains((int) mouseX, (int) mouseY)) continue;
-            switch (hitbox.action()) {
-                case "select" -> {
-                    DesertFestivalRaceUi.playButton();
-                    selectedRacer = hitbox.racerIndex();
-                }
-                case "amount_down" -> {
-                    DesertFestivalRaceUi.playButton();
-                    betAmount = Math.max(1, betAmount - 1);
-                }
-                case "amount_up" -> {
-                    DesertFestivalRaceUi.playButton();
-                    betAmount = Math.min(999, betAmount + 1);
-                }
-                case "bet" -> {
-                    DesertFestivalRaceUi.play(com.stardew.craft.sound.ModSounds.COIN);
-                    PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload(hitbox.action(), selectedRacer, betAmount, roomId));
-                }
-                case "lock_room", "start_room" -> {
-                    DesertFestivalRaceUi.play(com.stardew.craft.sound.ModSounds.BIG_SELECT);
-                    PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload(hitbox.action(), selectedRacer, betAmount, roomId));
-                }
-                case "claim" -> {
-                    DesertFestivalRaceUi.play(com.stardew.craft.sound.ModSounds.REWARD);
-                    PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload("claim", -1, 0, ""));
-                }
-                case "watch" -> {
-                    DesertFestivalRaceUi.playButton();
-                    Minecraft.getInstance().setScreen(new DesertFestivalRaceWatchScreen(snapshot));
-                }
-                case "back" -> {
-                    DesertFestivalRaceUi.playBack();
-                    Minecraft.getInstance().setScreen(new DesertFestivalRaceRoomListScreen(snapshot));
-                }
-                default -> {
-                }
-            }
-            return true;
+    protected int preferredWidth() {
+        return WIDTH;
+    }
+
+    @Override
+    protected int preferredHeight() {
+        if (room() == null) return 14 + lineHeight() * 2 + 12 + 16 + 14;
+        return controlsY() - y + 18 + 20 + 14;
+    }
+
+    @Override
+    protected int marginY() {
+        return 22;
+    }
+
+    @Override
+    protected void layout() {
+        var room = room();
+        int rx = x + 14, rw = w - 28;
+        if (room == null) {
+            textButton(Component.translatable("gui.back"), x + w - 14 - 100, y + h - 30, 100, 16, this::onClose);
+            return;
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        int ry = racersY();
+        for (DesertFestivalRaceSnapshot.RacerEntry racer : snapshot.racers()) {
+            int index = racer.racerIndex(), rowY = ry;
+            tile(DesertFestivalRaceUi.racerName(index), rx, rowY, rw, rowH() - 2, () -> {
+                selectedRacer = index;
+            }, (g, b) -> paintRacer(g, room, index, b.getX(), b.getY(), b.getWidth(), b.getHeight(), b.isHovered()));
+            ry += rowH();
+        }
+        // Row 1: bet amount, bet, watch.
+        int cy = controlsY(), gap = 6;
+        Component amountLabel = Component.translatable("stardewcraft.desert_festival.race.bet_amount");
+        int lw = Math.min(90, font.width(amountLabel)), ax = rx + lw + 6;
+        iconButton(Component.literal("-"), ax, cy + 4, MINUS, () -> { betAmount = Math.max(1, betAmount - 1); relayout(); }).active = betAmount > 1;
+        iconButton(Component.literal("+"), ax + 44, cy + 4, PLUS, () -> { betAmount = Math.min(999, betAmount + 1); relayout(); }).active = betAmount < 999;
+        int bx = ax + 58, bw = (rx + rw - bx - gap) / 2;
+        boolean canBet = room.open() && room.playerAmount() <= 0 && snapshot.canGuess() && "PRE_RACE".equals(snapshot.raceState());
+        var bet = textButton(Component.translatable("stardewcraft.desert_festival.race.bet"), bx, cy, bw, 16, () -> {
+            DesertFestivalRaceUi.play(ModSounds.COIN);
+            PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload("bet", selectedRacer, betAmount, roomId));
+        });
+        bet.active = canBet && selectedRacer >= 0;
+        disabledReason(bet, Component.translatable(room.playerAmount() > 0 ? "stardewcraft.desert_festival.race.bet_already"
+                : "stardewcraft.desert_festival.race.bet_closed"));
+        textButton(Component.translatable("stardewcraft.desert_festival.race.watch"), bx + bw + gap, cy, rx + rw - bx - bw - gap, 16,
+                () -> Minecraft.getInstance().setScreen(new DesertFestivalRaceWatchScreen(snapshot)));
+        // Row 2: host controls, claim, back.
+        int cy2 = cy + 20, cols = room.host() ? 4 : 2, cw = (rw - gap * (cols - 1)) / cols, cx = rx;
+        if (room.host()) {
+            var lock = textButton(Component.translatable("stardewcraft.desert_festival.race.lock"), cx, cy2, cw, 16, () -> host("lock_room"));
+            lock.active = room.open();
+            cx += cw + gap;
+            var start = textButton(Component.translatable("stardewcraft.desert_festival.race.start"), cx, cy2, cw, 16, () -> host("start_room"));
+            start.active = !room.settled() && snapshot.canGuess() && "PRE_RACE".equals(snapshot.raceState());
+            disabledReason(start, Component.translatable("stardewcraft.desert_festival.race.bet_closed_short"));
+            cx += cw + gap;
+        }
+        var claim = textButton(Component.translatable("stardewcraft.desert_festival.race.claim"), cx, cy2, cw, 16, () -> {
+            DesertFestivalRaceUi.play(ModSounds.REWARD);
+            PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload("claim", -1, 0, ""));
+        });
+        claim.active = DesertFestivalRaceUi.roomRewardPending(room);
+        disabledReason(claim, Component.translatable("stardewcraft.desert_festival.race.claim_desc"));
+        cx += cw + gap;
+        textButton(Component.translatable("gui.back"), cx, cy2, rx + rw - cx, 16, this::onClose);
+    }
+
+    private void host(String action) {
+        DesertFestivalRaceUi.play(ModSounds.BIG_SELECT);
+        PacketDistributor.sendToServer(new DesertFestivalRaceActionPayload(action, selectedRacer, betAmount, roomId));
+    }
+
+    private void paintRacer(GuiGraphics g, DesertFestivalRaceSnapshot.RoomEntry room, int index, int rx, int ry, int rw, int rh,
+                            boolean hovered) {
+        boolean selected = selectedRacer == index, mine = room.playerRacer() == index;
+        SdvMenuParts.slot(g, rx, ry, rw, rh, selected || hovered);
+        if (selected) SdvMenuParts.today(g, rx + 1, ry + 1, rw - 2, rh - 2, 1);
+        enableBlend();
+        DesertFestivalRaceUi.drawRacerIcon(g, index, rx + 6, ry + (rh - 16) / 2, 1);
+        int ty = ry + (rh - lineHeight()) / 2 + 1;
+        int pool = 0, odds = 0;
+        for (DesertFestivalRaceSnapshot.OddsEntry entry : room.odds()) {
+            if (entry.racerIndex() == index) {
+                pool = entry.pool();
+                odds = entry.projectedPayout();
+            }
+        }
+        int col3 = rx + rw - 8 - 60, col2 = col3 - 8 - 90, col1 = col2 - 8 - 70;
+        Component badge = mine ? Component.translatable("stardewcraft.desert_festival.race.my_mark")
+                : selected ? Component.translatable("stardewcraft.desert_festival.race.selected_badge") : null;
+        label(g, DesertFestivalRaceUi.racerName(index), rx + 28, ty, col1 - rx - 32, TEXT);
+        if (badge != null) label(g, badge, col1, ty, 70, mine ? GREEN : RED);
+        label(g, Component.translatable("stardewcraft.desert_festival.race.room_pool", pool), col2, ty, 90, MUTED);
+        label(g, Component.translatable("stardewcraft.desert_festival.race.odds", odds <= 0 ? "--" : "x" + odds), col3, ty, 60, TEXT);
+    }
+
+    @Override
+    protected void paint(GuiGraphics g) {
+        var room = room();
+        SdvFarmArt.dialogueBox(g, x, y, w, h);
+        SdvFarmArt.scrollTitleCentered(g, heading(room), x + w / 2, y - 20, w);
+        if (room == null) {
+            paragraph(g, Component.translatable("stardewcraft.desert_festival.race.room_missing"), x + 16, y + 16, w - 32, y + h - 34, TEXT);
+            return;
+        }
+        int ty = y + 14, tx = x + 16, cw = (w - 32) / 3;
+        label(g, Component.translatable("stardewcraft.desert_festival.race.room_pool", room.totalPool()), tx, ty, cw - 4, TEXT);
+        label(g, Component.translatable("stardewcraft.desert_festival.race.room_bettors", room.bettorCount()), tx + cw, ty, cw - 4, TEXT);
+        Component state = Component.translatable("stardewcraft.desert_festival.race.room_" + (room.open() ? "open" : "locked"));
+        if (room.playerAmount() > 0)
+            state = Component.translatable("stardewcraft.desert_festival.race.my_bet", room.playerAmount());
+        else if (DesertFestivalRaceUi.roomRewardPending(room))
+            state = Component.translatable("stardewcraft.desert_festival.race.room_reward", room.playerPayout());
+        label(g, state, tx + cw * 2, ty, cw, room.open() ? GREEN : MUTED);
+        paragraph(g, help(), tx, ty + lineHeight() + 4, w - 32, ty + lineHeight() + 4 + helpH(), MUTED);
+        // Bet amount between the OptionsPlusMinus arrows.
+        int rx = x + 14, cy = controlsY();
+        Component amountLabel = Component.translatable("stardewcraft.desert_festival.race.bet_amount");
+        int lw = Math.min(90, font.width(amountLabel)), ax = rx + lw + 6;
+        label(g, amountLabel, rx + 2, cy + 4, lw, TEXT);
+        String amount = String.valueOf(betAmount);
+        SdvFarmArt.text(g, Component.literal(amount), ax + 8 + (36 - font.width(amount)) / 2, cy + 4, TEXT);
+    }
+
+    @Override
+    public void onClose() {
+        DesertFestivalRaceUi.playBack();
+        Minecraft.getInstance().setScreen(new DesertFestivalRaceRoomListScreen(snapshot));
     }
 }

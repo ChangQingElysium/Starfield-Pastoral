@@ -5,6 +5,10 @@ import com.mojang.math.Axis;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.LuckyPurpleShortsBlock;
 import com.stardew.craft.blockentity.LuckyPurpleShortsBlockEntity;
+import com.stardew.craft.StardewCraft;
+import com.stardew.craft.client.ClientPlayerDataCache;
+import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.event.LuckyPurpleShortsWorldEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -19,11 +23,30 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import javax.annotation.Nonnull;
 
+@EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 @SuppressWarnings("deprecation")
 public class LuckyPurpleShortsBlockEntityRenderer implements BlockEntityRenderer<LuckyPurpleShortsBlockEntity> {
     public LuckyPurpleShortsBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+    }
+
+    @SubscribeEvent
+    public static void hideCollectedRanchShorts(ClientTickEvent.Post event) {
+        var level = Minecraft.getInstance().level;
+        var pos = LuckyPurpleShortsWorldEvents.MARNIE_SHORTS_POS;
+        // A vanilla interaction acknowledgement or chunk resend can restore the shared block after the personal air update.
+        if (level != null && level.dimension() == ModDimensions.STARDEW_VALLEY && level.hasChunkAt(pos)
+                && ClientPlayerDataCache.hasMailFlag(LuckyPurpleShortsWorldEvents.MARNIE_PICKED_FLAG)
+                && level.getBlockState(pos).is(ModBlocks.LUCKY_PURPLE_SHORTS.get())) {
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
     }
 
     @Override

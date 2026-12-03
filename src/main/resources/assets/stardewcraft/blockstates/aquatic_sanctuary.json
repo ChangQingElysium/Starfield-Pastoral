@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/aquatic_sanctuary"
+    }
+  }
+}

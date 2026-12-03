@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "minecraft:block/block",
+    "loader": "neoforge:composite",
+    "render_type": "minecraft:cutout",
+    "textures": {
+      "particle": "stardewcraft:block/cinema/long_cactus/pot_particle"
+    },
+    "children": {
+      "0": {
+        "parent": "stardewcraft:block/cinema/long_cactus/0",
+        "transform": {
+          "translation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "1": {
+        "parent": "stardewcraft:block/cinema/long_cactus/1",
+        "transform": {
+          "translation": [
+            0,
+            1,
+            0
+          ]
+        }
+      },
+      "2": {
+        "parent": "stardewcraft:block/cinema/long_cactus/2",
+        "transform": {
+          "translation": [
+            0,
+            2,
+            0
+          ]
+        }
+      }
+    },
+    "display": {
+      "gui": {
+        "rotation": [
+          24,
+          35,
+          0
+        ],
+        "translation": [
+          0,
+          -5,
+          0
+        ],
+        "scale": [
+          0.37,
+          0.37,
+          0.37
+        ]
+      },
+      "ground": {
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      },
+      "firstperson_righthand": {
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "thirdperson_righthand": {
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      },
+      "fixed": {
+        "scale": [
+          0.32,
+          0.32,
+          0.32
+        ]
+      },
+      "head": {
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "firstperson_lefthand": {
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "thirdperson_lefthand": {
+        "scale": [
+          0.35,
+          0.35,
+          0.35
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/long_cactus"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/cinema/long_cactus/pot_particle"
+  },
+  "gui_light": "front"
+}

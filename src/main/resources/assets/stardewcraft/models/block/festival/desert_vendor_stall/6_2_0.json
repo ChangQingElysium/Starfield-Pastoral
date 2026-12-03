@@ -1,0 +1,130 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/wood_particle"
+  },
+  "elements": [
+    {
+      "name": "东前立柱",
+      "from": [
+        6.0,
+        0.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        16.0,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.125,
+            5.75,
+            13.28125,
+            6.25
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.3125,
+            5.75,
+            13.46875,
+            6.25
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            5.75,
+            13.65625,
+            6.25
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            13.6875,
+            5.75,
+            13.84375,
+            6.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "东前铜束39",
+      "from": [
+        5.0,
+        7.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        9.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.6875,
+            7.28125,
+            1.90625,
+            7.34375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.9375,
+            7.28125,
+            2.15625,
+            7.34375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.1875,
+            7.28125,
+            2.40625,
+            7.34375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.4375,
+            7.28125,
+            2.65625,
+            7.34375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.6875,
+            7.28125,
+            2.90625,
+            7.5
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.9375,
+            7.28125,
+            3.15625,
+            7.5
+          ]
+        }
+      }
+    }
+  ]
+}

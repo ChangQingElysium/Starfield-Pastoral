@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.mine.MineObjectTint;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.item.tool.StardewAxeItem;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -26,22 +28,27 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.ItemAbilities;
 
 /** SDV objects 294/295. Placement and clearing only; farm generation is a separate system. */
-public final class FarmTwigBlock extends Block {
+public final class FarmTwigBlock extends Block implements MineObjectTint {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 1);
+    public static final BooleanProperty FOREST = BooleanProperty.create("mine_forest");
     private final VoxelShape[][] shapes = new VoxelShape[2][4];
 
     public FarmTwigBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(VARIANT, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(VARIANT, 0).setValue(FOREST, false));
     }
+
+    @Override public boolean hasMineTint(BlockState state) { return state.getValue(FOREST); }
+
+    @Override public int mineColor(BlockState state, BlockPos pos) { return hasMineTint(state) ? 0xffaa8c9b : -1; }
 
     public static boolean isAxe(ItemStack stack) {
         return stack.canPerformAction(ItemAbilities.AXE_DIG);
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, VARIANT);
+        builder.add(FACING, VARIANT, FOREST);
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {

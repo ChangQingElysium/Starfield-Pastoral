@@ -1,0 +1,85 @@
+{
+  "variants": {
+    "facing=north,part=main,style=0": {
+      "model": "stardewcraft:event/leah/painting/marnie_classic"
+    },
+    "facing=north,part=extension,style=0": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=east,part=main,style=0": {
+      "model": "stardewcraft:event/leah/painting/marnie_classic",
+      "y": 90
+    },
+    "facing=east,part=extension,style=0": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=south,part=main,style=0": {
+      "model": "stardewcraft:event/leah/painting/marnie_classic",
+      "y": 180
+    },
+    "facing=south,part=extension,style=0": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=west,part=main,style=0": {
+      "model": "stardewcraft:event/leah/painting/marnie_classic",
+      "y": 270
+    },
+    "facing=west,part=extension,style=0": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=north,part=main,style=1": {
+      "model": "stardewcraft:event/leah/painting/marnie_pop"
+    },
+    "facing=north,part=extension,style=1": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=east,part=main,style=1": {
+      "model": "stardewcraft:event/leah/painting/marnie_pop",
+      "y": 90
+    },
+    "facing=east,part=extension,style=1": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=south,part=main,style=1": {
+      "model": "stardewcraft:event/leah/painting/marnie_pop",
+      "y": 180
+    },
+    "facing=south,part=extension,style=1": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=west,part=main,style=1": {
+      "model": "stardewcraft:event/leah/painting/marnie_pop",
+      "y": 270
+    },
+    "facing=west,part=extension,style=1": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=north,part=main,style=2": {
+      "model": "stardewcraft:event/leah/painting/marnie_modern"
+    },
+    "facing=north,part=extension,style=2": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=east,part=main,style=2": {
+      "model": "stardewcraft:event/leah/painting/marnie_modern",
+      "y": 90
+    },
+    "facing=east,part=extension,style=2": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=south,part=main,style=2": {
+      "model": "stardewcraft:event/leah/painting/marnie_modern",
+      "y": 180
+    },
+    "facing=south,part=extension,style=2": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    },
+    "facing=west,part=main,style=2": {
+      "model": "stardewcraft:event/leah/painting/marnie_modern",
+      "y": 270
+    },
+    "facing=west,part=extension,style=2": {
+      "model": "stardewcraft:event/leah/painting/extension"
+    }
+  }
+}

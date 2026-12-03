@@ -25,6 +25,7 @@ public record BundlePartialRetrievePayload(
 
     public static final int MODE_RETURN_ALL = 0;
     public static final int MODE_RETURN_ONE = 1;
+    public static final int MODE_RETURN_TO_HAND = 2;
 
     public static final Type<BundlePartialRetrievePayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "bundle_partial_retrieve")
@@ -47,10 +48,11 @@ public record BundlePartialRetrievePayload(
             if (!(context.player() instanceof ServerPlayer sp)) return;
             if (!(sp.containerMenu instanceof BundleMenu menu)) return;
 
+            if (menu.getPartialBundleId() != payload.bundleId) return;
             if (payload.mode == MODE_RETURN_ONE) {
                 menu.retrieveOneFromPartial(sp, payload.bundleId);
-            } else {
-                menu.returnAllPartials(sp, false);
+            } else if (payload.mode == MODE_RETURN_TO_HAND || payload.mode == MODE_RETURN_ALL) {
+                menu.returnAllPartials(sp, payload.mode == MODE_RETURN_TO_HAND);
             }
             sp.containerMenu.broadcastChanges();
         });

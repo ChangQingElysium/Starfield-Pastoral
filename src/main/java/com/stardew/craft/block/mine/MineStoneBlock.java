@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Source-mapped ground stones. Models extend into supporting soil; interaction never does. */
 @SuppressWarnings("null")
-public final class MineStoneBlock extends Block {
+public class MineStoneBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     // The original generator assigns different health to the same appearance in different areas.
     public static final IntegerProperty STONE_HEALTH = IntegerProperty.create("stone_health", 1, 25);

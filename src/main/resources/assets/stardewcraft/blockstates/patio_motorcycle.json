@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "part=body": {
+      "model": "stardewcraft:cutscene/sebastian_motorcycle"
+    },
+    "part=front": {
+      "model": "stardewcraft:block/patio_motorcycle_extension"
+    },
+    "part=rear": {
+      "model": "stardewcraft:block/patio_motorcycle_extension"
+    },
+    "part=handlebar": {
+      "model": "stardewcraft:block/patio_motorcycle_extension"
+    },
+    "part=lamp": {
+      "model": "stardewcraft:block/patio_motorcycle_extension"
+    }
+  }
+}

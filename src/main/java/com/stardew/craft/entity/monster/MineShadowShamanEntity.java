@@ -1,6 +1,5 @@
 package com.stardew.craft.entity.monster;
 import com.stardew.craft.monster.*;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.effect.ModMobEffects;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.entity.ModEntities;
@@ -44,7 +43,7 @@ public final class MineShadowShamanEntity extends StardewMonsterEntity {
     private double time(EntityDataAccessor<Long> key,float p){return (level().getGameTime()-entityData.get(key)+p)/20.;}
     public double hitTime(float p){return time(HIT,p);}public double castTime(float p){return time(CAST,p);}public double releaseTime(float p){return time(RELEASE,p);}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     private boolean peripheral(Player p){return switch(movement.facing()){case 0->p.getZ()<getZ()+.5;case 1->p.getX()>getX()-.5;case 2->p.getZ()>getZ()-.5;default->p.getX()<getX()+.5;};}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));

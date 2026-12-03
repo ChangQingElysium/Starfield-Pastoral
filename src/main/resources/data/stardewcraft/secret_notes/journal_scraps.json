@@ -1,0 +1,79 @@
+[
+  {
+    "id": "1001",
+    "vanilla_number": 1001,
+    "display_number": 1001,
+    "sort_order": 1001,
+    "text": "stardewcraft.journal_scrap.1"
+  },
+  {
+    "id": "1002",
+    "vanilla_number": 1002,
+    "display_number": 1002,
+    "sort_order": 1002,
+    "text": "stardewcraft.journal_scrap.2"
+  },
+  {
+    "id": "1003",
+    "vanilla_number": 1003,
+    "display_number": 1003,
+    "sort_order": 1003,
+    "text": "stardewcraft.journal_scrap.3"
+  },
+  {
+    "id": "1004",
+    "vanilla_number": 1004,
+    "display_number": 1004,
+    "sort_order": 1004,
+    "image_index": 10
+  },
+  {
+    "id": "1005",
+    "vanilla_number": 1005,
+    "display_number": 1005,
+    "sort_order": 1005,
+    "text": "stardewcraft.journal_scrap.5"
+  },
+  {
+    "id": "1006",
+    "vanilla_number": 1006,
+    "display_number": 1006,
+    "sort_order": 1006,
+    "image_index": 8
+  },
+  {
+    "id": "1007",
+    "vanilla_number": 1007,
+    "display_number": 1007,
+    "sort_order": 1007,
+    "text": "stardewcraft.journal_scrap.7"
+  },
+  {
+    "id": "1008",
+    "vanilla_number": 1008,
+    "display_number": 1008,
+    "sort_order": 1008,
+    "text": "stardewcraft.journal_scrap.8"
+  },
+  {
+    "id": "1009",
+    "vanilla_number": 1009,
+    "display_number": 1009,
+    "sort_order": 1009,
+    "text": "stardewcraft.journal_scrap.9"
+  },
+  {
+    "id": "1010",
+    "vanilla_number": 1010,
+    "display_number": 1010,
+    "sort_order": 1010,
+    "image_index": 9
+  },
+  {
+    "id": "1011",
+    "vanilla_number": 1011,
+    "display_number": 1011,
+    "sort_order": 1011,
+    "text": "stardewcraft.journal_scrap.11"
+  }
+]

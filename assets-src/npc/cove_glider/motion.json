@@ -1,0 +1,14 @@
+{
+  "intent": "Actor local to the moonlit cove event. Wing roots and tail articulate independently while Krobus rides on the fixed back.",
+  "intervalMin": 4,
+  "intervalMax": 8,
+  "durationMin": 0.9,
+  "durationMax": 1.4,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.3,
+  "requiredClips": [
+    "animation.cove_glider.glide",
+    "animation.cove_glider.greet"
+  ]
+}

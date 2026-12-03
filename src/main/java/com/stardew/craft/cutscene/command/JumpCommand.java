@@ -13,6 +13,10 @@ import net.minecraft.world.phys.Vec3;
 public class JumpCommand implements EventCommand {
     private final String actorTag;
     private final double strength;
+    private final boolean sound;
+    private final double stepX;
+    private final int stepTicks;
+    private final float visualHeight;
 
     private Mob actor;
     private double startY;
@@ -21,6 +25,22 @@ public class JumpCommand implements EventCommand {
     private boolean done;
 
     public JumpCommand(String actorTag, double strength) {
+        this(actorTag, strength, true);
+    }
+
+    public JumpCommand(String actorTag, double strength, boolean sound) {
+        this(actorTag, strength, sound, 0, 0);
+    }
+
+    public JumpCommand(String actorTag, double strength, boolean sound, double stepX, int stepTicks) {
+        this(actorTag, strength, sound, stepX, stepTicks, 0);
+    }
+
+    public JumpCommand(String actorTag, double strength, boolean sound, double stepX, int stepTicks, float visualHeight) {
+        this.visualHeight = visualHeight;
+        this.stepX = stepX;
+        this.stepTicks = stepTicks;
+        this.sound = sound;
         this.actorTag = actorTag;
         this.strength = strength;
     }
@@ -29,6 +49,12 @@ public class JumpCommand implements EventCommand {
     public void start(EventPlayer player) {
         actor = player.getActor(actorTag);
         if (actor == null) {
+            done = true;
+            return;
+        }
+        if (sound) new PlaySoundCommand("stardewcraft:dwop", 1, 1).start(player);
+        if (visualHeight > 0 && actor instanceof com.stardew.craft.cutscene.runtime.StoryHop.Actor performer) {
+            performer.startStoryHop(visualHeight);
             done = true;
             return;
         }
@@ -43,7 +69,7 @@ public class JumpCommand implements EventCommand {
         if (done || actor == null) return;
         ticks++;
         verticalVelocity = (verticalVelocity - 0.08) * 0.98;
-        actor.move(MoverType.SELF, new Vec3(0, verticalVelocity, 0));
+        actor.move(MoverType.SELF, new Vec3(ticks <= stepTicks ? stepX : 0, verticalVelocity, 0));
         if ((ticks > 2 && actor.onGround()) || ticks >= 40) {
             if (ticks >= 40) {
                 actor.setPos(actor.getX(), startY, actor.getZ());

@@ -1,0 +1,216 @@
+{
+ "textures": {
+  "fittings": "stardewcraft:block/event/elliott/rowboat_fittings",
+  "wood": "stardewcraft:block/ginger_island/pirate_cove_rowboat_0",
+  "particle": "stardewcraft:block/ginger_island/pirate_cove_rowboat_particle"
+ },
+ "elements": [
+  {
+   "name": "port_shaft",
+   "from": [
+    1.0,
+    -0.375,
+    7.625
+   ],
+   "to": [
+    12.5,
+    0.375,
+    8.375
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      10.0,
+      8.875,
+      10.5
+     ],
+     "texture": "#fittings"
+    },
+    "east": {
+     "uv": [
+      12.375,
+      10.0,
+      12.625,
+      10.5
+     ],
+     "texture": "#fittings"
+    },
+    "south": {
+     "uv": [
+      9.0,
+      10.0,
+      11.875,
+      10.5
+     ],
+     "texture": "#fittings"
+    },
+    "west": {
+     "uv": [
+      12.0,
+      10.0,
+      12.25,
+      10.5
+     ],
+     "texture": "#fittings"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      10.0,
+      2.875,
+      10.5
+     ],
+     "texture": "#fittings"
+    },
+    "down": {
+     "uv": [
+      3.0,
+      10.0,
+      5.875,
+      10.5
+     ],
+     "texture": "#fittings"
+    }
+   }
+  },
+  {
+   "name": "port_blade_neck",
+   "from": [
+    -0.5,
+    -0.375,
+    7.375
+   ],
+   "to": [
+    1.0,
+    0.375,
+    8.625
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.0,
+      8.0,
+      1.375,
+      8.5
+     ],
+     "texture": "#fittings"
+    },
+    "east": {
+     "uv": [
+      2.375,
+      8.0,
+      2.625,
+      8.5
+     ],
+     "texture": "#fittings"
+    },
+    "south": {
+     "uv": [
+      1.5,
+      8.0,
+      1.875,
+      8.5
+     ],
+     "texture": "#fittings"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      8.0,
+      2.25,
+      8.5
+     ],
+     "texture": "#fittings"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      8.0,
+      0.375,
+      8.5
+     ],
+     "texture": "#fittings"
+    },
+    "down": {
+     "uv": [
+      0.5,
+      8.0,
+      0.875,
+      8.5
+     ],
+     "texture": "#fittings"
+    }
+   }
+  },
+  {
+   "name": "port_blade",
+   "from": [
+    -5.5,
+    -0.375,
+    6.925
+   ],
+   "to": [
+    -0.5,
+    0.375,
+    9.075
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.75,
+      6.0,
+      4.0,
+      6.5
+     ],
+     "texture": "#fittings"
+    },
+    "east": {
+     "uv": [
+      6.125,
+      6.0,
+      6.625,
+      6.5
+     ],
+     "texture": "#fittings"
+    },
+    "south": {
+     "uv": [
+      4.125,
+      6.0,
+      5.375,
+      6.5
+     ],
+     "texture": "#fittings"
+    },
+    "west": {
+     "uv": [
+      5.5,
+      6.0,
+      6.0,
+      6.5
+     ],
+     "texture": "#fittings"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      6.0,
+      1.25,
+      7.0
+     ],
+     "texture": "#fittings"
+    },
+    "down": {
+     "uv": [
+      1.375,
+      6.0,
+      2.625,
+      7.0
+     ],
+     "texture": "#fittings"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/trout_derby/pavilion",
+    "particle": "minecraft:block/green_wool"
+  },
+  "elements": [
+    {
+      "name": "curtain_31_3",
+      "from": [
+        -1,
+        -1,
+        1.7
+      ],
+      "to": [
+        26,
+        15,
+        2.7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.6875,
+            4.625,
+            3.53125,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.5625,
+            4.625,
+            3.59375,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            3.625,
+            4.625,
+            4.46875,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            4.625,
+            4.53125,
+            5.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.5625,
+            4.625,
+            5.40625,
+            4.65625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5.4375,
+            4.625,
+            6.28125,
+            4.65625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

@@ -31,7 +31,9 @@ public final class SurfaceFloorItem extends Item implements IStardewItem {
 
     public static Map<String, DeferredItem<Item>> registerAll(DeferredRegister.Items items) {
         var result = new LinkedHashMap<String, DeferredItem<Item>>();
-        for (var type : SurfaceFloorType.values()) result.put(type.id, items.register(type.id, () -> new SurfaceFloorItem(type)));
+        for (var type : SurfaceFloorType.values()) {
+            if (type.hasItem()) result.put(type.id, items.register(type.id, () -> new SurfaceFloorItem(type)));
+        }
         return Map.copyOf(result);
     }
 

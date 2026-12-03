@@ -1,0 +1,85 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/wood_particle"
+  },
+  "elements": [
+    {
+      "name": "西侧裙",
+      "from": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        4.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.40625,
+            10.15625,
+            0.90625,
+            10.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.71875,
+            10.15625,
+            4.21875,
+            10.5
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.65625,
+            11.46875,
+            4.78125,
+            11.96875
+          ]
+        }
+      }
+    },
+    {
+      "name": "摊内红毯",
+      "from": [
+        4.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        1.0,
+        16.0
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.59375,
+            12.40625,
+            5.09375,
+            12.4375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            5.53125,
+            13.71875,
+            5.90625,
+            14.21875
+          ]
+        }
+      }
+    }
+  ]
+}

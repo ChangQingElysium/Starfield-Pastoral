@@ -1,6 +1,21 @@
 {
   "parent": "stardewcraft:block/utility/iron_stool_item",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/utility/iron_stool_item"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/blue_stool_cushion",
+        "layer1": "stardewcraft:item/furniture/blue_stool_frame",
+        "particle": "stardewcraft:block/decor/common/iron_stool_particle"
+      }
+    }
+  },
   "textures": {
-    "particle": "stardewcraft:block/decor/common/iron_stool_tint"
+    "particle": "stardewcraft:block/decor/common/iron_stool_particle"
   }
 }

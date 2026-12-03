@@ -16,12 +16,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/** Physical auction ledger: concise live data, with full item tooltips available in the bid screen. */
+/**
+ * Physical auction ledger: concise live data, with full item tooltips available in the bid screen.
+ * Drawn from original MenuTiles parts only: the IClickableMenu menu texture box (0,256,60,60) as the
+ * board and the small horizontal partition (tile 25) under the heading; text uses Game1.textColor.
+ */
 public final class AuctionTooltipBoardRenderer {
     private static final RenderType MATERIAL = RenderType.text(ResourceLocation.fromNamespaceAndPath(
-            StardewCraft.MODID, "textures/gui/auction/board.png"));
+            StardewCraft.MODID, "textures/gui/animal_query/menu_tiles.png"));
+    private static final float TILES_W = 256, TILES_H = 1152;
     private static final int LIGHT = 0xF000F0;
-    private static final int INK = 0xFF472F2B, MUTED = 0xFF79563F, GOLD = 0xFF8A5429;
+    private static final int INK = 0xFF56160C, MUTED = 0xFF7C4A2C, RED = 0xFFC8231B;
     private AuctionTooltipBoardRenderer() { }
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
@@ -46,20 +51,16 @@ public final class AuctionTooltipBoardRenderer {
         ps.translate(0, 0, 0.1);
         Font font = StardewFonts.small();
         int remaining = AuctionClientState.liveRemainingSeconds();
-        text(font, ps, buffers, board.auctionName(), 16, 17, 224, 0xFFFFEED0);
+        text(font, ps, buffers, board.auctionName(), 16, 17, 224, INK);
         text(font, ps, buffers, board.stack().getHoverName().getString(), 16, 42, 224, INK);
-        text(font, ps, buffers, tr("board.lot", board.lotIndex(), board.lotCount()), 16, 62, 224, GOLD);
+        text(font, ps, buffers, tr("board.lot", board.lotIndex(), board.lotCount()), 16, 62, 224, MUTED);
         text(font, ps, buffers, tr("bid.seller", board.sellerName()), 16, 82, 224, MUTED);
         text(font, ps, buffers, board.bidderName().isBlank() ? tr("bid.no_bidder")
                 : tr("bid.bidder", board.bidderName()), 16, 102, 224, INK);
         price(font, ps, buffers, "bid.current", board.currentPrice(), 128, INK);
-        price(font, ps, buffers, "bid.next", board.nextBid(), 150, GOLD);
+        price(font, ps, buffers, "bid.next", board.nextBid(), 150, INK);
         boolean closing = remaining <= AuctionService.FINAL_EXTENSION_SECONDS;
-        text(font, ps, buffers, tr("board.remaining", remaining), 16, 172, 224, closing ? 0xFF993D3B : MUTED);
-        // Draw the timer from the same depth-aware material pipeline as the board; zero means no fill.
-        float ratio = Math.max(0, Math.min(1, remaining / (float) AuctionService.LOT_SECONDS));
-        bar(ps, buffers, Math.round(224 * ratio), closing ? 0xFF993D3B : GOLD);
-        buffers.endBatch(MATERIAL);
+        text(font, ps, buffers, tr("board.remaining", remaining), 16, 172, 224, closing ? RED : MUTED);
         ps.popPose();
     }
     private static String tr(String key, Object... args) {
@@ -84,22 +85,21 @@ public final class AuctionTooltipBoardRenderer {
         text(font, ps, buffers, value, 0, 0, font.width(value), color);
         ps.popPose();
     }
+    /** Menu texture box, nine-sliced from (0,256,60,60): 20-px corners shown as 10 board units. */
     private static void texture(PoseStack ps, MultiBufferSource buffers) {
         VertexConsumer vc = buffers.getBuffer(MATERIAL);
-        vertex(vc, ps, 0, 200, 0, 1, -1);
-        vertex(vc, ps, 256, 200, 1, 1, -1);
-        vertex(vc, ps, 256, 0, 1, 0, -1);
-        vertex(vc, ps, 0, 0, 0, 0, -1);
+        int[] src = {0, 20, 40, 60}, dx = {0, 10, 246, 256}, dy = {0, 10, 190, 200};
+        for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++)
+            quad(vc, ps, dx[c], dy[r], dx[c + 1], dy[r + 1], src[c], 256 + src[r], src[c + 1], 256 + src[r + 1]);
+        // Small partition (tile 25 = column 1, row 6); its line sits on rows 28-35 of the 64-px tile.
+        quad(vc, ps, 12, 30, 244, 34, 64 + 8, 384 + 28, 64 + 56, 384 + 36);
     }
-    private static void bar(PoseStack ps, MultiBufferSource buffers, int width, int color) {
-        if (width <= 0) return;
-        VertexConsumer vc = buffers.getBuffer(MATERIAL);
-        // Sample an authored white brass highlight, not a transparent gutter.
-        float u = 4.5f / 256, v = 4.5f / 200;
-        vertex(vc, ps, 16, 191, u, v, color);
-        vertex(vc, ps, 16 + width, 191, u, v, color);
-        vertex(vc, ps, 16 + width, 188, u, v, color);
-        vertex(vc, ps, 16, 188, u, v, color);
+    private static void quad(VertexConsumer vc, PoseStack ps, float x0, float y0, float x1, float y1,
+                             float u0, float v0, float u1, float v1) {
+        vertex(vc, ps, x0, y1, u0 / TILES_W, v1 / TILES_H, -1);
+        vertex(vc, ps, x1, y1, u1 / TILES_W, v1 / TILES_H, -1);
+        vertex(vc, ps, x1, y0, u1 / TILES_W, v0 / TILES_H, -1);
+        vertex(vc, ps, x0, y0, u0 / TILES_W, v0 / TILES_H, -1);
     }
     private static void vertex(VertexConsumer vc, PoseStack ps, float x, float y, float u, float v, int color) {
         vc.addVertex(ps.last().pose(), x, y, 0).setColor(color).setUv(u, v).setLight(LIGHT);

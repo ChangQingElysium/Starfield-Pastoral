@@ -1,31 +1,59 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "expanded=false,facing=north,part=main": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_legacy",
+      "y": 0
+    },
+    "expanded=false,facing=north,part=extension": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
+    },
+    "expanded=false,facing=east,part=main": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_legacy",
+      "y": 90
+    },
+    "expanded=false,facing=east,part=extension": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
+    },
+    "expanded=false,facing=south,part=main": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_legacy",
+      "y": 180
+    },
+    "expanded=false,facing=south,part=extension": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
+    },
+    "expanded=false,facing=west,part=main": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_legacy",
+      "y": 270
+    },
+    "expanded=false,facing=west,part=extension": {
+      "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
+    },
+    "expanded=true,facing=north,part=main": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump",
       "y": 0
     },
-    "facing=north,part=extension": {
+    "expanded=true,facing=north,part=extension": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
     },
-    "facing=east,part=main": {
+    "expanded=true,facing=east,part=main": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump",
       "y": 90
     },
-    "facing=east,part=extension": {
+    "expanded=true,facing=east,part=extension": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
     },
-    "facing=south,part=main": {
+    "expanded=true,facing=south,part=main": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump",
       "y": 180
     },
-    "facing=south,part=extension": {
+    "expanded=true,facing=south,part=extension": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
     },
-    "facing=west,part=main": {
+    "expanded=true,facing=west,part=main": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump",
       "y": 270
     },
-    "facing=west,part=extension": {
+    "expanded=true,facing=west,part=extension": {
       "model": "stardewcraft:block/ginger_island/island_yellowgreen_leaf_clump_extension"
     }
   }

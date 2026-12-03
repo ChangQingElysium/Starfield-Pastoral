@@ -8,7 +8,6 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.data.VanillaObjectCatalog;
 import com.stardew.craft.mail.MailRegistry;
 import com.stardew.craft.mail.MailService;
-import com.stardew.craft.npc.data.NpcDataRegistry;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -31,8 +30,8 @@ import java.util.function.ToIntFunction;
  *
  * <p>Vanilla selects one random friendship entry, then rolls
  * {@code floor(points / 250) * 10%}. It does not first filter the list to NPCs
- * who have a letter, so the selection step intentionally includes every
- * registered NPC profile.</p>
+ * who have a letter. Zero-point entries and friends without letters still
+ * participate, but only if they are in this farmer's friendship data.</p>
  */
 public final class NpcFriendshipMailService {
     private static final String DATA_PATH =
@@ -47,14 +46,10 @@ public final class NpcFriendshipMailService {
         if (player == null) return;
         clearDailyReceivedFlags(player);
 
-        List<String> population = new ArrayList<>(
-                NpcDataRegistry.capabilities().keySet());
-        if (population.isEmpty()) return;
-
         NpcFriendshipDataManager friendships =
                 NpcFriendshipDataManager.get(player.serverLevel());
         String selectedNpc = selectDailyNpc(
-                population,
+                friendships.friendshipIds(player.getUUID()),
                 npcId -> friendships.getPointsForNpc(
                         player.getUUID(), npcId),
                 player.getRandom());
@@ -124,7 +119,8 @@ public final class NpcFriendshipMailService {
                 ? rule.moneyMin() + random.nextInt(
                         rule.moneyMaxExclusive() - rule.moneyMin())
                 : 0;
-        return new DynamicReward(ItemStack.EMPTY, money);
+        // LetterViewerMenu rounds the rolled attachment before displaying and crediting it.
+        return new DynamicReward(ItemStack.EMPTY, money - money % 10);
     }
 
     public record DynamicReward(ItemStack item, int money) {

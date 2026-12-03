@@ -1,0 +1,64 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "elements": [
+    {
+      "name": "Left Right reel",
+      "from": [
+        12,
+        4,
+        5
+      ],
+      "to": [
+        13,
+        20,
+        11
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12.0,
+            4.5,
+            12.1875,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.21875,
+            4.5,
+            12.40625,
+            5.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.4375,
+            4.5,
+            12.46875,
+            4.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.5,
+            4.5,
+            12.53125,
+            4.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

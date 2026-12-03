@@ -1,0 +1,21 @@
+{
+  "parent": "stardewcraft:block/decor/plush_seat_pink_dyed",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/plush_seat_pink_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/plush_seat_pink_frame",
+        "layer1": "stardewcraft:item/plush_seat_pink_fabric"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/plush_seat_pink_particle"
+  }
+}

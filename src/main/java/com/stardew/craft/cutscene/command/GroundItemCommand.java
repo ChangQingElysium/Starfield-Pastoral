@@ -32,8 +32,14 @@ public class GroundItemCommand implements EventCommand {
     private final double z;
     private final float scale;
     private final float yaw;
+    private final int customModelData;
 
     public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw) {
+        this(id, itemId, x, y, z, scale, yaw, 0);
+    }
+
+    public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw, int customModelData) {
+        this.customModelData = customModelData;
         this.id = id;
         this.itemId = itemId;
         this.x = x;
@@ -52,7 +58,7 @@ public class GroundItemCommand implements EventCommand {
         }
 
         Display.ItemDisplay display = createClientDisplay(
-                level, id, itemId, x, y, z, scale, yaw);
+                level, id, itemId, x, y, z, scale, yaw, customModelData);
         if (display != null) {
             ACTIVE_DISPLAYS.add(display);
         }
@@ -68,6 +74,11 @@ public class GroundItemCommand implements EventCommand {
             float scale,
             float yaw
     ) {
+        return createClientDisplay(level, id, itemId, x, y, z, scale, yaw, 0);
+    }
+
+    private static Display.ItemDisplay createClientDisplay(ClientLevel level, String id, String itemId,
+            double x, double y, double z, float scale, float yaw, int customModelData) {
         ResourceLocation loc = ResourceLocation.parse(itemId);
         Item item = BuiltInRegistries.ITEM.get(loc);
         if (item == net.minecraft.world.item.Items.AIR) {
@@ -85,6 +96,11 @@ public class GroundItemCommand implements EventCommand {
         CompoundTag itemTag = new CompoundTag();
         itemTag.putString("id", itemId);
         itemTag.putInt("count", 1);
+        if (customModelData != 0) {
+            CompoundTag components = new CompoundTag();
+            components.putInt("minecraft:custom_model_data", customModelData);
+            itemTag.put("components", components);
+        }
         tag.put("item", itemTag);
 
         CompoundTag transform = new CompoundTag();
@@ -122,6 +138,15 @@ public class GroundItemCommand implements EventCommand {
     @Override
     public void onSkip(EventPlayer player) {
         start(player);
+    }
+
+    public static void remove(String id) {
+        int entityId = -(("grounditem_" + id).hashCode() & 0x7FFFFFFF) - 1;
+        ACTIVE_DISPLAYS.removeIf(display -> {
+            if (display.getId() != entityId) return false;
+            display.discard();
+            return true;
+        });
     }
 
     public static void clearAll() {

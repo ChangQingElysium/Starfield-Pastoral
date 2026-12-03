@@ -463,6 +463,11 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
         ItemStack result = product.copy();
         emitProductionEvent(
                 StardewProductionPhase.COLLECTED);
+        clearProduction();
+        return result;
+    }
+
+    protected final void clearProduction() {
         product = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         readyAtAbsMinute = -1;
@@ -470,7 +475,6 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
         readyEventEmittedAt = Long.MIN_VALUE;
         setChanged();
         syncToClient();
-        return result;
     }
 
     protected final void emitProductionEvent(

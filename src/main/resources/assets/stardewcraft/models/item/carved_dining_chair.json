@@ -1,0 +1,41 @@
+{
+  "parent": "stardewcraft:block/decor/carved_dining_chair",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/carved_dining_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/carved_dining_chair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carved_dining_chair_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/carved_dining_chair_dyed"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/carved_dining_chair_dark"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1,
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/carved_dining_chair_dark_dyed"
+    }
+  ]
+}

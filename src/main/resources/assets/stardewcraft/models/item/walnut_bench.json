@@ -1,0 +1,29 @@
+{
+ "parent": "stardewcraft:block/decor/penny/walnut_bench/held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/decor/penny/walnut_bench/held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "textures": {
+    "layer0": "stardewcraft:item/walnut_bench"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:furniture_style": 1
+   },
+   "model": "stardewcraft:item/oak_bench"
+  },
+  {
+   "predicate": {
+    "stardewcraft:furniture_style": 2
+   },
+   "model": "stardewcraft:item/birch_bench"
+  }
+ ]
+}

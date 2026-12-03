@@ -26,7 +26,6 @@
       "yaw": -23.6, "pitch": 21.7, "relative": false },
     { "cmd": "music", "track": "music_wizard_tower" },
     { "cmd": "fade", "mode": "in", "ticks": 15 },
-    { "cmd": "skippable" },
     { "cmd": "pause", "ticks": 20 },
 
     { "cmd": "speak", "npc_id": "wizard", "text": "event.wizard_magic_ink.found" },

@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 /** Ordinary Serpent: source combat/inertia clocks with physical, three-dimensional flight. */
 @SuppressWarnings("null")
-public final class MineSerpentEntity extends StardewMonsterEntity {
+public class MineSerpentEntity extends StardewMonsterEntity {
  public static final float WIDTH=1.5F,HEIGHT=.8F;public static final double LIFT=.75;public static final float MAX_FLIGHT_PITCH=12;
  private static final EntityDataAccessor<Long> HIT=SynchedEntityData.defineId(MineSerpentEntity.class,EntityDataSerializers.LONG);
  private static final EntityDataAccessor<Integer> DEATH_SPIN=SynchedEntityData.defineId(MineSerpentEntity.class,EntityDataSerializers.INT);
@@ -33,7 +33,7 @@ public final class MineSerpentEntity extends StardewMonsterEntity {
  @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(HIT,-100L);b.define(DEATH_SPIN,3);}
  public int deathSpin(){return entityData.get(DEATH_SPIN);}
  public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}public SerpentFlightMotion steering(){return steering;}public void stunFor(int ms){stunMilliseconds=Math.max(stunMilliseconds,ms);}
- private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+ private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
  @Override protected void customServerAiStep(){
   if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
   if(isRemoved())return;
@@ -54,6 +54,7 @@ public final class MineSerpentEntity extends StardewMonsterEntity {
    var wall=MonsterSpace.blocks(this,getBoundingBox().inflate(.025),delta);
    Vec3 before=position();
    move(MoverType.SELF,delta.scale(wall==null?1:Math.max(0,wall.fraction()-1e-5)));
+   afterFlightStep();
    if(wall!=null){steering.blocked(wall.normal());flightRoute().blocked(wall.normal());}
    Vec3 actual=position().subtract(before);
    if(actual.lengthSqr()>1e-7){
@@ -63,10 +64,12 @@ public final class MineSerpentEntity extends StardewMonsterEntity {
     setXRot(net.minecraft.util.Mth.lerp(.18F,getXRot(),pitch));
    }else setXRot(getXRot()*.9F);
    yBodyRot=getYRot();setYHeadRot(getYRot());
-   for(var p:((ServerLevel)level()).players())if(valid(p)&&getBoundingBox().intersects(p.getBoundingBox())){var a=MonsterDamageSource.contact(this);p.hurt(a,a.baseDamage());}
+   for(var p:((ServerLevel)level()).players())if(valid(p)&&intersectsBody(p.getBoundingBox())){var a=MonsterDamageSource.contact(this);p.hurt(a,a.baseDamage());}
   }
-  if(monsterState().context().generation()!=null){var layout=OrdinaryMineLayout.load((ServerLevel)level(),monsterState().context().floor());var origin=layout.origin(monsterState().context().floor()).offset(layout.tileX,0,layout.tileZ);double x=getX()-origin.getX(),z=getZ()-origin.getZ();if(x<-10||z<-10||x>layout.width+10||z>layout.depth+10)MonsterFactory.cleanup(this);}
+  if(monsterState().context().generation()!=null){var layout=OrdinaryMineLayout.load((ServerLevel)level(),monsterState().context().address());var origin=layout.origin(monsterState().context().address()).offset(layout.tileX,0,layout.tileZ);double x=getX()-origin.getX(),z=getZ()-origin.getZ();if(x<-10||z<-10||x>layout.width+10||z>layout.depth+10)MonsterFactory.cleanup(this);}
  }
+ protected void afterFlightStep() {}
+ public boolean intersectsBody(AABB bounds) { return getBoundingBox().intersects(bounds); }
  private Vec3 idleDestination(){
   if(idleAnchor==null||idleAnchor.distanceToSqr(position())>144)idleAnchor=position();
   if(idleWait>0){idleWait--;return null;}

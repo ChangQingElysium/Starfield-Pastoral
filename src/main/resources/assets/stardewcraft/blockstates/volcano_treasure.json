@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "rare=false": {
+      "model": "stardewcraft:block/volcano_chest_normal"
+    },
+    "rare=true": {
+      "model": "stardewcraft:block/volcano_chest_rare"
+    }
+  }
+}

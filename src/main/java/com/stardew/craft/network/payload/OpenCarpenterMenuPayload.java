@@ -20,7 +20,8 @@ public record OpenCarpenterMenuPayload(
     int playerMoney,
     List<CarpenterBlueprint> blueprints,
     long catalogRevision,
-    boolean robinBusy
+    boolean robinBusy,
+    boolean phonePrices
 ) implements CustomPacketPayload {
 
     public static final Type<OpenCarpenterMenuPayload> TYPE =
@@ -76,7 +77,7 @@ public record OpenCarpenterMenuPayload(
                         buffer.readInt(),
                         BLUEPRINT_CODEC.apply(ByteBufCodecs.list())
                                 .decode(buffer),
-                        buffer.readVarLong(), buffer.readBoolean());
+                        buffer.readVarLong(), buffer.readBoolean(), buffer.isReadable() && buffer.readBoolean());
             }
 
             @Override
@@ -91,8 +92,13 @@ public record OpenCarpenterMenuPayload(
                         .encode(buffer, payload.blueprints());
                 buffer.writeVarLong(payload.catalogRevision());
                 buffer.writeBoolean(payload.robinBusy());
+                if (payload.phonePrices()) buffer.writeBoolean(true);
             }
         };
+
+    public OpenCarpenterMenuPayload(String builder, int money, List<CarpenterBlueprint> blueprints, long revision, boolean busy) {
+        this(builder, money, blueprints, revision, busy, false);
+    }
 
     /** Source-compatible constructor for callers predating catalog sessions. */
     public OpenCarpenterMenuPayload(

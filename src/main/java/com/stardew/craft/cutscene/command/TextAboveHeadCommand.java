@@ -16,11 +16,17 @@ public class TextAboveHeadCommand implements EventCommand {
     private final String text;
     private final int durationTicks;
     private final double offsetY;
+    private final boolean background;
 
     private int actorEntityId = Integer.MIN_VALUE;
     private int elapsed;
 
     public TextAboveHeadCommand(String actorTag, String text, int durationTicks, double offsetY) {
+        this(actorTag, text, durationTicks, offsetY, false);
+    }
+
+    public TextAboveHeadCommand(String actorTag, String text, int durationTicks, double offsetY, boolean background) {
+        this.background = background;
         this.actorTag = actorTag;
         this.text = text;
         this.durationTicks = Math.max(1, durationTicks);
@@ -41,11 +47,17 @@ public class TextAboveHeadCommand implements EventCommand {
 
         String resolved = resolveText(mc);
         actorEntityId = actor.getId();
-        CutsceneTextAboveHeadRenderer.show(actorEntityId, resolved, durationTicks, offsetY);
+        if (background) {
+            CutsceneTextAboveHeadRenderer.showTimed(actorEntityId, resolved, durationTicks, offsetY);
+            elapsed = durationTicks;
+        } else {
+            CutsceneTextAboveHeadRenderer.show(actorEntityId, resolved, durationTicks, offsetY);
+        }
     }
 
     @Override
     public void tick(EventPlayer player) {
+        if (background) return;
         elapsed++;
         if (actorEntityId != Integer.MIN_VALUE) {
             CutsceneTextAboveHeadRenderer.tick(actorEntityId);

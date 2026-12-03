@@ -24,6 +24,14 @@ public class EventSeenData extends SavedData {
     /** UUID → set of event IDs the player has watched. */
     private final Map<UUID, Set<String>> playerEvents = new HashMap<>();
 
+    private final Set<String> worldStates = new HashSet<>();
+
+    public boolean hasWorldState(String state) { return worldStates.contains(state); }
+
+    public void addWorldState(String state) {
+        if (worldStates.add(state)) setDirty();
+    }
+
     // ─── public API ───
 
     public Set<String> getSeenEvents(UUID playerId) {
@@ -79,6 +87,9 @@ public class EventSeenData extends SavedData {
 
     @Override
     public CompoundTag save(@javax.annotation.Nonnull CompoundTag tag, @javax.annotation.Nonnull HolderLookup.Provider provider) {
+        var states = new ListTag();
+        worldStates.forEach(id -> states.add(StringTag.valueOf(id)));
+        tag.put("WorldStates", states);
         tag.putInt("PlayerCount", playerEvents.size());
         int index = 0;
         for (var entry : playerEvents.entrySet()) {
@@ -101,6 +112,7 @@ public class EventSeenData extends SavedData {
 
     public static EventSeenData load(CompoundTag tag, HolderLookup.Provider provider) {
         EventSeenData data = new EventSeenData();
+        for (Tag state : tag.getList("WorldStates", Tag.TAG_STRING)) data.worldStates.add(state.getAsString());
         int count = tag.getInt("PlayerCount");
         for (int i = 0; i < count; i++) {
             CompoundTag playerTag = tag.getCompound("Player_" + i);
@@ -112,6 +124,11 @@ public class EventSeenData extends SavedData {
             }
             data.playerEvents.put(uuid, events);
         }
+        // Older worlds stored only the player's event ID, sometimes before cutscene aliases were registered.
+        if (data.playerEvents.values().stream().anyMatch(events -> events.contains("9333220")
+                || events.contains("sebastian_frog_sanctuary"))) data.worldStates.add("sebastianFrog");
+        if (data.playerEvents.values().stream().anyMatch(events -> events.contains("6963327")
+                || events.contains("abigail_woodland_rescue"))) data.worldStates.add("golemGrave");
         return data;
     }
 

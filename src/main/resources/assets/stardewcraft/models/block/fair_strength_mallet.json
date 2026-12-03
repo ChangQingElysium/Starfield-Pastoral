@@ -1,0 +1,137 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "stardewcraft:block/festival/fair_strength_mallet",
+    "particle": "stardewcraft:block/wood/oak_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        20,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0.0,
+            0.0,
+            0.5,
+            5.0
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            0.75,
+            0.0,
+            1.25,
+            5.0
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            1.5,
+            0.0,
+            2.0,
+            5.0
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            2.25,
+            0.0,
+            2.75,
+            5.0
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            3.0,
+            0.0,
+            3.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        20,
+        5.5
+      ],
+      "to": [
+        12,
+        26,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            3.75,
+            0.0,
+            5.75,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            6.0,
+            0.0,
+            7.25,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            7.5,
+            0.0,
+            9.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            9.75,
+            0.0,
+            11.0,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            11.25,
+            0.0,
+            13.25,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            13.5,
+            0.0,
+            15.5,
+            1.25
+          ]
+        }
+      }
+    }
+  ]
+}

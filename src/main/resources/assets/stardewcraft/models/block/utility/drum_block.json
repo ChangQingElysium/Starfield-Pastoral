@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/ginger_island/island_flute_block",
+  "textures": {
+    "particle": "stardewcraft:block/utility/drum_block_particle",
+    "0": "stardewcraft:block/utility/drum_block"
+  }
+}

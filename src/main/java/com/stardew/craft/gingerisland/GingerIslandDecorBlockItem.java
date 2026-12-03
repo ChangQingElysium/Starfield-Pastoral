@@ -1,6 +1,8 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.decor.BedDecorBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.utility.UpholsteredChairBlock;
 import com.stardew.craft.item.StardewBlockItem;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -33,12 +35,25 @@ public class GingerIslandDecorBlockItem extends StardewBlockItem {
         // Vanilla applies this component after validating the footprint. Only
         // actual appearance choices may survive; part/facing/waterlogged and
         // machine progress must be supplied by the placement code itself.
-        var selected = getBlock() instanceof GingerIslandStateDecorBlock decor
+        var block = placementBlock(context);
+        var selected = block instanceof GingerIslandStateDecorBlock decor
                 ? decor.itemState(stack) : BlockItemStateProperties.EMPTY;
+        if (block instanceof UpholsteredChairBlock) {
+            var finish = original.get(UpholsteredChairBlock.UPHOLSTERY);
+            if (finish != null) selected = selected.with(UpholsteredChairBlock.UPHOLSTERY, finish);
+        }
+        if (block instanceof TropicalBedBlock) {
+            int color = BedDecorBlock.itemColorIndex(stack);
+            if (color >= 0) selected = selected.with(BedDecorBlock.DYED, true).with(BedDecorBlock.COLOR, color);
+        }
         stack.set(DataComponents.BLOCK_STATE, selected);
         try { return super.place(context); }
         finally { stack.set(DataComponents.BLOCK_STATE, original); }
     }
+
+    protected Block placementBlock(BlockPlaceContext context) { return getBlock(); }
+
+    protected String placementMode(BlockPlaceContext context) { return placementMode; }
 
     /** Shared with water placement; never step sideways around an occupied modeling anchor. */
     @Nullable
@@ -53,10 +68,11 @@ public class GingerIslandDecorBlockItem extends StardewBlockItem {
     @Override
     @Nullable
     public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
-        BlockPlaceContext adjusted = anchorAtBottom(context, getBlock());
+        BlockPlaceContext adjusted = anchorAtBottom(context, placementBlock(context));
         if (adjusted == null) return null;
         Direction face = context.getClickedFace();
-        boolean wall = "wall".equals(placementMode) || "cliff_palm".equals(placementMode)
+        String mode = placementMode(context);
+        boolean wall = "wall".equals(mode) || "cliff_palm".equals(mode)
                 && "1".equals(context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE,
                         BlockItemStateProperties.EMPTY).properties().get("variant"));
         if (!wall || !face.getAxis().isHorizontal()) return adjusted;
@@ -75,7 +91,7 @@ public class GingerIslandDecorBlockItem extends StardewBlockItem {
         var previousEntity = level.getBlockEntity(main);
         var previousData = previousEntity == null ? null : previousEntity.saveWithFullMetadata(level.registryAccess());
         if (!super.placeBlock(context, state)) return false;
-        if (!(getBlock() instanceof MapDecorStaticBlock decor) || decor.placeExtensions(level, main, state)) return true;
+        if (!(state.getBlock() instanceof MapDecorStaticBlock decor) || decor.placeExtensions(level, main, state)) return true;
         // BlockItem has not consumed the stack yet. The extension installer
         // already restored its cells; restore MAIN and any replaceable BE too.
         MapDecorStaticBlock.runWithDropsSuppressed(() -> level.setBlock(main, before, 2 | 16));

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:event/leah/painting/frame_tall",
+  "textures": {
+    "picture": "stardewcraft:event/leah/painting/marnie_modern"
+  }
+}

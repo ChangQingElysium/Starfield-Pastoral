@@ -4,36 +4,68 @@
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
 
   "GreenRain": {
-    "750": "sciencehouse @demetrius_sciencehouse_lab 1"
+    "600": "sciencehouse @demetrius_sciencehouse_sleep 1",
+    "610": "mountain @demetrius_green_rain_meadow 2 demetrius_hazmat"
+  },
+
+  "DesertFestival_2": {
+    "750": "sciencehouse @demetrius_lab_newspaper 2 demetrius_read",
+    "910": "desert @desert_festival_visit_demetrius 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.demetrius.desertfestival_demetrius",
+    "2520": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
+  },
+
+  "summer_25": {
+    "820": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.demetrius.summer_25.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.demetrius.summer_25.001",
+    "1600": "sciencehouse @demetrius_sciencehouse_bedroom 0",
+    "2200": "sciencehouse @demetrius_sciencehouse_sleep 1 demetrius_sleep"
+  },
+
+  "winter_16": {
+    "750": "sciencehouse @demetrius_lab_newspaper 2 demetrius_read",
+    "1100": "sciencehouse @demetrius_sciencehouse_lab 1 demetrius_notes",
+    "1500": "sciencehouse @demetrius_shop_counter 1",
+    "1540": "beach @night_market_day2_demetrius 3 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.demetrius",
+    "2330": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   },
 
   "rain": {
-    "750":  "sciencehouse @demetrius_sciencehouse_notes 2",
-    "1100": "sciencehouse @demetrius_sciencehouse_lab 1",
-    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
-    "1800": "sciencehouse @demetrius_sciencehouse_bedroom 0",
-    "2230": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
+    "750":  "sciencehouse @demetrius_lab_newspaper 2 demetrius_read",
+    "1100": "sciencehouse @demetrius_sciencehouse_lab 1 demetrius_notes",
+    "1500": "sciencehouse @demetrius_shop_counter 1",
+    "1540": "sciencehouse @demetrius_sciencehouse_lab 1 demetrius_notes",
+    "1800": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "1920": "sciencehouse @demetrius_kitchen_stove 0",
+    "2000": "sciencehouse @demetrius_sciencehouse_bedroom 0",
+    "2200": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   },
 
   "spring": {
-    "750":  "sciencehouse @demetrius_sciencehouse_lab 1",
-    "1100": "sciencehouse @demetrius_sciencehouse_notes 2",
-    "1430": "mountain @demetrius_mountain_research 2",
+    "750":  "sciencehouse @sciencehouse_kitchen_sink 0",
+    "1100": "sciencehouse @demetrius_sciencehouse_lab 1 demetrius_notes",
+    "1430": "mountain @demetrius_carpenter_planter 1",
+    "1530": "mountain @demetrius_south_bluff 2",
     "1900": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "2040": "sciencehouse @demetrius_kitchen_stove 0",
+    "2100": "sciencehouse @demetrius_sciencehouse_bedroom 0",
     "2230": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   },
 
   "summer": {
-    "750":  "sciencehouse @demetrius_sciencehouse_lab 1",
-    "1100": "town @demetrius_town_square 0",
+    "750":  "sciencehouse @sciencehouse_kitchen_sink 0",
+    "1100": "town @demetrius_fountain_lawn 1 square_3_9",
     "1900": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "2040": "sciencehouse @demetrius_kitchen_stove 0",
+    "2100": "sciencehouse @demetrius_sciencehouse_bedroom 0",
     "2230": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   },
 
   "fall": {
-    "750":  "sciencehouse @demetrius_sciencehouse_lab 1",
-    "1100": "mountain @demetrius_mountain_research 2",
+    "750":  "sciencehouse @sciencehouse_kitchen_sink 0",
+    "1100": "mountain @demetrius_lake_bridge_west 1 demetrius_notes",
     "1900": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "2040": "sciencehouse @demetrius_kitchen_stove 0",
+    "2100": "sciencehouse @demetrius_sciencehouse_bedroom 0",
     "2230": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   },
 
@@ -42,8 +74,9 @@
   },
 
   "friday": {
-    "750":  "sciencehouse @demetrius_sciencehouse_notes 2",
-    "1600": "saloon @demetrius_saloon_seat 0",
+    "750": "sciencehouse @demetrius_sciencehouse_lab 1 demetrius_notes",
+    "1600": "saloon @saloon_dance_center 3",
+    "1920": "saloon @saloon_dance_east 3 demetrius_dance",
     "2100": "sciencehouse @demetrius_sciencehouse_sleep 2 demetrius_sleep"
   }
 }

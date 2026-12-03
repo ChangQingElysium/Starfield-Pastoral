@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/farmhouse/maru_repair_manual",
+  "textures": {
+    "art": "stardewcraft:block/joja_catalogue",
+    "particle": "stardewcraft:block/joja_catalogue_particle"
+  }
+}

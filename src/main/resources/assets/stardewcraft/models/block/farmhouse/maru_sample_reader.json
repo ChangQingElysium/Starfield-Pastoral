@@ -1,0 +1,354 @@
+{
+  "textures": {
+    "front": "stardewcraft:block/farmhouse/maru_sample_reader",
+    "particle": "stardewcraft:block/joja/entry/entry_metal_particle",
+    "art": "stardewcraft:block/farmhouse/maru_equipment_pair"
+  },
+  "elements": [
+    {
+      "name": "Reader housing",
+      "from": [
+        5,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        11,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            0,
+            3,
+            11,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.375,
+            1.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.375,
+            1.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.375,
+            1.625
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.375,
+            1.625
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.375,
+            1.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lid",
+      "from": [
+        6,
+        11,
+        4
+      ],
+      "to": [
+        14,
+        13,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#front",
+          "uv": [
+            1,
+            1,
+            10,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lid grip",
+      "from": [
+        8,
+        13,
+        6
+      ],
+      "to": [
+        12,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#front",
+          "uv": [
+            3,
+            1,
+            7,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "name": "Sample vial",
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        4,
+        5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        },
+        "up": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        },
+        "west": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        },
+        "east": {
+          "texture": "#front",
+          "uv": [
+            11,
+            10,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "name": "Stopper",
+      "from": [
+        1,
+        5,
+        6
+      ],
+      "to": [
+        3,
+        7,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        },
+        "up": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        },
+        "west": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#front",
+          "uv": [
+            12,
+            7,
+            14,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

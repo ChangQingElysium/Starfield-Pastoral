@@ -1,0 +1,91 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/festival/desert_chair/desert_chair_particle"
+  },
+  "children": {
+    "0": {
+      "parent": "stardewcraft:block/festival/desert_chair/desert_chair_0_0_0_dyed",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "1": {
+      "parent": "stardewcraft:block/festival/desert_chair/desert_chair_0_1_0_dyed",
+      "transform": {
+        "translation": [
+          0,
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        145,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        0
+      ],
+      "scale": [
+        0.47,
+        0.47,
+        0.47
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        35,
+        0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        35,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ]
+    }
+  }
+}

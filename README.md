@@ -66,7 +66,7 @@ Current builds include farming, animals, fishing, NPC schedules, dialogue, mail,
 | Mod loader | Forge 47.4.10 | NeoForge 21.1.217 |
 | Java | 17 | 21 |
 | Environment | Client and server | Client and server |
-| Source version | 0.6.3fix2 | 0.6.3fix2 |
+| Source version | 0.6.3fix2 | 0.7.0 |
 
 Download the matching JAR from [GitHub Releases](https://github.com/ChangQingElysium/Starfield-Pastoral/releases), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/starfield-pastoral), or [Modrinth](https://modrinth.com/mod/starfield-pastoral). Do not install both packages together or downgrade a 1.21.1 save to 1.20.1.
 
@@ -91,6 +91,7 @@ Data packs and NeoForge add-ons can use the 0.5 API to extend supported farm lay
 - Review the [example data pack](https://github.com/ChangQingElysium/Starfield-Pastoral/tree/main/examples/stardewcraft-data-pack) and [example NeoForge add-on](https://github.com/ChangQingElysium/Starfield-Pastoral/tree/main/examples/stardewcraft-addon).
 - Check player-facing changes in the [changelog](https://github.com/ChangQingElysium/Starfield-Pastoral/blob/main/CHANGELOG.md).
 - See [workspace and authoring-source rules](docs/workspace-layout.md) for source ownership, local archives, and Git inclusion boundaries.
+- Use the [map tile and asset catalog](docs/parity/source-tiles.md) when matching map tiles to project assets or updating a venue.
 
 Common local validation commands:
 

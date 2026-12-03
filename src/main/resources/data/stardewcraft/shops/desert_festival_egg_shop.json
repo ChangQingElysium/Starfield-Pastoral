@@ -8,6 +8,21 @@
       "trade_item_count": 20
     },
     {
+      "item": "stardewcraft:mummy_mask",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 120
+    },
+    {
+      "item": "stardewcraft:blue_bow",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 50
+    },
+    {
+      "item": "stardewcraft:dark_velvet_bow",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 75
+    },
+    {
       "item": "stardewcraft:strawberry_seeds",
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 5,
@@ -29,8 +44,8 @@
       "stock": 10,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 5,
-      "day_of_week": 1,
-      "purchase_stack": 3
+      "purchase_stack": 3,
+      "day_of_week": 1
     },
     {
       "item": "stardewcraft:magic_rock_candy",
@@ -41,8 +56,75 @@
     },
     {
       "item": "random:desert_festival_food",
+      "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 10
+    },
+    {
+      "item": "stardewcraft:sun_dunes",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 30,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:sandy_rug",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:desert_end_table",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:cat_statue",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 25,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:desert_table",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 25,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:desert_chair",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:decorative_barrel",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 10,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:cat_statue",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 35,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:desert_fireplace",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:desert_flags",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 10,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:desert_rug",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 25,
+      "day_of_week": 2
     },
     {
       "item": "stardewcraft:skill_book_2",

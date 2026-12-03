@@ -1,0 +1,30 @@
+{
+  "legacy_id": "QiChallenge2",
+  "requester": "qi",
+  "qi_challenge": true,
+  "repeatable": true,
+  "duration": "month",
+  "special_rules": [
+    "QI_BEANS",
+    "DROP_QI_BEANS"
+  ],
+  "title": "ginger.qi.crop.title",
+  "text": "ginger.qi.crop.description",
+  "objectives": [
+    {
+      "type": "ship",
+      "required_count": 500,
+      "accepted_tags": "item_qi_fruit",
+      "text": "ginger.qi.crop.objective"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "gems",
+      "amount": 100
+    }
+  ],
+  "required_tags": [
+    "!rule_QI_BEANS"
+  ]
+}

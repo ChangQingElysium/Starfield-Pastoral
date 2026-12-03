@@ -1,0 +1,131 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lettering": "stardewcraft:cinema_signs/marquee"
+  },
+  "elements": [
+    {
+      "name": "Chassis 3",
+      "from": [
+        4,
+        -15,
+        5
+      ],
+      "to": [
+        20,
+        23,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.46875,
+            0.0,
+            3.96875,
+            1.1875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.0,
+            0.0,
+            4.5,
+            1.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Wall hanger 47",
+      "from": [
+        3,
+        -11,
+        13
+      ],
+      "to": [
+        7,
+        21,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            2.5625,
+            1.8125,
+            2.65625,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.6875,
+            1.8125,
+            2.8125,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.84375,
+            1.8125,
+            2.9375,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.96875,
+            1.8125,
+            3.09375,
+            1.90625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.125,
+            1.8125,
+            3.25,
+            1.90625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Letter strip 3",
+      "from": [
+        3,
+        -7,
+        4.8
+      ],
+      "to": [
+        18,
+        16,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            0,
+            5.375,
+            11.5
+          ],
+          "texture": "#lettering"
+        }
+      }
+    }
+  ]
+}

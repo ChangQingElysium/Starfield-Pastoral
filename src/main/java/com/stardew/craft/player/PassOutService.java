@@ -6,16 +6,17 @@ import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.core.ModTags;
 import com.stardew.craft.cutscene.server.CombatRescueCutsceneCoordinator;
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.item.equipment.StardewRingItem;
 import com.stardew.craft.item.weapon.StardewWeaponItem;
 import com.stardew.craft.network.payload.CombatRescueOutcomePayload;
 import com.stardew.craft.network.payload.PassOutPayload;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.BedBlock;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -237,9 +238,14 @@ public final class PassOutService {
 
         boolean inMine = player.level().dimension() == ModMiningDimensions.STARDEW_MINING;
         boolean desertFestivalSkullCavernDeath = com.stardew.craft.festival.desert.DesertFestivalMineService.isInFestivalSkullCavern(player);
-        PassOutType passOutType = desertFestivalSkullCavernDeath
-                ? PassOutType.COMBAT_DESERT_FESTIVAL
-                : (inMine ? PassOutType.COMBAT_MINE : PassOutType.COMBAT_OVERWORLD);
+        PassOutType passOutType;
+        if (desertFestivalSkullCavernDeath) {
+            passOutType = PassOutType.COMBAT_DESERT_FESTIVAL;
+        } else if (IslandClimate.contains(player.level().dimension(), player.blockPosition())) {
+            passOutType = PassOutType.COMBAT_ISLAND;
+        } else {
+            passOutType = inMine ? PassOutType.COMBAT_MINE : PassOutType.COMBAT_OVERWORLD;
+        }
 
         // Desert Festival is the one original branch which removes its event
         // currency during the collapse. Mine/hospital money and item loss is
@@ -272,6 +278,9 @@ public final class PassOutService {
                     CombatRescueCutsceneCoordinator.selectVanillaMineRescuer(
                             ThreadLocalRandom.current(), null, false, data.isMale());
             transaction.setRescuer(choice.npcId(), choice.dialogue().name());
+        } else if (passOutType == PassOutType.COMBAT_ISLAND) {
+            var choice = CombatRescueCutsceneCoordinator.selectVanillaIslandRescuer(player, ThreadLocalRandom.current());
+            transaction.setRescuer(choice.npcId(), choice.dialogueKey());
         }
         recovery.put(player.getUUID(), transaction);
 
@@ -450,7 +459,7 @@ public final class PassOutService {
                             || path.contains("cellar");
                 })
                 .orElse(false);
-        if (explicitSafe) {
+        if (explicitSafe || com.stardew.craft.farm.FarmhouseInterior.inhabited(player.serverLevel(),player.blockPosition())) {
             return true;
         }
 
@@ -472,8 +481,7 @@ public final class PassOutService {
                 continue;
             }
             var state = player.level().getBlockState(pos);
-            if (state.getBlock() instanceof BedBlock
-                    || state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock) {
+            if (isSleepBlock(state)) {
                 return true;
             }
         }
@@ -611,7 +619,7 @@ public final class PassOutService {
         if (eggCount <= 0) {
             return List.of();
         }
-        float percent = com.stardew.craft.festival.desert.DesertFestivalMineService.thinShellsActive(level) ? 0.5F : 0.2F;
+        float percent = com.stardew.craft.festival.desert.DesertFestivalMineService.thinShellsActive(player) ? 0.5F : 0.2F;
         int removed = Math.max(0, (int)(eggCount * percent));
         int remaining = removed;
         for (int slot = 0; slot < player.getInventory().getContainerSize() && remaining > 0; slot++) {
@@ -642,7 +650,7 @@ public final class PassOutService {
      * 锄头、斧头、镐、浇水壶、钓竿与淘金盘（Tools.json 全标 false）、戒指（Ring.CanBeLostOnDeath=false）不丢。
      * 非星露谷物品不参与丢失。
      */
-    private static boolean canBeLostOnDeath(ItemStack stack) {
+    public static boolean canBeLostOnDeath(ItemStack stack) {
         var item = stack.getItem();
         // 只有 stardewcraft 命名空间的物品可以丢失
         ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
@@ -804,6 +812,9 @@ public final class PassOutService {
                 yield CombatRescueCutsceneCoordinator.beginMineRescue(
                         player, entry.rescuerNpcId(), dialogue, completion);
             }
+            case COMBAT_ISLAND -> CombatRescueCutsceneCoordinator.beginIslandRescue(player,
+                    new CombatRescueCutsceneCoordinator.IslandRescueChoice(entry.rescuerNpcId(), entry.dialogueName()),
+                    completion);
             case COMBAT_DESERT_FESTIVAL ->
                     CombatRescueCutsceneCoordinator.beginDesertFestivalRecovery(player, completion);
             default -> CombatRescueCutsceneCoordinator.beginHospitalRescue(player, completion);
@@ -832,7 +843,7 @@ public final class PassOutService {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         int moneyLost = entry.moneyLost();
         List<ItemStack> lostItems = entry.lostItems();
-        if (entry.type() == PassOutType.COMBAT_MINE) {
+        if (entry.type() == PassOutType.COMBAT_MINE || entry.type() == PassOutType.COMBAT_ISLAND) {
             moneyLost = calcCombatMoneyLoss(data, player, true);
             lostItems = loseItemsOnDeath(player, data);
         } else if (entry.type() == PassOutType.COMBAT_OVERWORLD) {
@@ -899,11 +910,29 @@ public final class PassOutService {
         var stardewLevel = server.getLevel(ModDimensions.STARDEW_VALLEY);
         if (stardewLevel == null) return;
 
-        // 查询玩家的农场出生点
-        com.stardew.craft.farm.FarmInstanceRegistry registry = com.stardew.craft.farm.FarmInstanceRegistry.get();
-        com.stardew.craft.farm.FarmInstance farm = registry.getFarmForPlayer(player.getUUID());
-        net.minecraft.core.BlockPos spawnPos = PlayerDataManager.getPlayerData(player)
-                .getLastSleepPoint()
+        var previousBed = PlayerDataManager.getPlayerData(player).getLastSleepPoint();
+        var islandWake = previousBed.flatMap(bed ->
+                com.stardew.craft.gingerisland.IslandFarmhouse.wakeBesideBed(player, stardewLevel, bed));
+        if (islandWake.isPresent()) {
+            var pos = islandWake.get();
+            ModTeleport.to(player, stardewLevel, pos.x, pos.y, pos.z, player.getYRot(), 0);
+            return;
+        }
+        returnToHomeBed(player, stardewLevel, player.getYRot(), player.getXRot());
+    }
+
+    /** Event end newDay always returns to the farmer's home location, including in multiplayer. */
+    public static void returnToHomeBed(ServerPlayer player, ServerLevel stardewLevel, float yaw, float pitch) {
+        var registry = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        var farm = registry.getFarmForPlayer(player.getUUID());
+        var previousBed = PlayerDataManager.getPlayerData(player).getLastSleepPoint();
+        var home = com.stardew.craft.farm.FarmhouseInterior.homeWake(player,stardewLevel,farm,previousBed);
+        if (home.isPresent()) {
+            var feet = home.get();
+            ModTeleport.to(player,stardewLevel,feet.x,feet.y,feet.z,yaw,pitch);
+            return;
+        }
+        net.minecraft.core.BlockPos spawnPos = previousBed
                 .filter(pos -> farm != null
                         && farm.contains(pos)
                         && isSleepBlock(stardewLevel.getBlockState(pos)))
@@ -919,14 +948,13 @@ public final class PassOutService {
         double sy = spawnPos.getY();
         double sz = spawnPos.getZ() + 0.5;
 
-        ModTeleport.to(player, stardewLevel, sx, sy, sz, player.getYRot(), player.getXRot());
+        ModTeleport.to(player, stardewLevel, sx, sy, sz, yaw, pitch);
         LOGGER.info("[OVERNIGHT] Returned {} to {} at {} before settlement",
                 player.getName().getString(), player.level().dimension().location(), player.blockPosition());
     }
 
     private static boolean isSleepBlock(net.minecraft.world.level.block.state.BlockState state) {
-        return state.getBlock() instanceof BedBlock
-                || state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock;
+        return com.stardew.craft.block.decor.BedDecorBlock.isPlayerBed(state);
     }
 
     // ──────────────────────────────────────
@@ -946,7 +974,8 @@ public final class PassOutService {
         COMBAT_OVERWORLD(1),
         EXHAUSTION_2AM(2),
         EXHAUSTION_STAMINA(3),
-        COMBAT_DESERT_FESTIVAL(4);
+        COMBAT_DESERT_FESTIVAL(4),
+        COMBAT_ISLAND(5);
 
         private final int id;
         PassOutType(int id) { this.id = id; }
@@ -959,6 +988,7 @@ public final class PassOutService {
                 case 2 -> EXHAUSTION_2AM;
                 case 3 -> EXHAUSTION_STAMINA;
                 case 4 -> COMBAT_DESERT_FESTIVAL;
+                case 5 -> COMBAT_ISLAND;
                 default -> EXHAUSTION_2AM;
             };
         }

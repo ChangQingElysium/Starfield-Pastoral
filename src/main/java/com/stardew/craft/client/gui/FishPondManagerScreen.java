@@ -1,16 +1,17 @@
 package com.stardew.craft.client.gui;
 
-import com.stardew.craft.client.font.StardewFonts;
-import com.stardew.craft.client.gui.common.CommonGuiTextures;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.stardew.craft.client.gui.common.StardewGuiContentSize;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.menu.FishPondManagerMenu;
 import com.stardew.craft.sound.ModSounds;
+
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -18,246 +19,305 @@ import net.minecraft.world.item.Items;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Pond observation window. All population, requirements and permissions are server snapshots. */
+/**
+ * PondQueryMenu: name box over the dialogue box, population line and fish slots (missing fish as
+ * 35 % silhouettes), golden cracker, status text, the "Please bring" request under a partition,
+ * and the icon column (empty pond, demolish, building management, OK). Before the pond is built
+ * the box lists our building requirements instead. Everything is the server's menu snapshot.
+ */
 @SuppressWarnings("null")
-public class FishPondManagerScreen extends AbstractContainerScreen<FishPondManagerMenu> {
+public class FishPondManagerScreen extends AbstractContainerScreen<FishPondManagerMenu> implements StardewGuiContentSize {
     private enum Confirm { NONE, CLEAR, DEMOLISH }
-    private record Text(Component label, int x, int y, int width, int color) { }
-    private record Icon(ItemStack item, int x, int y, int scale) { }
-    private record Requirement(ItemStack icon, Component label, int current, int needed, boolean met, int y, FishPondLayout.Row layout) { }
+
+    private static final int WIDTH = 128, BOX_TOP = 46, TEXT_W = WIDTH - 24;
     private Confirm confirm = Confirm.NONE;
-    private FishPondLayout.Page page;
-    private int line, scroll, contentHeight, pondHeight, populationY, requestTagY, mx, my, cooldown;
-    private boolean opened, dragging, hasPond;
-    private final List<Text> texts = new ArrayList<>();
-    private final List<Icon> icons = new ArrayList<>();
-    private final List<Requirement> requirements = new ArrayList<>();
+    private int cooldown, mx, my;
+    private boolean opened;
     private final List<Button> actions = new ArrayList<>();
     private List<Object> lastState = List.of();
     private ItemStack hoverItem = ItemStack.EMPTY;
     private Component hoverText;
 
-    public FishPondManagerScreen(FishPondManagerMenu menu, Inventory inventory, Component title) { super(menu, inventory, title); }
-    private Component tr(String key, Object... args) { return Component.translatable("gui.stardew_craft.fish_pond_manager." + key, args); }
-    private int textHeight(Component text, int width) { return font.split(text, Math.max(1,width)).size() * (line + 3); }
-    private int buttonHeight(Component text, int width) { return Math.max(24, font.split(text, Math.max(1,width-14)).size()*(line+2)+10); }
-    private int addText(Component label,int x,int y,int width,int color) {
-        texts.add(new Text(label,x,y,width,color)); return y+textHeight(label,width);
+    public FishPondManagerScreen(FishPondManagerMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
     }
-    @Override protected void init() {
-        super.init(); font=StardewFonts.small(); line=StardewFonts.lineHeight(font); rebuild();
-        if (!opened) { opened=true; minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(),1f,.25f)); }
+
+    private Component tr(String key, Object... args) {
+        return Component.translatable("gui.stardew_craft.fish_pond_manager." + key, args);
     }
+
+    private int menuHeight() {
+        return Math.max(BOX_TOP + 92, body(null, 0, 0) + 10);
+    }
+
+    @Override
+    public int minimumCanvasWidth() {
+        return WIDTH + 80;
+    }
+
+    @Override
+    public int minimumCanvasHeight() {
+        return menuHeight() + 40;
+    }
+
+    @Override
+    protected void init() {
+        font = SdvFarmArt.font();
+        imageWidth = WIDTH;
+        imageHeight = menuHeight();
+        super.init();
+        rebuild();
+        if (!opened) {
+            opened = true;
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(), 1f, .25f));
+        }
+    }
+
     private void rebuild() {
-        setFocused(null); clearWidgets(); actions.clear();
-        int cw=Math.min(420,width-12)-32;
-        int footerH;
-        if(confirm!=Confirm.NONE) footerH=Math.max(buttonHeight(tr("dialog.back"),(cw-8)/2),buttonHeight(tr(confirm==Confirm.CLEAR?"clear":"demolish"),(cw-8)/2));
-        else if(menu.isFormed()) {
-            int bw=(cw-12)/3;
-            footerH=Math.max(buttonHeight(tr("clear"),bw),Math.max(buttonHeight(tr("demolish"),bw),buttonHeight(Component.translatable("building.stardewcraft.manage_building"),cw-2*(bw+6))));
-        } else footerH=buttonHeight(tr("build"),cw);
-        page=FishPondLayout.fit(width,height,line,footerH,306);
-        layoutBody();
-        int preferred=Math.min(306,Math.max(confirm==Confirm.NONE?220:160,line+36+contentHeight+footerH+22));
-        page=FishPondLayout.fit(width,height,line,footerH,preferred);
-        leftPos=page.x(); topPos=page.y(); imageWidth=page.width(); imageHeight=page.height();
-        scroll=FishPondLayout.clampScroll(scroll,contentHeight,page.bottom()-page.top());
-        button(page.x()+page.width()-40,page.y()+12,24,Math.max(24,line+10),Component.translatable("gui.done"),false,false,true,this::onClose);
-        if(confirm!=Confirm.NONE) {
-            int bw=(cw-8)/2;
-            Button back=button(page.contentX(),page.footerY(),bw,footerH,tr("dialog.back"),false,false,false,()->switchConfirm(Confirm.NONE));
-            actions.add(button(page.contentX()+bw+8,page.footerY(),cw-bw-8,footerH,tr(confirm==Confirm.CLEAR?"clear":"demolish"),true,true,false,this::submitConfirm));
-            setInitialFocus(back);
-        } else if(menu.isFormed()) {
-            int bw=(cw-12)/3;
-            actions.add(button(page.contentX(),page.footerY(),bw,footerH,tr("clear"),false,true,false,()->switchConfirm(Confirm.CLEAR)));
-            actions.add(button(page.contentX()+bw+6,page.footerY(),bw,footerH,tr("demolish"),false,true,false,()->switchConfirm(Confirm.DEMOLISH)));
-            actions.add(button(page.contentX()+2*(bw+6),page.footerY(),cw-2*(bw+6),footerH,Component.translatable("building.stardewcraft.manage_building"),true,false,false,()->submit(FishPondManagerMenu.ACTION_BUILD_OR_REFRESH)));
-        } else actions.add(button(page.contentX(),page.footerY(),cw,footerH,tr("build"),true,false,false,()->submit(FishPondManagerMenu.ACTION_BUILD_OR_REFRESH)));
-        updateActions(); lastState=snapshot();
+        setFocused(null);
+        clearWidgets();
+        actions.clear();
+        imageHeight = menuHeight();
+        leftPos = (width - imageWidth) / 2;
+        topPos = (height - imageHeight) / 2;
+        int column = leftPos + WIDTH + 1, bottom = topPos + imageHeight;
+        if (confirm != Confirm.NONE) {
+            int[] box = confirmBox();
+            int by = box[1] + box[3] + 12;
+            actions.add(icon(tr(confirm == Confirm.CLEAR ? "clear" : "demolish"), width / 2 - 17, by, SdvFarmArt.OK, this::submitConfirm));
+            setInitialFocus(icon(tr("dialog.back"), width / 2 + 1, by, SdvFarmArt.CANCEL, () -> switchConfirm(Confirm.NONE)));
+        } else if (menu.isFormed()) {
+            actions.add(icon(tr("clear"), column, bottom - 80, SdvFarmArt.POND_EMPTY, () -> switchConfirm(Confirm.CLEAR)));
+            actions.add(icon(tr("demolish"), column, bottom - 63, SdvFarmArt.DEMOLISH, () -> switchConfirm(Confirm.DEMOLISH)));
+            actions.add(icon(Component.translatable("building.stardewcraft.manage_building"), column, bottom - 45,
+                    SdvFarmArt.BUILD, () -> submit(FishPondManagerMenu.ACTION_BUILD_OR_REFRESH)));
+        } else
+            actions.add(icon(tr("build"), column, bottom - 45, SdvFarmArt.BUILD, () -> submit(FishPondManagerMenu.ACTION_BUILD_OR_REFRESH)));
+        if (confirm == Confirm.NONE) icon(Component.translatable("gui.done"), column, bottom - 26, SdvFarmArt.OK, this::onClose);
+        updateActions();
+        lastState = snapshot();
     }
-    private void layoutBody() {
-        texts.clear(); icons.clear(); requirements.clear(); populationY=-1; requestTagY=-1;
-        int cw=page.contentWidth(); hasPond=confirm==Confirm.NONE;
-        if(!hasPond) {
-            String stem="dialog."+(confirm==Confirm.CLEAR?"clear":"demolish")+".";
-            int y=addText(tr(stem+"title"),0,0,cw,FishPondArt.INK)+16;
-            y=addText(tr(stem+"line1"),0,y,cw,FishPondArt.INK)+12;
-            y=addText(tr(stem+"line2"),0,y,cw,confirm==Confirm.DEMOLISH?FishPondArt.RED:FishPondArt.MUTED)+8;
-            contentHeight=y; return;
-        }
-        pondHeight=page.columns()?92:72;
-        int summaryX=page.columns()?0:page.pondWidth()+14;
-        int summaryW=page.columns()?page.pondWidth():cw-summaryX;
-        int sy=page.columns()?pondHeight+10:0;
-        ItemStack fish=menu.getFishPreviewStack();
-        sy=addText(!menu.isFormed()?tr("unformed"):fish.isEmpty()?tr("no_fish"):fish.getHoverName(),summaryX,sy,summaryW,FishPondArt.INK)+8;
-        if(menu.isFormed() && !fish.isEmpty()) {
-            sy=addText(tr("population",menu.getCurrentPopulation(),menu.getMaxPopulation()),summaryX,sy,summaryW,FishPondArt.INK)+4;
-            populationY=sy;sy+=12;
-        }
-        if(menu.hasGoldenAnimalCracker()) {
-            icons.add(new Icon(new ItemStack(ModItems.GOLDEN_ANIMAL_CRACKER.get()),summaryX,sy,1));
-            sy=addText(tr("golden_cracker_yes"),summaryX+24,sy,summaryW-24,FishPondArt.MUTED)+8;
-        }
-        int noteY=page.columns()?0:Math.max(pondHeight,sy)+16;
-        int nx=page.noteX(),nw=page.noteWidth(),y=noteY;
-        if(menu.isOwnerMismatch()) y=addText(tr("owner_mismatch"),nx,y,nw,FishPondArt.RED)+12;
-        if(menu.isFormed()) {
-            if(menu.hasUnresolvedRequest()) {
-                requestTagY=y;
-                y=addText(tr("request_bring"),nx+24,y+2,nw-24,FishPondArt.INK)+12;
-                ItemStack needed=menu.getNeededItemPreviewStack();
-                icons.add(new Icon(needed.isEmpty()?new ItemStack(Items.PAPER):needed,nx,y,2));
-                int end=addText(needed.isEmpty()?tr("status_unknown_item"):needed.getHoverName(),nx+42,y,nw-42,FishPondArt.INK)+4;
-                end=addText(tr("request_needed",menu.getNeededItemCount()),nx+42,end,nw-42,FishPondArt.GREEN);
-                y=Math.max(y+40,end)+14;
+
+    private Button icon(Component tooltip, int x, int y, SdvFarmArt.Sprite sprite, Runnable action) {
+        return addRenderableWidget(new Button(x, y, sprite.drawWidth(), sprite.drawHeight(), tooltip, b -> action.run(), s -> s.get()) {
+            @Override
+            protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float tick) {
+                if (active) sprite.draw(g, getX(), getY());
+                else sprite.draw(g, getX(), getY(), 0.5F, 0.5F, 0.5F, 0.8F);
+                if (isFocused() && !isHovered()) SdvFarmArt.highlight(g, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
+                if (isHoveredOrFocused()) hoverText = getMessage();
             }
-            y=addText(menu.getStatusText(),nx,y,nw,FishPondArt.MUTED)+12;
-            if(fish.isEmpty()) y=addText(tr("status_no_fish"),nx,y,nw,FishPondArt.INK)+8;
-            else if(menu.hasCompletedRequest()) y=addText(tr("request_complete"),nx,y,nw,FishPondArt.GREEN)+8;
-        } else {
-            y=addText(tr("requirements"),nx,y,nw,FishPondArt.INK)+10;
-            boolean waterMet=menu.getWaterCellCount()>=menu.getRequiredWaterCells() && menu.getCurrentWaterWidth()>=menu.getRequiredWaterWidth() && menu.getCurrentWaterLength()>=menu.getRequiredWaterLength();
-            y=addRequirement(new ItemStack(Items.WATER_BUCKET),tr("need.water",menu.getCurrentWaterWidth(),menu.getCurrentWaterLength(),menu.getRequiredWaterWidth(),menu.getRequiredWaterLength()),menu.getWaterCellCount(),menu.getRequiredWaterCells(),waterMet,y);
-            y=addRequirement(new ItemStack(ModItems.FISH_NET.get()),tr("need.net"),menu.getNetCount(),menu.getRequiredNetCount(),menu.getNetCount()>=menu.getRequiredNetCount(),y);
-            y=addRequirement(new ItemStack(ModItems.FISH_POND_BUCKET.get()),tr("need.bucket"),menu.getCurrentBucketCount(),menu.getRequiredBucketCount(),menu.getCurrentBucketCount()==menu.getRequiredBucketCount(),y);
-            y=addText(tr(menu.canBuild()?"ready":"not_ready"),nx,y+8,nw,menu.canBuild()?FishPondArt.GREEN:FishPondArt.RED)+8;
+
+            @Override
+            public void playDownSound(SoundManager manager) {
+                manager.play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(), 1f, .25f));
+            }
+        });
+    }
+
+    private Component pondName() {
+        ItemStack fish = menu.getFishPreviewStack();
+        return !menu.isFormed() ? tr("unformed") : fish.isEmpty() ? tr("no_fish") : fish.getHoverName();
+    }
+
+    // ── Body: one pass measures (g == null) or paints ───────────────────────
+
+    private int paragraph(GuiGraphics g, Component text, int x, int y, int w, int color, boolean centre) {
+        int lh = SdvFarmArt.lineHeight();
+        var font = SdvFarmArt.font();
+        for (var line : font.split(text, Math.max(16, w))) {
+            if (g != null) {
+                int lx = centre ? x + (w - font.width(line)) / 2 : x;
+                if (color == SdvFarmArt.TEXT) g.drawString(font, line, lx - 1, y + 1, SdvFarmArt.SHADOW, false);
+                g.drawString(font, line, lx, y, color, false);
+            }
+            y += lh;
         }
-        contentHeight=Math.max(Math.max(pondHeight,sy),y)+4;
+        return y;
     }
-    private int addRequirement(ItemStack icon,Component label,int current,int needed,boolean met,int y) {
-        int countW=font.width(current+" / "+needed);
-        int labelW=FishPondLayout.labelWidth(page.noteWidth(),countW);
-        var row=FishPondLayout.row(page.noteWidth(),countW,textHeight(label,labelW),line);
-        requirements.add(new Requirement(icon,label,current,needed,met,y,row)); return y+row.height()+4;
+
+    private void item(GuiGraphics g, ItemStack stack, int x, int y, float alpha, boolean silhouette) {
+        if (g == null || stack.isEmpty()) return;
+        if (silhouette) {
+            RenderSystem.setShaderColor(0, 0, 0, alpha);
+            g.renderItem(stack, x, y);
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+        } else {
+            g.renderItem(stack, x, y);
+            if (mx >= x && mx < x + 16 && my >= y && my < y + 16) hoverItem = stack;
+        }
     }
-    private void switchConfirm(Confirm value) { confirm=value;scroll=0;rebuild(); }
+
+    private int body(GuiGraphics g, int x, int y) {
+        int tx = x + 12, cy = y + BOX_TOP + 10;
+        ItemStack fish = menu.getFishPreviewStack();
+        if (menu.isFormed()) {
+            if (!fish.isEmpty()) {
+                cy = paragraph(g, tr("population", menu.getCurrentPopulation(), menu.getMaxPopulation()), tx, cy, TEXT_W, SdvFarmArt.TEXT, true) + 3;
+                int slots = Math.max(0, menu.getMaxPopulation()), perRow = Math.min(5, Math.max(1, slots));
+                int start = x + (WIDTH - perRow * 17) / 2;
+                for (int i = 0; i < slots; i++)
+                    item(g, fish, start + i % 5 * 17, cy + i / 5 * 17, 0.35F, i >= menu.getCurrentPopulation());
+                cy += (slots + 4) / 5 * 17 + 4;
+            } else cy = paragraph(g, tr("status_no_fish"), tx, cy, TEXT_W, SdvFarmArt.TEXT, true) + 4;
+            if (menu.hasGoldenAnimalCracker())
+                item(g, new ItemStack(ModItems.GOLDEN_ANIMAL_CRACKER.get()), x + WIDTH - 28, y + BOX_TOP + 6, 1, false);
+            if (menu.isOwnerMismatch()) cy = paragraph(g, tr("owner_mismatch"), tx, cy, TEXT_W, SdvFarmArt.RED, true) + 4;
+            cy = paragraph(g, menu.getStatusText(), tx, cy, TEXT_W, SdvFarmArt.TEXT, true) + 4;
+            if (menu.hasCompletedRequest()) cy = paragraph(g, tr("request_complete"), tx, cy, TEXT_W, SdvFarmArt.GREEN, true) + 4;
+            if (menu.hasUnresolvedRequest()) {
+                if (g != null) SdvFarmArt.partition(g, x, cy - 4, WIDTH);
+                cy += 8;
+                if (g != null) SdvFarmArt.REQUEST_ARROW.draw(g, x + 14, cy + 3);
+                int bringEnd = paragraph(g, tr("request_bring"), x + 22, cy, TEXT_W - 30, SdvFarmArt.TEXT, false);
+                ItemStack needed = menu.getNeededItemPreviewStack();
+                int iy = bringEnd + 2;
+                item(g, needed.isEmpty() ? new ItemStack(Items.PAPER) : needed, x + 22, iy, 1, false);
+                if (g != null && menu.getNeededItemCount() > 1)
+                    g.renderItemDecorations(minecraft.font, needed.copyWithCount(menu.getNeededItemCount()), x + 22, iy);
+                int nameEnd = paragraph(g, needed.isEmpty() ? tr("status_unknown_item") : needed.getHoverName(), x + 42, iy, TEXT_W - 34, SdvFarmArt.TEXT, false);
+                nameEnd = paragraph(g, tr("request_needed", menu.getNeededItemCount()), x + 42, nameEnd, TEXT_W - 34, SdvFarmArt.MUTED, false);
+                cy = Math.max(iy + 18, nameEnd) + 2;
+            }
+        } else {
+            if (menu.isOwnerMismatch()) cy = paragraph(g, tr("owner_mismatch"), tx, cy, TEXT_W, SdvFarmArt.RED, false) + 4;
+            cy = paragraph(g, tr("requirements"), tx, cy, TEXT_W, SdvFarmArt.TEXT, false) + 4;
+            boolean waterMet = menu.getWaterCellCount() >= menu.getRequiredWaterCells()
+                    && menu.getCurrentWaterWidth() >= menu.getRequiredWaterWidth()
+                    && menu.getCurrentWaterLength() >= menu.getRequiredWaterLength();
+            cy = requirement(g, new ItemStack(Items.WATER_BUCKET), tr("need.water", menu.getCurrentWaterWidth(), menu.getCurrentWaterLength(),
+                    menu.getRequiredWaterWidth(), menu.getRequiredWaterLength()), menu.getWaterCellCount(), menu.getRequiredWaterCells(), waterMet, tx, cy);
+            cy = requirement(g, new ItemStack(ModItems.FISH_NET.get()), tr("need.net"), menu.getNetCount(), menu.getRequiredNetCount(),
+                    menu.getNetCount() >= menu.getRequiredNetCount(), tx, cy);
+            cy = requirement(g, new ItemStack(ModItems.FISH_POND_BUCKET.get()), tr("need.bucket"), menu.getCurrentBucketCount(),
+                    menu.getRequiredBucketCount(), menu.getCurrentBucketCount() == menu.getRequiredBucketCount(), tx, cy);
+            cy = paragraph(g, tr(menu.canBuild() ? "ready" : "not_ready"), tx, cy + 2, TEXT_W,
+                    menu.canBuild() ? SdvFarmArt.GREEN : SdvFarmArt.RED, false) + 2;
+        }
+        return cy - y;
+    }
+
+    /** Requirement row: item, wrapped label, count and the OptionsCheckbox state. */
+    private int requirement(GuiGraphics g, ItemStack icon, Component label, int current, int needed, boolean met, int x, int y) {
+        item(g, icon, x, y, 1, false);
+        Component count = Component.literal(current + " / " + needed);
+        int labelEnd = paragraph(g, label, x + 20, y, TEXT_W - 20, SdvFarmArt.TEXT, false);
+        if (g != null) {
+            g.drawString(font, count, x + 20, labelEnd, met ? SdvFarmArt.TEXT : SdvFarmArt.RED, false);
+            (met ? SdvFarmArt.CHECKBOX_ON : SdvFarmArt.CHECKBOX_OFF).draw(g, x + TEXT_W - 10, labelEnd);
+        }
+        return Math.max(y + 18, labelEnd + SdvFarmArt.lineHeight()) + 3;
+    }
+
+    /** PondQueryMenu confirmation box (Game1.DrawBox around the text), centred. */
+    private int[] confirmBox() {
+        String stem = "dialog." + (confirm == Confirm.CLEAR ? "clear" : "demolish") + ".";
+        int w = 176, textH = 0;
+        for (String key : List.of("title", "line1", "line2"))
+            textH += SdvFarmArt.font().split(tr(stem + key), w).size() * SdvFarmArt.lineHeight() + 3;
+        return new int[] {(width - w) / 2, (height - textH) / 2 - 12, w, textH};
+    }
+
+    private void paintConfirm(GuiGraphics g) {
+        g.fill(0, 0, width, height, 0xBF000000);
+        int[] box = confirmBox();
+        SdvFarmArt.box(g, box[0] - 4, box[1] - 4, box[2] + 8, box[3] + 8);
+        String stem = "dialog." + (confirm == Confirm.CLEAR ? "clear" : "demolish") + ".";
+        int cy = paragraph(g, tr(stem + "title"), box[0], box[1], box[2], SdvFarmArt.TEXT, true) + 3;
+        cy = paragraph(g, tr(stem + "line1"), box[0], cy, box[2], SdvFarmArt.TEXT, true) + 3;
+        paragraph(g, tr(stem + "line2"), box[0], cy, box[2], confirm == Confirm.DEMOLISH ? SdvFarmArt.RED : SdvFarmArt.MUTED, true);
+    }
+
+    private void switchConfirm(Confirm value) {
+        confirm = value;
+        rebuild();
+    }
+
     private void updateActions() {
-        boolean allowed=cooldown==0 && (menu.isFormed()?menu.canManagePond():menu.canBuild()&&!menu.isOwnerMismatch());
-        for(Button b:actions)b.active=allowed;
+        boolean allowed = cooldown == 0 && (menu.isFormed() ? menu.canManagePond() : menu.canBuild() && !menu.isOwnerMismatch());
+        for (Button b : actions) b.active = allowed;
     }
+
     private void submit(int action) {
         updateActions();
-        boolean allowed=action==FishPondManagerMenu.ACTION_BUILD_OR_REFRESH ? (menu.isFormed()?menu.canManagePond():menu.canBuild()&&!menu.isOwnerMismatch()) : menu.canManagePond();
-        if(!allowed || cooldown>0 || minecraft.gameMode==null)return;
-        minecraft.gameMode.handleInventoryButtonClick(menu.containerId,action);cooldown=8;updateActions();
+        boolean allowed = action == FishPondManagerMenu.ACTION_BUILD_OR_REFRESH
+                ? (menu.isFormed() ? menu.canManagePond() : menu.canBuild() && !menu.isOwnerMismatch())
+                : menu.canManagePond();
+        if (!allowed || cooldown > 0 || minecraft.gameMode == null) return;
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, action);
+        cooldown = 8;
+        updateActions();
     }
+
     private void submitConfirm() {
-        if(confirm==Confirm.NONE || !menu.canManagePond() || cooldown>0)return;
-        submit(confirm==Confirm.CLEAR?FishPondManagerMenu.ACTION_CLEAR_POND:FishPondManagerMenu.ACTION_DEMOLISH);
+        if (confirm == Confirm.NONE || !menu.canManagePond() || cooldown > 0) return;
+        submit(confirm == Confirm.CLEAR ? FishPondManagerMenu.ACTION_CLEAR_POND : FishPondManagerMenu.ACTION_DEMOLISH);
         switchConfirm(Confirm.NONE);
     }
+
     private List<Object> snapshot() {
-        return List.of(menu.isFormed(),menu.isOwnerMismatch(),menu.getFishPreviewStack().getItem(),menu.getCurrentPopulation(),menu.getMaxPopulation(),menu.getNeededItemPreviewStack().getItem(),menu.getNeededItemCount(),menu.hasCompletedRequest(),menu.hasGoldenAnimalCracker(),menu.canBuild(),menu.getWaterCellCount(),menu.getNetCount(),menu.getCurrentBucketCount(),menu.getCurrentWaterWidth(),menu.getCurrentWaterLength(),menu.getRequiredWaterCells(),menu.getRequiredWaterWidth(),menu.getRequiredWaterLength(),menu.getRequiredNetCount(),menu.getRequiredBucketCount(),menu.getStatusText().getString());
+        return List.of(menu.isFormed(), menu.isOwnerMismatch(), menu.getFishPreviewStack().getItem(), menu.getCurrentPopulation(),
+                menu.getMaxPopulation(), menu.getNeededItemPreviewStack().getItem(), menu.getNeededItemCount(), menu.hasCompletedRequest(),
+                menu.hasUnresolvedRequest(), menu.hasGoldenAnimalCracker(), menu.canBuild(), menu.getWaterCellCount(), menu.getNetCount(),
+                menu.getCurrentBucketCount(), menu.getCurrentWaterWidth(), menu.getCurrentWaterLength(), menu.getRequiredWaterCells(),
+                menu.getRequiredWaterWidth(), menu.getRequiredWaterLength(), menu.getRequiredNetCount(), menu.getRequiredBucketCount(),
+                menu.getStatusText().getString());
     }
-    @Override protected void containerTick() {
-        super.containerTick();if(cooldown>0)cooldown--;
-        if(!snapshot().equals(lastState)) {
-            if(!menu.canManagePond())confirm=Confirm.NONE;
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (cooldown > 0) cooldown--;
+        if (!snapshot().equals(lastState)) {
+            if (!menu.canManagePond()) confirm = Confirm.NONE;
             rebuild();
         }
         updateActions();
     }
-    @Override protected void renderBg(GuiGraphics g,float tick,int mouseX,int mouseY) {
-        FishPondArt.page(g,page);
-        String heading=title.getString();int hw=page.contentWidth()-32;
-        if(font.width(heading)>hw)heading=font.plainSubstrByWidth(heading,hw-font.width("..."))+"...";
-        g.drawString(font,heading,page.contentX(),page.y()+16,FishPondArt.INK,false);
-        if(inside(mouseX,mouseY,page.contentX(),page.y()+12,hw,line+12))hoverText=title;
-        FishPondArt.rule(g,page.contentX(),page.top()-10,page.contentWidth());
-        g.enableScissor(page.contentX()-3,page.top(),page.contentX()+page.contentWidth()+1,page.bottom());
-        g.pose().pushPose();g.pose().translate(page.contentX(),page.top()-scroll,0);
-        drawBody(g);g.pose().popPose();g.disableScissor();
-        int vh=page.bottom()-page.top(),max=Math.max(0,contentHeight-vh);
-        if(max>0) {
-            int thumb=Math.max(12,vh*vh/contentHeight),y=page.top()+(vh-thumb)*scroll/max;
-            g.fill(page.x()+page.width()-10,page.top(),page.x()+page.width()-8,page.bottom(),0xFFD2CEB5);
-            g.fill(page.x()+page.width()-11,y,page.x()+page.width()-7,y+thumb,0xFF658779);
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float tick) {
+        g.fill(0, 0, width, height, 0xBF000000);
+        renderBg(g, tick, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderBg(GuiGraphics g, float tick, int mouseX, int mouseY) {
+        Component name = SdvFarmArt.ellipsize(pondName(), WIDTH + 40);
+        int tw = font.width(name), cx = leftPos + WIDTH / 2;
+        SdvFarmArt.box(g, cx - tw / 2 - 8, topPos + 28, tw + 16, 12);
+        SdvFarmArt.dialogueBox(g, leftPos, topPos + BOX_TOP, WIDTH, imageHeight - BOX_TOP);
+        g.drawString(font, name, cx - tw / 2, topPos + 30, 0xFF000000, false);
+        if (name != pondName() && mouseX >= cx - tw / 2 && mouseX < cx + tw / 2 && mouseY >= topPos + 28 && mouseY < topPos + 40)
+            hoverText = pondName();
+        body(g, leftPos, topPos);
+        if (confirm != Confirm.NONE) {
+            int column = leftPos + WIDTH + 1, bottom = topPos + imageHeight;
+            SdvFarmArt.OK.draw(g, column, bottom - 26);
+            paintConfirm(g);
         }
     }
-    private void drawBody(GuiGraphics g) {
-        if(hasPond) {
-            FishPondArt.pond(g,0,0,page.pondWidth(),pondHeight);
-            ItemStack fish=menu.getFishPreviewStack();
-            if(menu.isFormed() && !fish.isEmpty()) {
-                int ix=(page.pondWidth()-32)/2,iy=(pondHeight-32)/2-2;
-                CommonGuiTextures.drawItem(g,fish,ix,iy,2);
-                if(inside(mx,my,ix,iy,32,32))hoverItem=fish;
-            }
-            if(populationY>=0) {
-                int x=page.columns()?0:page.pondWidth()+14,w=page.columns()?page.pondWidth():page.contentWidth()-x;
-                int max=menu.getMaxPopulation(),fill=max<=0?0:(int)((long)w*Math.min(menu.getCurrentPopulation(),max)/max);
-                g.fill(x,populationY,x+w,populationY+6,0xFFD2D2B6);g.fill(x,populationY,x+fill,populationY+6,0xFF6B9982);
-                if(max>0&&max<=20)for(int i=1;i<max;i++)g.fill(x+i*w/max,populationY,x+i*w/max+1,populationY+6,0xFFEEE8CE);
-            }
-            if(requestTagY>=0)FishPondArt.icon(g,"tag",page.noteX(),requestTagY,1);
+
+    @Override
+    protected void renderLabels(GuiGraphics g, int x, int y) {}
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+        hoverItem = ItemStack.EMPTY;
+        hoverText = null;
+        mx = confirm == Confirm.NONE ? mouseX : -10000;
+        my = confirm == Confirm.NONE ? mouseY : -10000;
+        super.render(g, mouseX, mouseY, tick);
+        if (!hoverItem.isEmpty()) g.renderTooltip(minecraft.font, hoverItem, mouseX, mouseY);
+        else if (hoverText != null) g.renderTooltip(font, font.split(hoverText, Math.min(200, width - 24)), mouseX, mouseY);
+    }
+
+    @Override
+    public boolean keyPressed(int key, int scan, int mods) {
+        if (key == 256 && confirm != Confirm.NONE) {
+            switchConfirm(Confirm.NONE);
+            return true;
         }
-        for(Text t:texts) {
-            int y=t.y;
-            for(FormattedCharSequence part:font.split(t.label,Math.max(1,t.width))) {g.drawString(font,part,t.x,y,t.color,false);y+=line+3;}
-        }
-        for(Icon icon:icons) {
-            CommonGuiTextures.drawItem(g,icon.item,icon.x,icon.y,icon.scale);
-            if(inside(mx,my,icon.x,icon.y,16*icon.scale,16*icon.scale))hoverItem=icon.item;
-        }
-        for(Requirement req:requirements) {
-            int x=page.noteX(),w=page.noteWidth(),y=req.y;var r=req.layout;
-            g.renderItem(req.icon,x,y+2);int ty=y;
-            for(var part:font.split(req.label,r.labelWidth())) {g.drawString(font,part,x+24,ty,FishPondArt.INK,false);ty+=line+3;}
-            String count=req.current+" / "+req.needed;
-            g.drawString(font,count,r.stacked()?x+24:x+w-14-font.width(count),y+r.countY(),req.met?FishPondArt.GREEN:FishPondArt.RED,false);
-            FishPondArt.sprite(g,req.met?"ok":"missing",x+w-8,y+r.countY()+Math.max(0,(line-8)/2),8,8);
-            FishPondArt.rule(g,x+24,y+r.height()-2,w-24);
-            if(inside(mx,my,x,y,20,20))hoverItem=req.icon;
-        }
-    }
-    @Override protected void renderLabels(GuiGraphics g,int x,int y) { }
-    @Override public void render(GuiGraphics g,int mouseX,int mouseY,float tick) {
-        hoverItem=ItemStack.EMPTY;hoverText=null;
-        boolean within=mouseY>=page.top()&&mouseY<page.bottom();
-        mx=within?mouseX-page.contentX():-10000;my=within?mouseY-page.top()+scroll:-10000;
-        renderTransparentBackground(g);super.render(g,mouseX,mouseY,tick);
-        if(!hoverItem.isEmpty())g.renderTooltip(minecraft.font,hoverItem,mouseX,mouseY);
-        else if(hoverText!=null)g.renderTooltip(font,font.split(hoverText,Math.min(240,width-24)),mouseX,mouseY);
-    }
-    private Button button(int x,int y,int w,int h,Component label,boolean primary,boolean danger,boolean close,Runnable action) {
-        Button b=new Button(x,y,w,h,label,unused->action.run(),supplier->supplier.get()) {
-            @Override protected void renderWidget(GuiGraphics g,int mx,int my,float tick) {
-                String skin=!active?"disabled":primary?(danger?"danger":"button")+(isHoveredOrFocused()?"_hover":""):"secondary"+(isHoveredOrFocused()?"_hover":"");
-                FishPondArt.box(g,skin,getX(),getY(),getWidth(),getHeight());
-                if(close)FishPondArt.sprite(g,"close",getX()+(getWidth()-8)/2,getY()+(getHeight()-8)/2,8,8);
-                else {
-                    var ll=font.split(getMessage(),getWidth()-14);int yy=getY()+(getHeight()-ll.size()*(line+2)+2)/2;
-                    for(var part:ll) {g.drawString(font,part,getX()+(getWidth()-font.width(part))/2,yy,!active?FishPondArt.MUTED:primary?0xFFFFF4D8:danger?FishPondArt.RED:FishPondArt.INK,false);yy+=line+2;}
-                }
-                if(isFocused())g.renderOutline(getX()+3,getY()+3,getWidth()-6,getHeight()-6,primary?0xFFE7D6A9:FishPondArt.GREEN);
-            }
-            @Override public void playDownSound(net.minecraft.client.sounds.SoundManager manager) {manager.play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(),1f,.25f));}
-        };
-        return addRenderableWidget(b);
-    }
-    private boolean inside(double x,double y,int rx,int ry,int w,int h) {return x>=rx&&x<rx+w&&y>=ry&&y<ry+h;}
-    @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical) {
-        if(inside(x,y,page.contentX(),page.top(),page.contentWidth(),page.bottom()-page.top())&&vertical!=0) {
-            scroll=FishPondLayout.clampScroll(scroll+(vertical<0?24:-24),contentHeight,page.bottom()-page.top());return true;
-        }
-        return super.mouseScrolled(x,y,horizontal,vertical);
-    }
-    private void drag(double y) {
-        int vh=page.bottom()-page.top(),max=Math.max(0,contentHeight-vh),thumb=Math.min(vh,Math.max(12,vh*vh/Math.max(1,contentHeight)));
-        scroll=(int)Math.round(Math.max(0,Math.min(1,(y-page.top()-thumb/2.0)/Math.max(1,vh-thumb)))*max);
-    }
-    @Override public boolean mouseClicked(double x,double y,int button) {
-        if(button==0&&contentHeight>page.bottom()-page.top()&&inside(x,y,page.x()+page.width()-13,page.top(),9,page.bottom()-page.top())) {dragging=true;drag(y);return true;}
-        return super.mouseClicked(x,y,button);
-    }
-    @Override public boolean mouseDragged(double x,double y,int button,double dx,double dy) {if(dragging&&button==0){drag(y);return true;}return super.mouseDragged(x,y,button,dx,dy);}
-    @Override public boolean mouseReleased(double x,double y,int button) {if(dragging){dragging=false;return true;}return super.mouseReleased(x,y,button);}
-    @Override public boolean keyPressed(int key,int scan,int mods) {
-        if(key==256&&confirm!=Confirm.NONE){switchConfirm(Confirm.NONE);return true;}
-        if(key==266||key==267){scroll=FishPondLayout.clampScroll(scroll+(key==267?60:-60),contentHeight,page.bottom()-page.top());return true;}
-        return super.keyPressed(key,scan,mods);
+        return super.keyPressed(key, scan, mods);
     }
 }

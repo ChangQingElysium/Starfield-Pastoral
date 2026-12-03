@@ -12,6 +12,16 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public class AnimalShopInteractionEvents {
 
+    @SubscribeEvent
+    public static void onCounterUse(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND
+                && event.getEntity() instanceof ServerPlayer player
+                && com.stardew.craft.shop.MarnieService.useCounter(player, event.getPos())) {
+            event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
+            event.setCanceled(true);
+        }
+    }
+
     /**
      * Legacy handler for Villager-type Marnie entity.
      * Marnie is now a StardewNpcEntity and handled via NpcInteractionService + MarnieService.

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard_extension"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard_extension"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard_extension"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:event/sam_show/concert_keyboard_extension"
+    }
+  }
+}

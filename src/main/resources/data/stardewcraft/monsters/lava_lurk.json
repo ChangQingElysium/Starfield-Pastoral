@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "source_name": "Lava Lurk",
+  "family": "lava_lurk",
+  "health": 220,
+  "damage": 15,
+  "resilience": 5,
+  "miss_chance": 0,
+  "experience": 12,
+  "mine_monster": true,
+  "drops": [
+    {
+      "item": "stardewcraft:bone_fragment",
+      "chance": 0.5
+    },
+    {
+      "item": "stardewcraft:bone_fragment",
+      "chance": 0.4
+    },
+    {
+      "item": "stardewcraft:bone_fragment",
+      "chance": 0.2
+    },
+    {
+      "item": "stardewcraft:dragon_tooth",
+      "chance": 0.15
+    }
+  ]
+}

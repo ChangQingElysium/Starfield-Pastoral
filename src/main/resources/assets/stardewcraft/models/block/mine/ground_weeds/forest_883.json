@@ -1,0 +1,364 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaves": "stardewcraft:block/mine/ground_weeds/forest_883",
+    "particle": "stardewcraft:block/mine/ground_weeds/mine_ground_weeds_313_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        3.6,
+        7.5
+      ],
+      "to": [
+        12.5,
+        3.6,
+        16.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.75,
+            2.25
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            0.0,
+            3.75,
+            2.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7,
+          3.6,
+          8
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        7.5,
+        3.3,
+        3.5
+      ],
+      "to": [
+        16.5,
+        3.3,
+        10.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            6.25,
+            1.75
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            0.0,
+            8.75,
+            1.75
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          3.3,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        3.0,
+        3.5,
+        -0.5
+      ],
+      "to": [
+        10.0,
+        3.5,
+        8.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.0,
+            0.0,
+            10.75,
+            2.25
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            0.0,
+            12.75,
+            2.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          7.5,
+          3.5,
+          8
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        3.65,
+        5.5
+      ],
+      "to": [
+        8.5,
+        3.65,
+        12.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.0,
+            0.0,
+            15.25,
+            1.75
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.5,
+            2.25,
+            4.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          3.65,
+          8
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        0.6,
+        5.5
+      ],
+      "to": [
+        8.5,
+        0.6,
+        12.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.5,
+            2.5,
+            4.75,
+            4.25
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            2.5,
+            7.25,
+            4.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0.6,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        7.5,
+        0.8,
+        2.5
+      ],
+      "to": [
+        16.5,
+        0.8,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.5,
+            2.5,
+            9.75,
+            4.25
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            2.5,
+            12.25,
+            4.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0.8,
+          8
+        ],
+        "axis": "z",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        3.5,
+        0.6,
+        -0.7999999999999998
+      ],
+      "to": [
+        10.5,
+        0.6,
+        8.2
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            2.5,
+            14.25,
+            4.75
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            5.0,
+            1.75,
+            7.25
+          ],
+          "texture": "#leaves"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0.6,
+          7.7
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        3,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            5.0,
+            2.5,
+            5.75
+          ],
+          "texture": "#leaves"
+        },
+        "east": {
+          "uv": [
+            2.75,
+            5.0,
+            3.25,
+            5.75
+          ],
+          "texture": "#leaves"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            5.0,
+            4.0,
+            5.75
+          ],
+          "texture": "#leaves"
+        },
+        "west": {
+          "uv": [
+            4.25,
+            5.0,
+            4.75,
+            5.75
+          ],
+          "texture": "#leaves"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            5.0,
+            5.5,
+            5.5
+          ],
+          "texture": "#leaves"
+        },
+        "down": {
+          "uv": [
+            5.75,
+            5.0,
+            6.25,
+            5.5
+          ],
+          "texture": "#leaves"
+        }
+      }
+    }
+  ]
+}

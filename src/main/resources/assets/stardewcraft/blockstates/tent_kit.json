@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/utility/tent_kit"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/utility/tent_kit_extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/utility/tent_kit",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/utility/tent_kit_extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/utility/tent_kit",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/utility/tent_kit_extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/utility/tent_kit",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/utility/tent_kit_extension"
+    }
+  }
+}

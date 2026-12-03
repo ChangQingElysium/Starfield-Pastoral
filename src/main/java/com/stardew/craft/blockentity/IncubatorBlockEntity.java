@@ -70,15 +70,29 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity {
         if (getBlockState().getBlock() instanceof OstrichIncubatorBlock
                 && (home == null || !home.family().equals(LivestockSpecies.OSTRICH.family()))) return null;
         if (id == null || !LivestockProjection.supported(level,LivestockSpecies.parse(id)) || !LivestockHomes.accepts(level,home, LivestockSpecies.parse(id)) || !LivestockHomes.bounds(home).contains(worldPosition)) return null;
-        // The approved incubator model serves both houses; coop incubators start at tier two.
+        if (LivestockSpecies.parse(id) == LivestockSpecies.OSTRICH && !(getBlockState().getBlock() instanceof OstrichIncubatorBlock)) return null;
+        // Built-in coop incubators start at tier two.
         return home.family().equals(PrefabDefinitions.COOP) && home.tier() < 2 ? null : home;
     }
+    private BuildingRecord oldEggCoop(ServerLevel level) {
+        if (!input.is(ModItems.OSTRICH_EGG.get())) return null;
+        var coop = FarmFeed.home(level, worldPosition);
+        return OstrichHousing.oldCoop(coop, LivestockSpecies.OSTRICH)
+                && LivestockHomes.accepts(coop) && LivestockHomes.bounds(coop).contains(worldPosition) ? coop : null;
+    }
+
+    private BuildingRecord hatchHome(ServerLevel level) {
+        var coop = oldEggCoop(level);
+        return coop == null ? home(level, input) : OstrichHousing.availableBarn(level, coop, true, true);
+    }
+
     public static void serverTick(Level world, BlockPos pos, BlockState state, IncubatorBlockEntity be) {
         if (!(world instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
         be.migrateLegacyIncubation(level);
         if (be.alreadyClaimed(level)) be.clearClaimed(level);
-        if (be.home(level, be.input) != null && !be.ready && be.refreshReady()) { be.ready = true; be.setChanged(); be.syncToClient(); }
-        boolean working = be.isWorking() && be.home(level, be.input) != null;
+        boolean housed = be.hasInput() && (be.home(level, be.input) != null || be.oldEggCoop(level) != null);
+        if (housed && !be.ready && be.refreshReady()) { be.ready = true; be.setChanged(); be.syncToClient(); }
+        boolean working = be.isWorking() && housed;
         if (state.getValue(IncubatorBlock.WORKING) != working) {
             level.setBlock(pos, state.setValue(IncubatorBlock.WORKING, working), 3);
             var extension = pos.above(); var other = level.getBlockState(extension);
@@ -126,22 +140,50 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity {
         setChanged(); syncToClient();
         syncLoadedState();
     }
+    public boolean offerOstrichHatch(ServerPlayer player) {
+        if (!input.is(ModItems.OSTRICH_EGG.get()) || !refreshReady()) return false;
+        var home = home(player.serverLevel(), input);
+        if (home == null || !BuildingService.canManage(player, home)) return false;
+        if (!ready) {
+            ready = true;
+            setChanged();
+            syncToClient();
+        }
+        open(player);
+        return true;
+    }
+
     public void open(ServerPlayer player) {
         if (!(level instanceof ServerLevel server) || !ready) return;
-        var home = home(server, input);
+        var home = hatchHome(server);
+        if (home == null && oldEggCoop(server) != null) {
+            LivestockService.message(player, "unavailable");
+            return;
+        }
         if (home == null || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return; }
-        var tag = new CompoundTag(); tag.putString("Kind", "incubator"); tag.putLong("Position", worldPosition.asLong());
+        if (input.is(ModItems.OSTRICH_EGG.get()) && LivestockWorldData.get(server.getServer()).occupancy(home.id()) >= LivestockHomes.capacity(server, home)) {
+            com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable("stardewcraft.ostrich_incubator.full"));
+            return;
+        }
+        var tag = new CompoundTag(); tag.putString("Kind", "incubator");
+        if (input.is(ModItems.OSTRICH_EGG.get())) tag.putBoolean("OstrichHatch", true);
+        tag.putLong("Position", worldPosition.asLong());
         com.stardew.craft.animal.runtime.LivestockUiData.describe(tag,LivestockSpecies.parse(resolveAnimalTypeId(input)));tag.putString("BuildingName",home.title().getString());
         PacketDistributor.sendToPlayer(player, new LivestockShopPayload(tag));
     }
     public ClaimResult claimReadyAnimal(ServerPlayer player, String name) {
-        if (!(level instanceof ServerLevel server) || player.level() != level || player.distanceToSqr(worldPosition.getCenter()) > 64) return ClaimResult.NOT_OWNER;
+        if (!(level instanceof ServerLevel server) || player.level() != level) return ClaimResult.NOT_OWNER;
+        if (player.distanceToSqr(worldPosition.getCenter()) > 64) {
+            var source = home(server, input);
+            if (!(getBlockState().getBlock() instanceof OstrichIncubatorBlock) || source == null
+                    || !LivestockHomes.bounds(source).contains(player.blockPosition())) return ClaimResult.NOT_OWNER;
+        }
         LivestockService.recover(server.getServer());
         migrateLegacyIncubation(server);
         var data = LivestockWorldData.get(server.getServer());
         if (alreadyClaimed(server)) { clearClaimed(server); return ClaimResult.SUCCESS; }
         if (!ready || receipt == null) return ClaimResult.NOT_READY;
-        var home = home(server, input); if (home == null) return ClaimResult.INVALID_BUILDING;
+        var home = hatchHome(server); if (home == null) return ClaimResult.INVALID_BUILDING;
         if (!BuildingService.canManage(player, home)) return ClaimResult.NOT_OWNER;
         if (data.occupancy(home.id()) >= LivestockHomes.capacity(server,home)) return ClaimResult.BUILDING_FULL;
         name = name.strip();
@@ -198,7 +240,7 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity {
     @Override public ItemStack extractAutomation(int amount, boolean simulate) { return ItemStack.EMPTY; }
     @Override public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
         if (!(level instanceof ServerLevel server) || !input.isEmpty()) return stack;
-        var home = home(server, stack); if (home == null) return stack;
+        var home = home(server, stack); if (home == null || incubationMinutes(stack) <= 0) return stack;
         var farm = LivestockOutdoors.farm(server.getServer(), home); if (farm == null) return stack;
         if (!simulate) start(stack, farm.getOwnerUUID());
         return AutomationStackHelper.remainderAfterInsert(stack, 1);

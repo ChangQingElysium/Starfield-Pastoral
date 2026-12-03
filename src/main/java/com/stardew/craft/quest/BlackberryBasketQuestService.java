@@ -37,8 +37,11 @@ public final class BlackberryBasketQuestService {
         }
 
         ItemStack basket = new ItemStack(ModItems.BLACKBERRY_BASKET.get());
-        if (!player.getInventory().add(basket)) {
-            player.drop(basket, false);
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (!player.getInventory().add(basket.copy())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.snail.inventory_full"), true);
+            return;
         }
 
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -46,9 +49,6 @@ public final class BlackberryBasketQuestService {
         PlayerDataEventHandler.syncPlayerData(player, data);
         ItemPickupHudPacket.sendTo(player, basket, 1, false);
         StardewQuestEvents.fireItemReceived(player, "stardewcraft:blackberry_basket", 1);
-
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
     public static boolean canPickUp(ServerPlayer player) {

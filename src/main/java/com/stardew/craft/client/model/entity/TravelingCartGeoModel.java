@@ -15,16 +15,17 @@ public class TravelingCartGeoModel extends BlockbenchModel<TravelingCartEntity> 
 
     @Override
     public ResourceLocation getModelResource(TravelingCartEntity animatable) {
-        return MODEL;
+        return animatable.festivalWindow() == 0 ? MODEL : ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
+                "geo/entity/festival/desert_festival_traveling_cart_" + (animatable.festivalWindow() == 2 ? "open" : "closed") + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(TravelingCartEntity animatable) {
-        return TEXTURE;
+        return animatable.festivalWindow() == 0 ? TEXTURE : ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/entity/festival/desert_festival_traveling_cart.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(TravelingCartEntity animatable) {
-        return ANIMATION;
+        return animatable.festivalWindow() == 0 ? ANIMATION : ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "animations/entity/festival/desert_festival_traveling_cart.animation.json");
     }
 }

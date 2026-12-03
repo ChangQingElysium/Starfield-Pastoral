@@ -59,7 +59,8 @@ public final class WeaponTooltipEvents {
     public static void render(RenderTooltipEvent.Pre event) {
         if (event.getComponents().size() != 1 || !(event.getComponents().getFirst() instanceof WeaponClientTooltipComponent panel)) return;
         var minecraft = net.minecraft.client.Minecraft.getInstance();
-        var font = event.getFont();
+        // SdvTooltipEvents draws our own components with the authored small font; measure with the same one.
+        var font = com.stardew.craft.client.font.StardewFonts.small();
         String language = minecraft.getLanguageManager().getSelected();
         panel.measure(font);
         var model = panel.model();
@@ -78,8 +79,7 @@ public final class WeaponTooltipEvents {
         maximumScroll = panel.maximumScroll();
         scroll = Math.min(scroll, maximumScroll);
         panel.setScroll(scroll);
-        // Keep vanilla's positioning, background, border/color event and render pass.
-        // DefaultTooltipPositioner offsets Y by -12; avoid crossing the top edge.
+        // SdvTooltipEvents then draws the hover box; keep the anchor off the top edge.
         if (event.getTooltipPositioner() instanceof net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner) {
             event.setY(Math.max(16, event.getY()));
         }

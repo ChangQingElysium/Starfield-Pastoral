@@ -1,13 +1,12 @@
 package com.stardew.craft.fishing.server;
 
+import com.stardew.craft.fishing.FishingSurface;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.fishing.FishingPresentationPhase;
 import com.stardew.craft.fishing.network.FishingMotionInputPayload;
 import com.stardew.craft.fishing.network.FishingPresentationPayload;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -63,14 +62,13 @@ public final class FishingPresentationEvents {
                 s.velocity=s.velocity.scale(.62).add(target.subtract(next).scale(.12));double speed=s.velocity.length();if(speed>.14)s.velocity=s.velocity.scale(.14/speed);
                 Vec3 proposed=next.add(s.velocity);
                 // Test the swept path too; never jump across a thin bank into another pool.
-                boolean water=true;for(int i=1;i<=4;i++)if(!water(player,next.lerp(proposed,i/4.0))){water=false;break;}
+                boolean water=true;for(int i=1;i<=4;i++)if(!FishingSurface.belowFloat(player.serverLevel(),next.lerp(proposed,i/4.0))){water=false;break;}
                 if(water)next=proposed;else s.velocity=Vec3.ZERO;
             }
         } else if(hook!=null && (v.phase()==FishingPresentationPhase.CAST||v.phase()==FishingPresentationPhase.BITE||v.phase()==FishingPresentationPhase.HOOK))next=hook.position();
         s.value=new FishingPresentationPayload(v.actor(),v.session(),v.phase(),v.started(),v.hook(),next,v.stack(),v.fish(),v.fishPosition(),v.progress(),v.velocity(),v.held(),v.controlled());
         if(player.level().getGameTime()%2==0 && (hook!=null||v.phase()==FishingPresentationPhase.MINIGAME))PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,s.value);
     }
-    private static boolean water(ServerPlayer p,Vec3 position){return p.serverLevel().getFluidState(BlockPos.containing(position.add(0,-.08,0))).is(FluidTags.WATER);}
     @SubscribeEvent public static void tracking(PlayerEvent.StartTracking event){if(event.getEntity() instanceof ServerPlayer observer&&event.getTarget() instanceof ServerPlayer actor){var s=states(actor).get(actor.getUUID());if(s!=null)PacketDistributor.sendToPlayer(observer,s.value);}}
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event){if(event.getEntity() instanceof ServerPlayer p)states(p).remove(p.getUUID());}
 }

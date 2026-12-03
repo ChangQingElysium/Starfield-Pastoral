@@ -1,7 +1,26 @@
 {
   "variants": {
-    "": {
-      "model": "stardewcraft:block/yellow_dirt"
-    }
+    "": [
+      {
+        "model": "stardewcraft:block/yellow_dirt",
+        "y": 0,
+        "uvlock": false
+      },
+      {
+        "model": "stardewcraft:block/yellow_dirt",
+        "y": 90,
+        "uvlock": false
+      },
+      {
+        "model": "stardewcraft:block/yellow_dirt",
+        "y": 180,
+        "uvlock": false
+      },
+      {
+        "model": "stardewcraft:block/yellow_dirt",
+        "y": 270,
+        "uvlock": false
+      }
+    ]
   }
 }

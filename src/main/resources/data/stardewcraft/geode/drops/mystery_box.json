@@ -113,7 +113,7 @@
                                       ]
                                     }
                                   },
-                                  "chance": 0.0104,
+                                  "chance": 0.01,
                                   "chance_add": {
                                     "stat:MysteryBoxesOpened": 0.0004
                                   }
@@ -128,9 +128,38 @@
                             "type": "stardewcraft:conditional",
                             "data": {
                               "query": {
+                                "type": "stardewcraft:one_of",
+                                "data": {
+                                  "items": [
+                                    "stardewcraft:pearl",
+                                    "stardewcraft:rabbits_foot"
+                                  ],
+                                  "count": 1
+                                }
+                              },
+                              "chance": 0.01
+                            }
+                          },
+                          {
+                            "type": "stardewcraft:conditional",
+                            "data": {
+                              "query": {
                                 "type": "stardewcraft:item",
                                 "data": {
-                                  "item": "stardewcraft:pearl",
+                                  "item": "stardewcraft:mystery_hat",
+                                  "count": 1
+                                }
+                              },
+                              "chance": 0.01
+                            }
+                          },
+                          {
+                            "type": "stardewcraft:conditional",
+                            "data": {
+                              "query": {
+                                "type": "stardewcraft:item",
+                                "data": {
+                                  "item": "stardewcraft:mystery_shirt",
                                   "count": 1
                                 }
                               },
@@ -323,7 +352,9 @@
                         ]
                       }
                     },
-                    "chance": 0.8
+                    "minimum": {
+                      "stat:MysteryBoxesOpened": 11
+                    }
                   }
                 },
                 {

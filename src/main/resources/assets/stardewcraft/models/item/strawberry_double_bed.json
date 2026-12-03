@@ -1,0 +1,11 @@
+{
+  "parent": "stardewcraft:decor/common/strawberry_double_bed",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:dyed_bedding": 1
+      },
+      "model": "stardewcraft:decor/common/strawberry_double_bed_tinted"
+    }
+  ]
+}

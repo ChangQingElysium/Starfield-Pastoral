@@ -64,6 +64,18 @@ public record FestivalDefinition(
         return this.season == season && day >= startDay && day <= endDay;
     }
 
+    boolean hasAllDayVenue() {
+        // Beach.MakeMapModifications and Forest.MakeMapModifications also place the derby
+        // booths for the full date even though these two festivals only override local tiles.
+        return type == FestivalType.PASSIVE && !mapOverlayId.isBlank()
+            && (!mapReplacements.isEmpty() || "trout_derby".equals(mechanicId) || "squid_fest".equals(mechanicId));
+    }
+
+    boolean shouldAnnounceStart(int currentSeason, int currentDay, int timeOfDay) {
+        return isDate(currentSeason, currentDay) && timeOfDay == startTime && !startMessageKey.isBlank()
+            && (!onlyShowStartMessageOnFirstDay || currentDay == startDay);
+    }
+
     public int dayOfFestival(int season, int day) {
         return isDate(season, day) ? day - startDay + 1 : -1;
     }

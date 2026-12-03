@@ -1,5 +1,13 @@
 {
   "event_id": "npc_questions",
+  "question_parts": {
+    "conversation:2/3:stardewcraft.npc.clint.mon": {
+      "skip_if_answered": "9"
+    },
+    "conversation:1/2:stardewcraft.npc.sebastian.fri2": {
+      "skip_if_answered": "15/16"
+    }
+  },
   "questions": {
     "stardewcraft.npc.abigail.fall_sun": [
       {
@@ -254,6 +262,18 @@
         "id": "-1",
         "points": -1,
         "next": "morris_cd_yes"
+      },
+      {
+        "id": "-1",
+        "points": -1,
+        "next": "morris_dismiss"
+      }
+    ],
+    "stardewcraft.npc.morris.theater_offer": [
+      {
+        "id": "-1",
+        "points": -1,
+        "next": "morris_theater_yes"
       },
       {
         "id": "-1",

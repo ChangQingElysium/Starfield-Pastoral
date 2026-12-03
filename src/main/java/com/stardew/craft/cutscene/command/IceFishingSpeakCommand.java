@@ -36,7 +36,7 @@ public class IceFishingSpeakCommand implements EventCommand {
         }
         String displayText = switch (mode) {
             case MODE_WINNER -> IceFishingCutsceneClientState.winnerText();
-            case MODE_BRANCH -> IceFishingCutsceneClientState.playerWon() ? playerText : npcText;
+            case MODE_BRANCH -> IceFishingCutsceneClientState.anyPlayerWon() ? playerText : npcText;
             default -> text;
         };
         if (displayText == null || displayText.isBlank()) {

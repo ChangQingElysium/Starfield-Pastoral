@@ -2,6 +2,7 @@ package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.sound.JukeboxData;
+import com.stardew.craft.event.JukeboxInteractHandler;
 import com.stardew.craft.sound.JukeboxTrackRegistry;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
@@ -47,36 +47,26 @@ public record JukeboxSelectPayload(BlockPos pos, String trackId) implements Cust
 
             if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
+            if (!serverLevel.getBlockState(payload.pos()).is(com.stardew.craft.block.ModBlocks.JUKEBOX.get())) return;
+            if (JukeboxInteractHandler.selectionBlocked(serverLevel, payload.pos()) != null) return;
+            var tracks = JukeboxTrackRegistry.availableIds(
+                    com.stardew.craft.player.PlayerDataManager.getPlayerData(player).getSongsHeard());
             String trackId = payload.trackId();
 
             // 处理随机
             if (JukeboxTrackRegistry.RANDOM.equals(trackId)) {
-                var tracks = JukeboxTrackRegistry.getAllTracks();
                 if (!tracks.isEmpty()) {
-                    trackId = tracks.get(serverLevel.getRandom().nextInt(tracks.size())).id();
+                    trackId = tracks.get(serverLevel.getRandom().nextInt(tracks.size()));
                 } else {
                     return;
                 }
             }
 
-            // 保存到 SavedData
-            JukeboxData data = JukeboxData.get(serverLevel);
-            String finalTrackId;
-            if (JukeboxTrackRegistry.TURN_OFF.equals(trackId)) {
-                data.setTrack(payload.pos(), "");
-                finalTrackId = "";
-            } else {
-                data.setTrack(payload.pos(), trackId);
-                finalTrackId = trackId;
-            }
+            if (!JukeboxTrackRegistry.TURN_OFF.equals(trackId) && !tracks.contains(trackId)) return;
 
-            // 广播给附近所有玩家，由客户端播放音乐 + 抑制背景音乐
-            JukeboxPlayPayload broadcastPayload = new JukeboxPlayPayload(payload.pos(), finalTrackId);
-            for (ServerPlayer nearby : serverLevel.players()) {
-                if (nearby.distanceToSqr(payload.pos().getX() + 0.5, payload.pos().getY() + 0.5,
-                        payload.pos().getZ() + 0.5) <= 4096.0) { // 64 blocks
-                    PacketDistributor.sendToPlayer(nearby, broadcastPayload);
-                }
+            JukeboxData.get(serverLevel).setTrack(payload.pos(), trackId);
+            for (var nearby : serverLevel.players()) {
+                if (payload.pos().distToCenterSqr(nearby.position()) <= 4096) JukeboxInteractHandler.sync(nearby);
             }
         });
     }

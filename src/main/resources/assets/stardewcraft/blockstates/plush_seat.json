@@ -1,0 +1,380 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_lower_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_upper_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_lower_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "!0",
+        "variant": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/plush_seat_pink_upper_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

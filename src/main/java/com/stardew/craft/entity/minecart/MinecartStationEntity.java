@@ -1,10 +1,7 @@
 package com.stardew.craft.entity.minecart;
 
-import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.network.ObjectDialogueService;
-import com.stardew.craft.player.PlayerDataManager;
-import com.stardew.craft.player.PlayerStardewData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -121,8 +118,7 @@ public class MinecartStationEntity extends Entity {
 
         if (!(player instanceof ServerPlayer sp)) return InteractionResult.PASS;
 
-        PlayerStardewData data = PlayerDataManager.getPlayerData(sp);
-        if (!data.hasMailFlag(CCStoryFlags.CC_BOILER_ROOM)) {
+        if (!com.stardew.craft.minecart.MinecartRepair.operational(sp)) {
             ObjectDialogueService.show(sp, "stardewcraft.minecart.not_unlocked");
             return InteractionResult.CONSUME;
         }

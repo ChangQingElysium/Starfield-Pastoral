@@ -1,0 +1,293 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "ink": "stardewcraft:block/saloon/team_pennant",
+    "wood": "stardewcraft:event/leah/painting/wood",
+    "particle": "stardewcraft:event/leah/painting/wood"
+  },
+  "elements": [
+    {
+      "name": "upper_wall_clip",
+      "from": [
+        13.5,
+        11,
+        14
+      ],
+      "to": [
+        15.5,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            4,
+            2,
+            6.0,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            9.0,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            4,
+            2,
+            6,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            9.0,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            5,
+            6,
+            7.0,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "lower_wall_clip",
+      "from": [
+        13.5,
+        3,
+        14
+      ],
+      "to": [
+        15.5,
+        5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            4,
+            2,
+            6.0,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            9.0,
+            3
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            4,
+            2,
+            6,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            9.0,
+            3
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            5,
+            6,
+            7.0,
+            8
+          ]
+        }
+      }
+    },
+    {
+      "name": "mounting_rod",
+      "from": [
+        13,
+        2,
+        12.5
+      ],
+      "to": [
+        16,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            0,
+            2,
+            3,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            10,
+            13
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            0,
+            1,
+            1.5,
+            13
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            4,
+            2,
+            5.5,
+            14
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            7,
+            1,
+            10,
+            2.5
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            5,
+            6,
+            8,
+            7.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "hoist",
+      "from": [
+        7,
+        3,
+        13.25
+      ],
+      "to": [
+        13,
+        13,
+        13.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            3,
+            3,
+            9,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#ink",
+          "uv": [
+            9,
+            3,
+            3,
+            13
+          ]
+        }
+      }
+    },
+    {
+      "name": "fly",
+      "from": [
+        0,
+        3,
+        13.25
+      ],
+      "to": [
+        7,
+        13,
+        13.25
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ink",
+          "uv": [
+            9,
+            3,
+            16,
+            13
+          ]
+        },
+        "south": {
+          "texture": "#ink",
+          "uv": [
+            16,
+            3,
+            9,
+            13
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": -22.5,
+        "origin": [
+          7,
+          8,
+          13.25
+        ]
+      }
+    }
+  ]
+}

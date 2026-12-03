@@ -43,6 +43,28 @@ public final class JunimoNotePlacer {
             CCAreaRegistry.AreaBounds bounds = entry.getValue();
             BlockPos worldPos = bounds.noteWorldPos(ccOrigin);
 
+            // Older layouts could write the boiler scroll over the boiler's main block.
+            if (areaId == 3) {
+                BlockPos old = ccOrigin.offset(63, 1, 14);
+                BlockState oldState = level.getBlockState(old);
+                if (oldState.getBlock() instanceof JunimoNoteBlock && oldState.getValue(JunimoNoteBlock.AREA) == 3) {
+                    level.removeBlock(old, false);
+                    if (!com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(level).isAreaComplete(player, areaId)) {
+                        com.stardew.craft.communitycenter.restore.CommunityCenterRuinsLayout.placeBrokenBoiler(level, ccOrigin);
+                    }
+                }
+            }
+
+            // A rebuilt area-five board owns its attached note; never overwrite it with a loose scroll.
+            BlockState current = level.getBlockState(worldPos);
+            if (areaId == 5 && current.getBlock() instanceof com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlock board) {
+                BlockPos root = board.findMainPos(level, worldPos, current);
+                if (root != null) {
+                    board.setPhase(level, root, com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlock.phaseForOwner(level, player));
+                    continue;
+                }
+            }
+
             boolean shouldExist = CommunityCenterProgress.shouldNoteAppearInArea(areaId, player);
 
             if (shouldExist) {

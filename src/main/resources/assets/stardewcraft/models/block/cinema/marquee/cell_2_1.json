@@ -1,0 +1,71 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lettering": "stardewcraft:cinema_signs/marquee"
+  },
+  "elements": [
+    {
+      "name": "Chassis 2",
+      "from": [
+        4,
+        -15,
+        5
+      ],
+      "to": [
+        20,
+        23,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.40625,
+            0.0,
+            2.90625,
+            1.1875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.9375,
+            0.0,
+            3.4375,
+            1.1875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Letter strip 2",
+      "from": [
+        4,
+        -7,
+        4.8
+      ],
+      "to": [
+        19,
+        16,
+        4.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.375,
+            0,
+            7.25,
+            11.5
+          ],
+          "texture": "#lettering"
+        }
+      }
+    }
+  ]
+}

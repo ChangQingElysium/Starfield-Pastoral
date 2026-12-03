@@ -1,0 +1,64 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "Right window stop",
+   "from": [
+    8,
+    -4,
+    5
+   ],
+   "to": [
+    10,
+    15,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      1.6875,
+      9.5625,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      9.59375,
+      1.6875,
+      9.625,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      9.65625,
+      1.6875,
+      9.71875,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      9.75,
+      1.6875,
+      9.8125,
+      1.71875
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

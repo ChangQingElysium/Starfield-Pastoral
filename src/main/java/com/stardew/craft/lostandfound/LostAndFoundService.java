@@ -33,6 +33,10 @@ public final class LostAndFoundService {
         queueForFarm(level, farmId(playerId), stacks, availableDay);
     }
 
+    public static void queueForFarm(ServerLevel level, FarmInstance farm, List<ItemStack> stacks, int availableDay) {
+        queueForFarm(level, farm.getOwnerUUID(), stacks, availableDay);
+    }
+
     public static void queueDisplays(ServerLevel level, Map<UUID, List<ItemStack>> displays) {
         if (level == null || displays == null || displays.isEmpty()) {
             return;
@@ -46,8 +50,9 @@ public final class LostAndFoundService {
     public static void open(ServerPlayer player) {
         UUID farmId = farmId(player.getUUID());
         LostAndFoundData data = LostAndFoundData.get(player.serverLevel());
-        LostAndFoundData.TeamReturns returns = data.returnsIfPresent(farmId);
         int today = StardewTimeManager.get().getAbsoluteDay();
+        data.returnPastGranges(today);
+        LostAndFoundData.TeamReturns returns = data.returnsIfPresent(farmId);
         List<ShopItemEntry> items = new ArrayList<>();
         long revision = returns == null ? 0L : returns.revision();
         if (returns != null) {
@@ -145,6 +150,7 @@ public final class LostAndFoundService {
         }
         int today = StardewTimeManager.get().getAbsoluteDay();
         LostAndFoundData data = LostAndFoundData.get(level);
+        data.returnPastGranges(today);
         boolean changed = false;
         for (Map.Entry<UUID, LostAndFoundData.TeamReturns> entry : data.allReturns().entrySet()) {
             boolean hasNewItems = false;

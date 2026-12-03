@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/saloon/empty_team_helmet"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/saloon/team_helmet"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/saloon/team_helmet",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/saloon/team_helmet",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/saloon/team_helmet",
+      "y": 270
+    }
+  }
+}

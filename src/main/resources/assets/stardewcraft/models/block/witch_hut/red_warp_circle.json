@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/magic_warp_circle",
+  "textures": {
+    "circle": "stardewcraft:block/witch_hut/red_warp_circle",
+    "particle": "minecraft:block/red_terracotta"
+  }
+}

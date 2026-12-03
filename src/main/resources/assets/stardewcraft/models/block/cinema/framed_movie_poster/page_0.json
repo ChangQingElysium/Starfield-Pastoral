@@ -1,0 +1,34 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "frame": "stardewcraft:block/cinema/framed_movie_poster/frame",
+    "particle": "stardewcraft:block/cinema/framed_movie_poster/wood",
+    "paper": "stardewcraft:block/cinema/framed_movie_poster/print_0"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        5,
+        14.0
+      ],
+      "to": [
+        15,
+        16,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "uv": [
+            0,
+            4.5,
+            14,
+            10.0
+          ]
+        }
+      }
+    }
+  ]
+}

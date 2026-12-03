@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 · 1.21.1 开发版 / Development version
+
+- 主线更新姜岛任务与实例、火山和度假村相关内容，扩充村民事件、季节动作、婚礼场景、家具和农舍配置。
+- 维护资料增加了原版地图图块与项目资源的对应关系，开发环境按次隔离游戏运行快照。
+- The 1.21.1 development line expands Ginger Island quests, the volcano and resort, villager events and seasonal animations, wedding scenery, furniture and farmhouse layouts. The map tile catalog links source tiles to project assets.
+
 ## 0.6.3fix2 - 2026-10-23
 
 ### 更新日志（中文）

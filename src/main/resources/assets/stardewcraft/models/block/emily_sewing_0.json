@@ -1,0 +1,573 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "machine": "stardewcraft:block/emily_sewing",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "name": "wheel leaf",
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        6,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.125,
+            0.0,
+            6.875,
+            0.375
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            0.0,
+            7.75,
+            0.375
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            7.875,
+            0.0,
+            9.875,
+            0.375
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            0.0,
+            10.75,
+            2.0
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            10.875,
+            0.0,
+            11.625,
+            2.0
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "cabinet slab",
+      "from": [
+        6,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.875,
+            0.0,
+            14.125,
+            0.375
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            2.125,
+            1.25,
+            2.5
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            2.125,
+            3.75,
+            4.125
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            2.125,
+            6.25,
+            4.125
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "machine bed",
+      "from": [
+        7,
+        14,
+        2
+      ],
+      "to": [
+        16,
+        15,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            2.125,
+            9.625,
+            2.25
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            9.75,
+            2.125,
+            10.875,
+            2.25
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            13.625,
+            2.125,
+            15.125,
+            2.25
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            4.25,
+            1.125,
+            5.75
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "pillar shoe",
+      "from": [
+        9,
+        15,
+        5
+      ],
+      "to": [
+        15,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            4.25,
+            3.0,
+            4.375
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            3.125,
+            4.25,
+            3.875,
+            4.375
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.25,
+            4.875,
+            4.375
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            4.25,
+            5.875,
+            4.375
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            4.25,
+            6.75,
+            5.125
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "drive end front",
+      "from": [
+        2,
+        1,
+        2
+      ],
+      "to": [
+        4,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.875,
+            5.875,
+            15.125,
+            7.125
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            15.25,
+            5.875,
+            15.5,
+            7.125
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            15.625,
+            5.875,
+            15.875,
+            7.125
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            7.25,
+            0.25,
+            8.5
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "drive end rear",
+      "from": [
+        2,
+        1,
+        12
+      ],
+      "to": [
+        4,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.375,
+            7.25,
+            0.625,
+            8.5
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            7.25,
+            1.0,
+            8.5
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            1.125,
+            7.25,
+            1.375,
+            8.5
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            7.25,
+            1.75,
+            8.5
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "drive end foot",
+      "from": [
+        1.5,
+        0,
+        1
+      ],
+      "to": [
+        4.5,
+        2,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            7.25,
+            2.25,
+            7.5
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            2.375,
+            7.25,
+            2.75,
+            7.5
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            2.875,
+            7.25,
+            4.625,
+            7.5
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            4.75,
+            7.25,
+            6.5,
+            7.5
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            6.625,
+            7.25,
+            7.0,
+            9.0
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            7.125,
+            7.25,
+            7.5,
+            9.0
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "pivot bar",
+      "from": [
+        4,
+        3,
+        8
+      ],
+      "to": [
+        16,
+        4,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            9.125,
+            3.375,
+            9.25
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            9.125,
+            5.0,
+            9.25
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            9.125,
+            8.0,
+            9.25
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            9.125,
+            11.0,
+            9.25
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "treadle",
+      "from": [
+        10,
+        2,
+        4
+      ],
+      "to": [
+        16,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.125,
+            9.125,
+            13.875,
+            9.25
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            9.125,
+            14.75,
+            9.25
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            11.0,
+            1.875,
+            11.125
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            11.0,
+            2.75,
+            11.875
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            11.0,
+            4.25,
+            11.875
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "cast apron",
+      "from": [
+        4,
+        4,
+        2
+      ],
+      "to": [
+        16,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.375,
+            11.0,
+            7.875,
+            11.75
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            8.0,
+            11.0,
+            9.5,
+            11.75
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            11.25,
+            11.0,
+            11.375,
+            11.75
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            11.5,
+            11.0,
+            13.0,
+            11.125
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.0,
+            1.5,
+            12.125
+          ],
+          "texture": "#machine"
+        }
+      }
+    }
+  ]
+}

@@ -12,6 +12,7 @@
     { "type": "mail", "id": "emilyStones" }
   ],
   "commands": [
+    {"cmd": "music", "track": "MUSIC_SUNROOM"},
     { "cmd": "comment", "text": "=== SDV Event 150938: Emily gemstones special order reward ===" },
 
     { "cmd": "lock_player" },
@@ -48,7 +49,6 @@
     { "cmd": "camera", "x": 6.520, "y": 25.751, "z": 38.142,
       "yaw": 179.8, "pitch": 35.4, "relative": false },
     { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "skippable" },
     { "cmd": "pause", "ticks": 80 },
 
     { "cmd": "speak", "npc_id": "emily", "text": "event.special_order.emily.everyone_stone" },

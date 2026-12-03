@@ -98,6 +98,38 @@ public final class AquariumGameTests {
         h.assertTrue(tank.isEmpty()&&mirror.isEmpty(),"Last removal did not clear tank");h.succeed();
     }
     @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
+    public static void sanctuaryFootprintSlotsAndSnapshots(GameTestHelper h) {
+        var block = ModBlocks.AQUATIC_SANCTUARY.get();
+        var pos = prepare(h);
+        var hat = BuiltInRegistries.ITEM.stream().filter(i -> i instanceof StardewHatItem).findFirst().orElseThrow();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var tank = place(h, pos, facing, new ItemStack(ModItems.AQUATIC_SANCTUARY.get()));
+            int cells = 0;
+            for (var offset : BlockPos.betweenClosed(pos.offset(-6,0,-6),pos.offset(6,2,6))) {
+                if (h.getLevel().getBlockState(offset).is(block)) cells++;
+            }
+            h.assertTrue(cells == 42, "Expected a 7 x 2 footprint with three occupied height cells: " + facing);
+            for (int i = 0; i < 6; i++) {
+                h.assertTrue(tank.insert(object("145")) == i, "Swimmer " + i);
+                h.assertTrue(tank.insert(object("397")) == 6 + i, "Urchin " + i);
+                h.assertTrue(tank.insert(new ItemStack(hat)) == 12 + i, "Hat " + i);
+            }
+            h.assertTrue(tank.insert(object("145")) < 0 && tank.insert(object("397")) < 0, "Seventh animal fit");
+            h.assertTrue(tank.insert(object("393")) == 18 && tank.insert(object("393")) < 0, "Decoration slot or duplicate");
+            var mirror = new AquariumBlockEntity(pos, tank.getBlockState());
+            mirror.onDataPacket(null, tank.getUpdatePacket(), h.getLevel().registryAccess());
+            h.assertTrue(mirror.getContainerSize() == 32 && mirror.layoutSeed() == tank.layoutSeed(), "Client layout mismatch");
+            for (int slot = 0; slot < 32; slot++) {
+                h.assertTrue(ItemStack.matches(mirror.getItem(slot), tank.getItem(slot)), "Snapshot slot " + slot);
+            }
+            tank.clearContent();
+            tank.discardEmptyOnRemoval = true;
+            h.getLevel().removeBlock(pos,false);
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
     public static void menuTransfersOnePerSlotAndSharesAuthoritativeContents(GameTestHelper h) {
         var pos=prepare(h);var tank=place(h,pos,Direction.NORTH,new ItemStack(ModItems.LARGE_FISH_TANK.get()));
         var p=player(h,pos,Direction.NORTH,ItemStack.EMPTY);
@@ -133,6 +165,34 @@ public final class AquariumGameTests {
             h.assertTrue(ItemStack.matches(restored.getItem(0),fish)&&restored.getItem(9).is(object("152").getItem()),"Packed contents changed");
             h.assertTrue(restored.layoutSeed()==seed,"Moving shuffled the decoration seed");
             restored.clearContent();restored.discardEmptyOnRemoval=true;h.getLevel().removeBlock(pos,false);
+        }
+        h.succeed();
+    }
+    @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
+    public static void packedDeluxeTankRetainsItsFourthSwimmerInEveryOrientation(GameTestHelper h) {
+        var pos = prepare(h);
+        var block = ModBlocks.DELUXE_FISH_TANK.get();
+        var item = ModItems.DELUXE_FISH_TANK.get();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var tank = place(h, pos, facing, new ItemStack(item));
+            for (int i = 0; i < 4; i++) {
+                h.assertTrue(tank.insert(object("837")) == i, "Deluxe swimmer slot " + i);
+                h.assertTrue(tank.insert(object("397")) == 4 + i, "Deluxe ground slot " + i);
+            }
+            long seed = tank.layoutSeed();
+            h.getLevel().destroyBlock(pos.above(), true);
+            var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(7), e -> e.getItem().is(item));
+            h.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1, "Deluxe tank drop count");
+            var packed = drops.getFirst().getItem().copy();
+            drops.getFirst().discard();
+            for (var cell : BlockPos.betweenClosed(pos.offset(-5,0,-5), pos.offset(5,2,5)))
+                h.assertTrue(!h.getLevel().getBlockState(cell).is(block), "Leftover deluxe tank part");
+            var restored = place(h, pos, facing, packed);
+            h.assertTrue(restored.layoutSeed() == seed && restored.getItem(3).is(object("837").getItem())
+                    && restored.getItem(7).is(object("397").getItem()), "Lost deluxe contents on placement");
+            restored.clearContent();
+            restored.discardEmptyOnRemoval = true;
+            h.getLevel().removeBlock(pos, false);
         }
         h.succeed();
     }

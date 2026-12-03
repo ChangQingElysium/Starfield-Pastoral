@@ -6,6 +6,9 @@
     "stardewcraft:pine_log",
     "stardewcraft:mahogany_log",
     "stardewcraft:mystic_tree_log",
-    "stardewcraft:palm_log"
+    "stardewcraft:palm_log",
+    "stardewcraft:palm_wood",
+    "stardewcraft:stripped_palm_log",
+    "stardewcraft:stripped_palm_wood"
   ]
 }

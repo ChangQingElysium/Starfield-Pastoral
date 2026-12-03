@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cloth": "stardewcraft:block/ice_festival/icy_banner",
+    "particle": "stardewcraft:block/ice_festival/icy_banner_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        13,
+        0,
+        12.65
+      ],
+      "to": [
+        15,
+        16,
+        13.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            9.25,
+            2.875,
+            9.5,
+            4.875
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            9.625,
+            2.875,
+            9.875,
+            4.875
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": -22.5,
+        "origin": [
+          13,
+          8.0,
+          12.65
+        ]
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        12.65
+      ],
+      "to": [
+        13,
+        16,
+        13.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            10.0,
+            2.875,
+            11.125,
+            4.875
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            11.25,
+            2.875,
+            12.375,
+            4.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        12.65
+      ],
+      "to": [
+        4,
+        16,
+        13.02
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            12.5,
+            2.875,
+            12.875,
+            4.875
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            13.0,
+            2.875,
+            13.375,
+            4.875
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 22.5,
+        "origin": [
+          4,
+          8.0,
+          12.65
+        ]
+      }
+    }
+  ]
+}

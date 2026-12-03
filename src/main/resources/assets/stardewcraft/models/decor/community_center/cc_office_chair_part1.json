@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "stardewcraft:block/decor/community_center/cc_office_chair",
+    "particle": "stardewcraft:block/decor/community_center/cc_office_chair"
+  },
+  "elements": [
+    {
+      "from": [
+        8,
+        16,
+        23
+      ],
+      "to": [
+        24,
+        17,
+        25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.75,
+            2.0,
+            4.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.125,
+            4.75,
+            2.375,
+            4.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            4.75,
+            4.5,
+            4.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.625,
+            4.75,
+            4.875,
+            4.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            4.75,
+            7.0,
+            5.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

@@ -1,5 +1,21 @@
 {
   "npc_id": "clint",
+  "interactions": {
+    "Introduction": {"count": 2},
+    "mineArea_40": {"count": 2},
+    "GreenRain": {"count": 2},
+    "mineArea_121": {"count": 2},
+    "Mon": {"count": 3},
+    "Mon4": {"count": 2},
+    "Tue": {"count": 2},
+    "Wed6": {"count": 2},
+    "Thu": {"count": 2},
+    "Thu8": {"count": 2},
+    "Fri": {"count": 2},
+    "Fri8": {"count": 4},
+    "Sun8": {"count": 2},
+    "Mon8": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.clint.introduction",
     "AcceptBirthdayGift_Positive": "stardewcraft.npc.clint.acceptbirthdaygift_positive",

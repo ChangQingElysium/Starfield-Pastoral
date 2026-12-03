@@ -64,7 +64,7 @@ public final class EmoteBubbleWorldRenderer {
 		buffer.endBatch();
 	}
 
-	private static void renderFrame(PoseStack poseStack, MultiBufferSource buffer, int frameIndex) {
+	public static void renderFrame(PoseStack poseStack, MultiBufferSource buffer, int frameIndex) {
 		int pixelX = (frameIndex * FRAME_SIZE) % EMOTES_TEX_W;
 		int pixelY = ((frameIndex * FRAME_SIZE) / EMOTES_TEX_W) * FRAME_SIZE;
 

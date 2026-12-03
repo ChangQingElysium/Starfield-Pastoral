@@ -1,0 +1,21 @@
+{
+  "parent": "stardewcraft:block/decor/groovy_chair_dyed",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/groovy_chair_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/groovy_chair_frame",
+        "layer1": "stardewcraft:item/groovy_chair_fabric"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/groovy_chair_particle"
+  }
+}

@@ -2,6 +2,38 @@
   "location": "IslandNorth",
   "fish": [
     {
+      "id": "fossilized_spine",
+      "item": "stardewcraft:fossilized_spine",
+      "precedence": -30,
+      "chance": 0.1,
+      "difficulty": 0,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "condition": "IS_ISLAND_NORTH_BRIDGE_FIXED"
+    },
+    {
+      "id": "foliage_print",
+      "item": "stardewcraft:ginger_foliage_print",
+      "precedence": -20,
+      "chance": 0.1,
+      "difficulty": 0,
+      "condition": "ISLAND_NORTH_SOUTH_BANK",
+      "skipMinigame": true,
+      "ignoreFishDataRequirements": true,
+      "canBeInherited": false
+    },
+    {
+      "id": "squirrel_figurine",
+      "item": "stardewcraft:ginger_squirrel_figurine",
+      "precedence": -10,
+      "chance": 0.1,
+      "difficulty": 0,
+      "condition": "ISLAND_NORTH_NORTHWEST_WATER",
+      "skipMinigame": true,
+      "ignoreFishDataRequirements": true,
+      "canBeInherited": false
+    },
+    {
       "id": "tilapia",
       "precedence": 0,
       "item": "stardewcraft:tilapia",
@@ -23,10 +55,6 @@
       "spawnRate": 0.4,
       "biomeTags": [
         "#stardewcraft:is_ginger_island_river"
-      ],
-      "seasons": [
-        "summer",
-        "fall"
       ]
     },
     {
@@ -51,10 +79,6 @@
       "spawnRate": 0.33,
       "biomeTags": [
         "#stardewcraft:is_ginger_island_river"
-      ],
-      "seasons": [
-        "fall",
-        "winter"
       ]
     },
     {
@@ -104,12 +128,6 @@
       "spawnRate": 0.25,
       "biomeTags": [
         "#stardewcraft:is_ginger_island_river"
-      ],
-      "seasons": [
-        "spring",
-        "summer",
-        "fall",
-        "winter"
       ]
     }
   ]

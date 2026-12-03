@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/decor/penny/red_bowl_house_plant",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/red_bowl_house_plant"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/red_bowl_house_plant"
+      }
+    }
+  }
+}

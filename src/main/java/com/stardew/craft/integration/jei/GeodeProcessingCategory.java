@@ -114,9 +114,9 @@ public final class GeodeProcessingCategory implements IRecipeCategory<GeodeProce
                      GuiGraphics graphics, double mouseX, double mouseY) {
         Font font = Minecraft.getInstance().font;
         CommonGuiTextures.drawTextureBoxNoShadow(graphics, 0, 0, WIDTH, HEIGHT, 1.0F);
-        CommonGuiTextures.drawItemSlot18(graphics, INPUT_X - 1, SLOT_Y - 1, 1.0F);
-        CommonGuiTextures.drawItemSlot18(graphics, CRUSHER_X - 1, SLOT_Y - 1, 1.0F);
-        CommonGuiTextures.drawItemSlot18(graphics, OUTPUT_X - 1, SLOT_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, INPUT_X - 1, SLOT_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, CRUSHER_X - 1, SLOT_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, OUTPUT_X - 1, SLOT_Y - 1, 1.0F);
         CommonGuiTextures.drawForwardArrow(graphics, 56, SLOT_Y + 3, 1.0F);
         CommonGuiTextures.drawForwardArrow(graphics, 117, SLOT_Y + 3, 1.0F);
 

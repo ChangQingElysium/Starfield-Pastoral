@@ -1,31 +1,304 @@
 {
-	"variants": {
-		"part=main,facing=north": {
-			"model": "stardewcraft:decor/common/blue_bear_plushie"
-		},
-		"part=main,facing=east": {
-			"model": "stardewcraft:decor/common/blue_bear_plushie",
-			"y": 90
-		},
-		"part=main,facing=south": {
-			"model": "stardewcraft:decor/common/blue_bear_plushie",
-			"y": 180
-		},
-		"part=main,facing=west": {
-			"model": "stardewcraft:decor/common/blue_bear_plushie",
-			"y": 270
-		},
-		"part=extension,facing=north": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=east": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=south": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=west": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		}
-	}
+  "variants": {
+    "cell=0,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/legacy"
+    },
+    "cell=1,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/1"
+    },
+    "cell=2,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=3,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=4,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=5,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=6,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=7,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=8,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=9,facing=north,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=0,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=1,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=2,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/2"
+    },
+    "cell=3,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/3"
+    },
+    "cell=4,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/4"
+    },
+    "cell=5,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=6,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=7,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=8,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=9,facing=north,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty"
+    },
+    "cell=0,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/legacy",
+      "y": 90
+    },
+    "cell=1,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/1",
+      "y": 90
+    },
+    "cell=2,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=3,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=4,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=5,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=6,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=7,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=8,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=9,facing=east,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=0,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=1,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=2,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/2",
+      "y": 90
+    },
+    "cell=3,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/3",
+      "y": 90
+    },
+    "cell=4,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/4",
+      "y": 90
+    },
+    "cell=5,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=6,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=7,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=8,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=9,facing=east,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 90
+    },
+    "cell=0,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/legacy",
+      "y": 180
+    },
+    "cell=1,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/1",
+      "y": 180
+    },
+    "cell=2,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=3,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=4,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=5,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=6,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=7,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=8,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=9,facing=south,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=0,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=1,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=2,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/2",
+      "y": 180
+    },
+    "cell=3,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/3",
+      "y": 180
+    },
+    "cell=4,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/4",
+      "y": 180
+    },
+    "cell=5,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=6,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=7,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=8,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=9,facing=south,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 180
+    },
+    "cell=0,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/legacy",
+      "y": 270
+    },
+    "cell=1,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/1",
+      "y": 270
+    },
+    "cell=2,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=3,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=4,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=5,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=6,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=7,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=8,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=9,facing=west,part=main": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=0,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=1,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=2,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/2",
+      "y": 270
+    },
+    "cell=3,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/3",
+      "y": 270
+    },
+    "cell=4,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/4",
+      "y": 270
+    },
+    "cell=5,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=6,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=7,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=8,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    },
+    "cell=9,facing=west,part=extension": {
+      "model": "stardewcraft:block/cinema/large_bear/empty",
+      "y": 270
+    }
+  }
 }

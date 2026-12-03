@@ -1,0 +1,122 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/squid_fest_pavilion",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "name": "tackle_basket_back",
+      "from": [
+        4,
+        4,
+        10
+      ],
+      "to": [
+        22,
+        15,
+        10.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.96875,
+            6.78125,
+            6.53125,
+            7.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6.5625,
+            6.78125,
+            7.125,
+            7.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "tackle_basket_front",
+      "from": [
+        4,
+        4,
+        13
+      ],
+      "to": [
+        22,
+        15,
+        13.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.15625,
+            6.78125,
+            7.71875,
+            7.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            6.78125,
+            8.3125,
+            7.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "basket_side_4",
+      "from": [
+        4,
+        8,
+        10.86
+      ],
+      "to": [
+        5,
+        14,
+        12.94
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.34375,
+            6.78125,
+            8.40625,
+            6.96875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.4375,
+            6.78125,
+            8.5,
+            6.96875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.53125,
+            6.78125,
+            8.5625,
+            6.84375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

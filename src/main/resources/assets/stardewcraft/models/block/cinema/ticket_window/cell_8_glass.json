@@ -1,0 +1,46 @@
+{
+ "render_type": "minecraft:translucent",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "Cashier pane",
+   "from": [
+    -7,
+    1,
+    9
+   ],
+   "to": [
+    8,
+    13,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      2.65625,
+      0.46875,
+      3.03125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.5,
+      2.65625,
+      0.96875,
+      3.03125
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

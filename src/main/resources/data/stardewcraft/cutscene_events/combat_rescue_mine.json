@@ -4,6 +4,7 @@
   "trigger": { "type": "manual" },
   "preconditions": [],
   "commands": [
+    {"cmd": "stop_music"},
     { "cmd": "comment", "text": "=== SDV Data/Events/Mine:PlayerKilled; authored in STARDEW_MINING ===" },
     { "cmd": "lock_player" },
     { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",

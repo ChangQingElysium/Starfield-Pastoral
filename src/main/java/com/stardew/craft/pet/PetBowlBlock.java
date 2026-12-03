@@ -1,5 +1,6 @@
 package com.stardew.craft.pet;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -55,7 +56,7 @@ public final class PetBowlBlock extends Block {
                         || com.stardew.craft.building.runtime.BuildingWorldData.get(level.getServer()).occupying(level.dimension().location(), cell) != null) return null;
             }
         }
-        return defaultBlockState().setValue(SEASON, StardewTimeManager.get().getCurrentSeason());
+        return defaultBlockState().setValue(SEASON, IslandClimate.seasonAt(context.getLevel(), context.getClickedPos(), StardewTimeManager.get().getCurrentSeason()));
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
     @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) { return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP); }

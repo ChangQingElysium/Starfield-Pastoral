@@ -1,0 +1,43 @@
+{
+  "legacy_id": "Willy2",
+  "requester": "Willy",
+  "duration": "week",
+  "repeatable": false,
+  "required_tags": [
+    "island",
+    "mail_Island_Resort"
+  ],
+  "title": "stardewcraft.special_orders.Willy2.name",
+  "text": "stardewcraft.special_orders.Willy2.text",
+  "objectives": [
+    {
+      "type": "fish",
+      "text": "stardewcraft.special_orders.Willy2_Objective_0_Text",
+      "required_count": 5,
+      "accepted_tags": "item_lionfish"
+    },
+    {
+      "type": "fish",
+      "text": "stardewcraft.special_orders.Willy2_Objective_1_Text",
+      "required_count": 5,
+      "accepted_tags": "item_blue_discus"
+    },
+    {
+      "type": "fish",
+      "text": "stardewcraft.special_orders.Willy2_Objective_2_Text",
+      "required_count": 5,
+      "accepted_tags": "item_stingray"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "money",
+      "amount": 2500
+    },
+    {
+      "type": "mail",
+      "mail": "WillyTropicalFish",
+      "farm_mail": true
+    }
+  ]
+}

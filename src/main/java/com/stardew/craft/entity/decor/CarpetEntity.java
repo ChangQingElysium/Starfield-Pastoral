@@ -62,10 +62,17 @@ public final class CarpetEntity extends Entity {
     }
 
     @Override
+    public ItemStack getPickResult() {
+        var state = getCarpetState();
+        return state.getBlock() instanceof CarpetDecorBlock carpet
+                ? carpet.getCloneItemStack(level(), blockPosition(), state) : ItemStack.EMPTY;
+    }
+
+    @Override
     public Component getName() {
         BlockState state = getCarpetState();
         return state.getBlock() instanceof CarpetDecorBlock
-                ? state.getBlock().getName()
+                ? getPickResult().getHoverName()
                 : super.getName();
     }
 
@@ -78,21 +85,25 @@ public final class CarpetEntity extends Entity {
     }
 
     public void refreshInteractionBounds() {
+        setBoundingBox(makeBoundingBox());
+    }
+
+    // Position packets and chunk reloads rebuild the AABB independently of the carpet-state packet.
+    @Override
+    protected AABB makeBoundingBox() {
         BlockState state = getCarpetState();
         if (!(state.getBlock() instanceof CarpetDecorBlock)) {
-            setBoundingBox(AABB.ofSize(position(), 0.9D, 0.1D, 0.9D));
-            return;
+            return AABB.ofSize(position(), 0.9D, 0.1D, 0.9D);
         }
         VoxelShape shape = state.getShape(level(), blockPosition(), CollisionContext.empty());
         if (shape.isEmpty()) {
-            setBoundingBox(AABB.ofSize(position(), 0.9D, 0.1D, 0.9D));
-            return;
+            return AABB.ofSize(position(), 0.9D, 0.1D, 0.9D);
         }
         AABB local = shape.bounds();
         // Entity origin is the anchor cell centre; block models use the cell's lower NW corner.
-        setBoundingBox(new AABB(
+        return new AABB(
                 getX() - 0.5D + local.minX, getY() + local.minY, getZ() - 0.5D + local.minZ,
-                getX() - 0.5D + local.maxX, getY() + Math.max(0.08D, local.maxY), getZ() - 0.5D + local.maxZ));
+                getX() - 0.5D + local.maxX, getY() + Math.max(0.08D, local.maxY), getZ() - 0.5D + local.maxZ);
     }
 
     @Override
@@ -166,7 +177,7 @@ public final class CarpetEntity extends Entity {
             return;
         }
         if (player == null || !player.getAbilities().instabuild) {
-            ItemStack drop = new ItemStack(getCarpetState().getBlock());
+            ItemStack drop = getPickResult();
             if (!drop.isEmpty()) spawnAtLocation(drop);
         }
         gameEvent(GameEvent.ENTITY_DIE, player);

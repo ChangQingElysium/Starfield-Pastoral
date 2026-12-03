@@ -1,0 +1,205 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/link",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/milk_particle"
+  },
+  "elements": [
+    {
+      "name": "东红绳",
+      "from": [
+        -1.3701684,
+        11.8883018,
+        3.0
+      ],
+      "to": [
+        14.6298316,
+        12.8883018,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.25,
+            0.5,
+            2.25,
+            0.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.125,
+            0.5,
+            7.125,
+            0.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.0,
+            0.5,
+            11.0,
+            0.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.625,
+            0.5,
+            14.625,
+            0.625
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          6.6298316,
+          12.3883018,
+          3.5
+        ]
+      }
+    },
+    {
+      "name": "东红绳",
+      "from": [
+        13.9447474,
+        15.3324527,
+        3.0
+      ],
+      "to": [
+        15.9447474,
+        16.3324527,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.5,
+            0.25,
+            0.625
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            3.625,
+            0.5,
+            3.75,
+            0.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.125,
+            0.5,
+            7.375,
+            0.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            11.0,
+            0.5,
+            11.25,
+            0.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            14.625,
+            0.5,
+            14.875,
+            0.625
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          14.9447474,
+          15.8324527,
+          3.5
+        ]
+      }
+    },
+    {
+      "name": "东乳白灯罩",
+      "from": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "to": [
+        1.0,
+        7.0,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            1.875,
+            5.375,
+            2.625
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.375,
+            1.875,
+            7.375,
+            2.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.375,
+            1.875,
+            8.5,
+            2.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            10.625,
+            1.875,
+            10.75,
+            2.875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            11.75,
+            1.875,
+            11.875,
+            2.875
+          ]
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

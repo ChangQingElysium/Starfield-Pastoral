@@ -28,9 +28,13 @@ public final class BuildingMoveSession {
         } catch (BuildingTransfer.Collision collision) {
             return false;
         }
+        BuildingWorldData data = BuildingWorldData.get(player.server);
+        // Keep an inhabited doorway in service while the mover chooses the destination.
+        // Persist this distinction so older, physically lifted cabins still restore their snapshot.
+        if (UtilityBuildings.isCabin(record.family()) && data.cabinRoom(record.id()) != null)
+            snapshot.extras().putBoolean("KeepCabinDoor", true);
         BuildingMoveLift lift = new BuildingMoveLift(player.getUUID(), draft, snapshot,
                 BuildingMovePreview.capture(player, record));
-        BuildingWorldData data = BuildingWorldData.get(player.server);
         if (data.beginMoveLift(lift) != BuildingWorldData.Result.SUCCESS) return false;
         player.server.overworld().getDataStorage().save();
         try {
@@ -102,6 +106,7 @@ public final class BuildingMoveSession {
 
     private static void hideWorld(ServerLevel level, BuildingMoveLift lift) {
         BuildingRecord record = lift.snapshot().before();
+        if (lift.snapshot().extras().getBoolean("KeepCabinDoor")) return;
         if (GreenhouseBuildings.isGreenhouse(record.family())) {
             InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(
                     level, GreenhouseBuildings.portal(record));
@@ -110,6 +115,7 @@ public final class BuildingMoveSession {
     }
 
     private static void restoreWorld(ServerLevel level, BuildingMoveLift lift) {
+        if (lift.snapshot().extras().getBoolean("KeepCabinDoor")) return;
         lift.snapshot().restoreLift(level);
         BuildingRecord record = lift.snapshot().before();
         if (GreenhouseBuildings.isGreenhouse(record.family())) {

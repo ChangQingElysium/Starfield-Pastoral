@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/bookcases/wizard_bookcase/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/bookcases/wizard_bookcase/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/bookcases/wizard_bookcase"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:block/bookcases/wizard_bookcase/painted_held"
+  }
+ ]
+}

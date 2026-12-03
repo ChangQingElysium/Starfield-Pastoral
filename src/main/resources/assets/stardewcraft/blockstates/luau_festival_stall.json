@@ -1,0 +1,289 @@
+{
+  "variants": {
+    "facing=south,part=0": {
+      "model": "stardewcraft:block/festival/pierre_counter/0_with_post"
+    },
+    "facing=west,part=0": {
+      "model": "stardewcraft:block/festival/pierre_counter/0_with_post",
+      "y": 90
+    },
+    "facing=north,part=0": {
+      "model": "stardewcraft:block/festival/pierre_counter/0_with_post",
+      "y": 180
+    },
+    "facing=east,part=0": {
+      "model": "stardewcraft:block/festival/pierre_counter/0_with_post",
+      "y": 270
+    },
+    "facing=south,part=1": {
+      "model": "stardewcraft:block/festival/pierre_counter/1"
+    },
+    "facing=west,part=1": {
+      "model": "stardewcraft:block/festival/pierre_counter/1",
+      "y": 90
+    },
+    "facing=north,part=1": {
+      "model": "stardewcraft:block/festival/pierre_counter/1",
+      "y": 180
+    },
+    "facing=east,part=1": {
+      "model": "stardewcraft:block/festival/pierre_counter/1",
+      "y": 270
+    },
+    "facing=south,part=2": {
+      "model": "stardewcraft:block/festival/pierre_counter/2"
+    },
+    "facing=west,part=2": {
+      "model": "stardewcraft:block/festival/pierre_counter/2",
+      "y": 90
+    },
+    "facing=north,part=2": {
+      "model": "stardewcraft:block/festival/pierre_counter/2",
+      "y": 180
+    },
+    "facing=east,part=2": {
+      "model": "stardewcraft:block/festival/pierre_counter/2",
+      "y": 270
+    },
+    "facing=south,part=3": {
+      "model": "stardewcraft:block/festival/pierre_counter/3_with_post"
+    },
+    "facing=west,part=3": {
+      "model": "stardewcraft:block/festival/pierre_counter/3_with_post",
+      "y": 90
+    },
+    "facing=north,part=3": {
+      "model": "stardewcraft:block/festival/pierre_counter/3_with_post",
+      "y": 180
+    },
+    "facing=east,part=3": {
+      "model": "stardewcraft:block/festival/pierre_counter/3_with_post",
+      "y": 270
+    },
+    "facing=south,part=4": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y1"
+    },
+    "facing=west,part=4": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y1",
+      "y": 90
+    },
+    "facing=north,part=4": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y1",
+      "y": 180
+    },
+    "facing=east,part=4": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y1",
+      "y": 270
+    },
+    "facing=south,part=5": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y1"
+    },
+    "facing=west,part=5": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y1",
+      "y": 90
+    },
+    "facing=north,part=5": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y1",
+      "y": 180
+    },
+    "facing=east,part=5": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y1",
+      "y": 270
+    },
+    "facing=south,part=6": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y2"
+    },
+    "facing=west,part=6": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y2",
+      "y": 90
+    },
+    "facing=north,part=6": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y2",
+      "y": 180
+    },
+    "facing=east,part=6": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y2",
+      "y": 270
+    },
+    "facing=south,part=7": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y2"
+    },
+    "facing=west,part=7": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y2",
+      "y": 90
+    },
+    "facing=north,part=7": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y2",
+      "y": 180
+    },
+    "facing=east,part=7": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y2",
+      "y": 270
+    },
+    "facing=south,part=8": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y2"
+    },
+    "facing=west,part=8": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y2",
+      "y": 90
+    },
+    "facing=north,part=8": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y2",
+      "y": 180
+    },
+    "facing=east,part=8": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y2",
+      "y": 270
+    },
+    "facing=south,part=9": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y3"
+    },
+    "facing=west,part=9": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y3",
+      "y": 90
+    },
+    "facing=north,part=9": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y3",
+      "y": 180
+    },
+    "facing=east,part=9": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y3",
+      "y": 270
+    },
+    "facing=south,part=10": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y3"
+    },
+    "facing=west,part=10": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y3",
+      "y": 90
+    },
+    "facing=north,part=10": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y3",
+      "y": 180
+    },
+    "facing=east,part=10": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y3",
+      "y": 270
+    },
+    "facing=south,part=11": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y3"
+    },
+    "facing=west,part=11": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y3",
+      "y": 90
+    },
+    "facing=north,part=11": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y3",
+      "y": 180
+    },
+    "facing=east,part=11": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y3",
+      "y": 270
+    },
+    "facing=south,part=12": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y3"
+    },
+    "facing=west,part=12": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y3",
+      "y": 90
+    },
+    "facing=north,part=12": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y3",
+      "y": 180
+    },
+    "facing=east,part=12": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y3",
+      "y": 270
+    },
+    "facing=south,part=13": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4"
+    },
+    "facing=west,part=13": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 90
+    },
+    "facing=north,part=13": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 180
+    },
+    "facing=east,part=13": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 270
+    },
+    "facing=south,part=14": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y4"
+    },
+    "facing=west,part=14": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y4",
+      "y": 90
+    },
+    "facing=north,part=14": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y4",
+      "y": 180
+    },
+    "facing=east,part=14": {
+      "model": "stardewcraft:block/festival/luau_stall/x1_y4",
+      "y": 270
+    },
+    "facing=south,part=15": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y4"
+    },
+    "facing=west,part=15": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y4",
+      "y": 90
+    },
+    "facing=north,part=15": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y4",
+      "y": 180
+    },
+    "facing=east,part=15": {
+      "model": "stardewcraft:block/festival/luau_stall/x2_y4",
+      "y": 270
+    },
+    "facing=south,part=16": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4"
+    },
+    "facing=west,part=16": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 90
+    },
+    "facing=north,part=16": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 180
+    },
+    "facing=east,part=16": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 270
+    },
+    "facing=south,part=17": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4"
+    },
+    "facing=west,part=17": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 90
+    },
+    "facing=north,part=17": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 180
+    },
+    "facing=east,part=17": {
+      "model": "stardewcraft:block/festival/luau_stall/x0_y4",
+      "y": 270
+    },
+    "facing=south,part=18": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4"
+    },
+    "facing=west,part=18": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 90
+    },
+    "facing=north,part=18": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 180
+    },
+    "facing=east,part=18": {
+      "model": "stardewcraft:block/festival/luau_stall/x3_y4",
+      "y": 270
+    }
+  }
+}

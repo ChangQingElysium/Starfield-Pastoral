@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/penny/walnut_table/2",
+  "textures": {
+    "wood": "stardewcraft:block/wood_square_table/mahogany",
+    "particle": "stardewcraft:block/wood_square_table/mahogany_particle"
+  }
+}

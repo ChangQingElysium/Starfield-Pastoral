@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "skin": "stardewcraft:block/cinema/autumn_wall_pumpkin",
+    "particle": "stardewcraft:block/cinema/autumn_wall_pumpkin_particle"
+  },
+  "elements": []
+}

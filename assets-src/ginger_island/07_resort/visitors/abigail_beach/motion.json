@@ -1,0 +1,27 @@
+{
+  "intervalMin": 3.5,
+  "intervalMax": 6.8,
+  "durationMin": 0.92,
+  "durationMax": 1.13,
+  "doubleChance": 0.09,
+  "groundOffset": 0.35,
+  "walkStride": 0.8463355,
+  "attentionRig": {
+    "hipHeight": 11,
+    "soleY": -0.35,
+    "toeDepth": 2.35,
+    "halfStance": 2.15,
+    "rightZ": 0.18,
+    "leftZ": -0.22,
+    "rightYaw": -4,
+    "leftYaw": 5,
+    "lift": 0.8,
+    "lean": 1.4,
+    "armSwing": 3.5
+  },
+  "requiredClips": [
+    "animation.abigail.idle",
+    "animation.abigail.blink",
+    "animation.abigail.walk"
+  ]
+}

@@ -3,20 +3,14 @@ package com.stardew.craft.festival;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.ItemPickupHudPacket;
-import com.stardew.craft.network.TimeSyncPacket;
 import com.stardew.craft.network.payload.EggFestivalCutsceneStatePayload;
 import com.stardew.craft.network.payload.FestivalHudStatePayload;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.PlayerDisplayName;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
@@ -36,7 +30,7 @@ import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.scores.ScoreHolder;
+import com.stardew.craft.network.payload.EggHuntHudPayload;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -61,34 +55,106 @@ public final class EggFestivalService {
     private static final String AWARD_CUTSCENE_ID = "egg_festival_award";
 
     private static final BlockPos FESTIVAL_MIN = new BlockPos(-46, 64, -36);
-    private static final BlockPos FESTIVAL_MAX = new BlockPos(137, 84, 53);
+    private static final BlockPos FESTIVAL_MAX = new BlockPos(137, 84, 61);
     private static final AABB FESTIVAL_BOUNDS = inclusiveBox(FESTIVAL_MIN, FESTIVAL_MAX).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final BlockPos ENTRY_POS = new BlockPos(-39, 64, -34);
+    // The source also spawns eggs behind the northern boundary.
+    private static final AABB EGG_ENTITY_BOUNDS = FESTIVAL_BOUNDS.expandTowards(0, 0, -40);
+    private static final BlockPos ENTRY_POS = new BlockPos(-13, 64, -8);
     private static final double SAFE_BOUNDARY_MARGIN = 4.0D;
-    private static final float SOUTH_YAW = 0.0F;
+    private static final float ENTRY_YAW = -90.0F;
 
-    private static final AABB SHOP_ZONE = inclusiveBox(new BlockPos(-7, 64, -8), new BlockPos(-2, 67, -6));
-    private static final String SHOP_ID = "Festival_EggFestival_Pierre";
-    private static final int FESTIVAL_START_MINUTE = 9 * 60;
-    private static final int FESTIVAL_END_MINUTE = 22 * 60;
 
     private static final String TAG_PARTICIPATING = "stardewcraft_egg_festival_participating";
     private static final String TAG_HUD_HIDDEN = "stardewcraft_egg_festival_hud_hidden";
     private static final String TAG_SHOP_OPENED = "stardewcraft_egg_festival_shop_opened";
+    private static final String PENDING_PRIZE = "stardewcraft_egg_hunt_prize_year";
+    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = new LinkedHashSet<>();
     private static final String TAG_EGG_ROOT = "stardewcraft_egg_festival_egg";
     private static final String TAG_EGG_DISPLAY = "stardewcraft_egg_festival_egg_display";
     private static final String TAG_EGG_INTERACTION = "stardewcraft_egg_festival_egg_interaction";
     private static final String TAG_EGG_ID_PREFIX = "stardewcraft_egg_festival_egg_id_";
 
-    private static final double EGG_INTERACTION_OFFSET_X = 0.5625D;
+    private static final double EGG_INTERACTION_OFFSET_X = 0.5D;
     private static final double EGG_INTERACTION_OFFSET_Y = 0.0D;
-    private static final double EGG_INTERACTION_OFFSET_Z = 0.4375D;
-    private static final float EGG_INTERACTION_SIZE = 0.3F;
+    private static final double EGG_INTERACTION_OFFSET_Z = 0.5D;
+    private static final float EGG_INTERACTION_WIDTH = 1.0F;
+    private static final float EGG_INTERACTION_HEIGHT = 0.625F;
     private static final int EGG_HUNT_DURATION_TICKS = 52 * 20;
-    private static final String EGG_HUNT_SCOREBOARD_OBJECTIVE = "sdvEggHunt";
-    private static final float NORTH_YAW = 180.0F;
 
+    // Paths layer in original x-major order. Coordinates are the corresponding ground surfaces in the MC town.
     private static final List<EggSpot> ODD_YEAR_EGG_SPOTS = List.of(
+        new EggSpot(-41, 64, 45, 4),
+        new EggSpot(-30, 64, -4, 3),
+        new EggSpot(-28, 66, -61, 1),
+        new EggSpot(-32, 64, 19, 4),
+        new EggSpot(-15, 64, 16, 2),
+        new EggSpot(-17, 64, 5, 1),
+        new EggSpot(-15, 66, -69, 4),
+        new EggSpot(-23, 64, 40, 2),
+        new EggSpot(-6, 64, -4, 3),
+        new EggSpot(-7, 66, -47, 1),
+        new EggSpot(-3, 64, -13, 3),
+        new EggSpot(-7, 66, -64, 3),
+        new EggSpot(1, 64, -15, 4),
+        new EggSpot(6, 65, -10, 1),
+        new EggSpot(14, 64, 38, 1),
+        new EggSpot(22, 64, 51, 4),
+        new EggSpot(21, 64, 19, 2),
+        new EggSpot(36, 64, 55, 1),
+        new EggSpot(27, 64, 32, 2),
+        new EggSpot(36, 64, 44, 4),
+        new EggSpot(28, 64, 1, 3),
+        new EggSpot(36, 64, 34, 4),
+        new EggSpot(44, 64, 59, 2),
+        new EggSpot(55, 64, -17, 1),
+        new EggSpot(35, 64, 19, 1),
+        new EggSpot(63, 64, -8, 4),
+        new EggSpot(70, 64, 44, 4),
+        new EggSpot(68, 64, 32, 4),
+        new EggSpot(77, 64, 50, 1),
+        new EggSpot(80, 64, 48, 3),
+        new EggSpot(85, 64, 3, 3),
+        new EggSpot(98, 64, -19, 1)
+    );
+    private static final List<EggSpot> EVEN_YEAR_EGG_SPOTS = List.of(
+        new EggSpot(-42, 64, 41, 1),
+        new EggSpot(-30, 64, -4, 3),
+        new EggSpot(-28, 64, -8, 2),
+        new EggSpot(-34, 64, 11, 1),
+        new EggSpot(-31, 64, 19, 1),
+        new EggSpot(-28, 64, 4, 4),
+        new EggSpot(-26, 66, -63, 1),
+        new EggSpot(-23, 65, 39, 1),
+        new EggSpot(-9, 66, -64, 2),
+        new EggSpot(-3, 64, -13, 2),
+        new EggSpot(-2, 64, 21, 2),
+        new EggSpot(-3, 66, -51, 1),
+        new EggSpot(3, 64, 44, 3),
+        new EggSpot(7, 64, -6, 2),
+        new EggSpot(8, 64, 48, 4),
+        new EggSpot(6, 65, -13, 3),
+        new EggSpot(10, 64, 39, 1),
+        new EggSpot(12, 66, -48, 3),
+        new EggSpot(18, 64, 21, 4),
+        new EggSpot(17, 64, 35, 2),
+        new EggSpot(20, 64, 2, 4),
+        new EggSpot(27, 64, 19, 4),
+        new EggSpot(40, 64, 54, 2),
+        new EggSpot(40, 66, -38, 3),
+        new EggSpot(36, 64, 44, 4),
+        new EggSpot(36, 64, 38, 1),
+        new EggSpot(33, 64, -6, 2),
+        new EggSpot(35, 64, 20, 1),
+        new EggSpot(51, 64, 43, 4),
+        new EggSpot(66, 64, 38, 3),
+        new EggSpot(69, 64, -12, 4),
+        new EggSpot(57, 64, 18, 2),
+        new EggSpot(75, 64, 50, 4),
+        new EggSpot(71, 64, -4, 4),
+        new EggSpot(89, 64, 48, 1)
+    );
+    // Saved rounds created before the two map layouts keep their original spot indices.
+    private static final List<EggSpot> LEGACY_EGG_SPOTS = List.of(
         new EggSpot(-2.5D, 64.0D, -21.8125D),
         new EggSpot(3.25D, 64.0D, -22.9375D),
         new EggSpot(-2.5D, 64.0D, -21.8125D),
@@ -118,9 +184,8 @@ public final class EggFestivalService {
         new EggSpot(-13.5625D, 64.0D, 0.875D),
         new EggSpot(25.409485322311774D, 65.0D, 3.0625D)
     );
-    private static final List<EggSpot> EVEN_YEAR_EGG_SPOTS = ODD_YEAR_EGG_SPOTS;
 
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(EggFestivalService::onPlayerConfirmed);
     private static final Map<UUID, Vec3> LAST_OUTSIDE = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE = new LinkedHashMap<>();
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.START_CONTEST);
@@ -128,20 +193,12 @@ public final class EggFestivalService {
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Map<UUID, PlayerPose> DEBUG_RETURN_POSES = new LinkedHashMap<>();
-    private static final Map<UUID, Integer> EGG_HUNT_COUNTS = new LinkedHashMap<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_PARTICIPANTS = new LinkedHashSet<>();
-    private static final Set<UUID> MAIN_EVENT_CUTSCENE_DONE = new LinkedHashSet<>();
-    private static final Set<UUID> AWARD_CUTSCENE_PARTICIPANTS = new LinkedHashSet<>();
-    private static final Set<UUID> AWARD_CUTSCENE_DONE = new LinkedHashSet<>();
-    private static Integer frozenMinute;
-    private static MainEventPhase mainEventPhase = MainEventPhase.FREE;
-    private static long eggHuntEndTick = -1L;
+    private static EggHuntRound round = new EggHuntRound();
+    private static FestivalSessionState boundSession;
+    private static boolean restoreStaging;
+    private static ServerLevel cleanedInactiveLevel;
+    private static final Set<Integer> pendingEggSpots = new LinkedHashSet<>();
     private static long lastEggHuntHudTick = -1L;
-    private static boolean awardPlayerWon;
-    private static Component awardWinnerText = Component.empty();
-    private static final List<UUID> AWARD_WINNER_IDS = new ArrayList<>();
-    private static boolean mainEventBlackoutPrepared;
-    private static boolean awardBlackoutPrepared;
 
     private EggFestivalService() {
     }
@@ -154,14 +211,26 @@ public final class EggFestivalService {
             .filter(definition -> FESTIVAL_ID.equals(definition.id()))
             .isPresent();
         if (!activeDay) {
-            clearRuntimeState(level);
+            if (cleanedInactiveLevel != level) {
+                clearRuntimeState(level);
+                cleanedInactiveLevel = level;
+            }
             return;
         }
 
+        cleanedInactiveLevel = null;
+        bindSavedRound(level);
+        // Pre-checkpoint worlds cannot distinguish a played award from an unfinished intro.
+        if (boundSession != null && boundSession.phase() == FestivalSessionPhase.MAIN_EVENT
+            && boundSession.eggHunt() == null && hasOnlineParticipant(level)) {
+            finishFestival(level);
+            return;
+        }
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
         tickEggHunt(level);
+        advanceCompletedCutscene(level);
     }
 
     public static void tickNpcActors(ServerLevel level) {
@@ -180,25 +249,11 @@ public final class EggFestivalService {
         EggFestivalNpcService.tick(level, venueActive);
     }
 
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || !hasOnlineParticipant(level)) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
-    }
-
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
         if (player == null || action == null) {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             }
@@ -206,7 +261,6 @@ public final class EggFestivalService {
         }
 
         if (action == OpenFestivalConfirmPayload.Action.START_CONTEST) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.START_CONTEST);
             if (!isParticipant(player)) {
                 return;
             }
@@ -223,7 +277,6 @@ public final class EggFestivalService {
             return;
         }
 
-        CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
         if (!isParticipant(player)) {
             return;
         }
@@ -232,6 +285,41 @@ public final class EggFestivalService {
         } else {
             EXIT_VOTES.remove(player.getUUID());
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.exit_vote_cancelled"), true);
+        }
+    }
+
+    public static void onPlayerLogin(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        boolean visiting = isParticipant(player);
+        if (visiting) {
+            bindSavedRound(player.serverLevel());
+            if (round.phase == EggHuntRound.Phase.AWARD_CUTSCENE && round.winners.containsKey(player.getUUID())
+                && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
+                if (boundSession != null) player.getPersistentData().putInt(PENDING_PRIZE, boundSession.year());
+            }
+        }
+        if (!visiting || round.phase != EggHuntRound.Phase.AWARD_CUTSCENE || round.awardDone.contains(player.getUUID())) deliverPendingPrize(player);
+        if (!visiting && !player.getPersistentData().getBoolean(TAG_PARTICIPATING)
+            && !player.getPersistentData().getBoolean(TAG_HUD_HIDDEN)) {
+            return;
+        }
+        player.getPersistentData().putBoolean(TAG_PARTICIPATING, visiting);
+        player.getPersistentData().putBoolean(TAG_HUD_HIDDEN, visiting);
+        PacketDistributor.sendToPlayer(player, new FestivalHudStatePayload(visiting));
+        syncFestivalMusic(player, visiting ? currentFestivalMusicTrack() : FestivalMusicStatePayload.RELEASE);
+        if (visiting && round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE) updateEggHuntDisplays(player.serverLevel());
+        if (visiting && round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO && FestivalCutsceneBarrier.needsPlayback(
+            player.getUUID(), round.entrants, round.introDone)) {
+            var cast = onlineSnapshotParticipants(player.serverLevel(), round.entrants);
+            sendCutsceneState(List.of(player), cast, 0);
+            ActiveFestivalHandlers.startCutsceneOrRecover(player, MAIN_EVENT_CUTSCENE_ID);
+        } else if (visiting && round.phase == EggHuntRound.Phase.AWARD_CUTSCENE && FestivalCutsceneBarrier.needsPlayback(
+            player.getUUID(), round.awardCast, round.awardDone)) {
+            var cast = onlineSnapshotParticipants(player.serverLevel(), round.awardCast);
+            sendCutsceneState(List.of(player), cast, awardWinnerMask(cast));
+            ActiveFestivalHandlers.startCutsceneOrRecover(player, AWARD_CUTSCENE_ID);
         }
     }
 
@@ -249,26 +337,26 @@ public final class EggFestivalService {
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        return player != null && player.getPersistentData().getBoolean(TAG_PARTICIPATING);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static boolean isEggHuntActive() {
-        return mainEventPhase == MainEventPhase.EGG_HUNT_ACTIVE;
+        return round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE;
     }
 
     public static boolean hasEggHuntStarted() {
-        return mainEventPhase == MainEventPhase.EGG_HUNT_ACTIVE
+        return round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE
                 || isEggHuntFinished();
     }
 
     public static boolean isEggHuntFinished() {
-        return mainEventPhase == MainEventPhase.AWARD_CUTSCENE
-                || mainEventPhase == MainEventPhase.FESTIVAL_ENDING;
+        return round.phase == EggHuntRound.Phase.AWARD_CUTSCENE
+                || round.phase == EggHuntRound.Phase.FESTIVAL_ENDING;
     }
 
     public static int eggHuntScore(UUID playerId) {
         return playerId == null
-                ? 0 : EGG_HUNT_COUNTS.getOrDefault(playerId, 0);
+                ? 0 : round.score(playerId);
     }
 
     public static int eggHuntTarget(ServerLevel level) {
@@ -276,29 +364,10 @@ public final class EggFestivalService {
                 level == null ? 1 : onlineParticipants(level).size());
     }
 
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null && hasOnlineParticipant(stardewLevel);
-    }
-
     public static boolean isMainEventCutsceneActive() {
-        return mainEventPhase == MainEventPhase.MAIN_EVENT_INTRO
-            || mainEventPhase == MainEventPhase.AWARD_CUTSCENE
-            || mainEventPhase == MainEventPhase.FESTIVAL_ENDING;
-    }
-
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.START_CONTEST, OpenFestivalConfirmPayload.Action.EXIT),
-            EggFestivalService::isParticipant,
-            EggFestivalService::isActiveEggFestivalDay
-        );
+        return round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO
+            || round.phase == EggHuntRound.Phase.AWARD_CUTSCENE
+            || round.phase == EggHuntRound.Phase.FESTIVAL_ENDING;
     }
 
     private static boolean isActiveEggFestivalDay() {
@@ -312,7 +381,7 @@ public final class EggFestivalService {
             return;
         }
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         CONFIRM_STATE.clearAll();
         resetMainEventState();
         for (ServerPlayer player : level.players()) {
@@ -320,7 +389,7 @@ public final class EggFestivalService {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
             player.getPersistentData().putBoolean(TAG_SHOP_OPENED, false);
             syncHud(player, true);
-            ModTeleport.to(player, level, ENTRY_POS, SOUTH_YAW, 0.0F);
+            ModTeleport.to(player, level, ENTRY_POS, ENTRY_YAW, 0.0F);
             LAST_INSIDE.put(player.getUUID(), Vec3.atBottomCenterOf(ENTRY_POS));
         }
         EggFestivalNpcService.requestDebugStart(level);
@@ -345,9 +414,8 @@ public final class EggFestivalService {
         LAST_INSIDE.clear();
         CONFIRM_STATE.clearAll();
         clearEggHuntEntities(level);
-        clearEggHuntScoreboard(level);
         resetMainEventState();
-        stopTimeFreeze();
+
         EggFestivalNpcService.restore(level);
     }
 
@@ -355,18 +423,20 @@ public final class EggFestivalService {
         if (player == null || !isParticipant(player)) {
             return false;
         }
-        if (mainEventPhase == MainEventPhase.EGG_HUNT_PENDING_POINTS) {
+        bindSavedRound(player.serverLevel());
+        if (boundSession != null && boundSession.phase() == FestivalSessionPhase.MAIN_EVENT && boundSession.eggHunt() == null) return true;
+        if (round.phase == EggHuntRound.Phase.EGG_HUNT_PENDING_POINTS) {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.egg.hunt_missing_points"), false);
             return true;
         }
-        if (mainEventPhase == MainEventPhase.MAIN_EVENT_INTRO || mainEventPhase == MainEventPhase.AWARD_CUTSCENE) {
+        if (round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO || round.phase == EggHuntRound.Phase.AWARD_CUTSCENE) {
             return true;
         }
-        if (mainEventPhase == MainEventPhase.EGG_HUNT_ACTIVE) {
+        if (round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE) {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.egg.hunt_in_progress"), true);
             return true;
         }
-        if (mainEventPhase == MainEventPhase.FESTIVAL_ENDING) {
+        if (round.phase == EggHuntRound.Phase.FESTIVAL_ENDING) {
             return true;
         }
         promptStartContest(player);
@@ -375,46 +445,50 @@ public final class EggFestivalService {
 
     public static String debugMainEventStatus(ServerLevel level) {
         int participants = level == null ? 0 : onlineParticipants(level).size();
-        return "Egg Festival main event: phase=" + mainEventPhase.name()
-            + " mainDone=" + MAIN_EVENT_CUTSCENE_DONE.size() + "/" + participants
-            + " awardDone=" + AWARD_CUTSCENE_DONE.size() + "/" + participants
+        return "Egg Festival main event: phase=" + round.phase.name()
+            + " mainDone=" + round.introDone.size() + "/" + participants
+            + " awardDone=" + round.awardDone.size() + "/" + participants
             + " timer=" + eggHuntSecondsRemaining(level)
-            + " scores=" + EGG_HUNT_COUNTS;
+            + " eggsCollected=" + round.spotOwners.size();
     }
 
     private static void tickEggHunt(ServerLevel level) {
-        if (mainEventPhase == MainEventPhase.MAIN_EVENT_INTRO) {
-            if (onlineParticipants(level).isEmpty()) {
-                finishFestival(level);
-            } else if (onlineSnapshotParticipants(level, MAIN_EVENT_CUTSCENE_PARTICIPANTS).isEmpty()) {
-                beginEggHuntOrBlock(level);
+        if (round.phase == EggHuntRound.Phase.FREE || onlineSnapshotParticipants(level, round.entrants).isEmpty()) return;
+        if (restoreStaging) {
+            restoreStaging = false;
+            if (round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE) {
+                EggFestivalNpcService.startHuntStage(level);
+                queueEggSpots();
+            } else if (round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO && round.introStaged) {
+                EggFestivalNpcService.startMainEventStage(level);
+            } else if (round.phase == EggHuntRound.Phase.AWARD_CUTSCENE && round.awardStaged) {
+                EggFestivalNpcService.startAwardStage(level);
             }
-            return;
         }
-
-        if (mainEventPhase == MainEventPhase.EGG_HUNT_ACTIVE) {
-            if (eggHuntEndTick < 0L) {
-                eggHuntEndTick = level.getGameTime() + EGG_HUNT_DURATION_TICKS;
-            }
-            if (level.getGameTime() >= eggHuntEndTick) {
+        if (round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE) {
+            reconcileEggSpots(level);
+            if (--round.remainingTicks <= 0) {
                 endEggHunt(level);
-                return;
-            }
-            if (level.getGameTime() != lastEggHuntHudTick && level.getGameTime() % 10L == 0L) {
+            } else if (level.getGameTime() != lastEggHuntHudTick && level.getGameTime() % 10L == 0L) {
                 lastEggHuntHudTick = level.getGameTime();
                 updateEggHuntDisplays(level);
             }
-            return;
+            FestivalWorldData.get(level).setDirty();
         }
+    }
 
-        if (mainEventPhase == MainEventPhase.AWARD_CUTSCENE) {
-            if (onlineParticipants(level).isEmpty()) {
-                finishFestival(level);
-            } else if (onlineSnapshotParticipants(level, AWARD_CUTSCENE_PARTICIPANTS).isEmpty()) {
-                mainEventPhase = MainEventPhase.FESTIVAL_ENDING;
-                finishFestival(level);
-            }
-            return;
+    private static void bindSavedRound(ServerLevel level) {
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) return;
+        FestivalSessionState session = FestivalWorldData.get(level).getSession(FESTIVAL_ID).orElse(null);
+        var time = StardewTimeManager.get();
+        if (session != null && (session.year() != time.getCurrentYear() || session.season() != time.getCurrentSeason()
+            || session.day() != time.getCurrentDay())) session = null;
+        if (boundSession == session) return;
+        resetMainEventState();
+        boundSession = session;
+        if (session != null && session.phase() == FestivalSessionPhase.MAIN_EVENT && session.eggHunt() != null) {
+            round = session.eggHunt();
+            restoreStaging = true;
         }
     }
 
@@ -474,7 +548,7 @@ public final class EggFestivalService {
     }
 
     private static void castStartVote(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || mainEventPhase != MainEventPhase.FREE) {
+        if (player == null || !isParticipant(player) || round.phase != EggHuntRound.Phase.FREE) {
             return;
         }
         List<ServerPlayer> online = onlineParticipants(player.serverLevel());
@@ -523,10 +597,10 @@ public final class EggFestivalService {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.egg.unavailable"), true);
             return;
         }
-        startTimeFreeze(player.serverLevel());
+
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         syncHud(player, true);
-        ModTeleport.to(player, player.serverLevel(), ENTRY_POS, SOUTH_YAW, 0.0F);
+        ModTeleport.to(player, player.serverLevel(), ENTRY_POS, ENTRY_YAW, 0.0F);
         LAST_INSIDE.put(player.getUUID(), player.position());
     }
 
@@ -572,17 +646,21 @@ public final class EggFestivalService {
             }
             return;
         }
-        mainEventPhase = MainEventPhase.MAIN_EVENT_INTRO;
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        MAIN_EVENT_CUTSCENE_DONE.clear();
+        round.phase = EggHuntRound.Phase.MAIN_EVENT_INTRO;
+        round.entrants.clear();
+        round.entrants.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
+        round.introDone.clear();
         CONFIRM_STATE.clearDialog(OpenFestivalConfirmPayload.Action.START_CONTEST);
         CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.START_CONTEST);
-        mainEventBlackoutPrepared = false;
-        EGG_HUNT_COUNTS.clear();
+        round.introStaged = false;
+        round.spotOwners.clear();
         setSessionPhase(level, FestivalSessionPhase.MAIN_EVENT);
+        if (!FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
+            boundSession = FestivalWorldData.get(level).getSession(FESTIVAL_ID).orElseThrow();
+            boundSession.setEggHunt(round);
+        }
         broadcastFestivalMusic(level, FestivalMusicStatePayload.NONE);
-        sendCutsceneState(participants, 0);
+        sendCutsceneState(participants, participants, 0);
         for (ServerPlayer participant : participants) {
             ActiveFestivalHandlers.startCutsceneOrRecover(
                     participant, MAIN_EVENT_CUTSCENE_ID);
@@ -602,13 +680,14 @@ public final class EggFestivalService {
             return;
         }
         prepareAwardResult(participants);
-        mainEventPhase = MainEventPhase.AWARD_CUTSCENE;
-        AWARD_CUTSCENE_PARTICIPANTS.clear();
-        AWARD_CUTSCENE_PARTICIPANTS.addAll(participants.stream().map(ServerPlayer::getUUID).toList());
-        AWARD_CUTSCENE_DONE.clear();
-        awardBlackoutPrepared = false;
+        round.phase = EggHuntRound.Phase.AWARD_CUTSCENE;
+        round.awardCast.clear();
+        round.awardCast.addAll(round.entrants);
+        FestivalWorldData.get(level).setDirty();
+        round.awardDone.clear();
+        round.awardStaged = false;
         playWhistle(level);
-        sendCutsceneState(participants, awardWinnerMask(participants));
+        sendCutsceneState(participants, participants, awardWinnerMask(participants));
         for (ServerPlayer participant : participants) {
             ActiveFestivalHandlers.startCutsceneOrRecover(
                     participant, AWARD_CUTSCENE_ID);
@@ -621,27 +700,29 @@ public final class EggFestivalService {
         }
         ServerLevel level = player.serverLevel();
         if ("main".equals(stage)) {
-            List<ServerPlayer> participants = onlineSnapshotParticipants(level, MAIN_EVENT_CUTSCENE_PARTICIPANTS);
+            List<ServerPlayer> participants = onlineSnapshotParticipants(level, round.entrants);
             if (participants.isEmpty()) {
                 return;
             }
-            if (mainEventPhase != MainEventPhase.MAIN_EVENT_INTRO || mainEventBlackoutPrepared) {
+            if (round.phase != EggHuntRound.Phase.MAIN_EVENT_INTRO || round.introStaged) {
                 return;
             }
-            mainEventBlackoutPrepared = true;
+            round.introStaged = true;
+            FestivalWorldData.get(level).setDirty();
             EggFestivalNpcService.startMainEventStage(level);
             placeParticipantsAtLineup(level, participants);
             return;
         }
         if ("award".equals(stage)) {
-            List<ServerPlayer> participants = onlineSnapshotParticipants(level, AWARD_CUTSCENE_PARTICIPANTS);
+            List<ServerPlayer> participants = onlineSnapshotParticipants(level, round.awardCast);
             if (participants.isEmpty()) {
                 return;
             }
-            if (mainEventPhase != MainEventPhase.AWARD_CUTSCENE || awardBlackoutPrepared) {
+            if (round.phase != EggHuntRound.Phase.AWARD_CUTSCENE || round.awardStaged) {
                 return;
             }
-            awardBlackoutPrepared = true;
+            round.awardStaged = true;
+            FestivalWorldData.get(level).setDirty();
             EggFestivalNpcService.startAwardStage(level);
             placeParticipantsAtLineup(level, participants);
         }
@@ -651,55 +732,83 @@ public final class EggFestivalService {
         if (player == null || eventId == null) {
             return;
         }
-        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId)) {
-            MAIN_EVENT_CUTSCENE_DONE.add(player.getUUID());
-            List<ServerPlayer> participants = onlineSnapshotParticipants(player.serverLevel(), MAIN_EVENT_CUTSCENE_PARTICIPANTS);
-            if (mainEventPhase == MainEventPhase.MAIN_EVENT_INTRO
-                && !participants.isEmpty()
-                && containsAllOnlineParticipants(MAIN_EVENT_CUTSCENE_DONE, participants)) {
-                beginEggHuntOrBlock(player.serverLevel());
-            }
-            return;
+        if (MAIN_EVENT_CUTSCENE_ID.equals(eventId) && round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO
+            && round.entrants.contains(player.getUUID())) {
+            round.introDone.add(player.getUUID());
+            FestivalWorldData.get(player.serverLevel()).setDirty();
         }
-        if (AWARD_CUTSCENE_ID.equals(eventId)) {
-            AWARD_CUTSCENE_DONE.add(player.getUUID());
-            List<ServerPlayer> participants = onlineSnapshotParticipants(player.serverLevel(), AWARD_CUTSCENE_PARTICIPANTS);
-            if (mainEventPhase == MainEventPhase.AWARD_CUTSCENE
-                && !participants.isEmpty()
-                && containsAllOnlineParticipants(AWARD_CUTSCENE_DONE, participants)) {
-                mainEventPhase = MainEventPhase.FESTIVAL_ENDING;
-                finishFestival(player.serverLevel());
-            }
+        if (AWARD_CUTSCENE_ID.equals(eventId) && round.phase == EggHuntRound.Phase.AWARD_CUTSCENE
+            && round.awardCast.contains(player.getUUID())) {
+            claimCutscenePrize(player);
+            round.awardDone.add(player.getUUID());
+            FestivalWorldData.get(player.serverLevel()).setDirty();
+        }
+    }
+
+    private static void advanceCompletedCutscene(ServerLevel level) {
+        if (round.phase == EggHuntRound.Phase.MAIN_EVENT_INTRO
+            && FestivalCutsceneBarrier.ready(level, round.entrants, round.introDone, EggFestivalService::isParticipant)) {
+            beginEggHuntOrBlock(level);
+        } else if (round.phase == EggHuntRound.Phase.AWARD_CUTSCENE
+            && FestivalCutsceneBarrier.ready(level, round.awardCast, round.awardDone, EggFestivalService::isParticipant)) {
+            round.phase = EggHuntRound.Phase.FESTIVAL_ENDING;
+            finishFestival(level);
         }
     }
 
     private static void prepareAwardResult(List<ServerPlayer> participants) {
-        AWARD_WINNER_IDS.clear();
+        round.winners.clear();
         int target = eggsNeededToWin(participants.size());
         int mostEggs = participants.stream()
-            .mapToInt(participant -> EGG_HUNT_COUNTS.getOrDefault(participant.getUUID(), 0))
+            .mapToInt(participant -> round.score(participant.getUUID()))
             .max()
             .orElse(0);
         List<ServerPlayer> winners = participants.stream()
-            .filter(participant -> EGG_HUNT_COUNTS.getOrDefault(participant.getUUID(), 0) == mostEggs)
+            .filter(participant -> round.score(participant.getUUID()) == mostEggs)
             .toList();
-        awardPlayerWon = mostEggs >= target;
-        if (awardPlayerWon) {
+        if (mostEggs >= target) {
             for (ServerPlayer winner : winners) {
-                AWARD_WINNER_IDS.add(winner.getUUID());
-                grantWinnerPrize(winner);
+                round.winners.put(winner.getUUID(), PlayerDisplayName.get(winner));
+                com.stardew.craft.npc.runtime.NpcDialogueEventData.get(winner.server).activate(winner.getUUID(), "wonEggHunt");
+                if (boundSession != null) winner.getPersistentData().putInt(PENDING_PRIZE, boundSession.year());
             }
-            awardWinnerText = winners.size() == 1
-                ? Component.translatable("event.egg_festival.award.winner.player",
-                    Component.literal(PlayerDisplayName.get(winners.get(0))))
-                : Component.translatable("event.egg_festival.award.winner.players",
-                    Component.literal(winnerNames(winners)));
-        } else {
-            awardWinnerText = Component.translatable("event.egg_festival.award.winner.abigail");
         }
     }
 
-    private static void grantWinnerPrize(ServerPlayer winner) {
+    private static Component winnerText() {
+        if (round.phase != EggHuntRound.Phase.AWARD_CUTSCENE) return Component.empty();
+        if (round.winners.isEmpty()) return Component.translatable("event.egg_festival.award.winner.abigail");
+        return Component.translatable(round.winners.size() == 1 ? "event.egg_festival.award.winner.player" :
+            "event.egg_festival.award.winner.players", Component.literal(String.join(", ", round.winners.values())));
+    }
+
+    public static void claimCutscenePrize(ServerPlayer winner) {
+        if (!isParticipant(winner) || round.phase != EggHuntRound.Phase.AWARD_CUTSCENE
+                || !round.winners.containsKey(winner.getUUID())) return;
+        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
+            if (DEBUG_PRIZE_CLAIMS.add(winner.getUUID())) givePrize(winner);
+        } else {
+            deliverPendingPrize(winner);
+        }
+    }
+
+    private static void deliverPendingPrize(ServerPlayer winner) {
+        var stored = winner.getPersistentData();
+        if (!stored.contains(PENDING_PRIZE, net.minecraft.nbt.Tag.TAG_INT)) return;
+        var level = winner.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (level == null) return;
+        int year = stored.getInt(PENDING_PRIZE);
+        stored.remove(PENDING_PRIZE);
+        var world = FestivalWorldData.get(level);
+        var session = world.getSession(FESTIVAL_ID).filter(s -> s.year() == year).orElse(null);
+        if (session != null) {
+            if (!session.addRewardClaim(EGG_HUNT_ACTIVITY_ID, winner.getUUID())) return;
+            world.setDirty();
+        }
+        givePrize(winner);
+    }
+
+    private static void givePrize(ServerPlayer winner) {
         var data = PlayerStardewDataAPI.getData(winner);
         // SDV AwardFestivalPrize tracks each player's first victory, independently of the year.
         ItemStack prize = new ItemStack(data.hasMailFlag("Egg Festival")
@@ -715,54 +824,61 @@ public final class EggFestivalService {
 
     private static int awardWinnerMask(List<ServerPlayer> participants) {
         int mask = 0;
-        if (!awardPlayerWon) {
+        if (round.winners.isEmpty()) {
             return mask;
         }
         for (int index = 0; index < participants.size() && index < Integer.SIZE - 1; index++) {
-            if (AWARD_WINNER_IDS.contains(participants.get(index).getUUID())) {
+            if (round.winners.containsKey(participants.get(index).getUUID())) {
                 mask |= 1 << index;
             }
         }
         return mask;
     }
 
-    private static void sendCutsceneState(List<ServerPlayer> participants, int winnerMask) {
-        for (ServerPlayer participant : participants) {
-            String winnerJson = Component.Serializer.toJson(awardWinnerText, participant.registryAccess());
+    private static void sendCutsceneState(List<ServerPlayer> recipients, List<ServerPlayer> participants, int winnerMask) {
+        for (ServerPlayer participant : recipients) {
+            String winnerJson = Component.Serializer.toJson(winnerText(), participant.registryAccess());
             PacketDistributor.sendToPlayer(participant, new EggFestivalCutsceneStatePayload(
                 participants.size(),
-                awardPlayerWon,
+                !round.winners.isEmpty(),
                 winnerMask,
                 winnerJson,
-                participants.stream().map(ServerPlayer::getUUID).toList()
+                participants.stream().map(ServerPlayer::getUUID).toList(),
+                com.stardew.craft.gingerisland.LeoMainlandArrival.hasMovedIn(participant.serverLevel()),
+                StardewTimeManager.get().getCurrentYear() % 2 == 0
             ));
         }
     }
 
     private static void placeParticipantsAtLineup(ServerLevel level, List<ServerPlayer> participants) {
-        int offset = EggFestivalNpcService.mainEventContestantCount();
+        boolean even = StardewTimeManager.get().getCurrentYear() % 2 == 0;
+        boolean award = round.phase == EggHuntRound.Phase.AWARD_CUTSCENE;
         for (int index = 0; index < participants.size(); index++) {
             ServerPlayer participant = participants.get(index);
-            Vec3 target = EggFestivalNpcService.lineupPosition(offset + index);
-            ModTeleport.to(participant, level, target.x, target.y, target.z, NORTH_YAW, 0.0F);
+            var slot = EggFestivalLayout.player(even, award, index);
+            Vec3 target = slot.position();
+            participant.stopRiding();
+            ModTeleport.to(participant, level, target.x, target.y, target.z, slot.yaw(), 0.0F);
             participant.setDeltaMovement(Vec3.ZERO);
         }
     }
 
     private static void beginEggHuntOrBlock(ServerLevel level) {
         if (!hasEggHuntSpatialData()) {
-            mainEventPhase = MainEventPhase.EGG_HUNT_PENDING_POINTS;
+            round.phase = EggHuntRound.Phase.EGG_HUNT_PENDING_POINTS;
             for (ServerPlayer participant : onlineParticipants(level)) {
                 participant.displayClientMessage(Component.translatable("message.stardewcraft.festival.egg.hunt_missing_points"), false);
             }
             return;
         }
-        spawnEggHuntEntities(level);
-        eggHuntEndTick = level.getGameTime() + EGG_HUNT_DURATION_TICKS;
+        clearEggHuntEntities(level);
+        queueEggSpots();
+        reconcileEggSpots(level);
+        round.remainingTicks = EGG_HUNT_DURATION_TICKS;
+        FestivalWorldData.get(level).setDirty();
         lastEggHuntHudTick = -1L;
-        mainEventPhase = MainEventPhase.EGG_HUNT_ACTIVE;
+        round.phase = EggHuntRound.Phase.EGG_HUNT_ACTIVE;
         EggFestivalNpcService.startHuntStage(level);
-        startEggHuntScoreboard(level);
         broadcastFestivalMusic(level, FestivalMusicStatePayload.TICK_TOCK);
         updateEggHuntDisplays(level);
     }
@@ -774,98 +890,57 @@ public final class EggFestivalService {
             return;
         }
         clearEggHuntEntities(level);
-        updateEggHuntScoreboard(level);
+        for (var guest : participants) PacketDistributor.sendToPlayer(guest, EggHuntHudPayload.HIDDEN);
         startAwardCutscene(level);
     }
 
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
         setSessionPhase(level, FestivalSessionPhase.ENDING);
-        jumpToFestivalEndTime(level, participants);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             participant.getPersistentData().putBoolean(TAG_SHOP_OPENED, false);
             syncHud(participant, false);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         CONFIRM_STATE.clearAll();
         clearEggHuntEntities(level);
-        clearEggHuntScoreboard(level);
         resetMainEventState();
-        stopTimeFreeze();
         EggFestivalNpcService.restore(level);
         FestivalService.endFestival(level, FESTIVAL_ID);
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        if (level == null) {
-            return;
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
-        }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
-        }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || !SHOP_ZONE.contains(player.position())) {
-            return false;
-        }
+        if (!ActiveFestivalShop.EGG.open(player)) return false;
         player.getPersistentData().putBoolean(TAG_SHOP_OPENED, true);
-        openFestivalShop(player);
         return true;
     }
 
-    private static void openFestivalShop(ServerPlayer player) {
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return;
+
+    static boolean tryCollectEggAt(ServerPlayer player, BlockPos cell) {
+        if (round.phase != EggHuntRound.Phase.EGG_HUNT_ACTIVE || !round.entrants.contains(player.getUUID())) return false;
+        for (var egg : player.serverLevel().getEntitiesOfClass(Interaction.class, new AABB(cell))) {
+            if (cell.equals(egg.blockPosition()) && player.canInteractWithBlock(cell, 0)
+                    && isAvailableEgg(player, egg) && collectEgg(player, egg)) return true;
         }
-        int money = PlayerStardewDataAPI.getMoney(player);
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            money,
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
+        return false;
     }
 
     public static boolean tryCollectEgg(ServerPlayer player, Entity target) {
-        if (!canCollectEgg(player, target)) {
-            return false;
-        }
+        return canCollectEgg(player, target) && collectEgg(player, target);
+    }
+
+    private static boolean collectEgg(ServerPlayer player, Entity target) {
         String idTag = eggIdTag(target);
         if (idTag == null) {
             return false;
-        }
-        int removed = clearEggById(player.serverLevel(), idTag);
-        if (removed <= 0) {
-            return true;
         }
         var before = com.stardew.craft.api.v1.internal.progress
                 .StardewProgressRegistry.inspect(
@@ -874,7 +949,9 @@ public final class EggFestivalService {
                                 .StardewFestivalActivities.progressKey(
                                         PROGRESS_FESTIVAL_ID,
                                         EGG_HUNT_ACTIVITY_ID));
-        EGG_HUNT_COUNTS.merge(player.getUUID(), 1, Integer::sum);
+        if (!round.collect(spotIndex(idTag), currentYearEggSpots().size(), player.getUUID())) return false;
+        FestivalWorldData.get(player.serverLevel()).setDirty();
+        clearEggById(player.serverLevel(), idTag);
         var after = com.stardew.craft.api.v1.internal.progress
                 .StardewProgressRegistry.inspect(
                         player,
@@ -893,9 +970,10 @@ public final class EggFestivalService {
                                     .FESTIVAL_ACTIVITY);
         }
         playCoin(player);
-        int remaining = countRemainingEggInteractions(player.serverLevel());
+        var spots = currentYearEggSpots();
+        boolean allCollected = spots.stream().distinct().allMatch(spot -> round.spotOwners.containsKey(spots.indexOf(spot)));
         updateEggHuntDisplays(player.serverLevel());
-        if (remaining == 0) {
+        if (allCollected) {
             for (ServerPlayer participant : onlineParticipants(player.serverLevel())) {
                 participant.displayClientMessage(Component.translatable("stardewcraft.festival.egg_hunt.all_collected"), false);
             }
@@ -909,11 +987,20 @@ public final class EggFestivalService {
     }
 
     public static boolean canCollectEgg(ServerPlayer player, Entity target) {
+        return isAvailableEgg(player, target) && player.canInteractWithEntity(target, 0);
+    }
+
+    private static boolean isAvailableEgg(ServerPlayer player, Entity target) {
         return player != null
             && isEggInteraction(target)
             && isParticipant(player)
-            && mainEventPhase == MainEventPhase.EGG_HUNT_ACTIVE
-            && eggIdTag(target) != null;
+            && round.phase == EggHuntRound.Phase.EGG_HUNT_ACTIVE
+            && !target.isRemoved()
+            && target.getTags().contains(roundTag())
+            && round.entrants.contains(player.getUUID())
+            && player.serverLevel() == target.level()
+            && !player.isSpectator()
+            && validUncollectedSpot(target);
     }
 
     private static void blockUnstartedEntry(ServerLevel level, ServerPlayer player) {
@@ -926,6 +1013,10 @@ public final class EggFestivalService {
             ? "message.stardewcraft.festival.ended"
             : "message.stardewcraft.festival.egg.setup";
         return Component.translatable(key);
+    }
+
+    static void returnOutsideWithoutFarm(ServerLevel level, ServerPlayer player) {
+        if (isInsideFestivalBounds(player.position())) moveToLastOutside(level, player);
     }
 
     private static void moveToLastOutside(ServerLevel level, ServerPlayer player) {
@@ -1092,15 +1183,6 @@ public final class EggFestivalService {
             .toList();
     }
 
-    private static boolean containsAllOnlineParticipants(Set<UUID> completed, List<ServerPlayer> participants) {
-        for (ServerPlayer participant : participants) {
-            if (!completed.contains(participant.getUUID())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     private static int voteCount(List<ServerPlayer> voters, Set<UUID> votes) {
         int count = 0;
         for (ServerPlayer voter : voters) {
@@ -1133,20 +1215,18 @@ public final class EggFestivalService {
         LAST_INSIDE.clear();
         CONFIRM_STATE.clearAll();
         clearEggHuntEntities(level);
-        clearEggHuntScoreboard(level);
         resetMainEventState();
-        stopTimeFreeze();
+
         EggFestivalNpcService.restore(level);
     }
 
     private static void updateEggHuntDisplays(ServerLevel level) {
-        updateEggHuntScoreboard(level);
-        int seconds = eggHuntSecondsRemaining(level);
-        for (ServerPlayer participant : onlineParticipants(level)) {
-            int count = EGG_HUNT_COUNTS.getOrDefault(participant.getUUID(), 0);
-            participant.displayClientMessage(Component.translatable(
-                    "message.stardewcraft.festival.egg.hud", seconds, count), true);
-        }
+        var participants = onlineSnapshotParticipants(level, round.entrants);
+        var scores = participants.stream()
+            .map(player -> new EggHuntHudPayload.Entry(player.getUUID(), round.score(player.getUUID())))
+            .sorted(Comparator.comparingInt(EggHuntHudPayload.Entry::eggs).reversed()).toList();
+        var state = new EggHuntHudPayload(eggHuntSecondsRemaining(level), scores);
+        for (var participant : participants) PacketDistributor.sendToPlayer(participant, state);
     }
 
     private static void playWhistle(ServerLevel level) {
@@ -1170,7 +1250,7 @@ public final class EggFestivalService {
     }
 
     private static String currentFestivalMusicTrack() {
-        return switch (mainEventPhase) {
+        return switch (round.phase) {
             case FREE -> FestivalMusicStatePayload.FALL_FEST;
             case EGG_HUNT_PENDING_POINTS, MAIN_EVENT_INTRO, AWARD_CUTSCENE, FESTIVAL_ENDING -> FestivalMusicStatePayload.EVENT1;
             case EGG_HUNT_ACTIVE -> FestivalMusicStatePayload.TICK_TOCK;
@@ -1178,11 +1258,11 @@ public final class EggFestivalService {
     }
 
     private static int eggHuntSecondsRemaining(ServerLevel level) {
-        if (level == null || mainEventPhase != MainEventPhase.EGG_HUNT_ACTIVE || eggHuntEndTick < 0L) {
+        if (level == null || round.phase != EggHuntRound.Phase.EGG_HUNT_ACTIVE) {
             return 0;
         }
-        long remainingTicks = Math.max(0L, eggHuntEndTick - level.getGameTime());
-        return (int) ((remainingTicks + 19L) / 20L);
+        long remainingTicks = Math.max(0, round.remainingTicks);
+        return (int) (remainingTicks / 20L);
     }
 
     private static int eggsNeededToWin(int playerCount) {
@@ -1192,50 +1272,6 @@ public final class EggFestivalService {
             case 3 -> 5;
             default -> 4;
         };
-    }
-
-    private static String winnerNames(List<ServerPlayer> winners) {
-        return winners.stream()
-            .map(PlayerDisplayName::get)
-            .reduce((left, right) -> left + ", " + right)
-            .orElse("<none>");
-    }
-
-    private static void startEggHuntScoreboard(ServerLevel level) {
-        runServerCommand(level, "scoreboard objectives remove " + EGG_HUNT_SCOREBOARD_OBJECTIVE);
-        runServerCommand(level, "scoreboard objectives add " + EGG_HUNT_SCOREBOARD_OBJECTIVE
-                + " dummy {\"translate\":\"stardewcraft.festival.egg_hunt.scoreboard\"}");
-        runServerCommand(level, "scoreboard objectives setdisplay sidebar " + EGG_HUNT_SCOREBOARD_OBJECTIVE);
-        updateEggHuntScoreboard(level);
-    }
-
-    private static void updateEggHuntScoreboard(ServerLevel level) {
-        if (level == null) {
-            return;
-        }
-        var scoreboard = level.getScoreboard();
-        var objective = scoreboard.getObjective(EGG_HUNT_SCOREBOARD_OBJECTIVE);
-        if (objective == null) {
-            return;
-        }
-        for (ServerPlayer participant : onlineParticipants(level)) {
-            var score = scoreboard.getOrCreatePlayerScore(
-                    ScoreHolder.forNameOnly(participant.getStringUUID()), objective);
-            score.set(EGG_HUNT_COUNTS.getOrDefault(participant.getUUID(), 0));
-            score.display(Component.literal(PlayerDisplayName.get(participant)));
-        }
-    }
-
-    private static void clearEggHuntScoreboard(ServerLevel level) {
-        runServerCommand(level, "scoreboard objectives remove " + EGG_HUNT_SCOREBOARD_OBJECTIVE);
-    }
-
-    private static void runServerCommand(ServerLevel level, String command) {
-        if (level == null || command == null || command.isBlank()) {
-            return;
-        }
-        level.getServer().getCommands().performPrefixedCommand(
-            level.getServer().createCommandSourceStack().withSuppressedOutput(), command);
     }
 
     private static void setSessionPhase(ServerLevel level, FestivalSessionPhase phase) {
@@ -1260,6 +1296,7 @@ public final class EggFestivalService {
     }
 
     private static List<EggSpot> currentYearEggSpots() {
+        if (round.legacySpots) return LEGACY_EGG_SPOTS;
         return StardewTimeManager.get().getCurrentYear() % 2 == 0 ? EVEN_YEAR_EGG_SPOTS : ODD_YEAR_EGG_SPOTS;
     }
 
@@ -1267,33 +1304,64 @@ public final class EggFestivalService {
         return position != null && FESTIVAL_BOUNDS.contains(position);
     }
 
-    static Vec3 randomEggHuntNpcWanderTarget(ServerLevel level) {
-        List<EggSpot> spots = currentYearEggSpots();
-        if (level == null || spots.isEmpty()) {
-            return null;
-        }
-        EggSpot spot = spots.get(level.getRandom().nextInt(spots.size()));
-        return new Vec3(spot.x(), spot.y(), spot.z());
+    private static void queueEggSpots() {
+        pendingEggSpots.clear();
+        for (int i = 0; i < currentYearEggSpots().size(); i++) pendingEggSpots.add(i);
     }
 
-    private static int spawnEggHuntEntities(ServerLevel level) {
-        if (level == null) {
-            return 0;
-        }
-        clearEggHuntEntities(level);
-        List<EggSpot> spots = currentYearEggSpots();
-        int spawned = 0;
-        for (int index = 0; index < spots.size(); index++) {
+    private static void reconcileEggSpots(ServerLevel level) {
+        var spots = currentYearEggSpots();
+        var it = pendingEggSpots.iterator();
+        while (it.hasNext()) {
+            int index = it.next();
             EggSpot spot = spots.get(index);
+            BlockPos pos = BlockPos.containing(spot.x(), spot.y(), spot.z());
+            BlockPos hitPos = BlockPos.containing(spot.x() + EGG_INTERACTION_OFFSET_X, spot.y(), spot.z() + EGG_INTERACTION_OFFSET_Z);
+            if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(pos))
+                || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(hitPos))) continue;
             String idTag = eggIdTag(index);
-            boolean displaySpawned = spawnEggDisplay(level, index, spot, idTag);
-            boolean interactionSpawned = spawnEggInteraction(level, spot, idTag);
-            if (displaySpawned && interactionSpawned) {
-                spawned++;
+            // Keep legacy indices stable when two entries describe the same physical egg.
+            boolean available = spots.indexOf(spot) == index && !round.spotOwners.containsKey(index);
+            boolean display = false;
+            boolean interaction = false;
+            for (Entity egg : level.getEntitiesOfClass(Entity.class, new AABB(pos).inflate(1),
+                entity -> entity.getTags().contains(idTag))) {
+                if (available && egg.getTags().contains(roundTag())) {
+                    if (!display && egg.getTags().contains(TAG_EGG_DISPLAY)) { display = true; continue; }
+                    if (!interaction && isEggInteraction(egg)
+                            && Math.abs(egg.getBoundingBox().getXsize() - EGG_INTERACTION_WIDTH) < 0.001) {
+                        interaction = true;
+                        continue;
+                    }
+                }
+                egg.discard();
             }
+            if (available) {
+                if (!display) display = spawnEggDisplay(level, index, spot, idTag);
+                if (!interaction) interaction = spawnEggInteraction(level, spot, idTag);
+                if (!display || !interaction) continue;
+            }
+            it.remove();
         }
-        return spawned;
     }
+
+    private static boolean validUncollectedSpot(Entity egg) {
+        int index = spotIndex(eggIdTag(egg));
+        var spots = currentYearEggSpots();
+        return index >= 0 && index < spots.size() && spots.indexOf(spots.get(index)) == index
+            && !round.spotOwners.containsKey(index);
+    }
+
+    private static int spotIndex(String tag) {
+        if (tag == null) return -1;
+        try {
+            return Integer.parseInt(tag.substring(TAG_EGG_ID_PREFIX.length()));
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
+    }
+
+    private static String roundTag() { return "stardewcraft_egg_round_" + round.id; }
 
     private static boolean spawnEggDisplay(ServerLevel level, int index, EggSpot spot, String idTag) {
         CompoundTag tag = new CompoundTag();
@@ -1304,7 +1372,7 @@ public final class EggFestivalService {
         CompoundTag blockState = new CompoundTag();
         blockState.putString("Name", "stardewcraft:egg_festival_egg");
         CompoundTag properties = new CompoundTag();
-        properties.putString("variant", Integer.toString(index % 4 + 1));
+        properties.putString("variant", Integer.toString(spot.variant() == 0 ? index % 4 + 1 : spot.variant()));
         blockState.put("Properties", properties);
         tag.put("block_state", blockState);
 
@@ -1315,8 +1383,8 @@ public final class EggFestivalService {
     private static boolean spawnEggInteraction(ServerLevel level, EggSpot spot, String idTag) {
         CompoundTag tag = new CompoundTag();
         tag.putString("id", "minecraft:interaction");
-        tag.putFloat("width", EGG_INTERACTION_SIZE);
-        tag.putFloat("height", EGG_INTERACTION_SIZE);
+        tag.putFloat("width", EGG_INTERACTION_WIDTH);
+        tag.putFloat("height", EGG_INTERACTION_HEIGHT);
         tag.putBoolean("response", true);
         putPos(
             tag,
@@ -1335,7 +1403,7 @@ public final class EggFestivalService {
             return 0;
         }
         int removed = 0;
-        for (Entity entity : level.getEntitiesOfClass(Entity.class, FESTIVAL_BOUNDS.inflate(8.0D), EggFestivalService::isEggHuntEntity)) {
+        for (Entity entity : level.getEntitiesOfClass(Entity.class, EGG_ENTITY_BOUNDS.inflate(8.0D), EggFestivalService::isEggHuntEntity)) {
             entity.discard();
             removed++;
         }
@@ -1344,22 +1412,23 @@ public final class EggFestivalService {
 
     private static int clearEggById(ServerLevel level, String idTag) {
         int removed = 0;
-        for (Entity entity : level.getEntitiesOfClass(Entity.class, FESTIVAL_BOUNDS.inflate(8.0D), entity -> entity.getTags().contains(idTag))) {
+        for (Entity entity : level.getEntitiesOfClass(Entity.class, EGG_ENTITY_BOUNDS.inflate(8.0D), entity -> entity.getTags().contains(idTag))) {
             entity.discard();
             removed++;
         }
         return removed;
     }
 
-    private static int countRemainingEggInteractions(ServerLevel level) {
-        return countEggEntities(level, TAG_EGG_INTERACTION);
-    }
-
-    private static int countEggEntities(ServerLevel level, String tag) {
-        if (level == null) {
-            return 0;
-        }
-        return level.getEntitiesOfClass(Entity.class, FESTIVAL_BOUNDS.inflate(8.0D), entity -> entity.getTags().contains(tag)).size();
+    static boolean isRetiredEgg(ServerLevel level, Entity entity) {
+        if (!isEggHuntEntity(entity)) return false;
+        // A distant chunk can first load after the hunt has ended or after another year has begun.
+        var saved = FestivalService.isDebugActiveFestival(FESTIVAL_ID) ? round
+            : FestivalWorldData.get(level).getSession(FESTIVAL_ID)
+                .filter(session -> session.phase() == FestivalSessionPhase.MAIN_EVENT)
+                .map(FestivalSessionState::eggHunt).orElse(null);
+        int spot = spotIndex(eggIdTag(entity));
+        return saved == null || saved.phase != EggHuntRound.Phase.EGG_HUNT_ACTIVE || spot < 0
+            || !entity.getTags().contains("stardewcraft_egg_round_" + saved.id) || saved.spotOwners.containsKey(spot);
     }
 
     private static boolean isEggHuntEntity(Entity entity) {
@@ -1394,46 +1463,30 @@ public final class EggFestivalService {
         tags.add(StringTag.valueOf(TAG_EGG_ROOT));
         tags.add(StringTag.valueOf(roleTag));
         tags.add(StringTag.valueOf(idTag));
+        tags.add(StringTag.valueOf(roundTag()));
         tag.put("Tags", tags);
     }
 
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
-        }
-    }
-
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
+    static void onServerStopped() {
+        cleanedInactiveLevel = null;
+        DEBUG_RETURN_POSES.clear();
+        LAST_INSIDE.clear();
+        LAST_OUTSIDE.clear();
+        resetMainEventState();
     }
 
     private static void resetMainEventState() {
-        MAIN_EVENT_CUTSCENE_PARTICIPANTS.clear();
-        MAIN_EVENT_CUTSCENE_DONE.clear();
-        AWARD_CUTSCENE_PARTICIPANTS.clear();
-        AWARD_CUTSCENE_DONE.clear();
-        EGG_HUNT_COUNTS.clear();
-        AWARD_WINNER_IDS.clear();
-        awardPlayerWon = false;
-        awardWinnerText = Component.empty();
-        mainEventBlackoutPrepared = false;
-        awardBlackoutPrepared = false;
+        DEBUG_PRIZE_CLAIMS.clear();
+        round = new EggHuntRound();
+        boundSession = null;
+        restoreStaging = false;
+        pendingEggSpots.clear();
         EggFestivalNpcService.setHuntStageActive(false);
-        mainEventPhase = MainEventPhase.FREE;
-        eggHuntEndTick = -1L;
         lastEggHuntHudTick = -1L;
     }
 
-    private enum MainEventPhase {
-        FREE,
-        MAIN_EVENT_INTRO,
-        EGG_HUNT_ACTIVE,
-        AWARD_CUTSCENE,
-        FESTIVAL_ENDING,
-        EGG_HUNT_PENDING_POINTS
-    }
-
-    private record EggSpot(double x, double y, double z) {
+    private record EggSpot(double x, double y, double z, int variant) {
+        EggSpot(double x, double y, double z) { this(x, y, z, 0); }
     }
 
     private record PlayerPose(Vec3 position, float yaw, float pitch) {

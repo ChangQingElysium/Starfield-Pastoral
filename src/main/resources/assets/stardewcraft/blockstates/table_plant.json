@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/decor/penny/table_plant",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/decor/penny/table_plant",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/decor/penny/table_plant",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/decor/penny/table_plant",
+      "y": 270
+    }
+  }
+}

@@ -3,7 +3,8 @@ package com.stardew.craft.menu;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.mining.MiningCoordinates;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
+import com.stardew.craft.mining.DangerousMines;
+import com.stardew.craft.mining.MineFloorAddress;
 import com.stardew.craft.mining.MiningDataManager;
 import com.stardew.craft.mining.MiningPlayerData;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +33,7 @@ public class ElevatorMenu extends AbstractContainerMenu {
         if (!player.level().isClientSide() && player instanceof ServerPlayer serverPlayer) {
             MiningPlayerData playerData = MiningDataManager.getPlayerData(serverPlayer);
             this.currentFloor = playerData != null ? playerData.getCurrentFloor() : 0;
-            this.maxFloorReached = playerData != null ? playerData.getMaxFloorReached() : 0;
+            this.maxFloorReached = DangerousMines.elevatorDepth(serverPlayer);
         } else {
             this.currentFloor = 0;
             this.maxFloorReached = 0;
@@ -92,8 +93,7 @@ public class ElevatorMenu extends AbstractContainerMenu {
             return;
         }
 
-        MiningPlayerData playerData = MiningDataManager.getPlayerData(serverPlayer);
-        int maxReached = playerData != null ? playerData.getMaxFloorReached() : 0;
+        int maxReached = DangerousMines.elevatorDepth(serverPlayer);
         if (targetFloor > maxReached) {
             return;
         }
@@ -105,19 +105,12 @@ public class ElevatorMenu extends AbstractContainerMenu {
             return;
         }
 
-        if (targetFloor > 0) {
-            OrdinaryMineRuntime.ensure(mineLevel, targetFloor);
-        }
-
+        if (serverPlayer.serverLevel() != mineLevel
+                || !DangerousMines.canUseRoom(serverPlayer,MineFloorAddress.at(serverPlayer.blockPosition()))) return;
         MiningCoordinates.teleportPlayerToFloor(serverPlayer, mineLevel, targetFloor);
+        com.stardew.craft.specialorder.QiChallengeOrders.recordMineFloor(serverPlayer, targetFloor);
 
-        if (playerData != null) {
-            playerData.setCurrentFloor(targetFloor);
-            MiningDataManager.savePlayerData(serverPlayer, playerData);
-
-            // 触发矿井层数到达事件（任务系统）
-            com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, targetFloor);
-        }
+        com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, targetFloor);
 
         serverPlayer.closeContainer();
     }

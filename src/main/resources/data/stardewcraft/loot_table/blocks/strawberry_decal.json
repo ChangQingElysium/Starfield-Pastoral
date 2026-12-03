@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stardewcraft:strawberry_decal",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "stardewcraft:strawberry_decal",
+              "properties": {
+                "part": "main"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

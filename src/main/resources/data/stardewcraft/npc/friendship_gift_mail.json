@@ -81,6 +81,16 @@
     ]
   },
   {
+    "npc": "kent",
+    "mail": "Kent",
+    "object_choices": [
+      { "object": "286", "count": 1 },
+      { "object": "287", "count": 1 },
+      { "object": "288", "count": 1 },
+      { "object": "787", "count": 1 }
+    ]
+  },
+  {
     "npc": "linus",
     "mail": "Linus",
     "object_choices": [

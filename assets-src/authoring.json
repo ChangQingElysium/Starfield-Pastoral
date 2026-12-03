@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "Two verified manual decoration authoring inputs; not a complete asset or acceptance catalog.",
+  "scope": "Verified manual decoration authoring inputs; not a complete asset or acceptance catalog.",
   "entries": [
     {
       "id": "stardewcraft:joja_supermarket_crate",
@@ -48,6 +48,60 @@
         "migrated_on": "2026-10-08",
         "previous_source": "建模试作/Joja购物篮/春季/Joja购物篮-春季.bbmodel",
         "basis": "Existing exporter and integration record; independent basket identity preserved."
+      }
+    },
+    {
+      "id": "stardewcraft:electric_piano",
+      "role": "manual_authoring_source",
+      "source": "assets-src/furniture/electric_piano/electric_piano.bbmodel",
+      "textures": [
+        {
+          "index": 0,
+          "path": "assets-src/furniture/electric_piano/electric_piano.png"
+        },
+        {
+          "index": 1,
+          "path": "assets-src/furniture/electric_piano/electric_piano_particle.png"
+        }
+      ],
+      "exporter": "tools/art/export_electric_piano.py",
+      "outputs": [
+        "assets/stardewcraft/textures/block/decor/common/electric_piano.png",
+        "assets/stardewcraft/textures/block/decor/common/electric_piano_particle.png",
+        "assets/stardewcraft/models/decor/common/electric_piano.json",
+        "assets/stardewcraft/models/block/decor/extensions/electric_piano_extension.json",
+        "assets/stardewcraft/models/item/electric_piano.json",
+        "assets/stardewcraft/blockstates/electric_piano.json"
+      ],
+      "provenance": {
+        "basis": "Pixel artwork and Java-block geometry made for the Sam rehearsal room, directly referencing the local SamHouse map tiles."
+      }
+    },
+    {
+      "id": "stardewcraft:guitar",
+      "role": "manual_authoring_source",
+      "source": "assets-src/furniture/guitar/guitar.bbmodel",
+      "textures": [
+        {
+          "index": 0,
+          "path": "assets-src/furniture/guitar/guitar.png"
+        },
+        {
+          "index": 1,
+          "path": "assets-src/furniture/guitar/guitar_particle.png"
+        }
+      ],
+      "exporter": "tools/art/export_guitar.py",
+      "outputs": [
+        "assets/stardewcraft/textures/block/decor/common/guitar.png",
+        "assets/stardewcraft/textures/block/decor/common/guitar_particle.png",
+        "assets/stardewcraft/models/decor/common/guitar.json",
+        "assets/stardewcraft/models/block/decor/extensions/guitar_extension.json",
+        "assets/stardewcraft/models/item/guitar.json",
+        "assets/stardewcraft/blockstates/guitar.json"
+      ],
+      "provenance": {
+        "basis": "The upright room guitar in the local SamHouse map, independently drawn native Java-block model."
       }
     }
   ]

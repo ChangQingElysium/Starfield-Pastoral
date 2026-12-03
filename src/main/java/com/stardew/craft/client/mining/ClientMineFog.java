@@ -1,41 +1,139 @@
 package com.stardew.craft.client.mining;
 
+import com.stardew.craft.client.sound.LoopingVariablePitchSoundInstance;
 import com.stardew.craft.core.ModMiningDimensions;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
+import com.stardew.craft.mining.MineAtmosphere;
+import com.stardew.craft.mining.MineFloorAddress;
+import com.stardew.craft.sound.ModSounds;
+import javax.annotation.Nullable;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.material.FogType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 
-/** Soft 3D counterpart to the source swarm overlay; local to the receiving player's floor. */
-@EventBusSubscriber(modid="stardewcraft",value=Dist.CLIENT)
+/** Keeps ongoing ambient haze and the temporary swarm cue local to a physical room. */
+@EventBusSubscriber(modid = "stardewcraft", value = Dist.CLIENT)
 public final class ClientMineFog {
-    private static int floor=-1,remaining;
-    private static float alpha;
-    public static void receive(int value,int ticks) {floor=value;remaining=ticks;}
-    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {floor=-1;remaining=0;alpha=0;}
-    @SubscribeEvent public static void tick(net.neoforged.neoforge.client.event.ClientTickEvent.Post event) {
-        var mc=Minecraft.getInstance();
-        if(mc.player==null || mc.level==null || mc.level.dimension()!=ModMiningDimensions.STARDEW_MINING
-                || OrdinaryMineRuntime.floorAt(mc.player.blockPosition())!=floor) {alpha=0;return;}
-        if(mc.isPaused())return;
-        float target=Math.min(1,remaining/100f);alpha+=Math.clamp(target-alpha,-.05f,.05f);
-        if(remaining>0)remaining--;
+    private static MineFloorAddress room;
+    private static MineAtmosphere atmosphere;
+    private static int remaining;
+    private static float swarmAlpha;
+    private static LoopingVariablePitchSoundInstance buzz;
+
+    private ClientMineFog() {}
+
+    public static void receive(MineFloorAddress address, MineAtmosphere profile, int ticks) {
+        if (!address.equals(room)) stopSwarm(Minecraft.getInstance());
+        room = address;
+        atmosphere = profile;
+        remaining = ticks;
     }
+
+    @Nullable
+    public static MineAtmosphere current(Minecraft client) {
+        if (room == null || client.player == null || client.level == null
+                || client.level.dimension() != ModMiningDimensions.STARDEW_MINING
+                || !room.equals(MineFloorAddress.at(client.player.blockPosition()))) return null;
+        return atmosphere;
+    }
+
+    public static boolean swarmActive(Minecraft client) {
+        return remaining > 0 && current(client) != null;
+    }
+
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        stopSwarm(Minecraft.getInstance());
+        room = null;
+        atmosphere = null;
+        remaining = 0;
+    }
+
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        var client = Minecraft.getInstance();
+        if (current(client) == null) {
+            stopSwarm(client);
+            return;
+        }
+        if (client.isPaused()) return;
+        float target = remaining > 0 ? 1 : 0;
+        swarmAlpha += Math.clamp(target - swarmAlpha, -.03f, .03f);
+        if (remaining > 0) remaining--;
+        if (swarmAlpha <= 0) {
+            stopSwarm(client);
+            return;
+        }
+        float pitch = 1 + .08f * swarmAlpha + .023f * (float)Math.max(0, Math.sin(remaining / 200f));
+        if (buzz == null) {
+            buzz = new LoopingVariablePitchSoundInstance(ModSounds.MUSIC_BUG_LEVEL_LOOP.get(),
+                    SoundSource.AMBIENT, swarmAlpha, pitch);
+            client.getSoundManager().play(buzz);
+        } else {
+            buzz.setVolume(swarmAlpha);
+            buzz.setPitch(pitch);
+        }
+    }
+
+    private static void stopSwarm(Minecraft client) {
+        swarmAlpha = 0;
+        if (buzz != null) {
+            buzz.stopNow();
+            client.getSoundManager().stop(buzz);
+            buzz = null;
+        }
+    }
+
+    @Nullable
+    private static MineAtmosphere forCamera(Camera camera) {
+        var profile = current(Minecraft.getInstance());
+        if (profile == null || !room.equals(MineFloorAddress.at(camera.getBlockPosition()))
+                || camera.getFluidInCamera() != FogType.NONE) return null;
+        if (camera.getEntity() instanceof LivingEntity entity
+                && (entity.hasEffect(MobEffects.BLINDNESS) || entity.hasEffect(MobEffects.DARKNESS))) return null;
+        return profile;
+    }
+
     @SubscribeEvent public static void color(ViewportEvent.ComputeFogColor event) {
-        if(alpha<=0 || event.getCamera().getFluidInCamera()!=net.minecraft.world.level.material.FogType.NONE)return;
-        float[] c=floor<30?new float[]{.25f,.42f,.24f}:floor<40?new float[]{.5f,.46f,.26f}
-                :floor<80?new float[]{.18f,.28f,.6f}:new float[]{.45f,.16f,.15f};
-        float mix=alpha*.55f;
-        event.setRed(event.getRed()*(1-mix)+c[0]*mix);
-        event.setGreen(event.getGreen()*(1-mix)+c[1]*mix);
-        event.setBlue(event.getBlue()*(1-mix)+c[2]*mix);
+        var profile = forCamera(event.getCamera());
+        if (profile == null) return;
+        var ambient = profile.ambientFog();
+        var swarm = profile.swarmFog();
+        float haze = ambient == MineAtmosphere.Fog.NONE ? 0 : .75f;
+        float weight = swarmAlpha * .72f;
+        event.setRed(tint(event.getRed(), ambient.rgb >> 16, swarm.rgb >> 16, haze, weight));
+        event.setGreen(tint(event.getGreen(), ambient.rgb >> 8, swarm.rgb >> 8, haze, weight));
+        event.setBlue(tint(event.getBlue(), ambient.rgb, swarm.rgb, haze, weight));
     }
+
+    private static float tint(float base, int ambient, int swarm, float haze, float weight) {
+        float background = base + ((ambient & 255) / 255f - base) * haze;
+        return background + ((swarm & 255) / 255f - background) * weight;
+    }
+
     @SubscribeEvent public static void fog(ViewportEvent.RenderFog event) {
-        if(alpha<=0 || event.getCamera().getFluidInCamera()!=net.minecraft.world.level.material.FogType.NONE)return;
-        event.setNearPlaneDistance(event.getNearPlaneDistance()*(1-alpha));
-        event.setFarPlaneDistance(event.getFarPlaneDistance()*(1-alpha)+Math.min(22,event.getFarPlaneDistance())*alpha);
+        if (event.getMode() != FogRenderer.FogMode.FOG_TERRAIN) return;
+        var profile = forCamera(event.getCamera());
+        if (profile == null) return;
+        var ambient = profile.ambientFog();
+        if (ambient == MineAtmosphere.Fog.NONE && swarmAlpha <= 0) return;
+        float currentFar = event.getFarPlaneDistance();
+        float ambientFar = switch (ambient) {
+            case BLACK -> Math.min(currentFar, 32);
+            case FOREST -> Math.min(currentFar, 46);
+            default -> currentFar;
+        };
+        float far = ambientFar + (Math.min(22, ambientFar) - ambientFar) * swarmAlpha;
+        float near = Math.min(event.getNearPlaneDistance(), far * (.38f - .26f * swarmAlpha));
+        event.setNearPlaneDistance(near);
+        event.setFarPlaneDistance(far);
         event.setCanceled(true);
     }
 }

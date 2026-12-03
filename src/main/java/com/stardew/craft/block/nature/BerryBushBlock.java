@@ -1,5 +1,6 @@
 package com.stardew.craft.block.nature;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.BushBlockEntity;
 import com.stardew.craft.item.ModItems;
@@ -186,6 +187,10 @@ public class BerryBushBlock extends Block implements EntityBlock {
         if (level.isClientSide || state.getValue(PART) != Part.MAIN) {
             return;
         }
+        // Transplanting a mature bush must not reset its daily harvest allowance.
+        // Natural/worldgen bushes do not call setPlacedBy and retain their normal bloom roll.
+        if (level.getBlockEntity(pos) instanceof BushBlockEntity bush)
+            bush.setLastHarvestAbsoluteDay(StardewTimeManager.get().getAbsoluteDay());
         BlockState extensionState = state.setValue(PART, Part.EXTENSION);
         for (int[] offset : CELL_OFFSETS) {
             if (offset[0] == 0 && offset[1] == 0 && offset[2] == 0) {
@@ -240,7 +245,7 @@ public class BerryBushBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         StardewTimeManager time = StardewTimeManager.get();
-        BerryKind berry = getBloomBerry(time.getCurrentSeason(), time.getCurrentDay());
+        BerryKind berry = getBloomBerry(IslandClimate.seasonAt(level, mainPos, time.getCurrentSeason()), time.getCurrentDay());
         if (berry == BerryKind.NONE) {
             return InteractionResult.PASS;
         }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/gray_brown_bricks"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/gray_brown_bricks",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/gray_brown_bricks",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/gray_brown_bricks",
+      "y": 270
+    }
+  }
+}

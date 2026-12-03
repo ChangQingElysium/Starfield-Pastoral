@@ -256,11 +256,23 @@ public class DimensionEventHandler {
             return false;
         }
 
-        if (bedPos == null || !isSleepAnchor(player, bedPos)) {
+        boolean camping = bedPos != null && player.level().getBlockState(bedPos).getBlock()
+                instanceof com.stardew.craft.block.utility.TentKitBlock;
+        if (camping) {
+            if (!com.stardew.craft.block.utility.TentKitBlock.canEnter(player, bedPos)) return false;
+            com.stardew.craft.block.utility.TentKitBlock.enter(player, bedPos);
+            sleepMinute = StardewTimeManager.get().getCurrentTime();
+        } else if (bedPos == null || !isSleepAnchor(player, bedPos)) {
             return false;
         }
-        if (!player.isSleeping()) {
+        if (!player.isSleeping() || player.getSleepingPos().filter(bedPos::equals).isEmpty()) {
             return false;
+        }
+
+        // Remember the chosen bed only after the farmer accepts the overnight prompt.
+        if (!camping) {
+            com.stardew.craft.player.PlayerDataManager.getPlayerData(player).setLastSleepPoint(bedPos,player.level().dimension());
+            com.stardew.craft.player.PlayerDataManager.get().setDirty();
         }
 
         // 多人投票：只有所有 Stardew 维度玩家都投票后才推进
@@ -370,7 +382,7 @@ public class DimensionEventHandler {
     private static void wakeSleepingStardewPlayers(net.minecraft.server.MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (isStardewDimension(player.serverLevel()) && player.isSleeping()) {
-                player.stopSleepInBed(false, false);
+                SleepInteractionHandler.leaveBed(player, false, false);
             }
         }
     }
@@ -461,6 +473,7 @@ public class DimensionEventHandler {
             com.stardew.craft.statue.UncertaintyStatueInstaller.get(stardewLevel).resetForMigration();
             com.stardew.craft.specialorder.SpecialOrderBoardInstaller.get(stardewLevel).resetForMigration();
             com.stardew.craft.fishing.server.BobberMachineInstaller.get(stardewLevel).resetForMigration();
+            com.stardew.craft.interior.FishShopFurnishings.resetForPregen(stardewLevel);
             // 采石场初始石头也在 pregen region 范围内，覆盖后需重新铺
             com.stardew.craft.manager.QuarrySpawnService.resetInitialSpawn(stardewLevel);
 
@@ -556,7 +569,7 @@ public class DimensionEventHandler {
 
             boolean explicitDestination = com.stardew.craft.interior.CrossDimensionTeleporter.consumeSkipAutoTeleport(player.getUUID());
             int currentFloor = explicitDestination ? playerData.getCurrentFloor() : 0;
-            playerData.setCurrentFloor(currentFloor);
+            playerData.setCurrentFloor(currentFloor,com.stardew.craft.mining.DangerousMines.recordsPersonalDepth(player,currentFloor));
             com.stardew.craft.mining.MiningDataManager.savePlayerData(player, playerData);
 
             // 确保已审核的矿井大厅已生成
@@ -564,7 +577,8 @@ public class DimensionEventHandler {
 
             // 确保当前楼层已生成
             if (currentFloor > 0) {
-                com.stardew.craft.mining.OrdinaryMineRuntime.ensure(level, currentFloor);
+                com.stardew.craft.mining.OrdinaryMineRuntime.ensure(level,
+                        com.stardew.craft.mining.DangerousMines.destination(player,currentFloor),player);
             }
 
             // 如果是 CrossDimensionTeleporter 主动传送（如矿车进入矿井），不覆盖目标位置
@@ -576,7 +590,7 @@ public class DimensionEventHandler {
             com.stardew.craft.mining.MineRewardClaimManager.get(level).sync(player);
             // 同步层数到客户端（显示UI）
             com.stardew.craft.network.MiningFloorSyncPacket packet = 
-                new com.stardew.craft.network.MiningFloorSyncPacket(currentFloor);
+                com.stardew.craft.network.MiningFloorSyncPacket.of(player, currentFloor);
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, packet);
 
             // 首次进入矿井赠送矿洞图腾
@@ -849,12 +863,12 @@ public class DimensionEventHandler {
             }
         }));
 
-        // 任务 2: 采石场传送触发
+        // 任务 2: 移除采石场桥上的旧屏障和传送触发
         server.tell(new net.minecraft.server.TickTask(baseTick + 1, () -> {
             try {
                 ServerLevel sdv = server.getLevel(ModDimensions.STARDEW_VALLEY);
                 if (sdv != null) {
-                    com.stardew.craft.communitycenter.quarry.QuarryAccessManager.get(sdv).ensurePlaced(sdv);
+                    com.stardew.craft.communitycenter.quarry.QuarryAccessManager.get(sdv).migrateBridge(sdv);
                 }
             } catch (Exception e) {
                 StardewCraft.LOGGER.error("[DEFERRED_INIT] QuarryAccess failed", e);

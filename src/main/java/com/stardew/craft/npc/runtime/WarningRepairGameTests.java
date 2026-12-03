@@ -41,11 +41,14 @@ public final class WarningRepairGameTests {
     @GameTest(templateNamespace = "stardewcraft_warning_repair", template = "ring_utilities")
     public static void collisionProfilesKeepOriginalOccupancy(GameTestHelper helper) {
         var fireplace = ModelVoxelShapeCache.shapeFromModelId("stardewcraft:decor/common/fireplace_1").bounds();
-        var tester = ModelVoxelShapeCache.shapeFromModelId("stardewcraft:decor/festival/fair_strength_tester_proxy").bounds();
+        var tester = ModelVoxelShapeCache.shapeFromModelId("stardewcraft:decor/festival/fair_strength_tester_proxy");
         helper.assertTrue(fireplace.equals(new AABB(-1, 0, -1, 1, 49.0 / 16, 1)),
                 "Fireplace collision changed while fixing the vanilla model format: " + fireplace);
-        helper.assertTrue(tester.equals(new AABB(-1, 0, -1.0 / 16, 23.0 / 16, 3, 1)),
-                "Strength tester collision changed while fixing the vanilla model format: " + tester);
+        helper.assertTrue(tester.bounds().equals(new AABB(-1, 0, 0, 30.0 / 16, 41.0 / 16, 15.0 / 16)),
+                "Strength tester bounds must enclose the post, tread and sign brackets: " + tester.bounds());
+        var aboveTread = new AABB(-.7, 3.0 / 16, .30, -.1, 3.0 / 16 + 1.8, .90);
+        helper.assertTrue(tester.toAabbs().stream().noneMatch(aboveTread::intersects),
+                "A standing player must have room on the arrow tread");
         helper.succeed();
     }
 

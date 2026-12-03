@@ -1,0 +1,172 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/festival/radio_desk",
+  "particle": "stardewcraft:block/festival/radio_enamel"
+ },
+ "elements": [
+  {
+   "name": "接收机上盘",
+   "from": [
+    3.0,
+    0.0,
+    5.0
+   ],
+   "to": [
+    13.0,
+    7.0,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.875,
+      3.75,
+      9.125,
+      4.625
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      9.25,
+      3.75,
+      10.375,
+      4.625
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      10.5,
+      3.75,
+      11.75,
+      4.625
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      11.875,
+      3.75,
+      13.0,
+      4.625
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      13.125,
+      3.75,
+      14.375,
+      4.875
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "外接机匣",
+   "from": [
+    0.0,
+    0.0,
+    7.0
+   ],
+   "to": [
+    2.0,
+    6.0,
+    14.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      5.25,
+      0.25,
+      6.0
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      0.875,
+      5.25,
+      1.75,
+      6.0
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      2.375,
+      5.25,
+      2.625,
+      6.0
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      5.25,
+      4.5,
+      6.125
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "左天线",
+   "from": [
+    5.0,
+    7.0,
+    12.0
+   ],
+   "to": [
+    6.0,
+    16.0,
+    13.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.0,
+      8.375,
+      9.125,
+      9.5
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      9.25,
+      8.375,
+      9.375,
+      9.5
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      9.5,
+      8.375,
+      9.625,
+      9.5
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      9.75,
+      8.375,
+      9.875,
+      9.5
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

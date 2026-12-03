@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/desert_festival/cliff_stairs/sandstone","particle":"stardewcraft:block/desert_festival/cliff_stairs/sandstone_particle"},"elements":[{"name":"第1级东端","from":[1.0,0.0,0.0],"to":[3.0,4.0,0.5],"faces":{"north":{"texture":"#art","uv":[4.3125,0.0,4.375,0.125]}}}]}

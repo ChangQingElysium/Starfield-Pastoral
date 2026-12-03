@@ -1,5 +1,24 @@
 {
   "npc_id": "marnie",
+  "interactions": {
+    "Introduction": {"count": 2},
+    "Mon4": {"count": 2},
+    "Thu_2": {"count": 2},
+    "Saloon_Wed": {"count": 2, "first_time_flag": "marnieAnimalSal"},
+    "Tue": {
+      "married_npc": "shane",
+      "married": {"text": "stardewcraft.npc.marnie.tue.shane_moved", "count": 1},
+      "unmarried": {"text": "stardewcraft.npc.marnie.tue.shane_home", "count": 2}
+    },
+    "GreenRain": {"count": 2},
+    "Wed": {"count": 4},
+    "Thu": {"count": 4},
+    "Fri": {"count": 2},
+    "Fri6": {"count": 2},
+    "Sat": {"count": 3},
+    "Sun": {"count": 2},
+    "Sun8": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.marnie.introduction",
     "AcceptGift_(O)StardropTea": "stardewcraft.npc.marnie.acceptgift_(o)stardroptea",

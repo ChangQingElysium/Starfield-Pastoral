@@ -1,0 +1,18 @@
+{
+  "id": "golden_joja_parrot_night",
+  "skippable": false,
+  "trigger": {"type": "manual"},
+  "preconditions": [],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "spawn_actor", "actor": "morris", "npc_id": "morris", "x": 179.73, "y": 62.20, "z": 1803.32, "facing": 23},
+    {"cmd": "animate", "actor": "morris", "anim": "joja_lounge", "loop": true},
+    {"cmd": "music", "track": "jungle_ambience"},
+    {"cmd": "camera", "x": 180.92, "y": 62.34, "z": 1807.9, "yaw": 164.5, "pitch": 12, "ticks": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 14},
+    {"cmd": "pause", "ticks": 186},
+    {"cmd": "fade", "mode": "out", "ticks": 33},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

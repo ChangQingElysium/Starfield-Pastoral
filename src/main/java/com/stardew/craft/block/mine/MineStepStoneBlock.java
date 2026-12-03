@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -22,12 +23,14 @@ public final class MineStepStoneBlock extends Block {
     public static final MapCodec<MineStepStoneBlock> CODEC = simpleCodec(MineStepStoneBlock::new);
     public static final net.minecraft.world.level.block.state.properties.EnumProperty<MineLadderBlock.Theme> THEME = net.minecraft.world.level.block.state.properties.EnumProperty.create("theme", MineLadderBlock.Theme.class);
     public static final IntegerProperty CONNECTIONS = IntegerProperty.create("connections", 0, 255);
+    public static final BooleanProperty SHALE = BooleanProperty.create("shale");
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 2, 16);
     private static final int[][] NEIGHBORS = {{0,-1},{1,0},{0,1},{-1,0},{1,-1},{1,1},{-1,1},{-1,-1}};
 
     public MineStepStoneBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(CONNECTIONS, 0).setValue(THEME, MineLadderBlock.Theme.EARTH));
+        registerDefaultState(defaultBlockState().setValue(CONNECTIONS, 0)
+                .setValue(THEME, MineLadderBlock.Theme.EARTH).setValue(SHALE, false));
     }
 
     @Override
@@ -35,7 +38,7 @@ public final class MineStepStoneBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CONNECTIONS, THEME);
+        builder.add(CONNECTIONS, THEME, SHALE);
     }
 
     /** Diagonal corners matter only when both bordering cardinal neighbors exist. */
@@ -50,27 +53,39 @@ public final class MineStepStoneBlock extends Block {
 
     public int connections(BlockGetter level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return connections(level, pos, state.is(this) ? state.getValue(THEME) : MineLadderBlock.Theme.EARTH);
+        return connections(level, pos, state.is(this) ? state : defaultBlockState());
     }
 
-    private int connections(BlockGetter level, BlockPos pos, MineLadderBlock.Theme theme) {
+    private int connections(BlockGetter level, BlockPos pos, BlockState state) {
         int mask = 0;
         for (int i = 0; i < NEIGHBORS.length; i++) {
             BlockState neighbor = level.getBlockState(pos.offset(NEIGHBORS[i][0], 0, NEIGHBORS[i][1]));
-            if (neighbor.is(this) && neighbor.getValue(THEME) == theme) mask |= 1 << i;
+            if (neighbor.is(this) && sameMaterial(state, neighbor)) mask |= 1 << i;
         }
         return canonicalMask(mask);
     }
 
+    private static boolean sameMaterial(BlockState state, BlockState other) {
+        var theme = state.getValue(THEME);
+        return other.getValue(THEME) == theme
+                && (theme != MineLadderBlock.Theme.EARTH_DARK || state.getValue(SHALE).equals(other.getValue(SHALE)));
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        var theme = context.getItemInHand().getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE,
-                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY).get(THEME);
+        var properties = context.getItemInHand().getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY);
+        var theme = properties.get(THEME);
+        var floor = context.getLevel().getBlockState(context.getClickedPos().below());
+        boolean shale = Boolean.TRUE.equals(properties.get(SHALE)) || (theme == null && properties.get(SHALE) == null
+                && MineGroundMaterial.DANGEROUS_SHALE.rank(floor) >= 1);
+        if (shale) theme = MineLadderBlock.Theme.EARTH_DARK;
         if (theme == null) {
             theme = MineLadderBlock.Theme.EARTH;
-            for (var family : MineBuildingTheme.values()) if (family.rank(context.getLevel().getBlockState(context.getClickedPos().below())) >= 0) theme = MineLadderBlock.Theme.valueOf(family.name());
+            for (var family : MineBuildingTheme.values()) if (family.rank(floor) >= 0) theme = MineLadderBlock.Theme.valueOf(family.name());
         }
-        return defaultBlockState().setValue(THEME, theme).setValue(CONNECTIONS, connections(context.getLevel(), context.getClickedPos(), theme));
+        var state = defaultBlockState().setValue(THEME, theme).setValue(SHALE, shale);
+        return state.setValue(CONNECTIONS, connections(context.getLevel(), context.getClickedPos(), state));
     }
 
     @Override
@@ -99,7 +114,7 @@ public final class MineStepStoneBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
-        if (!oldState.is(this) || oldState.getValue(THEME) != state.getValue(THEME)) refreshAround(level, pos);
+        if (!oldState.is(this) || !sameMaterial(state, oldState)) refreshAround(level, pos);
     }
 
     @Override
@@ -110,8 +125,8 @@ public final class MineStepStoneBlock extends Block {
 
     @Override public net.minecraft.world.item.ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         var stack = new net.minecraft.world.item.ItemStack(this);
-        stack.set(net.minecraft.core.component.DataComponents.BLOCK_STATE,
-                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(THEME, state));
+        var properties = net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(THEME, state);
+        stack.set(net.minecraft.core.component.DataComponents.BLOCK_STATE, state.getValue(SHALE) ? properties.with(SHALE, state) : properties);
         return stack;
     }
 

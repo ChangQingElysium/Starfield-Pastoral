@@ -1,6 +1,37 @@
 {
-  "parent": "stardewcraft:decor/common/walnut_dresser",
-  "textures": {
-    "particle": "stardewcraft:block/decor/common/walnut_dresser"
-  }
+  "parent": "stardewcraft:block/wood_dressers/oak/walnut",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wood_dressers/oak/walnut"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/walnut_dresser"
+      }
+    }
+  },
+  "gui_light": "front",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/wood_dressers/oak/birch"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 2
+      },
+      "model": "stardewcraft:item/wood_dressers/oak/redwood"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 3
+      },
+      "model": "stardewcraft:item/wood_dressers/oak/oak"
+    }
+  ]
 }

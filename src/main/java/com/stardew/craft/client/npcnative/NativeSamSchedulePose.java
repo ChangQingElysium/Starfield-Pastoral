@@ -2,9 +2,13 @@ package com.stardew.craft.client.npcnative;
 
 import com.stardew.craft.npc.animation.SamActivity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
 
 /** Sample the same server event for every observer, including observers joining mid-action. */
 final class NativeSamSchedulePose {
+    private static final double SIT_STANDING_Z = -13;
+    private static final double SIT_SEATED_Z = -4;
+
     private NativeSamSchedulePose() {}
 
     static void apply(NativeNpcPose pose, NativeNpcPose reference, NativeNpcModel model, SamActivity action, CompoundTag event, double now, double idleTime) {
@@ -29,9 +33,20 @@ final class NativeSamSchedulePose {
             if (standWeight > 0) {
                 reference.reset(); reference.apply("animation.sam.idle",idleTime);
                 reference.addPosition("root",action == SamActivity.SLEEP ? -14 : 0,0,
-                        action == SamActivity.SLEEP ? 10 : -13);
+                        action == SamActivity.SLEEP ? 10 : SIT_STANDING_Z);
                 if (action == SamActivity.SLEEP) reference.addRotation("root",0,90,0);
                 pose.blendFrom(reference,standWeight);
+            }
+            if (action == SamActivity.SIT && event.contains("approachZ")) {
+                // The clip translates the root between its standing and seated marks.
+                // Match the former to the approach chosen by navigation, preserving chair contact.
+                double standing = Math.clamp((pose.boneMatrix("root").m32() - SIT_SEATED_Z)
+                        / (SIT_STANDING_Z - SIT_SEATED_Z), 0, 1);
+                pose.addPosition("root",event.getDouble("approachX") * standing,
+                        event.getDouble("approachY") * standing,
+                        (event.getDouble("approachZ") - SIT_STANDING_Z) * standing);
+                float turn = Mth.wrapDegrees(event.getFloat("yaw") - event.getFloat("endYaw"));
+                if (turn != 0) pose.addRotation("root",0,turn * smooth(standing),0);
             }
         } else {
             pose.apply("animation.sam.idle",idleTime);

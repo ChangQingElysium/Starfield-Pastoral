@@ -1,0 +1,20 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "parent": "stardewcraft:block/utility/sofa_item",
+  "base": {
+    "parent": "stardewcraft:block/utility/sofa_item"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/brown_armchair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
+  }
+}

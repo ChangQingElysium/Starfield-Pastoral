@@ -1,0 +1,18 @@
+{
+  "builder": "stardewcraft:robin",
+  "order": 50,
+  "display_name": "stardewcraft.manager.building.stable",
+  "description": "stardewcraft.robin.blueprint.stable.desc",
+  "money": 10000,
+  "materials": [
+    {
+      "item": "stardewcraft:wood_hard",
+      "count": 100
+    },
+    {
+      "item": "stardewcraft:iron_bar",
+      "count": 5
+    }
+  ],
+  "result_item": "stardewcraft:stable_blueprint"
+}

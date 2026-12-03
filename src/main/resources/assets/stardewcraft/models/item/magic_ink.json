@@ -1,6 +1,122 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "stardewcraft:block/witch_hut/magic_ink/inkwell",
+  "loader": "neoforge:separate_transforms",
   "textures": {
-    "layer0": "stardewcraft:item/misc/magic_ink"
+    "particle": "stardewcraft:block/witch_hut/magic_ink/glass"
+  },
+  "base": {
+    "parent": "stardewcraft:block/witch_hut/magic_ink/inkwell",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          -28,
+          0
+        ],
+        "translation": [
+          0.5,
+          1,
+          0.5
+        ],
+        "scale": [
+          0.64,
+          0.64,
+          0.64
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          28,
+          0
+        ],
+        "translation": [
+          -0.5,
+          1,
+          0.5
+        ],
+        "scale": [
+          0.64,
+          0.64,
+          0.64
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          -22,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.54,
+          0.54,
+          0.54
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          22,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.54,
+          0.54,
+          0.54
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.45,
+          0.45,
+          0.45
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.92,
+          0.92,
+          0.92
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/misc/magic_ink"
+      }
+    }
   }
 }

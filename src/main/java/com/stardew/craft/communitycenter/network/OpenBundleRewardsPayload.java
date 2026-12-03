@@ -44,7 +44,7 @@ public record OpenBundleRewardsPayload(
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer sp)) return;
             // Must currently be in a BundleMenu
-            if (!(sp.containerMenu instanceof BundleMenu)) return;
+            if (!(sp.containerMenu instanceof BundleMenu menu) || menu.isReadOnly() || !menu.stillValid(sp) || menu.getAreaId() != payload.areaId) return;
 
             int areaId = payload.areaId;
 

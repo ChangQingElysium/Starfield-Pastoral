@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/mine/danger_coast/wall_cap_phases",
+    "side": "stardewcraft:block/mine/danger_coast/wall_side_phases",
+    "bottom": "stardewcraft:block/mine/danger_coast/wall_cap_phases",
+    "particle": "stardewcraft:block/mine/danger_coast/wall"
+  }
+}

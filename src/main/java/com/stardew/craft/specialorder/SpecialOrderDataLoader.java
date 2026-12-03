@@ -105,7 +105,8 @@ public final class SpecialOrderDataLoader {
                 stringList(root, "required_tags"),
                 title, text, objectives, rewards, parseRandomElements(root),
                 getString(root, "item_to_remove_on_end", null),
-                getString(root, "mail_to_remove_on_end", null));
+                getString(root, "mail_to_remove_on_end", null),
+                getBoolean(root, "qi_challenge", false), stringList(root, "special_rules"));
     }
 
     @Nullable
@@ -119,7 +120,8 @@ public final class SpecialOrderDataLoader {
             return new SpecialOrderDefinition.ObjectiveDefinition(
                     builtin, text, count, getString(root, "accepted_tags", ""),
                     getString(root, "drop_box", ""), getString(root, "target", ""),
-                    getInt(root, "minimum_capacity", 0), getString(root, "message", ""));
+                    getInt(root, "minimum_capacity", 0), getString(root, "message", ""),
+                    getBoolean(root, "use_shipment_value", false));
         } catch (IllegalArgumentException ignored) {
         }
         ResourceLocation type = ResourceLocation.tryParse(rawType);
@@ -132,7 +134,7 @@ public final class SpecialOrderDataLoader {
         var objective = decoded.resultOrPartial(message -> diagnostics.add(
                 DefinitionDiagnostic.error(source, source, message))).orElse(null);
         return objective == null ? null : new SpecialOrderDefinition.ObjectiveDefinition(
-                null, text, count, "", "", "", 0, "", objective, type.toString());
+                null, text, count, "", "", "", 0, "", false, objective, type.toString());
     }
 
     @Nullable
@@ -143,7 +145,8 @@ public final class SpecialOrderDataLoader {
             var builtin = SpecialOrderDefinition.RewardType.valueOf(rawType.toUpperCase(Locale.ROOT));
             return new SpecialOrderDefinition.RewardDefinition(
                     builtin, getInt(root, "amount", 0), getString(root, "mail", ""),
-                    getBoolean(root, "no_letter", false), getBoolean(root, "host", false));
+                    getBoolean(root, "no_letter", false), getBoolean(root, "host", false),
+                    getBoolean(root, "farm_mail", false), null, rawType);
         } catch (IllegalArgumentException ignored) {
         }
         ResourceLocation type = ResourceLocation.tryParse(rawType);

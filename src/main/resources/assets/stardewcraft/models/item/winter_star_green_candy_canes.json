@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:decor/festival/winter_star_green_candy_canes"
+  "parent": "stardewcraft:decor/festival/winter_star_green_candy_canes",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/winter_star_green_candy_canes"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/winter_star_green_candy_canes"
+      }
+    }
+  },
+  "gui_light": "front"
 }

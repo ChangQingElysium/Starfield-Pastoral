@@ -10,6 +10,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 矿井楼层数据管理器
@@ -24,10 +26,10 @@ public class MineFloorDataManager extends SavedData {
     private static final String DATA_NAME = "stardew_mine_floors";
     
     // 每层的最后生成日期（floor -> lastGeneratedDay）
-    private final Map<Integer, Integer> floorGenerationDays = new HashMap<>();
+    private final Map<MineFloorAddress, Integer> floorGenerationDays = new HashMap<>();
     
     // 每层的楼层数据（floor -> MineFloorData）
-    private final Map<Integer, MineFloorData> floorDataMap = new HashMap<>();
+    private final Map<MineFloorAddress, MineFloorData> floorDataMap = new HashMap<>();
     
     public MineFloorDataManager() {
         super();
@@ -49,7 +51,7 @@ public class MineFloorDataManager extends SavedData {
     /**
      * 检查楼层是否需要生成/刷新
      */
-    public boolean needsGeneration(int floor) {
+    public boolean needsGeneration(MineFloorAddress floor) {
         if (!floorGenerationDays.containsKey(floor)) {
             return true; // 从未生成过
         }
@@ -63,7 +65,7 @@ public class MineFloorDataManager extends SavedData {
     /**
      * 标记楼层已生成
      */
-    public void markGenerated(int floor) {
+    public void markGenerated(MineFloorAddress floor) {
         int currentDay = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         floorGenerationDays.put(floor, currentDay);
         setDirty();
@@ -74,24 +76,46 @@ public class MineFloorDataManager extends SavedData {
      * 获取楼层数据（如果不存在返回null）
      */
     public MineFloorData getFloorData(int floorNumber) {
-        return floorDataMap.get(floorNumber);
+        return floorNumber < SkullCavernRuntime.LOBBY ? null : getFloorData(MineFloorAddress.normal(floorNumber));
+    }
+
+    /** Infested / overrun floors: the original MineShaft.mustKillAllMonstersToAdvance(). */
+    public boolean mustKillAllMonsters(MineFloorAddress floor) {
+        MineFloorData data = getFloorData(floor);
+        return data != null && (data.encounter() == MineFloorEncounter.MONSTERS
+                || data.encounter() == MineFloorEncounter.SLIMES);
+    }
+
+    public MineFloorData getFloorData(MineFloorAddress floor) {
+        return floorDataMap.get(floor);
     }
     
     /**
      * 设置楼层数据
      */
     public void setFloorData(int floorNumber, MineFloorData data) {
-        floorDataMap.put(floorNumber, data);
+        setFloorData(MineFloorAddress.normal(floorNumber), data);
+    }
+
+    public void setFloorData(MineFloorAddress floor, MineFloorData data) {
+        floorDataMap.put(floor, data);
         setDirty();
     }
     
     /**
      * 清除楼层数据（隔天刷新时调用）
      */
-    public java.util.Set<Integer> floorNumbers() { return java.util.Set.copyOf(floorDataMap.keySet()); }
+    public Set<Integer> floorNumbers() {
+        return floorDataMap.keySet().stream().filter(floor -> floor.wing() == 0)
+                .map(MineFloorAddress::number).collect(Collectors.toUnmodifiableSet());
+    }
+
+    public Set<MineFloorAddress> floorAddresses() {
+        return Set.copyOf(floorDataMap.keySet());
+    }
 
     public void clearFloorData(int floorNumber) {
-        floorDataMap.remove(floorNumber);
+        floorDataMap.remove(MineFloorAddress.normal(floorNumber));
         setDirty();
     }
     
@@ -104,7 +128,7 @@ public class MineFloorDataManager extends SavedData {
         // 加载生成日期
         CompoundTag floorsTag = tag.getCompound("floors");
         for (String key : floorsTag.getAllKeys()) {
-            int floor = Integer.parseInt(key);
+            var floor = MineFloorAddress.fromSavedKey(key);
             @SuppressWarnings("null")
             int day = floorsTag.getInt(key);
             manager.floorGenerationDays.put(floor, day);
@@ -115,9 +139,9 @@ public class MineFloorDataManager extends SavedData {
             ListTag floorDataList = tag.getList("floorData", Tag.TAG_COMPOUND);
             for (int i = 0; i < floorDataList.size(); i++) {
                 CompoundTag floorDataTag = floorDataList.getCompound(i);
-                int floorNumber = floorDataTag.getInt("floorNumber");
+                var floor = new MineFloorAddress(floorDataTag.getInt("wing"), floorDataTag.getInt("floorNumber"));
                 MineFloorData data = MineFloorData.fromNBT(floorDataTag.getCompound("data"));
-                manager.floorDataMap.put(floorNumber, data);
+                manager.floorDataMap.put(floor, data);
             }
         }
         
@@ -132,16 +156,17 @@ public class MineFloorDataManager extends SavedData {
     public @NotNull CompoundTag save(@SuppressWarnings("null") @NotNull CompoundTag tag, @SuppressWarnings("null") @NotNull HolderLookup.Provider provider) {
         // 保存生成日期
         CompoundTag floorsTag = new CompoundTag();
-        for (Map.Entry<Integer, Integer> entry : floorGenerationDays.entrySet()) {
-            floorsTag.putInt(String.valueOf(entry.getKey()), entry.getValue());
+        for (var entry : floorGenerationDays.entrySet()) {
+            floorsTag.putInt(entry.getKey().savedKey(), entry.getValue());
         }
         tag.put("floors", floorsTag);
         
         // 保存楼层数据
         ListTag floorDataList = new ListTag();
-        for (Map.Entry<Integer, MineFloorData> entry : floorDataMap.entrySet()) {
+        for (var entry : floorDataMap.entrySet()) {
             CompoundTag floorDataTag = new CompoundTag();
-            floorDataTag.putInt("floorNumber", entry.getKey());
+            floorDataTag.putInt("floorNumber", entry.getKey().number());
+            if (entry.getKey().wing() != 0) floorDataTag.putInt("wing", entry.getKey().wing());
             floorDataTag.put("data", entry.getValue().toNBT());
             floorDataList.add(floorDataTag);
         }

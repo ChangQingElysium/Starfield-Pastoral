@@ -1,0 +1,79 @@
+{
+  "event_id": "demetrius:npc_activities",
+  "activities": {
+    "hazmat": {
+      "actors": ["demetrius"],
+      "aliases": ["demetrius_hazmat"],
+      "asset": "demetrius_hazmat",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.demetrius.hazmat_stand",
+      "enter_ticks": 5,
+      "exit_ticks": 5
+    },
+    "dance": {
+      "actors": [
+        "demetrius"
+      ],
+      "aliases": [
+        "demetrius_dance"
+      ],
+      "asset": "demetrius",
+      "bind_asset_name": false,
+      "transition": "blend",
+      "play_clip": "animation.demetrius.saloon_dance",
+      "enter_ticks": 10,
+      "exit_ticks": 9,
+      "dialogue": "stardewcraft.npc.activity.demetrius_dance"
+    },
+    "read": {
+      "actors": [
+        "demetrius"
+      ],
+      "aliases": [
+        "demetrius_read"
+      ],
+      "asset": "demetrius_press",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.demetrius.press_unfold",
+      "play_clip": "animation.demetrius.press_read",
+      "exit_clip": "animation.demetrius.press_fold",
+      "enter_ticks": 18,
+      "exit_ticks": 18,
+      "dialogue": "stardewcraft.npc.activity.demetrius_read"
+    },
+    "notes": {
+      "actors": [
+        "demetrius"
+      ],
+      "aliases": [
+        "demetrius_notes"
+      ],
+      "asset": "demetrius_notes",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.demetrius.notes_raise",
+      "play_clip": "animation.demetrius.notes_record",
+      "exit_clip": "animation.demetrius.notes_lower",
+      "enter_ticks": 14,
+      "exit_ticks": 14
+    },
+    "sleep": {
+      "actors": [
+        "demetrius"
+      ],
+      "aliases": [
+        "demetrius_sleep"
+      ],
+      "asset": "demetrius",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.demetrius.sleep_enter",
+      "play_clip": "animation.demetrius.sleep_play",
+      "exit_clip": "animation.demetrius.sleep_exit",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

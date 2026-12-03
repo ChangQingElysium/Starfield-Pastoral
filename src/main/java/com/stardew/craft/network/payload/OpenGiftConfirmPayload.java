@@ -51,7 +51,7 @@ public record OpenGiftConfirmPayload(
         Component question = Component.translatable(
             "stardewcraft.npc.gift.confirm",
             itemDisplayName,
-            payload.npcDisplayName()
+            parseComponent(payload.npcDisplayName(), mc)
         );
 
         mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createQuestionDialog(

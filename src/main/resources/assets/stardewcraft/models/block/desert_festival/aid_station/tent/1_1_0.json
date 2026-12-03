@@ -1,0 +1,61 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "右帐幅13",
+      "from": [
+        8.85607553,
+        -4.13458112,
+        0.0
+      ],
+      "to": [
+        9.73607553,
+        25.67556473,
+        30.9362915
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.78125,
+            5.78125,
+            14.75,
+            6.71875
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.96875,
+            7.71875,
+            1.9375,
+            8.65625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.03125,
+            6.75,
+            2.0625,
+            7.71875
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          9.29607553,
+          10.7704918,
+          15.46814575
+        ]
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.farm.StardewFarmLayout;
 import com.stardew.craft.api.v1.farm.StardewFarmLayouts;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
+import com.stardew.craft.item.cosmetic.StartingClothing;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.interior.CrossDimensionTeleporter;
@@ -32,7 +33,10 @@ public record FarmSelectionSubmitPayload(
         boolean male,
         Map<ResourceLocation, String> layoutConfiguration,
         String petVariant,
-        String petName
+        String petName,
+        String shirtId,
+        String pantsId,
+        int skinTone
 ) implements CustomPacketPayload {
     private static final int MAX_CONFIGURATION_FIELDS = 64;
 
@@ -56,6 +60,21 @@ public record FarmSelectionSubmitPayload(
                                       String preferredName, String favoriteThing, boolean male,
                                       Map<ResourceLocation, String> layoutConfiguration) {
         this(farmTypeId, farmName, forceCancelPending, preferredName, favoriteThing, male, layoutConfiguration, "", "");
+    }
+
+    public FarmSelectionSubmitPayload(String farmTypeId, String farmName, boolean forceCancelPending,
+                                      String preferredName, String favoriteThing, boolean male,
+                                      Map<ResourceLocation, String> layoutConfiguration, String petVariant, String petName) {
+        this(farmTypeId, farmName, forceCancelPending, preferredName, favoriteThing, male,
+                layoutConfiguration, petVariant, petName, StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS);
+    }
+
+    public FarmSelectionSubmitPayload(String farmTypeId, String farmName, boolean forceCancelPending,
+                                      String preferredName, String favoriteThing, boolean male,
+                                      Map<ResourceLocation, String> layoutConfiguration, String petVariant, String petName,
+                                      String shirtId, String pantsId) {
+        this(farmTypeId, farmName, forceCancelPending, preferredName, favoriteThing, male, layoutConfiguration,
+                petVariant, petName, shirtId, pantsId, 0);
     }
 
     /** Source-compatible constructor for clients without typed layout options. */
@@ -88,6 +107,9 @@ public record FarmSelectionSubmitPayload(
             ResourceLocation.STREAM_CODEC.encode(buffer, id);
             buffer.writeUtf(value, 128);
         });
+        buffer.writeUtf(payload.shirtId(), 64);
+        buffer.writeUtf(payload.pantsId(), 64);
+        buffer.writeVarInt(payload.skinTone());
     }
 
     private static FarmSelectionSubmitPayload decode(
@@ -116,9 +138,12 @@ public record FarmSelectionSubmitPayload(
                         "Duplicate farm layout configuration field: " + id);
             }
         }
+        boolean hasClothing = buffer.isReadable();
+        String shirt = hasClothing ? buffer.readUtf(64) : StartingClothing.DEFAULT_SHIRT;
+        String pants = hasClothing ? buffer.readUtf(64) : StartingClothing.DEFAULT_PANTS;
         return new FarmSelectionSubmitPayload(
                 farmTypeId, farmName, forceCancelPending,
-                preferredName, favoriteThing, male, configuration, petVariant, petName);
+                preferredName, favoriteThing, male, configuration, petVariant, petName, shirt, pants, buffer.isReadable() ? buffer.readVarInt() : 0);
     }
 
     @Override
@@ -236,7 +261,11 @@ public record FarmSelectionSubmitPayload(
                 return;
             }
 
-            if (farm != null) com.stardew.craft.pet.PetService.selectInitial(player, farm, payload.petVariant(), payload.petName());
+            if (farm != null) {
+                StartingClothing.equipOnce(playerData, payload.shirtId(), payload.pantsId());
+                com.stardew.craft.player.CosmeticAppearanceSync.broadcast(player, playerData);
+                com.stardew.craft.pet.PetService.selectInitial(player, farm, payload.petVariant(), payload.petName());
+            }
 
             StardewCraft.LOGGER.info("[FARM_SELECT] {} created farm '{}' (type={})",
                     player.getName().getString(), name, layout.id());

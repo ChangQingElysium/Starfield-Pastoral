@@ -33,11 +33,16 @@ public final class SurfaceFloorEvents {
         if (!stack.canPerformAction(ItemAbilities.AXE_DIG) && !stack.canPerformAction(ItemAbilities.PICKAXE_DIG)) return;
         if (event.getEntity() instanceof ServerPlayer player) {
             if (!SurfaceFloorItem.mayEdit(player, event.getPos())) return;
-            if (SurfaceFloorData.get(player.serverLevel()).remove(player.serverLevel(), event.getPos(), !player.isCreative())) {
+            var floors = SurfaceFloorData.get(player.serverLevel());
+            var cover = floors.at(event.getPos());
+            if (cover != null && !cover.type().hasItem()) return;
+            if (floors.remove(player.serverLevel(), event.getPos(), !player.isCreative())) {
                 event.setCanceled(true);
                 event.setCancellationResult(InteractionResult.SUCCESS);
             }
-        } else if (com.stardew.craft.client.floor.ClientSurfaceFloors.at(event.getPos()) != null) {
+        } else {
+            var cover = com.stardew.craft.client.floor.ClientSurfaceFloors.at(event.getPos());
+            if (cover == null || !cover.type().hasItem()) return;
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }

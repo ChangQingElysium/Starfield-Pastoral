@@ -1,6 +1,7 @@
 {
-  "parent": "stardewcraft:decor/festival/pastel_banner",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/festival/pastel_banner"
+    "layer0": "stardewcraft:item/pastel_banner",
+    "particle": "stardewcraft:item/pastel_banner"
   }
 }

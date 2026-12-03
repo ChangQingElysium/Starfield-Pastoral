@@ -1,5 +1,7 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
 
@@ -17,91 +19,102 @@ public final class WinterStarNpcService {
     private static final String ACTOR_TAG = "stardewcraft_winter_star_actor";
     private static final int STATIC_VERIFY_TICKS = 100;
     private static final int SPAWN_RETRY_TICKS = 100;
-    private static final AABB VENUE_BOUNDS = new AABB(-31.0D, 64.0D, -26.0D, 42.0D, 79.0D, 26.0D);
+    private static final AABB VENUE_BOUNDS = new AABB(-45, 62, -34, 60, 82, 54);
 
-    private static final Map<String, FestivalNpcActorRuntime.ActorDefinition> ACTORS = createActors();
-    private static final FestivalNpcActorRuntime RUNTIME = new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
-        "Feast of the Winter Star",
-        MOVEMENT_OWNER,
-        ACTOR_TAG,
-        "winter_star_",
-        VENUE_BOUNDS,
-        STATIC_VERIFY_TICKS,
-        SPAWN_RETRY_TICKS,
-        FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
-        false,
-        ACTORS
-    ));
+    private static int layoutYear = 1;
+    private static boolean leoPresent;
+    private static FestivalNpcActorRuntime actors = createRuntime();
+
+    private static FestivalNpcActorRuntime createRuntime() {
+        return new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
+            "Feast of the Winter Star", MOVEMENT_OWNER, ACTOR_TAG, "winter_star_", VENUE_BOUNDS,
+            STATIC_VERIFY_TICKS, SPAWN_RETRY_TICKS, FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
+            false, createActors()
+        ));
+    }
+
+    private static void selectRoster(ServerLevel level) {
+        if (level == null) {
+            return;
+        }
+        int year = StardewTimeManager.get().getCurrentYear();
+        boolean moved = LeoMainlandArrival.hasMovedIn(level);
+        if (year != layoutYear || moved != leoPresent) {
+            actors.restore(level);
+            layoutYear = year;
+            leoPresent = moved;
+            actors = createRuntime();
+        }
+    }
 
     private WinterStarNpcService() {
     }
 
     public static void tick(ServerLevel level, boolean activeRequested) {
-        RUNTIME.tick(level, activeRequested);
+        if (activeRequested) {
+            selectRoster(level);
+        }
+        actors.tick(level, activeRequested);
     }
 
     public static void requestDebugStart(ServerLevel level) {
-        RUNTIME.requestDebugStart(level);
+        selectRoster(level);
+        actors.requestDebugStart(level);
         if (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)) {
             tick(level, true);
         }
     }
 
     public static void restore(ServerLevel level) {
-        RUNTIME.restore(level);
+        actors.restore(level);
     }
 
     public static boolean controlsNpc(String npcId) {
-        return RUNTIME.controlsNpc(npcId);
+        return actors.controlsNpc(npcId);
     }
 
     public static boolean containsActor(String npcId) {
-        return RUNTIME.actorIds().contains(FestivalNpcActorRuntime.canonical(npcId));
+        return actors.actorIds().contains(FestivalNpcActorRuntime.canonical(npcId));
     }
 
     public static boolean isActorsActive() {
-        return RUNTIME.isActorsActive();
+        return actors.isActorsActive();
     }
 
     public static boolean isDebugRequested() {
-        return RUNTIME.isDebugRequested();
+        return actors.isDebugRequested();
     }
 
     public static String debugStatus(ServerLevel level) {
-        return RUNTIME.debugStatus(level);
+        return actors.debugStatus(level);
+    }
+
+    private record Position(int x, int y, int z, char facing) {}
+    private record Town(Map<String,Position> actors, int[] counter) {
+        static Town load(String name) {
+            String file = "/data/stardewcraft/winter_star/" + name + ".json";
+            try (var stream = java.util.Objects.requireNonNull(WinterStarNpcService.class.getResourceAsStream(file));
+                 var reader = new java.io.InputStreamReader(stream, java.nio.charset.StandardCharsets.UTF_8)) {
+                return new com.google.gson.Gson().fromJson(reader, Town.class);
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("Cannot read Winter Star town " + file, e);
+            }
+        }
+        private static final Town ODD = load("odd"), EVEN = load("even");
+        static Town forYear(int year) { return year % 2 == 0 ? EVEN : ODD; }
+    }
+
+    static AABB counter(int year) {
+        int[] p = Town.forYear(year).counter();
+        return new AABB(p[0], p[1] - .5, p[2] + 1, p[0] + 4, p[1] + 2.5, p[2] + 3);
     }
 
     private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors() {
         List<FestivalNpcActorRuntime.ActorDefinition> definitions = new ArrayList<>();
-        definitions.add(actor("marnie", point(-3, 64, -19, 'E')));
-        definitions.add(actor("lewis", point(-3, 64, -18, 'E')));
-        definitions.add(actor("jas", point(1, 64, -14, 'N')));
-        definitions.add(actor("pam", point(4, 64, -6, 'S')));
-        definitions.add(actor("penny", point(3, 64, -6, 'S')));
-        definitions.add(actor("willy", point(12, 64, -5, 'E')));
-        definitions.add(actor("marlon", point(13, 64, -7, 'S')));
-        definitions.add(actor("pierre", point(-9, 64, 1, 'S')));
-        definitions.add(actor("linus", point(29, 64, -6, 'S')));
-        definitions.add(actor("robin", point(9, 64, 2, 'S')));
-        definitions.add(actor("sebastian", point(10, 64, 2, 'S')));
-        definitions.add(actor("maru", point(7, 64, 3, 'E')));
-        definitions.add(actor("demetrius", point(11, 64, 6, 'W')));
-        definitions.add(actor("abigail", point(-1, 64, 4, 'W')));
-        definitions.add(actor("caroline", point(-5, 64, 6, 'E')));
-        definitions.add(actor("shane", point(-5, 64, 10, 'E')));
-        definitions.add(actor("clint", point(-5, 64, 13, 'E')));
-        definitions.add(actor("harvey", point(-1, 64, 12, 'W')));
-        definitions.add(actor("gus", point(-3, 64, 14, 'S')));
-        definitions.add(actor("leah", point(-4, 64, 15, 'E')));
-        definitions.add(actor("elliott", point(-2, 64, 15, 'W')));
-        definitions.add(actor("emily", point(2, 64, 13, 'N')));
-        definitions.add(actor("haley", point(4, 64, 13, 'N')));
-        definitions.add(actor("george", point(8, 64, 16, 'W')));
-        definitions.add(actor("evelyn", point(9, 64, 16, 'W')));
-        definitions.add(actor("alex", point(9, 64, 14, 'S')));
-        definitions.add(actor("jodi", point(7, 64, 11, 'E')));
-        definitions.add(actor("sam", point(8, 64, 9, 'S')));
-        definitions.add(actor("vincent", point(9, 64, 9, 'S')));
+        Town.forYear(layoutYear).actors().forEach((id, pos) -> {
+            if (("leo".equals(id) && !leoPresent) || ("kent".equals(id) && layoutYear < 2)) return;
+            definitions.add(actor(id, point(pos.x(), pos.y(), pos.z(), pos.facing())));
+        });
         return actorMap(definitions);
     }
 }

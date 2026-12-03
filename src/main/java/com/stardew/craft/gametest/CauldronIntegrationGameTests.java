@@ -26,6 +26,68 @@ public final class CauldronIntegrationGameTests {
     }
 
     @GameTest(templateNamespace = "stardewcraft_cauldrons", template = "machine_test", timeoutTicks = 100)
+    public static void luauBenchKeepsMaruClearOfBackrest(GameTestHelper helper) {
+        var pos = prepare(helper);
+        var level = helper.getLevel();
+        var bench = (MapDecorStaticBlock) ModBlocks.PARK_BENCH.get();
+        var state = bench.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+        for (var part : java.util.List.of(pos, pos.east(), pos.west())) {
+            level.setBlock(part, state, 3);
+            helper.assertTrue(bench.placeExtensions(level, part, level.getBlockState(part)), "Bench footprint");
+        }
+        var seat = com.stardew.craft.festival.LuauLayout.setUp(true).stream()
+                .filter(mark -> "maru".equals(mark.npc())).findFirst().orElseThrow();
+        var npc = com.stardew.craft.entity.ModEntities.STARDEW_NPC.get().create(level);
+        npc.setNpcId("maru");
+        var feet = seat.waypoint().position().subtract(seat.x(), 60, seat.z()).add(Vec3.atLowerCornerOf(pos));
+        npc.setPos(feet);
+        com.stardew.craft.npc.runtime.NpcCentralMovementService.snapToSurface(level, npc);
+        helper.assertTrue(npc.onGround() && npc.position().distanceToSqr(feet) < .000001, "Not on seat board");
+        helper.assertTrue(level.noCollision(npc, npc.getBoundingBox()), "Intersecting bench back");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_cauldrons", template = "machine_test", timeoutTicks = 100)
+    public static void luauCookStandsOnChairAtPot(GameTestHelper helper) {
+        var potPos = prepare(helper);
+        var level = helper.getLevel();
+        var chair = (MapDecorStaticBlock) ModBlocks.DINING_CHAIR_WOOD.get();
+        var pot = (MapDecorStaticBlock) ModBlocks.LUAU_SOUP_POT.get();
+        var potState = pot.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+        level.setBlock(potPos, potState, 2);
+        helper.assertTrue(pot.placeExtensions(level, potPos, potState), "Pot footprint");
+        var cook = com.stardew.craft.entity.ModEntities.STARDEW_NPC.get().create(level);
+        cook.setNpcId("marnie");
+        for (boolean even : new boolean[]{false, true}) {
+            var seat = com.stardew.craft.festival.LuauLayout.setUp(even).stream()
+                    .filter(actor -> actor.npc().equals("marnie")).findFirst().orElseThrow();
+            var zone = com.stardew.craft.festival.LuauLayout.soupZone(even);
+            var local = com.stardew.craft.festival.FestivalNpcActorRuntime.point(
+                    seat.x() - (zone[0] + zone[3]) / 2, seat.y() - zone[1],
+                    seat.z() - (zone[2] + zone[5]) / 2, seat.facing()).position();
+            var chairPos = potPos.north(2);
+            var state = chair.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+            if (!level.getBlockState(chairPos).is(chair)) {
+                level.setBlock(chairPos, state, 2);
+                helper.assertTrue(chair.placeExtensions(level, chairPos, state), "Chair footprint");
+            }
+            cook.moveTo(potPos.getX() + local.x, potPos.getY() + local.y, potPos.getZ() + local.z, 0, 0);
+            com.stardew.craft.npc.runtime.NpcCentralMovementService.snapToSurface(level, cook);
+            helper.assertTrue(Math.abs(cook.getY() - chairPos.getY() - 9.0 / 16) < .001, "Feet must rest on cushion");
+            helper.assertTrue(level.noCollision(cook, cook.getBoundingBox()), "Cook inside chair back or pot");
+        }
+        level.addFreshEntity(cook);
+        var guest = helper.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        var chairPos = potPos.north(2);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(chairPos), Direction.UP, chairPos, false);
+        level.getBlockState(chairPos).useWithoutItem(level, guest, hit);
+        helper.assertTrue(!guest.isPassenger(), "Guest cannot sit through the cook");
+        cook.discard();
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_cauldrons", template = "machine_test", timeoutTicks = 100)
     public static void fourFacingsUseOneAnimatedOwner(GameTestHelper helper) {
         var pos = prepare(helper);
         var level = helper.getLevel();

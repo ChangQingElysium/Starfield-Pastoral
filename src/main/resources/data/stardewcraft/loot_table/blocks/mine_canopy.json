@@ -6,7 +6,26 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stardewcraft:mine_canopy"
+          "name": "stardewcraft:mine_canopy",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "stardewcraft:mine_canopy",
+              "properties": [
+                "prehistoric",
+                "variant"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "stardewcraft:mine_canopy",
+                  "properties": {
+                    "prehistoric": "true"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

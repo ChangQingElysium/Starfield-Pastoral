@@ -4,6 +4,11 @@
   "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
   "entries": [
     {
+      "item": "stardewcraft:wallpaper_morewalls_6",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20
+    },
+    {
       "item": "stardewcraft:poi",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
@@ -14,6 +19,12 @@
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 30
+    },
+    {
+      "item": "stardewcraft:banana_sapling",
+      "stock": 1,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 100
     }
   ],
   "accepted_sell_types": []

@@ -1,6 +1,1 @@
-{
-	"parent": "stardewcraft:decor/common/drum_set",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/drum_set"
-	}
-}
+{"parent":"stardewcraft:decor/common/drum_set","textures":{"particle":"stardewcraft:block/farmhouse/drum_lacquer"}}

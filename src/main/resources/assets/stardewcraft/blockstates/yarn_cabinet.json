@@ -1,31 +1,7 @@
 {
   "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:block/decor/common/yarn_cabinet"
-    },
-    "part=main,facing=east": {
-      "model": "stardewcraft:block/decor/common/yarn_cabinet",
-      "y": 90
-    },
-    "part=main,facing=south": {
-      "model": "stardewcraft:block/decor/common/yarn_cabinet",
-      "y": 180
-    },
-    "part=main,facing=west": {
-      "model": "stardewcraft:block/decor/common/yarn_cabinet",
-      "y": 270
-    },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/yarn_cabinet_extension_empty"
-    },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/yarn_cabinet_extension_empty"
-    },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/yarn_cabinet_extension_empty"
-    },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/yarn_cabinet_extension_empty"
+    "": {
+      "model": "stardewcraft:block/communitycenter/yarn_cabinet_particles"
     }
   }
 }

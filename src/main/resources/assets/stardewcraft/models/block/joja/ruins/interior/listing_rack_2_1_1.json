@@ -1,0 +1,188 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/listing_rack",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        11,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        13,
+        1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.375,
+            0.0,
+            14.46875,
+            0.40625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "east": {
+          "uv": [
+            13.8125,
+            0.0,
+            13.84375,
+            0.40625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            15.0,
+            0.0,
+            15.03125,
+            0.40625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            15.0625,
+            0.5,
+            15.15625,
+            0.53125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        7,
+        1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.78125,
+            1.28125,
+            15.125,
+            1.34375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            12.53125,
+            1.28125,
+            12.875,
+            1.34375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            13.8125,
+            1.28125,
+            13.84375,
+            1.34375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            0.90625,
+            1.71875,
+            1.25,
+            1.75
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            2.1875,
+            1.71875,
+            2.53125,
+            1.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        0
+      ],
+      "to": [
+        14,
+        16,
+        2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.3125,
+            1.75,
+            8.75,
+            1.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "east": {
+          "uv": [
+            7.40625,
+            1.75,
+            7.46875,
+            1.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "down": {
+          "uv": [
+            10.46875,
+            1.71875,
+            10.90625,
+            1.78125
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

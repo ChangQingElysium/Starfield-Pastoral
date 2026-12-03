@@ -57,7 +57,8 @@ final class BlockbenchElementRenderer {
     static void renderHat(com.stardew.craft.item.cosmetic.StardewHatItem hat, PoseStack pose, MultiBufferSource buffer,
                           int light, int overlay) {
         if (Minecraft.getInstance().getResourceManager().getResource(hat.getModelLocation()).isPresent()) {
-            renderHeadDisplay(hat.getModelLocation(), pose, buffer, light, overlay);
+            int color = hat.isPrismatic() ? PrismaticClothingColor.current() : -1;
+            renderHeadDisplay(hat.getModelLocation(), pose, buffer, light, overlay, color);
             return;
         }
         pose.pushPose();
@@ -69,8 +70,8 @@ final class BlockbenchElementRenderer {
         pose.popPose();
     }
 
-    static void renderHeadDisplay(ResourceLocation modelLocation, PoseStack poseStack, MultiBufferSource buffer,
-                                  int packedLight, int packedOverlay) {
+    private static void renderHeadDisplay(ResourceLocation modelLocation, PoseStack poseStack, MultiBufferSource buffer,
+                                  int packedLight, int packedOverlay, int color) {
         Model model = CACHE.computeIfAbsent(modelLocation, BlockbenchElementRenderer::load).orElse(null);
         if (model == null) {
             return;
@@ -82,7 +83,7 @@ final class BlockbenchElementRenderer {
         poseStack.scale(0.625F, -0.625F, -0.625F);
         model.headDisplay().apply(poseStack);
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        renderLoaded(model, poseStack, buffer, packedLight, packedOverlay, false, false, null);
+        renderLoaded(model, poseStack, buffer, packedLight, packedOverlay, false, false, null, color);
         poseStack.popPose();
     }
 
@@ -93,12 +94,12 @@ final class BlockbenchElementRenderer {
         if (model == null) {
             return;
         }
-        renderLoaded(model, poseStack, buffer, packedLight, packedOverlay, negativeOnly, reverseU, clockHands);
+        renderLoaded(model, poseStack, buffer, packedLight, packedOverlay, negativeOnly, reverseU, clockHands, -1);
     }
 
     private static void renderLoaded(Model model, PoseStack poseStack, MultiBufferSource buffer,
                                      int packedLight, int packedOverlay, boolean negativeOnly, boolean reverseU,
-                                     ClockHandAngles clockHands) {
+                                     ClockHandAngles clockHands, int color) {
         PoseStack.Pose pose = poseStack.last();
         for (JsonElement elementValue : model.elements()) {
             if (!elementValue.isJsonObject()) {
@@ -148,7 +149,7 @@ final class BlockbenchElementRenderer {
                 VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(texture));
                 renderFace(consumer, pose, rotation, faceEntry.getKey().toLowerCase(Locale.ROOT), face,
                         minX, minY, minZ, maxX, maxY, maxZ, model.textureWidth(), model.textureHeight(),
-                        packedLight, packedOverlay, negative, model.javaModelUv(), thinX, thinY, thinZ, reverseU);
+                        packedLight, packedOverlay, color, negative, model.javaModelUv(), thinX, thinY, thinZ, reverseU);
             }
         }
     }
@@ -198,7 +199,7 @@ final class BlockbenchElementRenderer {
     private static void renderFace(VertexConsumer consumer, PoseStack.Pose pose, Rotation rotation, String side,
                                    JsonObject face, float minX, float minY, float minZ,
                                    float maxX, float maxY, float maxZ, int textureWidth, int textureHeight,
-                                   int packedLight, int packedOverlay, boolean inward, boolean javaModelUv,
+                                   int packedLight, int packedOverlay, int color, boolean inward, boolean javaModelUv,
                                    boolean thinX, boolean thinY, boolean thinZ, boolean reverseU) {
         float[] uv = face.has("uv") ? vector4(face.getAsJsonArray("uv")) : new float[] {0, 0, 16, 16};
         float uScale = javaModelUv ? JAVA_MODEL_UV_SIZE : textureWidth;
@@ -236,27 +237,27 @@ final class BlockbenchElementRenderer {
         float[] faceOffset = thinFaceOffset(side, thinX, thinY, thinZ);
 
         switch (side) {
-            case "north" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "north" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     minX, minY, minZ, u1, v2, minX, maxY, minZ, u1, v1,
                     maxX, maxY, minZ, u2, v1, maxX, minY, minZ, u2, v2);
-            case "south" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "south" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     maxX, minY, maxZ, u1, v2, maxX, maxY, maxZ, u1, v1,
                     minX, maxY, maxZ, u2, v1, minX, minY, maxZ, u2, v2);
-            case "east" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "east" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     maxX, minY, minZ, u1, v2, maxX, maxY, minZ, u1, v1,
                     maxX, maxY, maxZ, u2, v1, maxX, minY, maxZ, u2, v2);
-            case "west" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "west" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     minX, minY, maxZ, u1, v2, minX, maxY, maxZ, u1, v1,
                     minX, maxY, minZ, u2, v1, minX, minY, minZ, u2, v2);
-            case "up" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "up" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     minX, maxY, minZ, u1, v2, minX, maxY, maxZ, u1, v1,
                     maxX, maxY, maxZ, u2, v1, maxX, maxY, minZ, u2, v2);
-            case "down" -> quad(consumer, pose, rotation, packedLight, packedOverlay, inward,
+            case "down" -> quad(consumer, pose, rotation, packedLight, packedOverlay, color, inward,
                     normal, faceOffset,
                     minX, minY, maxZ, u1, v2, minX, minY, minZ, u1, v1,
                     maxX, minY, minZ, u2, v1, maxX, minY, maxZ, u2, v2);
@@ -266,33 +267,33 @@ final class BlockbenchElementRenderer {
     }
 
     private static void quad(VertexConsumer consumer, PoseStack.Pose pose, Rotation rotation,
-                             int packedLight, int packedOverlay, boolean inward, float[] normal, float[] faceOffset,
+                             int packedLight, int packedOverlay, int color, boolean inward, float[] normal, float[] faceOffset,
                              float x1, float y1, float z1, float u1, float v1,
                              float x2, float y2, float z2, float u2, float v2,
                              float x3, float y3, float z3, float u3, float v3,
                              float x4, float y4, float z4, float u4, float v4) {
         if (inward) {
-            vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x1, y1, z1, u1, v1);
-            vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x4, y4, z4, u4, v4);
-            vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x3, y3, z3, u3, v3);
-            vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x2, y2, z2, u2, v2);
+            vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x1, y1, z1, u1, v1);
+            vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x4, y4, z4, u4, v4);
+            vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x3, y3, z3, u3, v3);
+            vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x2, y2, z2, u2, v2);
             return;
         }
-        vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x1, y1, z1, u1, v1);
-        vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x2, y2, z2, u2, v2);
-        vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x3, y3, z3, u3, v3);
-        vertex(consumer, pose, rotation, packedLight, packedOverlay, normal, faceOffset, x4, y4, z4, u4, v4);
+        vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x1, y1, z1, u1, v1);
+        vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x2, y2, z2, u2, v2);
+        vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x3, y3, z3, u3, v3);
+        vertex(consumer, pose, rotation, packedLight, packedOverlay, color, normal, faceOffset, x4, y4, z4, u4, v4);
     }
 
     private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Rotation rotation,
-                               int packedLight, int packedOverlay, float[] normal, float[] faceOffset,
+                               int packedLight, int packedOverlay, int color, float[] normal, float[] faceOffset,
                                float x, float y, float z, float u, float v) {
         x += faceOffset[0];
         y += faceOffset[1];
         z += faceOffset[2];
         float[] rotated = rotate(rotation, x, y, z);
         consumer.addVertex(pose, rotated[0], rotated[1], rotated[2])
-                .setColor(255, 255, 255, 255)
+                .setColor(color)
                 .setUv(u, v)
                 .setOverlay(packedOverlay == 0 ? OverlayTexture.NO_OVERLAY : packedOverlay)
                 .setLight(packedLight)

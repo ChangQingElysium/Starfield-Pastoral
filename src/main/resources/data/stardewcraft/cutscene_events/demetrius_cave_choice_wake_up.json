@@ -1,64 +1,137 @@
 {
   "id": "demetrius_cave_choice_wake_up",
+  "legacy_ids": [
+    "65"
+  ],
   "skippable": false,
-  "trigger": { "type": "wake_up" },
+  "trigger": {
+    "type": "stardewcraft:farm_owner_arrival"
+  },
   "preconditions": [
-    { "type": "not_saw_event", "id": "demetrius_cave_choice_wake_up" },
-    { "type": "money", "min": 25000 }
+    {
+      "type": "not_saw_event",
+      "id": "demetrius_cave_choice_wake_up"
+    },
+    {"type": "farm_cave_unselected"},
+    {
+      "type": "earned_money",
+      "min": 25000
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 1200
+    },
+    {
+      "type": "is_host"
+    }
   ],
   "commands": [
-    { "cmd": "comment", "text": "=== SDV Event 65: Demetrius offers cave choice — adapted to farm-door layout ===" },
-
-    { "cmd": "lock_player" },
-    { "cmd": "fade", "mode": "out", "ticks": 10 },
-
-    { "cmd": "warp", "actor": "player", "x": 0, "y": 0, "z": 0, "anchor": "farm_spawn" },
-    { "cmd": "face_actor", "actor": "player", "yaw": 90 },
-
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 0, "y": 0, "z": 0, "facing": 90, "anchor": "farm_spawn" },
-
-    { "cmd": "spawn_actor", "actor": "demetrius", "npc_id": "demetrius",
-      "x": -2, "y": 0, "z": 0, "facing": -90, "anchor": "farm_spawn" },
-
-    { "cmd": "camera", "x": -2.432, "y": 0.378, "z": 2.928,
-      "yaw": -141.4, "pitch": 13.5, "anchor": "farm_spawn" },
-
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "pause", "ticks": 30 },
-
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.greeting" },
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.breakthrough" },
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.empty_cave" },
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.proposal" },
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.offer_choice" },
-
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "scene_farm_spawn"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "anchor": "farm_door_farmer",
+      "target_anchor": "farm_door_guest"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "demetrius",
+      "npc_id": "demetrius",
+      "anchor": "farm_door_guest",
+      "target_anchor": "farm_door_farmer"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "farm_door_camera",
+      "target_anchor": "farm_door_focus",
+      "ticks": 0
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "demetrius",
+      "text": "event.demetrius_cave.greeting"
+    },
     {
       "cmd": "question",
       "text": "event.demetrius_cave.question",
       "choices": [
         {
-          "text": "event.demetrius_cave.choice_bats",
+          "text": "event.demetrius_cave.choice_mushrooms",
           "commands": [
-            { "cmd": "set_cave_choice", "choice": "fruit_bats" },
-            { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.confirm_bats" }
+            {
+              "cmd": "set_cave_choice",
+              "choice": "mushrooms"
+            }
           ]
         },
         {
-          "text": "event.demetrius_cave.choice_mushrooms",
+          "text": "event.demetrius_cave.choice_bats",
           "commands": [
-            { "cmd": "set_cave_choice", "choice": "mushrooms" },
-            { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.confirm_mushrooms" }
+            {
+              "cmd": "set_cave_choice",
+              "choice": "fruit_bats"
+            }
           ]
         }
       ]
     },
-
-    { "cmd": "speak", "npc_id": "demetrius", "text": "event.demetrius_cave.goodbye" },
-
-    { "cmd": "remove_actor", "actor": "demetrius" },
-    { "cmd": "remove_actor", "actor": "fake_player" },
-    { "cmd": "unlock_player" },
-    { "cmd": "end" }
+    {
+      "cmd": "speak",
+      "npc_id": "demetrius",
+      "text": "event.demetrius_cave.goodbye"
+    },
+    {
+      "cmd": "queue_npc_dialogue",
+      "npc": "demetrius",
+      "text": "conversation:0/2:event.demetrius_cave.after"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "demetrius"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "fake_player"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
   ]
 }

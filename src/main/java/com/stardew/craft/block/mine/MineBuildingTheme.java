@@ -2,6 +2,7 @@ package com.stardew.craft.block.mine;
 
 import com.stardew.craft.block.ModBlocks;
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -57,5 +58,17 @@ public enum MineBuildingTheme implements net.minecraft.util.StringRepresentable 
         if (state.is(looseSoil())) return 2;
         if (state.is(soil())) return 1;
         return state.is(wall()) ? 0 : -1;
+    }
+
+    /** Surface association for a crafted staircase, including encounter-specific ground. */
+    @Nullable
+    public static MineBuildingTheme forStaircaseGround(BlockState state) {
+        for (var theme : values()) {
+            if (theme.rank(state) > 0) return theme;
+        }
+        if (MineGroundMaterial.DANGEROUS_COAST.rank(state) > 0) return EARTH;
+        if (MineGroundMaterial.DANGEROUS_SHALE.rank(state) > 0) return EARTH_DARK;
+        if (MineGroundMaterial.PREHISTORIC.rank(state) > 0) return DESERT;
+        return null;
     }
 }

@@ -5,14 +5,15 @@ import com.stardew.craft.festival.FestivalSessionState;
 import com.stardew.craft.festival.PassiveFestivalHandler;
 import com.stardew.craft.network.payload.NightMarketStatePayload;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.HashSet;
+import java.util.Collections;
+import java.util.WeakHashMap;
 import java.util.Set;
-import java.util.UUID;
 
 public final class NightMarketHandler implements PassiveFestivalHandler {
-    private static final Set<UUID> MUSIC_SYNCED_PLAYERS = new HashSet<>();
+    private static final Set<ServerPlayer> MUSIC_SYNCED_PLAYERS = Collections.newSetFromMap(new WeakHashMap<>());
 
     @Override
     public String festivalId() {
@@ -20,20 +21,13 @@ public final class NightMarketHandler implements PassiveFestivalHandler {
     }
 
     @Override
-    public void onNewDay(ServerLevel level, FestivalDefinition definition, FestivalSessionState session) {
-        NightMarketNpcVisitService.forceRefreshNpcSchedules(level);
-    }
-
-    @Override
     public void onOpen(ServerLevel level, FestivalDefinition definition, FestivalSessionState session) {
-        install(level);
-        NightMarketNpcVisitService.forceRefreshNpcSchedules(level);
+        syncMusicOpen(level);
     }
 
     @Override
     public void onMapOverlayApplied(ServerLevel level, FestivalDefinition definition, FestivalSessionState session) {
         install(level);
-        NightMarketNpcVisitService.forceRefreshNpcSchedules(level);
     }
 
     @Override
@@ -44,7 +38,6 @@ public final class NightMarketHandler implements PassiveFestivalHandler {
     @Override
     public void onCleanup(ServerLevel level, FestivalDefinition definition, FestivalSessionState session) {
         cleanup(level);
-        NightMarketNpcVisitService.forceRefreshNpcSchedules(level);
     }
 
     private static void install(ServerLevel level) {
@@ -54,7 +47,6 @@ public final class NightMarketHandler implements PassiveFestivalHandler {
         NightMarketShopService.install(level);
         NightMarketSubmarineService.install(level);
         NightMarketMermaidService.install(level);
-        syncMusicOpen(level);
     }
 
     private static void cleanup(ServerLevel level) {
@@ -71,16 +63,16 @@ public final class NightMarketHandler implements PassiveFestivalHandler {
     @Override
     public void tick(ServerLevel level, FestivalDefinition definition, FestivalSessionState session) {
         syncMusicOpen(level);
+        NightMarketCoffeeService.tick(level);
+        NightMarketSubmarineService.tick(level, session);
         NightMarketMermaidService.tick(level);
     }
 
     private static void syncMusicOpen(ServerLevel level) {
-        Set<UUID> onlinePlayers = new HashSet<>();
-        level.players().forEach(player -> onlinePlayers.add(player.getUUID()));
-        MUSIC_SYNCED_PLAYERS.retainAll(onlinePlayers);
+        MUSIC_SYNCED_PLAYERS.retainAll(level.players());
         level.players().forEach(player -> {
-            if (MUSIC_SYNCED_PLAYERS.add(player.getUUID())) {
-                PacketDistributor.sendToPlayer(player, new NightMarketStatePayload(true));
+            if (MUSIC_SYNCED_PLAYERS.add(player)) {
+                PacketDistributor.sendToPlayer(player, new NightMarketStatePayload(true, NightMarketSubmarineService.voyage(level)));
             }
         });
     }

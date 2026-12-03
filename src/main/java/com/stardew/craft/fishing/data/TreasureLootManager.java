@@ -113,8 +113,10 @@ public class TreasureLootManager extends SimplePreparableReloadListener<Treasure
             }
             if (result.isEmpty()) selectLegacy(result, current.fallbackLoot, fishingLevel, random);
         }
-        if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.shouldForceGoldenBobberTreasure(player)) {
-            result.clear(); result.add(new ItemStack(com.stardew.craft.item.ModItems.GOLDEN_BOBBER.get()));
+        if (player != null && com.stardew.craft.player.PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
+                && random.nextDouble() <= 0.33) {
+            int count = random.nextInt(1, 3) + (random.nextDouble() < 0.25 ? 2 : 0);
+            result.add(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, count));
         }
         return result;
     }

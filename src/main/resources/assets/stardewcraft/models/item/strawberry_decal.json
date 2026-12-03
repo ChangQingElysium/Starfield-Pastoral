@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/common/strawberry_decal",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/common/strawberry_decal"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/strawberry_decal"
+      }
+    }
+  },
+  "gui_light": "front"
+}

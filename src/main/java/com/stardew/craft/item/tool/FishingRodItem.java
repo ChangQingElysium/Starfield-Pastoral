@@ -480,7 +480,7 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem impl
 				&& player instanceof ServerPlayer serverPlayer
 				&& !player.isCreative()
 				&& !player.isSpectator()
-				&& player.level().dimension() == ModDimensions.STARDEW_VALLEY) {
+				&& usesStardewEnergy(level)) {
 			if (FishingSessionManager.get(serverPlayer.server).getState(serverPlayer) == null
                     && !PlayerStardewDataAPI.canConsumeEnergy(serverPlayer, castStaminaCost(serverPlayer, stack))) {
 				var manager = FishingSessionManager.get(serverPlayer.server);
@@ -600,7 +600,7 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem impl
 		int usedTicks = getUseDuration(stack, livingEntity) - timeLeft;
 		float castPower01 = FishingCastPower.getCastPower01FromUsedTicks(usedTicks);
 		float staminaCost = player.isCreative()
-				|| player.level().dimension() != ModDimensions.STARDEW_VALLEY
+				|| !usesStardewEnergy(level)
 			? 0.0F
 			: castStaminaCost(serverPlayer, stack);
 		float energyBefore = PlayerStardewDataAPI.getEnergy(serverPlayer);
@@ -647,6 +647,10 @@ public class FishingRodItem extends net.minecraft.world.item.FishingRodItem impl
 
 		player.getCooldowns().addCooldown(this, CAST_COOLDOWN_TICKS);
 	}
+
+    private static boolean usesStardewEnergy(Level level) {
+        return com.stardew.craft.gingerisland.VolcanoPassages.portalWorld(level) || ModDimensions.isCaldera(level.dimension());
+    }
 
 	private static float castStaminaCost(ServerPlayer player, ItemStack stack) {
 		// FishingRod.cs L405: Efficient enchantment waives the cast stamina cost.

@@ -1,0 +1,532 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "north",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "east",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "south",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "west",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "north",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/3",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "east",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "south",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "west",
+    "variant": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "north",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "east",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "south",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "west",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "north",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/3",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "east",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "south",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "west",
+    "variant": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/oak/3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "north",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "east",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "south",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "west",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "north",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/3",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "east",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "south",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "west",
+    "variant": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/walnut_bench/birch/3",
+    "y": 270
+   }
+  }
+ ]
+}

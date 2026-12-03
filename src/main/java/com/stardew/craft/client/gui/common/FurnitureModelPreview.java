@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.decor.PaintedFurniture;
 import com.stardew.craft.block.utility.*;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -43,22 +44,29 @@ public final class FurnitureModelPreview {
     private final BlockState source;
     private final TableDisplayBlockEntity table;
     private final PreviewView view = new PreviewView();
-    private List<BlockState> states = List.of();
+    private List<Part> states = List.of();
     private List<BakedModel> models = List.of();
     private List<Face> faces = List.of();
     private int lastColor = Integer.MIN_VALUE;
     private float centerX, centerY, centerZ, scale;
 
-    private record Face(BakedQuad quad, RenderType layer, int color) {}
+    private record Part(BlockState state, BlockPos offset) {}
+    private record Face(BakedQuad quad, RenderType layer, int color, BlockPos offset) {}
 
     public FurnitureModelPreview(BlockState source) {
         this.source = source;
         table = source.getBlock() instanceof OakTableBlock ? new TableDisplayBlockEntity(BlockPos.ZERO, source) : null;
     }
 
-    public boolean hasAuthoredOriginal() { return source.getBlock() instanceof BedDecorBlock; }
+    public boolean hasAuthoredOriginal() {
+        return source.getBlock() instanceof BedDecorBlock || source.hasProperty(UpholsteredChairBlock.UPHOLSTERY)
+                || DyeableChairBlock.originalStoolColor(source) >= 0;
+    }
     public int initialColor(int current) {
-        return hasAuthoredOriginal() && !source.getValue(BedDecorBlock.DYED) ? -1 : current;
+        if (source.hasProperty(UpholsteredChairBlock.UPHOLSTERY)) return source.getValue(UpholsteredChairBlock.UPHOLSTERY) - 1;
+        int stoolColor = DyeableChairBlock.originalStoolColor(source);
+        if (stoolColor >= 0 && source.getValue(DyeableChairBlock.COLOR) == stoolColor) return -1;
+        return source.getBlock() instanceof BedDecorBlock && !source.getValue(BedDecorBlock.DYED) ? -1 : current;
     }
 
     /** Immutable states: neither selection nor normalization writes to the live block. */
@@ -69,6 +77,10 @@ public final class FurnitureModelPreview {
         if (state.hasProperty(MapDecorStaticBlock.PART))
             state = state.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.MAIN);
         int color = selection < 0 ? WoodenChestColorPalette.defaultColorIndex() : WoodenChestColorPalette.clampIndex(selection);
+        if (state.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock)
+            color = WoodenChestColorPalette.sofaFinish(selection);
+        int stoolColor = DyeableChairBlock.originalStoolColor(state);
+        if (selection < 0 && stoolColor >= 0) color = stoolColor;
         // Each furniture class owns a distinct property instance, even when its name is "color".
         for (var property : state.getProperties()) {
             if (property instanceof IntegerProperty value && value.getName().equals("color") && value.getPossibleValues().contains(color)) {
@@ -77,33 +89,44 @@ public final class FurnitureModelPreview {
             }
         }
         if (state.getBlock() instanceof BedDecorBlock) state = state.setValue(BedDecorBlock.DYED, selection >= 0);
+        if (state.hasProperty(UpholsteredChairBlock.UPHOLSTERY)) state = state.setValue(UpholsteredChairBlock.UPHOLSTERY, selection + 1);
         return state;
     }
 
-    private List<BlockState> parts(int selection) {
+    private List<Part> parts(int selection) {
         BlockState main = selectedState(source, selection);
-        if (source.getBlock() instanceof OfficeStoolBlock)
-            return List.of(main, selectedState(ModBlocks.OFFICE_STOOL_TOP_RENDER.get().defaultBlockState(), selection));
-        if (source.getBlock() instanceof OfficeChair2Block)
-            return List.of(main, selectedState(ModBlocks.OFFICE_CHAIR_2_TOP_RENDER.get().defaultBlockState(), selection));
-        return List.of(main);
+        Part base = new Part(main, BlockPos.ZERO);
+        if (main.getBlock() instanceof PaintedFurniture furniture) {
+            return furniture.placementPositions(BlockPos.ZERO, Direction.NORTH).stream()
+                    .map(offset -> new Part(furniture.displayStateAt(main, offset), offset)).toList();
+        }
+        BlockState upper;
+        if (main.getBlock() instanceof OfficeStoolBlock)
+            upper = selectedState(ModBlocks.OFFICE_STOOL_TOP_RENDER.get().defaultBlockState(), selection);
+        else if (main.getBlock() instanceof OfficeChair2Block)
+            upper = selectedState(ModBlocks.OFFICE_CHAIR_2_TOP_RENDER.get().defaultBlockState(), selection);
+        else if (main.getBlock() instanceof UpholsteredChairBlock)
+            upper = main.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+        else return List.of(base);
+        return List.of(base, new Part(upper, main.getBlock() instanceof UpholsteredChairBlock ? BlockPos.ZERO.above() : BlockPos.ZERO));
     }
 
     private void prepare(int color) {
         var mc = Minecraft.getInstance();
-        List<BlockState> next = color == lastColor ? states : parts(color);
+        List<Part> next = color == lastColor ? states : parts(color);
         boolean changed = color != lastColor || models.size() != next.size();
         for (int i = 0; !changed && i < next.size(); i++)
-            changed = mc.getBlockRenderer().getBlockModel(next.get(i)) != models.get(i);
+            changed = mc.getBlockRenderer().getBlockModel(next.get(i).state()) != models.get(i);
         if (!changed) return; // Model identity also invalidates the cache after resource reload.
         states = next;
-        models = states.stream().map(mc.getBlockRenderer()::getBlockModel).toList();
+        models = states.stream().map(part -> mc.getBlockRenderer().getBlockModel(part.state())).toList();
         lastColor = color;
         if (table != null) table.setClothColor(color < 0 ? OakTableBlock.DEFAULT_CLOTH_COLOR : color);
         List<Face> result = new ArrayList<>();
         RandomSource random = RandomSource.create(42);
         for (int i = 0; i < states.size(); i++) {
-            BlockState state = states.get(i);
+            Part part = states.get(i);
+            BlockState state = part.state();
             BakedModel model = models.get(i);
             view.state = state;
             ModelData data = model.getModelData(view, BlockPos.ZERO, state, ModelData.EMPTY);
@@ -114,7 +137,7 @@ public final class FurnitureModelPreview {
                     random.setSeed(42);
                     for (BakedQuad quad : model.getQuads(state, side == 6 ? null : Direction.values()[side], random, data, layer)) {
                         int tint = quad.isTinted() ? mc.getBlockColors().getColor(state, view, BlockPos.ZERO, quad.getTintIndex()) : -1;
-                        result.add(new Face(quad, entityLayer, tint));
+                        result.add(new Face(quad, entityLayer, tint, part.offset()));
                     }
                 }
             }
@@ -132,7 +155,7 @@ public final class FurnitureModelPreview {
             int stride = vertices.length / 4;
             for (int i = 0; i < 4; i++) {
                 int at = i * stride;
-                point.set(Float.intBitsToFloat(vertices[at]), Float.intBitsToFloat(vertices[at + 1]), Float.intBitsToFloat(vertices[at + 2])).rotate(VIEW);
+                point.set(Float.intBitsToFloat(vertices[at]) + face.offset().getX(), Float.intBitsToFloat(vertices[at + 1]) + face.offset().getY(), Float.intBitsToFloat(vertices[at + 2]) + face.offset().getZ()).rotate(VIEW);
                 minX = Math.min(minX, point.x); maxX = Math.max(maxX, point.x);
                 minY = Math.min(minY, point.y); maxY = Math.max(maxY, point.y);
                 minZ = Math.min(minZ, point.z); maxZ = Math.max(maxZ, point.z);
@@ -156,9 +179,12 @@ public final class FurnitureModelPreview {
             Lighting.setupFor3DItems();
             for (Face face : faces) {
                 int rgb = face.color();
+                pose.pushPose();
+                pose.translate(face.offset().getX(), face.offset().getY(), face.offset().getZ());
                 buffers.getBuffer(face.layer()).putBulkData(pose.last(), face.quad(),
                         (rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F,
                         1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+                pose.popPose();
             }
             buffers.endBatch();
         } finally {

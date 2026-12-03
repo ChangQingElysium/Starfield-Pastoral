@@ -1,0 +1,64 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/snow",
+  "particle": "minecraft:block/snow"
+ },
+ "elements": [
+  {
+   "name": "Crown lip 0",
+   "from": [
+    -4,
+    15.01,
+    0.9
+   ],
+   "to": [
+    20,
+    17.01,
+    1.9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.125,
+      3.875,
+      15.125,
+      4.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      15.25,
+      3.875,
+      15.375,
+      4.125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      15.5,
+      3.875,
+      15.625,
+      4.125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      7.5,
+      3.0,
+      7.625
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

@@ -12,7 +12,14 @@ public class AddItemCommand implements EventCommand {
     private final String itemId;
     private final int count;
 
+    private final boolean ifMissingOnSkip;
+
     public AddItemCommand(String itemId, int count) {
+        this(itemId, count, false);
+    }
+
+    public AddItemCommand(String itemId, int count, boolean ifMissingOnSkip) {
+        this.ifMissingOnSkip = ifMissingOnSkip;
         this.itemId = itemId;
         this.count = count;
     }
@@ -29,6 +36,7 @@ public class AddItemCommand implements EventCommand {
 
     @Override
     public void onSkip(EventPlayer player) {
-        start(player);
+        if (ifMissingOnSkip) player.sendServerAction("add_item_if_missing", itemId + ":" + count);
+        else start(player);
     }
 }

@@ -42,7 +42,7 @@ public final class AquariumModels {
             models = Map.copyOf(next);
         });
     }
-    private static RenderType glass(ResourceLocation texture) {
+    static RenderType glass(ResourceLocation texture) {
         return RenderType.create("aquarium_glass_" + texture.getPath(), DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS, 4096, false, true, RenderType.CompositeState.builder()
                         .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)

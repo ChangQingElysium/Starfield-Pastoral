@@ -1,0 +1,86 @@
+{
+  "id": "abigail_board_morning",
+  "legacy_ids": [
+    "5"
+  ],
+  "skippable": false,
+  "trigger": {
+    "type": "stardewcraft:farm_arrival"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "abigail_board_morning"
+    },
+    {
+      "type": "saw_event",
+      "id": "3"
+    },
+    {
+      "type": "npc_visible",
+      "npc": "abigail"
+    },
+    {
+      "type": "time",
+      "min": 600,
+      "max": 800
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "scene_farm_spawn"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "abigail"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "fake_player",
+      "npc_id": "player",
+      "anchor": "farm_spawn",
+      "target_anchor": "farm_visit_guest"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "abigail",
+      "npc_id": "abigail",
+      "anchor": "farm_visit_guest",
+      "target_anchor": "farm_spawn"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "farm_visit_camera",
+      "target_anchor": "farm_visit_focus"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_board.morning"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

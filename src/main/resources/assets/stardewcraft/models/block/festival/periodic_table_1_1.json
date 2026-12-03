@@ -1,0 +1,102 @@
+{
+ "ambientocclusion": false,
+ "textures": {
+  "art": "stardewcraft:block/festival/periodic_table",
+  "particle": "stardewcraft:block/festival/periodic_table_rim"
+ },
+ "elements": [
+  {
+   "name": "底板",
+   "from": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "to": [
+    15.0,
+    1.0,
+    16.0
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      8.0,
+      0.0,
+      8.25,
+      0.25
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      4.0,
+      4.0,
+      7.75,
+      4.25
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      8.0,
+      7.75,
+      8.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "上压边",
+   "from": [
+    0.0,
+    0.0,
+    14.0
+   ],
+   "to": [
+    15.0,
+    1.0,
+    15.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      8.5,
+      3.75,
+      8.75
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      8.0,
+      8.5,
+      8.25,
+      8.75
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      4.0,
+      9.5,
+      7.75,
+      9.75
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      12.0,
+      9.5,
+      15.75,
+      9.75
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

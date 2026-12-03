@@ -1,9 +1,12 @@
 package com.stardew.craft.communitycenter.restore;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlock;
 import com.stardew.craft.interior.InteriorSubspaceManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +57,10 @@ public final class AreaRestoreHandler {
         BlockPos minWorld = ccOrigin != null ? bounds.boundsMinWorld(ccOrigin) : bounds.boundsMinWorld();
         BlockPos maxWorld = ccOrigin != null ? bounds.boundsMaxWorld(ccOrigin) : bounds.boundsMaxWorld();
         BlockPos origin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
-        return restoreRegion(level, minWorld, maxWorld, origin);
+        int restored = restoreRegion(level, minWorld, maxWorld, origin);
+        if (restored >= 0) CommunityCenterRefurbishedLayout.furnish(level, origin, minWorld.subtract(origin), maxWorld.subtract(origin));
+        if (restored >= 0 && areaId == 5) restoreBulletinBoard(level, origin);
+        return restored;
     }
 
     /**
@@ -73,11 +79,18 @@ public final class AreaRestoreHandler {
         BlockPos min = origin;
         BlockPos max = origin.offset(cache.getWidth() - 1, cache.getHeight() - 1, cache.getLength() - 1);
         int restored = restoreRegion(level, min, max, origin);
+        CommunityCenterRefurbishedLayout.furnish(level, origin, null, null);
+        restoreBulletinBoard(level, origin);
         // The exit trigger is runtime infrastructure, not part of the refurbished schematic.
         // Full-volume restoration replaces it with air, so reinstall it before the player regains
         // control. This also refreshes the portal self-repair registration.
         InteriorSubspaceManager.ensureCommunityCenterExitPortal(level, origin);
         return restored;
+    }
+
+    private static void restoreBulletinBoard(ServerLevel level, BlockPos origin) {
+        var board = (CommunityBulletinBoardBlock) ModBlocks.COMMUNITY_BULLETIN_BOARD.get();
+        board.installRestored(level, CCAreaRegistry.getArea(5).noteWorldPos(origin), Direction.SOUTH);
     }
 
     private static int restoreRegion(ServerLevel level, @Nullable BlockPos worldMin, @Nullable BlockPos worldMax, BlockPos origin) {

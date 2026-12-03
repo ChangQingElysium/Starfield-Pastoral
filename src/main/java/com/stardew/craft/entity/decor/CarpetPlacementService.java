@@ -42,20 +42,15 @@ public final class CarpetPlacementService {
                         serverPlayer, serverLevel, anchorPos)) {
             return InteractionResult.FAIL;
         }
-        Direction facing = context.getHorizontalDirection().getOpposite();
-        BlockState carpetState = carpet.defaultBlockState()
-                .setValue(CarpetDecorBlock.PART, CarpetDecorBlock.Part.MAIN)
-                .setValue(CarpetDecorBlock.FACING, facing);
+        BlockState carpetState = carpet.carpetForPlacement(context);
+        if (carpetState == null) return InteractionResult.FAIL;
 
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
 
-        CarpetEntity entity = ModEntities.CARPET.get().create(level);
+        CarpetEntity entity = create(level, anchorPos, carpetState);
         if (entity == null) return InteractionResult.FAIL;
-        entity.setPos(anchorPos.getX() + 0.5D, anchorPos.getY(), anchorPos.getZ() + 0.5D);
-        entity.setCarpetState(carpetState);
-        entity.refreshInteractionBounds();
         AABB overlapCheck = entity.getBoundingBox().deflate(0.02D, 0.0D, 0.02D);
         if (!level.getEntitiesOfClass(CarpetEntity.class, overlapCheck).isEmpty()) {
             return InteractionResult.FAIL;
@@ -70,6 +65,15 @@ public final class CarpetPlacementService {
         return InteractionResult.CONSUME;
     }
 
+    public static CarpetEntity create(Level level, BlockPos anchor, BlockState state) {
+        var entity = ModEntities.CARPET.get().create(level);
+        if (entity != null) {
+            entity.setPos(anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D);
+            entity.setCarpetState(state);
+        }
+        return entity;
+    }
+
     public static void migratePlacedBlock(Level level, BlockPos pos, BlockState state, Player player) {
         if (level.isClientSide || !(state.getBlock() instanceof CarpetDecorBlock)) return;
         if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel
@@ -77,11 +81,8 @@ public final class CarpetPlacementService {
                         serverPlayer, serverLevel, pos)) {
             return;
         }
-        CarpetEntity entity = ModEntities.CARPET.get().create(level);
+        CarpetEntity entity = create(level, pos, state);
         if (entity == null) return;
-        entity.setPos(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
-        entity.setCarpetState(state);
-        entity.refreshInteractionBounds();
         if (!level.getEntitiesOfClass(CarpetEntity.class,
                 entity.getBoundingBox().deflate(0.02D, 0.0D, 0.02D)).isEmpty()) {
             return;

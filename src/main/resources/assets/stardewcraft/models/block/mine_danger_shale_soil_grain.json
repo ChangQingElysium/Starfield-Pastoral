@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/mine/danger_shale/soil_grain",
+    "side": "stardewcraft:block/mine/danger_shale/section",
+    "bottom": "stardewcraft:block/mine/danger_shale/section",
+    "particle": "stardewcraft:block/mine/danger_shale/soil_grain"
+  }
+}

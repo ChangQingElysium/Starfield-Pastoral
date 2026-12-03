@@ -1,5 +1,8 @@
 package com.stardew.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.serialization.Codec;
+import com.stardew.craft.item.LegacyMapFixtureItem;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,6 +17,14 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  */
 @Mixin(ItemStack.class)
 public abstract class ItemStackCodecCountRangeMixin {
+
+    @ModifyExpressionValue(method = "<clinit>", at = {
+            @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;lazyInitialized(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec;", ordinal = 0),
+            @At(value = "INVOKE", target = "Lcom/mojang/serialization/Codec;lazyInitialized(Ljava/util/function/Supplier;)Lcom/mojang/serialization/Codec;", ordinal = 1)
+    }, require = 2)
+    private static Codec<ItemStack> stardewcraft$readMapProps(Codec<ItemStack> codec) {
+        return LegacyMapFixtureItem.readOldStacks(codec);
+    }
 
     @ModifyArg(
             method = "lambda$static$3(Lcom/mojang/serialization/codecs/RecordCodecBuilder$Instance;)Lcom/mojang/datafixers/kinds/App;",

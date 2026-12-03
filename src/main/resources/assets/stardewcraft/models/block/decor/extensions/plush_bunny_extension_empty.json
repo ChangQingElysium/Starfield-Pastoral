@@ -1,7 +1,7 @@
 {
-  "parent": "block/block",
-  "elements": [],
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/decor/festival/plush_bunny"
-  }
+    "particle": "stardewcraft:block/decor/festival/plush_bunny_particle"
+  },
+  "elements": []
 }

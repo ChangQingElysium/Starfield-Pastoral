@@ -14,15 +14,28 @@ public final class MenuPageLayout {
     }
     public record Leaderboard(int contentX,int contentY,int contentW,int titleY,int metricY,int headerY,int listY,
                               int listBottom,int selfY,int rowH,int visibleRows,int refreshX,int refreshY,int refreshW,int refreshH,
-                              int metricX,int metricW,int metricH,int metricVisible,int periodY,boolean sidebar) {
+                              int metricX,int metricW,int metricH,int metricVisible,int periodY,boolean sidebar,int periodRows) {
         public boolean stackedRows() { return contentW < 190; }
     }
     public static Leaderboard leaderboard(int mx,int my,int mw,int mh,int line,int refreshLabelWidth) {
+        return leaderboard(mx,my,mw,mh,line,refreshLabelWidth,0);
+    }
+    /** Horizontal padding of a period tab around its label; tabs share any leftover width. */
+    public static final int PERIOD_PAD=4;
+    /** Width of the pager (two 14-unit arrows + "n / m") the refresh button must leave free. */
+    public static final int PAGER_MIN_W=60;
+    /**
+     * @param periodLabelsWidth summed width of the four period labels; when they cannot sit on one row
+     *                          with {@link #PERIOD_PAD} each, the tabs form a 2x2 grid instead of being ellipsized.
+     */
+    public static Leaderboard leaderboard(int mx,int my,int mw,int mh,int line,int refreshLabelWidth,int periodLabelsWidth) {
         // These are design-canvas units. The real menu is 216x191 at REFERENCE_SCALE=4.
         int margin=8,gap=6,metricW=Math.max(68,Math.min(112,Math.round(mw*.34f)));
         int x=mx+margin+metricW+gap,w=mw-margin*2-metricW-gap,y=my+margin;
         int controlH=Math.max(16,line+4),titleH=Math.max(controlH,(int)Math.ceil(line*leaderboardTitleScale(mh))+2);
-        int metricY=y+titleH+4,periodY=metricY,headerY=periodY+controlH+2;
+        int contentW=mw-margin*2-metricW-gap;
+        int periodRows=periodLabelsWidth+4*PERIOD_PAD<=contentW?1:2;
+        int metricY=y+titleH+4,periodY=metricY,headerY=periodY+periodRows*controlH+(periodRows-1)+2;
         boolean stacked=w<190;
         int listY=headerY+(stacked?0:line+6);
         int footerY=my+mh-margin-controlH,rowH=stacked?line*2+4:Math.max(24,line+10);
@@ -31,11 +44,12 @@ public final class MenuPageLayout {
         rowH=Math.max(rowH,Math.min(36,(footerY-listY-6)/(visible+1)));
         selfY=footerY-rowH-3;
         listBottom=selfY-3;
-        int refreshW=Math.min(w/2,Math.max(36,refreshLabelWidth+8));
+        // Label + 6 each side, capped only by the pager's minimum room (was w/2, which cut "Refresh").
+        int refreshW=Math.min(w-PAGER_MIN_W,Math.max(36,refreshLabelWidth+12));
         int metricH=Math.max(20,line*2+2);
         int metricVisible=Math.max(1,(my+mh-margin-line-5-metricY)/metricH);
         return new Leaderboard(x,y,w,y,metricY,headerY,listY,listBottom,selfY,rowH,visible,
-                x+w-refreshW,footerY,refreshW,controlH,mx+margin,metricW,metricH,metricVisible,periodY,true);
+                x+w-refreshW,footerY,refreshW,controlH,mx+margin,metricW,metricH,metricVisible,periodY,true,periodRows);
     }
     public static float leaderboardTitleScale(int menuHeight) { return menuHeight<250?1.25f:menuHeight<350?1.5f:2f; }
     public record MetricButton(int x,int y,int width,int height) {

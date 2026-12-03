@@ -124,16 +124,19 @@ public final class StardewProgressRequirementRegistry {
             StardewProgressKey key,
             List<StardewRequirement> requirements
     ) {
-        SpecialOrderWorldData data =
-                SpecialOrderWorldData.get(player.serverLevel());
-        boolean unlocked =
-                SpecialOrderManager.isUnlockedFor(player);
-        boolean slotAvailable = data.active().stream()
+        var definition = com.stardew.craft.specialorder.SpecialOrderDataLoader.snapshot().definitions().get(key.id());
+        boolean qi = definition != null && definition.qiChallenge();
+        SpecialOrderWorldData data = qi
+                ? com.stardew.craft.specialorder.QiChallengeOrders.stateFor(player).orElse(null)
+                : SpecialOrderWorldData.get(player.serverLevel());
+        boolean unlocked = qi ? com.stardew.craft.specialorder.QiChallengeOrders.isBoardReachable(player)
+                : SpecialOrderManager.isUnlockedFor(player);
+        boolean slotAvailable = data != null && data.active().stream()
                 .noneMatch(order -> order.accepted()
                         && !order.complete()
                         && !order.failed())
                 && !data.normalOrderAcceptedThisRefresh();
-        boolean offered = data.available().stream()
+        boolean offered = data != null && data.available().stream()
                 .map(order -> StardewProgressRegistry
                         .specialOrderKey(order.orderId()))
                 .anyMatch(key::equals);

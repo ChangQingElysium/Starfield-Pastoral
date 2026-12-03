@@ -29,7 +29,7 @@ public final class BuildingPurchaseService {
     public static void openChoices(ServerPlayer player, long revision, net.minecraft.resources.ResourceLocation familyId, UUID requestId) {
         if (!authorized(player, revision, familyId)) { BuildingPlacementService.message(player, "work_stale"); result(player, requestId, false, ""); return; }
         try{PrefabDefinitions.validateAssets(player.serverLevel(),familyId);}catch(RuntimeException invalid){com.stardew.craft.StardewCraft.LOGGER.error("Unavailable building assets {}",familyId,invalid);fail(player, requestId,"gui.stardewcraft.farm_ui.prefab_unavailable");return;}
-        if (FishPondPrefabs.isPond(familyId)) { purchase(player, revision, false, requestId, familyId); return; }
+        if (UtilityBuildings.prefabOnly(familyId)) { purchase(player, revision, false, requestId, familyId); return; }
         var family = PrefabDefinitions.get(familyId);
         var blueprint = BuildingBlueprintRegistry.find(familyId).orElseThrow().definition();
         var farm = FarmInstanceRegistry.get(player.serverLevel().getServer()).getFarmForPlayer(player.getUUID());
@@ -45,7 +45,7 @@ public final class BuildingPurchaseService {
                 revision, familyId, requestId, robinBusy));
     }
     public static void purchase(ServerPlayer player, long revision, boolean self, UUID requestId, net.minecraft.resources.ResourceLocation familyId) {
-        if (self && FishPondPrefabs.isPond(familyId)) { fail(player,requestId,"building.stardewcraft.prefab_only"); return; }
+        if (self && UtilityBuildings.prefabOnly(familyId)) { fail(player,requestId,"building.stardewcraft.prefab_only"); return; }
         var data = BuildingWorldData.get(player.serverLevel().getServer());
         if (!authorized(player, revision, familyId) || data.hasPurchase(requestId)) { fail(player, requestId, "building.stardewcraft.work_stale"); return; }
         if(!self)try{PrefabDefinitions.validateAssets(player.serverLevel(),familyId);}catch(RuntimeException invalid){fail(player, requestId,"gui.stardewcraft.farm_ui.prefab_unavailable");return;}

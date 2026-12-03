@@ -1,13 +1,7 @@
 {
-  "ambientocclusion": false,
-  "credit": "Collision proxy for Geckolib Stardew Valley Fair strength tester occupancy",
-  "texture_size": [
-    128,
-    128
-  ],
+  "parent": "minecraft:block/block",
   "textures": {
-    "0": "stardewcraft:block/festival/fair_strength_tester",
-    "particle": "stardewcraft:block/festival/fair_strength_tester"
+    "particle": "stardewcraft:block/wood/oak_planks"
   },
   "elements": [],
   "stardewcraft:collision": {
@@ -17,12 +11,180 @@
         "from": [
           -16,
           0,
-          -1
+          2
         ],
         "to": [
-          23,
-          48,
-          16
+          1,
+          3,
+          15
+        ]
+      },
+      {
+        "from": [
+          1,
+          0,
+          1
+        ],
+        "to": [
+          20,
+          4,
+          15
+        ]
+      },
+      {
+        "from": [
+          17,
+          4,
+          7
+        ],
+        "to": [
+          20,
+          6,
+          9
+        ]
+      },
+      {
+        "from": [
+          4,
+          4,
+          4
+        ],
+        "to": [
+          17,
+          6,
+          14
+        ]
+      },
+      {
+        "from": [
+          6,
+          6,
+          5
+        ],
+        "to": [
+          15,
+          10,
+          13
+        ]
+      },
+      {
+        "from": [
+          5,
+          6,
+          6
+        ],
+        "to": [
+          16,
+          10,
+          12
+        ]
+      },
+      {
+        "from": [
+          20,
+          0,
+          2
+        ],
+        "to": [
+          30,
+          4,
+          14
+        ]
+      },
+      {
+        "from": [
+          24,
+          4,
+          3
+        ],
+        "to": [
+          29,
+          38,
+          13
+        ]
+      },
+      {
+        "from": [
+          21,
+          4,
+          12
+        ],
+        "to": [
+          24,
+          38,
+          14
+        ]
+      },
+      {
+        "from": [
+          21,
+          4,
+          2
+        ],
+        "to": [
+          24,
+          38,
+          4
+        ]
+      },
+      {
+        "from": [
+          20,
+          38,
+          2
+        ],
+        "to": [
+          30,
+          41,
+          14
+        ]
+      },
+      {
+        "from": [
+          -13,
+          28,
+          2
+        ],
+        "to": [
+          20,
+          38,
+          4
+        ]
+      },
+      {
+        "from": [
+          20,
+          28,
+          2
+        ],
+        "to": [
+          21,
+          38,
+          4
+        ]
+      },
+      {
+        "from": [
+          8,
+          35,
+          0
+        ],
+        "to": [
+          24,
+          37,
+          2
+        ]
+      },
+      {
+        "from": [
+          12,
+          29,
+          0
+        ],
+        "to": [
+          24,
+          31,
+          2
         ]
       }
     ]

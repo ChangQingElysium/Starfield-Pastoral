@@ -44,11 +44,11 @@ final class AquariumSpecialCreatures {
         frog.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(FROG)), light, OverlayTexture.NO_OVERLAY, color);
         pose.popPose();
     }
-    void bubbles(long seed, double seconds, PoseStack pose, MultiBufferSource buffers, int light) {
+    void bubbles(long seed, double seconds, double span, double bedRise, PoseStack pose, MultiBufferSource buffers, int light) {
         var consumer = buffers.getBuffer(RenderType.entityTranslucent(BUBBLE));
         for (int i = 0; i < 4; i++) {
             double p = (seconds / (7.5 + i) + Math.floorMod(seed + i * 173, 1000) / 1000.0) % 1;
-            double x = -22 + i * 14 + Math.sin(seconds * 1.4 + i) * .5, y = 7.5 + p * 23;
+            double x = (-22 + i * 14) * span + Math.sin(seconds * 1.4 + i) * .5, y = 7.5 + bedRise + p * (23 - bedRise / 3);
             float size = (float) (.25 + p * .25);
             int alpha = (int) (170 * Math.min(1, (1 - p) * 12));
             // Two intersecting planes keep the tiny bubbles readable from either side of the tank.

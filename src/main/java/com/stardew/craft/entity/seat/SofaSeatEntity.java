@@ -1,6 +1,7 @@
 package com.stardew.craft.entity.seat;
 
 import com.stardew.craft.block.utility.SofaBlock;
+import com.stardew.craft.block.decor.FixedSeatFurnitureBlock;
 import com.stardew.craft.block.utility.ChairBlock;
 import com.stardew.craft.block.utility.CushionBlock;
 import com.stardew.craft.block.utility.DyeableChairBlock;
@@ -9,10 +10,14 @@ import com.stardew.craft.block.utility.OfficeStoolBlock;
 import com.stardew.craft.blockentity.OfficeStoolBlockEntity;
 import com.stardew.craft.entity.ModEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -54,7 +59,12 @@ public class SofaSeatEntity extends Entity {
     public void setSofaPos(BlockPos pos, double offset) {
         this.sofaPos = pos;
         this.seatYOffset = offset;
-        this.setPos(pos.getX() + 0.5D, pos.getY() + seatYOffset, pos.getZ() + 0.5D);
+        updateSeatPosition(level().getBlockState(pos));
+    }
+
+    private void updateSeatPosition(BlockState state) {
+        Vec3 offset = state.getBlock() instanceof FixedSeatFurnitureBlock furniture ? furniture.riderOffset(state) : Vec3.ZERO;
+        setPos(sofaPos.getX()+.5+offset.x, sofaPos.getY()+seatYOffset, sofaPos.getZ()+.5+offset.z);
     }
 
     public BlockPos getSofaPos() {
@@ -82,7 +92,7 @@ public class SofaSeatEntity extends Entity {
             }
         }
 
-        this.setPos(sofaPos.getX() + 0.5D, sofaPos.getY() + seatYOffset, sofaPos.getZ() + 0.5D);
+        updateSeatPosition(seatBlockState);
         if (this.tickCount > 1 && !isVehicle()) {
             discard();
         }
@@ -113,6 +123,38 @@ public class SofaSeatEntity extends Entity {
     @Override
     public Vec3 getPassengerRidingPosition(Entity passenger) {
         return new Vec3(getX(), getY(), getZ());
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        BlockState state = level().getBlockState(sofaPos);
+        Direction front = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
+        if (state.getBlock() instanceof ChairBlock chair) front = chair.seatDirection(state);
+        else if (state.getBlock() instanceof DyeableChairBlock chair) front = chair.seatDirection(state);
+        else if (!(state.getBlock() instanceof FixedSeatFurnitureBlock) && !(state.getBlock() instanceof com.stardew.craft.block.decor.ParkBenchBlock)
+                && !(state.getBlock() instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()))
+            front = front.getOpposite();
+        Direction[] directions = {front, front.getClockWise(), front.getCounterClockWise(), front.getOpposite()};
+        for (int radius = 1; radius <= 3; radius++) {
+            // Try the adjacent aisle before stepping onto the furniture in front of a seat.
+            for (int height : new int[]{0, 1, -1}) {
+                for (Direction direction : directions) {
+                    BlockPos target = sofaPos.relative(direction, radius).offset(0, height, 0);
+                    if (!level().hasChunkAt(target)) continue;
+                    Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), target, true);
+                    if (safe != null && level().noCollision(passenger,
+                            passenger.getDimensions(passenger.getPose()).makeBoundingBox(safe))) return safe;
+                }
+            }
+        }
+        // A confined seat may have a safe standing surface above it, but never
+        // deliberately return its occupied seat cavity as the first choice.
+        for (int height = 1; height <= 3; height++) {
+            Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), sofaPos.above(height), true);
+            if (safe != null) return safe;
+        }
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     @Override
@@ -151,8 +193,16 @@ public class SofaSeatEntity extends Entity {
         return seat;
     }
 
+    public static boolean occupied(ServerLevel level, BlockPos seat) {
+        return level.getBlockState(seat).getBlock() instanceof DyeableChairBlock chair && chair.supportsNpcAtSeatHeight(level,seat)
+                || com.stardew.craft.npc.runtime.NpcSupportTarget.occupied(level, seat)
+                || !level.getEntitiesOfClass(SofaSeatEntity.class, new AABB(seat).inflate(.4),
+                        entity -> entity.getSofaPos().equals(seat) && entity.isVehicle()).isEmpty();
+    }
+
     private static boolean isSupportedSeatBlock(net.minecraft.world.level.block.Block block) {
-        return block instanceof SofaBlock
+        return block instanceof SofaBlock || block instanceof FixedSeatFurnitureBlock
+            || block instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()
             || block instanceof com.stardew.craft.block.decor.ParkBenchBlock
             || block instanceof ChairBlock
             || block instanceof CushionBlock

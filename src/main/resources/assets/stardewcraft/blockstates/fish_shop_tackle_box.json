@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/fish_shop/empty"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/fish_shop/tackle_box"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/fish_shop/tackle_box",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/fish_shop/tackle_box",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/fish_shop/tackle_box",
+      "y": 270
+    }
+  }
+}

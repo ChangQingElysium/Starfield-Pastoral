@@ -1,0 +1,126 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/crystal_cave_brazier_0",
+    "1": "stardewcraft:block/ginger_island/crystal_cave_brazier_1",
+    "particle": "stardewcraft:block/ginger_island/crystal_cave_brazier_particle"
+  },
+  "children": {
+    "holder": {
+      "parent": "stardewcraft:block/ginger_island/crystal_cave_brazier"
+    },
+    "flame": {
+      "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "2": "stardewcraft:block/ginger_island/island_torch_lit_2",
+        "particle": "stardewcraft:block/ginger_island/crystal_cave_brazier_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            2,
+            21,
+            8
+          ],
+          "to": [
+            14,
+            32,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            },
+            "south": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            }
+          },
+          "shade": false,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        {
+          "from": [
+            8,
+            21,
+            2
+          ],
+          "to": [
+            8,
+            32,
+            14
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            },
+            "east": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            }
+          },
+          "shade": false,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0.4375,
+          0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          2,
+          0,
+          3
+        ],
+        "to": [
+          14,
+          29,
+          13
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
+}

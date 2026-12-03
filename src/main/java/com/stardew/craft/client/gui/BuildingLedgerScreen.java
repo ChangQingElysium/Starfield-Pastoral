@@ -1,9 +1,7 @@
 package com.stardew.craft.client.gui;
 
 import com.stardew.craft.building.runtime.BuildingRecord;
-import com.stardew.craft.client.animal.LivestockPortrait;
 import com.stardew.craft.client.building.BuildingPlacementPreview;
-import com.stardew.craft.client.building.RobinCatalogArt;
 import com.stardew.craft.network.payload.BuildingLedgerActionPayload;
 
 import net.minecraft.client.Minecraft;
@@ -16,14 +14,19 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.List;
 import java.util.Locale;
 
-/** Prefab residents, self-build requirements and construction each own their page layout. */
-public final class BuildingLedgerScreen extends FarmFolioScreen implements com.stardew.craft.client.gui.common.StardewGuiContentSize {
+/**
+ * Building ledger on the CarpenterMenu frame: building art in the viewer, name scroll, and the
+ * description box listing residents, self-build facilities, pond or silo state. Original icons
+ * carry move / demolish / accept / upgrade preview; actions the original has no icon for
+ * (rename, range, residents, grazing, refresh) are OptionsButtons in the side column.
+ * Ledger sessions, permissions and the demolition confirmation are unchanged.
+ */
+public final class BuildingLedgerScreen extends SdvCarpenterScreen {
     private final CompoundTag data;
     private final BuildingRecord building;
-    @Override public int minimumCanvasWidth() { return preferredWidth()+16; }
-    @Override public int minimumCanvasHeight() { return preferredHeight()+20; }
     private boolean pending;
     private int page;
 
@@ -36,24 +39,23 @@ public final class BuildingLedgerScreen extends FarmFolioScreen implements com.s
     public static void show(CompoundTag data) {
         var mc = Minecraft.getInstance();
         Screen current = mc.screen;
-        while (current instanceof FarmFolioScreen folio
-                && !(current instanceof BuildingLedgerScreen)) current = folio.parentScreen();
-        if(data.hasUUID("ReplySession") && (!(current instanceof BuildingLedgerScreen ledger)
-                || !ledger.acceptsReply(data.getUUID("ReplySession"))))return;
+        while (current != null && !(current instanceof BuildingLedgerScreen)) current = SdvFarmMenuScreen.parentOf(current);
+        if (current == null) current = mc.screen;
+        if (data.hasUUID("ReplySession") && (!(current instanceof BuildingLedgerScreen ledger)
+                || !ledger.acceptsReply(data.getUUID("ReplySession")))) return;
         if (data.getBoolean("Close")) {
             if (current instanceof BuildingLedgerScreen) mc.setScreen(null);
             return;
         }
-        mc.setScreen(
-                new BuildingLedgerScreen(
-                        data, current instanceof BuildingLedgerScreen old ? old.parent : null));
+        mc.setScreen(new BuildingLedgerScreen(data, current instanceof BuildingLedgerScreen old ? old.parent : null));
     }
 
     public boolean acceptsReply(java.util.UUID session) {
         return pending && data.getUUID("Session").equals(session);
     }
+
     public void returnFromAnimals() {
-        pending=false;
+        pending = false;
         send("refresh");
     }
 
@@ -68,440 +70,257 @@ public final class BuildingLedgerScreen extends FarmFolioScreen implements com.s
     private void send(String action, String value) {
         if (pending) return;
         pending = true;
-        init();
-        PacketDistributor.sendToServer(
-                new BuildingLedgerActionPayload(data.getUUID("Session"), action, value));
+        relayout();
+        PacketDistributor.sendToServer(new BuildingLedgerActionPayload(data.getUUID("Session"), action, value));
     }
 
-    private boolean pond() { return com.stardew.craft.building.runtime.FishPondPrefabs.isPond(building.family()); }
-    private boolean silo() { return com.stardew.craft.building.runtime.UtilityBuildings.supported(building.family()); }
-    private boolean greenhouse() { return data.getBoolean("GreenhouseOnly"); }
+    private boolean pond() {
+        return com.stardew.craft.building.runtime.FishPondPrefabs.isPond(building.family());
+    }
+
+    private boolean cabin() {
+        return com.stardew.craft.building.runtime.UtilityBuildings.isCabin(building.family());
+    }
+
+    private boolean stable() {
+        return com.stardew.craft.building.runtime.UtilityBuildings.STABLE.equals(building.family());
+    }
+
+    private boolean silo() {
+        return com.stardew.craft.building.runtime.UtilityBuildings.supported(building.family());
+    }
+
+    private boolean greenhouse() {
+        return data.getBoolean("GreenhouseOnly");
+    }
 
     private boolean self() {
         return building.mode() == BuildingRecord.Mode.SELF_BUILT;
     }
 
     private boolean working() {
-        return building.phase() == BuildingRecord.Phase.CONSTRUCTING
-                || building.phase() == BuildingRecord.Phase.UPGRADING;
+        return building.phase() == BuildingRecord.Phase.CONSTRUCTING || building.phase() == BuildingRecord.Phase.UPGRADING;
+    }
+
+    private boolean residents() {
+        return !cabin() && !stable() && !greenhouse() && !working() && !pond() && !silo() && !self();
+    }
+
+    private boolean facilities() {
+        return !greenhouse() && !working() && !pond() && !silo() && self();
     }
 
     @Override
-    protected int preferredWidth() {
-        return working() || greenhouse() ? 466 : 548;
+    protected boolean column() {
+        return !greenhouse();
     }
 
-    @Override
-    protected int preferredHeight() {
-        return working() || greenhouse() ? 281 : 340;
+    private int listTop() {
+        return oy() + SdvCarpenterFrame.DESC_Y + 6 + lineHeight() * 2 + 6;
+    }
+
+    /** AnimalPage portraits need 28-unit rows; facility items keep the 17-unit ingredient rows. */
+    private int row() {
+        return residents() ? 28 : 17;
+    }
+
+    private int perPage() {
+        return Math.max(1, (oy() + SdvCarpenterFrame.DESC_Y + SdvCarpenterFrame.DESC_H - 4 - listTop()) / row());
+    }
+
+    private int listSize() {
+        return residents() ? data.getList("Animals", 10).size() : facilities() ? data.getList("Facilities", 10).size() : 0;
+    }
+
+    private void toggleRange() {
+        BuildingPlacementPreview.toggleRange(building.claim().min(), building.claim().maxExclusive());
+        onClose();
     }
 
     @Override
     protected void layout() {
-        button(Component.translatable("gui.back"), x + 16, y + h - 34, 86, 24, this::onClose);
+        int ox = ox(), oy = oy();
+        rowButton(Component.translatable("gui.back"), 0, SdvFarmArt.CANCEL, this::onClose);
         if (greenhouse()) {
-            int width = Math.min(190, w - 64);
-            button(tr("move_building"), x + (w - width) / 2, y + h - 78, width, 30,
-                            "button", "move", () -> send("move"))
-                    .active = !pending && data.getBoolean("CanMove");
+            rowButton(tr("move_building"), 1, SdvFarmArt.MOVE_BUILDING, () -> send("move")).active = !pending && data.getBoolean("CanMove");
             return;
         }
-        button(
-                                tr("rename"),
-                                x + w - 86,
-                                y + 9,
-                                70,
-                                24,
-                                "tab",
-                                "pencil",
-                                () ->
-                                        minecraft.setScreen(
-                                                new FarmRenameScreen(
-                                                        this,
-                                                        tr("rename"),
-                                                        title.getString(),
-                                                        s -> send("rename", s))))
-                        .active =
-                !pending;
+        columnButton(tr("rename"), 0, () -> minecraft.setScreen(new FarmRenameScreen(this, tr("rename"), title.getString(),
+                s -> send("rename", s)))).active = !pending;
         if (working()) {
-            button(
-                    tr("toggle_range"),
-                    x + w - 186,
-                    y + h - 34,
-                    170,
-                    24,
-                    () -> {
-                        BuildingPlacementPreview.toggleRange(
-                                building.claim().min(), building.claim().maxExclusive());
-                        onClose();
-                    });
+            columnButton(tr("toggle_range"), 1, this::toggleRange);
             if (building.phase() == BuildingRecord.Phase.UPGRADING)
-                button(
-                                        Component.translatable("livestock.stardewcraft.manage"),
-                                        x + 16,
-                                        y + h - 72,
-                                        156,
-                                        26,
-                                        "button",
-                                        "pet",
-                                        () -> send("animals"))
-                                .active =
-                        !pending;
+                columnButton(Component.translatable("livestock.stardewcraft.manage"), 2, () -> send("animals")).active = !pending;
             return;
         }
-        int side = Math.min(158, w / 3), px = x + w - side - 16;
-        button(tr("move_building"), px, y + 52, side, 30, "button", "move", () -> send("move"))
-                        .active =
-                !pending && data.getBoolean("CanMove");
-        button(
-                                tr("demolish"),
-                                px,
-                                y + 90,
-                                side,
-                                30,
-                                () -> minecraft.setScreen(new DemolitionScreen()))
-                        .active =
-                !pending && data.getBoolean("CanDemolish");
+        rowButton(tr("demolish"), 1, SdvFarmArt.DEMOLISH, this::confirmDemolition).active = !pending && data.getBoolean("CanDemolish");
+        rowButton(tr("move_building"), 2, SdvFarmArt.MOVE_BUILDING, () -> send("move")).active = !pending && data.getBoolean("CanMove");
+        if (stable() || cabin()) {
+            columnButton(tr("toggle_range"), 1, this::toggleRange);
+            columnButton(Component.translatable("gui.stardew_craft.fish_pond_manager.refresh"), 2, () -> send("refresh")).active = !pending;
+            return;
+        }
         if (pond()) return;
         if (silo()) {
-            if(self()) {
-                button(tr("toggle_range"),px,y+128,side,30,()->{
-                    BuildingPlacementPreview.toggleRange(building.claim().min(),building.claim().maxExclusive());onClose();
-                });
-                if(building.phase()==BuildingRecord.Phase.WAITING)
-                    button(tr("accept_build"),px,y+h-74,side,30,"button","home",()->send("accept")).active=!pending && data.getBoolean("CanAccept");
+            if (self()) {
+                columnButton(tr("toggle_range"), 1, this::toggleRange);
+                if (building.phase() == BuildingRecord.Phase.WAITING)
+                    rowButton(tr("accept_build"), 3, SdvFarmArt.BUILD, () -> send("accept")).active = !pending && data.getBoolean("CanAccept");
             }
-            button(Component.translatable("gui.stardew_craft.fish_pond_manager.refresh"),px,y+166,side,30,()->send("refresh")).active=!pending;
+            columnButton(Component.translatable("gui.stardew_craft.fish_pond_manager.refresh"), self() ? 2 : 1, () -> send("refresh")).active = !pending;
             return;
         }
+        int total = listSize(), count = perPage();
+        page = Math.clamp(page, 0, Math.max(0, (total - 1) / count));
+        arrow(false, ox + SdvCarpenterFrame.BACK_X, oy + SdvCarpenterFrame.ROW_Y, page > 0, () -> {
+            page--;
+            relayout();
+        }).visible = total > count;
+        arrow(true, ox + SdvCarpenterFrame.FORWARD_X, oy + SdvCarpenterFrame.ROW_Y, (page + 1) * count < total, () -> {
+            page++;
+            relayout();
+        }).visible = total > count;
         if (self()) {
-            int count = Math.max(1, (h - 175) / 27);
-            int total = data.getList("Facilities", 10).size();
-            if (total > count) {
-                arrow(
-                        false,
-                        x + 28,
-                        y + h - 72,
-                        page > 0,
-                        () -> {
-                            page--;
-                            init();
-                        });
-                arrow(
-                        true,
-                        x + 96,
-                        y + h - 72,
-                        (page + 1) * count < total,
-                        () -> {
-                            page++;
-                            init();
-                        });
-            }
-            button(
-                    tr("toggle_range"),
-                    px,
-                    y + 128,
-                    side,
-                    30,
-                    () -> {
-                        BuildingPlacementPreview.toggleRange(
-                                building.claim().min(), building.claim().maxExclusive());
-                        onClose();
-                    });
-            button(
-                                    tr(building.tier() == 0 ? "accept_build" : "accept_upgrade"),
-                                    px,
-                                    y + h - 74,
-                                    side,
-                                    30,
-                                    "button",
-                                    "home",
-                                    () -> send("accept"))
-                            .active =
-                    !pending && data.getBoolean("CanAccept");
-            button(
-                                    Component.translatable("livestock.stardewcraft.manage"),
-                                    x + 112,
-                                    y + h - 34,
-                                    Math.max(80, w - 128),
-                                    24,
-                                    "tab",
-                                    "pet",
-                                    () -> send("animals"))
-                            .active =
-                    !pending;
-        } else {
-            if (data.getBoolean("CanUpgrade"))
-                button(
-                                        tr("preview_upgrade"),
-                                        px,
-                                        y + 128,
-                                        side,
-                                        30,
-                                        () -> {
-                                            if (BuildingPlacementPreview.upgradeVisible(
-                                                    building.id())) {
-                                                BuildingPlacementPreview.closeRanges();
-                                                onClose();
-                                            } else send("preview");
-                                        })
-                                .active =
-                        !pending;
-            int count = Math.max(1, (h - 150) / 49);
-            var animals = data.getList("Animals", 10);
-            for (int i = page * count; i < Math.min(animals.size(), (page + 1) * count); i++) {
-                var a = animals.getCompound(i);
-                int yy = y + 84 + (i - page * count) * 49;
-                tile(
-                                        Component.literal(a.getString("Name")),
-                                        x + 24,
-                                        yy,
-                                        w - side - 62,
-                                        45,
-                                        () -> send("animals", a.getUUID("Id").toString()),
-                                        (g, b) -> {
-                                            LivestockPortrait.draw(
-                                                    g, a, b.getX(), b.getY() + 5, 40, 32, false);
-                                            label(
-                                                    g,
-                                                    Component.literal(a.getString("Name")),
-                                                    b.getX() + 46,
-                                                    b.getY() + 5,
-                                                    b.getWidth() - 54,
-                                                    INK);
-                                            icon(g, "feed", b.getX() + 46, b.getY() + 23, 16);
-                                            icon(g, "pet", b.getX() + 66, b.getY() + 23, 16);
-                                            label(
-                                                    g,
-                                                    ui(a.getInt("Fullness") >= 200
-                                                                    ? "fed"
-                                                                    : "hungry")
-                                                            .copy()
-                                                            .append(" · ")
-                                                            .append(
-                                                                    ui(
-                                                                            a.getBoolean("Petted")
-                                                                                    ? "petted"
-                                                                                    : "unpetted")),
-                                                    b.getX() + 88,
-                                                    b.getY() + 27,
-                                                    b.getWidth() - 90,
-                                                    MUTED);
-                                            rule(g, b.getX(), b.getY() + 44, b.getWidth());
-                                        })
-                                .active =
-                        !pending;
-            }
-            arrow(
-                    false,
-                    x + 30,
-                    y + h - 68,
-                    page > 0,
-                    () -> {
-                        page--;
-                        init();
-                    });
-            arrow(
-                    true,
-                    x + 100,
-                    y + h - 68,
-                    (page + 1) * count < animals.size(),
-                    () -> {
-                        page++;
-                        init();
-                    });
-            button(
-                                    Component.translatable(
-                                            "building.stardewcraft.grazing_button."
-                                                    + (data.getBoolean("Outdoors")
-                                                            ? "open"
-                                                            : "closed")),
-                                    px,
-                                    y + h - 74,
-                                    side,
-                                    30,
-                                    "tab",
-                                    "home",
-                                    () -> send("grazing"))
-                            .active =
-                    !pending;
+            columnButton(tr("toggle_range"), 1, this::toggleRange);
+            columnButton(Component.translatable("livestock.stardewcraft.manage"), 2, () -> send("animals")).active = !pending;
+            rowButton(tr(building.tier() == 0 ? "accept_build" : "accept_upgrade"), 3, SdvFarmArt.BUILD, () -> send("accept"))
+                    .active = !pending && data.getBoolean("CanAccept");
+            return;
         }
+        if (data.getBoolean("CanUpgrade"))
+            iconButton(tr("preview_upgrade"), SdvCarpenterFrame.rowButtonX(ox, 3) + 3, oy + SdvCarpenterFrame.ROW_Y + 1, SdvFarmArt.UPGRADE, () -> {
+                if (BuildingPlacementPreview.upgradeVisible(building.id())) {
+                    BuildingPlacementPreview.closeRanges();
+                    onClose();
+                } else send("preview");
+            }).active = !pending;
+        columnButton(Component.translatable("building.stardewcraft.grazing_button." + (data.getBoolean("Outdoors") ? "open" : "closed")),
+                1, () -> send("grazing")).active = !pending;
+        columnButton(Component.translatable("livestock.stardewcraft.manage"), 2, () -> send("animals")).active = !pending;
+        var animals = data.getList("Animals", 10);
+        int tx = SdvCarpenterFrame.descTextX(ox), tw = SdvCarpenterFrame.descTextWidth();
+        for (int i = page * count; i < Math.min(animals.size(), (page + 1) * count); i++) {
+            var a = animals.getCompound(i);
+            int ry = listTop() + (i - page * count) * row();
+            tile(Component.literal(a.getString("Name")), tx - 4, ry - 1, tw + 8, row(), () -> send("animals", a.getUUID("Id").toString()),
+                    (g, b) -> paintResident(g, a, tx, ry, tw, b.isHoveredOrFocused())).active = !pending;
+        }
+    }
+
+    private void confirmDemolition() {
+        boolean occupied = !data.getList("Animals", 10).isEmpty();
+        var details = new java.util.ArrayList<Component>();
+        details.add(building.title());
+        if (cabin() && data.contains("CabinResidentName")) details.add(tr("cabin_loses_home", data.getString("CabinResidentName")));
+        details.add(tr(self() ? "demolish_self_confirm" : "demolish_prefab_confirm"));
+        var screen = new SdvConfirmScreen(this, tr("demolish"), details,
+                occupied ? tr("demolish_animals") : null, !occupied, () -> send("demolish"))
+                .withBuilding(SdvFarmArt.buildingArtId(building.family(), 1));
+        if (occupied) screen.withExtra(Component.translatable("livestock.stardewcraft.manage"), () -> send("animals"));
+        minecraft.setScreen(screen);
+    }
+
+    private void paintResident(GuiGraphics g, CompoundTag a, int tx, int ry, int tw, boolean hovered) {
+        if (hovered) SdvFarmArt.highlight(g, tx - 4, ry - 1, tw + 8, 28);
+        SdvFarmArt.portrait(g, a, tx - 3, ry - 1, 34, 28, 1);
+        label(g, Component.literal(a.getString("Name")), tx + 33, ry + 9, tw - 33 - 44, TEXT);
+        g.renderItem(new ItemStack(com.stardew.craft.item.ModItems.HAY.get()), tx + tw - 42, ry + 5);
+        (a.getInt("Fullness") >= 200 ? SdvFarmArt.CHECKBOX_ON : SdvFarmArt.CHECKBOX_OFF).draw(g, tx + tw - 26, ry + 9);
+        com.stardew.craft.client.gui.common.CommonGuiTextures.drawAnimalPagePetStatus(g, tx + tw - 13, ry + 9, a.getBoolean("Petted") ? 2 : 0, 1, 0.8F);
     }
 
     @Override
     protected void paint(GuiGraphics g) {
+        int ox = ox(), oy = oy(), tx = SdvCarpenterFrame.descTextX(ox), tw = SdvCarpenterFrame.descTextWidth();
+        int top = oy + SdvCarpenterFrame.DESC_Y + 6, bottom = oy + SdvCarpenterFrame.DESC_Y + SdvCarpenterFrame.DESC_H - 4;
         if (greenhouse()) {
-            paper(g, x + 16, y + 42, w - 32, h - 96);
-            item(g, new ItemStack(com.stardew.craft.item.ModItems.GREENHOUSE_BLUEPRINT.get()),
-                    x + 32, y + 62, 3);
-            label(g, building.title(), x + 92, y + 65, w - 124, INK);
-            paragraph(g, tr("greenhouse_move_only"), x + 92, y + 91,
-                    w - 124, y + h - 90, MUTED);
+            SdvCarpenterFrame.paintViewer(g, ox, oy, null);
+            g.pose().pushPose();
+            g.pose().translate(ox + SdvCarpenterFrame.VIEW_X + 32, oy + 36, 0);
+            g.pose().scale(4, 4, 1);
+            g.renderItem(new ItemStack(com.stardew.craft.item.ModItems.GREENHOUSE_BLUEPRINT.get()), 0, 0);
+            g.pose().popPose();
+            SdvCarpenterFrame.paintDescription(g, ox, oy, building.title());
+            paragraph(g, tr("greenhouse_move_only"), tx, top, tw, bottom, TEXT);
             return;
         }
+        SdvCarpenterFrame.paintViewer(g, ox, oy, SdvFarmArt.buildingArtId(building.family(), building.tier()));
+        SdvCarpenterFrame.paintDescription(g, ox, oy, building.title());
         if (working()) {
-            paper(g, x + 16, y + 42, w - 32, h - 130);
-            int art = Math.min(126, w / 3);
-            RobinCatalogArt.draw(
-                    g,
-                    building.family().toString()
-                            + (building.tier() > 1 ? "_upgrade_" + building.tier() : ""),
-                    x + 26,
-                    y + 52,
-                    art,
-                    Math.max(42, h - 152));
-            label(
-                    g,
-                    tr("phase." + building.phase().name().toLowerCase(Locale.ROOT)),
-                    x + art + 46,
-                    y + 60,
-                    w - art - 76,
-                    INK);
-            paragraph(
-                    g,
-                    tr("days_remaining", data.getInt("Days")),
-                    x + art + 46,
-                    y + 88,
-                    w - art - 76,
-                    y + h - 96,
-                    MUTED);
+            SdvFarmArt.CLOCK.draw(g, tx, top + 1);
+            label(g, tr("phase." + building.phase().name().toLowerCase(Locale.ROOT)), tx + 12, top + 1, tw - 12, TEXT);
+            paragraph(g, tr("days_remaining", data.getInt("Days")), tx, top + lineHeight() + 6, tw, bottom, TEXT);
             return;
         }
-        int side = Math.min(158, w / 3), pw = w - side - 46;
-        paper(g, x + 16, y + 42, pw, h - 86);
-        label(g, tr(self() ? "mode_self" : "mode_prefab"), x + 28, y + 55, pw - 24, INK);
+        label(g, tr(self() ? "mode_self" : "mode_prefab"), tx, top, tw, MUTED);
+        int ty = top + lineHeight() + 4;
+        if (cabin()) {
+            var name = data.getString("CabinResidentName");
+            int end = paragraph(g, name.isEmpty() ? tr("cabin_vacant") : tr("cabin_resident", name), tx, ty, tw, bottom, TEXT);
+            if (!data.getBoolean("CanDemolish")) paragraph(g, tr("cabin_demolish_rule"), tx, end + 4, tw, bottom, MUTED);
+            return;
+        }
+        if (stable()) {
+            String horse = data.getString("HorseName");
+            if (horse.isEmpty()) {
+                paragraph(g, tr("stable_naming_hint"), tx, ty, tw, bottom, TEXT);
+            } else {
+                item(g, new ItemStack(net.minecraft.world.item.Items.SADDLE), tx, ty);
+                label(g, Component.literal(horse), tx + 20, ty + 4, tw - 20, TEXT);
+                String owner = data.getString("HorseOwner");
+                if (!owner.isEmpty()) paragraph(g, Component.translatable("gui.stardewcraft.farm_browser.owner", owner),
+                        tx, ty + 22, tw, bottom, MUTED);
+            }
+            return;
+        }
         if (pond()) {
             var fish = ResourceLocation.tryParse(data.getString("PondFish"));
-            if(fish!=null && BuiltInRegistries.ITEM.containsKey(fish)) {
+            if (fish != null && BuiltInRegistries.ITEM.containsKey(fish)) {
                 var stack = new ItemStack(BuiltInRegistries.ITEM.get(fish));
-                item(g,stack,x+28,y+84,2);
-                label(g,stack.getHoverName(),x+72,y+85,pw-70,INK);
-                label(g,Component.translatable("gui.stardew_craft.fish_pond_manager.population",data.getInt("PondPopulation"),data.getInt("PondCapacity")),x+28,y+135,pw-24,INK);
-            } else paragraph(g,Component.translatable("gui.stardew_craft.fish_pond_manager.status_no_fish"),x+28,y+86,pw-24,y+140,MUTED);
-            paragraph(g,Component.translatable("stardewcraft.robin.blueprint.fish_pond.desc"),x+28,y+165,pw-24,y+h-60,MUTED);
+                item(g, stack, tx, ty);
+                label(g, stack.getHoverName(), tx + 20, ty + 4, tw - 20, TEXT);
+                ty += 18;
+                label(g, Component.translatable("gui.stardew_craft.fish_pond_manager.population", data.getInt("PondPopulation"),
+                        data.getInt("PondCapacity")), tx, ty, tw, TEXT);
+                ty += lineHeight() + 4;
+            } else ty = paragraph(g, Component.translatable("gui.stardew_craft.fish_pond_manager.status_no_fish"), tx, ty, tw, bottom, TEXT) + 4;
+            paragraph(g, Component.translatable("stardewcraft.robin.blueprint.fish_pond.desc"), tx, ty, tw, bottom, MUTED);
             return;
         }
         if (silo()) {
-            int stored=data.getInt("Hay"), capacity=data.getInt("HayCapacity");
-            item(g,new ItemStack(com.stardew.craft.item.ModItems.HAY.get()),x+28,y+82,2);
-            label(g,Component.translatable("livestock.stardewcraft.silo",stored,capacity),x+72,y+91,pw-70,INK);
-            SiloArt.storage(g,x+28,y+121,pw-24,stored,capacity);
-            paragraph(g,Component.translatable("gui.stardew_craft.silo_manager.shared_hint"),x+28,y+144,pw-24,y+179,MUTED);
-            rule(g,x+28,y+184,pw-24);
-            if(self()) {
-                item(g,new ItemStack(net.minecraft.world.level.block.Blocks.BRICKS),x+28,y+195,1);
-                label(g,Component.literal(data.getInt("Bricks")+" / 39"),x+53,y+199,pw-70,data.getInt("Bricks")==39?INK:RED);
-                paragraph(g,Component.translatable("gui.stardew_craft.silo_manager.build_hint"),x+28,y+222,pw-24,y+h-57,MUTED);
-            } else paragraph(g,Component.translatable("building.stardewcraft.silo_storage_hint"),x+28,y+199,pw-24,y+h-57,MUTED);
+            int stored = data.getInt("Hay"), capacity = data.getInt("HayCapacity");
+            item(g, new ItemStack(com.stardew.craft.item.ModItems.HAY.get()), tx, ty);
+            label(g, Component.translatable("gui.stardew_craft.silo_manager.hay", stored, capacity), tx + 20, ty + 4, tw - 20, TEXT);
+            ty = paragraph(g, Component.translatable("gui.stardew_craft.silo_manager.shared_hint"), tx, ty + 20, tw, bottom, MUTED) + 4;
+            if (self()) {
+                item(g, new ItemStack(net.minecraft.world.level.block.Blocks.BRICKS), tx, ty);
+                SdvFarmArt.text(g, Component.literal(data.getInt("Bricks") + " / 39"), tx + 20, ty + 4, data.getInt("Bricks") == 39 ? TEXT : RED);
+                paragraph(g, Component.translatable("gui.stardew_craft.silo_manager.build_hint"), tx, ty + 20, tw, bottom, MUTED);
+            } else paragraph(g, tr("silo_storage_hint"), tx, ty, tw, bottom, MUTED);
             return;
         }
+        int count = perPage(), total = listSize();
         if (self()) {
-            paragraph(g, ui("facilities_in_range"), x + 28, y + 77, pw - 24, y + 111, MUTED);
-            var facilities = data.getList("Facilities", 10);
-            int count = Math.max(1, (h - 175) / 27);
-            int yy = y + 114;
-            for (int i = page * count; i < Math.min(facilities.size(), (page + 1) * count); i++) {
-                var row = facilities.getCompound(i);
+            label(g, ui("facilities_in_range"), tx, ty, tw, MUTED);
+            var list = data.getList("Facilities", 10);
+            for (int i = page * count; i < Math.min(list.size(), (page + 1) * count); i++) {
+                var row = list.getCompound(i);
                 var id = ResourceLocation.tryParse(row.getString("Item"));
                 if (id == null) continue;
                 var stack = new ItemStack(BuiltInRegistries.ITEM.get(id));
-                item(g, stack, x + 28, yy, 1);
-                label(g, stack.getHoverName(), x + 52, yy + 4, pw - 118, INK);
-                label(
-                        g,
-                        Component.literal(row.getInt("Have") + " / " + row.getInt("Need")),
-                        x + pw - 54,
-                        yy + 4,
-                        56,
-                        row.getInt("Have") >= row.getInt("Need") ? INK : RED);
-                yy += 27;
+                int ry = listTop() + (i - page * count) * row();
+                boolean met = row.getInt("Have") >= row.getInt("Need");
+                Component amount = Component.literal(row.getInt("Have") + "/" + row.getInt("Need"));
+                item(g, stack, tx - 2, ry - 1);
+                label(g, stack.getHoverName(), tx + 18, ry + 3, tw - 18 - font.width(amount) - 14, TEXT);
+                SdvFarmArt.text(g, amount, tx + tw - 12 - font.width(amount), ry + 3, met ? TEXT : RED);
+                (met ? SdvFarmArt.CHECKBOX_ON : SdvFarmArt.CHECKBOX_OFF).draw(g, tx + tw - 9, ry + 3);
             }
         } else {
-            label(
-                    g,
-                    Component.translatable(
-                            "livestock.stardewcraft.occupancy",
-                            data.getList("Animals", 10).size(),
-                            data.getInt("Capacity")),
-                    x + 28,
-                    y + 71,
-                    pw - 24,
-                    MUTED);
-            if (data.getList("Animals", 10).isEmpty())
-                paragraph(g, tr("animals_empty"), x + 28, y + 109, pw - 24, y + h - 80, MUTED);
+            label(g, Component.translatable("livestock.stardewcraft.occupancy", data.getList("Animals", 10).size(), data.getInt("Capacity")),
+                    tx, ty, tw, TEXT);
+            if (data.getList("Animals", 10).isEmpty()) paragraph(g, tr("animals_empty"), tx, listTop(), tw, bottom, MUTED);
         }
-    }
-
-    private final class DemolitionScreen extends FarmFolioScreen implements com.stardew.craft.client.gui.common.StardewGuiContentSize {
-        @Override public int minimumCanvasWidth() { return preferredWidth()+16; }
-        @Override public int minimumCanvasHeight() { return preferredHeight()+20; }
-        DemolitionScreen() {
-            super(tr("demolish"), BuildingLedgerScreen.this);
-        }
-
-        @Override
-        protected int preferredWidth() {
-            return 504;
-        }
-
-        @Override
-        protected int preferredHeight() {
-            return 316;
-        }
-
-        @Override
-        protected void layout() {
-            button(
-                    Component.translatable("gui.cancel"),
-                    x + 16,
-                    y + h - 36,
-                    112,
-                    24,
-                    this::onClose);
-            boolean occupied = !data.getList("Animals", 10).isEmpty();
-            button(
-                                    tr("demolish"),
-                                    x + w - 174,
-                                    y + h - 36,
-                                    158,
-                                    24,
-                                    () -> {
-                                        minecraft.setScreen(parent);
-                                        send("demolish");
-                                    })
-                            .active =
-                    !occupied;
-            if (occupied)
-                button(
-                        Component.translatable("livestock.stardewcraft.manage"),
-                        x + 30,
-                        y + h - 92,
-                        w - 60,
-                        30,
-                        "button",
-                        "move",
-                        () -> {
-                            minecraft.setScreen(parent);
-                            send("animals");
-                        });
-        }
-
-        @Override
-        protected void paint(GuiGraphics g) {
-            paper(g, x + 16, y + 38, w - 32, h - 88);
-            RobinCatalogArt.draw(
-                    g, building.family().toString(), x + 30, y + 56, 104, Math.max(48, h - 186));
-            label(g, building.title(), x + 156, y + 56, w - 188, INK);
-            paragraph(
-                    g,
-                    tr(self() ? "demolish_self_confirm" : "demolish_prefab_confirm"),
-                    x + 156,
-                    y + 83,
-                    w - 188,
-                    y + h - 112,
-                    MUTED);
-            if (!data.getList("Animals", 10).isEmpty())
-                label(g, tr("demolish_animals"), x + 30, y + h - 116, w - 60, RED);
-        }
+        if (total > count) SdvCarpenterFrame.paintPage(g, ox, oy, page, (total + count - 1) / count);
     }
 }

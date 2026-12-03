@@ -21,6 +21,13 @@ public final class PrefabTreeInstance {
 	private final int variant;
 	private final Set<BlockPos> members;
 	private boolean felled;
+	boolean mossy;
+    int growthStage = 5;
+    int conversionDay;
+    int originalVariant;
+    boolean removeAfterRain;
+    boolean winterDormant;
+    boolean leafless;
 	private int bombDamage;
 
 	public PrefabTreeInstance(BlockPos root, String species, int variant, Set<BlockPos> members, boolean felled) {
@@ -47,6 +54,14 @@ public final class PrefabTreeInstance {
 		return members;
 	}
 
+    public boolean isWinterDormant() {
+        return winterDormant;
+    }
+
+    public boolean isTemporaryGreenRainTree() {
+        return conversionDay != 0 && species.startsWith("green_rain_tree_");
+    }
+
 	public boolean felled() {
 		return felled;
 	}
@@ -60,6 +75,7 @@ public final class PrefabTreeInstance {
 
 	void markFelled() {
 		this.felled = true;
+		this.mossy = false;
 		this.bombDamage = 0;
 		this.members.clear();
 		this.members.add(root);

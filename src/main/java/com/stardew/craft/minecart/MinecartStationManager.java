@@ -32,7 +32,7 @@ public class MinecartStationManager extends SavedData {
     private static final String DATA_NAME = "stardew_minecart_stations";
 
     /** 改站点坐标或铁轨范围后 +1，老存档会清旧实体再重放。 */
-    private static final int CURRENT_VERSION = 4;
+    private static final int CURRENT_VERSION = 5;
 
     /** 模型默认是东西朝向；旋转 90 度后统一为南北朝向。 */
     private static final float STATION_Y_ROT = 90.0F;
@@ -62,6 +62,11 @@ public class MinecartStationManager extends SavedData {
 
         ServerLevel sdv = server.getLevel(ModDimensions.STARDEW_VALLEY);
         if (sdv == null) return;
+        sdv.getChunk(QUARRY_STATION.getX() >> 4, QUARRY_STATION.getZ() >> 4);
+        if (!repairQuarryPowerUnit(sdv, QUARRY_STATION.east())) {
+            StardewCraft.LOGGER.warn("[MINECART] Quarry power unit is obstructed; retaining migration version for retry");
+            return;
+        }
 
         StardewCraft.LOGGER.info("[MINECART] Placing stations + rails (oldVersion={}, newVersion={})",
                 placedVersion, CURRENT_VERSION);
@@ -85,6 +90,45 @@ public class MinecartStationManager extends SavedData {
         MinecartStationEntity e = new MinecartStationEntity(level, pos, stationId);
         e.setYRot(STATION_Y_ROT);
         level.addFreshEntity(e);
+    }
+
+    /** Replace only the four authored legacy cells; preserve containers and edited scenery. */
+    public static boolean repairQuarryPowerUnit(ServerLevel level, BlockPos anchor) {
+        var block = com.stardew.craft.block.ModBlocks.MINECART_POWER_UNIT.get();
+        var facing = net.minecraft.core.Direction.NORTH;
+        var main = block.defaultBlockState().setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING, facing);
+        var old = java.util.Map.of(
+                anchor, net.minecraft.world.level.block.Blocks.POLISHED_TUFF.defaultBlockState(),
+                anchor.above(), net.minecraft.world.level.block.Blocks.LEVER.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LeverBlock.FACE, net.minecraft.world.level.block.state.properties.AttachFace.FLOOR),
+                anchor.east(), net.minecraft.world.level.block.Blocks.LIGHTNING_ROD.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.LightningRodBlock.FACING, net.minecraft.core.Direction.EAST),
+                anchor.east(2), net.minecraft.world.level.block.Blocks.POLISHED_TUFF_STAIRS.defaultBlockState()
+                        .setValue(net.minecraft.world.level.block.StairBlock.FACING, net.minecraft.core.Direction.WEST));
+        var before = new java.util.LinkedHashMap<BlockPos, net.minecraft.world.level.block.state.BlockState>();
+        for (var pos : old.keySet()) {
+            if (!level.hasChunkAt(pos)) return false;
+            before.put(pos, level.getBlockState(pos));
+        }
+        // The approved NORTH model is exactly two cells wide and one cell high/deep.
+        for (var pos : java.util.List.of(anchor, anchor.east())) {
+            if (!level.hasChunkAt(pos)) return false;
+            var here = level.getBlockState(pos);
+            boolean owned = here.is(block) && anchor.equals(block.findMainPos(level, pos, here));
+            if (level.getBlockEntity(pos) != null || (!owned && !here.isAir() && !here.equals(old.get(pos)))) return false;
+            before.putIfAbsent(pos, here);
+        }
+        final boolean[] placed = {false};
+        com.stardew.craft.block.decor.MapDecorStaticBlock.runWithDropsSuppressed(() -> {
+            old.forEach((pos, expected) -> {
+                if (level.getBlockEntity(pos) == null && level.getBlockState(pos).equals(expected))
+                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 18);
+            });
+            placed[0] = (level.getBlockState(anchor).equals(main) || level.setBlock(anchor, main, 18))
+                    && block.placeExtensions(level, anchor, main);
+            if (!placed[0]) before.forEach((pos, state) -> level.setBlock(pos, state, 18));
+        });
+        return placed[0];
     }
 
     private void removeAllStationsIn(ServerLevel level) {

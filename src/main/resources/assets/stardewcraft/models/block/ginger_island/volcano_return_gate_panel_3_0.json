@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/volcano_return_gate_panel_off",
+  "textures": {
+    "panel": "stardewcraft:block/ginger_island/dwarf_gate/panel/panel_3_0"
+  }
+}

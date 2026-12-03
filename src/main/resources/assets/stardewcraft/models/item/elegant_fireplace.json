@@ -1,0 +1,15 @@
+{
+ "parent": "stardewcraft:block/decor/penny/elegant_fireplace/held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/decor/penny/elegant_fireplace/held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "textures": {
+    "layer0": "stardewcraft:item/elegant_fireplace"
+   }
+  }
+ }
+}

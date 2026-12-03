@@ -48,7 +48,8 @@ public class StardewBombItem extends Item implements IStardewItem {
                 && context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer sp
                 && !sp.isCreative()) {
             net.minecraft.core.BlockPos clickBlockPos = net.minecraft.core.BlockPos.containing(context.getClickLocation());
-            if (!com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, clickBlockPos)) {
+            if (!com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, clickBlockPos)
+                    && !com.stardew.craft.gingerisland.ProfessorCave.canPlaceCharge(sp, clickBlockPos, bombType.getRadius())) {
                 sp.displayClientMessage(
                         net.minecraft.network.chat.Component.translatable("stardewcraft.farm.build_farm_only"), true);
                 return InteractionResult.FAIL;

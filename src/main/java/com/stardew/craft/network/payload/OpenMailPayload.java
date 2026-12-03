@@ -27,11 +27,19 @@ public record OpenMailPayload(
         String learnedRecipe,       // "" = none
         String cookingOrCrafting,   // "" = none
         boolean hasQuest,
-        int remainingMailCount      // 剩余未读邮件数（用于连续弹出）
+        int remainingMailCount,
+        boolean offerQuest
 ) implements CustomPacketPayload {
 
     public static final Type<OpenMailPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "open_mail"));
+
+    public OpenMailPayload(String mailId, String text, String secretSantaNameKey, int background,
+            String textColorName, List<ItemAttachment> items, int money, String learnedRecipe,
+            String cookingOrCrafting, boolean hasQuest, int remainingMailCount) {
+        this(mailId, text, secretSantaNameKey, background, textColorName, items, money, learnedRecipe,
+                cookingOrCrafting, hasQuest, remainingMailCount, false);
+    }
 
     public record ItemAttachment(String itemId, int count) {}
 
@@ -56,7 +64,7 @@ public record OpenMailPayload(
             boolean hasQuest = buf.readBoolean();
             int remainingMailCount = buf.readInt();
             return new OpenMailPayload(mailId, text, secretSantaNameKey, background, textColorName,
-                    items, money, learnedRecipe, cookingOrCrafting, hasQuest, remainingMailCount);
+                    items, money, learnedRecipe, cookingOrCrafting, hasQuest, remainingMailCount, buf.isReadable() && buf.readBoolean());
         }
 
         @Override
@@ -72,6 +80,7 @@ public record OpenMailPayload(
             ByteBufCodecs.STRING_UTF8.encode(buf, p.cookingOrCrafting);
             buf.writeBoolean(p.hasQuest);
             buf.writeInt(p.remainingMailCount);
+            if (p.offerQuest) buf.writeBoolean(true);
         }
     };
 

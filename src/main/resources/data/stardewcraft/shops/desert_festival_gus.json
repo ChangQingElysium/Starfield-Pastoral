@@ -1,8 +1,13 @@
 {
   "legacy_id": "DesertFestival_Gus",
   "owner_npc": "gus",
-  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
+  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.shop_gus",
   "entries": [
+    {
+      "item": "stardewcraft:dusty_skull",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 50
+    },
     {
       "item": "stardewcraft:escargot",
       "stock": 5,

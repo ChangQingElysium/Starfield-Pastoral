@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/stable_manager"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/stable_manager",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/stable_manager",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/stable_manager",
+      "y": 270
+    }
+  }
+}

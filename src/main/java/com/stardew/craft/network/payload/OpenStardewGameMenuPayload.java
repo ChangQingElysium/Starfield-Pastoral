@@ -28,9 +28,13 @@ public record OpenStardewGameMenuPayload() implements CustomPacketPayload {
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            player.openMenu(new SimpleMenuProvider(
+            open(player);
+        });
+    }
+
+    public static java.util.OptionalInt open(ServerPlayer player) {
+        return player.openMenu(new SimpleMenuProvider(
                     (containerId, inventory, ignored) -> new StardewGameMenu(containerId, inventory),
                     Component.translatable("stardewcraft.game_menu.title")));
-        });
     }
 }

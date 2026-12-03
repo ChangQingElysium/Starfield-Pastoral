@@ -3,7 +3,6 @@ package com.stardew.craft.building.runtime;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -47,10 +46,10 @@ public final class RobinConstructionEntity extends Entity {
             if(holiday || pauseTicks>0) {entityData.set(WORKING,false);entityData.set(SWING,swingTick);if(!holiday)pauseTicks--;return;}
             entityData.set(WORKING,true);
             entityData.set(SWING,swingTick);
-            if (swingTick == 16 || swingTick == 37) {
-                level.playSound(null, blockPosition(), (random.nextFloat() < 0.1f ? com.stardew.craft.sound.ModSounds.CLANK.get() : com.stardew.craft.sound.ModSounds.AXCHOP.get()), SoundSource.BLOCKS, 0.55f, 0.95f);
+            if (RobinHammer.impact(swingTick)) {
+                RobinHammer.strike(level,this);
             }
-            if(++swingTick>=64) {swingTick=0;pauseTicks=random.nextFloat()<.4f?6:random.nextFloat()<.25f?10+random.nextInt(70):20+random.nextInt(60);}
+            if(++swingTick>=64) {swingTick=0;pauseTicks=RobinHammer.pause(random);}
         }
     }
 }

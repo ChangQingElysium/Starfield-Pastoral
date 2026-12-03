@@ -1,5 +1,7 @@
 package com.stardew.craft.warp;
 
+import com.stardew.craft.network.payload.HudHintPayload;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.utility.WizardBuildingKind;
 import com.stardew.craft.core.ModDimensions;
@@ -27,6 +29,10 @@ public final class ObeliskWarpService {
     private static final String PENDING_START = "stardewcraft_obelisk_warp_start";
     private static final String PENDING_KIND = "stardewcraft_obelisk_warp_kind";
     private static final String PENDING_ISLAND = "stardewcraft_obelisk_island_destination";
+    private static final String RETURN_FARM = "stardewcraft_obelisk_return_farm";
+    private static final String TOTEM_FARE = "stardewcraft_return_totem_fare";
+    private static final String TOTEM_ORIGIN = "stardewcraft_return_totem_origin";
+    private static final String TOTEM_CHANT = "stardewcraft_return_totem_chant";
     private static final String PREVIOUS_INVISIBLE = "stardewcraft_obelisk_previous_invisible";
     private static final String PREVIOUS_INVULNERABLE = "stardewcraft_obelisk_previous_invulnerable";
     private static final int START_FADE_AT = 20;
@@ -42,7 +48,7 @@ public final class ObeliskWarpService {
         }
         if (kind == WizardBuildingKind.ISLAND_OBELISK) {
             return GingerIslandArrivalService.prepare(player,
-                    destination -> beginSequence(player, kind, destination));
+                    destination -> beginSequence(player, kind.ordinal(), destination));
         }
         if (destination(kind) == null) {
             return false;
@@ -53,11 +59,32 @@ public final class ObeliskWarpService {
             return true;
         }
 
-        return beginSequence(player, kind, null);
+        return beginSequence(player, kind.ordinal(), null);
     }
 
-    private static boolean beginSequence(ServerPlayer player, WizardBuildingKind kind,
+    public static boolean beginFarmReturn(ServerPlayer player) {
+        return beginFarmReturn(player, 0);
+    }
+
+    /** The night market invokes the farm totem with a two-second chant before the shared warp. */
+    public static boolean beginFarmReturn(ServerPlayer player, int fare) {
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        if (farm == null) {
+            HudHintPayload.send(player, "stardewcraft.warp.farm.unavailable");
+            return false;
+        }
+        if (!beginSequence(player, -1, null, fare)) return false;
+        player.getPersistentData().putUUID(RETURN_FARM, farm.getInstanceId());
+        return true;
+    }
+
+    private static boolean beginSequence(ServerPlayer player, int kind,
                                          GingerIslandArrivalService.Destination islandDestination) {
+        return beginSequence(player, kind, islandDestination, 0);
+    }
+
+    private static boolean beginSequence(ServerPlayer player, int kind,
+                                         GingerIslandArrivalService.Destination islandDestination, int fare) {
         if (!player.isAlive() || player.getPersistentData().contains(PENDING_START)) return false;
         if (islandDestination != null) {
             var tag = new CompoundTag();
@@ -72,17 +99,36 @@ public final class ObeliskWarpService {
         player.stopUsingItem();
         player.setDeltaMovement(Vec3.ZERO);
         player.getPersistentData().putLong(PENDING_START, player.serverLevel().getGameTime());
-        player.getPersistentData().putInt(PENDING_KIND, kind.ordinal());
+        player.getPersistentData().putInt(PENDING_KIND, kind);
         player.getPersistentData().putBoolean(PREVIOUS_INVISIBLE, player.isInvisible());
         player.getPersistentData().putBoolean(PREVIOUS_INVULNERABLE, player.isInvulnerable());
-        player.setInvisible(true);
         player.setInvulnerable(true);
+        if (fare > 0) {
+            var tag = player.getPersistentData();
+            tag.putInt(TOTEM_FARE, fare);
+            tag.putBoolean(TOTEM_CHANT, true);
+            tag.putLong(PENDING_START, player.serverLevel().getGameTime() + 40);
+            var origin = new CompoundTag();
+            origin.putDouble("x", player.getX());
+            origin.putDouble("y", player.getY());
+            origin.putDouble("z", player.getZ());
+            tag.put(TOTEM_ORIGIN, origin);
+            player.serverLevel().playSound(null, player.blockPosition(), ModSounds.WARRIOR.get(), SoundSource.PLAYERS, 1, 1);
+            PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                    new com.stardew.craft.network.payload.FarmTotemChantPayload(player.getId(), player.serverLevel().getGameTime()));
+        } else {
+            startDeparture(player);
+        }
+        return true;
+    }
+
+    private static void startDeparture(ServerPlayer player) {
+        player.setInvisible(true);
 
         spawnBurst(player.serverLevel(), player.position());
         player.serverLevel().playSound(null, player.blockPosition(),
                 ModSounds.WAND.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         PacketDistributor.sendToPlayer(player, new MagicWarpFlashPayload((byte) 0));
-        return true;
     }
 
     @SubscribeEvent
@@ -93,6 +139,22 @@ public final class ObeliskWarpService {
         }
         long elapsed = player.serverLevel().getGameTime()
                 - player.getPersistentData().getLong(PENDING_START);
+        var state = player.getPersistentData();
+        if (state.contains(TOTEM_ORIGIN)) {
+            if (!ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())) {
+                clear(player);
+                return;
+            }
+            var origin = state.getCompound(TOTEM_ORIGIN);
+            double x = origin.getDouble("x"), y = origin.getDouble("y"), z = origin.getDouble("z");
+            if (player.distanceToSqr(x, y, z) > .01) {
+                player.connection.teleport(x, y, z, player.getYRot(), player.getXRot());
+            }
+            if (elapsed >= -40 && elapsed < 0) {
+                player.setDeltaMovement(Vec3.ZERO);
+                return;
+            }
+        }
         if (elapsed < 0 || elapsed > 200) {
             clear(player);
             return;
@@ -101,6 +163,10 @@ public final class ObeliskWarpService {
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         player.hurtMarked = true;
+        if (state.getBoolean(TOTEM_CHANT)) {
+            state.remove(TOTEM_CHANT);
+            startDeparture(player);
+        }
         if (elapsed >= 0 && elapsed <= 8) {
             spawnSweepStep(player.serverLevel(), player.position(), (int) elapsed);
         }
@@ -121,11 +187,25 @@ public final class ObeliskWarpService {
     private static void performWarp(ServerPlayer player) {
         int ordinal = player.getPersistentData().getInt(PENDING_KIND);
         WizardBuildingKind[] kinds = WizardBuildingKind.values();
-        if (ordinal < 0 || ordinal >= kinds.length) {
+        if (ordinal == -1 && player.getPersistentData().hasUUID(RETURN_FARM)) {
+            var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+            ServerLevel target = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+            if (target != null && farm != null && farm.getInstanceId().equals(player.getPersistentData().getUUID(RETURN_FARM))) {
+                var feet = com.stardew.craft.item.totem.TeleportTotemItem.findNearbyStandablePosition(
+                        target, farm.getFarmTotemPos(), true);
+                int fare = player.getPersistentData().getInt(TOTEM_FARE);
+                if (feet == null) {
+                    HudHintPayload.send(player, "stardewcraft.mini_obelisk.needs_space");
+                } else if (fare > 0 && !com.stardew.craft.player.PlayerStardewDataAPI.removeMoney(player, fare)) {
+                    com.stardew.craft.network.ObjectDialogueService.show(player, "stardewcraft.night_market.warper.no_money");
+                } else {
+                    ModTeleport.to(player, target, feet, player.getYRot(), player.getXRot());
+                }
+            }
+        } else if (ordinal < 0 || ordinal >= kinds.length) {
             clear(player);
             return;
-        }
-        if (kinds[ordinal] == WizardBuildingKind.ISLAND_OBELISK) {
+        } else if (kinds[ordinal] == WizardBuildingKind.ISLAND_OBELISK) {
             var tag = player.getPersistentData().getCompound(PENDING_ISLAND);
             try {
                 var dimension = ResourceLocation.tryParse(tag.getString("dimension"));
@@ -195,6 +275,10 @@ public final class ObeliskWarpService {
         player.getPersistentData().remove(PENDING_START);
         player.getPersistentData().remove(PENDING_KIND);
         player.getPersistentData().remove(PENDING_ISLAND);
+        player.getPersistentData().remove(RETURN_FARM);
+        player.getPersistentData().remove(TOTEM_FARE);
+        player.getPersistentData().remove(TOTEM_CHANT);
+        player.getPersistentData().remove(TOTEM_ORIGIN);
         player.getPersistentData().remove(PREVIOUS_INVISIBLE);
         player.getPersistentData().remove(PREVIOUS_INVULNERABLE);
     }

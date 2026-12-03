@@ -44,6 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** Caroline's Sunroom and its single world-shared central tea bush. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class SunroomService {
+    private static final BlockPos ENTRANCE = new BlockPos(51, 37, -45);
     public static final BlockPos MIN = new BlockPos(45, 36, -57);
     public static final BlockPos MAX = new BlockPos(61, 44, -46);
     public static final AABB BOUNDS = new AABB(
@@ -64,6 +65,10 @@ public final class SunroomService {
         if (seasonRuleRegistered) return;
         SeasonLocationRules.registerIgnoreSeasonsRule(SunroomService::isInside);
         seasonRuleRegistered = true;
+    }
+
+    public static boolean isEntrance(Level level, BlockPos lowerDoor) {
+        return ModDimensions.STARDEW_VALLEY.equals(level.dimension()) && ENTRANCE.equals(lowerDoor);
     }
 
     public static boolean isInside(Level level, BlockPos pos) {

@@ -1,0 +1,69 @@
+{
+  "id": "sam_composer_search",
+  "legacy_ids": [
+    "3918600"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "stardewcraft:spouse_home_entry",
+    "npc": "sam"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "3918600"
+    },
+    {
+      "type": "friendship",
+      "npc": "sam",
+      "min": 3500
+    },
+    {
+      "type": "in_upgraded_house",
+      "min": 2
+    },
+    {
+      "type": "time",
+      "min": 610,
+      "max": 1700
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "add_conversation_topic", "id": "samJob1", "days": 2},
+    {"cmd": "music", "track": "MUSIC_DISTANT_BANJO"},
+    {"cmd": "hide_npc", "npc_id": "sam"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "home_farmer_arrival", "target_anchor": "home_spouse"},
+    {"cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "anchor": "home_spouse", "target_anchor": "home_camera"},
+    {"cmd": "camera", "anchor": "home_camera", "target_anchor": "home_focus"},
+    {"cmd": "wait_for_floor", "anchor": "home_spouse"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "emote", "actor": "sam", "emote": "sad"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "navigate_actor", "actor": "farmer", "anchor": "home_farmer"},
+    {"cmd": "emote", "actor": "farmer", "emote": "question"},
+    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.search.greet"},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "face_actor", "actor": "sam", "yaw": 90, "relative": true},
+    {"cmd": "emote", "actor": "sam", "emote": "pause"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.search.lazy"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "farmer", "emote": "heart"},
+    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.search.contribute"},
+    {"cmd": "face_actor", "actor": "sam", "yaw": 90, "relative": true},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.search.music"},
+    {"cmd": "face_actor", "actor": "sam", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sam.composer.search.bye"},
+    {"cmd": "emote", "actor": "farmer", "emote": "happy"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "end"}
+  ]
+}

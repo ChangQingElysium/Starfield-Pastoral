@@ -3,7 +3,10 @@ package com.stardew.craft.block.utility;
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.blockentity.FriendshipDoorBlockEntity;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.interior.SunroomService;
 import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.time.StardewTimeManager;
+import com.stardew.craft.weather.WeatherManager;
 import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -50,6 +53,10 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!canPlayerUseDoor(level, state, pos, player)) {
             if (!level.isClientSide) {
+                if (SunroomService.isEntrance(level, mainPos(state, pos))) {
+                    ObjectDialogueService.show((ServerPlayer) player, "message.stardewcraft.sunroom.locked");
+                    return InteractionResult.SUCCESS;
+                }
                 FriendshipDoorBlockEntity door = getDoorData(level, state, pos);
                 Component npcName = door == null ? Component.translatable("block.stardewcraft.friendship_door.unbound") : door.getNpcDisplayName();
                 ObjectDialogueService.show((ServerPlayer) player, "message.stardewcraft.friendship_door.locked", npcName);
@@ -83,6 +90,10 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
             return true;
         }
 
+        if (SunroomService.isEntrance(serverPlayer.level(), mainPos(state, pos))) {
+            return NpcFriendshipDataManager.get(serverPlayer.serverLevel()).getPointsForNpc(serverPlayer.getUUID(), "caroline") >= 500;
+        }
+
         FriendshipDoorBlockEntity door = getDoorData(level, state, pos);
         if (door == null || !door.isBound()) {
             return true;
@@ -98,7 +109,9 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
                 playerData.addMailFlag(mailKey);
                 return true;
             }
-            if (playerData.hasMailFlag(mailKey)) {
+            if (playerData.hasMailFlag(mailKey)
+                    || ("sebastian".equals(npcId) && StardewTimeManager.get().getCurrentYear() == 1
+                    && WeatherManager.isGreenRainAt(serverPlayer.serverLevel(), pos))) {
                 return true;
             }
         }

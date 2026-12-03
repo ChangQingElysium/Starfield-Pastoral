@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:item/sofa",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/sofa"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/red_couch",
+        "particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
+      }
+    }
+  }
+}

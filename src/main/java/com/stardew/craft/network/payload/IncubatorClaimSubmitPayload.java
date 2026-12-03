@@ -38,6 +38,7 @@ public record IncubatorClaimSubmitPayload(BlockPos incubatorPos, String customNa
                 return;
             }
 
+            if (!serverPlayer.serverLevel().hasChunkAt(payload.incubatorPos())) return;
             var be = serverPlayer.serverLevel().getBlockEntity(payload.incubatorPos());
             if (!(be instanceof IncubatorBlockEntity incubator)) {
                 serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.failed"));
@@ -51,7 +52,7 @@ public record IncubatorClaimSubmitPayload(BlockPos incubatorPos, String customNa
                 case NOT_IN_BUILDING -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.invalid_building"));
                 case NOT_OWNER -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.not_owner"));
                 case INVALID_BUILDING -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.invalid_building"));
-                case BUILDING_FULL -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.building_full"));
+                case BUILDING_FULL -> com.stardew.craft.network.GlobalHudMessagePayload.sendTo(serverPlayer, Component.translatable("livestock.stardewcraft.full"));
                 case INVALID_EGG -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.invalid_egg"));
                 case NAME_DUPLICATE -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.animal.purchase.name_duplicate"));
                 default -> serverPlayer.sendSystemMessage(Component.translatable("stardewcraft.incubator.claim.failed"));

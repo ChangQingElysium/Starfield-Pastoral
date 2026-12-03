@@ -8,6 +8,7 @@ import com.stardew.craft.fishing.server.FishingSessionManager;
 import com.stardew.craft.fishing.server.FishingCatchProgress;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.player.PlayerStardewDataAPI;
+import com.stardew.craft.specialorder.SpecialOrderContextTagService;
 import com.stardew.craft.specialorder.SpecialOrderDefinitions;
 import com.stardew.craft.specialorder.SpecialOrderInstance;
 import com.stardew.craft.specialorder.SpecialOrderWorldData;
@@ -33,6 +34,62 @@ import java.util.UUID;
 @GameTestHolder("stardewcraft_fishing_rules")
 @PrefixGameTestTemplate(false)
 public final class FishingOrderCollectionGameTests {
+    @GameTest(templateNamespace = "stardewcraft_fishing_rules", template = "ring_utilities")
+    public static void completedSingleUseOrdersNeverReturnToWeeklyBoard(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var board = SpecialOrderWorldData.get(level);
+        var calendar = com.stardew.craft.time.StardewTimeManager.get();
+        int year = calendar.getCurrentYear(), season = calendar.getCurrentSeason(), day = calendar.getCurrentDay();
+        int lastRefresh = board.lastRefreshDay();
+        boolean accepted = board.normalOrderAcceptedThisRefresh();
+        var notices = java.util.List.copyOf(board.available());
+        var completed = java.util.Set.copyOf(board.completedOrderIds());
+        try {
+            for (var definition : SpecialOrderDefinitions.all()) board.completedOrderIds().add(definition.id());
+            for (int week = 0; week < 24; week++) {
+                calendar.setCurrentYear(2 + week / 16);
+                calendar.setCurrentSeason(week / 4 % 4);
+                calendar.setCurrentDay(1 + 7 * (week % 4));
+                com.stardew.craft.specialorder.SpecialOrderManager.refreshAvailableIfNeeded(level, true);
+                helper.assertTrue(!board.available().isEmpty(), "No repeatable notices for week " + week);
+                for (var notice : board.available()) {
+                    helper.assertTrue(SpecialOrderDefinitions.get(notice.orderId()).repeatable(),
+                            "Completed one-time notice returned: " + notice.orderId());
+                }
+            }
+        } finally {
+            calendar.setCurrentYear(year);
+            calendar.setCurrentSeason(season);
+            calendar.setCurrentDay(day);
+            board.completedOrderIds().clear();
+            board.completedOrderIds().addAll(completed);
+            board.available().clear();
+            board.available().addAll(notices);
+            board.setLastRefreshDay(lastRefresh);
+            board.setNormalOrderAcceptedThisRefresh(accepted);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_fishing_rules", template = "ring_utilities")
+    public static void biomeBalanceUsesOriginalFishHabitats(GameTestHelper helper) {
+        var order = new SpecialOrderInstance("Demetrius2", 1, 7);
+        String target = "{FishType:Tags}";
+        var walleye = ModItems.WALLEYE.get().getDefaultInstance();
+        var trout = ModItems.RAINBOW_TROUT.get().getDefaultInstance();
+        var pufferfish = ModItems.PUFFERFISH.get().getDefaultInstance();
+        for (String habitat : java.util.List.of("fish_river", "fish_lake", "fish_ocean")) {
+            order.randomValues().put("FishType", Map.of("Tags", habitat));
+            helper.assertTrue(SpecialOrderContextTagService.matches(walleye, target, order) == !habitat.equals("fish_ocean"),
+                    "Walleye should count for both inland habitats: " + habitat);
+            helper.assertTrue(SpecialOrderContextTagService.matches(trout, target, order) == habitat.equals("fish_river"),
+                    "Rainbow trout should count only for the river: " + habitat);
+            helper.assertTrue(SpecialOrderContextTagService.matches(pufferfish, target, order) == habitat.equals("fish_ocean"),
+                    "Pufferfish should count only for the ocean: " + habitat);
+        }
+        helper.succeed();
+    }
+
     @GameTest(templateNamespace = "stardewcraft_fishing_rules", template = "ring_utilities")
     public static void crabPotAndMiscCatchesUnlockFishingCollection(GameTestHelper helper) {
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "Collection catch test"));

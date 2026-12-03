@@ -36,7 +36,7 @@ public final class StardewFarmLayoutRegistry {
         registerBuiltin(fromBuiltin(FarmType.HILLTOP), 970);
         registerBuiltin(fromBuiltin(FarmType.WILDERNESS), 960);
         registerBuiltin(fromBuiltin(FarmType.FOUR_CORNERS), 2, 950);
-        registerBuiltin(fromBuiltin(FarmType.BEACH), 940);
+        registerBuiltin(fromBuiltin(FarmType.BEACH), 2, 940);
         registerBuiltin(fromBuiltin(FarmType.MEADOWLANDS), 930);
     }
 

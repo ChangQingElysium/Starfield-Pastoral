@@ -72,7 +72,7 @@ public final class GingerIslandManualBuildGameTests {
                 var ownerDrops = Block.getDrops(level.getBlockState(main), level, main, level.getBlockEntity(main));
                 var itemOwner = GingerIslandBlocks.get(asset.catalog_owner() == null || asset.catalog_owner().isBlank()
                         ? asset.id() : asset.catalog_owner()).asItem();
-                h.assertTrue(ownerDrops.size() == 1 && ownerDrops.getFirst().is(itemOwner)
+                h.assertTrue(itemOwner == net.minecraft.world.item.Items.AIR ? ownerDrops.isEmpty() : ownerDrops.size() == 1 && ownerDrops.getFirst().is(itemOwner)
                         && ownerDrops.getFirst().getCount() == 1, "Model owner has no single packed item drop: " + asset.id());
                 for (BlockPos cell : cells) {
                     var part = level.getBlockState(cell);
@@ -192,7 +192,7 @@ public final class GingerIslandManualBuildGameTests {
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 player.setPos(Vec3.atBottomCenterOf(pos.north(3)));
                 player.setYRot(facing.toYRot());
-                ItemStack hand = new ItemStack(block, 2);
+                ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 hand.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of("pressed", "true")));
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 h.assertTrue(hand.getItem().useOn(groundContext(player, pos)).consumesAction() && hand.getCount() == 1,
@@ -208,7 +208,7 @@ public final class GingerIslandManualBuildGameTests {
                 h.assertTrue(pressed.getValue(VolcanoFloorSwitchBlock.PRESSED)
                                 && pressed.getCollisionShape(level, pos).max(Direction.Axis.Y) == 2.0 / 16,
                         "Placement normalization disabled the real grounded switch process");
-                h.assertTrue(ItemStack.isSameItemSameComponents(new ItemStack(block), block.getCloneItemStack(level, pos, pressed)),
+                h.assertTrue(block.getCloneItemStack(level, pos, pressed).isEmpty(),
                         "Picking a latched switch encodes its gameplay state");
                 level.removeBlock(pos, false);
             }
@@ -344,7 +344,7 @@ public final class GingerIslandManualBuildGameTests {
                     "waterlogged", "true", "lit", "true"));
             if (block instanceof GingerIslandStateDecorBlock decor) properties.put(decor.visualStateProperty(),
                     decor.visualStateValues().getLast());
-            ItemStack hand = new ItemStack(block, 2);
+            ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
             var original = new BlockItemStateProperties(properties);
             hand.set(DataComponents.BLOCK_STATE, original);
             player.setItemInHand(InteractionHand.MAIN_HAND, hand);

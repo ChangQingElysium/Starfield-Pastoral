@@ -16,6 +16,7 @@ public final class ModTags {
 	}
 
 	public static final class Blocks {
+        public static final TagKey<Block> WALL_DECOR = tag("furniture/wall_decor");
 		public static final TagKey<Block> MACHINES = tag("machines");
 		public static final TagKey<Block> ARTISAN_MACHINES = tag("machines/artisan");
 		public static final TagKey<Block> UTILITY_MACHINES = tag("machines/utility");
@@ -55,6 +56,14 @@ public final class ModTags {
 	}
 
 	public static final class Items {
+        public static final TagKey<Item> TRASH_CATALOGUE = tag("furniture_catalogue/trash");
+        public static final TagKey<Item> RETRO_CATALOGUE = tag("furniture_catalogue/retro");
+        public static final TagKey<Item> JUNIMO_CATALOGUE = tag("furniture_catalogue/junimo");
+        public static final TagKey<Item> WIZARD_CATALOGUE = tag("furniture_catalogue/wizard");
+        public static final TagKey<Item> JOJA_CATALOGUE = tag("furniture_catalogue/joja");
+        public static final TagKey<Item> FURNITURE_CATALOGUE_INCLUDED = tag("furniture_catalogue/included");
+        public static final TagKey<Item> FURNITURE_CATALOGUE_EXCLUDED = tag("furniture_catalogue/excluded");
+		public static final TagKey<Item> UPRIGHT_TABLE_DECOR = tag("upright_table_decor");
 		public static final TagKey<Item> TOOLS = tag("tools");
 		public static final TagKey<Item> PICKAXES = tag("pickaxes");
 		public static final TagKey<Item> HOES = tag("hoes");
@@ -81,6 +90,7 @@ public final class ModTags {
 		public static final TagKey<Item> HIDDEN = tag("hidden");
 		public static final TagKey<Item> WARDROBE_ACCEPTED = tag("wardrobe_accepted");
 		/** SDV prevent_loss_on_death 等价：标记这些物品在死亡时不可丢失 */
+		public static final TagKey<Item> BIG_CRAFTABLES = tag("big_craftables");
 		public static final TagKey<Item> PREVENT_LOSS_ON_DEATH = tag("prevent_loss_on_death");
 		/** Items which the player may not deliberately destroy through an inventory trash can. */
 		public static final TagKey<Item> PREVENT_TRASHING = tag("prevent_trashing");

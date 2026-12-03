@@ -1,0 +1,25 @@
+{
+  "parent": "stardewcraft:block/stone_slab_table/held",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        140,
+        0
+      ],
+      "scale": [
+        1.03,
+        1.03,
+        1.03
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/stone_slab_table_dyed"
+    }
+  ]
+}

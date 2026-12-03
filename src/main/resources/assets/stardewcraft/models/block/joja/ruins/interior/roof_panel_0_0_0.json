@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/roof_panel",
+    "particle": "minecraft:block/deepslate_tiles"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.25,
+            0.0,
+            6.25,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            2.125,
+            0.0,
+            4.125,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            6.375,
+            0.0,
+            8.375,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            8.5,
+            0.0,
+            10.5,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            10.625,
+            0.0,
+            12.625,
+            2.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

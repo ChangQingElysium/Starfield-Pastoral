@@ -2,6 +2,11 @@
   "legacy_id": "DesertTrade",
   "entries": [
     {
+      "item": "stardewcraft:void_ghost_pendant",
+      "trade_item": "stardewcraft:void_essence",
+      "trade_item_count": 200
+    },
+    {
       "item": "stardewcraft:artifact_trove",
       "trade_item": "stardewcraft:omni_geode",
       "trade_item_count": 5
@@ -30,6 +35,28 @@
       "item": "stardewcraft:bomb_item",
       "trade_item": "stardewcraft:quartz",
       "trade_item_count": 5
+    },
+    {
+      "item": "stardewcraft:green_turban",
+      "trade_item": "stardewcraft:omni_geode",
+      "trade_item_count": 50
+    },
+    {
+      "item": "stardewcraft:magic_cowboy_hat",
+      "trade_item": "stardewcraft:omni_geode",
+      "trade_item_count": 333,
+      "day_of_month_parity": 1
+    },
+    {
+      "item": "stardewcraft:magic_turban",
+      "trade_item": "stardewcraft:omni_geode",
+      "trade_item_count": 333,
+      "day_of_month_parity": 2
+    },
+    {
+      "item": "stardewcraft:birch_double_bed",
+      "trade_item": "stardewcraft:pearl",
+      "trade_item_count": 1
     },
     {
       "item": "stardewcraft:hay",

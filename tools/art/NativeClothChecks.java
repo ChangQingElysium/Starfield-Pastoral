@@ -18,6 +18,50 @@ public final class NativeClothChecks {
         if(u<-.0001||v<-.0001||u+v>1.0001)return Float.NaN;
         return u*a.z+v*b.z+(1-u-v)*c.z;
     }
+    static boolean descendsFrom(NativeNpcModel model, int index, int ancestor) {
+        while (index >= 0 && index != ancestor) index=model.bones().get(index).parent();
+        return index == ancestor;
+    }
+
+    static boolean edgesCross(Vector3f[] a, Vector3f[] b, Vector3f crossing) {
+        for (int i=0;i<4;i++) for (int tri=1;tri<=2;tri++)
+            if (org.joml.Intersectionf.intersectLineSegmentTriangle(a[i],a[(i+1)%4],
+                    b[0],b[tri],b[tri+1],1e-6F,crossing)) return true;
+        return false;
+    }
+
+    static void inspectShoulder(NativeNpcModel model, NativeNpcPose pose,
+                                List<Vector3f[]> panels, Matrix4f inverse, String label) {
+        int arm=bone(model,model.profile().cloth().contactArm());
+        var matrices=pose.matrices();
+        var skin=pose.surfaceVertices(matrices);
+        var crossing=new Vector3f();
+        for (int i=0;i<model.quads().size();i++) {
+            var q=model.quads().get(i);
+            if (!descendsFrom(model,q.bone(),arm) && !pose.isLegBone(q.bone())) continue;
+            var limb=new Vector3f[4];
+            var min=new Vector3f(Float.POSITIVE_INFINITY);
+            var max=new Vector3f(Float.NEGATIVE_INFINITY);
+            for (int k=0;k<4;k++) {
+                var v=q.vertices()[k];
+                var point=skin[i]==null?matrices[q.bone()].transformPosition(new Vector3f(v[0],v[1],v[2])):new Vector3f(skin[i][k]);
+                limb[k]=inverse.transformPosition(point); min.min(limb[k]);max.max(limb[k]);
+            }
+            for (var panel:panels) {
+                boolean disjoint=false;
+                for (int axis=0;axis<3 && !disjoint;axis++) {
+                    float low=Float.POSITIVE_INFINITY,high=Float.NEGATIVE_INFINITY;
+                    for(var v:panel){low=Math.min(low,v.get(axis));high=Math.max(high,v.get(axis));}
+                    disjoint=low>max.get(axis) || high<min.get(axis);
+                }
+                if (!disjoint) {
+                    checked++;
+                    if (edgesCross(panel,limb,crossing) || edgesCross(limb,panel,crossing))
+                        throw new AssertionError("Limb crosses open shoulder mantle "+label+" "+q.sourcePart()+" at "+crossing);
+                }
+            }
+        }
+    }
     static int checked;
     static String coveragePart;
     static float hemInset,attachmentInset;
@@ -39,7 +83,11 @@ public final class NativeClothChecks {
                     throw new AssertionError("Detached cloth attachment "+label);
             }
             if (coveragePart==null || coveragePart.equals(m.quads().get(qi).sourcePart())) {
-                surface.add(q);normals.add(m.quads().get(qi).normal());
+                // The saddle seats on the shoulder. Test all loose panels using their authored rows.
+                var quad=m.quads().get(qi);
+                if (settings.contactArm()==null || Arrays.stream(quad.vertices()).anyMatch(v->v[1]<settings.anchorY()-.0001F)) {
+                    surface.add(q);normals.add(quad.normal());
+                }
             }
         }
         if(m.clips().containsKey("animation.marnie.walk")) {
@@ -52,6 +100,10 @@ public final class NativeClothChecks {
                 bottom=Math.min(bottom,relative.transformPosition(new Vector3f(v[0],v[1],v[2])).y);
             }
             if(settings.anchorY()-bottom<.5F)throw new AssertionError("Skirt/bodice waist has no overlap "+label);
+        }
+        if (settings.contactArm()!=null) {
+            inspectShoulder(m,p,surface,inverse,label);
+            return;
         }
         // Cast through actual final cloth triangles at points along each posed leg's edges.
         // Stay above the hem and below the waist overlap, where the garment must cover the legs.
@@ -109,8 +161,10 @@ public final class NativeClothChecks {
         if(Set.of("skirt","mantle").contains(m.profile().cloth().kind())) {
             // Remove leg surfaces for a true no-contact case. Translating thigh
             // bones does not remove pants sewn to the pelvis by hip skinning.
+            String contactArm=m.profile().cloth().contactArm();
+            int arm=contactArm==null?-1:bone(m,contactArm);
             var bare=new NativeNpcModel(m.version(),m.texture(),m.bones(),
-                    m.quads().stream().filter(q->!p.isLegBone(q.bone())).toList(),m.clips(),m.profile());
+                    m.quads().stream().filter(q->!p.isLegBone(q.bone()) && (arm<0 || !descendsFrom(m,q.bone(),arm))).toList(),m.clips(),m.profile());
             var barePose=new NativeNpcPose(bare);
             var cloth=barePose.clothVertices();var transforms=barePose.matrices();
             for(int q=0;q<cloth.length;q++)if(cloth[q]!=null)for(int v=0;v<4;v++) {
@@ -176,6 +230,6 @@ public final class NativeClothChecks {
             NativeSamAttentionPose.apply(p,NpcAttentionMotion.sample(motion,yaw,8,48,rig),1,rig);
             p.groundFeet(m.profile().groundOffset());inspect(m,p,"dialogue "+yaw+"/"+age);
         }
-        System.out.println("PASS "+id+" cloth: continuous surface/attachments, 1/480 and 1/960 vertex changes="+jump+" / "+halfStep+", midpoint error="+midpointError+", "+checked+" posed leg probes during walk, blends, turns, attention fades and dialogue return");
+        System.out.println("PASS "+id+" cloth: continuous surface/attachments, 1/480 and 1/960 vertex changes="+jump+" / "+halfStep+", midpoint error="+midpointError+", "+checked+" posed limb probes during walk, blends, turns, attention fades and dialogue return");
     }
 }

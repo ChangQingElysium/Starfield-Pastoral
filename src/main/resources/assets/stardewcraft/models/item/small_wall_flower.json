@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/small_wall_flower",
+    "particle": "stardewcraft:item/small_wall_flower"
+  }
+}

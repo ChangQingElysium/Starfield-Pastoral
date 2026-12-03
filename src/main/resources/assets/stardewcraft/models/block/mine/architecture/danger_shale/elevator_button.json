@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "all": "stardewcraft:block/mine/architecture/danger_shale/elevator",
+    "particle": "stardewcraft:block/mine/architecture/danger_shale/elevator_particle"
+  },
+  "elements": [
+    {
+      "name": "call_plate",
+      "from": [
+        2,
+        7,
+        13
+      ],
+      "to": [
+        7,
+        15,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            5.625,
+            8.625,
+            6.625
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            8.75,
+            5.625,
+            9.375,
+            6.625
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            5.625,
+            9.875,
+            6.625
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            5.625,
+            10.375,
+            6.625
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            8.75,
+            11.375,
+            9.125
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            8.75,
+            12.125,
+            9.125
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ]
+}

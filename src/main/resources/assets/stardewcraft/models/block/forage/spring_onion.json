@@ -1,8 +1,814 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "stardewcraft:item/forage/spring_onion",
-    "particle": "stardewcraft:item/forage/spring_onion"
+    "skin": "stardewcraft:block/forage/spring_onion",
+    "particle": "stardewcraft:block/forage/spring_onion_particle"
   },
-  "render_type": "minecraft:cutout"
+  "elements": [
+    {
+      "name": "sheath",
+      "from": [
+        6.5,
+        0,
+        6.5
+      ],
+      "to": [
+        9.5,
+        6,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.75,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            0.0,
+            1.75,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            2.0,
+            0.0,
+            2.75,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            0.0,
+            3.75,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.75,
+            0.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "east_rise",
+      "from": [
+        9,
+        3.9000000000000004,
+        6.0
+      ],
+      "to": [
+        13,
+        4.9,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            0.0,
+            6.0,
+            0.25
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            6.25,
+            0.0,
+            7.0,
+            0.25
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            0.0,
+            8.25,
+            0.25
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.5,
+            0.0,
+            9.25,
+            0.25
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            0.0,
+            10.5,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            0.0,
+            11.75,
+            0.75
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          9,
+          4.9,
+          7.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "east_fall",
+      "from": [
+        11.82842712474619,
+        2.72842712474619,
+        6.0
+      ],
+      "to": [
+        11.82842712474619,
+        7.72842712474619,
+        9.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12.0,
+            0.0,
+            12.75,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            0.0,
+            13.75,
+            1.25
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          11.82842712474619,
+          7.72842712474619,
+          7.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "east_fall_lip",
+      "from": [
+        9.82842712474619,
+        2.72842712474619,
+        8.0
+      ],
+      "to": [
+        11.82842712474619,
+        7.72842712474619,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.0,
+            0.0,
+            14.5,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            14.75,
+            0.0,
+            15.25,
+            1.25
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          11.82842712474619,
+          7.72842712474619,
+          7.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "west_rise",
+      "from": [
+        2,
+        4.15,
+        7.0
+      ],
+      "to": [
+        7,
+        5.15,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.75,
+            1.25,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.75,
+            2.25,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            1.75,
+            3.75,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            1.75,
+            4.75,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            1.75,
+            6.25,
+            2.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            1.75,
+            7.75,
+            2.5
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          7,
+          5.15,
+          8.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "west_fall",
+      "from": [
+        3.4644660940672622,
+        3.685533905932738,
+        7.0
+      ],
+      "to": [
+        3.4644660940672622,
+        8.685533905932738,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.0,
+            1.75,
+            8.75,
+            3.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            9.0,
+            1.75,
+            9.75,
+            3.0
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          3.4644660940672622,
+          8.685533905932738,
+          8.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "west_fall_lip",
+      "from": [
+        3.4644660940672622,
+        3.685533905932738,
+        7.5
+      ],
+      "to": [
+        5.464466094067262,
+        8.685533905932738,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.75,
+            10.5,
+            3.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            10.75,
+            1.75,
+            11.25,
+            3.0
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          3.4644660940672622,
+          8.685533905932738,
+          8.5
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "fore_rise",
+      "from": [
+        6.4,
+        5,
+        4.3
+      ],
+      "to": [
+        10.4,
+        5,
+        7.3
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.5,
+            1.75,
+            12.5,
+            2.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            12.75,
+            1.75,
+            13.75,
+            2.5
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "x",
+        "origin": [
+          8.4,
+          5,
+          7.3
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "fore_fall",
+      "from": [
+        6.4,
+        7.121320343559642,
+        1.178679656440357
+      ],
+      "to": [
+        10.4,
+        7.121320343559642,
+        5.178679656440357
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.0,
+            1.75,
+            15.0,
+            2.75
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.25,
+            1.0,
+            4.25
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "x",
+        "origin": [
+          8.4,
+          7.121320343559642,
+          5.178679656440357
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "rear_rise",
+      "from": [
+        5.75,
+        5.1,
+        8.3
+      ],
+      "to": [
+        10.75,
+        5.1,
+        13.3
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1.25,
+            3.25,
+            2.5,
+            4.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            3.25,
+            4.0,
+            4.5
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8.25,
+          5.1,
+          8.3
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "rear_fall",
+      "from": [
+        7.75,
+        7.013417161825449,
+        12.919397662556435
+      ],
+      "to": [
+        10.75,
+        7.013417161825449,
+        15.919397662556435
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.25,
+            3.25,
+            5.0,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            5.25,
+            3.25,
+            6.0,
+            4.0
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "x",
+        "origin": [
+          9.25,
+          7.013417161825449,
+          12.919397662556435
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "heart",
+      "from": [
+        7,
+        5,
+        7.9
+      ],
+      "to": [
+        9,
+        10,
+        8.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.25,
+            3.25,
+            6.75,
+            4.5
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            3.25,
+            7.25,
+            4.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            3.25,
+            8.0,
+            4.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            3.25,
+            8.5,
+            4.5
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            8.75,
+            3.25,
+            9.25,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            3.25,
+            10.0,
+            3.5
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          8,
+          5,
+          8.4
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "back_outer",
+      "from": [
+        1.6,
+        3.9,
+        8.6
+      ],
+      "to": [
+        8.6,
+        9.9,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            3.25,
+            12.0,
+            4.75
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            3.25,
+            14.0,
+            4.75
+          ],
+          "texture": "#skin"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8.25,
+          5.1,
+          8.6
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "name": "bulb_left",
+      "from": [
+        5.5,
+        0,
+        7
+      ],
+      "to": [
+        6.5,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            3.25,
+            14.5,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            14.75,
+            3.25,
+            15.0,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            3.25,
+            15.75,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.0,
+            0.25,
+            5.5
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "bulb_right",
+      "from": [
+        9.5,
+        0,
+        7
+      ],
+      "to": [
+        10.5,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            5.0,
+            0.75,
+            5.25
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            5.0,
+            1.5,
+            5.25
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            5.0,
+            2.0,
+            5.25
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            2.25,
+            5.0,
+            2.5,
+            5.5
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          1.551,
+          0,
+          2.3503
+        ],
+        "to": [
+          13.7418,
+          10.0021,
+          15.691
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
 }

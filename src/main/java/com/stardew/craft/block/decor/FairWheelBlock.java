@@ -1,27 +1,43 @@
 package com.stardew.craft.block.decor;
 
-import com.stardew.craft.festival.fair.FairWheelGameService;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.List;
 
 @SuppressWarnings("null")
-public class FairWheelBlock extends MapDecorStaticBlock {
+public class FairWheelBlock extends MapDecorStaticBlock implements net.minecraft.world.level.block.EntityBlock {
     public FairWheelBlock(Properties properties, String modelId) {
         super(properties, modelId, true);
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        // A client hit must belong to the block cell reported to the server.
+        return Shapes.join(super.getShape(state, level, pos, context), Shapes.block(), BooleanOp.AND);
+    }
+
+    @Override
+    public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == Part.MAIN ? new com.stardew.craft.blockentity.FairWheelBlockEntity(pos, state) : null;
+    }
+
+    @Override
+    public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(
+            Level level, BlockState state, net.minecraft.world.level.block.entity.BlockEntityType<T> type) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)
+                || type != com.stardew.craft.blockentity.ModBlockEntities.FAIR_WHEEL.get()) return null;
+        return (world, pos, block, machine) -> ((com.stardew.craft.blockentity.FairWheelBlockEntity)machine).tickSound(server);
     }
 
     @Override
@@ -49,57 +65,6 @@ public class FairWheelBlock extends MapDecorStaticBlock {
             }
             level.setBlock(extensionPos, state.setValue(PART, Part.EXTENSION), 3);
         }
-    }
-
-    @Override
-    protected ItemInteractionResult useItemOn(@Nonnull ItemStack stack, @Nonnull BlockState state, @Nonnull Level level,
-                                             @Nonnull BlockPos pos, @Nonnull Player player, @Nonnull InteractionHand hand,
-                                             @Nonnull BlockHitResult hit) {
-        BlockPos mainPos = mainPosForInteraction(level, pos, state);
-        if (mainPos == null && state.is(this)) {
-            mainPos = pos;
-        }
-        if (mainPos == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        }
-        if (level.isClientSide) {
-            return ItemInteractionResult.sidedSuccess(true);
-        }
-        if (player instanceof ServerPlayer serverPlayer) {
-            FairWheelGameService.open(serverPlayer);
-            return ItemInteractionResult.sidedSuccess(false);
-        }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-    }
-
-    @Override
-    protected InteractionResult useWithoutItem(@Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos,
-                                               @Nonnull Player player, @Nonnull BlockHitResult hit) {
-        BlockPos mainPos = mainPosForInteraction(level, pos, state);
-        if (mainPos == null && state.is(this)) {
-            mainPos = pos;
-        }
-        if (mainPos == null) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        if (player instanceof ServerPlayer serverPlayer) {
-            FairWheelGameService.open(serverPlayer);
-            return InteractionResult.CONSUME;
-        }
-        return InteractionResult.PASS;
-    }
-
-    @Nullable
-    private BlockPos mainPosForInteraction(Level level, BlockPos pos, BlockState state) {
-        BlockPos mainPos = state.getValue(PART) == Part.EXTENSION ? findMainPos(level, pos, state) : pos;
-        if (mainPos == null) {
-            return null;
-        }
-        BlockState mainState = level.getBlockState(mainPos);
-        return mainState.is(this) && mainState.getValue(PART) == Part.MAIN ? mainPos : null;
     }
 
     @Override

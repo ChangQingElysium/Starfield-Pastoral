@@ -27,7 +27,7 @@ public final class TownDoorVanillaVisibility {
 
     private TownDoorVanillaVisibility() {}
 
-    public static void discover(ClientLevel level, ViewArea viewArea, Camera camera, Frustum sourceFrustum,
+    public static void discover(ClientLevel level, ViewArea viewArea, LevelRenderer renderer, Camera camera, Frustum sourceFrustum,
                                 ObjectArrayList<SectionRenderDispatcher.RenderSection> result) {
         result.clear();
         QUEUE.clear();
@@ -37,7 +37,7 @@ public final class TownDoorVanillaVisibility {
         int cameraX = SectionPos.blockToSectionCoord(cameraBlock.getX());
         int cameraY = SectionPos.blockToSectionCoord(cameraBlock.getY());
         int cameraZ = SectionPos.blockToSectionCoord(cameraBlock.getZ());
-        int viewDistance = viewArea.getViewDistance();
+
         Frustum frustum = LevelRenderer.offsetFrustum(sourceFrustum);
         var position = camera.getPosition();
         frustum.prepare(position.x, position.y, position.z);
@@ -47,21 +47,25 @@ public final class TownDoorVanillaVisibility {
         // ever reaching the room, making an open doorway empty at medium viewing distances.
         SectionPos start = TownDoorRenderContext.discoveryOrigin();
         if (start == null) start = SectionPos.of(cameraBlock);
+        var terrain = CabinChunkRenderHooks.remoteView(level,viewArea,renderer,start);
+        int viewDistance = terrain.getViewDistance();
+        int centerX = terrain == viewArea ? cameraX : start.x();
+        int centerZ = terrain == viewArea ? cameraZ : start.z();
         enqueue(start.x(), start.y(), start.z());
         while (!QUEUE.isEmpty()) {
             long packed = QUEUE.dequeueLong();
             int sectionX = SectionPos.x(packed);
             int sectionY = SectionPos.y(packed);
             int sectionZ = SectionPos.z(packed);
-            if (Math.abs(sectionX - cameraX) > viewDistance
-                    || Math.abs(sectionY - cameraY) > viewDistance
-                    || Math.abs(sectionZ - cameraZ) > viewDistance
+            if (Math.abs(sectionX - centerX) > viewDistance
+                    || Math.abs(sectionY - cameraY) > viewArea.getViewDistance()
+                    || Math.abs(sectionZ - centerZ) > viewDistance
                     || sectionY < level.getMinSection() || sectionY >= level.getMaxSection()) continue;
 
             BlockPos origin = new BlockPos(SectionPos.sectionToBlockCoord(sectionX),
                     SectionPos.sectionToBlockCoord(sectionY), SectionPos.sectionToBlockCoord(sectionZ));
             SectionRenderDispatcher.RenderSection section =
-                    ((TownDoorViewAreaAccessor) viewArea).stardewcraft$getRenderSectionAt(origin);
+                    ((TownDoorViewAreaAccessor) terrain).stardewcraft$getRenderSectionAt(origin);
             if (section == null || !section.getOrigin().equals(origin)) continue;
             boolean startSection = sectionX == start.x() && sectionY == start.y() && sectionZ == start.z();
             if (!startSection && !frustum.isVisible(section.getBoundingBox())) continue;

@@ -85,6 +85,8 @@ public class StardewCraft {
         com.stardew.craft.api.v1.internal.network
                 .StardewNetworkCapabilityRegistry.bootstrap();
         com.stardew.craft.farm.FarmInstanceInitializer.bootstrap();
+        com.stardew.craft.cutscene.server.FarmArrivalScene.bootstrap();
+        com.stardew.craft.cutscene.server.ForestTownArrival.bootstrap();
         com.stardew.craft.farm.MeadowlandsStarterService.bootstrap();
         com.stardew.craft.greenhouse.GreenhouseBuildings.bootstrap();
 
@@ -105,11 +107,14 @@ public class StardewCraft {
         ModItems.ITEMS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         com.stardew.craft.farm.LegacyFarmSoilMigration.ATTACHMENTS.register(modEventBus);
+        com.stardew.craft.weather.ecology.GreenRainVegetation.ATTACHMENTS.register(modEventBus);
+        com.stardew.craft.festival.desert.CalicoEggExpiry.ATTACHMENTS.register(modEventBus);
         com.stardew.craft.templates.TemplateContent.register(modEventBus);
         ModFluids.FLUID_TYPES.register(modEventBus);
         ModFluids.FLUIDS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 		ModEntities.ENTITY_TYPES.register(modEventBus);
+        com.stardew.craft.gingerisland.CalderaTerrain.GENERATORS.register(modEventBus);
         com.stardew.craft.interior.TownDoorSystem.register(modEventBus);
 		ModSounds.SOUND_EVENTS.register(modEventBus);
 
@@ -151,6 +156,8 @@ public class StardewCraft {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(com.stardew.craft.gingerisland.QiGemShop::registerTransactions);
+        event.enqueueWork(com.stardew.craft.block.ModBlocks::registerPalmBuildingFlammability);
         event.enqueueWork(com.stardew.craft.event.MineMonsterSpawnHandler::ensureProfilesRegistered);
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");
@@ -212,6 +219,7 @@ public class StardewCraft {
         com.stardew.craft.interior.SunroomService.registerSeasonRule();
 
         var server = event.getServer();
+        com.stardew.craft.mining.GoldenWalnutData.migrateLegacyCoconutFarms(server);
         // 预烘焙 region 已在 level 加载前安装；这里只记录轻量版本状态，不再解析巨型 schematic。
         if (com.stardew.craft.dimension.StardewValleyPrebuiltRegionInstaller.hasInstalledPrebuilt(server)) {
             var stardewLevel = server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
@@ -242,6 +250,7 @@ public class StardewCraft {
                     com.stardew.craft.statue.UncertaintyStatueInstaller.get(stardewLevel).resetForMigration();
                     com.stardew.craft.specialorder.SpecialOrderBoardInstaller.get(stardewLevel).resetForMigration();
                     com.stardew.craft.fishing.server.BobberMachineInstaller.get(stardewLevel).resetForMigration();
+                    com.stardew.craft.interior.FishShopFurnishings.resetForPregen(stardewLevel);
                     LOGGER.info("[VALLEY_PREGEN] Pregen just installed — portal replacement done (startup path)");
                 }
             } else {

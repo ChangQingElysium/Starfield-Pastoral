@@ -1,5 +1,6 @@
 package com.stardew.craft.pet;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.floor.SurfaceFloorData;
@@ -99,7 +100,7 @@ public final class PetHomes {
                     floor.restore(level, support, new SurfaceFloorData.Cover(site.floor(), 0));
             }
             var block = switch (site.style()) { case "stone" -> ModBlocks.PET_BOWL_STONE.get(); case "hay" -> ModBlocks.PET_BOWL_HAY.get(); default -> ModBlocks.PET_BOWL_WOOD.get(); };
-            level.setBlock(position, block.defaultBlockState().setValue(PetBowlBlock.SEASON, com.stardew.craft.time.StardewTimeManager.get().getCurrentSeason()), 3);
+            level.setBlock(position, block.defaultBlockState().setValue(PetBowlBlock.SEASON, IslandClimate.seasonAt(level, position, com.stardew.craft.time.StardewTimeManager.get().getCurrentSeason())), 3);
         }
         if (position != null) { data.markPrepared(farm.getInstanceId()); data.markSquareBowlFloor(farm.getInstanceId()); }
     }

@@ -7,7 +7,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -26,13 +27,19 @@ public class TemporaryBlockCommand implements EventCommand {
     private final String blockId;
     private final BlockPos pos;
     private final Direction facing;
+    private final ResourceLocation replaces;
     private boolean done;
 
     public TemporaryBlockCommand(String id, String blockId, int x, int y, int z, Direction facing) {
+        this(id, blockId, x, y, z, facing, null);
+    }
+
+    public TemporaryBlockCommand(String id, String blockId, int x, int y, int z, Direction facing, String replaces) {
         this.id = id;
         this.blockId = blockId;
         this.pos = new BlockPos(x, y, z);
         this.facing = facing == null ? Direction.NORTH : facing;
+        this.replaces = replaces == null ? null : ResourceLocation.parse(replaces);
     }
 
     @Override
@@ -42,13 +49,16 @@ public class TemporaryBlockCommand implements EventCommand {
             done = true;
             return;
         }
-        if (!SAVED_BLOCKS.containsKey(id)) {
-            SAVED_BLOCKS.put(id, new SavedBlock(pos, level.getBlockState(pos)));
+        if (replaces != null && !replaces.equals(BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()))) {
+            done = true;
+            return;
         }
-        Block block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(blockId));
-        BlockState state = block.defaultBlockState();
+        BlockState state = EventCommandFactory.sceneBlockState(blockId);
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, facing);
+        }
+        if (!SAVED_BLOCKS.containsKey(id)) {
+            SAVED_BLOCKS.put(id, new SavedBlock(level, pos, level.getBlockState(pos), replaces == null ? null : state));
         }
         level.setBlock(pos, state, 3);
         done = true;
@@ -63,13 +73,44 @@ public class TemporaryBlockCommand implements EventCommand {
         return done;
     }
 
+    /** Use the existing door or hatch so its wood, hinge and facing match the room. */
+    static void showDoor(BlockPos lower, boolean open) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        boolean hatch = level.getBlockState(lower).getBlock() instanceof TrapDoorBlock;
+        for (var pos : hatch ? java.util.List.of(lower) : java.util.List.of(lower, lower.above())) {
+            String key = "scene_door/" + pos.asLong();
+            if (!open) {
+                restore(key);
+                continue;
+            }
+            var state = level.getBlockState(pos);
+            if (!hatch && !(state.getBlock() instanceof DoorBlock)) continue;
+            var opened = state.setValue(BlockStateProperties.OPEN, true);
+            SAVED_BLOCKS.putIfAbsent(key, new SavedBlock(level, pos, state, opened));
+            level.setBlock(pos, opened, 18);
+        }
+    }
+
+    static boolean placeInAir(ClientLevel level, BlockPos pos, BlockState state) {
+        var previous = level.getBlockState(pos);
+        if (!previous.isAir()) return false;
+        return showState(level, pos, state);
+    }
+
+    static boolean showState(ClientLevel level, BlockPos pos, BlockState state) {
+        SAVED_BLOCKS.putIfAbsent("scenery/" + pos.asLong(), new SavedBlock(level, pos, level.getBlockState(pos), state));
+        return level.setBlock(pos, state, 18);
+    }
+
     public static void restore(String id) {
         SavedBlock saved = SAVED_BLOCKS.remove(id);
         if (saved == null) {
             return;
         }
         ClientLevel level = Minecraft.getInstance().level;
-        if (level != null) {
+        if (level == saved.level() && level.hasChunkAt(saved.pos())
+                && (saved.replacement() == null || level.getBlockState(saved.pos()) == saved.replacement())) {
             level.setBlock(saved.pos(), saved.state(), 3);
         }
     }
@@ -80,6 +121,6 @@ public class TemporaryBlockCommand implements EventCommand {
         }
     }
 
-    private record SavedBlock(BlockPos pos, BlockState state) {
+    private record SavedBlock(ClientLevel level, BlockPos pos, BlockState state, BlockState replacement) {
     }
 }

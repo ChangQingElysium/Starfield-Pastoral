@@ -28,7 +28,11 @@ public final class LivestockEntity extends PathfinderMob implements AnimatedMode
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) { super.defineSynchedData(builder); builder.define(BABY, true); builder.define(EATING, false); builder.define(SPECIES, "white_chicken"); builder.define(SHEARED, false); }
     @Override public boolean isBaby() { return entityData.get(BABY); }
-    public void refresh(LivestockRecord record) { entityData.set(BABY, record.baby()); entityData.set(SPECIES, record.species().id()); entityData.set(SHEARED, record.produce().isEmpty()); refreshDimensions(); setCustomName(Component.literal(record.name())); }
+    public void refresh(LivestockRecord record) { setAppearance(record.species(), record.baby()); entityData.set(SHEARED, record.produce().isEmpty()); refreshDimensions(); setCustomName(Component.literal(record.name())); }
+    public void setAppearance(LivestockSpecies species, boolean baby) {
+        entityData.set(SPECIES, species.id());
+        entityData.set(BABY, baby);
+    }
     public LivestockSpecies species() { return LivestockSpecies.parse(entityData.get(SPECIES)); }
     public com.stardew.craft.entity.animal.CoopAnimalVariant asset() { return species() == LivestockSpecies.SHEEP && !isBaby() && entityData.get(SHEARED) ? com.stardew.craft.entity.animal.CoopAnimalVariant.SHEARED_SHEEP : species().asset(); }
     @Override public EntityDimensions getDefaultDimensions(Pose pose) {
@@ -49,7 +53,10 @@ public final class LivestockEntity extends PathfinderMob implements AnimatedMode
     @Override public void tick(){super.tick();brain.tick();}
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return ModelAnimation.loop(entityData.get(EATING) ? "eat" : moving ? "walk" : "idle");
+        if (entityData.get(EATING)) return ModelAnimation.loop("eat");
+        // Remote livestock can move by position interpolation with zero horizontal velocity.
+        boolean striding = moving || (onGround() && walkAnimation.speed(partialTick) > 0.04F);
+        return ModelAnimation.loop(striding ? "walk" : "idle");
     }
 
 }

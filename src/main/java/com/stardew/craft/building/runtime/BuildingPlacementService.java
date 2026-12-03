@@ -56,7 +56,8 @@ public final class BuildingPlacementService {
             else if(BuildingWorldData.get(level.getServer()).conflicting(level.dimension().location(),claim,moving==null?null:moving.id())!=null)failure="overlap";
             else if(!level.hasChunksAt(claim.min().below(),claim.maxInclusive()))failure="unloaded";
         }
-        if (self && FishPondPrefabs.isPond(familyId)) failure="prefab_only";
+        if (self && UtilityBuildings.prefabOnly(familyId)) failure="prefab_only";
+        if (moving == null && UtilityBuildings.newConstructionPaused(familyId)) failure="construction_paused";
         if (failure != null) return new Probe(failure, anchor, java.util.List.of(), claim, structure, manager, farm);
         if (self && moving == null && !level.getBlockState(anchor).canBeReplaced())
             return new Probe("manager_space", anchor, java.util.List.of(anchor), claim, structure, manager, farm);
@@ -171,6 +172,15 @@ public final class BuildingPlacementService {
             message(player, "permit"); return false;
         }
         if (data.hasActiveConstruction(probe.farm().getInstanceId())) { message(player, "robin_busy"); return false; }
+        if (UtilityBuildings.isCabin(familyId) && !data.canOrderCabin(probe.farm(), player.getUUID(),
+                com.stardew.craft.core.ModGameRules.getMaxFarmersPerFarm(level.getServer()), permit)) {
+            message(player, "permit");
+            return false;
+        }
+        if (UtilityBuildings.STABLE.equals(familyId) && !data.hasStableSlot(probe.farm(), permit)) {
+            message(player, "stable_limit");
+            return false;
+        }
         // Resolve every template block before consuming the blueprint or claiming space.
         try {
             for (var tier : PrefabDefinitions.get(familyId).tiers()) PrefabDefinitions.template(level, tier);
@@ -184,8 +194,16 @@ public final class BuildingPlacementService {
             message(player, "permit"); return false;
         }
         // The persisted order owns unfinished work too; a reload retries this exact site's projection.
-        try { scaffold(level, data.find(record.id())); }
-        catch (RuntimeException exception) { StardewCraft.LOGGER.error("Construction site {} awaits retry", record.id(), exception); }
+        try {
+            var placed = data.find(record.id());
+            if (data.order(record.id()).remainingDays() == 0) {
+                finish(level, placed);
+                return true;
+            }
+            scaffold(level, placed);
+        } catch (RuntimeException exception) {
+            StardewCraft.LOGGER.error("Construction site {} awaits retry", record.id(), exception);
+        }
         message(player, "started");
         return true;
     }
@@ -306,6 +324,10 @@ public final class BuildingPlacementService {
         // permanently UNCHECKED after a reload.
         data.assessResidence(record.id(), ready.revision(), 1);
         ready = data.find(record.id());
+        if (UtilityBuildings.isCabin(ready.family())) {
+            var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer()).getFarmByInstanceId(ready.farmId());
+            if (farm != null) data.assignCabins(farm,level.getServer());
+        }
         publishManager(level, ready);
         FishPondPrefabs.bind(level, ready);
         level.getEntitiesOfClass(RobinConstructionEntity.class, aabb(record.claim()), worker -> record.id().equals(worker.buildingId()))

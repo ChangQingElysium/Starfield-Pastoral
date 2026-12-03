@@ -1,5 +1,6 @@
 package com.stardew.craft.inventory;
 
+import com.stardew.craft.festival.desert.CalicoEggs;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,10 @@ public final class JunimoChestData extends SavedData {
     public NonNullList<ItemStack> items(UUID owner) {
         return inventories.computeIfAbsent(owner, ignored -> NonNullList.withSize(9, ItemStack.EMPTY));
     }
+    public void removeCalicoEggs() {
+        for (var items : inventories.values()) if (CalicoEggs.remove(items) > 0) setDirty();
+    }
+
     public boolean inUse(UUID owner, MinecraftServer server) {
         UUID viewer = viewers.get(owner);
         if (viewer == null) return false;

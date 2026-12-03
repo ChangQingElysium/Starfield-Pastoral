@@ -38,6 +38,7 @@ public final class HenchmanService {
     public static final AABB LOCKED_AREA = new AABB(39.0D, 44.0D, -257.0D, 68.0D, 59.0D, -234.0D);
     public static final Vec3 NORTH_EXIT = new Vec3(51.5D, 48.0D, -233.5D);
 
+    private static final String DEPARTURE = "henchman_returns_to_hut";
     private static final String GATE_ID = "witch_swamp_henchman";
     private static final ResourceLocation STRANGE_BUN_ID =
             ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "strange_bun");
@@ -96,6 +97,9 @@ public final class HenchmanService {
         }
         if (!data.hasMailFlag(INTRO_FLAG)) {
             data.addMailFlag(INTRO_FLAG);
+            var friendships = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(player.serverLevel());
+            friendships.getOrCreate(player.getUUID(), NPC_ID);
+            friendships.setDirty();
             QuestManager quests = QuestManager.of(player);
             if (quests != null && !quests.hasQuest(QUEST_ID) && !quests.isQuestCompleted(QUEST_ID)) {
                 quests.acceptQuest(QUEST_ID, player);
@@ -127,7 +131,10 @@ public final class HenchmanService {
     public static void onDialogueClosed(ServerPlayer player, String npcId) {
         if (NPC_ID.equalsIgnoreCase(npcId)
                 && PlayerDataManager.getPlayerData(player).hasMailFlag(MOVE_PENDING_FLAG)) {
-            finishMovingAside(player);
+            if (WitchArea.isInSwamp(player.blockPosition())
+                    && com.stardew.craft.cutscene.server.ServerCutsceneTracker.startEvent(player, DEPARTURE)) {
+                finishMovingAside(player);
+            }
         }
     }
 

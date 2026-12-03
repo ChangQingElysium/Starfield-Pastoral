@@ -12,7 +12,7 @@ import java.util.*;
 
 /** One manager session authorizes a concrete building revision, never client-supplied facility counts. */
 public final class BuildingLedgerService {
-    private record Session(UUID token, UUID building, long revision, long expires) {}
+    private record Session(UUID token, UUID building, long revision, UUID resident, long expires) {}
     private static final Map<UUID, Session> sessions = new HashMap<>();
     private BuildingLedgerService() {}
     public static void clear() { sessions.clear(); }
@@ -24,9 +24,19 @@ public final class BuildingLedgerService {
         boolean greenhouse = com.stardew.craft.greenhouse.GreenhouseBuildings.isGreenhouse(record.family());
         if (silo) { UtilityBuildings.refresh(level,record); record=data.find(record.id()); }
         else if (record.mode() == BuildingRecord.Mode.SELF_BUILT) { scan = BuildingResidence.refresh(level, record); record = data.find(record.id()); }
-        var session = new Session(UUID.randomUUID(), record.id(), record.revision(), player.server.getTickCount() + 6000L); sessions.put(player.getUUID(), session);
+        var session = new Session(UUID.randomUUID(), record.id(), record.revision(), data.cabinResident(record.id()), player.server.getTickCount() + 6000L); sessions.put(player.getUUID(), session);
         var tag = record.save(); if(reply!=null)tag.putUUID("ReplySession",reply); tag.putUUID("Session",session.token); tag.putString("Title",record.title().getString());
+        if (session.resident != null)
+            tag.putString("CabinResidentName", com.stardew.craft.player.PlayerDisplayName.get(player.server, session.resident));
         var order = data.order(record.id()); tag.putInt("Days",order == null ? 0 : order.remainingDays());
+        if (order != null && order.remainingDays() == 0 && record.phase() == BuildingRecord.Phase.UPGRADING && data.transfer(record.id()) == null) {
+            try { BuildingTransfer.upgrade(level, record); }
+            catch (BuildingTransfer.Collision collision) {
+                BuildingPlacementService.flashProblems(player, java.util.List.of(collision.pos));
+                com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable(
+                        "building.stardewcraft.work_collision", collision.pos.getX(), collision.pos.getY(), collision.pos.getZ()));
+            }
+        }
         if (scan != null) {
             tag.putBoolean("Loaded",scan.loaded()); tag.putInt("Eligible",scan.eligibleTier());
             tag.putIntArray("Counts",new int[]{scan.troughs()+scan.automaticTroughs(),scan.automaticTroughs(),scan.hoppers(),scan.incubators()});
@@ -50,6 +60,9 @@ public final class BuildingLedgerService {
                 tag.putBoolean("CanAccept",record.phase()==BuildingRecord.Phase.WAITING && column.valid());
             }
         }
+        if (UtilityBuildings.STABLE.equals(record.family())) {
+            com.stardew.craft.horse.StableHorses.get(player.server).describe(player.server,record.id(),tag);
+        }
         if (FishPondPrefabs.isPond(record.family())) {
             var pond = com.stardew.craft.fishpond.data.FishPondWorldData.get(level)
                     .findPondByManagerAnyOwner(level.dimension().location().toString(),record.manager()).orElse(null);
@@ -64,8 +77,8 @@ public final class BuildingLedgerService {
         tag.put("Animals",rows); tag.putInt("Capacity",record.phase()==BuildingRecord.Phase.WAITING || record.phase()==BuildingRecord.Phase.CONSTRUCTING ? 0 : LivestockHomes.capacity(level,record));
         tag.putBoolean("GreenhouseOnly", greenhouse);
         tag.putBoolean("CanMove",record.phase()==BuildingRecord.Phase.READY);
-        tag.putBoolean("CanDemolish",!greenhouse && (record.phase()==BuildingRecord.Phase.READY || record.phase()==BuildingRecord.Phase.WAITING));
-        tag.putBoolean("CanUpgrade",!greenhouse && record.mode()==BuildingRecord.Mode.PREFAB && record.phase()==BuildingRecord.Phase.READY && (record.phase()==BuildingRecord.Phase.WAITING || record.tier()<PrefabDefinitions.maxTier(record.family())));
+        tag.putBoolean("CanDemolish",!greenhouse && BuildingDemolition.cabinAllowsDemolition(player, record) && (record.phase()==BuildingRecord.Phase.READY || record.phase()==BuildingRecord.Phase.WAITING));
+        tag.putBoolean("CanUpgrade",!greenhouse && !UtilityBuildings.isCabin(record.family()) && record.mode()==BuildingRecord.Mode.PREFAB && record.phase()==BuildingRecord.Phase.READY && (record.phase()==BuildingRecord.Phase.WAITING || record.tier()<PrefabDefinitions.maxTier(record.family())));
         tag.putBoolean("Outdoors",livestock.outdoorsAllowed(record.id()));
         PacketDistributor.sendToPlayer(player,new BuildingLedgerPayload(tag));
     }
@@ -80,10 +93,15 @@ public final class BuildingLedgerService {
         var data=BuildingWorldData.get(player.server); var record=data.find(session.building);
         if(record==null || !record.dimension().equals(player.serverLevel().dimension().location()) || player.distanceToSqr(record.manager().getX()+.5,record.manager().getY()+.5,record.manager().getZ()+.5)>64
                 || !BuildingService.canManage(player,record) || !player.serverLevel().getBlockState(record.manager()).is(PrefabDefinitions.managerBlock(record.family()))) { BuildingPlacementService.message(player,"permission"); close(player,token); return; }
-        if(record.revision()!=session.revision || data.transfer(record.id())!=null || data.moveLift(record.id())!=null || BuildingRemovalJournal.get(player.server).contains(record.id())) { BuildingPlacementService.message(player,"work_stale"); open(player,record,token); return; }
+        if(record.revision()!=session.revision || !Objects.equals(session.resident,data.cabinResident(record.id())) || data.transfer(record.id())!=null || data.moveLift(record.id())!=null || BuildingRemovalJournal.get(player.server).contains(record.id())) { BuildingPlacementService.message(player,"work_stale"); open(player,record,token); return; }
         sessions.remove(player.getUUID());
         boolean ready=record.phase()==BuildingRecord.Phase.READY;
         boolean greenhouse=com.stardew.craft.greenhouse.GreenhouseBuildings.isGreenhouse(record.family());
+        if ((UtilityBuildings.STABLE.equals(record.family()) || UtilityBuildings.isCabin(record.family()))
+                && !Set.of("move","rename","demolish","refresh").contains(action)) {
+            open(player,record,token);
+            return;
+        }
         if(greenhouse && !action.equals("move") && !action.equals("refresh")) {
             BuildingPlacementService.message(player,"greenhouse_move_only");open(player,record,token);return;
         }

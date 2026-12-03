@@ -18,7 +18,7 @@ public final class NativeOnlyMineGameTests {
     @GameTest(templateNamespace="stardewcraft_bug",template="ring_utilities",timeoutTicks=20)
     public static void unfinishedSpeciesLeaveNoSubstituteAndOldEntitiesAreRejected(GameTestHelper h) {
         var level=h.getLevel();var pos=Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(8,2,8)));
-        for(String id:List.of("royal_serpent", "skeleton_mage")) {
+        for(String id:List.of("mutant_fly","mutant_grub")) {
             h.assertTrue(!MineMonsterSpawnHandler.isImplemented(id),"Unfinished species advertised: "+id);
             h.assertTrue(MineMonsterSpawnHandler.spawnConfiguredMonster(level,id,pos,0,20)==null,"Vanilla substitute survived: "+id);
         }

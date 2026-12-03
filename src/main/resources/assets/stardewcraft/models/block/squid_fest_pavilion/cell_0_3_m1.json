@@ -1,0 +1,74 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/squid_fest_pavilion",
+    "particle": "minecraft:block/blue_wool"
+  },
+  "elements": [
+    {
+      "name": "gable_back_1",
+      "from": [
+        1,
+        -4,
+        15.5
+      ],
+      "to": [
+        16,
+        18,
+        16.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.125,
+            3.90625,
+            2.59375,
+            4.59375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.625,
+            3.90625,
+            3.09375,
+            4.59375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.125,
+            3.90625,
+            3.15625,
+            4.59375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.1875,
+            3.90625,
+            3.65625,
+            3.9375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.6875,
+            3.90625,
+            4.15625,
+            3.9375
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

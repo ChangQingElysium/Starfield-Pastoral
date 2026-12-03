@@ -1,9 +1,7 @@
 {
-    "parent":  "minecraft:block/block",
-    "textures":  {
-                     "particle":  "stardewcraft:block/deco/misc/pierres_shop/3_1"
-                 },
-    "elements":  [
-
-                 ]
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/community_center/cc_bulletin_particle"
+  },
+  "elements": []
 }

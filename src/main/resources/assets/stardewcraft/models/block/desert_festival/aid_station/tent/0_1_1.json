@@ -1,0 +1,163 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "门帐幅13",
+      "from": [
+        0.0,
+        -4.13458112,
+        8.54236704
+      ],
+      "to": [
+        31.25,
+        25.67556473,
+        9.42236704
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.8125,
+            3.625,
+            14.78125,
+            4.5625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            0.96875,
+            5.78125,
+            1.9375,
+            6.71875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.90625,
+            4.8125,
+            5.875,
+            4.84375
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          15.625,
+          10.7704918,
+          8.98236704
+        ]
+      }
+    },
+    {
+      "name": "右门翼",
+      "from": [
+        11.4,
+        -10.0,
+        -3.0
+      ],
+      "to": [
+        12.2,
+        17.0,
+        18.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.28125,
+            6.75,
+            8.9375,
+            7.59375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            8.96875,
+            6.75,
+            9.625,
+            7.59375
+          ]
+        }
+      }
+    },
+    {
+      "name": "门廊篷",
+      "from": [
+        -10.5,
+        15.3,
+        6.2
+      ],
+      "to": [
+        12.5,
+        16.5,
+        18.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.65625,
+            6.75,
+            10.375,
+            6.78125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            10.40625,
+            6.75,
+            10.78125,
+            6.78125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            10.8125,
+            6.75,
+            11.53125,
+            6.78125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.5625,
+            6.75,
+            11.9375,
+            6.78125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            11.96875,
+            6.75,
+            12.6875,
+            7.125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.71875,
+            6.75,
+            13.4375,
+            7.125
+          ]
+        }
+      }
+    }
+  ]
+}

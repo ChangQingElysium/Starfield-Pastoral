@@ -397,7 +397,7 @@ public final class BuiltinQuestObjectiveTypes {
                     context.player().getUUID(), data.targetNpc());
             int gain = BookPowerEffects.applyFriendshipGain(
                     PlayerDataManager.getPlayerData(context.player()), data.friendship());
-            state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc()));
+            state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc(), state));
             manager.setDirty();
         }
 
@@ -467,7 +467,7 @@ public final class BuiltinQuestObjectiveTypes {
                     context.player().getUUID(), data.targetNpc());
             int gain = BookPowerEffects.applyFriendshipGain(
                     PlayerDataManager.getPlayerData(context.player()), data.friendship());
-            state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc()));
+            state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc(), state));
             manager.setDirty();
         }
 
@@ -550,7 +550,7 @@ public final class BuiltinQuestObjectiveTypes {
                         context.player().getUUID(), data.targetNpc());
                 int gain = BookPowerEffects.applyFriendshipGain(
                         PlayerDataManager.getPlayerData(context.player()), data.friendship());
-                state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc()));
+                state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(data.targetNpc(), state));
                 manager.setDirty();
             }
             QuestManager quests = QuestManager.of(context.player());
@@ -683,7 +683,7 @@ public final class BuiltinQuestObjectiveTypes {
                 var state = manager.getOrCreate(context.player().getUUID(), entry.getKey());
                 int gain = BookPowerEffects.applyFriendshipGain(
                         PlayerDataManager.getPlayerData(context.player()), data.friendship());
-                state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(entry.getKey()));
+                state.addPoints(gain, NpcInteractionService.getMaxFriendshipPointsFor(entry.getKey(), state));
             }
             manager.setDirty();
         }

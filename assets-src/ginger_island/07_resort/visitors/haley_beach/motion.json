@@ -1,0 +1,27 @@
+{
+  "intervalMin": 3.5,
+  "intervalMax": 6.9,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0.35,
+  "walkStride": 0.837872125,
+  "attentionRig": {
+    "hipHeight": 11.0,
+    "soleY": -0.35,
+    "toeDepth": 2.35,
+    "halfStance": 2.12,
+    "rightZ": 0.16,
+    "leftZ": -0.2,
+    "rightYaw": -4,
+    "leftYaw": 5,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "requiredClips": [
+    "animation.haley.idle",
+    "animation.haley.blink",
+    "animation.haley.walk"
+  ]
+}

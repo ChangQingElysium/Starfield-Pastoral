@@ -1,5 +1,16 @@
 [
   {
+    "id": "WillyTropicalFish",
+    "text": "stardewcraft.mail.WillyTropicalFish",
+    "background": 0,
+    "attachedItems": [
+      {
+        "id": "stardewcraft:deluxe_fish_tank",
+        "count": 1
+      }
+    ]
+  },
+  {
     "id": "georgeGifts",
     "text": "stardewcraft.mail.georgeGifts",
     "background": 0,
@@ -25,6 +36,7 @@
   {
     "id": "ClintReward2",
     "text": "stardewcraft.mail.ClintReward2",
+    "choose_one_attachment": true,
     "background": 0,
     "attachedItems": [
       {
@@ -101,7 +113,13 @@
   {
     "id": "emilyStones",
     "text": "stardewcraft.mail.emilyStones",
-    "background": 0
+    "background": 0,
+    "attachedItems": [
+      {
+        "id": "stardewcraft:sewing_machine",
+        "count": 1
+      }
+    ]
   },
   {
     "id": "guntherBones",

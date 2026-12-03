@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/fence_inventory",
+  "textures": {
+    "texture": "stardewcraft:block/wood/palm_planks",
+    "particle": "stardewcraft:block/wood/palm_planks"
+  }
+}

@@ -17,7 +17,8 @@ import java.util.List;
 @SuppressWarnings("null")
 public record OpenObjectDialoguePayload(
         List<Component> messages,
-        String afterCloseItemId
+        String afterCloseItemId,
+        boolean instantText
 ) implements CustomPacketPayload {
     public static final Type<OpenObjectDialoguePayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "open_object_dialogue"));
@@ -29,6 +30,7 @@ public record OpenObjectDialoguePayload(
                     ComponentSerialization.TRUSTED_STREAM_CODEC.encode(buf, message);
                 }
                 buf.writeUtf(payload.afterCloseItemId(), 256);
+                if (payload.instantText()) buf.writeBoolean(true);
             },
             buf -> {
                 int count = buf.readVarInt();
@@ -37,8 +39,12 @@ public record OpenObjectDialoguePayload(
                     messages.add(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(buf));
                 }
                 return new OpenObjectDialoguePayload(
-                        messages, buf.readUtf(256));
+                        messages, buf.readUtf(256), buf.isReadable() && buf.readBoolean());
             });
+
+    public OpenObjectDialoguePayload(List<Component> messages, String afterCloseItemId) {
+        this(messages, afterCloseItemId, false);
+    }
 
     public OpenObjectDialoguePayload(List<Component> messages) {
         this(messages, "");
@@ -68,7 +74,7 @@ public record OpenObjectDialoguePayload(
             return;
         }
         var screen = new com.stardew.craft.client.gui.common
-                .StardewObjectDialogueScreen(payload.messages());
+                .StardewObjectDialogueScreen(payload.messages(), payload.instantText());
         String afterItemId = payload.afterCloseItemId();
         if (afterItemId != null && !afterItemId.isEmpty()) {
             screen.withAfterClose(() -> {

@@ -1,0 +1,250 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    64,
+    32
+  ],
+  "textures": {
+    "0": "stardewcraft:block/decor/common/pirate_flag",
+    "particle": "stardewcraft:block/decor/common/pirate_flag_particle"
+  },
+  "elements": [
+    {
+      "name": "left loose hem",
+      "from": [
+        0,
+        5,
+        15.35
+      ],
+      "to": [
+        5,
+        28,
+        15.35
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          5,
+          28,
+          15.35
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            1.25,
+            11.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.75,
+            0,
+            16,
+            11.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "hanging cloth",
+      "from": [
+        5,
+        5,
+        15.35
+      ],
+      "to": [
+        28,
+        28,
+        15.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.25,
+            0,
+            7,
+            11.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9,
+            0,
+            14.75,
+            11.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "right folded hem",
+      "from": [
+        28,
+        5,
+        15.35
+      ],
+      "to": [
+        32,
+        28,
+        15.35
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          28,
+          28,
+          15.35
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            0,
+            8,
+            11.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            9,
+            11.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        -20,
+        0
+      ],
+      "translation": [
+        -1.7,
+        4.62,
+        -3.93
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        65,
+        -20,
+        0
+      ],
+      "translation": [
+        3.42,
+        2.93,
+        -3.14
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        160,
+        0
+      ],
+      "translation": [
+        -1.0,
+        2.0,
+        1.4
+      ],
+      "scale": [
+        0.195,
+        0.195,
+        0.195
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        8,
+        160,
+        0
+      ],
+      "translation": [
+        -3.7,
+        2.05,
+        1.4
+      ],
+      "scale": [
+        0.195,
+        0.195,
+        0.195
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        3.04,
+        1.7,
+        2.8
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        4.4,
+        -4.675,
+        4
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "fixed": {
+      "translation": [
+        -3.84,
+        -4.08,
+        -3.53
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "gui_light": "front"
+}

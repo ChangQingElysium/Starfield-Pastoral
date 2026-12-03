@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/round_tables/pub_table/1_dyed",
+  "textures": {
+    "art": "stardewcraft:block/round_tables/luxury_table/wood_dyed",
+    "particle": "stardewcraft:block/round_tables/luxury_table/particle_dyed"
+  }
+}

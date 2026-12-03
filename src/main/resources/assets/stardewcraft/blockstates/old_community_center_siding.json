@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/old_community_center_siding",
+        "y": 0
+      },
+      {
+        "model": "stardewcraft:block/old_community_center_siding",
+        "y": 90
+      },
+      {
+        "model": "stardewcraft:block/old_community_center_siding",
+        "y": 180
+      },
+      {
+        "model": "stardewcraft:block/old_community_center_siding",
+        "y": 270
+      }
+    ]
+  }
+}

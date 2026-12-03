@@ -1,0 +1,116 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "bedding": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/bedding0"
+      }
+    },
+    {
+      "when": {
+        "bedding": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/bedding1"
+      }
+    },
+    {
+      "when": {
+        "bedding": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/bedding2"
+      }
+    },
+    {
+      "when": {
+        "bedding": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/bedding3"
+      }
+    },
+    {
+      "when": {
+        "barrier": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/rail",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "barrier": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/rail",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "barrier": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/rail",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "barrier": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/rail",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "barrier": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/corner",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "barrier": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/corner",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "barrier": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/corner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "barrier": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/animal_pen/corner",
+        "y": 270
+      }
+    }
+  ]
+}

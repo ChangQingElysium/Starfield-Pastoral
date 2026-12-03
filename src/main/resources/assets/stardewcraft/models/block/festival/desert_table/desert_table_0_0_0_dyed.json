@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/festival/desert_table/desert_table_0_0_0",
+  "textures": {
+    "board": "stardewcraft:block/festival/desert_table/desert_table_board"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "animation": {
+    "width": 128,
+    "height": 128,
+    "interpolate": true,
+    "frames": [
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 1,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 0,
+        "time": 2
+      },
+      {
+        "index": 1,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      },
+      {
+        "index": 2,
+        "time": 2
+      }
+    ]
+  }
+}

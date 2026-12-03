@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 @SuppressWarnings({"null", "removal"})
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class NativeGhostRenderer extends EntityRenderer<MineGhostEntity> {
-    private static final String[] VARIANTS = {"ghost","carbon_ghost"};
+    private static final String[] VARIANTS = {"ghost","carbon_ghost","putrid_ghost"};
     private static volatile java.util.Map<String, NativeNpcModel> loaded = java.util.Map.of();
     private NativeNpcModel posedModel;
     private final java.util.Map<MineGhostEntity,NativeGhostPlayback> motions=new java.util.WeakHashMap<>();
@@ -37,6 +37,8 @@ public final class NativeGhostRenderer extends EntityRenderer<MineGhostEntity> {
     public NativeGhostRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = .28F; }
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.GHOST.get(), NativeGhostRenderer::new);
+        event.registerEntityRenderer(ModEntities.PUTRID_GHOST.get(), NativeGhostRenderer::new);
+        event.registerEntityRenderer(ModEntities.PUTRID_SPIT.get(), NativePutridSpitRenderer::new);
         event.registerEntityRenderer(ModEntities.CARBON_GHOST.get(), NativeGhostRenderer::new);
     }
     @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
@@ -67,7 +69,10 @@ public final class NativeGhostRenderer extends EntityRenderer<MineGhostEntity> {
                 finite(quad.normal(), 3);
                 for (var v : quad.vertices()) finite(v, 5);
             }
-            for (String suffix : new String[]{"hover","hit","death"}) {
+            String[] required = variant.equals("putrid_ghost")
+                    ? new String[]{"hover","hit","death","windup","rush","spit","recover"}
+                    : new String[]{"hover","hit","death"};
+            for (String suffix : required) {
                 var clip = model.clips().get("animation.ghost." + suffix);
                 if (clip == null || !Double.isFinite(clip.length()) || clip.length() <= 0) throw new IllegalArgumentException("Missing/invalid " + suffix);
                 for (var track : clip.tracks()) {
@@ -84,6 +89,7 @@ public final class NativeGhostRenderer extends EntityRenderer<MineGhostEntity> {
                 }
             }
             resources.getResourceOrThrow(texture);
+            if (variant.equals("putrid_ghost")) resources.getResourceOrThrow(NativePutridSpitRenderer.TEXTURE);
             return model;
         } catch (Exception ex) {
             // A broken resource pack must be diagnosable, not a silently invisible monster.
@@ -98,24 +104,30 @@ public final class NativeGhostRenderer extends EntityRenderer<MineGhostEntity> {
     private static ResourceLocation texture(String variant) {
         return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/entity/monster_native/" + variant + ".png");
     }
-    @Override public ResourceLocation getTextureLocation(MineGhostEntity entity) { return texture(entity.carbon()?"carbon_ghost":"ghost"); }
+    @Override public ResourceLocation getTextureLocation(MineGhostEntity entity) { return texture(entity.variantId()); }
     @Override public void render(MineGhostEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
-        var model = loaded.get(entity.carbon()?"carbon_ghost":"ghost");
+        var model = loaded.get(entity.variantId());
         if (model == null || entity.isInvisible() || entity.deathTime+partialTick>=8) return;
         if (posedModel != model) { posedModel=model;motions.clear(); }
         var motion=motions.computeIfAbsent(entity,e->new NativeGhostPlayback(model));
         motion.sample((entity.level().getGameTime()+(double)partialTick)/20.,entity.slowed(),entity.hitTime(partialTick),
-                entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
+                entity.deathTime>0?(entity.deathTime+partialTick)/20.:0,
+                entity.putrid() ? entity.phase() : 0, entity.actionSequence(), entity.animationTime(partialTick));
         var matrices=motion.pose().matrices();
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(partialTick,entity.yRotO,entity.getYRot())));
         float scale=entity.getScale()/16;
         stack.scale(scale,scale,scale);
         int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
-        var consumer=buffers.getBuffer(entity.carbon()?NativeGhostRenderTypes.CARBON:NativeGhostRenderTypes.NORMAL);
+        var renderType = entity.putrid() ? NativeGhostRenderTypes.PUTRID
+                : entity.carbon() ? NativeGhostRenderTypes.CARBON : NativeGhostRenderTypes.NORMAL;
+        var consumer=buffers.getBuffer(renderType);
         int alpha=entity.deathTime>0?Math.round(255*(1-(entity.deathTime+partialTick)/8)):255;
-        light=net.minecraft.client.renderer.LightTexture.pack(Math.max(10,net.minecraft.client.renderer.LightTexture.block(light)),net.minecraft.client.renderer.LightTexture.sky(light));
+        int minimumBlockLight = entity.putrid() ? 14 : 10;
+        light = net.minecraft.client.renderer.LightTexture.pack(
+                Math.max(minimumBlockLight, net.minecraft.client.renderer.LightTexture.block(light)),
+                net.minecraft.client.renderer.LightTexture.sky(light));
         for(var quad:model.quads()){
             normal.set(quad.normal());matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
             for(var v:quad.vertices()){

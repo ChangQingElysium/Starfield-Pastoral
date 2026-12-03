@@ -1,0 +1,27 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.8182935625,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.0,
+    "halfStance": 2.14,
+    "rightZ": 0.12,
+    "leftZ": -0.24,
+    "rightYaw": -3,
+    "leftYaw": 5,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "requiredClips": [
+    "animation.shane.idle",
+    "animation.shane.blink",
+    "animation.shane.walk"
+  ]
+}

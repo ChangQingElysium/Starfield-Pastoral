@@ -22,7 +22,8 @@
     },
     {
       "type": "mail",
-      "mail": "DemetriusReward"
+      "mail": "DemetriusReward",
+      "farm_mail": true
     }
   ],
   "random_elements": [

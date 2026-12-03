@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:patio_motorcycle",
+    "stardewcraft:spouse_patio_pot",
     "stardewcraft:mine_barrier",
     "stardewcraft:mine_exit",
     "stardewcraft:mine_ladder"

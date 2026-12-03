@@ -107,6 +107,17 @@ public record CarpenterPurchasePayload(
                 fail(player, payload.blueprintIndex(), payload.requestId());
                 return;
             }
+            if (blueprintId.getPath().startsWith("restyle/") && builder.equals(com.stardew.craft.api.v1.building.StardewBuildingBuilders.ROBIN)) {
+                var finish = com.stardew.craft.building.runtime.CabinAppearance.choices(player).stream()
+                        .filter(option -> option.id().equals(blueprintId)).findFirst().orElse(null);
+                if (finish == null || !finish.apply(player)) {
+                    fail(player,payload.blueprintIndex(),payload.requestId(),"stardewcraft.robin.cabin.restyle_blocked");
+                } else {
+                    sendResult(player,true,PlayerStardewDataAPI.getMoney(player),"",payload.blueprintIndex(),payload.requestId());
+                    BuildingCatalogService.open(player,builder);
+                }
+                return;
+            }
             StardewBuildingBlueprint blueprint =
                     BuildingBlueprintRegistry.find(blueprintId)
                             .orElse(null);

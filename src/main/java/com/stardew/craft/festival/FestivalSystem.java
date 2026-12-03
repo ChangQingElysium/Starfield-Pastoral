@@ -10,6 +10,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class FestivalSystem {
@@ -21,6 +22,12 @@ public final class FestivalSystem {
         event.addListener(new FestivalRegistry.ReloadListener());
         event.addListener(
                 new FestivalMapOverlayRegistry.ReloadListener());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        ActiveFestivalConfirmState.clearServerPrompts();
+        EggFestivalService.onServerStopped();
     }
 
     @SubscribeEvent(priority = EventPriority.HIGH)
@@ -42,6 +49,7 @@ public final class FestivalSystem {
             return;
         }
         FestivalMapOverlayManager.tick(level);
+        NightMarketBoatUpgrades.tick(level);
         FestivalService.advancePreparingSessions(level);
         FestivalService.tickPassiveFestivals(level);
         ActiveFestivalHandlers.tickAll(level);

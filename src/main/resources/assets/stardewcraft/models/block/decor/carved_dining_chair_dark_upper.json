@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/carved_dining_chair_upper",
+  "textures": {
+    "0": "stardewcraft:block/decor/carved_dining_chair_dark",
+    "particle": "stardewcraft:block/decor/carved_dining_chair_dark_particle"
+  }
+}

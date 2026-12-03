@@ -34,20 +34,31 @@ public class StarPlaqueBlockEntity extends BlockEntity {
      * Junimo 正在搬运星星时, serverTick 不自动同步, 等 Junimo 放完再更新。
      * 值为游戏 tick 时间戳, 在此之前不做自动同步。
      */
-    private static long placementSuppressUntil = Long.MIN_VALUE;
+    private static final java.util.Map<net.minecraft.server.MinecraftServer, java.util.Map<java.util.UUID, Long>> placementSuppressUntil = new java.util.WeakHashMap<>();
 
     /** 标记: Junimo 已出发, 暂停 serverTick 自动同步 */
-    public static void suppressSyncUntil(long gameTimeTick) {
-        placementSuppressUntil = gameTimeTick;
+    public static void suppressSyncUntil(net.minecraft.server.level.ServerLevel level, java.util.UUID owner, long gameTimeTick) {
+        placementSuppressUntil.computeIfAbsent(level.getServer(), server -> new java.util.HashMap<>())
+                .put(owner == null ? new java.util.UUID(0L, 0L) : owner, gameTimeTick);
     }
 
     /** 清除抑制, 恢复 serverTick 自动同步 */
-    public static void clearSyncSuppression() {
-        placementSuppressUntil = Long.MIN_VALUE;
+    public static void clearSyncSuppression(net.minecraft.server.level.ServerLevel level, java.util.UUID owner) {
+        var pending = placementSuppressUntil.get(level.getServer());
+        if (pending != null) pending.remove(owner == null ? new java.util.UUID(0L, 0L) : owner);
     }
 
     public StarPlaqueBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.STAR_PLAQUE.get(), pos, state);
+        this(ModBlockEntities.STAR_PLAQUE.get(), pos, state);
+    }
+
+    protected StarPlaqueBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    protected @Nullable java.util.UUID progressOwner(net.minecraft.server.level.ServerLevel level) {
+        java.util.UUID owner = com.stardew.craft.interior.PlayerInteriorAllocator.get(level).findCCOwner(worldPosition);
+        return owner == null ? new java.util.UUID(0L, 0L) : owner;
     }
 
     public int getNumberOfStars() {
@@ -69,18 +80,22 @@ public class StarPlaqueBlockEntity extends BlockEntity {
         be.syncTimer++;
         if (be.syncTimer >= SYNC_INTERVAL) {
             be.syncTimer = 0;
-            // Junimo 搬运中不自动同步, 等放完星再更新
-            if (level.getGameTime() < placementSuppressUntil) return;
             CommunityCenterSavedData data = CommunityCenterSavedData.get();
             // 找到这个 StarPlaque 所在的 CC 属于哪个玩家
             java.util.UUID owner = null;
             if (level instanceof net.minecraft.server.level.ServerLevel sl) {
-                owner = com.stardew.craft.interior.PlayerInteriorAllocator.get(sl).findCCOwner(pos);
+                owner = be.progressOwner(sl);
             }
-            if (owner == null) owner = new java.util.UUID(0L, 0L);
+            // Only the center whose Junimo is carrying a star waits for the placement animation.
+            var pending = placementSuppressUntil.get(level.getServer());
+            Long suppressedUntil = owner == null || pending == null ? null : pending.get(owner);
+            if (suppressedUntil != null) {
+                if (level.getGameTime() < suppressedUntil) return;
+                pending.remove(owner);
+            }
             int completed = 0;
             for (int i = 0; i <= 5; i++) {
-                if (data.isAreaComplete(owner, i)) completed++;
+                if (owner != null && data.isAreaComplete(owner, i)) completed++;
             }
             be.setNumberOfStars(completed);
         }
@@ -97,7 +112,7 @@ public class StarPlaqueBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider provider) {
         super.loadAdditional(tag, provider);
-        numberOfStars = tag.getInt(TAG_STARS);
+        numberOfStars = Math.max(0, Math.min(6, tag.getInt(TAG_STARS)));
     }
 
     // ── Client sync ──

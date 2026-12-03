@@ -1,0 +1,123 @@
+{
+  "parent": "stardewcraft:block/wall_panels/flower_log_panel",
+  "textures": {
+    "particle": "stardewcraft:block/wall_panels/flower_log_panel_particle"
+  },
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wall_panels/flower_log_panel",
+    "display": {
+      "firstperson_lefthand": {
+        "rotation": [
+          10,
+          210,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          2
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          10,
+          150,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          2
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          10,
+          210,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          2
+        ],
+        "scale": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          10,
+          150,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          2
+        ],
+        "scale": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.55,
+          0.55,
+          0.55
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.95,
+          0.95,
+          0.95
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/flower_log_panel"
+      }
+    }
+  }
+}

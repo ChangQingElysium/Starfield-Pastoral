@@ -1,0 +1,19 @@
+{
+  "legacy_id": "QiChallenge4",
+  "requester": "qi",
+  "qi_challenge": true,
+  "duration": "month",
+  "repeatable": true,
+  "required_tags": [
+    "!dropbox_QiChallengeBox"
+  ],
+  "title": "ginger.qi.donation.shards_title",
+  "text": "ginger.qi.donation.shards_description",
+  "objectives": [
+    {"type": "collect", "required_count": 4, "text": "ginger.qi.donation.collect_shards", "accepted_tags": "item_prismatic_shard"},
+    {"type": "donate", "required_count": 4, "text": "ginger.qi.donation.deliver_shards", "accepted_tags": "item_prismatic_shard", "drop_box": "QiChallengeBox"}
+  ],
+  "rewards": [
+    { "type": "gems", "amount": 40 }
+  ]
+}

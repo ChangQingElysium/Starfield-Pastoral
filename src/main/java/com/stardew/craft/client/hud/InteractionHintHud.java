@@ -1,7 +1,8 @@
 package com.stardew.craft.client.hud;
 
 import com.stardew.craft.Config;
-import net.minecraft.ChatFormatting;
+import com.stardew.craft.client.font.StardewFonts;
+import com.stardew.craft.client.gui.common.sdv.SdvHoverText;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,12 +12,13 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
 
-/** Shared screen-space presentation for nearby world interaction hints. */
+/**
+ * Shared screen-space presentation for nearby world interaction hints, drawn as the original
+ * IClickableMenu.drawHoverText box so it reads on any background. The hint's accent colour inks the action.
+ */
 public final class InteractionHintHud {
     private static final int MAX_TEXT_WIDTH = 220;
     private static final int SCREEN_MARGIN = 8;
-    private static final int HORIZONTAL_PADDING = 7;
-    private static final int VERTICAL_PADDING = 4;
     private static final int LINE_GAP = 1;
 
     private InteractionHintHud() {
@@ -36,28 +38,26 @@ public final class InteractionHintHud {
         if (Minecraft.getInstance().screen instanceof StardewHudLayoutEditorScreen) {
             return;
         }
-
-        int maxTextWidth = Math.min(MAX_TEXT_WIDTH,
-                Config.HudElement.INTERACTION_HINT.baseWidth() - HORIZONTAL_PADDING * 2);
+        int baseWidth = Config.HudElement.INTERACTION_HINT.baseWidth();
+        int maxTextWidth = Math.min(MAX_TEXT_WIDTH, baseWidth - SdvHoverText.PAD * 2 - 1);
         if (maxTextWidth <= 0) {
             return;
         }
+        alpha = Math.min(1.0F, alpha);
 
-        MutableComponent label = action.copy().withStyle(ChatFormatting.WHITE);
+        int accent = 0xFF000000 | SdvHoverText.paperRgb(accentRgb);
+        MutableComponent label = action.copy().withStyle(style -> style.withColor(accent & 0xFFFFFF));
         if (!destination.getString().isBlank()) {
-            label.append(Component.literal(" · ").withStyle(ChatFormatting.GRAY));
-            label.append(destination.copy().withStyle(ChatFormatting.WHITE));
+            label.append(Component.literal(" · "));
+            label.append(destination.copy());
         }
         List<FormattedCharSequence> lines = font.split(label, maxTextWidth);
 
-        int contentWidth = widest(font, lines);
-        int panelWidth = Math.min(Config.HudElement.INTERACTION_HINT.baseWidth(),
-                contentWidth + HORIZONTAL_PADDING * 2);
-        int lineStep = font.lineHeight + LINE_GAP;
+        int lineStep = StardewFonts.lineHeight(font) + LINE_GAP;
         int contentHeight = lines.size() * lineStep - LINE_GAP;
-        int panelHeight = VERTICAL_PADDING * 2 + Math.max(font.lineHeight, contentHeight);
-
-        int x = (Config.HudElement.INTERACTION_HINT.baseWidth() - panelWidth) / 2;
+        int panelWidth = Math.min(baseWidth, SdvHoverText.width(font, lines) + SdvHoverText.PAD * 2 + 1);
+        int panelHeight = Math.max(15, SdvHoverText.TEXT_TOP + contentHeight + SdvHoverText.PAD - 1);
+        int x = (baseWidth - panelWidth) / 2;
         int y = (Config.HudElement.INTERACTION_HINT.baseHeight() - panelHeight) / 2;
 
         StardewHudLayout.Placement placement = StardewHudLayout.current(
@@ -65,36 +65,12 @@ public final class InteractionHintHud {
         graphics.pose().pushPose();
         graphics.pose().translate(placement.x(), placement.y(), 0.0F);
         graphics.pose().scale(placement.scale(), placement.scale(), 1.0F);
-
-        int alphaByte = Math.max(0, Math.min(255, Math.round(alpha * 255.0F)));
-        int borderAlpha = Math.round(Math.min(1.0F, alpha) * 0.9F * 255.0F);
-        int borderColor = (borderAlpha << 24) | (accentRgb & 0xFFFFFF);
-        int fillAlpha = Math.round(Math.min(1.0F, alpha) * 0.18F * 255.0F);
-        int fillColor = (fillAlpha << 24) | (accentRgb & 0xFFFFFF);
-        graphics.fill(x + 1, y + 1, x + panelWidth - 1, y + panelHeight - 1, fillColor);
-        graphics.fill(x, y, x + panelWidth, y + 1, borderColor);
-        graphics.fill(x, y + panelHeight - 1, x + panelWidth, y + panelHeight, borderColor);
-        graphics.fill(x, y + 1, x + 1, y + panelHeight - 1, borderColor);
-        graphics.fill(x + panelWidth - 1, y + 1, x + panelWidth, y + panelHeight - 1, borderColor);
-
-        int textX = x + HORIZONTAL_PADDING;
-        int textY = y + VERTICAL_PADDING;
-        int textColor = (alphaByte << 24) | 0xFFFFFF;
+        SdvHoverText.box(graphics, x, y, panelWidth, panelHeight, true, alpha);
+        int textY = y + SdvHoverText.TEXT_TOP;
         for (FormattedCharSequence line : lines) {
-            graphics.drawString(font, line, textX, textY, textColor, false);
+            SdvHoverText.text(graphics, font, line, x + SdvHoverText.PAD, textY, alpha);
             textY += lineStep;
         }
         graphics.pose().popPose();
-    }
-
-    @SafeVarargs
-    private static int widest(Font font, List<FormattedCharSequence>... lineGroups) {
-        int width = 0;
-        for (List<FormattedCharSequence> lines : lineGroups) {
-            for (FormattedCharSequence line : lines) {
-                width = Math.max(width, font.width(line));
-            }
-        }
-        return width;
     }
 }

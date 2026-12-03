@@ -311,11 +311,11 @@
       "minFishSize": 50,
       "maxFishSize": 50,
       "minFishingLevel": 10,
-      "weather": "rainy",
+      "weather": "any",
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 5,
@@ -324,8 +324,8 @@
         "#stardewcraft:is_mountain_lake"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "spawnRate": 0.0,
       "curiosityLureBuff": 0.1,
       "canBeInherited": false,
@@ -334,7 +334,9 @@
         "summer",
         "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 4,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "green_algae",

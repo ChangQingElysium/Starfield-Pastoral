@@ -1,0 +1,185 @@
+{
+ "meta": {
+  "format_version": "4.10",
+  "model_format": "java_block",
+  "box_uv": false
+ },
+ "name": "concert_sign",
+ "resolution": {
+  "width": 128,
+  "height": 128
+ },
+ "elements": [
+  {
+   "name": "timber frame",
+   "from": [
+    0,
+    3,
+    0
+   ],
+   "to": [
+    30,
+    22,
+    2
+   ],
+   "box_uv": false,
+   "origin": [
+    8,
+    0,
+    8
+   ],
+   "uuid": "b86cb395-13eb-5f11-9397-76db1ea68151",
+   "type": "cube",
+   "faces": {
+    "north": {
+     "texture": 0,
+     "uv": [
+      0,
+      0,
+      30,
+      19
+     ]
+    },
+    "east": {
+     "texture": 0,
+     "uv": [
+      31,
+      0,
+      33,
+      19
+     ]
+    },
+    "south": {
+     "texture": 0,
+     "uv": [
+      34,
+      0,
+      64,
+      19
+     ]
+    },
+    "west": {
+     "texture": 0,
+     "uv": [
+      65,
+      0,
+      67,
+      19
+     ]
+    },
+    "up": {
+     "texture": 0,
+     "uv": [
+      68,
+      0,
+      98,
+      2
+     ]
+    },
+    "down": {
+     "texture": 0,
+     "uv": [
+      0,
+      20,
+      30,
+      22
+     ]
+    }
+   }
+  },
+  {
+   "name": "painted venue sign",
+   "from": [
+    1,
+    4,
+    2
+   ],
+   "to": [
+    29,
+    21,
+    2.5
+   ],
+   "box_uv": false,
+   "origin": [
+    8,
+    0,
+    8
+   ],
+   "uuid": "b8524af3-0b22-5516-afaf-e43d088d03e1",
+   "type": "cube",
+   "faces": {
+    "north": {
+     "texture": 0,
+     "uv": [
+      31,
+      20,
+      59,
+      37
+     ]
+    },
+    "east": {
+     "texture": 0,
+     "uv": [
+      60,
+      20,
+      61,
+      37
+     ]
+    },
+    "south": {
+     "texture": 0,
+     "uv": [
+      62,
+      20,
+      90,
+      37
+     ]
+    },
+    "west": {
+     "texture": 0,
+     "uv": [
+      91,
+      20,
+      92,
+      37
+     ]
+    },
+    "up": {
+     "texture": 0,
+     "uv": [
+      93,
+      20,
+      121,
+      21
+     ]
+    },
+    "down": {
+     "texture": 0,
+     "uv": [
+      0,
+      38,
+      28,
+      39
+     ]
+    }
+   }
+  }
+ ],
+ "outliner": [
+  "b86cb395-13eb-5f11-9397-76db1ea68151",
+  "b8524af3-0b22-5516-afaf-e43d088d03e1"
+ ],
+ "textures": [
+  {
+   "name": "concert_sign.png",
+   "id": "0",
+   "uuid": "af9c5cc2-b5f3-5963-aaa3-3021de12d1b2",
+   "width": 128,
+   "height": 128,
+   "uv_width": 128,
+   "uv_height": 128,
+   "internal": true,
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAEgUlEQVR4nO3aS4jUSBjA8fQQVsdRRHyAInvwIOJF1tveXBHUg4J48iK4CutlLiKC6M0VQcTLXFzwhRfxIAMjuq4OKoLoaWQvMuxBUIbxjQzz6Bn3oHzRastKKpNOuidVnf8PejqdSvLV1FdVSbpTO3J0/+eggLGJKWtZfXLaWnblYn9NxT596kLNlXrs/X1XtNzdMz8qX7xwQePY6jjjk/VgUU93oG9nlivmduY2qlzqEZQgTGu4ItIaXdFju1KPcS15ScdR5aoTyHq9E8j66fqnaHl+90+Jx1PrZDt5yXZlCeXP27cfgxUrlsxJo+ujx+RCPfqv3S5lJJalS/58eDceS4S88jS43ugyMqSh9VFgxtKllRWpRztjdUQHWLp8UeHGsTW4eSwzVtayovVoR6yO6QBFGyet0eeyobMmH7N0AB8b3ZV6+Ca6CGxVo5pXvObVcdLybDHyJNZ2JZ+2Xb2iHeiHDmDe0rSj0bMokoxW1qMKwpcv3kT3ofIuftY6wLv3Yy0LpN8bq2U9hlmPdrPVo2rC5csWR6NG3k1J61o54vSRnlaPLLLWQ0961af/Wa8BXJ9miyQdOTqAKw3uSj06vgM0M9Lb1djNzjYkPWcHUA0tdwFZf6DI0tjN/tiR5/RC0vPrkgY3v661JUz9eqVeWZjH0mOZ3w1k/Qo6Tz1MtnpUcgbQv641fwQqMrqSbukklu2YaV8bt3qUp9Wj0tcA7W4U/fhpsVypR6cLi/zzkxMzhSugjuFKPYBKqW3fufmzfrEmT8mYz6uZjzGZ2+vladuo7aT874F7td5DB3I/BzhVt4/YKctscvXytShm39nzXsYeHn6VZ7fg7q2b1qecQpn6ehbOa9yumYlW1Oe0qVLfx7adbKPK0hoyL1sCvpeXH7vv7HlnHjsLH9575Exl2tn4szm27Y/YupO3//qhTD7ry7b9jvX3BR39W0CnJX/dyt+C6//+Fy3v3rA2Wh5+db9Rpm9n7qeo/Yee/xP4JKxy4hU92WMfJhqfFVkntqxe1VhWsfUyMfQ8qNYjYb4nvxmDI6OpZacfXgp8E/qe3Jnpub+YSyIzwJbV+6LlE3fOBb5wpgPkafRWJX9Ki500imV0y7l945qtjWUV25wVHj8bCHwSViXxM992ef163Bp7KOECTl+nJ76ZZCfFdkXYyclXDe9abJeUPgO0uvHzNvzJXb3We3mzTBy+eiZ6P7PncKys9/LXMh90+Z58Sbj+ymPjmq2x+3mVdCmTdWq9vKvk/7p+Z6zMp+Q7MQMUOZ+3MvaYca+vruTVeV6SLesfPP1+3lfLm36Jl/mi1A5Q5jnVFntwZDR2cefL+dzLGcCmrEZ//GwgFvvPHQdjy8dv+HOv700HKHOkDY6MJk7hMr2b9/pJ2/naIUIfE/5p5v/cMdW+euwHKedusywp9p0n15uKDTjDqadTAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgGCufAG7pDy1tKYvoQAAAABJRU5ErkJggg=="
+  }
+ ]
+}

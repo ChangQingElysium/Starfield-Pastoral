@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/festival/pierre_awning/x3_y4",
+  "textures": {
+    "flag": "stardewcraft:block/festival/pierre_awning/flag_even"
+  }
+}

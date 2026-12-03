@@ -81,7 +81,7 @@
     {
       "source_recipe": "Gate",
       "source_id": "(O)325",
-      "input": "stardewcraft:gate",
+      "input": "stardewcraft:farm_gate",
       "ingredients": [
         {
           "item": "stardewcraft:wood_normal",
@@ -2342,7 +2342,7 @@
     {
       "source_recipe": "Ostrich Incubator",
       "source_id": "(BC)254",
-      "input": "stardewcraft:ostrich_incubator",
+      "input": "stardewcraft:ginger_ostrich_incubator_empty",
       "ingredients": [
         {
           "item": "stardewcraft:bone_fragment",
@@ -2442,7 +2442,7 @@
     {
       "source_recipe": "Heavy Tapper",
       "source_id": "(BC)264",
-      "input": "stardewcraft:heavy_tapper",
+      "input": "stardewcraft:ginger_heavy_tapper",
       "ingredients": [
         {
           "item": "stardewcraft:wood_hard",
@@ -2461,7 +2461,7 @@
     {
       "source_recipe": "Hopper",
       "source_id": "(BC)275",
-      "input": "stardewcraft:hopper",
+      "input": "stardewcraft:ginger_hopper",
       "ingredients": [
         {
           "item": "stardewcraft:wood_hard",

@@ -1,9 +1,11 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.npc.runtime.NpcCentralMovementService;
-import com.stardew.craft.npc.runtime.NpcInteractionService;
 import com.stardew.craft.npc.runtime.NpcSpawnManager;
+import com.stardew.craft.npc.runtime.NpcInteractionService;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -13,11 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
 public final class EggFestivalNpcService {
     private static final String OVERLAY_ID = "Town-EggFestival";
@@ -25,63 +24,99 @@ public final class EggFestivalNpcService {
     private static final String ACTOR_TAG = "stardewcraft_egg_festival_actor";
     private static final int STATIC_VERIFY_TICKS = 100;
     private static final int SPAWN_RETRY_TICKS = 100;
-    private static final int SHUTTLE_WAIT_TICKS = 40;
-    private static final int HUNT_WANDER_MIN_TICKS = 30;
-    private static final int HUNT_WANDER_RANDOM_TICKS = 60;
-    private static final double HUNT_TARGET_REACHED_SQR = 2.25D;
+    // spring13 mainEvent and mainEvent_y2 turns, fitted to the town overlay walkways.
+    private static final List<Vec3> LEO_HUNT_FIRST = List.of(
+            huntPoint(10, 7), huntPoint(10, 6), huntPoint(13, 6), huntPoint(13, 2),
+            huntPoint(15, 2), huntPoint(15, 1), huntPoint(18, 1), huntPoint(18, 0),
+            huntPoint(-1, 0), huntPoint(-1, -4), huntPoint(9, -4), huntPoint(9, -6));
+    private static final List<Vec3> LEO_HUNT_SECOND = List.of(
+            huntPoint(-1, 10), huntPoint(-2, 10), huntPoint(-2, 12), huntPoint(-3, 12),
+            huntPoint(-3, 14), huntPoint(-6, 14), huntPoint(-6, 18), huntPoint(15, 18),
+            huntPoint(15, 17), huntPoint(37, 17), huntPoint(37, 2), huntPoint(32, 2));
+    private static final List<Vec3> SAM_HUNT_FIRST = List.of(
+            huntPoint(13, 6), huntPoint(13, 2), huntPoint(15, 2), huntPoint(15, -2),
+            huntPoint(22, -2), huntPoint(22, -6), huntPoint(35, -6), huntPoint(35, 6),
+            huntPoint(35, -6), huntPoint(35, 6));
+    private static final List<Vec3> SAM_HUNT_SECOND = List.of(
+            // Cross the square in short straight reaches so road preference cannot pull Sam onto the ring road.
+            huntPoint(4, 12), huntPoint(7, 12), huntPoint(10, 12), huntPoint(13, 12), huntPoint(16, 12),
+            huntPoint(16, 18), huntPoint(3, 18), huntPoint(3, 13), huntPoint(0, 13), huntPoint(-3, 13),
+            huntPoint(-6, 13), huntPoint(-6, 4), huntPoint(0, 4),
+            huntPoint(0, 12), huntPoint(-4, 12));
+    private static boolean includeKent;
+    private static FestivalNpcActorRuntime createRuntime(boolean includeLeo, boolean evenYear) {
+        return new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
+            "Egg Festival",
+            MOVEMENT_OWNER,
+            ACTOR_TAG,
+            "egg_festival_",
+            null,
+            STATIC_VERIFY_TICKS,
+            SPAWN_RETRY_TICKS,
+            FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
+            false,
+            createActors(includeLeo, evenYear)
+        ), new FestivalNpcActorRuntime.Hooks() {
+            @Override
+            public boolean beforeTickActor(ServerLevel level,
+                                           FestivalNpcActorRuntime.ActorDefinition definition,
+                                           FestivalNpcActorRuntime.ActorRuntime actorRuntime,
+                                           long now) {
+                if ((huntStageActive || mainEventStageActive) && mainEventPoint(definition.npcId()) == null) {
+                    despawnForHuntStage(level, definition.npcId());
+                    return true;
+                }
+                return false;
+            }
 
-    private static final Map<String, FestivalNpcActorRuntime.ActorDefinition> ACTORS = createActors();
-    private static final List<String> MAIN_EVENT_CONTESTANT_IDS = List.of(
-        "abigail", "maru", "jas", "sam", "vincent"
-    );
-    private static final Set<String> HUNT_CONTESTANT_IDS = Set.of(
-        "abigail", "maru", "jas", "sam", "vincent", "leo"
-    );
-    private static final Set<String> HUNT_STAGE_ACTOR_IDS = Set.of(
-        "abigail", "maru", "jas", "sam", "vincent", "leo", "lewis"
-    );
-    private static final Map<String, HuntRuntime> HUNT_RUNTIME = new LinkedHashMap<>();
-    private static final FestivalNpcActorRuntime NPC_ACTORS = new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
-        "Egg Festival",
-        MOVEMENT_OWNER,
-        ACTOR_TAG,
-        "egg_festival_",
-        null,
-        STATIC_VERIFY_TICKS,
-        SPAWN_RETRY_TICKS,
-        FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
-        false,
-        ACTORS
-    ), new FestivalNpcActorRuntime.Hooks() {
-        @Override
-        public boolean beforeTickActor(ServerLevel level,
-                                       FestivalNpcActorRuntime.ActorDefinition definition,
-                                       FestivalNpcActorRuntime.ActorRuntime actorRuntime,
-                                       long now) {
-            if ((huntStageActive || mainEventStageActive) && !HUNT_STAGE_ACTOR_IDS.contains(definition.npcId())) {
-                despawnForHuntStage(level, definition.npcId());
-                return true;
+            @Override
+            public boolean beforeMovement(ServerLevel level,
+                                          FestivalNpcActorRuntime.ActorDefinition definition,
+                                          StardewNpcEntity npc,
+                                          FestivalNpcActorRuntime.ActorRuntime actorRuntime,
+                                          long now) {
+                if (huntStageActive) {
+                    tickHuntStageActor(level, npc, definition, actorRuntime, now);
+                    return true;
+                }
+                if (mainEventStageActive) {
+                    tickMainEventStageActor(level, npc, definition, actorRuntime, now);
+                    return true;
+                }
+                if (!definition.hasRoute() && definition.rotatingFacings().length == 0
+                        && !npc.isFacingOverrideActive()
+                        && !NpcInteractionService.isDialogueMovementLocked(definition.npcId())) {
+                    keepAtInitialPoint(level, npc, definition, actorRuntime, now);
+                    return true;
+                }
+                return false;
             }
-            return false;
-        }
+        });
+    }
 
-        @Override
-        public boolean beforeMovement(ServerLevel level,
-                                      FestivalNpcActorRuntime.ActorDefinition definition,
-                                      StardewNpcEntity npc,
-                                      FestivalNpcActorRuntime.ActorRuntime actorRuntime,
-                                      long now) {
-            if (huntStageActive) {
-                tickHuntStageActor(level, npc, definition, actorRuntime, now);
-                return true;
-            }
-            if (mainEventStageActive) {
-                tickMainEventStageActor(level, npc, definition, actorRuntime, now);
-                return true;
-            }
-            return false;
+    private static boolean evenYear;
+    private static FestivalNpcActorRuntime actors = createRuntime(false, false);
+
+    private static void selectRoster(ServerLevel level) {
+        boolean includeLeo = level != null && LeoMainlandArrival.hasMovedIn(level);
+        boolean nextEvenYear = StardewTimeManager.get().getCurrentYear() % 2 == 0;
+        boolean nextKent = StardewTimeManager.get().getCurrentYear() > 1;
+        if (includeLeo != leoAttends() || nextEvenYear != evenYear || includeKent != nextKent) {
+            includeKent = nextKent;
+            actors.restore(level);
+            evenYear = nextEvenYear;
+            actors = createRuntime(includeLeo, evenYear);
         }
-    });
+    }
+
+    static boolean leoAttends() {
+        return actors.actorIds().contains("leo");
+    }
+
+    private static Vec3 huntPoint(int x, int z) {
+        return new Vec3(x + .5, 64, z + .5);
+    }
+
     private static boolean huntStageActive;
     private static boolean mainEventStageActive;
 
@@ -92,15 +127,18 @@ public final class EggFestivalNpcService {
         if (level == null) {
             return;
         }
-        boolean debugActive = NPC_ACTORS.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
-        NPC_ACTORS.tick(level, activeRequested || debugActive);
+        boolean debugActive = actors.isDebugRequested() && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
+        if ((activeRequested || debugActive) && !actors.isActorsActive()) {
+            selectRoster(level);
+        }
+        actors.tick(level, activeRequested || debugActive,!mainEventStageActive && !huntStageActive);
     }
 
     public static void requestDebugStart(ServerLevel level) {
         huntStageActive = false;
         mainEventStageActive = false;
-        HUNT_RUNTIME.clear();
-        NPC_ACTORS.requestDebugStart(level);
+        selectRoster(level);
+        actors.requestDebugStart(level);
         if (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID)) {
             tick(level, true);
         }
@@ -109,25 +147,15 @@ public final class EggFestivalNpcService {
     public static void restore(ServerLevel level) {
         huntStageActive = false;
         mainEventStageActive = false;
-        HUNT_RUNTIME.clear();
-        NPC_ACTORS.restore(level);
+        actors.restore(level);
     }
 
     public static boolean controlsNpc(String npcId) {
-        return NPC_ACTORS.controlsNpc(npcId);
-    }
-
-    public static int mainEventContestantCount() {
-        return MAIN_EVENT_CONTESTANT_IDS.size();
+        return actors.controlsNpc(npcId);
     }
 
     public static void setHuntStageActive(boolean active) {
         huntStageActive = active;
-        if (!active) {
-            for (HuntRuntime runtime : HUNT_RUNTIME.values()) {
-                runtime.clearHuntTarget();
-            }
-        }
     }
 
     public static void startMainEventStage(ServerLevel level) {
@@ -143,38 +171,12 @@ public final class EggFestivalNpcService {
     }
 
     public static void startHuntStage(ServerLevel level) {
-        mainEventStageActive = true;
+        if (!mainEventStageActive) startMainEventStage(level);
         huntStageActive = true;
-        if (level == null) {
-            return;
-        }
-        NPC_ACTORS.setActorsActive(true);
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            HuntRuntime huntRuntime = HUNT_RUNTIME.computeIfAbsent(definition.npcId(), id -> new HuntRuntime());
-            huntRuntime.clearHuntTarget();
-            NpcCentralMovementService.resetAuthoredMovementPlan(definition.npcId(), MOVEMENT_OWNER);
-            if (!HUNT_STAGE_ACTOR_IDS.contains(definition.npcId())) {
-                despawnForHuntStage(level, definition.npcId());
-                continue;
-            }
-            NpcSpawnManager.resumeNpcSpawn(definition.npcId());
-            StardewNpcEntity npc = NpcSpawnManager.getTrackedNpc(level, definition.npcId());
-            if (npc == null) {
-                NpcSpawnManager.forceSpawnNpc(definition.npcId());
-            }
-            if (npc != null) {
-                FestivalNpcActorRuntime.Waypoint point = mainEventPoint(definition.npcId());
-                if (point != null) {
-                    if (!EggFestivalService.isInsideFestivalBounds(npc.position())) {
-                        placeAt(level, npc, point);
-                    } else {
-                        applyYaw(npc, point.yaw());
-                    }
-                } else {
-                    placeAt(level, npc, definition.points().get(0));
-                }
-                NPC_ACTORS.runtime(definition.npcId()).setBoundEntityId(npc.getId());
-            }
+        // The actors already assembled during the intro blackout. Start their routes in place.
+        for (var id : actors.actorIds()) {
+            actors.runtime(id).setWaitUntilTick(0);
+            NpcCentralMovementService.resetAuthoredMovementPlan(id, MOVEMENT_OWNER);
         }
     }
 
@@ -182,20 +184,20 @@ public final class EggFestivalNpcService {
         if (player == null || npcId == null || npcId.isBlank()) {
             return null;
         }
-        if (!NPC_ACTORS.isActorsActive() && !EggFestivalService.isParticipant(player)) {
+        if (!actors.isActorsActive() && !EggFestivalService.isParticipant(player)) {
             return null;
         }
         String canonicalId = canonical(npcId);
-        if (!NPC_ACTORS.actorIds().contains(canonicalId)) {
+        if (!actors.actorIds().contains(canonicalId)) {
             return null;
         }
         return FestivalDialogueService.resolveDialogueKey(EggFestivalService.FESTIVAL_ID, canonicalId);
     }
 
     public static String debugStatus() {
-        return "Egg Festival NPC actors: " + (NPC_ACTORS.isActorsActive() ? "ACTIVE" : "INACTIVE")
-            + ", debugRequested=" + NPC_ACTORS.isDebugRequested()
-            + ", tracked=" + NPC_ACTORS.runtimes().size() + "/" + ACTORS.size();
+        return "Egg Festival NPC actors: " + (actors.isActorsActive() ? "ACTIVE" : "INACTIVE")
+            + ", debugRequested=" + actors.isDebugRequested()
+            + ", tracked=" + actors.runtimes().size() + "/" + actors.actorIds().size();
     }
 
     public static String debugStatus(ServerLevel level) {
@@ -203,8 +205,8 @@ public final class EggFestivalNpcService {
         if (level == null) {
             return message.toString();
         }
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            FestivalNpcActorRuntime.ActorRuntime runtime = NPC_ACTORS.existingRuntime(definition.npcId());
+        for (FestivalNpcActorRuntime.ActorDefinition definition : actors.actors().values()) {
+            FestivalNpcActorRuntime.ActorRuntime runtime = actors.existingRuntime(definition.npcId());
             StardewNpcEntity npc = NpcSpawnManager.getTrackedNpc(level, definition.npcId());
             NpcCentralMovementService.AuthoredDebugSnapshot movement = NpcCentralMovementService.getAuthoredDebugSnapshot(definition.npcId(), MOVEMENT_OWNER);
             message.append('\n').append(definition.npcId())
@@ -252,69 +254,51 @@ public final class EggFestivalNpcService {
                                            FestivalNpcActorRuntime.ActorDefinition definition,
                                            FestivalNpcActorRuntime.ActorRuntime runtime,
                                            long now) {
-        HuntRuntime huntRuntime = HUNT_RUNTIME.computeIfAbsent(definition.npcId(), id -> new HuntRuntime());
         if (!EggFestivalService.isInsideFestivalBounds(npc.position())) {
-            placeAt(level, npc, definition.points().get(0));
-            huntRuntime.clearHuntTarget();
+            placeAt(level, npc, mainEventPoint(definition.npcId()));
+            NpcCentralMovementService.resetAuthoredMovementPlan(definition.npcId(), MOVEMENT_OWNER);
         }
 
-        if (!HUNT_CONTESTANT_IDS.contains(definition.npcId())) {
-            keepAtInitialPoint(level, npc, definition, runtime, now);
+        if ("sam".equals(definition.npcId())) {
+            NpcCentralMovementService.tickAuthoredWalkRoute(level, npc, MOVEMENT_OWNER, "sam_egg_hunt",
+                evenYear ? SAM_HUNT_SECOND : SAM_HUNT_FIRST, false);
+            return;
+        }
+        if ("leo".equals(definition.npcId())) {
+            List<Vec3> route = StardewTimeManager.get().getCurrentYear() % 2 == 0
+                ? LEO_HUNT_SECOND : LEO_HUNT_FIRST;
+            NpcCentralMovementService.tickAuthoredWalkRoute(level, npc, MOVEMENT_OWNER, "leo_egg_hunt", route, false);
             return;
         }
 
-        if (NpcInteractionService.isDialogueMovementLocked(definition.npcId()) || npc.isFacingOverrideActive()) {
+        var routes = evenYear ? EggFestivalLayout.EVEN_MAIN_ROUTES : EggFestivalLayout.ODD_MAIN_ROUTES;
+        var steps = routes.get(definition.npcId());
+        if (steps == null) {
+            keepAtPoint(level, npc, mainEventPoint(definition.npcId()), runtime, now);
+            return;
+        }
+        if (now < runtime.waitUntilTick()) {
             NpcCentralMovementService.stopAuthoredMovement(npc);
             return;
         }
-
-        if (huntRuntime.huntTarget == null
-            || now >= huntRuntime.huntRetargetAfterTick
-            || npc.position().distanceToSqr(huntRuntime.huntTarget) <= HUNT_TARGET_REACHED_SQR
-            || npc.getNavigation().isDone()) {
-            chooseNextHuntTarget(level, npc, definition, huntRuntime, now);
-        }
-
-        if (huntRuntime.huntTarget == null) {
-            keepAtInitialPoint(level, npc, definition, runtime, now);
-            return;
-        }
-
-        boolean reached = NpcCentralMovementService.tickAuthoredWalkTarget(
-            level,
-            npc,
-            MOVEMENT_OWNER,
-            "egg_hunt_wander_" + definition.npcId(),
-            huntRuntime.huntTarget
-        );
-        if (reached) {
-            huntRuntime.clearHuntTarget();
-            huntRuntime.huntRetargetAfterTick = now + HUNT_WANDER_MIN_TICKS;
-            npc.setWalking(false);
+        var destinations = (evenYear ? EVEN_HUNT_PATHS : ODD_HUNT_PATHS).get(definition.npcId());
+        boolean loop = "gus".equals(definition.npcId()) || "haley".equals(definition.npcId());
+        int index = NpcCentralMovementService.tickAuthoredWalkRoute(level, npc, MOVEMENT_OWNER,
+            "egg_hunt_" + definition.npcId(), destinations, loop);
+        if (index >= 0 && index < steps.size()) {
+            var step = steps.get(index);
+            applyYaw(npc, step.yaw());
+            runtime.setWaitUntilTick(now + step.pauseTicks());
         }
     }
 
-    private static void chooseNextHuntTarget(ServerLevel level,
-                                             StardewNpcEntity npc,
-                                             FestivalNpcActorRuntime.ActorDefinition definition,
-                                             HuntRuntime huntRuntime,
-                                             long now) {
-        Vec3 target = null;
-        for (int attempt = 0; attempt < 8; attempt++) {
-            Vec3 candidate = EggFestivalService.randomEggHuntNpcWanderTarget(level);
-            if (candidate != null
-                && EggFestivalService.isInsideFestivalBounds(candidate)
-                && npc.position().distanceToSqr(candidate) > 4.0D) {
-                target = candidate;
-                break;
-            }
-        }
-        if (target == null) {
-            target = definition.points().get(0).position();
-        }
-        huntRuntime.huntTarget = target;
-        huntRuntime.huntRetargetAfterTick = now + HUNT_WANDER_MIN_TICKS + level.getRandom().nextInt(HUNT_WANDER_RANDOM_TICKS + 1);
-        NpcCentralMovementService.resetAuthoredMovementPlan(definition.npcId(), MOVEMENT_OWNER);
+    private static final Map<String, List<Vec3>> ODD_HUNT_PATHS = destinations(EggFestivalLayout.ODD_MAIN_ROUTES);
+    private static final Map<String, List<Vec3>> EVEN_HUNT_PATHS = destinations(EggFestivalLayout.EVEN_MAIN_ROUTES);
+
+    private static Map<String, List<Vec3>> destinations(Map<String, List<FestivalNpcActorRuntime.Waypoint>> routes) {
+        var paths = new LinkedHashMap<String, List<Vec3>>();
+        routes.forEach((id, steps) -> paths.put(id, steps.stream().map(FestivalNpcActorRuntime.Waypoint::position).toList()));
+        return paths;
     }
 
     private static void keepAtInitialPoint(ServerLevel level,
@@ -330,24 +314,23 @@ public final class EggFestivalNpcService {
                                     FestivalNpcActorRuntime.Waypoint point,
                                     FestivalNpcActorRuntime.ActorRuntime runtime,
                                     long now) {
-        if (now - runtime.lastStaticVerifyTick() < STATIC_VERIFY_TICKS) {
+        Vec3 target = point.position();
+        if (npc.distanceToSqr(target.x, npc.getY(), target.z) > 0.09D) {
+            if (NpcCentralMovementService.tickAuthoredWalkTarget(level, npc, MOVEMENT_OWNER, "station", target)) {
+                NpcCentralMovementService.resetAuthoredMovementPlan(npc.getNpcId(), MOVEMENT_OWNER);
+            }
+            runtime.setLastStaticVerifyTick(now - STATIC_VERIFY_TICKS);
             return;
         }
+        if (now - runtime.lastStaticVerifyTick() < STATIC_VERIFY_TICKS) return;
         runtime.setLastStaticVerifyTick(now);
-        if (npc.position().distanceToSqr(point.position()) > 0.64D) {
-            placeAt(level, npc, point);
-        } else {
-            applyYaw(npc, point.yaw());
-            NpcCentralMovementService.stopAuthoredMovement(npc);
-        }
+        NpcCentralMovementService.stopAuthoredMovement(npc);
+        NpcCentralMovementService.resetAuthoredMovementPlan(npc.getNpcId(), MOVEMENT_OWNER);
+        applyYaw(npc, point.yaw());
     }
 
     private static void despawnForHuntStage(ServerLevel level, String npcId) {
-        NPC_ACTORS.runtime(npcId).setBoundEntityId(-1);
-        HuntRuntime runtime = HUNT_RUNTIME.get(canonical(npcId));
-        if (runtime != null) {
-            runtime.clearHuntTarget();
-        }
+        actors.runtime(npcId).setBoundEntityId(-1);
         NpcCentralMovementService.resetMovementPlan(npcId);
         NpcCentralMovementService.resetAuthoredMovementPlan(npcId, MOVEMENT_OWNER);
         NpcSpawnManager.temporarilyRemoveNpc(level, npcId);
@@ -357,15 +340,16 @@ public final class EggFestivalNpcService {
         if (level == null) {
             return;
         }
-        NPC_ACTORS.setActorsActive(true);
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            HuntRuntime huntRuntime = HUNT_RUNTIME.computeIfAbsent(definition.npcId(), id -> new HuntRuntime());
-            huntRuntime.clearHuntTarget();
+        selectRoster(level);
+        actors.setActorsActive(true);
+        for (FestivalNpcActorRuntime.ActorDefinition definition : actors.actors().values()) {
+            actors.runtime(definition.npcId()).setWaitUntilTick(0);
             NpcCentralMovementService.resetAuthoredMovementPlan(definition.npcId(), MOVEMENT_OWNER);
-            if (!HUNT_STAGE_ACTOR_IDS.contains(definition.npcId())) {
+            if (mainEventPoint(definition.npcId()) == null) {
                 despawnForHuntStage(level, definition.npcId());
                 continue;
             }
+            actors.setStation(level, definition.npcId(), mainEventPoint(definition.npcId()));
             NpcSpawnManager.resumeNpcSpawn(definition.npcId());
             StardewNpcEntity npc = NpcSpawnManager.getTrackedNpc(level, definition.npcId());
             if (npc == null) {
@@ -375,31 +359,13 @@ public final class EggFestivalNpcService {
             if (npc != null && point != null) {
                 placeAt(level, npc, point);
                 npc.addTag(ACTOR_TAG);
-                NPC_ACTORS.runtime(definition.npcId()).setBoundEntityId(npc.getId());
+                actors.runtime(definition.npcId()).setBoundEntityId(npc.getId());
             }
         }
     }
 
     private static FestivalNpcActorRuntime.Waypoint mainEventPoint(String npcId) {
-        String canonicalId = canonical(npcId);
-        if ("lewis".equals(canonicalId)) {
-            return point(7, 64, 4, 'S');
-        }
-        int index = MAIN_EVENT_CONTESTANT_IDS.indexOf(canonicalId);
-        if (index < 0) {
-            return null;
-        }
-        return lineupPoint(index);
-    }
-
-    static Vec3 lineupPosition(int index) {
-        int column = Math.floorMod(index, 6);
-        int row = Math.floorDiv(index, 6);
-        return new Vec3(1.5D + column * 2.0D, 64.0D, 7.5D + row * 2.0D);
-    }
-
-    private static FestivalNpcActorRuntime.Waypoint lineupPoint(int index) {
-        return new FestivalNpcActorRuntime.Waypoint(lineupPosition(index), FestivalNpcActorRuntime.yaw('N'));
+        return EggFestivalLayout.actor(evenYear, npcId);
     }
 
     private static void placeAt(ServerLevel level, StardewNpcEntity npc, FestivalNpcActorRuntime.Waypoint point) {
@@ -418,76 +384,21 @@ public final class EggFestivalNpcService {
         npc.setYBodyRot(yaw);
     }
 
-    private static FestivalNpcActorRuntime.ActorDefinition actor(String npcId, FestivalNpcActorRuntime.Waypoint point) {
-        return FestivalNpcActorRuntime.actor(npcId, point, false, 0);
-    }
-
-    private static FestivalNpcActorRuntime.ActorDefinition shuttle(String npcId,
-                                                                   FestivalNpcActorRuntime.Waypoint a,
-                                                                   FestivalNpcActorRuntime.Waypoint b) {
-        return FestivalNpcActorRuntime.route(npcId, true, SHUTTLE_WAIT_TICKS, a, b);
-    }
-
-    private static FestivalNpcActorRuntime.ActorDefinition loop(String npcId, FestivalNpcActorRuntime.Waypoint... points) {
-        return FestivalNpcActorRuntime.route(npcId, true, 0, points);
-    }
-
     private static String canonical(String npcId) {
         return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors() {
+    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors(boolean includeLeo, boolean evenYear) {
+        var starts = evenYear ? EggFestivalLayout.EVEN_SETUP : EggFestivalLayout.ODD_SETUP;
+        var routes = evenYear ? EggFestivalLayout.EVEN_SETUP_ROUTES : EggFestivalLayout.ODD_SETUP_ROUTES;
         List<FestivalNpcActorRuntime.ActorDefinition> definitions = new ArrayList<>();
-        definitions.add(shuttle("abigail", point(-21, 64, -2, 'S'), point(-21, 64, -8, 'W')));
-        definitions.add(actor("alex", point(21, 64, -5, 'S')));
-        definitions.add(actor("caroline", point(11, 64, 10, 'E')));
-        definitions.add(shuttle("clint", point(7, 64, -3, 'W'), point(13, 64, -7, 'S')));
-        definitions.add(shuttle("demetrius", point(-8, 64, 0, 'S'), point(5, 64, -4, 'S')));
-        definitions.add(actor("elliott", point(13, 64, 3, 'S')));
-        definitions.add(actor("emily", point(-5, 64, 5, 'E')));
-        definitions.add(actor("evelyn", point(13, 64, 11, 'W')));
-        definitions.add(actor("george", point(13, 64, 10, 'W')));
-        definitions.add(shuttle("gus", point(1, 64, -3, 'E'), point(5, 64, 0, 'N')));
-        definitions.add(actor("haley", point(-1, 64, 8, 'N')));
-        definitions.add(actor("harvey", point(2, 64, 2, 'S')));
-        definitions.add(actor("jodi", point(10, 64, 13, 'N')));
-        definitions.add(actor("leah", point(5, 64, 12, 'E')));
-        definitions.add(actor("linus", point(-11, 64, 11, 'E')));
-        definitions.add(actor("marlon", point(-34, 64, -6, 'S')));
-        definitions.add(actor("marnie", point(6, 64, 4, 'S')));
-        definitions.add(actor("maru", point(7, 64, 12, 'W')));
-        definitions.add(shuttle("pam", point(4, 64, -2, 'E'), point(-2, 64, 1, 'S')));
-        definitions.add(actor("penny", point(-3, 64, 14, 'S')));
-        definitions.add(actor("pierre", point(-5, 64, -10, 'S')));
-        definitions.add(actor("robin", point(-8, 64, 0, 'E')));
-        definitions.add(actor("sam", point(22, 64, -4, 'W')));
-        definitions.add(actor("sebastian", point(20, 64, -4, 'E')));
-        definitions.add(shuttle("shane", point(1, 64, -8, 'S'), point(5, 64, -7, 'E')));
-        definitions.add(actor("willy", point(14, 64, 15, 'W')));
-        definitions.add(actor("lewis", point(7, 64, 4, 'S')));
-        definitions.add(loop("vincent",
-            point(-3, 64, 21, 'W'),
-            point(-8, 64, 21, 'W'),
-            point(-8, 64, 25, 'S'),
-            point(-3, 64, 25, 'E')));
-        definitions.add(loop("jas",
-            point(-2, 64, 21, 'W'),
-            point(-3, 64, 21, 'W'),
-            point(-8, 64, 21, 'W'),
-            point(-8, 64, 25, 'S'),
-            point(-3, 64, 25, 'E'),
-            point(-3, 64, 21, 'N')));
-
+        starts.forEach((id, start) -> {
+            if (("leo".equals(id) && !includeLeo) || ("kent".equals(id) && !includeKent)) return;
+            var points = new ArrayList<FestivalNpcActorRuntime.Waypoint>();
+            points.add("pierre".equals(id) ? EggFestivalStall.vendor(evenYear) : start);
+            points.addAll(routes.getOrDefault(id, List.of()));
+            definitions.add(FestivalNpcActorRuntime.ActorDefinition.create(id, points, true, 0));
+        });
         return actorMap(definitions);
-    }
-
-    private static final class HuntRuntime {
-        private Vec3 huntTarget;
-        private long huntRetargetAfterTick = 0L;
-
-        private void clearHuntTarget() {
-            huntTarget = null;
-            huntRetargetAfterTick = 0L;
-        }
     }
 }

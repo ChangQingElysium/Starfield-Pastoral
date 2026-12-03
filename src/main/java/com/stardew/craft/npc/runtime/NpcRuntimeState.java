@@ -22,8 +22,42 @@ public final class NpcRuntimeState {
      */
     private String namedPointId;
     private boolean pathingSuppressed;
+    // Like the original path controller, the failed attempt lasts only until the next half hour.
+    private long blockedBedPeriod = Long.MIN_VALUE;
+
+    public boolean bedRouteDeferred() {
+        return com.stardew.craft.farm.FarmhouseInterior.BED.equals(namedPointId) && blockedBedPeriod == currentBedPeriod();
+    }
+
+    void deferBedRoute() {
+        blockedBedPeriod = currentBedPeriod();
+    }
+
+    private static long currentBedPeriod() {
+        var clock = com.stardew.craft.time.StardewTimeManager.get();
+        return ((long)clock.getAbsoluteDay() << 32) + clock.getCurrentTime() / 30;
+    }
+
+    private int festivalRestDay = -1;
+    public boolean restsAfterFestival(int day) { return festivalRestDay >= 0 && festivalRestDay == day; }
+    void restAfterFestival(int day) {
+        festivalRestDay = day;
+        clearSchedule();
+    }
+
+    private int hiddenOnDay = -1;
+    public void hideForDay(int day) { hiddenOnDay = day; }
+    private int awayFrom = -1, awayThrough = -1;
+    void setAwayDays(int first, int last) { awayFrom = first; awayThrough = last; }
+    public boolean isHiddenOnDay(int day) {
+        return day == hiddenOnDay && hiddenOnDay >= 0 || awayFrom >= 0 && day >= awayFrom && day <= awayThrough;
+    }
+
     private ActualPosition actualPosition;
-    public record ActualPosition(String dimension,double x,double y,double z,float yaw,int day) {
+    public record ActualPosition(String dimension,double x,double y,double z,float yaw,int day,boolean beachAttire) {
+        public ActualPosition(String dimension,double x,double y,double z,float yaw,int day) {
+            this(dimension,x,y,z,yaw,day,false);
+        }
         public ActualPosition {
             if (dimension == null || dimension.isBlank() || !Double.isFinite(x) || !Double.isFinite(y)
                     || !Double.isFinite(z) || !Float.isFinite(yaw)) throw new IllegalArgumentException("Invalid NPC position");
@@ -155,8 +189,12 @@ public final class NpcRuntimeState {
             p.putString("Dimension",actualPosition.dimension());
             p.putDouble("X",actualPosition.x()); p.putDouble("Y",actualPosition.y()); p.putDouble("Z",actualPosition.z());
             p.putFloat("Yaw",actualPosition.yaw()); p.putInt("Day",actualPosition.day());
+            if (actualPosition.beachAttire()) p.putBoolean("ResortBeachAttire",true);
             tag.put("ActualPosition",p);
         }
+        if (festivalRestDay >= 0) tag.putInt("FestivalRestDay", festivalRestDay);
+        if (awayFrom >= 0) { tag.putInt("AwayFrom", awayFrom); tag.putInt("AwayThrough", awayThrough); }
+        if (hiddenOnDay >= 0) tag.putInt("HiddenOnDay", hiddenOnDay);
         tag.putString("NpcId", npcId);
         tag.putString("LocationName", locationName);
         tag.putString("ActiveScheduleKey", activeScheduleKey);
@@ -184,9 +222,13 @@ public final class NpcRuntimeState {
         state.routeBehaviorToken = tag.contains("RouteBehaviorToken") ? tag.getString("RouteBehaviorToken") : "";
         state.namedPointId = tag.contains("NamedPointId") ? tag.getString("NamedPointId") : "";
         state.pathingSuppressed = tag.getBoolean("PathingSuppressed");
+        if (tag.contains("FestivalRestDay")) state.festivalRestDay = tag.getInt("FestivalRestDay");
+        if (tag.contains("AwayFrom") && tag.contains("AwayThrough")) state.setAwayDays(tag.getInt("AwayFrom"), tag.getInt("AwayThrough"));
+        if (tag.contains("HiddenOnDay")) state.hiddenOnDay = tag.getInt("HiddenOnDay");
         if (tag.contains("ActualPosition")) {
             var p=tag.getCompound("ActualPosition");
-            try { state.actualPosition=new ActualPosition(p.getString("Dimension"),p.getDouble("X"),p.getDouble("Y"),p.getDouble("Z"),p.getFloat("Yaw"),p.getInt("Day")); }
+            try { state.actualPosition=new ActualPosition(p.getString("Dimension"),p.getDouble("X"),p.getDouble("Y"),p.getDouble("Z"),p.getFloat("Yaw"),p.getInt("Day"),
+                    p.getBoolean("ResortBeachAttire")); }
             catch (IllegalArgumentException invalid) { /* Old or damaged records recover from their schedule. */ }
         }
         return state;

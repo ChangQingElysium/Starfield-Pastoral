@@ -1,172 +1,388 @@
 {
   "variants": {
-    "facing=north,part=main,variant=0": {
+    "facing=north,part=main,variant=0,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab",
       "y": 0
     },
-    "facing=north,part=extension,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=north,part=extension,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
     },
-    "facing=north,part=main,variant=1": {
+    "facing=north,part=main,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=east,part=main,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=east,part=main,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=south,part=main,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=south,part=main,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=west,part=main,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=0,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=west,part=main,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=0,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=north,part=main,variant=1,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab_1",
       "y": 0
     },
-    "facing=north,part=extension,variant=1": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=north,part=main,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+    "facing=north,part=extension,variant=1,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 0
     },
-    "facing=north,part=extension,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=north,part=main,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=north,part=main,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_1_top",
       "y": 0
     },
-    "facing=north,part=extension,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=north,part=main,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=north,part=extension,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 0
     },
-    "facing=north,part=extension,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=north,part=main,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 0
-    },
-    "facing=north,part=extension,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 90
-    },
-    "facing=east,part=extension,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=1": {
+    "facing=east,part=main,variant=1,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab_1",
       "y": 90
     },
-    "facing=east,part=extension,variant=1": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+    "facing=east,part=extension,variant=1,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 90
     },
-    "facing=east,part=extension,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=east,part=main,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_1_top",
       "y": 90
     },
-    "facing=east,part=extension,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=east,part=extension,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 90
     },
-    "facing=east,part=extension,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=east,part=main,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 90
-    },
-    "facing=east,part=extension,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 180
-    },
-    "facing=south,part=extension,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=1": {
+    "facing=south,part=main,variant=1,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab_1",
       "y": 180
     },
-    "facing=south,part=extension,variant=1": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+    "facing=south,part=extension,variant=1,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 180
     },
-    "facing=south,part=extension,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=south,part=main,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_1_top",
       "y": 180
     },
-    "facing=south,part=extension,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+    "facing=south,part=extension,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
       "y": 180
     },
-    "facing=south,part=extension,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=south,part=main,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 180
-    },
-    "facing=south,part=extension,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=west,part=main,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
-      "y": 270
-    },
-    "facing=west,part=extension,variant=0": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
-    },
-    "facing=west,part=main,variant=1": {
+    "facing=west,part=main,variant=1,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab_1",
       "y": 270
     },
-    "facing=west,part=extension,variant=1": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=west,part=extension,variant=1,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
     },
-    "facing=west,part=main,variant=2": {
+    "facing=west,part=main,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_1_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=1,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=north,part=main,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=north,part=main,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2_top",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=east,part=main,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=east,part=main,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2_top",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=south,part=main,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=south,part=main,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2_top",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=west,part=main,variant=2,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab_2",
       "y": 270
     },
-    "facing=west,part=extension,variant=2": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=west,part=extension,variant=2,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
     },
-    "facing=west,part=main,variant=3": {
+    "facing=west,part=main,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_2_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=2,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=north,part=main,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=north,part=main,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=east,part=main,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=east,part=main,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=south,part=main,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=south,part=main,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=west,part=main,variant=3,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab",
       "y": 270
     },
-    "facing=west,part=extension,variant=3": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=west,part=extension,variant=3,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
     },
-    "facing=west,part=main,variant=4": {
+    "facing=west,part=main,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=3,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=north,part=main,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=north,part=main,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=east,part=main,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=east,part=main,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=south,part=main,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=south,part=main,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=west,part=main,variant=4,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab",
       "y": 270
     },
-    "facing=west,part=extension,variant=4": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=west,part=extension,variant=4,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
     },
-    "facing=west,part=main,variant=5": {
+    "facing=west,part=main,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=4,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=north,part=main,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=north,part=main,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 0
+    },
+    "facing=north,part=extension,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 0
+    },
+    "facing=east,part=main,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=east,part=main,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 90
+    },
+    "facing=south,part=main,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=south,part=main,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 180
+    },
+    "facing=west,part=main,variant=5,half=bottom": {
       "model": "stardewcraft:block/ginger_island/north_cliff_slab",
       "y": 270
     },
-    "facing=west,part=extension,variant=5": {
-      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension"
+    "facing=west,part=extension,variant=5,half=bottom": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
+    },
+    "facing=west,part=main,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_top",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=5,half=top": {
+      "model": "stardewcraft:block/ginger_island/north_cliff_slab_extension",
+      "y": 270
     }
   }
 }

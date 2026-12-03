@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 @SuppressWarnings("null")
-public record OpenFairWheelGamePayload(int starTokens, int luckLevel) implements CustomPacketPayload {
+public record OpenFairWheelGamePayload(int starTokens) implements CustomPacketPayload {
     public static final Type<OpenFairWheelGamePayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "open_fair_wheel_game"));
 
@@ -17,8 +17,6 @@ public record OpenFairWheelGamePayload(int starTokens, int luckLevel) implements
         StreamCodec.composite(
             ByteBufCodecs.INT,
             OpenFairWheelGamePayload::starTokens,
-            ByteBufCodecs.INT,
-            OpenFairWheelGamePayload::luckLevel,
             OpenFairWheelGamePayload::new
         );
 
@@ -38,8 +36,7 @@ public record OpenFairWheelGamePayload(int starTokens, int luckLevel) implements
             return;
         }
         mc.setScreen(new com.stardew.craft.client.gui.festival.FairWheelGameScreen(
-            payload.starTokens(),
-            payload.luckLevel()
+            payload.starTokens()
         ));
     }
 }

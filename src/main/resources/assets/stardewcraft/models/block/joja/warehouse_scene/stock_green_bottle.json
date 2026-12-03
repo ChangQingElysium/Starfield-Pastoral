@@ -1,0 +1,146 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "0": "stardewcraft:block/joja/packaged_goods/packaged_goods_reused",
+    "particle": "stardewcraft:block/joja/packaged_goods/particles/green_bottle"
+  },
+  "elements": [
+    {
+      "from": [
+        6.0,
+        0,
+        5.0
+      ],
+      "to": [
+        10.0,
+        8,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.875,
+            7.0625,
+            8.0,
+            7.3125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            2.125,
+            7.1875,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            7.875,
+            7.375,
+            8.0,
+            7.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.0625,
+            4.25,
+            7.25,
+            4.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.1875,
+            7.8125,
+            8.0625,
+            7.625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.1875,
+            7.875,
+            8.0625,
+            8.0625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        8,
+        6.0
+      ],
+      "to": [
+        9.0,
+        10,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0625,
+            3.75,
+            7.125,
+            3.8125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.875,
+            3.75,
+            7.0,
+            3.8125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.875,
+            7.0625,
+            4.9375,
+            7.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.125,
+            6.4375,
+            7.25,
+            6.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            2.9375,
+            6.9375,
+            2.875,
+            6.8125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.9375,
+            6.875,
+            4.875,
+            7.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

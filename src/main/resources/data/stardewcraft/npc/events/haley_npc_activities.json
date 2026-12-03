@@ -1,0 +1,49 @@
+{
+  "event_id": "haley:npc_activities",
+  "activities": {
+    "photo": {
+      "actors": [
+        "haley"
+      ],
+      "asset": "haley",
+      "bind_asset_name": false,
+      "aliases": [
+        "haley_photo"
+      ],
+      "clip_prefix": "animation.haley.daily_photo",
+      "transition": "clips",
+      "enter_ticks": 7,
+      "exit_ticks": 11,
+      "dialogue": "stardewcraft.npc.activity.haley_photo"
+    },
+    "desert_rest": {
+      "actors": [
+        "haley"
+      ],
+      "asset": "haley_beach_towel",
+      "bind_asset_name": false,
+      "aliases": [
+        "haley_desert_festival"
+      ],
+      "enter_clip": "animation.haley.beach_towel_enter",
+      "play_clip": "animation.haley.desert_rest",
+      "exit_clip": "animation.haley.beach_towel_exit",
+      "enter_ticks": 77,
+      "exit_ticks": 83
+    },
+    "sleep": {
+      "actors": [
+        "haley"
+      ],
+      "asset": "haley",
+      "bind_asset_name": false,
+      "aliases": [
+        "haley_sleep"
+      ],
+      "support": "bed",
+      "clip_prefix": "animation.haley.sleep",
+      "enter_ticks": 92,
+      "exit_ticks": 92
+    }
+  }
+}

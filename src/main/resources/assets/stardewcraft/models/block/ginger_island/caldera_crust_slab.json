@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "top": "stardewcraft:block/ginger_island/caldera/caldera_floor",
+    "bottom": "stardewcraft:block/ginger_island/caldera/caldera_floor_side",
+    "side": "stardewcraft:block/ginger_island/caldera/caldera_floor_side_heated",
+    "particle": "stardewcraft:block/ginger_island/caldera/caldera_floor_particle"
+  }
+}

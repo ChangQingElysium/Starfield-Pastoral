@@ -150,6 +150,11 @@ public final class StardewCurrencyRegistry {
                         return true;
                     }
                 });
+        registerInternal(
+                new StardewCurrency(StardewCurrencies.QI_GEMS,
+                        Component.translatable("stardewcraft.shop.currency.qi_gems"),
+                        ItemStack.EMPTY, Integer.MAX_VALUE),
+                new com.stardew.craft.specialorder.QiGemCurrency());
         bootstrapped = true;
     }
 

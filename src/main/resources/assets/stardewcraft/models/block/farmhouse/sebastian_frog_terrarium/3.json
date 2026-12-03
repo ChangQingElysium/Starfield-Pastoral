@@ -1,0 +1,469 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+    "particle": "stardewcraft:block/event/haley/glass_particle"
+  },
+  "children": {
+    "cutout": {
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+        "particle": "stardewcraft:block/event/haley/glass_particle"
+      },
+      "elements": [
+        {
+          "name": "纵向包边7",
+          "from": [
+            1.0,
+            5.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            6.0,
+            1.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                4.875,
+                2.25,
+                5.8125,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                6.0,
+                2.25,
+                6.9375,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                8.9375,
+                2.25,
+                9.0,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                9.0625,
+                2.25,
+                10.0,
+                2.3125
+              ],
+              "texture": "#art"
+            },
+            "down": {
+              "uv": [
+                12.0,
+                2.25,
+                12.9375,
+                2.3125
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "纵向包边10",
+          "from": [
+            1.0,
+            5.0,
+            15.0
+          ],
+          "to": [
+            16.0,
+            6.0,
+            16.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                4.875,
+                3.375,
+                5.8125,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                6.0,
+                3.375,
+                6.9375,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                8.9375,
+                3.375,
+                9.0,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                9.0625,
+                3.375,
+                10.0,
+                3.4375
+              ],
+              "texture": "#art"
+            },
+            "down": {
+              "uv": [
+                12.0,
+                3.375,
+                12.9375,
+                3.4375
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "侧包边13",
+          "from": [
+            1.0,
+            5.0,
+            1.0
+          ],
+          "to": [
+            2.0,
+            6.0,
+            15.0
+          ],
+          "faces": {
+            "east": {
+              "uv": [
+                8.125,
+                3.5,
+                9.0,
+                3.5625
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                9.1875,
+                3.5,
+                10.0625,
+                3.5625
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                10.125,
+                3.5,
+                10.1875,
+                4.375
+              ],
+              "texture": "#art"
+            },
+            "down": {
+              "uv": [
+                10.25,
+                3.5,
+                10.3125,
+                4.375
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "胶封转角15",
+          "from": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "to": [
+            2.0,
+            5.0,
+            1.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                12.25,
+                3.5,
+                12.3125,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "east": {
+              "uv": [
+                12.375,
+                3.5,
+                12.4375,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                12.5,
+                3.5,
+                12.5625,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                12.625,
+                3.5,
+                12.6875,
+                3.8125
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "胶封转角16",
+          "from": [
+            1.0,
+            0.0,
+            15.0
+          ],
+          "to": [
+            2.0,
+            5.0,
+            16.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                13.0,
+                3.5,
+                13.0625,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "east": {
+              "uv": [
+                13.125,
+                3.5,
+                13.1875,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                13.25,
+                3.5,
+                13.3125,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                13.375,
+                3.5,
+                13.4375,
+                3.8125
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "断枝树皮36",
+          "from": [
+            4.8138895,
+            -0.0370197,
+            9.0
+          ],
+          "to": [
+            7.8138895,
+            1.9629803,
+            12.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                15.125,
+                6.125,
+                15.3125,
+                6.25
+              ],
+              "texture": "#art"
+            },
+            "east": {
+              "uv": [
+                15.375,
+                6.125,
+                15.5625,
+                6.25
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                15.625,
+                6.125,
+                15.8125,
+                6.25
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                0.0,
+                6.75,
+                0.1875,
+                6.875
+              ],
+              "texture": "#art"
+            },
+            "up": {
+              "uv": [
+                0.25,
+                6.75,
+                0.4375,
+                6.9375
+              ],
+              "texture": "#art"
+            }
+          },
+          "rotation": {
+            "axis": "z",
+            "angle": 22.5,
+            "origin": [
+              6.313889469160374,
+              0.9629803137164075,
+              10.5
+            ]
+          }
+        }
+      ]
+    },
+    "translucent": {
+      "render_type": "minecraft:translucent",
+      "textures": {
+        "art": "stardewcraft:block/farmhouse/sebastian_frog_terrarium",
+        "particle": "stardewcraft:block/event/haley/glass_particle"
+      },
+      "elements": [
+        {
+          "name": "前玻璃8",
+          "from": [
+            2.0,
+            0.0,
+            0.0
+          ],
+          "to": [
+            16.0,
+            5.0,
+            1.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                1.875,
+                2.375,
+                2.75,
+                2.6875
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                2.8125,
+                2.375,
+                3.6875,
+                2.6875
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "后玻璃11",
+          "from": [
+            2.0,
+            0.0,
+            15.0
+          ],
+          "to": [
+            16.0,
+            5.0,
+            16.0
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                1.875,
+                3.5,
+                2.75,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "south": {
+              "uv": [
+                2.8125,
+                3.5,
+                3.6875,
+                3.8125
+              ],
+              "texture": "#art"
+            }
+          }
+        },
+        {
+          "name": "左玻璃14",
+          "from": [
+            1.0,
+            0.0,
+            1.0
+          ],
+          "to": [
+            2.0,
+            5.0,
+            15.0
+          ],
+          "faces": {
+            "east": {
+              "uv": [
+                10.375,
+                3.5,
+                11.25,
+                3.8125
+              ],
+              "texture": "#art"
+            },
+            "west": {
+              "uv": [
+                11.3125,
+                3.5,
+                12.1875,
+                3.8125
+              ],
+              "texture": "#art"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

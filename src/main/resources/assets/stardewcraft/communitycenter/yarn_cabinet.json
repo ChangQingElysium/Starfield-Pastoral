@@ -1,0 +1,32 @@
+{
+  "empty": [
+    {
+      "model": "stardewcraft:block/communitycenter/yarn_cabinet_empty",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "stocked": [
+    {
+      "model": "stardewcraft:block/communitycenter/yarn_cabinet",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "legacy": [
+    {
+      "model": "stardewcraft:block/communitycenter/yarn_cabinet_legacy",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.network.ObjectDialogueService;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
@@ -22,7 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
+import com.stardew.craft.effect.ModMobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -32,8 +40,36 @@ import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 
+@EventBusSubscriber(modid = StardewCraft.MODID)
 public final class DesertFestivalMineService {
+    private static final BlockPos EXPLANATION_SIGN = DesertFestivalMap.tile(9, 6).above(1);
+    private static final String EXPLANATION_READ = "Checked_DF_Mine_Explanation";
+
+    public static boolean isExplanationSign(ServerPlayer player, BlockPos pos) {
+        return EXPLANATION_SIGN.equals(pos)
+                && DesertFestivalService.canReachInteraction(player, pos, pos)
+                && player.level().getBlockState(pos).getBlock() instanceof DesertFestivalSceneryBlock;
+    }
+
+    public static boolean hasUnreadExplanation(ServerPlayer player, BlockPos pos) {
+        return isExplanationSign(player, pos) && !PlayerDataManager.getPlayerData(player).hasMailFlag(EXPLANATION_READ);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void readExplanation(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)
+                || !isExplanationSign(player, event.getPos())) return;
+        PlayerDataManager.getPlayerData(player).addMailFlag(EXPLANATION_READ);
+        ObjectDialogueService.show(player, List.of(
+                Component.translatable("stardewcraft.desert_festival.mine.explanation.1"),
+                Component.translatable("stardewcraft.desert_festival.mine.explanation.2"),
+                Component.translatable("stardewcraft.desert_festival.mine.explanation.3")));
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+    }
+
     private static final String DATA_NAME = "stardew_desert_festival_mine";
     private static final int SKULL_CAVERN_FIRST_FLOOR = 121;
 
@@ -48,7 +84,7 @@ public final class DesertFestivalMineService {
     }
 
     public static boolean isActive() {
-        return DesertFestivalService.isFestivalOpen();
+        return DesertFestivalService.isFestivalDay();
     }
 
     public static int currentRating(ServerLevel level) {
@@ -63,9 +99,47 @@ public final class DesertFestivalMineService {
         return data.highestRatingToday;
     }
 
-    public static int displayRatingForMarlon(ServerLevel level) {
-        int highest = highestRatingToday(level);
+    public static java.util.UUID farmScoreId(ServerPlayer player) {
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        return farm == null ? player.getUUID() : farm.getInstanceId();
+    }
+
+    private static MineData farmScore(ServerPlayer player) {
+        return scoreById(player.serverLevel(), farmScoreId(player));
+    }
+
+    private static MineData scoreById(ServerLevel level, java.util.UUID id) {
+        MineData score = level.getServer().overworld().getDataStorage().computeIfAbsent(
+                new SavedData.Factory<>(MineData::new, MineData::load), DATA_NAME + "_" + id);
+        score.prepareForToday();
+        return score;
+    }
+
+    public static int lootRating(ServerLevel level, BlockPos pos, ServerPlayer player) {
+        if (player != null) return farmScore(player).currentRating;
+        var room = com.stardew.craft.mining.MineFloorDataManager.get(level)
+                .getFloorData(com.stardew.craft.mining.MineFloorAddress.at(pos));
+        return room == null || room.festivalFarmId() == null ? 0 : scoreById(level, room.festivalFarmId()).currentRating;
+    }
+
+    /** The first farmer entering a new physical room supplies its run's effects. */
+    public static MineData generationScore(ServerPlayer player) {
+        return player == null || !isActive() ? null : farmScore(player);
+    }
+
+    private static int displayRatingForGil(ServerPlayer player) {
+        int highest = farmScore(player).highestRatingToday;
         return highest <= 0 ? 0 : highest + 1;
+    }
+
+    public static void leaveFarmRun(ServerPlayer player, java.util.Set<java.util.UUID> occupants) {
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        if (farm != null && occupants.stream().map(player.server.getPlayerList()::getPlayer)
+                .anyMatch(other -> other != null && farm.getInstanceId().equals(farmScoreId(other)))) return;
+        MineData score = farmScore(player);
+        score.currentRating = score.deepestFloorThisRun = 0;
+        score.clearStatueEffects();
+        score.setDirty();
     }
 
     public static void resetCurrentRun(ServerLevel level) {
@@ -85,49 +159,37 @@ public final class DesertFestivalMineService {
         if (targetFloor < SKULL_CAVERN_FIRST_FLOOR) {
             return;
         }
-        MineData data = get(level);
-        data.prepareForToday();
-        if (targetFloor == SKULL_CAVERN_FIRST_FLOOR) {
-            syncHud(player, data.currentRating + 1, false);
-            return;
-        }
-        DesertFestivalMarlonChallengeService.recordSkullCavernFloorReached(player, targetFloor);
-        int previousDeepest = Math.max(data.deepestFloorThisRun, SKULL_CAVERN_FIRST_FLOOR);
-        if (targetFloor <= previousDeepest) {
-            syncHud(player, data.currentRating + 1, false);
-            return;
-        }
-        int gained = 0;
-        if (shaft) {
-            if (targetFloor / 5 > previousFloor / 5) {
-                gained = targetFloor / 5 - previousFloor / 5;
-            }
-        } else if (targetFloor % 5 == 0) {
-            gained = 1;
-        }
+        MineData world = get(level);
+        world.prepareForToday();
+        updateRunDepth(world, previousFloor, targetFloor, shaft);
+        MineData team = farmScore(player);
+        boolean increased = updateRunDepth(team, previousFloor, targetFloor, shaft);
+        if (increased) scheduleRatingSound(player);
+        syncHud(player, team.currentRating + 1, increased);
+    }
+
+    private static boolean updateRunDepth(MineData data, int previousFloor, int targetFloor, boolean shaft) {
+        int deepest = Math.max(data.deepestFloorThisRun, SKULL_CAVERN_FIRST_FLOOR);
+        if (targetFloor <= deepest) return false;
+        int gained = shaft ? targetFloor / 5 - Math.max(previousFloor, deepest) / 5
+                : (targetFloor % 5 == 0 ? 1 : 0);
         data.deepestFloorThisRun = targetFloor;
-        if (gained > 0) {
-            data.addRating(gained);
-            scheduleRatingSound(player);
-            syncHud(player, data.currentRating + 1, true);
-        } else {
-            data.setDirty();
-            syncHud(player, data.currentRating + 1, false);
-        }
+        data.addRating(Math.max(0, gained));
+        return gained > 0;
     }
 
     public static void tryAddMonsterEggDrop(Collection<ItemEntity> drops, LivingEntity entity, ServerPlayer player, RandomSource random) {
         if (drops == null || entity == null || player == null || !(entity.level() instanceof ServerLevel level) || !isActive()) {
             return;
         }
-        int count = monsterEggCount(level, skullFloorFromPos(entity.blockPosition()), random);
+        int count = rollMonsterEggCount(skullFloorFromPos(entity.blockPosition()), farmScore(player).currentRating, random);
         if (count > 0) drops.add(new ItemEntity(level, entity.getX(), entity.getY(), entity.getZ(), new ItemStack(ModItems.CALICO_EGG.get(), count)));
     }
 
     /** Monster.InitializeForLocation rolls these into born loot, including Skull Cavern floor one. */
-    public static int monsterEggCount(ServerLevel level, int floor, RandomSource random) {
+    public static int monsterEggCount(ServerLevel level, int floor, BlockPos pos, RandomSource random) {
         if (level.dimension() != com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING || !isActive()) return 0;
-        return rollMonsterEggCount(floor, currentRating(level), random);
+        return rollMonsterEggCount(floor, lootRating(level, pos, null), random);
     }
 
     public static int rollMonsterEggCount(int floor, int rating, RandomSource random) {
@@ -136,7 +198,7 @@ public final class DesertFestivalMineService {
         return random.nextFloat() < chance ? 1 + random.nextInt(3) : 0;
     }
 
-    public static void tryAddBarrelEggDrop(ServerLevel level, BlockPos pos, RandomSource random) {
+    public static void tryAddBarrelEggDrop(ServerLevel level, BlockPos pos, ServerPlayer player, RandomSource random) {
         if (level == null || pos == null || random == null || !isActive()) {
             return;
         }
@@ -145,7 +207,7 @@ public final class DesertFestivalMineService {
             return;
         }
         int floorIndex = floor - SKULL_CAVERN_FIRST_FLOOR;
-        int rating = currentRating(level);
+        int rating = lootRating(level, pos, player);
         float chance = (floorIndex + rating * 2) * 0.003f;
         chance = Math.min(chance, 0.33f);
         if (random.nextFloat() < chance) {
@@ -176,27 +238,47 @@ public final class DesertFestivalMineService {
 
 
     public static boolean activateCalicoStatue(ServerPlayer player, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (player == null || level == null || random == null || !isActive()) {
+        if (player == null || level == null || random == null || !isActive()
+                || level.dimension() != com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING
+                || skullFloorFromPos(pos) < SKULL_CAVERN_FIRST_FLOOR) {
             return false;
         }
         MineData data = get(level);
         data.prepareForToday();
         data.addRating(1);
+        var team = farmScore(player);
+        team.addRating(1);
         scheduleRatingSound(player);
-        data.totalCalicoStatuesActivatedToday++;
-        RandomSource statueRandom = calicoStatueRandom(level, data.totalCalicoStatuesActivatedToday);
+        team.totalCalicoStatuesActivatedToday++;
+        RandomSource statueRandom = calicoStatueRandom(level, team.totalCalicoStatuesActivatedToday);
         double averageDailyLuck = averageDailyLuck(level, player);
-        int effectId = chooseCalicoStatueEffect(data, statueRandom, averageDailyLuck);
-        data.addStatueEffect(effectId);
-        applyImmediateStatueEffect(player, effectId);
+        int effectId = chooseCalicoStatueEffect(team, statueRandom, averageDailyLuck);
+        team.addStatueEffect(effectId);
+        team.setDirty();
+        var registry = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server);
+        var farm = registry.getFarmForPlayer(player.getUUID());
+        notifyStatueEffect(player, team, effectId);
+        if (farm != null) {
+            for (var other : player.server.getPlayerList().getPlayers()) {
+                if (other != player && farm.getInstanceId().equals(farmScoreId(other))) notifyStatueEffect(other, team, effectId);
+            }
+        }
         data.setDirty();
-        PlayerStardewData playerData = PlayerDataManager.getPlayerData(player);
-        PlayerDataEventHandler.syncPlayerData(player, playerData);
-        syncHud(player, data.currentRating + 1, true);
         playCalicoStatueActivationEffects(level, pos);
-        player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.mine.calico_statue_activated",
-            Component.translatable(effectNameKey(effectId)), Component.translatable(effectDescriptionKey(effectId))));
         return true;
+    }
+
+    private static void notifyStatueEffect(ServerPlayer player, MineData team, int effectId) {
+        applyImmediateStatueEffect(player, effectId);
+        if (effectId == 11) PlayerDataEventHandler.syncPlayerData(player, PlayerDataManager.getPlayerData(player));
+        if (isInFestivalSkullCavern(player)) syncHud(player, team.currentRating + 1, true);
+        player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.mine.calico_statue_activated",
+                Component.translatable(effectNameKey(effectId)), Component.translatable(effectDescriptionKey(effectId))));
+    }
+
+    public static void enteredFloor(ServerPlayer player) {
+        if (isInFestivalSkullCavern(player) && farmScore(player).statueEffectAmount(10) > 0
+                && !player.hasEffect(ModMobEffects.CALICO_STATUE_SPEED)) applyImmediateStatueEffect(player, 10);
     }
 
     private static void syncHud(ServerPlayer player, int displayRating, boolean shake) {
@@ -241,30 +323,27 @@ public final class DesertFestivalMineService {
         }));
     }
 
-    public static float monsterDamageMultiplier(ServerLevel level) {
-        if (level == null || !isActive()) {
+    public static float monsterDamageMultiplier(ServerPlayer player) {
+        if (player == null || !isActive()) {
             return 1.0F;
         }
-        MineData data = get(level);
-        data.prepareForToday();
-        return Math.max(0.25F, 1.0F + data.statueEffectAmount(8) * 0.25F - data.statueEffectAmount(14) * 0.25F);
+        MineData data = farmScore(player);
+        return 1.0F + data.statueEffectAmount(8) * 0.25F - data.statueEffectAmount(14) * 0.25F;
     }
 
-    public static boolean meagerMealsActive(ServerLevel level) {
-        if (level == null || !isActive()) {
+    public static boolean meagerMealsActive(ServerPlayer player) {
+        if (player == null || !isActive()) {
             return false;
         }
-        MineData data = get(level);
-        data.prepareForToday();
+        MineData data = farmScore(player);
         return data.statueEffectAmount(6) > 0;
     }
 
-    public static boolean thinShellsActive(ServerLevel level) {
-        if (level == null || !isActive()) {
+    public static boolean thinShellsActive(ServerPlayer player) {
+        if (player == null || !isActive()) {
             return false;
         }
-        MineData data = get(level);
-        data.prepareForToday();
+        MineData data = farmScore(player);
         return data.statueEffectAmount(5) > 0;
     }
 
@@ -315,17 +394,16 @@ public final class DesertFestivalMineService {
     }
 
     private static RandomSource calicoStatueRandom(ServerLevel level, int activationCount) {
-        long seed = level.getSeed();
-        seed ^= (long) currentAbsoluteDay() * 0x9E3779B97F4A7C15L;
-        seed ^= (long) activationCount * 0xBF58476D1CE4E5B9L;
-        seed ^= 0x4F1BBCDCBFA5401DL;
-        return RandomSource.create(seed);
+        return com.stardew.craft.util.StardewDeterministicRandom.createFromDoubles(
+                currentAbsoluteDay(), level.getServer().overworld().getSeed() / 2L, activationCount, 0, 0).asMinecraftSource();
     }
 
     private static double averageDailyLuck(ServerLevel level, ServerPlayer fallback) {
         double total = 0.0D;
         int count = 0;
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(fallback.server).getFarmForPlayer(fallback.getUUID());
         for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            if (player != fallback && (farm == null || !farm.getInstanceId().equals(farmScoreId(player)))) continue;
             total += PlayerStardewDataAPI.getDailyLuck(player);
             count++;
         }
@@ -347,7 +425,9 @@ public final class DesertFestivalMineService {
                 data.setEnergy(data.getMaxEnergy());
                 player.setHealth(player.getMaxHealth());
             }
-            case 10 -> player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 6000, 0, false, true, true));
+            case 10 -> {
+                if (isInFestivalSkullCavern(player)) player.addEffect(new MobEffectInstance(ModMobEffects.CALICO_STATUE_SPEED, 6000, 0, false, true, true));
+            }
             default -> {
             }
         }
@@ -382,13 +462,9 @@ public final class DesertFestivalMineService {
                 : "stardewcraft.desert_festival.marlon.come_back"));
             return;
         }
-        int rating = displayRatingForMarlon(level);
+        int rating = displayRatingForGil(player);
         if (rating <= 0) {
             player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.marlon.no_rating"));
-            return;
-        }
-        if (rating >= 1000) {
-            player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.marlon.rating_1000"));
             return;
         }
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
@@ -398,6 +474,8 @@ public final class DesertFestivalMineService {
     }
 
     public static void handleMarlonRatingClaim(ServerPlayer player) {
+        var counter = DesertFestivalMap.tile(21, 8);
+        if (!DesertFestivalService.canReachInteraction(player, counter, counter.above())) return;
         if (player == null || !(player.level() instanceof ServerLevel level)) {
             return;
         }
@@ -413,16 +491,16 @@ public final class DesertFestivalMineService {
                 : "stardewcraft.desert_festival.marlon.come_back"));
             return;
         }
-        int rating = displayRatingForMarlon(level);
+        int rating = displayRatingForGil(player);
         if (rating <= 0) {
             player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.marlon.no_rating"));
             return;
         }
+        data.setLastGotDesertFestivalRatingPrizeFromMarlon(currentAbsoluteDay());
         if (rating >= 1000) {
             player.sendSystemMessage(Component.translatable("stardewcraft.desert_festival.marlon.rating_1000"));
             return;
         }
-        data.setLastGotDesertFestivalRatingPrizeFromMarlon(currentAbsoluteDay());
         Reward reward = rewardForRating(rating, data);
         DesertFestivalService.giveEggs(player, reward.eggCount());
         if (!reward.extra().isEmpty()) {
@@ -443,7 +521,7 @@ public final class DesertFestivalMineService {
             ItemStack extra;
             if (!data.hasMailFlag("DF_Gil_Hat")) {
                 data.addMailFlag("DF_Gil_Hat");
-                extra = ItemStack.EMPTY;
+                extra = stackByPath("gils_hat", 1);
             } else {
                 extra = stackByPath("triple_shot_espresso", 5);
             }
@@ -526,7 +604,9 @@ public final class DesertFestivalMineService {
             setDirty();
         }
 
-        private int statueEffectAmount(int effectId) {
+        public int runRating() { return currentRating; }
+
+        public int statueEffectAmount(int effectId) {
             if (effectId < 0 || effectId >= statueEffects.length) {
                 return 0;
             }

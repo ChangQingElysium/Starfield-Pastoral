@@ -1,0 +1,160 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_lower_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_lower_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_lower_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_lower_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_upper_dyed"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_upper_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_upper_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/country_chair_upper_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_back_leaves"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_back_leaves",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_back_leaves",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_back_leaves",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_apron_leaves"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_apron_leaves",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_apron_leaves",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main"
+      },
+      "apply": {
+        "model": "stardewcraft:block/junimo_seating/chair_apron_leaves",
+        "y": 270
+      }
+    }
+  ]
+}

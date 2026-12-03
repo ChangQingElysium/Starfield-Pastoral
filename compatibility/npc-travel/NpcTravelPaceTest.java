@@ -1,6 +1,8 @@
 package com.stardew.craft.npc.runtime;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.stardew.craft.client.npcnative.NativeNpcModel;
 import com.google.gson.JsonParser;
 import com.stardew.craft.client.npcnative.NativeWalkClock;
 import com.stardew.craft.client.npcnative.NativeWheelchairClock;
@@ -33,12 +35,13 @@ class NpcTravelPaceTest {
         var actors=resource("data/stardewcraft/npc/events/npc_runtime.json").getAsJsonObject("actors");
         int checked=0;
         for(String actor:actors.keySet()) {
-            if(actor.equals("george"))continue;
-            double stride=resource("assets/stardewcraft/npc_native/"+actor+".json")
-                    .getAsJsonObject("profile").get("walkStride").getAsDouble();
+            var profile = profile(actor);
+            if (profile.gait() == null) continue;
             for(int fps:new int[]{15,30,60,144}) {
-                var original=new NativeWalkClock(stride);
-                var faster=new NativeWalkClock(stride*SCALE);
+                var original=new NativeWalkClock(profile);
+                var faster=new NativeWalkClock(profile);
+                double expectedRate = Math.min(1, profile.gait().previewSpeed() / profile.walkStride());
+                double lastPhase = .3;
                 double distance=0;
                 for(int frame=0;frame<=fps*4;frame++) {
                     double time=frame/(double)fps;
@@ -46,8 +49,10 @@ class NpcTravelPaceTest {
                     if(frame>0 && time>.25 && time<2.5)distance+=(time>2?.15:.75)/fps;
                     if(time>3)distance+=.75/fps;
                     var before=original.sample(time,distance,0,true);
-                    var after=faster.sample(time,distance*SCALE,0,true);
+                    var after=faster.sample(time,distance*4,0,true);
                     assertEquals(before.phase(),after.phase(),1e-9,actor+" fps="+fps);
+                    if (time > 1 && time < 2) assertEquals(expectedRate / fps, after.phase() - lastPhase, 1e-9, actor);
+                    lastPhase = after.phase();
                     assertEquals(before.weight(),after.weight(),1e-9,actor+" blend");
                 }
             }
@@ -56,8 +61,8 @@ class NpcTravelPaceTest {
         assertTrue(checked>=30,"Exercise the shipped cast, not just a single generic stride");
     }
 
-    @Test void stoppedAirborneRepeatedPassAndTeleportStillDoNotAdvanceTheWalk() {
-        var clock=new NativeWalkClock(.5*SCALE);
+    @Test void stoppedAirborneRepeatedPassAndTeleportStillDoNotAdvanceTheWalk() throws Exception {
+        var clock=new NativeWalkClock(profile("sam"));
         clock.sample(0,0,0,true);
         var walking=clock.sample(.05,.05*SCALE,0,true);
         assertEquals(walking,clock.sample(.05,.05*SCALE,0,true));
@@ -71,6 +76,22 @@ class NpcTravelPaceTest {
         var warped=clock.sample(.6,20,0,true);
         assertEquals(.3,warped.phase());
         assertEquals(0,warped.weight());
+    }
+
+    @Test void catchingUpTicksCannotFastForwardWalkingOrChargeForAPause() throws Exception {
+        var clock = new NativeWalkClock(profile("emily"));
+        var normal = new NativeWalkClock(profile("emily"));
+        clock.sample(0, 0, 0, 0, true);
+        normal.sample(0, 0, 0, true);
+        for (int frame = 1; frame <= 60; frame++) {
+            double seconds = frame / 60.0;
+            var fast = clock.sample(4 * seconds, seconds, 4 * seconds, 0, true);
+            assertEquals(normal.sample(seconds, seconds, 0, true).phase(), fast.phase(), 1e-9);
+        }
+        var before = clock.sample(4, 1, 4, 0, true);
+        assertEquals(before, clock.sample(4, 9, 4, 0, true));
+        var resumed = clock.sample(4.2, 9.02, 4.2, 0, true);
+        assertTrue(resumed.phase() > before.phase() && resumed.phase() <= before.phase() + .0200001);
     }
 
     @Test void wheelchairPushCadenceStaysTheSameWhileWheelsRollTheFullDistance() {
@@ -92,6 +113,18 @@ class NpcTravelPaceTest {
         }
     }
 
+    @Test void rushedWheelchairTravelCapsHandCyclesInBothDirectionsButNotWheelRotation() {
+        for (int direction : new int[]{-1, 1}) {
+            var clock = new NativeWheelchairClock();
+            clock.sample(0, 0, 0, 0, 0, true, false);
+            var moving = clock.sample(.2, .025, 0, direction * .8, 0, true, false);
+            assertEquals(direction * .025, moving.right().phase(), 1e-9);
+            assertEquals(moving.right(), moving.left());
+            assertEquals(-Math.toDegrees(direction * .8 * 16 / 7), moving.right().angle(), 1e-9);
+            assertEquals(moving, clock.sample(.2, 10, 0, direction * .8, 0, true, false));
+        }
+    }
+
     @Test void wheelchairStationaryTurnsKeepTheirOriginalMotionAndSettleAfterStopping() {
         for(int direction:new int[]{-1,1}) {
             var original=new NativeWheelchairClock();
@@ -105,6 +138,11 @@ class NpcTravelPaceTest {
             }
             assertEquals(0,sample.weight());
         }
+    }
+
+    private static NativeNpcModel.Profile profile(String actor) throws Exception {
+        var json = resource("assets/stardewcraft/npc_native/" + actor + ".json");
+        return new Gson().fromJson(json.get("profile"), NativeNpcModel.Profile.class);
     }
 
     private static JsonObject resource(String path) throws Exception {

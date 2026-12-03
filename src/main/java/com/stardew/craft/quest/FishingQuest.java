@@ -52,6 +52,14 @@ public class FishingQuest extends StardewQuest {
     }
 
     @Override
+    public void questComplete(ServerPlayer player) {
+        if (completed) return;
+        super.questComplete(player);
+        if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.QUEST_ID.equals(getId()))
+            com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.awardFestivalEggs(player);
+    }
+
+    @Override
     public List<Component> getObjectiveComponents() {
         // 对象完成等待 NPC 复命阶段：单独一条 "回去找 XX 复命"
         if (numberFished >= numberToFish && targetNpc != null && !targetNpc.isEmpty()) {

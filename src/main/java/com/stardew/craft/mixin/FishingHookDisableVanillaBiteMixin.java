@@ -1,5 +1,13 @@
 package com.stardew.craft.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.stardew.craft.fishing.FishingSurface;
+import com.stardew.craft.item.tool.FishingRodItem;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import com.stardew.craft.fishing.server.FishingSessionManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +26,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(FishingHook.class)
 public abstract class FishingHookDisableVanillaBiteMixin {
+    // Hook.tick checks the medium twice: first for buoyancy, then for gravity.
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"), require = 2)
+    private boolean stardewcraft$floatOnCaldera(FluidState fluid, TagKey<Fluid> tag, Operation<Boolean> original) {
+        if (original.call(fluid, tag)) return true;
+        var hook = (FishingHook) (Object) this;
+        if (tag != FluidTags.WATER || !FishingSurface.isCalderaLava(hook.level(), hook.blockPosition(), fluid)) return false;
+        var owner = hook.getPlayerOwner();
+        return owner != null && owner.getMainHandItem().getItem() instanceof FishingRodItem;
+    }
+
 	/** 让鱼钩在岩浆中不受伤害，支持岩浆钓鱼 */
 	@Inject(method = "lavaHurt", at = @At("HEAD"), cancellable = true, require = 0)
 	private void stardewcraft$preventLavaDamage(CallbackInfo ci) {

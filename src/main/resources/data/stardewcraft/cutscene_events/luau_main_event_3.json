@@ -3,6 +3,10 @@
   "skippable": false,
   "trigger": { "type": "manual" },
   "commands": [
-    { "cmd": "luau_main_event", "reaction": 3 }
+    { "cmd": "luau_main_event", "reaction": 3 },
+    { "cmd": "wait_for_other_players", "gate": "festivalEnd" },
+    { "cmd": "fade", "mode": "out", "ticks": 20 },
+    { "cmd": "stop_music" },
+    { "cmd": "end" }
   ]
 }

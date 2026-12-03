@@ -11,6 +11,10 @@ import com.stardew.craft.client.gui.common.StardewRenderMapping;
 import com.stardew.craft.data.VanillaObjectCatalog;
 import com.stardew.craft.npc.runtime.VanillaGiftTasteResolver;
 import com.stardew.craft.sound.ModSounds;
+import com.stardew.craft.client.font.StardewFonts;
+import com.stardew.craft.client.gui.common.GuiText;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -114,7 +118,7 @@ public final class StardewNpcProfileScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate(panelX, panelY, 0);
         graphics.pose().scale(mapping.s4(), mapping.s4(), 1.0F);
-        graphics.blit(LETTER_BG, 0, 0, 320, 0, 320, 180, 1280, 512);
+        graphics.blit(LETTER_BG, 0, 0, 0, 0, 320, 180, 1280, 512); // ProfileMenu: letterBG (0,0,320,180)
         graphics.pose().popPose();
 
         NpcFriendshipClientCache.Entry entry = current();
@@ -149,7 +153,10 @@ public final class StardewNpcProfileScreen extends Screen {
         }
 
         String name = NpcDisplayNames.translated(entry.npcId());
-        drawCentered(graphics, Component.literal(name), leftX + leftW / 2, panelY + mapping.ui(288), 0xFF7B3F21);
+        // ProfileMenu.cs:967: the name is SpriteText; keep its native-size line clear of the hearts row.
+        int nameY = Math.min(panelY + mapping.ui(288),
+                panelY + mapping.ui(344) - StardewFonts.lineHeight(StardewFonts.spriteText()));
+        drawSprite(graphics, Component.literal(name), leftX + leftW / 2, nameY, leftW, 0xFF7B3F21);
         drawHearts(graphics, entry, leftX + leftW / 2, panelY + mapping.ui(344));
         drawBirthday(graphics, entry, leftX + leftW / 2, panelY + mapping.ui(408));
 
@@ -162,14 +169,14 @@ public final class StardewNpcProfileScreen extends Screen {
     }
 
     private void drawHearts(GuiGraphics graphics, NpcFriendshipClientCache.Entry entry, int centerX, int y) {
-        int count = 10;
-        int step = mapping.ui(32);
+        int count = entry.married() ? 14 : 10;
+        int step = mapping.ui(entry.married() ? 24 : 32);
         int x = centerX - count * step / 2;
         int full = Mth.clamp(entry.points() / 250, 0, count);
         // ProfileMenu.drawNPCSlotHeart: datable characters show hearts 9-10 locked (black tint).
         boolean datable = StardewGameMenuScreen.isDatableNpc(entry.npcId());
         for (int i = 0; i < count; i++) {
-            boolean locked = datable && i >= 8;
+            boolean locked = datable && !entry.dating() && i >= 8;
             if (locked) {
                 CommonGuiTextures.drawSocialHeartTint(
                         graphics, x + i * step, y, true, mapping.s4(), 0.0F, 0.0F, 0.0F, 0.35F);
@@ -186,11 +193,13 @@ public final class StardewNpcProfileScreen extends Screen {
         if (birthday == null) {
             return;
         }
-        drawCentered(graphics, Component.translatable("stardewcraft.gui.profile.birthday"),
-                centerX, y, 0xFF7B3F21);
-        drawCentered(graphics, Component.translatable("stardewcraft.gui.profile.birthday_order",
+        // ProfileMenu.cs:974-976: SpriteText heading, dialogueFont value.
+        drawSprite(graphics, Component.translatable("stardewcraft.gui.profile.birthday"),
+                centerX, y, mapping.ui(400), 0xFF7B3F21);
+        int valueY = y + Math.max(mapping.ui(48), StardewFonts.lineHeight(StardewFonts.spriteText()));
+        drawCentered(graphics, StardewFonts.dialogue(), Component.translatable("stardewcraft.gui.profile.birthday_order",
                         birthday[1], Component.translatable("stardewcraft.season." + birthday[0])),
-                centerX, y + mapping.ui(48), 0xFF4A2A18);
+                centerX, valueY, mapping.ui(400), 0xFF4A2A18);
     }
 
     /** @return {season, day} from the npc_birthdays data, or null when the NPC has none. */
@@ -227,15 +236,16 @@ public final class StardewNpcProfileScreen extends Screen {
         int contentX = panelX + mapping.ui(480);
         int contentRight = panelX + panelW - mapping.ui(76);
         int centerX = (contentX + contentRight) / 2;
-        drawCentered(graphics, Component.translatable("stardewcraft.profile.gift_log"),
-                centerX, panelY + mapping.ui(64), 0xFF7B3F21);
+        // ProfileMenu.cs:984-985: gift-log heading and category line are SpriteText.
+        drawSprite(graphics, Component.translatable("stardewcraft.profile.gift_log"),
+                centerX, panelY + mapping.ui(64), contentRight - contentX, 0xFF7B3F21);
 
         int categoryY = panelY + mapping.ui(136);
         CommonGuiTextures.drawBackArrow(graphics, contentX + mapping.ui(32), categoryY, mapping.s4());
         CommonGuiTextures.drawForwardArrow(graphics, contentRight - mapping.ui(80), categoryY, mapping.s4());
-        drawCentered(graphics,
+        drawSprite(graphics,
                 Component.translatable(CATEGORY_KEYS[category], NpcDisplayNames.translated(entry.npcId())),
-                centerX, categoryY + mapping.ui(8), 0xFF7B3F21);
+                centerX, categoryY + mapping.ui(8), contentRight - contentX - mapping.ui(176), 0xFF7B3F21);
 
         int listTop = panelY + mapping.ui(224);
         int listBottom = panelY + panelH - mapping.ui(52);
@@ -250,9 +260,9 @@ public final class StardewNpcProfileScreen extends Screen {
         for (VanillaGiftTasteResolver.Taste taste : TASTE_ORDER) {
             List<GiftEntry> items = groups.getOrDefault(taste, List.of());
             if (items.isEmpty()) continue;
-            graphics.drawString(font, Component.translatable(TASTE_KEYS.get(taste)),
+            graphics.drawString(StardewFonts.small(), Component.translatable(TASTE_KEYS.get(taste)),
                     listLeft, y, 0xFF5C3520, false);
-            y += mapping.ui(32);
+            y += tasteHeaderAdvance();
             int columns = Math.max(1, (listRight - listLeft) / mapping.ui(68));
             for (int index = 0; index < items.size(); index++) {
                 int x = listLeft + index % columns * mapping.ui(68);
@@ -269,8 +279,9 @@ public final class StardewNpcProfileScreen extends Screen {
         graphics.disableScissor();
 
         if (groups.values().stream().allMatch(List::isEmpty)) {
-            drawCentered(graphics, Component.translatable("stardewcraft.profile.gift_log.empty"),
-                    centerX, (listTop + listBottom) / 2, 0xFF5C3520);
+            // ProfileMenu.cs:1014: empty / error message in Game1.smallFont.
+            drawCentered(graphics, StardewFonts.small(), Component.translatable("stardewcraft.profile.gift_log.empty"),
+                    centerX, (listTop + listBottom) / 2, listRight - listLeft, 0xFF5C3520);
         }
     }
 
@@ -280,8 +291,10 @@ public final class StardewNpcProfileScreen extends Screen {
         for (String reveal : ClientPlayerDataCache.getRevealedGiftTastes()) {
             if (!reveal.startsWith(prefix)) continue;
             VanillaObjectCatalog.Entry source = VanillaObjectCatalog.entryByKey(reveal.substring(prefix.length()));
+            // ProfileMenu groups the five ordinary tastes. Stardrop Tea has its own taste (7).
+            if (source == null || "StardropTea".equals(source.key())) continue;
             ItemStack stack = VanillaObjectCatalog.stackFor(source);
-            if (source == null || stack.isEmpty() || !matchesCategory(source, stack, npcId)) continue;
+            if (stack.isEmpty() || !matchesCategory(source, stack, npcId)) continue;
             VanillaGiftTasteResolver.Result taste = VanillaGiftTasteResolver.resolve(stack, npcId);
             if (taste == null) continue;
             result.computeIfAbsent(taste.taste(), ignored -> new ArrayList<>())
@@ -313,20 +326,40 @@ public final class StardewNpcProfileScreen extends Screen {
         for (VanillaGiftTasteResolver.Taste taste : TASTE_ORDER) {
             List<GiftEntry> items = groups.getOrDefault(taste, List.of());
             if (!items.isEmpty()) {
-                height += mapping.ui(52)
+                height += tasteHeaderAdvance() + mapping.ui(20)
                         + ((items.size() + columns - 1) / columns) * mapping.ui(68);
             }
         }
         return height;
     }
 
-    private void drawCentered(GuiGraphics graphics, Component text, int centerX, int y, int color) {
-        graphics.drawString(font, text, centerX - font.width(text) / 2, y, color, false);
+    private void drawCentered(GuiGraphics graphics, Font drawFont, Component text, int centerX, int y,
+                              int maxWidth, int color) {
+        Component shown = GuiText.ellipsize(drawFont, text, Math.max(1, maxWidth));
+        graphics.drawString(drawFont, shown, centerX - drawFont.width(shown) / 2, y, color, false);
+    }
+
+    /** Native-size SpriteText (default sheet colour); dialogueFont when the heading would not fit. */
+    private void drawSprite(GuiGraphics graphics, Component text, int centerX, int y, int maxWidth, int fallbackColor) {
+        Font sprite = StardewFonts.spriteText();
+        if (sprite.width(text) <= maxWidth) {
+            graphics.drawString(sprite, text, centerX - sprite.width(text) / 2, y,
+                    0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
+            return;
+        }
+        Font fallback = SdvUi.fitting(text, maxWidth, StardewFonts.dialogue(), StardewFonts.small());
+        int dy = (StardewFonts.lineHeight(sprite) - StardewFonts.lineHeight(fallback)) / 2;
+        drawCentered(graphics, fallback, text, centerX, y + dy, maxWidth, fallbackColor);
+    }
+
+    /** Taste heading advance: SDV's 32 px, or one native smallFont line if that is taller. */
+    private int tasteHeaderAdvance() {
+        return Math.max(mapping.ui(32), StardewFonts.lineHeight(StardewFonts.small()) + 1);
     }
 
     private NpcFriendshipClientCache.Entry current() {
         if (socialEntries.isEmpty()) {
-            return new NpcFriendshipClientCache.Entry("lewis", false, false, 0, 0, 0, false, false, 0);
+            return new NpcFriendshipClientCache.Entry("lewis", false, false, 0, 0, 0, false, false, 0, false, 0, false, com.stardew.craft.npc.runtime.SocialRelationship.SINGLE);
         }
         return socialEntries.get(Mth.clamp(currentEntry, 0, socialEntries.size() - 1));
     }

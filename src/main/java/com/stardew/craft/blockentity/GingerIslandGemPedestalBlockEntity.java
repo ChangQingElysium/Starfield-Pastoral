@@ -20,8 +20,15 @@ public final class GingerIslandGemPedestalBlockEntity extends BlockEntity {
 
     public ItemStack offering() { return offering.copy(); }
 
+    public static boolean accepts(net.minecraft.world.level.Level level, BlockPos pos, ItemStack stack) {
+        if (GingerIslandGemPedestalBlock.gemFor(stack) != GingerIslandStateDecorBlock.Gem.EMPTY) return true;
+        return com.stardew.craft.gingerisland.GemBirdShrine.isStand(level, pos)
+                && com.stardew.craft.inventory.InventoryTrashPolicy.canTrash(stack)
+                && com.stardew.craft.data.VanillaObjectCatalog.resolve(stack) != null;
+    }
+
     public boolean storeOffering(ItemStack stack) {
-        if (!offering.isEmpty() || GingerIslandGemPedestalBlock.gemFor(stack) == GingerIslandStateDecorBlock.Gem.EMPTY)
+        if (!offering.isEmpty() || !accepts(level, worldPosition, stack))
             return false;
         offering = stack.copyWithCount(1);
         changed();
@@ -74,8 +81,7 @@ public final class GingerIslandGemPedestalBlockEntity extends BlockEntity {
         super.loadAdditional(tag, registries);
         ItemStack saved = tag.contains("Offering")
                 ? ItemStack.parse(registries, tag.getCompound("Offering")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY;
-        offering = GingerIslandGemPedestalBlock.gemFor(saved) == GingerIslandStateDecorBlock.Gem.EMPTY
-                ? ItemStack.EMPTY : saved.copyWithCount(1);
+        offering = saved.copyWithCount(1);
     }
 
     @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) {

@@ -8,6 +8,8 @@ import net.minecraft.client.renderer.LightTexture;
 import com.stardew.craft.client.model.nativebb.BlockbenchFrame;
 import com.mojang.math.Axis;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.decor.WinterStarTreeBlock;
+import net.minecraft.world.phys.AABB;
 import com.stardew.craft.blockentity.LuauFestivalDecorBlockEntity;
 import com.stardew.craft.client.model.block.LuauFestivalDecorGeoModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -30,7 +32,11 @@ public class LuauFestivalDecorBlockEntityRenderer extends StardewGeoBlockRendere
     @Override
     public RenderType getRenderType(LuauFestivalDecorBlockEntity animatable, ResourceLocation texture,
                                     @Nullable MultiBufferSource bufferSource, float partialTick) {
-        return isCauldron(animatable) ? RenderType.entityCutout(texture) : RenderType.entityCutoutNoCull(texture);
+        // Each needle spray has independently painted upper and lower faces on the same plane.
+        if (animatable.getBlockState().is(ModBlocks.WINTER_STAR_TREE.get()) || isCauldron(animatable)) {
+            return RenderType.entityCutout(texture);
+        }
+        return RenderType.entityCutoutNoCull(texture);
     }
 
     @Override
@@ -53,9 +59,18 @@ public class LuauFestivalDecorBlockEntityRenderer extends StardewGeoBlockRendere
             case EAST -> -90; case SOUTH -> 180; case WEST -> 90; default -> 0;
         } : -facing.toYRot();
         poseStack.mulPose(Axis.YP.rotationDegrees(angle));
+        if (state.is(ModBlocks.WINTER_STAR_TREE.get()) && state.getValue(WinterStarTreeBlock.CENTERPIECE)) {
+            poseStack.scale(1.45F, 1.45F, 1.45F);
+        }
         poseStack.translate(-0.5D, 0.0D, -0.5D);
         super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         poseStack.popPose();
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(LuauFestivalDecorBlockEntity entity) {
+        return entity.getBlockState().is(ModBlocks.WINTER_STAR_TREE.get())
+                ? entity.getRenderBoundingBox() : super.getRenderBoundingBox(entity);
     }
 
     private static boolean isCauldron(LuauFestivalDecorBlockEntity entity) {

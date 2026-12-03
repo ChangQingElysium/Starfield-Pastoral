@@ -117,6 +117,9 @@ public class StardewJeiPlugin implements IModPlugin {
         // Stardew screens render on a fixed design canvas and are then projected into
         // the native window. JEI renders in native GUI coordinates, so relying on its
         // default AbstractContainerScreen bounds makes the item list overlap the scaled UI.
+        registration.addGuiScreenHandler(com.stardew.craft.client.gui.ClothingDyeScreen.class, StardewJeiPlugin::fullScreenProperties);
+        registerProjectedContainer(registration, com.stardew.craft.client.gui.DyePotsScreen.class);
+        registerExtraAreas(registration, com.stardew.craft.client.gui.DyePotsScreen.class, com.stardew.craft.client.gui.DyePotsScreen::jeiGuiExtraAreas);
         registerProjectedContainer(registration, AquariumScreen.class);
         registerProjectedContainer(registration, CookingPotScreen.class);
         registerProjectedContainer(registration, ElevatorScreen.class);

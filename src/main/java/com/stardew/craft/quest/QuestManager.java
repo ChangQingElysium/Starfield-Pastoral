@@ -18,6 +18,8 @@ import com.stardew.craft.api.v1.progress.StardewProgressSnapshot;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import java.util.UUID;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
@@ -42,6 +44,8 @@ public class QuestManager {
     private final Set<Integer> dailyQuestCompletedDays = new HashSet<>();
     private int questsCompleted;
     @Nullable
+    private String openQuestLetter = "";
+    private String offeredQuestId = "";
     private StardewQuest dailyQuest;
     private int lastDailyQuestDay = -1;
     private int billboardQuestsDone;
@@ -55,6 +59,26 @@ public class QuestManager {
     }
 
     // ─── 任务日志 API ───
+
+    public void offerQuestLetter(String mailId, String questId, ServerPlayer player) {
+        finishOpenQuestLetter(player);
+        openQuestLetter = mailId;
+        offeredQuestId = questId;
+        markOwnerDirty(player);
+    }
+
+    public void acceptOpenQuestLetter(String mailId, ServerPlayer player) {
+        if (!openQuestLetter.isEmpty() && openQuestLetter.equals(mailId)) finishOpenQuestLetter(player);
+    }
+
+    public void finishOpenQuestLetter(ServerPlayer player) {
+        if (openQuestLetter.isEmpty()) return;
+        String questId = offeredQuestId;
+        openQuestLetter = "";
+        offeredQuestId = "";
+        if (!isQuestCompleted(questId)) acceptQuest(questId, player);
+        markOwnerDirty(player);
+    }
 
     public void acceptQuest(String questId, ServerPlayer player) {
         if (hasQuest(questId)) return;
@@ -117,6 +141,23 @@ public class QuestManager {
     }
 
     public void removeQuest(String questId, ServerPlayer player) {
+        removeQuestEntry(questId, player.serverLevel(), player.getUUID());
+        markOwnerDirty(player);
+        syncToClient(player);
+    }
+
+    /** Overnight settlement also applies to a farmer who logged out after filing. */
+    public void removeQuest(String questId, ServerLevel level, UUID owner) {
+        var player = level.getServer().getPlayerList().getPlayer(owner);
+        if (player != null) {
+            removeQuest(questId, player);
+        } else {
+            removeQuestEntry(questId, level, owner);
+            PlayerDataManager.getPlayerData(owner).markDirty();
+        }
+    }
+
+    private void removeQuestEntry(String questId, ServerLevel level, UUID owner) {
         StardewQuest removed = getQuest(questId);
         questLog.removeIf(q -> QuestDataLoader.idsEqual(q.getId(), questId));
         if (removed != null) {
@@ -127,14 +168,12 @@ public class QuestManager {
                             removed, StardewProgressPhase.CANCELLED);
             StardewProgressRegistry.dispatch(new StardewProgressEvent(
                     StardewProgressEventType.CANCELLED,
-                    player.serverLevel(),
-                    Optional.of(player.getUUID()),
+                    level,
+                    Optional.of(owner),
                     Optional.of(before),
                     after,
                     StardewProgressCauses.CANCEL));
         }
-        markOwnerDirty(player);
-        syncToClient(player);
     }
 
     public boolean hasQuest(String questId) {
@@ -294,13 +333,21 @@ public class QuestManager {
     }
 
     public boolean onItemOfferedToNpc(ServerPlayer player, String npcId, String itemId, int count) {
-        Map<StardewProgressKey, StardewProgressSnapshot> before =
-                captureQuestSnapshots();
+        return offerItemToQuests(List.copyOf(questLog), player, npcId, itemId, count);
+    }
+
+    public boolean deliverQuestItem(StardewQuest quest, ServerPlayer player, String npcId, String itemId, int count) {
+        if (!questLog.contains(quest) || !quest.matchesItemDelivery(npcId, itemId)) return false;
+        return offerItemToQuests(List.of(quest), player, npcId, itemId, count);
+    }
+
+    private boolean offerItemToQuests(List<StardewQuest> candidates, ServerPlayer player, String npcId, String itemId, int count) {
+        var before = captureQuestSnapshots();
         boolean consumed = false;
-        for (StardewQuest q : List.copyOf(questLog)) {
-            if (q.onItemOfferedToNpc(player, npcId, itemId, Math.max(1, count))) {
+        for (var quest : candidates) {
+            if (quest.onItemOfferedToNpc(player, npcId, itemId, Math.max(1, count))) {
                 consumed = true;
-                break; // SDV: onlyOneQuest=true — stop after first match
+                break;
             }
         }
         publishQuestChanges(
@@ -464,26 +511,37 @@ public class QuestManager {
 
     // ─── 内部工具 ───
 
+    public int completedQuestCount() {
+        return questsCompleted;
+    }
+
+    public void recordCompletedQuest(ServerPlayer player) {
+        questsCompleted++;
+        com.stardew.craft.player.HatShopAchievements.quests(player, questsCompleted);
+        // SDV Stats.checkForQuestAchievements: quest35 / quest10 letters
+        if (questsCompleted >= 40) {
+            com.stardew.craft.mail.MailService.addMailForTomorrow(player, "quest35");
+        }
+        if (questsCompleted >= 10) {
+            com.stardew.craft.mail.MailService.addMailForTomorrow(player, "quest10");
+        }
+        markOwnerDirty(player);
+    }
+
     public void cleanupDestroyed(ServerPlayer player) {
         boolean changed = false;
         List<String> pendingNextQuests = new ArrayList<>();
         Iterator<StardewQuest> it = questLog.iterator();
         while (it.hasNext()) {
             StardewQuest q = it.next();
-            if (q.isCompleted() && !q.isDestroy() && !q.isNotifiedComplete()) {
+            // Rewardless quests are already marked for removal when they complete.
+            if (q.isCompleted() && !q.isNotifiedComplete()) {
                 // 任务刚完成，发送完成通知
                 q.setNotifiedComplete(true);
-                questsCompleted++;
+                recordCompletedQuest(player);
                 // SDV Quest.questComplete: autoGenerateActiveDialogueEvent("questComplete_" + id)
                 com.stardew.craft.npc.runtime.NpcDialogueEventData.get(player.server)
                         .activate(player.getUUID(), "questComplete_" + q.getId());
-                // SDV Stats.checkForQuestAchievements: quest35 / quest10 letters
-                if (questsCompleted >= 40) {
-                    com.stardew.craft.mail.MailService.addMailForTomorrow(player, "quest35");
-                }
-                if (questsCompleted >= 10) {
-                    com.stardew.craft.mail.MailService.addMailForTomorrow(player, "quest10");
-                }
                 PacketDistributor.sendToPlayer(player,
                     new QuestCompletePayload(q.getId(), q.getMoneyReward()));
                 // SDV: nextQuests 在 questComplete() 中立即触发（奖励领取前）
@@ -599,6 +657,10 @@ public class QuestManager {
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
+        if (!openQuestLetter.isEmpty()) {
+            tag.putString("OpenQuestLetter", openQuestLetter);
+            tag.putString("OfferedQuestId", offeredQuestId);
+        }
 
         ListTag questListTag = new ListTag();
         for (StardewQuest q : questLog) {
@@ -626,6 +688,8 @@ public class QuestManager {
     }
 
     public void load(CompoundTag tag) {
+        offeredQuestId = tag.getString("OfferedQuestId");
+        openQuestLetter = offeredQuestId.isEmpty() ? "" : tag.getString("OpenQuestLetter");
         questLog.clear();
         completedQuestIds.clear();
 

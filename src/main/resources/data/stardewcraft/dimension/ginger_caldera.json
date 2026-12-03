@@ -1,0 +1,11 @@
+{
+  "type": "stardewcraft:stardew_valley",
+  "generator": {
+    "type": "stardewcraft:caldera",
+    "settings": {
+      "layers": [{"block":"minecraft:bedrock","height":1}],
+      "biome": "stardewcraft:stardew_default",
+      "lakes": false, "features": false, "structure_overrides": []
+    }
+  }
+}

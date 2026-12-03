@@ -1,0 +1,53 @@
+{
+  "event_id": "marnie:npc_activities",
+  "activities": {
+    "exercise": {
+      "actors": [
+        "marnie"
+      ],
+      "asset": "marnie_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "marnie_exercise"
+      ],
+      "play_clip": "animation.marnie.exercise",
+      "enter_ticks": 2,
+      "exit_ticks": 2,
+      "transition": "clips",
+      "enter_clip": "animation.marnie.exercise_pose",
+      "exit_clip": "animation.marnie.exercise_pose",
+      "dialogue": "stardewcraft.npc.activity.marnie_exercise"
+    },
+    "drink": {
+      "actors": [
+        "marnie"
+      ],
+      "asset": "marnie_action_library",
+      "bind_asset_name": false,
+      "aliases": [
+        "marnie_drink"
+      ],
+      "play_clip": "animation.marnie.drink",
+      "enter_ticks": 2,
+      "exit_ticks": 2,
+      "transition": "clips",
+      "enter_clip": "animation.marnie.drink_pose",
+      "exit_clip": "animation.marnie.drink_pose"
+    },
+    "sleep": {
+      "actors": [
+        "marnie"
+      ],
+      "aliases": [
+        "marnie_sleep"
+      ],
+      "asset": "marnie_action_library",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.marnie.sleep",
+      "enter_ticks": 97,
+      "exit_ticks": 97,
+      "support": "bed",
+      "transition": "clips"
+    }
+  }
+}

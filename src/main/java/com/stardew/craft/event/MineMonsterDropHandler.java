@@ -2,6 +2,11 @@ package com.stardew.craft.event;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.monster.*;
+import com.stardew.craft.core.ModMiningDimensions;
+import com.stardew.craft.mining.OrdinaryMineRuntime;
+import com.stardew.craft.mining.OrdinaryMineSpecialLoot;
+import com.stardew.craft.mining.IslandStoneRewards;
+import com.stardew.craft.item.ModItems;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.item.trinket.TrinketDropService;
 import com.stardew.craft.player.PlayerDataManager;
@@ -13,6 +18,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -51,12 +57,15 @@ public class MineMonsterDropHandler {
         if (killer != null && tags.contains("sd_mob_metal_head"))
             PlayerDataManager.getPlayerData(killer).addMonsterKills("source:Metal Head", 1);
         boolean burglar = killer != null && com.stardew.craft.combat.equipment.RingEffectHandler.hasBurglar(killer);
-        boolean specialMineDrop = tags.contains(com.stardew.craft.mining.OrdinaryMineSpecialLoot.TAG);
+        int mineFloor = serverLevel.dimension() == ModMiningDimensions.STARDEW_MINING
+                ? OrdinaryMineRuntime.floorAt(entity.blockPosition()) : 0;
+        boolean specialMineDrop = mineFloor > 0 && tags.contains(OrdinaryMineSpecialLoot.TAG);
         if (specialMineDrop) {
             // MineShaft's special item replaces GameLocation.monsterDrop entirely.
-            addDrop(drops, entity, com.stardew.craft.mining.OrdinaryMineSpecialLoot.roll(serverLevel,
-                    entity instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime ? slime.sourceFloor()
-                            : com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(entity.blockPosition()), entity.blockPosition()));
+            addDrop(drops, entity, OrdinaryMineSpecialLoot.roll(serverLevel, mineFloor, entity.blockPosition(), killer));
+        } else if (mineFloor > 121 && killer != null && com.stardew.craft.npc.runtime.NpcMarriage.canInviteRoommate(killer)
+                && random.nextDouble() < .001) {
+            addDrop(drops, entity, new ItemStack(ModItems.VOID_GHOST_PENDANT.get()));
         } else {
             var born = new java.util.ArrayList<String>(nativeMonster.monsterState().bornDrops().stream().map(Object::toString).toList());
             var extra = MonsterExtraLoot.roll(entity, killer, random);
@@ -71,7 +80,7 @@ public class MineMonsterDropHandler {
             if (burglar) for (var stack : MonsterExtraLoot.roll(entity, killer, random)) addDrop(drops, entity, stack);
             if (killer != null) {
                 BookPowerEffects.applyVoidMonsterDropDuplicate(PlayerDataManager.getPlayerData(killer), drops, entity, random);
-                addDrop(drops, entity, com.stardew.craft.secretnote.SecretNoteService.tryCreateFromSource(killer, random, 0.033F));
+                addDrop(drops, entity, com.stardew.craft.secretnote.SecretNoteService.tryCreateFromSource(killer, random, 0.033F, entity.blockPosition()));
                 for (var stack : MonsterExtraLoot.common(killer, entity, random)) addDrop(drops, entity, stack);
             }
             drops.addAll(trinkets);
@@ -81,6 +90,22 @@ public class MineMonsterDropHandler {
             if (!specialMineDrop && tags.contains("sd_secret_woods_slime") && random.nextDouble() < .1)
                 addDrop(drops, entity, MonsterSourceLoot.item("292", 1));
         }
+
+        if (entity instanceof com.stardew.craft.entity.monster.LavaLurkEntity && killer != null) {
+            for (var drop : drops) {
+                drop.getPersistentData().putUUID("LavaLurkRecipient", killer.getUUID());
+                drop.setPos(drop.getX(), entity.getY()+.55, drop.getZ());
+                drop.setNoGravity(true);
+                drop.setDeltaMovement(0,.04,0);
+            }
+        }
+        // IslandWest.monsterDrop adds one location roll after the ordinary loot and its duplicates.
+        if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)
+                && IslandStoneRewards.isWest(serverLevel, entity.blockPosition()) && random.nextDouble() < .01) {
+            addDrop(drops, entity, new ItemStack(ModItems.SNAKE_VERTEBRAE.get()));
+        }
+        // VolcanoDungeon.monsterDrop uses the place of death, including monsters born elsewhere.
+        com.stardew.craft.gingerisland.VolcanoPassages.monsterWalnut(serverLevel, entity.blockPosition());
 
         // ---- Monster Slayer kill tracking (SDV Gil goals) ----
         if (event.getSource() != null && event.getSource().getEntity() instanceof ServerPlayer player) {
@@ -107,14 +132,38 @@ public class MineMonsterDropHandler {
             if (tags.contains("sd_mob_prismatic_slime")) orderNames.add("Prismatic Slime");
             if (!orderNames.isEmpty()) {
                 // SlayObjective.IgnoreFarmMonsters defaults to true.
-                boolean onFarm = com.stardew.craft.core.FarmAreaResolver.isInFarmArea(serverLevel, entity.blockPosition());
+                var pos = entity.blockPosition();
+                boolean onFarm = com.stardew.craft.core.FarmAreaResolver.isInFarmArea(serverLevel, pos)
+                        && !com.stardew.craft.interior.InteriorSubspaceManager.isInteriorRegion(serverLevel, pos);
                 com.stardew.craft.specialorder.SpecialOrderManager.recordMonsterSlain(player, orderNames, onFarm);
+                if (!onFarm) com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService.recordMonsterSlain(player, tags);
             }
-            com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService.recordMonsterSlain(player, tags);
             if (MonsterFactory.ownedFloor(nativeMonster) != null
                     && nativeMonster.monsterState().context().floor() == com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(entity.blockPosition())) {
                 com.stardew.craft.mining.OrdinaryMineRuntime.monsterKilled(serverLevel, player, entity.blockPosition());
             }
+        }
+    }
+
+    /** LavaLurk.ModifyMonsterLoot makes every chunk move to the farmer, even over deep lava. */
+    @SubscribeEvent
+    public static void attractLurkLoot(net.neoforged.neoforge.event.tick.EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof ItemEntity drop) || !(drop.level() instanceof ServerLevel level)
+                || !drop.getPersistentData().hasUUID("LavaLurkRecipient")) return;
+        var recipient = level.getPlayerByUUID(drop.getPersistentData().getUUID("LavaLurkRecipient"));
+        if (recipient == null || !recipient.isAlive() || recipient.isSpectator() || recipient.distanceToSqr(drop)>64*64) {
+            drop.setDeltaMovement(0,0,0);
+            return;
+        }
+        var delta = recipient.position().add(0,.5,0).subtract(drop.position());
+        double distance = delta.length();
+        if (distance > .01) {
+            drop.setDeltaMovement(delta.scale(Math.min(.42, distance)/distance));
+            drop.hasImpulse = true;
+        }
+        if (distance < .6 && !level.getFluidState(drop.blockPosition().below()).is(net.minecraft.tags.FluidTags.LAVA)) {
+            drop.getPersistentData().remove("LavaLurkRecipient");
+            drop.setNoGravity(false);
         }
     }
 

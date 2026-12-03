@@ -54,8 +54,9 @@ public final class LivestockProducts {
         var definition=animal==null?null:animal.species().definition();
         boolean tool=definition!=null&&definition.harvestTool()!=null&&held.is(BuiltInRegistries.ITEM.get(definition.harvestTool()));
         if(!milk&&!shear&&!cracker&&!tool)return false;
-        var home = animal == null ? null : BuildingWorldData.get(server).find(animal.home());
-        if (home == null || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return true; }
+        var buildings = BuildingWorldData.get(server);
+        var home = animal == null ? null : buildings.find(animal.home());
+        if (LivestockHomes.suspended(buildings, home) || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return true; }
         if (cracker) {
             if (animal.cracker() || definition==null || !definition.canEatGoldenCrackers()) { LivestockService.message(player, "cracker_unavailable"); return true; }
             data.put(animal.cracker(true)); held.shrink(1); return true;

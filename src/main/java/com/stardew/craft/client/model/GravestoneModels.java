@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
@@ -24,7 +25,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.IDynamicBakedModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -41,9 +41,22 @@ public final class GravestoneModels {
     }
     @SubscribeEvent public static void register(ModelEvent.RegisterAdditional event) {
         for(String season:SEASONS)for(String kind:KINDS)event.register(id(season,kind));
+        event.register(memorial("exposed"));
+        event.register(memorial("winter"));
+    }
+    private static ModelResourceLocation memorial(String season) {
+        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
+                "block/decor/woodland_memorial/" + season));
     }
     @SubscribeEvent public static void bake(ModelEvent.ModifyBakingResult event) {
         var models=event.getModels();
+        BakedModel exposed = Objects.requireNonNull(models.get(memorial("exposed")));
+        BakedModel winter = Objects.requireNonNull(models.get(memorial("winter")));
+        for (var state : ModBlocks.WOODLAND_MEMORIAL.get().getStateDefinition().getPossibleStates()) {
+            var key = BlockModelShaper.stateToModelLocation(state);
+            models.put(key, new Seasonal(Objects.requireNonNull(models.get(key)), new BakedModel[]{exposed, exposed, exposed, winter},
+                    state.getValue(MapDecorStaticBlock.FACING), state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN));
+        }
         for(String kind:KINDS){
             var block=kind.equals("tall")?ModBlocks.TALL_GRAVESTONE.get():ModBlocks.SHORT_GRAVESTONE.get();
             BakedModel[] seasons=new BakedModel[4];
@@ -80,7 +93,7 @@ public final class GravestoneModels {
         return new BakedQuad(vertices, source.getTintIndex(), face, source.getSprite(), source.isShade(), source.hasAmbientOcclusion());
     }
 
-    private static final class Seasonal extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[] seasons;
         private final List<List<BakedQuad>> quads;
         Seasonal(BakedModel original, BakedModel[] seasons, Direction facing, boolean visible) {
@@ -95,10 +108,10 @@ public final class GravestoneModels {
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
                 RandomSource random, ModelData data, @Nullable RenderType type) {
             if (side != null || (state != null && type != null && type != RenderType.solid())) return List.of();
-            return quads.get(TerrainSeasonTextures.currentTextureSet());
+            return quads.get(season(data));
         }
         @Override public TextureAtlasSprite getParticleIcon() { return seasons[TerrainSeasonTextures.currentTextureSet()].getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return seasons[season(data)].getParticleIcon(); }
         @Override public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
             getTransforms().getTransform(context).apply(left, pose); return this;
         }

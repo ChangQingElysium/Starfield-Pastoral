@@ -90,7 +90,9 @@ public final class AreaRestoreCutscene {
         running = true;
         currentAreaId = areaId;
         activeLevel = level;
-        ownerUUID = owner;
+        ownerUUID = com.stardew.craft.communitycenter.state.CommunityCenterOwnership.key(owner);
+        com.stardew.craft.communitycenter.block.StarPlaqueBlockEntity.suppressSyncUntil(
+                level, ownerUUID, level.getGameTime() + 1800);
         phase = -1;
         spawnedJunimos.clear();
 
@@ -123,8 +125,7 @@ public final class AreaRestoreCutscene {
             // Phase 2: random "dustMeep"/"junimoMeep1" vocalizations (SDV: probability increases)
             float progress = 1.0f - (float) phaseTicksRemaining / PHASE_2_TICKS;
             if (activeLevel.random.nextDouble() < progress * 0.15) {
-                // 用 DWOP 替代 dustMeep/junimoMeep1
-                activeLevel.playSound(null, center, ModSounds.DWOP.get(), SoundSource.NEUTRAL, 0.4f,
+                activeLevel.playSound(null, center, (activeLevel.random.nextBoolean() ? ModSounds.DUST_MEEP : ModSounds.JUNIMO_MEEP1).get(), SoundSource.NEUTRAL, 0.4f,
                         0.8f + activeLevel.random.nextFloat() * 0.6f);
             }
         }
@@ -189,6 +190,11 @@ public final class AreaRestoreCutscene {
                 // 执行方块替换
                 int replaced = AreaRestoreHandler.restoreArea(activeLevel, currentAreaId, getCCOrigin());
                 StardewCraft.LOGGER.info("[CC-CUTSCENE] Area {} restored, {} blocks replaced", currentAreaId, replaced);
+                if (currentAreaId == 3) {
+                    activeLevel.playSound(null, center, ModSounds.FURNACE.get(), SoundSource.BLOCKS, .75F, 1);
+                } else if (currentAreaId == 4) {
+                    activeLevel.playSound(null, center, ModSounds.CLANK.get(), SoundSource.BLOCKS, .6F, 1);
+                }
 
                 CommunityCenterSavedData data = CommunityCenterSavedData.get();
                 java.util.UUID uid = ownerUUID != null ? ownerUUID : new java.util.UUID(0L, 0L);
@@ -208,7 +214,7 @@ public final class AreaRestoreCutscene {
 
                 // SDV: localSound("wand") + localSound("woodyHit") + Game1.flashAlpha = 1f
                 activeLevel.playSound(null, center, ModSounds.WAND.get(), SoundSource.NEUTRAL, 1.0f, 1.4f);
-                activeLevel.playSound(null, center, ModSounds.SHIP.get(), SoundSource.NEUTRAL, 0.8f, 1.0f);
+                activeLevel.playSound(null, center, ModSounds.WOODY_HIT.get(), SoundSource.NEUTRAL, 0.8f, 1.0f);
             }
             default -> {
                 // 过场结束 — spawn star carrier Junimo (T3.1)
@@ -260,16 +266,17 @@ public final class AreaRestoreCutscene {
         junimo.setJunimoColor(JunimoSpawner.getColorForArea(currentAreaId));
         junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
 
-        // 在 note 方块附近随机位置
-        int dx = activeLevel.random.nextInt(5) - 2;
-        int dz = activeLevel.random.nextInt(5) - 2;
-        BlockPos spawnPos = notePos.offset(dx, 0, dz);
-        // 确保可以站立
-        if (!activeLevel.isEmptyBlock(spawnPos)) {
-            spawnPos = spawnPos.above();
-        }
-        junimo.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
+        BlockPos origin = getCCOrigin();
+        BlockPos min = bounds.boundsMinWorld(origin);
+        BlockPos max = bounds.boundsMaxWorld(origin);
+        BlockPos spawnPos = new BlockPos(activeLevel.random.nextIntBetweenInclusive(min.getX(), max.getX()),
+                notePos.getY(), activeLevel.random.nextIntBetweenInclusive(min.getZ(), max.getZ()));
+        junimo.setPos(spawnPos.getX() + .5, spawnPos.getY(), spawnPos.getZ() + .5);
+        if (!activeLevel.noCollision(junimo) || activeLevel.getBlockState(spawnPos.below()).getCollisionShape(
+                activeLevel, spawnPos.below()).isEmpty()) return;
         activeLevel.addFreshEntity(junimo);
+        broadcastToCC(new CutscenePayload(CutscenePayload.TYPE_ROOM_SPARK,
+                (byte) (activeLevel.random.nextBoolean() ? 5 : 46), currentAreaId, spawnPos));
         spawnedJunimos.add(junimo);
     }
 
@@ -326,6 +333,13 @@ public final class AreaRestoreCutscene {
         if (next != null) {
             start(next.level(), next.areaId(), next.ownerUUID());
         }
+    }
+
+    public static boolean waitingToRestoreArea(ServerLevel level, java.util.UUID owner, int areaId) {
+        if (running && activeLevel == level && currentAreaId == areaId && phase < 3
+                && java.util.Objects.equals(ownerUUID, owner)) return true;
+        return pendingRestores.stream().anyMatch(p -> p.level() == level && p.areaId() == areaId
+                && java.util.Objects.equals(com.stardew.craft.communitycenter.state.CommunityCenterOwnership.key(p.ownerUUID()), owner));
     }
 
     public static boolean isRunning() {

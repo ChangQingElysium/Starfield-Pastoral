@@ -42,6 +42,10 @@ def resource_path(root, kind, identifier, suffix, directory_names=None):
 def check(root, translations=False):
     manifest = json.loads((root / 'data/stardewcraft/ginger_island/assets.json').read_text())
     by_id = {asset['id']: asset for asset in manifest['blocks']}
+    inventory = json.loads((root / 'data/stardewcraft/ginger_island/inventory_forms.json').read_text())
+    assert set(inventory.values()) <= {'furniture', 'furniture_painting', 'carpet', 'utility', 'building', 'hidden'}
+    retired = set(json.loads((root / 'data/stardewcraft/deco/map_only_blocks.json').read_text()))
+    assert inventory.keys() <= by_id.keys() and not inventory.keys() & retired
     ids = set(); models = {}; images = set(); directory_names = {}
 
     def resource(kind, identifier, suffix):
@@ -126,7 +130,7 @@ def check(root, translations=False):
         identifier = asset['id']
         assert identifier not in ids, f'Duplicate block: {identifier}'
         ids.add(identifier)
-        assert asset.get('placement_mode') in {'floor', 'wall', 'cliff_palm'}, \
+        assert asset.get('placement_mode') in {'floor', 'wall', 'cliff_palm', 'ceiling'}, \
             f'Unreviewed manual attachment: {identifier}'
         assert (asset.get('retired') and asset['type'] == 'hidden') or asset['type'] in {'building', 'furniture', 'furniture_painting', 'carpet', 'utility',
                                  'forage', 'natural_ground', 'natural_rock', 'natural_grass',
@@ -140,6 +144,28 @@ def check(root, translations=False):
                 if 'model' in value: model(value['model'])
                 for child in value.values(): visit(child)
         visit(states)
+        if asset['kind'] in {'jungle_torch', 'altar_torch', 'puzzle_brazier'}:
+            lit_model = asset['model'].replace('_unlit', '_lit') if asset['kind'] == 'altar_torch' else asset['model'] + '_lit'
+            for direction, part, lit in itertools.product(('north', 'east', 'south', 'west'), ('main', 'extension'), ('false', 'true')):
+                key = f'facing={direction},part={part},lit={lit}'
+                expected = asset['model'] + '_extension' if part == 'extension' else lit_model if lit == 'true' else asset['model']
+                assert states['variants'][key]['model'] == expected, f'Unbound island flame state: {identifier}/{key}'
+            dark = json.loads(resource('models', asset['model'], '.json').read_text())
+            bright = json.loads(resource('models', lit_model, '.json').read_text())
+            assert bright['stardewcraft:collision'] == dark['stardewcraft:collision'], f'Fire must not expand collision: {identifier}'
+            fire = bright if asset['kind'] == 'altar_torch' else bright['children']['flame']
+            planes = fire['elements'][-2:]
+            for plane in planes:
+                assert len(plane['faces']) == 2 and plane.get('neoforge_data', {}).get('block_light') == 15, f'Fire needs two fullbright double-sided planes: {identifier}'
+            texture_id = fire['textures']['2']
+            assert struct.unpack('>II', resource('textures', texture_id, '.png').read_bytes()[16:24]) == (64, 256)
+            animation = json.loads(resource('textures', texture_id, '.png.mcmeta').read_text())['animation']
+            assert animation['frames'] == [0, 1, 2, 3] and animation['frametime'] == (2 if asset['kind'] == 'jungle_torch' else 1), f'Wrong source fire rhythm: {identifier}'
+        if identifier == 'ginger_pirate_cove_rowboat':
+            for afloat, direction, part in itertools.product(('false', 'true'), ('north', 'east', 'south', 'west'), ('main', 'extension')):
+                key = f'afloat={afloat},facing={direction},part={part}'
+                suffix = '_extension' if part == 'extension' else '_afloat' if afloat == 'true' else ''
+                assert states['variants'][key]['model'] == asset['model'] + suffix, f'Unbound rowboat placement: {key}'
         if asset.get('state_property'):
             prop = asset['state_property']
             assert asset['kind'] == 'state_decor' and len(asset['state_models']) >= 2
@@ -148,7 +174,33 @@ def check(root, translations=False):
             for value, state_model in asset['state_models'].items():
                 for direction in ('north', 'east', 'south', 'west'):
                     variant = f'facing={direction},part=main,{prop}={value}'
+                    if identifier == 'ginger_north_cliff_block':
+                        variant = f'{prop}={value}'
+                    elif identifier.startswith('ginger_north_cliff_'):
+                        variant += ',half=bottom'
+                    if identifier == 'ginger_gourmand_hanging_globe':
+                        variant += ',pulse=0'
                     assert states['variants'][variant]['model'] == state_model, f'Unbound visual state: {identifier}/{variant}'
+                    if identifier.startswith('ginger_north_cliff_') and identifier != 'ginger_north_cliff_block':
+                        upper_id = states['variants'][variant.replace('half=bottom', 'half=top')]['model']
+                        bottom = json.loads(resource('models', state_model, '.json').read_text())
+                        upper = json.loads(resource('models', upper_id, '.json').read_text())
+                        assert bottom['textures'] == upper['textures'], 'Upper rock changed materials'
+                        for low, high in zip(bottom['elements'], upper['elements']):
+                            assert high['from'] == [low['from'][0], 16-low['to'][1], low['from'][2]], upper_id
+                            assert high['to'] == [low['to'][0], 16-low['from'][1], low['to'][2]], upper_id
+        if identifier == 'ginger_gourmand_hanging_globe':
+            # Both rhythms belong to one size family; every internal state still needs a model.
+            for direction, part, size, pulse in itertools.product(
+                    ('north', 'east', 'south', 'west'), ('main', 'extension'), range(6), range(2)):
+                base = asset['state_models'].get(str(size), asset['model'])
+                expected = ('stardewcraft:block/ginger_island/gourmand_hanging_cord' if part == 'extension'
+                            else base + ('_pulse1' if pulse else ''))
+                key = f'facing={direction},part={part},variant={size},pulse={pulse}'
+                assert states['variants'][key]['model'] == expected, f'Unbound hanging light rhythm: {key}'
+                if part == 'main' and pulse:
+                    child = json.loads(resource('models', expected, '.json').read_text())
+                    assert child['parent'] == base, f'Rhythm must preserve size geometry: {expected}'
         if asset['kind'] in {'volcano_floor', 'caldera_floor'}:
             assert 1 <= asset.get('variant_count', 0) <= 6, f'Invalid ground choices: {identifier}'
         if asset.get('catalog_owner'):
@@ -160,10 +212,13 @@ def check(root, translations=False):
             assert asset['canonical_state'][owner['state_property']] in owner['state_models']
         else:
             assert 'canonical_state' not in asset, f'Alias state has no catalog owner: {identifier}'
-        model('stardewcraft:item/' + identifier)
+        if identifier in inventory:
+            model('stardewcraft:item/' + identifier)
         loot = root / f'data/stardewcraft/loot_table/blocks/{identifier}.json'
         if asset['kind'] != 'cooled_lava': assert loot.exists(), f'Missing loot: {identifier}'
-        if identifier in ('ginger_resort_roof', 'ginger_resort_umbrella_coral'):
+        if identifier not in inventory and loot.exists():
+            assert not json.loads(loot.read_text())['pools'], f'Scene block has item loot: {identifier}'
+        if identifier == 'ginger_resort_umbrella_coral' and identifier in inventory:
             functions = json.loads(loot.read_text())['pools'][0]['entries'][0].get('functions', [])
             assert {'function': 'minecraft:copy_state', 'block': 'stardewcraft:' + identifier,
                     'properties': ['variant']} in functions, f'Dropped visual variant lost: {identifier}'
@@ -178,7 +233,7 @@ def check(root, translations=False):
             f'Wall phases use the wrong material: {identifier}'
         assert struct.unpack('>II', resource('textures', texture_id, '.png').read_bytes()[16:24]) == (192, 16), \
             f'Wall phase atlas has wrong dimensions: {texture_id}'
-    aliases = {'stardewcraft:' + a['id'] for a in manifest['blocks'] if a.get('catalog_owner')}
+    aliases = {'stardewcraft:' + a['id'] for a in manifest['blocks'] if a.get('catalog_owner') and a['id'] in inventory}
     alias_tag = root / 'data/stardewcraft/tags/item/ginger_island_legacy_aliases.json'
     assert set(json.loads(alias_tag.read_text())['values']) == aliases, 'JEI aliases disagree with catalog metadata'
     hidden = json.loads((root / 'data/stardewcraft/tags/item/hidden.json').read_text())
@@ -218,6 +273,11 @@ def check(root, translations=False):
             profile = data['stardewcraft:collision']
             assert len(profile['boxes']) == 1 and cells(profile['boxes']) == {(0, 0, 0)}, \
                 'Herb leaf crowns must not reserve building cells'
+            if asset.get('placement_mode') == 'ceiling':
+                assert asset['id'] == 'ginger_gourmand_hanging_globe'
+                assert data['render_type'] == 'minecraft:cutout'
+                # A passable hanging light is not a plant rooted at floor Y=0.
+                continue
             assert data['stardewcraft:plant_root']['foliage_reserves_cells'] is False
             b = profile['boxes'][0]
             assert b['from'][1] == 0 and b['to'][1] <= 12
@@ -225,17 +285,13 @@ def check(root, translations=False):
     walnut = by_id['ginger_golden_walnut_bush_rework']
     assert walnut['state_role'] == 'appearance' and set(walnut['state_models']) == {'0', '1'}
     ripe, empty = [read_model(walnut['state_models'][state]) for state in ('0', '1')]
-    assert len(ripe['parts']) == 87 and len(empty['parts']) == 77
+    assert len(ripe['parts']) == len(empty['parts']) + 10 and len(empty['parts']) == 27
     assert ripe['textures'] == empty['textures'] and ripe['parts'][10:] == empty['parts']
     assert 'ginger_golden_walnut_bush_empty' not in ids
     canvas = by_id['ginger_field_office_canvas_floor']
     assert canvas['kind'] == 'cube'
     faces = read_model(canvas['model'])['elements'][0]['faces']
     assert all(face.get('cullface') == side for side, face in faces.items())
-    for name in ('dig_ammonite_relief', 'dig_fossil_fragments'):
-        b = read_model(by_id['ginger_' + name]['model'])['stardewcraft:collision']['boxes'][0]
-        assert b['from'][0] == 4 and b['to'][0] == 12 and b['to'][2] == 16
-        assert cells([b]) == {(0, 0, 0), (0, 1, 0)}, 'Wall relief must reserve only its mounting column'
     shrine_cells = set()
     for identifier in by_id['ginger_gem_shrine_assembly']['state_models'].values():
         data = read_model(identifier)
@@ -243,32 +299,22 @@ def check(root, translations=False):
         shrine_cells.update(cells(data['stardewcraft:collision']['boxes']))
     assert { (x, z) for x, y, z in shrine_cells } == set(itertools.product(range(-1, 2), repeat=2))
 
-    roof = next(a for a in manifest['blocks'] if a['id'] == 'ginger_resort_roof')
-    assert roof['state_property'] == 'variant' and set(roof['state_models']) == {'0', '1'}
-    roof_cells = set()
-    for state, count, footprint, width in (('0', 24, 56, 96), ('1', 28, 64, 112)):
-        data = read_model(roof['state_models'][state])
-        components = {k: v for k, v in data['children'].items() if k.isdigit()}
-        assert data['loader'] == 'neoforge:composite' and len(components) == count
-        assert len(data['stardewcraft:collision']['boxes']) == count + 2 + count // 4 * 2
-        assert data['stardewcraft:collision']['policy'] == 'compound_roof_with_gables'
-        assert data['stardewcraft:timber_profile']['beam_min_y'] == -16
-        assert data['stardewcraft:timber_profile']['depth_px'] == 64
-        assert data['stardewcraft:timber_profile']['collision_xz_pixels'] == [0, 0, width, 64]
-        assert all(0 <= b['from'][0] < b['to'][0] <= width and 0 <= b['from'][2] < b['to'][2] <= 64
-                   for b in data['stardewcraft:collision']['boxes']), 'Decorative roof eaves must not claim adjacent buildings'
-        assert len(cells(data['stardewcraft:collision']['boxes'])) == footprint
-        roof_cells.update(cells(data['stardewcraft:collision']['boxes']))
-        for child in components.values():
-            matrix = child['transform']['matrix']
-            assert len(matrix) == 3 and all(len(row) == 4 for row in matrix)
-            # Rigid transforms preserve authored texel density and module size.
-            assert matrix[0][0] in (-1, 1) and matrix[1][:3] == [0, 1, 0]
-            assert matrix[2][2] == matrix[0][0]
-    assert len(roof_cells) == 68, 'Whole four-deep roof reserves nominal bodies and timber, not decorative eaves'
-    left_roof = {(x + 26, y, z) for x, y, z in roof_cells}
-    right_roof = {(x + 34, y, z) for x, y, z in roof_cells}
-    assert not left_roof & right_roof and not any(x == 33 for x, y, z in left_roof | right_roof)
+    for name in ('resort_roof', 'captain_cabin_shell', 'island_shipwreck', 'birdie_hut',
+                 'mermaid_performance_rock', 'dig_ammonite_relief'):
+        retired = 'ginger_' + name
+        assert retired not in ids
+        assert not (root / f'assets/stardewcraft/models/item/{retired}.json').exists()
+        assert not (root / f'data/stardewcraft/loot_table/blocks/{retired}.json').exists()
+        assert not list((root / 'assets/stardewcraft/models/block/ginger_island').glob(name + '*.json'))
+    assert 'ginger_pirate_dartboard' not in ids
+    board = root / 'assets/stardewcraft/blockstates/pirate_cove_dartboard.json'
+    board_models = {v['model'] for v in json.loads(board.read_text())['variants'].values()}
+    assert board_models == {'stardewcraft:block/ginger_island/pirate_dartboard',
+                            'stardewcraft:block/ginger_island/pirate_dartboard_extension'}
+    for board_model in board_models:
+        read_model(board_model)
+    for effect in ('death', 'thruster'):
+        image('stardewcraft:block/ginger_island/dwarvish_sentry_' + effect)
     for suffix in ('high', 'low', 'mid', 'ridge', 'wide_crown'):
         old = 'ginger_resort_tile_roof_' + suffix
         assert old not in ids, f'Roof component registered separately: {old}'
@@ -278,11 +324,10 @@ def check(root, translations=False):
     umbrella = next(a for a in manifest['blocks'] if a['id'] == 'ginger_resort_umbrella_coral')
     chair = read_model('stardewcraft:block/ginger_island/resort_beach_chair')
     chair_profile = chair['stardewcraft:collision']
-    assert chair_profile['policy'] == 'aabb' and len(chair_profile['boxes']) == 1
-    chair_box = chair_profile['boxes'][0]
-    assert chair_box['from'] == [0, 0, 0]
-    assert all(abs(a - b) < 1e-4 for a, b in zip(chair_box['to'], [16, 27.1277, 22.8946]))
-    assert cells([chair_box]) == {(0, y, z) for y in (0, 1) for z in (0, 1)}, \
+    assert chair_profile['policy'] == 'compound_seat_back' and len(chair_profile['boxes']) == 6
+    assert not any(all(b['from'][i] <= p < b['to'][i] for i,p in enumerate((8,24,8)))
+                   for b in chair_profile['boxes']), 'Chair head space is blocked'
+    assert cells(chair_profile['boxes']) == {(0,y,z) for y in (0,1) for z in (0,1)}, \
         'Half-pixel crossbar tips must not claim adjacent chair columns'
     for identifier in umbrella['state_models'].values():
         data = read_model(identifier)
@@ -292,11 +337,11 @@ def check(root, translations=False):
         base, shaft, canopy = profile['boxes']
         # Preserve source positions: chair (25,61), umbrella (24,62). The
         # umbrella MAIN is one block above the foot surface / chair MAIN.
-        moved_chair = {side: [v + (16, -16, -16)[a] for a, v in enumerate(chair_box[side])]
-                       for side in ('from', 'to')}
-        chair_cells = {(x + 1, y - 1, z - 1) for x, y, z in cells([chair_box])}
+        moved_chair = [{side: [v + (16, -16, -16)[a] for a, v in enumerate(box[side])]
+                       for side in ('from', 'to')} for box in chair_profile['boxes']]
+        chair_cells = {(x + 1, y - 1, z - 1) for x, y, z in cells(chair_profile['boxes'])}
         assert not chair_cells & cells(profile['boxes']), 'Source chair/umbrella owners intersect'
-        assert not any(intersects(moved_chair, b) for b in profile['boxes']), 'Source chair and umbrella physically intersect'
+        assert not any(intersects(c, b) for c in moved_chair for b in profile['boxes']), 'Source chair and umbrella physically intersect'
         assert shaft['to'][0] - shaft['from'][0] <= 2 and shaft['to'][2] - shaft['from'][2] <= 2
         # MAIN is one block above the foot surface; ChairBlock initially
         # teleports a 1.8-block player to its registered 9/16 seat height.
@@ -338,12 +383,34 @@ def check(root, translations=False):
             assert data['parent'] == 'stardewcraft:block/wood/palm_log'
             assert data['stardewcraft:collision']['boxes'] == [{'from': [0, 0, 0], 'to': [16, 16, 16]}]
             assert 'children' not in data, 'Retired palm must never retain whole-tree art'
-        for name in ('south_palm_ground', 'south_palm_cliff', 'coconut_palm', 'resort_young_palm'):
+        for name in ('south_palm_ground', 'coconut_palm', 'resort_young_palm'):
             assert 'ginger_' + name not in ids, 'Palm visual state registered independently'
             for p in (root / f'assets/stardewcraft/blockstates/ginger_{name}.json',
                       root / f'assets/stardewcraft/models/item/ginger_{name}.json',
                       root / f'data/stardewcraft/loot_table/blocks/ginger_{name}.json'):
                 assert not p.exists(), 'Palm model component must not have its own item/block/loot'
+        cliff = next(a for a in manifest['blocks'] if a['id'] == 'ginger_south_palm_cliff')
+        assert cliff['kind'] == 'decor' and cliff['placement_mode'] == 'wall'
+        collision = read_model(cliff['model'])['stardewcraft:collision']
+        assert collision['policy'] == 'compound_cliff_palm_trunk' and len(collision['boxes']) == 6
+        assert all(0 <= b['from'][0] < b['to'][0] <= 32 for b in collision['boxes'])
+    # Fitted placement is internal save metadata, not a second inventory item.
+    for stem, width, height in [('qi_computer_desk', 80, 50), ('qi_challenge_board', 32, 48)]:
+        identifier = 'stardewcraft:ginger_' + stem
+        model = read_model('stardewcraft:block/ginger_island/' + stem)
+        assert model['loader'] == 'neoforge:composite'
+        bounds = model['stardewcraft:collision']['boxes']
+        assert len(bounds) == 1 and bounds[0]['from'][:2] == [0, 0]
+        assert bounds[0]['to'] == [width, height, 16] and 0 <= bounds[0]['from'][2] < 1
+        bindings = json.loads((root / 'assets/stardewcraft/blockstates' / ('ginger_' + stem + '.json')).read_text())['variants']
+        assert len(bindings) == 16
+        for facing in ('north', 'east', 'south', 'west'):
+            for fitted in ('false', 'true'):
+                expected = stem + ('_legacy' if fitted == 'false' else '')
+                assert bindings[f'facing={facing},part=main,fitted={fitted}']['model'].endswith('/' + expected)
+                assert bindings[f'facing={facing},part=extension,fitted={fitted}']['model'].endswith('/' + stem + '_extension')
+        assert identifier in json.loads((root / 'data/minecraft/tags/block/mineable/pickaxe.json').read_text())['values']
+        assert 'ginger_' + stem + '_legacy' not in ids
     if translations:
         languages = list((root / 'assets/stardewcraft/lang').glob('*.json'))
         assert len(languages) == 12

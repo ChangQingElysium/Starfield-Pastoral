@@ -35,16 +35,14 @@ public abstract class LivingEntityStardewBedOrientationMixin {
         }
     }
 
-    @Inject(method = "startSleeping", at = @At("TAIL"))
+    // Placement, loading and client sleep-position sync must use the same mattress height.
+    @Inject(method = "setPosToBed", at = @At("HEAD"), cancellable = true)
     private void stardew$alignSleeperWithDecorBed(BlockPos pos, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         BlockState state = self.level().getBlockState(pos);
-        if (state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock) {
-            self.setPos(
-                pos.getX() + 0.5D,
-                pos.getY() + ((BedDecorBlock) state.getBlock()).sleepYOffset(),
-                pos.getZ() + 0.5D
-            );
+        if (state.getBlock() instanceof BedDecorBlock bed) {
+            self.setPos(bed.sleepPosition(pos, state));
+            ci.cancel();
         }
     }
 }

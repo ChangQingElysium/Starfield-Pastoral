@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/book/book_price_catalogue",
+    "particle": "stardewcraft:item/book/book_price_catalogue"
+  }
+}

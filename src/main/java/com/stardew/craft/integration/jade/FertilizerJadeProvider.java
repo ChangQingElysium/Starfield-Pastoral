@@ -115,6 +115,7 @@ public enum FertilizerJadeProvider
             case DELUXE_RETAINING_SOIL -> ModItems.DELUXE_RETAINING_SOIL.get();
             case SPEED_GRO -> ModItems.SPEED_GRO.get();
             case DELUXE_SPEED_GRO -> ModItems.DELUXE_SPEED_GRO.get();
+            case TREE_FERTILIZER -> ModItems.TREE_FERTILIZER.get();
             case HYPER_SPEED_GRO -> ModItems.HYPER_SPEED_GRO.get();
         };
     }

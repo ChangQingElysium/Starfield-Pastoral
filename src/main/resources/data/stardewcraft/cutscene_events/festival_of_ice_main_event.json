@@ -16,6 +16,7 @@
     { "cmd": "pause", "ticks": 20 },
     { "cmd": "speak", "npc_id": "lewis", "text": "event.festival_of_ice.main.ready" },
     { "cmd": "pause", "ticks": 30 },
+    { "cmd": "wait_for_other_players", "gate": "startContest" },
     { "cmd": "speak", "npc_id": "lewis", "text": "event.festival_of_ice.main.begin" },
     { "cmd": "pause", "ticks": 10 },
     { "cmd": "remove_actor", "actor": "fake_player" },

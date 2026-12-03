@@ -13,6 +13,10 @@ public final class MineGroundConnections {
     private static final int[][] OFFSETS = {{0,-1},{1,0},{0,1},{-1,0},{1,-1},{1,1},{-1,1},{-1,-1}};
     private MineGroundConnections() {}
 
+    private static boolean dug(BlockState state) {
+        return state.getBlock() instanceof DiggableMineSoilBlock && state.getValue(DiggableMineSoilBlock.DUG);
+    }
+
     public static int rank(BlockState state) {
         for (MineGroundMaterial theme : MineGroundMaterial.values()) {
             int rank = theme.rank(state);
@@ -33,7 +37,8 @@ public final class MineGroundConnections {
         int mask = 0;
         for (int i = 0; i < OFFSETS.length; i++) {
             BlockPos neighbor = pos.offset(OFFSETS[i][0], 0, OFFSETS[i][1]);
-            if (theme != null && theme.rank(level.getBlockState(neighbor)) == material && open(level, neighbor)) mask |= 1 << i;
+            BlockState source = level.getBlockState(neighbor);
+            if (theme != null && !dug(source) && theme.rank(source) == material && open(level, neighbor)) mask |= 1 << i;
         }
         return mask;
     }
@@ -43,11 +48,21 @@ public final class MineGroundConnections {
             BlockGetter level, BlockPos pos, BlockState receiver, Direction face) {
         MineGroundMaterial theme = theme(receiver);
         if (theme == null) return List.of();
-        var connections = TerrainFaceConnections.collect(level, pos, receiver, face, theme::rank,
+        var connections = TerrainFaceConnections.collect(level, pos, receiver, face,
+                state -> facePriority(theme, state),
                 (p, f) -> openFace(level, p, f));
-        return face == Direction.UP
-                ? connections.stream().filter(TerrainFaceConnections.Connection::folded).toList()
+        return face == Direction.UP && !theme.nativeTopEdges()
+                ? connections.stream().filter(c -> c.folded() || dug(c.state())).toList()
                 : connections;
+    }
+
+    private static int facePriority(MineGroundMaterial theme, BlockState state) {
+        if (dug(state)) return 4;
+        if (theme == MineGroundMaterial.PREHISTORIC) {
+            if (state.is(theme.looseSoil())) return 3;
+            if (state.is(theme.soil()) && state.getValue(MineSoilBlock.VARIANT) == 1) return 2;
+        }
+        return theme.rank(state);
     }
 
     private static boolean openFace(BlockGetter level, BlockPos pos, Direction face) {

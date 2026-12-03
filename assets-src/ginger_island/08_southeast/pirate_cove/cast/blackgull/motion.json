@@ -1,0 +1,12 @@
+{
+  "intervalMin": 3,
+  "intervalMax": 6,
+  "durationMin": 0.12,
+  "durationMax": 0.25,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "source_head_dip"
+  ]
+}

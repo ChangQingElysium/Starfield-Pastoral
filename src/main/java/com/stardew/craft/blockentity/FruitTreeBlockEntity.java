@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
@@ -31,6 +33,10 @@ public class FruitTreeBlockEntity extends BlockEntity implements AnimatedModel {
     private static final String TAG_FRUIT_COUNT = "FruitCount";
     private static final String TAG_DAYS_SINCE_MATURE = "DaysSinceMature";
     private static final String TAG_LIGHTNING_DAYS = "LightningDays";
+
+    private static final Vec3[] FRUIT_OFFSETS = {
+            new Vec3(-1, .25, 0), new Vec3(1, .25, -.5), new Vec3(0, .25, .65)
+    };
 
     private FruitTreeType type = FruitTreeType.CHERRY;
     private int fruitCount;
@@ -78,6 +84,7 @@ public class FruitTreeBlockEntity extends BlockEntity implements AnimatedModel {
         this.fruitCount = 0;
         this.daysSinceMature = 0;
         this.lightningDays = 0;
+        if (level != null && !level.isClientSide()) growFruit(level, worldPosition);
         syncChanged();
     }
 
@@ -106,6 +113,11 @@ public class FruitTreeBlockEntity extends BlockEntity implements AnimatedModel {
         }
 
         daysSinceMature++;
+        growFruit(level, pos);
+        syncChanged();
+    }
+
+    private void growFruit(Level level, BlockPos pos) {
         FruitTreeType currentType = getFruitTreeType();
         StardewTreeData publicData = resolvePublicData();
         if (FruitTreeRules.canFruitToday(level, pos, currentType, publicData)
@@ -116,17 +128,29 @@ public class FruitTreeBlockEntity extends BlockEntity implements AnimatedModel {
                 fruitCount = Math.min(maxStored, fruitCount + dailyProduct);
             }
         }
-        syncChanged();
     }
 
     public boolean harvestFruit(Player player) {
         if (level == null || level.isClientSide() || fruitCount <= 0) {
             return false;
         }
-        ItemStack stack = createHarvestStack(fruitCount);
-        Block.popResource(level, worldPosition, stack);
+        int before = fruitCount;
+        ItemStack fruit = createHarvestStack(1);
+        Vec3 base = Vec3.atBottomCenterOf(worldPosition.above(getFruitTreeType().trunkTopY()));
+        for (int index = 0; index < before; index++) {
+            Vec3 start = base.add(FRUIT_OFFSETS[index % FRUIT_OFFSETS.length]);
+            ItemEntity drop = new ItemEntity(level, start.x, start.y, start.z, fruit.copy());
+            if (!level.noCollision(drop, drop.getBoundingBox())) {
+                drop.setPos(player.position().add(0, .5, 0));
+            }
+            Vec3 towardPlayer = player.position().subtract(drop.position()).multiply(1, 0, 1).normalize();
+            drop.setDeltaMovement(towardPlayer.scale(.12).add(0, .06, 0));
+            drop.setDefaultPickUpDelay();
+            if (!level.addFreshEntity(drop)) break;
+            fruitCount--;
+        }
+        if (before == fruitCount) return false;
         level.playSound(null, worldPosition, ModSounds.LEAFRUSTLE.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
-        fruitCount = 0;
         syncChanged();
         return true;
     }
@@ -156,7 +180,7 @@ public class FruitTreeBlockEntity extends BlockEntity implements AnimatedModel {
 
     private ItemStack createHarvestStack(int count) {
         if (lightningDays > 0) {
-            return new ItemStack(Items.COAL, count);
+            return new ItemStack(com.stardew.craft.item.ModItems.COAL.get(), count);
         }
         StardewTreeData publicData = resolvePublicData();
         net.minecraft.world.item.Item fruit = publicData == null

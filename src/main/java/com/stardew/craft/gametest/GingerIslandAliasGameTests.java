@@ -35,7 +35,7 @@ public final class GingerIslandAliasGameTests {
     private GingerIslandAliasGameTests() {}
 
     @GameTest(templateNamespace = "stardewcraft_ginger_collision", template = "empty", timeoutTicks = 100)
-    public static void aliasesHideOnlyCatalogEntriesAndKeepBothBlockItems(GameTestHelper h) {
+    public static void aliasesExposeOnlyPlayerFurnitureOwners(GameTestHelper h) {
         var visible = StardewItemCatalog.visibleItems();
         int aliases = 0;
         for (var asset : GingerIslandAssets.blocks()) {
@@ -43,6 +43,12 @@ public final class GingerIslandAliasGameTests {
             aliases++;
             var legacy = (GingerIslandLegacyAliasBlock) GingerIslandBlocks.get(asset.id());
             var owner = (GingerIslandStateDecorBlock) GingerIslandBlocks.get(asset.catalog_owner());
+            if (!GingerIslandAssets.hasInventoryForm(asset.catalog_owner())) {
+                h.assertTrue(owner.asItem() == net.minecraft.world.item.Items.AIR
+                                && legacy.asItem() == net.minecraft.world.item.Items.AIR && legacy.canonicalStack().isEmpty(),
+                        "Scene alias created a player item: " + asset.id());
+                continue;
+            }
             h.assertTrue(legacy.asItem() != owner.asItem()
                             && ((BlockItem) legacy.asItem()).getBlock() == legacy
                             && ((BlockItem) owner.asItem()).getBlock() == owner,
@@ -85,7 +91,7 @@ public final class GingerIslandAliasGameTests {
                 int runs = asset.id().equals("ginger_resort_leaf_wrapped_column") ? 2 : 1;
                 for (int run = 0; run < runs; run++) {
                     level.getEntitiesOfClass(ItemEntity.class, area).forEach(ItemEntity::discard);
-                    ItemStack old = new ItemStack(legacy, 2);
+                    ItemStack old = PlayerFurnitureGameTests.savedBlockStack(h, legacy, 2);
                     player.setItemInHand(InteractionHand.MAIN_HAND, old);
                     h.assertTrue(old.getItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
                                     new BlockHitResult(Vec3.atCenterOf(bottom.below()).add(0, .5, 0),
@@ -100,7 +106,7 @@ public final class GingerIslandAliasGameTests {
                                     legacy.getCloneItemStack(level, main, state)),
                             "Picking the old MAIN loses the canonical appearance");
                     var drops = Block.getDrops(state, level, main, null);
-                    h.assertTrue(drops.size() == 1 && ItemStack.isSameItemSameComponents(expected, drops.getFirst()),
+                    h.assertTrue(expected.isEmpty() ? drops.isEmpty() : drops.size() == 1 && ItemStack.isSameItemSameComponents(expected, drops.getFirst()),
                             "Legacy MAIN drops a duplicate owner or loses its appearance");
                     BlockPos target = main;
                     if (run == 1) {
@@ -114,7 +120,7 @@ public final class GingerIslandAliasGameTests {
                     }
                     level.destroyBlock(target, true);
                     var spawned = level.getEntitiesOfClass(ItemEntity.class, area);
-                    h.assertTrue(spawned.size() == 1 && spawned.getFirst().getItem().getCount() == 1
+                    h.assertTrue(expected.isEmpty() ? spawned.isEmpty() : spawned.size() == 1 && spawned.getFirst().getItem().getCount() == 1
                                     && ItemStack.isSameItemSameComponents(expected, spawned.getFirst().getItem()),
                             "Breaking an alias MAIN/EXT did not produce exactly one canonical item: " + asset.id());
                     h.assertTrue(!level.getBlockState(main).is(legacy), "The old MAIN survived extension removal");

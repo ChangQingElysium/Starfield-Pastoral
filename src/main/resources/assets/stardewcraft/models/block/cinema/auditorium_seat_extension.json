@@ -1,0 +1,129 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "chair": "stardewcraft:block/cinema/auditorium_seat",
+    "particle": "stardewcraft:block/cinema/auditorium_seat_particle"
+  },
+  "elements": [
+    {
+      "name": "shoulders",
+      "from": [
+        2,
+        0,
+        12
+      ],
+      "to": [
+        14,
+        3,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chair",
+          "uv": [
+            10.125,
+            4.375,
+            11.625,
+            4.75
+          ]
+        },
+        "south": {
+          "texture": "#chair",
+          "uv": [
+            11.75,
+            4.375,
+            13.25,
+            4.75
+          ]
+        },
+        "west": {
+          "texture": "#chair",
+          "uv": [
+            13.375,
+            4.375,
+            13.75,
+            4.75
+          ]
+        },
+        "east": {
+          "texture": "#chair",
+          "uv": [
+            13.875,
+            4.375,
+            14.25,
+            4.75
+          ]
+        },
+        "up": {
+          "texture": "#chair",
+          "uv": [
+            14.375,
+            4.375,
+            15.875,
+            4.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "crown",
+      "from": [
+        3,
+        3,
+        12
+      ],
+      "to": [
+        13,
+        4,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chair",
+          "uv": [
+            0.0,
+            5.75,
+            1.25,
+            5.875
+          ]
+        },
+        "south": {
+          "texture": "#chair",
+          "uv": [
+            1.375,
+            5.75,
+            2.625,
+            5.875
+          ]
+        },
+        "west": {
+          "texture": "#chair",
+          "uv": [
+            2.75,
+            5.75,
+            3.125,
+            5.875
+          ]
+        },
+        "east": {
+          "texture": "#chair",
+          "uv": [
+            3.25,
+            5.75,
+            3.625,
+            5.875
+          ]
+        },
+        "up": {
+          "texture": "#chair",
+          "uv": [
+            3.75,
+            5.75,
+            5.0,
+            6.125
+          ]
+        }
+      }
+    }
+  ]
+}

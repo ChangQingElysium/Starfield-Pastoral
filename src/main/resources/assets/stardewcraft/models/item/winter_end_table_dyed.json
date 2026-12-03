@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/ice_festival/winter_end_table_frame",
+    "layer1": "stardewcraft:item/ice_festival/winter_end_table_top"
+  }
+}

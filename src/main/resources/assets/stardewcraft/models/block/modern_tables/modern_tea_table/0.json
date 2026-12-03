@@ -1,0 +1,237 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "art": "stardewcraft:block/modern_tables/modern_tea_table/enamel",
+    "particle": "stardewcraft:block/modern_tables/modern_tea_table/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        6,
+        1
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.9375,
+            0.0,
+            1.875,
+            0.125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.8125,
+            0.0,
+            6.75,
+            0.125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.75,
+            0.0,
+            8.6875,
+            0.9375
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.6875,
+            0.9375,
+            10.625,
+            1.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        4,
+        2
+      ],
+      "to": [
+        16,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.5,
+            0.0,
+            13.375,
+            0.125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.8125,
+            1.9375,
+            2.6875,
+            2.0625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.625,
+            2.8125,
+            4.5,
+            3.6875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1,
+        5
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.125,
+            1.9375,
+            6.8125,
+            2.125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.75,
+            1.9375,
+            10.4375,
+            2.125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            11.1875,
+            2.625,
+            11.875,
+            3.3125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.1875,
+            1.9375,
+            13.75,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.1875,
+            3.75,
+            1.75,
+            3.8125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.375,
+            4.3125,
+            2.9375,
+            4.875
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "policy": "compound_table",
+    "boxes": [
+      {
+        "from": [
+          1,
+          6,
+          1
+        ],
+        "to": [
+          31,
+          8,
+          31
+        ]
+      },
+      {
+        "from": [
+          2,
+          4,
+          2
+        ],
+        "to": [
+          30,
+          6,
+          30
+        ]
+      },
+      {
+        "from": [
+          5,
+          1,
+          5
+        ],
+        "to": [
+          27,
+          4,
+          27
+        ]
+      },
+      {
+        "from": [
+          7,
+          0,
+          7
+        ],
+        "to": [
+          25,
+          1,
+          25
+        ]
+      }
+    ]
+  }
+}

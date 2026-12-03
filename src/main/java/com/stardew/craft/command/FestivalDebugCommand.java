@@ -87,6 +87,11 @@ public final class FestivalDebugCommand {
                             .executes(FestivalDebugCommand::restoreNpcs)))
                     .then(Commands.literal("status")
                         .executes(FestivalDebugCommand::npcStatus)))
+                .then(Commands.literal("flowerdance")
+                    .then(Commands.literal("force")
+                        .executes(context -> forceFlowerDance(context, ""))
+                        .then(Commands.argument("partner", StringArgumentType.word())
+                            .executes(context -> forceFlowerDance(context, StringArgumentType.getString(context, "partner"))))))
                 .then(Commands.literal("main")
                     .then(Commands.literal("start")
                         .then(Commands.argument("id", StringArgumentType.string())
@@ -94,6 +99,19 @@ public final class FestivalDebugCommand {
                             .executes(FestivalDebugCommand::startMainEvent)))
                     .then(Commands.literal("status")
                         .executes(FestivalDebugCommand::mainEventStatus)))));
+    }
+
+    private static int forceFlowerDance(CommandContext<CommandSourceStack> context, String partner) {
+        if (!(context.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) {
+            context.getSource().sendFailure(Component.translatable("stardewcraft.command.player_only"));
+            return 0;
+        }
+        if (!com.stardew.craft.festival.FlowerDanceService.debugForceDance(player, partner)) {
+            context.getSource().sendFailure(Component.literal("Flower Dance could not start: apply spring24 first and stand in the Forest."));
+            return 0;
+        }
+        context.getSource().sendSuccess(() -> Component.literal("Flower Dance main event started."), true);
+        return 1;
     }
 
     private static int applyFestival(CommandContext<CommandSourceStack> context) {

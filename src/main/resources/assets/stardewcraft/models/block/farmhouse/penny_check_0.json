@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/farmhouse/penny_check_0",
+    "particle": "stardewcraft:block/farmhouse/penny_check_0"
+  }
+}

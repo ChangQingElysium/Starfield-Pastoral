@@ -40,7 +40,7 @@ public final class FertilizedSoilModels {
     }
 
     private static String path(String target, FertilizerType type, int wet) {
-        return target + "/" + type.getSerializedName() + (wet == 0 ? "_dry" : "_wet");
+        return target + "/" + type.surface().getSerializedName() + (wet == 0 ? "_dry" : "_wet");
     }
 
     static void register(ModelEvent.RegisterAdditional event) {
@@ -85,7 +85,7 @@ public final class FertilizedSoilModels {
             for (int fertilizer = 0; fertilizer < count; fertilizer++) for (int wet = 0; wet < 2; wet++) {
                 BakedQuad[] blends = new BakedQuad[16];
                 for (int blend = 0; blend < (wet == 0 ? 16 : 4); blend++)
-                    blends[blend] = tile(atlas, fertilizer, wet == 0 ? blend : 16 + blend);
+                    blends[blend] = tile(atlas, FertilizerType.values()[fertilizer].surface().ordinal(), wet == 0 ? blend : 16 + blend);
                 result[season][fertilizer][wet] = new TerrainFarmlandQuads(blends, wet == 1);
             }
         }

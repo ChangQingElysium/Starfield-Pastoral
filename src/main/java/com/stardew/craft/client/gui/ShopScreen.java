@@ -8,6 +8,9 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.network.StardewNetworkCapabilityRegistry;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
 import com.stardew.craft.client.gui.common.GuiText;
+import com.stardew.craft.client.gui.common.SdvItemGrabArt;
+import com.stardew.craft.menu.SdvItemGrabLayout;
+import com.stardew.craft.client.hud.QiGemDisplay;
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
@@ -67,8 +70,9 @@ public class ShopScreen extends Screen {
     private static final int CLOSE_W=12,CLOSE_SH=12;
 
     // Inventory constants (9-wide × 4-row: hotbar at row-3, main at rows 0-2)
-    private static final int INV_COLS  = 9;
-    private static final int INV_ROWS  = 4;
+    private static final SdvItemGrabLayout QI_BACKPACK = SdvItemGrabLayout.inventoryOnly(0);
+    private static final int INV_COLS  = SdvItemGrabLayout.INVENTORY_COLUMNS;
+    private static final int INV_ROWS  = SdvItemGrabLayout.INVENTORY_ROWS;
     private static final int SLOT_SIZE = 64;  // SDV screen px
     private static final int SLOT_GAP  = 4;   // SDV screen px
 
@@ -133,6 +137,7 @@ public class ShopScreen extends Screen {
     /** Item currently held on cursor (SDV heldItem equivalent). */
     private ItemStack heldItem = ItemStack.EMPTY;
     private boolean   purchasePending = false;
+    private boolean   pendingRepeatPurchase;
     private boolean   sellPending = false;
     private boolean   buyHoldActive = false;
     private int       buyHoldItemIndex = -1;
@@ -141,7 +146,8 @@ public class ShopScreen extends Screen {
 
     // =========================================================================
     public ShopScreen(OpenShopScreenPayload payload) {
-        super(Component.empty());
+        super(com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(payload.shopId())
+                ? Component.translatable("ginger.qi.shop") : Component.empty());
         this.shopId             = payload.shopId();
         this.forSale            = new ArrayList<>(payload.items()); // mutable for stock updates
         this.playerMoney        = payload.playerMoney();
@@ -194,13 +200,20 @@ public class ShopScreen extends Screen {
      * (which ShopRegistry sets to "") — callers skip empty strings.
      */
     /** Resolves a mod item id to an ItemStack (1 unit), or EMPTY on failure. */
-    private static ItemStack resolveStack(String itemId) {
+    private ItemStack resolveStack(String itemId) {
         // Strip recipe: prefix so icon shows the actual dish item
         if (itemId.startsWith("recipe:")) itemId = itemId.substring("recipe:".length());
         try {
             ResourceLocation rl = ResourceLocation.parse(itemId);
             Item mcItem = BuiltInRegistries.ITEM.get(rl);
-            if (mcItem != null && mcItem != Items.AIR) return new ItemStack(mcItem);
+            if (mcItem != null && mcItem != Items.AIR) {
+                var stack = com.stardew.craft.gingerisland.ResortBar.stockStack(shopId, new ItemStack(mcItem));
+                if (mcItem == com.stardew.craft.item.ModItems.SOFA.get()) {
+                    for (var offer : forSale) if (offer.itemId().equals(itemId))
+                        return com.stardew.craft.item.UpholsteredSeatItem.stockStack(stack, offer.purchaseStack());
+                }
+                return stack;
+            }
         } catch (Exception ignored) {}
         return ItemStack.EMPTY;
     }
@@ -239,15 +252,15 @@ public class ShopScreen extends Screen {
 
         panelWGui = ui(WIN_W);
         mainHGui  = ui(PANEL_H);
-        panelX    = width  / 2 - ui(880) / 2;
-        panelY    = height / 2 - ui(WIN_H) / 2 - ui(32);
+        panelX    = width / 2 - ui(isQiGemShop() ? WIN_W : 880) / 2;
+        panelY    = height / 2 - ui(WIN_H) / 2 - (isQiGemShop() ? 0 : ui(32));
         rowHGui   = ui(ROW_H);
         rowWGui   = panelWGui - ui(32);
 
         // Inventory box
         slotSzGui = ui(SLOT_SIZE);
         int gapGui = ui(SLOT_GAP);
-        int gridW  = INV_COLS * slotSzGui + (INV_COLS - 1) * gapGui;
+        int gridW = INV_COLS * slotSzGui + (INV_COLS - 1) * gapGui;
         int gridH  = INV_ROWS * slotSzGui + (INV_ROWS - 1) * gapGui;
         invBoxWGui = gridW + ui(56);
         invBoxHGui = gridH + ui(44);
@@ -256,11 +269,17 @@ public class ShopScreen extends Screen {
         invGridX   = invBoxXGui + ui(20);
         invGridY   = invBoxYGui + ui(16);
 
+        if (isQiGemShop()) {
+            invBoxWGui = SdvItemGrabLayout.MENU_WIDTH;
+            invBoxHGui = SdvItemGrabLayout.INVENTORY_BOX_HEIGHT;
+            invBoxXGui = panelX + panelWGui - invBoxWGui;
+            invBoxYGui = panelY + mainHGui + SdvItemGrabLayout.BOX_GAP;
+        }
         // Scroll arrows
         upArrowW = (int)(ARR_UP_W * s4); upArrowH = (int)(ARR_UP_SH * s4);
         upArrowX = panelX + panelWGui + ui(16); upArrowY = panelY + ui(16);
         dnArrowW = upArrowW; dnArrowH = upArrowH;
-        dnArrowX = upArrowX; dnArrowY = panelY + mainHGui - ui(64);
+        dnArrowX = upArrowX; dnArrowY = panelY + (isQiGemShop() ? ui(WIN_H) : mainHGui) - ui(64);
 
         // Scrollbar
         scrBarW = (int)(SCR_F_W * s4); scrBarH = (int)(SCR_F_SH * s4);
@@ -288,6 +307,14 @@ public class ShopScreen extends Screen {
         if (!shopId.equals(payload.shopId())) {
             return;
         }
+        payload.stock().filter(stock -> !stock.equals(forSale)).ifPresent(stock -> {
+            forSale.clear();
+            forSale.addAll(stock);
+            currentIndex = Math.min(currentIndex, Math.max(0, forSale.size() - ROWS));
+            hoveredRow = -1;
+            buyHoldActive = false;
+            updateScrollBarPosition();
+        });
         customCosts.clear();
         for (ShopCostSnapshotPayload.Row row : payload.rows()) {
             if (row.index() < 0
@@ -300,7 +327,10 @@ public class ShopScreen extends Screen {
         }
     }
 
+    private boolean isPhoneQuote() { return shopId.startsWith("PhoneQuote/"); }
+
     private void requestCostSnapshot() {
+        if (isPhoneQuote()) return;
         PacketDistributor.sendToServer(
                 new ShopCostRequestPayload(shopId));
     }
@@ -323,13 +353,25 @@ public class ShopScreen extends Screen {
         float s4 = s4();
 
         // 1. Main items box (with shadow)
-        CommonGuiTextures.drawTextureBox(g, panelX, panelY, panelWGui, mainHGui, s4, true);
+        if (isQiGemShop()) {
+            StardewGuiUtil.drawTextureBox(g, QiGemDisplay.CURSORS2, 256, 320, 0, 256, 18, 18,
+                    panelX, panelY, panelWGui, mainHGui, s4, true);
+        } else {
+            CommonGuiTextures.drawTextureBox(g, panelX, panelY, panelWGui, mainHGui, s4, true);
+        }
 
         // 2. Inventory box. Draw after the main panel so its shadow cannot cover inventory.
-        CommonGuiTextures.drawTextureBox(g, invBoxXGui, invBoxYGui, invBoxWGui, invBoxHGui, s4, false);
+        if (isQiGemShop()) {
+            SdvItemGrabArt.drawInventoryFrame(g, invBoxXGui, invBoxYGui, QI_BACKPACK);
+            SdvItemGrabArt.drawInventoryTiles(g, invBoxXGui, invBoxYGui, QI_BACKPACK);
+        } else {
+            CommonGuiTextures.drawTextureBox(g, invBoxXGui, invBoxYGui, invBoxWGui, invBoxHGui, s4, false);
+        }
 
         // 3. Currency
-        if (!isLostAndFoundShop() && !isFairStarTokenShop() && !isCasinoShop()) {
+        if (isQiGemShop()) {
+            QiGemDisplay.drawShop(g, s4, playerMoney);
+        } else if (!isLostAndFoundShop() && !isFairStarTokenShop() && !isCasinoShop()) {
             drawCurrency(g, s4);
         }
 
@@ -349,9 +391,16 @@ public class ShopScreen extends Screen {
             Component msg = Component.translatable(isLostAndFoundShop()
                 ? "stardewcraft.lewis.lost_and_found.empty"
                 : "stardewcraft.shop.nothing_for_sale");
-            GuiText.drawCenteredClamped(g, font, msg,
-                panelX + panelWGui / 2, panelY + mainHGui / 2 - StardewFonts.lineHeight(font) / 2,
-                Math.max(1, panelWGui - ui(80)), 0x404040, false);
+            // ShopMenu.cs:1967: SpriteText, native size; wraps instead of shrinking.
+            var sprite = StardewFonts.spriteText();
+            var msgLines = sprite.split(msg, Math.max(1, panelWGui - ui(80)));
+            int msgLine = StardewFonts.lineHeight(sprite);
+            int msgY = panelY + mainHGui / 2 - msgLines.size() * msgLine / 2;
+            for (var line : msgLines) {
+                g.drawString(sprite, line, panelX + panelWGui / 2 - sprite.width(line) / 2, msgY,
+                    0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
+                msgY += msgLine;
+            }
         }
 
         // 7. Scroll arrows
@@ -386,19 +435,29 @@ public class ShopScreen extends Screen {
         // SDV: portrait_draw_position = xPositionOnScreen - 320
         //      Frame = 74×4 = 296 screen px; face at +20,+20; dialogue at Y+312 via drawHoverText
         int portX = panelX - ui(PORTRAIT_OFFSET);
-        if (portX > 0 && shouldDrawOwnerPortrait()) {
+        boolean portrait = shouldDrawOwnerPortrait();
+        boolean hatMouse = com.stardew.craft.shop.HatMouseShop.ID.equals(shopId);
+        boolean unattendedSewer = com.stardew.craft.shop.ShadowShopService.SHOP_ID.equals(shopId) && ownerNpcId.isEmpty();
+        if (portX > 0 && (portrait || hatMouse || unattendedSewer)) {
             // Frame background from cursors (SDV: Utility.drawWithShadow at portrait_draw_position)
-            CommonGuiTextures.drawShopPortraitFrame(g, portX, panelY, s4);
+
             int portSize = (int)(PORT_W * s4);
             // Face on top of frame — uses dynamic texture dimensions
-            drawNpcPortraitInShop(g, portX, panelY, portSize);
+            if (portrait) {
+                CommonGuiTextures.drawShopPortraitFrame(g, portX, panelY, s4);
+                drawNpcPortraitInShop(g, portX, panelY, portSize);
+            }
 
             // Dialogue text below portrait in styled box
             // SDV: drawHoverText at (recalculated_x, yPositionOnScreen + 312)
             // 312 = 296 (portrait frame) + 16 (gap), all in screen pixels
             if (!ownerDialogue.isEmpty()) {
                 String dialogueText = ownerDialogue;
-                if (ownerDialogue.startsWith("stardewcraft.")) {
+                if (ownerDialogue.startsWith("stardewcraft.shop.resort.gus_2|")) {
+                    int separator = ownerDialogue.indexOf('|');
+                    var suggested = resolveStack(ownerDialogue.substring(separator + 1));
+                    dialogueText = Component.translatable(ownerDialogue.substring(0, separator), suggested.getHoverName()).getString();
+                } else if (ownerDialogue.startsWith("stardewcraft.")) {
                     dialogueText = Component.translatable(ownerDialogue).getString();
                 }
                 // SDV pre-wraps text to 304 screen px width
@@ -417,7 +476,7 @@ public class ShopScreen extends Screen {
                 // SDV recalculates X: xPositionOnScreen - MeasureString(text).X - 64
                 // We center the dialogue box under the portrait frame
                 int dlgX = portX + portSize / 2 - boxW / 2;
-                int dlgY = panelY + ui(312);  // SDV: yPositionOnScreen + 312
+                int dlgY = panelY + (portrait ? ui(312) : 0);  // SDV: yPositionOnScreen + 312
 
                 // Draw SDV-style tooltip box (same as IClickableMenu.drawHoverText default theme)
                 CommonGuiTextures.drawMenuTextureBox(g, dlgX, dlgY, boxW, boxH, 1.0f / guiScale, true);
@@ -578,22 +637,21 @@ public class ShopScreen extends Screen {
         if (mc.player == null) return;
 
         int sz  = slotSzGui;
-        int gap = ui(SLOT_GAP);
         hoveredInvSlot = -1;
 
         for (int row = 0; row < INV_ROWS; row++) {
             for (int col = 0; col < INV_COLS; col++) {
                 // row 3 = hotbar (slots 0-8), rows 0-2 = main inventory (9-35)
-                int mcSlot = (row == 3) ? col : (9 + row * 9 + col);
-                int sx = invGridX + col * (sz + gap);
-                int sy = invGridY + row * (sz + gap);
+                int mcSlot = inventorySlot(row, col);
+                int sx = inventoryX(col);
+                int sy = inventoryY(row);
                 boolean hov = isIn(mouseX, mouseY, sx, sy, sz, sz);
                 if (hov) hoveredInvSlot = mcSlot;
 
                 ItemStack stack = mc.player.getInventory().getItem(mcSlot);
                 boolean sellable = canSellAt(stack);
 
-                CommonGuiTextures.drawMenuTile(g, sx, sy, sz, sz, 10);
+                if (!isQiGemShop()) CommonGuiTextures.drawMenuTile(g, sx, sy, sz, sz, 10);
                 if (hov) {
                     g.fill(sx, sy, sx + sz, sy + sz, 0x35FFFFFF);
                 }
@@ -634,15 +692,19 @@ public class ShopScreen extends Screen {
             : Math.max(1.0f, rowScales[i]-0.03f);
 
         // Row background tint
-        if      (hov && canBuy)    g.setColor(0.961f, 0.871f, 0.702f, 1.0f); // Wheat
-        else if (!canBuy)          g.setColor(0.6f,   0.6f,   0.6f,   1.0f); // grey
-        CommonGuiTextures.drawEntryBox(g, rowX, rowY, rowWGui, rowHGui, s4, false);
-        g.setColor(1f,1f,1f,1f);
-
-        // Icon background (SDV: button.X+32-12, button.Y+24-4)
         int icoX = rowX + ui(20);
         int icoY = rowY + ui(20);
-        CommonGuiTextures.drawItemSlot18(g, icoX, icoY, s4);
+        if (isQiGemShop()) {
+            StardewGuiUtil.drawTextureBoxTint(g, QiGemDisplay.CURSORS2, 256, 320, 18, 256, 15, 15,
+                    rowX, rowY, rowWGui, rowHGui, s4, false, hov ? 0 : 1, hov ? 0 : 1, 1, 1, 0);
+            g.blit(QiGemDisplay.CURSORS2, icoX, icoY, ui(72), ui(72), 33, 256, 18, 18, 256, 320);
+        } else {
+            if (hov && canBuy) g.setColor(0.961f, 0.871f, 0.702f, 1.0f);
+            else if (!canBuy) g.setColor(0.6f, 0.6f, 0.6f, 1.0f);
+            CommonGuiTextures.drawEntryBox(g, rowX, rowY, rowWGui, rowHGui, s4, false);
+            g.setColor(1f, 1f, 1f, 1f);
+            CommonGuiTextures.drawItemSlot18(g, icoX, icoY, s4);
+        }
 
         // Item icon
         int iconX = rowX + ui(24);
@@ -650,7 +712,7 @@ public class ShopScreen extends Screen {
         boolean isRecipeItem = item.itemId().startsWith("recipe:");
         // SDV parity: recipes render at 0.5 transparency and 0.75 scale;
         // non-buyable items render at 0.25 transparency.
-        float alpha = canBuy ? (isRecipeItem ? 0.5f : 1.0f) : 0.25f;
+        float alpha = (isQiGemShop() || canBuy) ? (isRecipeItem ? 0.5f : 1.0f) : 0.25f;
         drawItemIconAt(g, item.itemId(), iconX, iconY, s4, alpha, isRecipeItem);
 
         // Name — resolved from MC registry (localised), not hardcoded
@@ -666,14 +728,21 @@ public class ShopScreen extends Screen {
                 Math.max(1, Math.round(nameMaxWidth / rowTextScale)));
         // SDV SpriteText ItemRowTextColor = Color.Black (0x000000), we approximate with 0x1a1a1a
         drawSourceText(g, rowFont, name, nameX, rowY + ui(28), rowTextScale,
-                canBuy ? 0xFF1A1A1A : 0xFF888888);
+                isQiGemShop() ? 0xFFFFFFFF : canBuy ? 0xFF1A1A1A : 0xFF888888);
 
         // Price + coin + trade (SDV ShopMenu.cs L1932-1961)
         // SDV approach: draw price first, then shift 'right' leftward, then draw trade items.
         int tradeRight = rowX + rowWGui; // SDV: right = forSaleButton.bounds.Right
         int tradeIconY = rowY + ui(28);  // default (no-price) Y for trade icon
         int tradeTextY = rowY + ui(28);  // default Y for trade count text
-        if (customCost != null) {
+        // The source shop lists gems as trade item (O)858. Billing still uses the player's wallet.
+        if (isQiGemShop() && customCost == null && item.price() > 0) {
+            drawQiTrade(g, QiGemDisplay.icon(), item.price(), rowX + rowWGui, rowY, canAfford);
+        } else if (isQiGemShop() && customCost != null && customCost.costs().size() == 1
+                && !customCost.costs().getFirst().icon().isEmpty()) {
+            var cost = customCost.costs().getFirst();
+            drawQiTrade(g, cost.icon(), cost.amount(), rowX + rowWGui, rowY, canAfford);
+        } else if (customCost != null) {
             drawCustomCost(
                 g, customCost, rowX, rowY, rowWGui,
                 canAfford);
@@ -700,10 +769,12 @@ public class ShopScreen extends Screen {
                 } else {
                     CommonGuiTextures.drawQiCoin(g, rowX + rowWGui - ui(52), rowY + ui(36), s4);
                 }
-            } else if (coinA < 1f) {
-                CommonGuiTextures.drawShopCoinTint(g, rowX + rowWGui - ui(52), rowY + ui(36), s4, 1f, 1f, 1f, coinA);
-            } else {
-                CommonGuiTextures.drawShopCoin(g, rowX + rowWGui - ui(52), rowY + ui(36), s4);
+            } else if (!isQiGemShop()) {
+                if (coinA < 1f) {
+                    CommonGuiTextures.drawShopCoinTint(g, rowX + rowWGui - ui(52), rowY + ui(36), s4, 1f, 1f, 1f, coinA);
+                } else {
+                    CommonGuiTextures.drawShopCoin(g, rowX + rowWGui - ui(52), rowY + ui(36), s4);
+                }
             }
 
             // SDV: right -= SpriteText.getWidthOfString(price + " ") + 96
@@ -746,6 +817,17 @@ public class ShopScreen extends Screen {
             int stockY = iconY + ui(47);
             drawTinyDigits(g, item.stock(), stockX, stockY, 3.0f, canBuy ? 1.0f : 0.25f);
         }
+    }
+
+    private void drawQiTrade(GuiGraphics graphics, ItemStack icon, long amount, int right, int rowY, boolean enough) {
+        var text = Component.literal("x" + amount);
+        var face = StardewFonts.spriteText();
+        int x = right - sourceWidth(face, text, sourceTextScale());
+        graphics.setColor(1, 1, 1, enough ? 1 : .25F);
+        CommonGuiTextures.drawItem(graphics, icon, x - ui(88), rowY + ui(24), s4());
+        graphics.setColor(1, 1, 1, 1);
+        drawSourceText(graphics, face, text, x - ui(16), rowY + ui(44), sourceTextScale(),
+                enough ? 0xFFFFFFFF : 0x80FFFFFF);
     }
 
     private void drawCustomCost(
@@ -834,9 +916,8 @@ public class ShopScreen extends Screen {
         // Strip recipe: prefix so the dish icon is displayed
         if (itemId.startsWith("recipe:")) itemId = itemId.substring("recipe:".length());
         try {
-            ResourceLocation rl = ResourceLocation.parse(itemId);
-            Item mcItem = BuiltInRegistries.ITEM.get(rl);
-            if (mcItem == null || mcItem == Items.AIR) return;
+            ItemStack stock = resolveStack(itemId);
+            if (stock.isEmpty()) return;
 
             // SDV parity: recipes draw the dish icon at 0.75× scale and semi-transparent
             if (isRecipe) {
@@ -846,7 +927,7 @@ public class ShopScreen extends Screen {
                 int recipeX = x + (itemSize - recipeSize) / 2;
                 int recipeY = y + (itemSize - recipeSize) / 2;
                 g.setColor(1f, 1f, 1f, alpha);
-                CommonGuiTextures.drawItem(g, new ItemStack(mcItem), recipeX, recipeY, recipeScale);
+                CommonGuiTextures.drawItem(g, stock, recipeX, recipeY, recipeScale);
                 g.setColor(1f, 1f, 1f, 1f);
 
                 // SDV: draw recipe scroll overlay at location+(16,16) at 3× sprite scale
@@ -857,7 +938,7 @@ public class ShopScreen extends Screen {
                 g.blit(RECIPE_OVERLAY_TEXTURE, ox, oy, overlaySize, overlaySize, 0, 0, 16, 16, 16, 16);
             } else {
                 if (alpha < 1f) g.setColor(1f, 1f, 1f, alpha);
-                CommonGuiTextures.drawItem(g, new ItemStack(mcItem), x, y, s4);
+                CommonGuiTextures.drawItem(g, stock, x, y, s4);
                 if (alpha < 1f) g.setColor(1f, 1f, 1f, 1f);
             }
         } catch (Exception ignored) {}
@@ -906,6 +987,10 @@ public class ShopScreen extends Screen {
         Minecraft mc = Minecraft.getInstance();
         ItemStack stack = resolveStack(item.itemId());
 
+        if (isQiGemShop() && !stack.isEmpty()) {
+            g.renderTooltip(font, stack, mx, my);
+            return;
+        }
         List<Component> lines = new ArrayList<>();
 
         // --- MC 原生 tooltip 内容（名称、模组说明、耦魔等）---
@@ -947,6 +1032,7 @@ public class ShopScreen extends Screen {
             boolean ok = playerMoney >= item.price();
             Component currency = Component.translatable(isFairStarTokenShop()
                     ? "stardewcraft.shop.currency.star_tokens"
+                    : isQiGemShop() ? "stardewcraft.shop.currency.qi_gems"
                     : isCasinoShop()
                             ? "stardewcraft.shop.currency.qi_coins"
                             : "stardewcraft.shop.currency.gold");
@@ -980,6 +1066,10 @@ public class ShopScreen extends Screen {
         if (mc.player == null) return;
         ItemStack stack = mc.player.getInventory().getItem(slot);
         if (stack.isEmpty()) return;
+        if (isQiGemShop()) {
+            g.renderTooltip(font, stack, mx, my);
+            return;
+        }
         List<Component> lines = new ArrayList<>(stack.getTooltipLines(
             net.minecraft.world.item.Item.TooltipContext.EMPTY, mc.player,
             net.minecraft.world.item.TooltipFlag.Default.NORMAL));
@@ -1041,6 +1131,7 @@ public class ShopScreen extends Screen {
         if (isIn(mx,my,scrBarX,scrBarY,scrBarW,scrBarH)) {
             scrolling=true; scrollDragOffsetY=my-scrBarY; return true;
         }
+        if (isPhoneQuote()) return true;
         // Inventory slot
         int inv = getInvSlotAt(mx,my);
         if (inv >= 0) { onInventorySlotClicked(inv,button); return true; }
@@ -1142,6 +1233,7 @@ public class ShopScreen extends Screen {
 
     @Override
     public void removed() {
+        if (isPhoneQuote() || "MarlonRecovery".equals(shopId)) com.stardew.craft.telephone.GuildPhoneMenu.hangUp();
         // Covers external screen replacement in addition to the close button/Escape paths.
         if (!heldItem.isEmpty()) placeHeldItemInInventory();
         super.removed();
@@ -1188,6 +1280,7 @@ public class ShopScreen extends Screen {
         if (!salable.isEmpty()) {
             qty = Math.min(qty, Math.max(1, salable.getMaxStackSize()));
         }
+        if (com.stardew.craft.communitycenter.CinemaConcessions.SHOP.equals(shopId)) qty = 1;
         qty = clampPurchaseQuantityToCursor(item, qty);
 
         if (item.stock()!=Integer.MAX_VALUE) qty=Math.min(qty,item.stock());
@@ -1222,7 +1315,8 @@ public class ShopScreen extends Screen {
             playerMoney -= cost; // optimistic
         }
         purchasePending = true;
-        if (!repeating && !isLostAndFoundShop()) {
+        pendingRepeatPurchase = repeating;
+        if (!repeating && !isLostAndFoundShop() && !isQiGemShop()) {
             playSound(ModSounds.PURCHASE_CLICK.get());
         }
         var clientConnection = Minecraft.getInstance().getConnection();
@@ -1395,6 +1489,11 @@ public class ShopScreen extends Screen {
         playerMoney=r.newMoney();
         requestCostSnapshot();
         if (!r.success()) { playSound(ModSounds.CANCEL.get()); return; }
+        if ("MarlonRecovery".equals(shopId)) {
+            playSound(ModSounds.NEW_ARTIFACT.get());
+            onClose();
+            return;
+        }
         if (isFairStarTokenShop()
                 && r.itemId().isEmpty()
                 && r.quantity() == 0
@@ -1407,7 +1506,10 @@ public class ShopScreen extends Screen {
         }
         // Update stock
         int idx=r.itemIndex();
-        if (idx>=0&&idx<forSale.size()) {
+        // A teammate's purchase can replace the list while our request is in flight.
+        // Rotating stalls send the authoritative list with the requested cost snapshot.
+        if (!com.stardew.craft.festival.desert.DesertFestivalVendorService.isRotatingVendorShop(shopId)
+                && idx >= 0 && idx < forSale.size()) {
             ShopItemEntry old=forSale.get(idx);
             if (old.stock()!=Integer.MAX_VALUE) {
                 int deliveredPerPurchase = Math.max(1, old.purchaseStack());
@@ -1438,12 +1540,12 @@ public class ShopScreen extends Screen {
                 }
             }
         }
-        try { if (ModSounds.COIN!=null) playSound(ModSounds.COIN.get()); } catch(Exception ignored){}
-
-        // SDV parity: Marlon Recovery — after buying 1 item, close shop (all lost items cleared)
-        if ("MarlonRecovery".equals(shopId) && r.success()) {
-            this.onClose();
+        if (isQiGemShop()) {
+            if (!pendingRepeatPurchase) playSound(ModSounds.QI_SHOP_PURCHASE.get());
+        } else {
+            playSound(ModSounds.COIN.get());
         }
+
     }
 
     public boolean acceptsPurchaseResult(String resultShopId) {
@@ -1456,6 +1558,14 @@ public class ShopScreen extends Screen {
 
     private boolean isCasinoShop() {
         return CASINO_SHOP_ID.equals(shopId);
+    }
+
+    public void syncQiGems(int balance) {
+        if (isQiGemShop()) playerMoney = balance;
+    }
+
+    private boolean isQiGemShop() {
+        return com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(shopId);
     }
 
     private boolean isLostAndFoundShop() {
@@ -1486,11 +1596,25 @@ public class ShopScreen extends Screen {
     // =========================================================================
     // Helpers
     // =========================================================================
+    private int inventorySlot(int row, int column) {
+        return row == 3 ? column : 9 + row * INV_COLS + column;
+    }
+
+    private int inventoryX(int column) {
+        return isQiGemShop() ? invBoxXGui + QI_BACKPACK.inventoryCellX(column)
+                : invGridX + column * (slotSzGui + ui(SLOT_GAP));
+    }
+
+    private int inventoryY(int row) {
+        return isQiGemShop() ? invBoxYGui + QI_BACKPACK.inventoryCellY(row)
+                : invGridY + row * (slotSzGui + ui(SLOT_GAP));
+    }
+
     private int getInvSlotAt(int mx,int my) {
-        int sz=slotSzGui, gap=ui(SLOT_GAP);
+        int sz=slotSzGui;
         for (int r=0;r<INV_ROWS;r++) for (int c=0;c<INV_COLS;c++) {
-            int sx=invGridX+c*(sz+gap), sy=invGridY+r*(sz+gap);
-            if (isIn(mx,my,sx,sy,sz,sz)) return (r==3)?c:(9+r*9+c);
+            int sx=inventoryX(c), sy=inventoryY(r);
+            if (isIn(mx,my,sx,sy,sz,sz)) return inventorySlot(r, c);
         }
         return -1;
     }

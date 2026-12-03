@@ -1,0 +1,12 @@
+{
+  "id": "alex_sunday_reminder",
+  "legacy_ids": ["3917589"],
+  "skippable": true,
+  "trigger": {"type": "enter_area", "location": "town", "on_entry": true, "areas": [{"min": [-40, 62, -99], "max": [91, 68, -65]}, {"min": [-40, 62, -64], "max": [91, 84, 17]}, {"min": [-40, 62, 18], "max": [91, 78, 76]}]},
+  "preconditions": [{"type": "not_saw_event", "id": "3917589"}, {"type": "spouse", "npc": "alex"}, {"type": "mail", "id": "gaveAlexMoney"}, {"type": "day_of_week", "days": ["Sun"]}],
+  "commands": [
+    {"cmd": "set_flag", "flag": "saloonSportsRoom"},
+    {"cmd": "message", "text": "event.alex.sports.reminder"},
+    {"cmd": "end"}
+  ]
+}

@@ -1,7 +1,33 @@
 {
-    "parent":  "minecraft:item/generated",
-    "textures":  {
-                     "layer0":  "stardewcraft:item/resource/stone",
-                     "particle":  "stardewcraft:item/resource/stone"
-                 }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/resource/stone",
+    "particle": "stardewcraft:item/resource/stone"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 16160
+      },
+      "model": "stardewcraft:item/fair_target_basic"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16161
+      },
+      "model": "stardewcraft:item/fair_target_bonus"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16162
+      },
+      "model": "stardewcraft:item/fair_target_deluxe"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16163
+      },
+      "model": "stardewcraft:item/resource/stone_default"
+    }
+  ]
 }

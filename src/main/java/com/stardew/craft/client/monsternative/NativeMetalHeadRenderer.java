@@ -28,7 +28,7 @@ import org.joml.Vector3f;
 @SuppressWarnings({"null", "removal"})
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class NativeMetalHeadRenderer extends EntityRenderer<MineMetalHeadEntity> {
-    private static final String[] VARIANTS = {"metal_head"};
+    private static final String[] VARIANTS = {"metal_head","hot_head","hot_head_bomb"};
     private static volatile java.util.Map<String, NativeNpcModel> loaded = java.util.Map.of();
     private NativeNpcModel posedModel;
     private final java.util.Map<MineMetalHeadEntity,NativeMetalHeadPlayback> motions=new java.util.WeakHashMap<>();
@@ -36,6 +36,7 @@ public final class NativeMetalHeadRenderer extends EntityRenderer<MineMetalHeadE
     private final Matrix3f normalMatrix = new Matrix3f();
     public NativeMetalHeadRenderer(EntityRendererProvider.Context context) { super(context); shadowRadius = .28F; }
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.HOT_HEAD.get(), NativeMetalHeadRenderer::new);
         event.registerEntityRenderer(ModEntities.METAL_HEAD.get(), NativeMetalHeadRenderer::new);
     }
     @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
@@ -66,8 +67,10 @@ public final class NativeMetalHeadRenderer extends EntityRenderer<MineMetalHeadE
                 finite(quad.normal(), 3);
                 for (var v : quad.vertices()) finite(v, 5);
             }
-            for (String suffix : new String[]{"idle","walk","hit","death"}) {
-                var clip = model.clips().get("animation.metal_head." + suffix);
+            String[] clips = variant.equals("hot_head_bomb") ? new String[]{"shake"}
+                    : variant.equals("hot_head") ? new String[]{"idle","walk","angry_walk","hit","death"} : new String[]{"idle","walk","hit","death"};
+            for (String suffix : clips) {
+                var clip = model.clips().get("animation." + variant + "." + suffix);
                 if (clip == null || !Double.isFinite(clip.length()) || clip.length() <= 0) throw new IllegalArgumentException("Missing/invalid " + suffix);
                 for (var track : clip.tracks()) {
                     if (track.bone() < 0 || track.bone() >= model.bones().size() || track.keys().isEmpty()
@@ -83,6 +86,7 @@ public final class NativeMetalHeadRenderer extends EntityRenderer<MineMetalHeadE
                 }
             }
             resources.getResourceOrThrow(texture);
+            if (variant.equals("hot_head")) resources.getResourceOrThrow(texture("hot_head_angry"));
             return model;
         } catch (Exception ex) {
             // A broken resource pack must be diagnosable, not a silently invisible monster.
@@ -97,15 +101,20 @@ public final class NativeMetalHeadRenderer extends EntityRenderer<MineMetalHeadE
     private static ResourceLocation texture(String variant) {
         return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/entity/monster_native/" + variant + ".png");
     }
-    @Override public ResourceLocation getTextureLocation(MineMetalHeadEntity entity) { return texture("metal_head"); }
+    @Override public ResourceLocation getTextureLocation(MineMetalHeadEntity entity) { if (entity instanceof com.stardew.craft.entity.monster.HotHeadEntity hot)
+            return texture(hot.angry() ? "hot_head_angry" : "hot_head");
+        return texture("metal_head");
+    }
+    public static NativeNpcModel chargeModel() { return loaded.get("hot_head_bomb"); }
     @Override public void render(MineMetalHeadEntity entity, float yaw, float partialTick, PoseStack stack,
                                  MultiBufferSource buffers, int light) {
-        var model = loaded.get("metal_head");
+        String variant = entity instanceof com.stardew.craft.entity.monster.HotHeadEntity ? "hot_head" : "metal_head";
+        var model = loaded.get(variant);
         if (model == null || entity.isInvisible() || entity.deathTime+partialTick>=16) return;
         if (posedModel != model) { posedModel=model;motions.clear(); }
-        var motion=motions.computeIfAbsent(entity,e->new NativeMetalHeadPlayback(model));
+        var motion=motions.computeIfAbsent(entity,e->new NativeMetalHeadPlayback(model,variant));
         motion.sample((entity.level().getGameTime()+(double)partialTick)/20.,entity.moving(),
-                entity.hitTime(partialTick),entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
+                entity.hitTime(partialTick),entity.deathTime>0?(entity.deathTime+partialTick)/20.:0, entity instanceof com.stardew.craft.entity.monster.HotHeadEntity hot && hot.angry());
         shadowRadius=.28F;
         var matrices=motion.pose().matrices();
         stack.pushPose();

@@ -11,9 +11,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 @SuppressWarnings("null")
-public record FairSlingshotGameActionPayload(int action, int score) implements CustomPacketPayload {
+public record FairSlingshotGameActionPayload(int action) implements CustomPacketPayload {
     public static final int ACTION_START = 0;
-    public static final int ACTION_COMPLETE = 1;
+    public static final int DRAW = 1;
+    public static final int RELEASE = 2;
+    public static final int EXIT = 3;
+    public static final int EXIT_FISHING = 4;
 
     public static final Type<FairSlingshotGameActionPayload> TYPE =
         new Type<>(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "fair_slingshot_game_action"));
@@ -22,8 +25,6 @@ public record FairSlingshotGameActionPayload(int action, int score) implements C
         StreamCodec.composite(
             ByteBufCodecs.INT,
             FairSlingshotGameActionPayload::action,
-            ByteBufCodecs.INT,
-            FairSlingshotGameActionPayload::score,
             FairSlingshotGameActionPayload::new
         );
 
@@ -39,8 +40,14 @@ public record FairSlingshotGameActionPayload(int action, int score) implements C
             }
             if (payload.action() == ACTION_START) {
                 FairSlingshotGameService.start(player);
-            } else if (payload.action() == ACTION_COMPLETE) {
-                FairSlingshotGameService.complete(player, payload.score());
+            } else if (payload.action() == DRAW) {
+                FairSlingshotGameService.draw(player);
+            } else if (payload.action() == RELEASE) {
+                FairSlingshotGameService.release(player);
+            } else if (payload.action() == EXIT) {
+                FairSlingshotGameService.finish(player,false);
+            } else if (payload.action() == EXIT_FISHING) {
+                com.stardew.craft.festival.fair.FairFishingGameService.exit(player);
             }
         });
     }

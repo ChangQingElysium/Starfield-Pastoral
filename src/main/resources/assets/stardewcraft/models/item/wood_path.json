@@ -1,42 +1,60 @@
 {
-  "ambientocclusion": false,
+  "parent": "stardewcraft:item/surface_floor_display",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "ambientocclusion": false,
+    "textures": {
+      "surface": "stardewcraft:block/surface_floor/wood_path_item",
+      "particle": "stardewcraft:block/surface_floor/wood_path_particle"
+    },
+    "elements": [
+      {
+        "from": [
+          0,
+          8,
+          0
+        ],
+        "to": [
+          16,
+          8,
+          16
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#surface"
+          },
+          "down": {
+            "uv": [
+              0,
+              16,
+              16,
+              0
+            ],
+            "texture": "#surface"
+          }
+        }
+      }
+    ],
+    "parent": "stardewcraft:item/surface_floor_display"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/wood_path"
+      }
+    }
+  },
   "textures": {
     "surface": "stardewcraft:block/surface_floor/wood_path_item",
     "particle": "stardewcraft:block/surface_floor/wood_path_particle"
   },
-  "elements": [
-    {
-      "from": [
-        0,
-        8,
-        0
-      ],
-      "to": [
-        16,
-        8,
-        16
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ],
-          "texture": "#surface"
-        }
-      }
-    }
-  ],
-  "parent": "stardewcraft:item/surface_floor_display"
+  "gui_light": "front"
 }

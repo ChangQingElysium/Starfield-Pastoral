@@ -1,0 +1,38 @@
+{
+  "parent": "stardewcraft:block/decor/penny/walnut_table/held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/walnut_table/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/walnut_table"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/penny/walnut_table_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/wood_square_table/oak"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 2
+      },
+      "model": "stardewcraft:item/wood_square_table/birch"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 3
+      },
+      "model": "stardewcraft:item/wood_square_table/mahogany"
+    }
+  ]
+}

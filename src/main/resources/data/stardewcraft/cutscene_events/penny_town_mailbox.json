@@ -1,0 +1,178 @@
+{
+  "id": "penny_town_mailbox",
+  "legacy_ids": [
+    "34"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "penny_town_mailbox"
+    },
+    {
+      "type": "friendship",
+      "npc": "penny",
+      "min": 500
+    },
+    {
+      "type": "time",
+      "min": 900,
+      "max": 1400
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": 41.5, "y": 64, "z": 3.5, "visible_blocks": [[48, 64, 0], [40, 64, 2]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "scene_block_prop", "id": "mullner_mailbox", "block": "stardewcraft:mailbox[facing=south,part=main,has_mail=true]", "x": 41, "y": 64, "z": 2},
+    {"cmd": "spawn_actor", "actor": "george", "npc_id": "george", "x": 41.5, "y": 64, "z": 3.57, "relative": false, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "penny", "npc_id": "penny", "x": 51.5, "y": 64, "z": 8.57, "relative": false, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 35.34, "y": 64, "z": 3.57, "relative": false, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "gus", "npc_id": "gus", "x": 29.5, "y": 64, "z": 9.5, "relative": false, "facing": 90},
+    {"cmd": "camera", "x": 46.1, "y": 65.48, "z": 5.65, "yaw": 116.85, "pitch": 23.77, "relative": false},
+    {"cmd": "music", "track": "MUSIC_50S"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "emote", "actor": "george", "emote": "pause"},
+    {"cmd": "animate", "actor": "george", "anim": "effort", "loop": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "george", "text": "event.penny.mail.letter"},
+    {"cmd": "animate", "actor": "george", "anim": "idle", "loop": false},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 48.5, "y": 64, "z": 8.57, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 48.5, "y": 64, "z": 3.57, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 45.5, "y": 64, "z": 3.57, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 90},
+    {"cmd": "emote", "actor": "penny", "emote": "exclamation"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 42.6, "y": 64, "z": 3.57, "relative": false, "speed": 0.16},
+    {"cmd": "face_actor", "actor": "george", "yaw": -90},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "animate", "actor": "penny", "anim": "mail_offer", "loop": false},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.mail.offer"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 42.6, "y": 64, "z": 4.65, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 40.47, "y": 64, "z": 4.65, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 40.47, "y": 64, "z": 3.57, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "penny", "yaw": -90},
+    {"cmd": "camera", "x": 38.75, "y": 64.78, "z": 5.6, "yaw": -128.53, "pitch": 20.64, "relative": false},
+    {"cmd": "animate", "actor": "penny", "anim": "mail_grasp", "loop": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "george", "x": 42.5, "y": 64, "z": 3.57, "relative": false, "speed": 0.062}, {"cmd": "navigate_actor", "actor": "penny", "x": 41.47, "y": 64, "z": 3.57, "relative": false, "speed": 0.062}, {"cmd": "animate", "actor": "penny", "anim": "mail_push", "loop": false}, {"cmd": "animate", "actor": "george", "anim": "idle", "loop": false}, {"cmd": "emote", "actor": "george", "emote": "exclamation"}]},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 180},
+    {"cmd": "animate", "actor": "penny", "anim": "mail_take", "loop": false},
+    {"cmd": "play_sound", "sound": "stardewcraft:openbox"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "remove_actor", "actor": "mullner_mailbox"},
+    {"cmd": "scene_block_prop", "id": "mullner_mailbox", "block": "stardewcraft:mailbox[facing=south,part=main,has_mail=false]", "x": 41, "y": 64, "z": 2},
+    {"cmd": "face_actor", "actor": "george", "yaw": 90},
+    {"cmd": "face_actor", "actor": "penny", "yaw": -90},
+    {"cmd": "animate", "actor": "penny", "anim": "mail_give", "loop": false},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.mail.here"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "emote", "actor": "george", "emote": "angry"},
+    {"cmd": "speak", "npc_id": "george", "text": "event.penny.mail.angry"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 40.18, "y": 64, "z": 3.57, "relative": false, "speed": 0.105},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "face_actor", "actor": "george", "yaw": 90},
+    {"cmd": "emote", "actor": "george", "emote": "question"},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 90},
+    {"cmd": "camera", "x": 39.2, "y": 65.13, "z": 5.68, "yaw": -132.83, "pitch": 26.3, "relative": false},
+    {"cmd": "question", "npc_id": "penny", "text": "event.penny.mail.watching", "choices": [{"text": "event.penny.mail.watching1", "commands": [{"cmd": "record_dialogue_answer", "id": "71"}, {"cmd": "add_friendship", "npc": "penny", "points": 50}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_mail1"}]}, {"text": "event.penny.mail.watching2", "commands": [{"cmd": "record_dialogue_answer", "id": "71"}, {"cmd": "add_friendship", "npc": "penny", "points": -50}, {"cmd": "add_friendship", "npc": "george", "points": 25}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_mail2"}]}, {"text": "event.penny.mail.watching3", "commands": [{"cmd": "record_dialogue_answer", "id": "71"}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_mail3"}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "george", "yaw": 0},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "animate", "actor": "george", "anim": "effort", "loop": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "george", "emote": "pause"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "penny", "yaw": -90},
+    {"cmd": "speak", "npc_id": "george", "text": "event.penny.mail.sorry"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "george", "yaw": 90},
+    {"cmd": "animate", "actor": "george", "anim": "idle", "loop": false},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "george", "text": "event.penny.mail.kind"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.mail.understand"},
+    {"cmd": "spawn_actor", "actor": "abigail", "npc_id": "abigail", "x": 38.5, "y": 66, "z": -52.5, "relative": false, "facing": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "navigate_actor", "actor": "abigail", "x": 38.5, "y": 66, "z": -44.5, "relative": false, "speed": 0.1, "background": true},
+    {"cmd": "navigate_actor", "actor": "george", "x": 48.5, "y": 64, "z": 3.57, "relative": false, "speed": 0.092},
+    {"cmd": "navigate_actor", "actor": "george", "x": 48.5, "y": 64, "z": 1.4, "relative": false, "speed": 0.09},
+    {"cmd": "face_actor", "actor": "george", "yaw": 180},
+    {"cmd": "pause", "ticks": 11},
+    {"cmd": "navigate_actor", "actor": "abigail", "x": 20.5, "y": 66, "z": -44.5, "relative": false, "speed": 0.1, "background": true},
+    {"cmd": "remove_actor", "actor": "george"},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "emote", "actor": "penny", "emote": "pause"},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 90},
+    {"cmd": "music", "track": "MUSIC_SPRING_DAY_AMBIENT"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "question", "npc_id": "penny", "text": "event.penny.mail.age", "choices": [{"text": "event.penny.mail.age1", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_old1"}]}, {"text": "event.penny.mail.age2", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_old2"}]}, {"text": "event.penny.mail.age3", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_old3"}]}, {"text": "event.penny.mail.age4", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_old4"}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "penny", "emote": "happy"},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 90},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.mail.goodbye"},
+    {"cmd": "animate", "actor": "penny", "anim": "mail_farewell", "loop": false},
+    {"cmd": "pause", "ticks": 28},
+    {"cmd": "navigate_actor", "actor": "penny", "x": 47.5, "y": 64, "z": 3.57, "relative": false, "speed": 0.105, "background": true},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "fade", "mode": "out", "ticks": 14},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

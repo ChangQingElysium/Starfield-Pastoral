@@ -209,10 +209,10 @@ public final class LegacyLivestockMigrationGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 200)
     public static void legacyIncubationKeepsRemainingTimeAndCannotHatchAgainAfterSale(GameTestHelper h) {
-        try (var fixture = new Fixture(h, true, 2, "coop")) {
+        try (var fixture = new Fixture(h, true, 1, "barn")) {
             new LegacyLivestockMigration(fixture.snapshot()).apply(fixture.level.getServer());
             var position = fixture.manager.west(3);
-            fixture.level.setBlock(position, ModBlocks.INCUBATOR.get().defaultBlockState(), 3);
+            fixture.level.setBlock(position, com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_ostrich_incubator_empty").defaultBlockState(), 3);
             var incubator = (IncubatorBlockEntity) fixture.level.getBlockEntity(position);
             var raw = new CompoundTag(); raw.put("input", new ItemStack(ModItems.OSTRICH_EGG.get()).save(fixture.level.registryAccess()));
             long oldMinute = (fixture.day - 1L) * TimedProductionBlockEntity.LEGACY_MINUTES_PER_DAY + Math.max(0, StardewTimeManager.get().getCurrentTime() - 360);

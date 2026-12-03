@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "can": "stardewcraft:block/event/shane/pier_can",
+    "spill": "stardewcraft:block/farmhouse/shane_spill",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": []
+}

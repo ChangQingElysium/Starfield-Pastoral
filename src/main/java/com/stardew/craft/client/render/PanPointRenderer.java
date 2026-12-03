@@ -12,14 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/**
- * Renders this player's active ore-pan point as a golden glowing column +
- * occasional enchant/end-rod sparkle particles.
- * <p>
- * Visible only to the owning player — {@link ClientPanPointState} is populated
- * exclusively from {@link com.stardew.craft.network.payload.PanPointSyncPayload}
- * which the server sends one-to-one.
- */
+/** Draws the synchronized pan point with the same golden marker in every location. */
 public final class PanPointRenderer {
 
     private static final double VISIBLE_RANGE = 40.0;
@@ -27,6 +20,11 @@ public final class PanPointRenderer {
 
     // Gold color — matches SDV's "shiny" water sparkle
     private static final int R = 255, G = 215, B = 80;
+
+    private static Vec3 scenePoint;
+
+    public static void showScenePoint(Vec3 center) { scenePoint = center; }
+    public static void clearScenePoint() { scenePoint = null; }
 
     private static int particleTick = 0;
 
@@ -40,7 +38,7 @@ public final class PanPointRenderer {
         Player player = mc.player;
         if (player == null || mc.level == null) return;
 
-        Vec3 target = ClientPanPointState.getCenterVec();
+        Vec3 target = scenePoint != null ? scenePoint : ClientPanPointState.getCenterVec();
         if (target == null) return;
 
         if (player.position().distanceToSqr(target) > VISIBLE_RANGE_SQ) return;

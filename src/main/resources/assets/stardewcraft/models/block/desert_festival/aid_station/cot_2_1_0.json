@@ -1,0 +1,84 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "mat": "stardewcraft:block/desert_festival/aid_station/cot",
+    "particle": "stardewcraft:block/desert_festival/aid_station/cot_particle"
+  },
+  "elements": [
+    {
+      "name": "被格1冠面",
+      "from": [
+        0,
+        0,
+        4.0
+      ],
+      "to": [
+        2.32,
+        0.8,
+        14.3
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5.0625,
+            3.625,
+            5.6875,
+            3.6684782608695654
+          ],
+          "texture": "#mat"
+        },
+        "up": {
+          "uv": [
+            7.165823699421965,
+            3.625,
+            7.3125,
+            4.25
+          ],
+          "texture": "#mat"
+        }
+      }
+    },
+    {
+      "name": "被格2冠面",
+      "from": [
+        2.48,
+        0,
+        4.0
+      ],
+      "to": [
+        12.32,
+        0.15,
+        14.3
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.9375,
+            4.3125,
+            1.5625,
+            4.320652173913043
+          ],
+          "texture": "#mat"
+        },
+        "west": {
+          "uv": [
+            1.625,
+            4.3125,
+            2.25,
+            4.320652173913043
+          ],
+          "texture": "#mat"
+        },
+        "up": {
+          "uv": [
+            2.3125,
+            4.3125,
+            2.9375,
+            4.9375
+          ],
+          "texture": "#mat"
+        }
+      }
+    }
+  ]
+}

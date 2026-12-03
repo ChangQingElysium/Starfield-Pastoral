@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wood_dressers/oak/oak",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wood_dressers/oak/oak"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/oak_dresser"
+      }
+    }
+  },
+  "gui_light": "front"
+}

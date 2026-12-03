@@ -1,0 +1,177 @@
+{
+  "id": "willy_boat_repair_night",
+  "skippable": false,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "camera",
+          "x": 64.3,
+          "y": 29.73,
+          "z": 136.4,
+          "yaw": 160.22,
+          "pitch": 20.38,
+          "relative": false
+        },
+        {
+          "cmd": "lock_player"
+        },
+        {
+          "cmd": "music",
+          "track": "MUSIC_NIGHT_TIME"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "willy"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "robin"
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "willy",
+          "npc_id": "willy",
+          "x": 62.43,
+          "y": 28,
+          "z": 131.42,
+          "facing": 90,
+          "relative": false
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "robin",
+          "npc_id": "robin",
+          "x": 61.66,
+          "y": 28,
+          "z": 130.42,
+          "facing": 0,
+          "relative": false
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "fade",
+          "mode": "in",
+          "ticks": 12
+        },
+        {
+          "cmd": "animate",
+          "actor": "willy",
+          "anim": "animation.willy.fit_timber",
+          "loop": false
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 60.65,
+      "y": 28.58,
+      "z": 133.6,
+      "yaw": -146.13,
+      "pitch": 20.38,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "animate",
+      "actor": "robin",
+      "anim": "animation.robin.construction_low",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 15
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:crafting",
+      "pitch": 1.02,
+      "volume": 0.76
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "camera",
+      "x": 62.96,
+      "y": 28.8,
+      "z": 132.42,
+      "yaw": 135.65,
+      "pitch": 31.76,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 7
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:crafting",
+      "pitch": 0.96,
+      "volume": 0.76
+    },
+    {
+      "cmd": "pause",
+      "ticks": 42
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:crafting",
+      "pitch": 1.05,
+      "volume": 0.76
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "camera",
+          "x": 63.45,
+          "y": 28.63,
+          "z": 134.9,
+          "yaw": 160.71,
+          "pitch": 16.6,
+          "relative": false
+        },
+        {
+          "cmd": "play_sound",
+          "sound": "stardewcraft:crafting",
+          "pitch": 0.99,
+          "volume": 0.76
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

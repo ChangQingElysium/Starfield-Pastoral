@@ -46,7 +46,7 @@ public class MiniForgeBlock extends HorizontalMasteryBlock {
 
     private static void openMenu(Level level, BlockPos pos, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            level.playSound(null, pos, ModSounds.BIG_SELECT.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
+            level.playSound(player, pos, ModSounds.BIG_SELECT.get(), SoundSource.BLOCKS, 1.0f, 1.0f);
             serverPlayer.openMenu(new SimpleMenuProvider(
                     (containerId, inventory, menuPlayer) -> new MiniForgeMenu(containerId, inventory), TITLE));
         }

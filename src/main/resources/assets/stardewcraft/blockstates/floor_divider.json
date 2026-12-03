@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,variant=0": {
+      "model": "stardewcraft:block/floor_divider/2637"
+    },
+    "facing=east,variant=0": {
+      "model": "stardewcraft:block/floor_divider/2637",
+      "y": 90
+    },
+    "facing=south,variant=0": {
+      "model": "stardewcraft:block/floor_divider/2637",
+      "y": 180
+    },
+    "facing=west,variant=0": {
+      "model": "stardewcraft:block/floor_divider/2637",
+      "y": 270
+    },
+    "facing=north,variant=1": {
+      "model": "stardewcraft:block/floor_divider/2638"
+    },
+    "facing=east,variant=1": {
+      "model": "stardewcraft:block/floor_divider/2638",
+      "y": 90
+    },
+    "facing=south,variant=1": {
+      "model": "stardewcraft:block/floor_divider/2638",
+      "y": 180
+    },
+    "facing=west,variant=1": {
+      "model": "stardewcraft:block/floor_divider/2638",
+      "y": 270
+    },
+    "facing=north,variant=2": {
+      "model": "stardewcraft:block/floor_divider/2639"
+    },
+    "facing=east,variant=2": {
+      "model": "stardewcraft:block/floor_divider/2639",
+      "y": 90
+    },
+    "facing=south,variant=2": {
+      "model": "stardewcraft:block/floor_divider/2639",
+      "y": 180
+    },
+    "facing=west,variant=2": {
+      "model": "stardewcraft:block/floor_divider/2639",
+      "y": 270
+    },
+    "facing=north,variant=3": {
+      "model": "stardewcraft:block/floor_divider/2640"
+    },
+    "facing=east,variant=3": {
+      "model": "stardewcraft:block/floor_divider/2640",
+      "y": 90
+    },
+    "facing=south,variant=3": {
+      "model": "stardewcraft:block/floor_divider/2640",
+      "y": 180
+    },
+    "facing=west,variant=3": {
+      "model": "stardewcraft:block/floor_divider/2640",
+      "y": 270
+    },
+    "facing=north,variant=4": {
+      "model": "stardewcraft:block/floor_divider/2641"
+    },
+    "facing=east,variant=4": {
+      "model": "stardewcraft:block/floor_divider/2641",
+      "y": 90
+    },
+    "facing=south,variant=4": {
+      "model": "stardewcraft:block/floor_divider/2641",
+      "y": 180
+    },
+    "facing=west,variant=4": {
+      "model": "stardewcraft:block/floor_divider/2641",
+      "y": 270
+    },
+    "facing=north,variant=5": {
+      "model": "stardewcraft:block/floor_divider/2642"
+    },
+    "facing=east,variant=5": {
+      "model": "stardewcraft:block/floor_divider/2642",
+      "y": 90
+    },
+    "facing=south,variant=5": {
+      "model": "stardewcraft:block/floor_divider/2642",
+      "y": 180
+    },
+    "facing=west,variant=5": {
+      "model": "stardewcraft:block/floor_divider/2642",
+      "y": 270
+    },
+    "facing=north,variant=6": {
+      "model": "stardewcraft:block/floor_divider/2643"
+    },
+    "facing=east,variant=6": {
+      "model": "stardewcraft:block/floor_divider/2643",
+      "y": 90
+    },
+    "facing=south,variant=6": {
+      "model": "stardewcraft:block/floor_divider/2643",
+      "y": 180
+    },
+    "facing=west,variant=6": {
+      "model": "stardewcraft:block/floor_divider/2643",
+      "y": 270
+    },
+    "facing=north,variant=7": {
+      "model": "stardewcraft:block/floor_divider/2644"
+    },
+    "facing=east,variant=7": {
+      "model": "stardewcraft:block/floor_divider/2644",
+      "y": 90
+    },
+    "facing=south,variant=7": {
+      "model": "stardewcraft:block/floor_divider/2644",
+      "y": 180
+    },
+    "facing=west,variant=7": {
+      "model": "stardewcraft:block/floor_divider/2644",
+      "y": 270
+    },
+    "facing=north,variant=8": {
+      "model": "stardewcraft:block/floor_divider/2645"
+    },
+    "facing=east,variant=8": {
+      "model": "stardewcraft:block/floor_divider/2645",
+      "y": 90
+    },
+    "facing=south,variant=8": {
+      "model": "stardewcraft:block/floor_divider/2645",
+      "y": 180
+    },
+    "facing=west,variant=8": {
+      "model": "stardewcraft:block/floor_divider/2645",
+      "y": 270
+    },
+    "facing=north,variant=9": {
+      "model": "stardewcraft:block/floor_divider/2646"
+    },
+    "facing=east,variant=9": {
+      "model": "stardewcraft:block/floor_divider/2646",
+      "y": 90
+    },
+    "facing=south,variant=9": {
+      "model": "stardewcraft:block/floor_divider/2646",
+      "y": 180
+    },
+    "facing=west,variant=9": {
+      "model": "stardewcraft:block/floor_divider/2646",
+      "y": 270
+    },
+    "facing=north,variant=10": {
+      "model": "stardewcraft:block/floor_divider/2647"
+    },
+    "facing=east,variant=10": {
+      "model": "stardewcraft:block/floor_divider/2647",
+      "y": 90
+    },
+    "facing=south,variant=10": {
+      "model": "stardewcraft:block/floor_divider/2647",
+      "y": 180
+    },
+    "facing=west,variant=10": {
+      "model": "stardewcraft:block/floor_divider/2647",
+      "y": 270
+    },
+    "facing=north,variant=11": {
+      "model": "stardewcraft:block/floor_divider/2648"
+    },
+    "facing=east,variant=11": {
+      "model": "stardewcraft:block/floor_divider/2648",
+      "y": 90
+    },
+    "facing=south,variant=11": {
+      "model": "stardewcraft:block/floor_divider/2648",
+      "y": 180
+    },
+    "facing=west,variant=11": {
+      "model": "stardewcraft:block/floor_divider/2648",
+      "y": 270
+    },
+    "facing=north,variant=12": {
+      "model": "stardewcraft:block/floor_divider/2649"
+    },
+    "facing=east,variant=12": {
+      "model": "stardewcraft:block/floor_divider/2649",
+      "y": 90
+    },
+    "facing=south,variant=12": {
+      "model": "stardewcraft:block/floor_divider/2649",
+      "y": 180
+    },
+    "facing=west,variant=12": {
+      "model": "stardewcraft:block/floor_divider/2649",
+      "y": 270
+    },
+    "facing=north,variant=13": {
+      "model": "stardewcraft:block/floor_divider/2650"
+    },
+    "facing=east,variant=13": {
+      "model": "stardewcraft:block/floor_divider/2650",
+      "y": 90
+    },
+    "facing=south,variant=13": {
+      "model": "stardewcraft:block/floor_divider/2650",
+      "y": 180
+    },
+    "facing=west,variant=13": {
+      "model": "stardewcraft:block/floor_divider/2650",
+      "y": 270
+    },
+    "facing=north,variant=14": {
+      "model": "stardewcraft:block/floor_divider/2651"
+    },
+    "facing=east,variant=14": {
+      "model": "stardewcraft:block/floor_divider/2651",
+      "y": 90
+    },
+    "facing=south,variant=14": {
+      "model": "stardewcraft:block/floor_divider/2651",
+      "y": 180
+    },
+    "facing=west,variant=14": {
+      "model": "stardewcraft:block/floor_divider/2651",
+      "y": 270
+    },
+    "facing=north,variant=15": {
+      "model": "stardewcraft:block/floor_divider/2652"
+    },
+    "facing=east,variant=15": {
+      "model": "stardewcraft:block/floor_divider/2652",
+      "y": 90
+    },
+    "facing=south,variant=15": {
+      "model": "stardewcraft:block/floor_divider/2652",
+      "y": 180
+    },
+    "facing=west,variant=15": {
+      "model": "stardewcraft:block/floor_divider/2652",
+      "y": 270
+    }
+  }
+}

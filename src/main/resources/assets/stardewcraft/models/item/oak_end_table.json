@@ -1,0 +1,37 @@
+{
+  "parent": "stardewcraft:block/wood_end_table/oak",
+  "display": {
+    "gui": {
+      "rotation": [
+        26,
+        145,
+        0
+      ],
+      "scale": [
+        0.93,
+        0.93,
+        0.93
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/wood_end_table/walnut"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 2
+      },
+      "model": "stardewcraft:item/wood_end_table/birch"
+    },
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 3
+      },
+      "model": "stardewcraft:item/wood_end_table/mahogany"
+    }
+  ]
+}

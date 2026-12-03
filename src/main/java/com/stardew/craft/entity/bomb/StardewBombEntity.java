@@ -1,7 +1,11 @@
 package com.stardew.craft.entity.bomb;
 
+import com.stardew.craft.block.mine.DiggableMineSoilBlock;
+import com.stardew.craft.mining.MineBuriedItems;
+import com.stardew.craft.gingerisland.EastJungleWeeds;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.effect.ModMobEffects;
+import com.stardew.craft.entity.monster.RoyalSerpentEntity;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.bomb.BombType;
 import com.stardew.craft.sound.ModSounds;
@@ -30,7 +34,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.UUID;
 
 /**
@@ -55,6 +59,16 @@ public class StardewBombEntity extends Entity {
     private static final EntityDataAccessor<Integer> DATA_FUSE =
         SynchedEntityData.defineId(StardewBombEntity.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Integer> HOT_HEAD_DAMAGE =
+        SynchedEntityData.defineId(StardewBombEntity.class, EntityDataSerializers.INT);
+
+    public void armHotHead(UUID ownerId, int damage, int fuseTicks) {
+        ownerUuid = ownerId;
+        entityData.set(HOT_HEAD_DAMAGE,damage);
+        entityData.set(DATA_FUSE,fuseTicks);
+    }
+    public boolean hotHead() { return entityData.get(HOT_HEAD_DAMAGE) > 0; }
+
     /** 引信循环音效的播放间隔（ticks）。fuse.ogg ≈ 0.16s，每 3 tick 播放一次保持连续 */
     private static final int FUSE_SOUND_INTERVAL = 3;
 
@@ -78,6 +92,7 @@ public class StardewBombEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_BOMB_TYPE, 0);
         builder.define(DATA_FUSE, 48);
+        builder.define(HOT_HEAD_DAMAGE,-1);
     }
 
     public void setBombType(BombType type) {
@@ -208,7 +223,7 @@ public class StardewBombEntity extends Entity {
         blast.explode(2);
     }
 
-    private void explode() { explode(getBombType().getRadius()); }
+    private void explode() { explode(hotHead() ? 2 : getBombType().getRadius()); }
 
     private void explode(int radius) {
         if (level().isClientSide()) return;
@@ -249,6 +264,18 @@ public class StardewBombEntity extends Entity {
         for (BombBlastPattern.Tile tile : BombBlastPattern.circle((int) radius)) {
             BlockPos pos = center.offset(tile.x(), 0, tile.z());
             BlockState state = level.getBlockState(pos);
+            if (level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                    && com.stardew.craft.gingerisland.ProfessorCave.atRock(pos)
+                    && state.is(com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_professor_boulder"))) {
+                if (resolvedOwner instanceof ServerPlayer player)
+                    com.stardew.craft.gingerisland.ProfessorCave.blast(level, player);
+                continue;
+            }
+            // Volcano map tiles have item forms for building. Only dungeon objects can drop in a blast.
+            if (com.stardew.craft.gingerisland.VolcanoPassages.room(level, pos)
+                    && !(state.getBlock() instanceof com.stardew.craft.block.mine.MineStoneBlock)
+                    && !com.stardew.craft.gingerisland.VolcanoCanisterBlock.managed(level, pos, state)
+                    && !state.is(ModBlocks.VOLCANO_CAVE_FUNGUS.get())) continue;
             var tree = trees.getByMember(pos);
             if (tree != null) {
                 if (pos.equals(tree.root()) && resolvedOwner instanceof ServerPlayer player
@@ -257,6 +284,28 @@ public class StardewBombEntity extends Entity {
                 }
                 continue;
             }
+            if (com.stardew.craft.gingerisland.VolcanoCanisterBlock.managed(level,pos,state)) {
+                if (resolvedOwner instanceof ServerPlayer player)
+                    com.stardew.craft.gingerisland.VolcanoCanisterBlock.strike(level,pos,player,true);
+                continue;
+            }
+            if (state.getBlock() instanceof com.stardew.craft.gingerisland.CaveCosmeticPlantBlock
+                    && canModify(level,pos,resolvedOwner)) {
+                com.stardew.craft.gingerisland.CaveCosmeticPlantBlock.cut(level,pos,resolvedOwner instanceof ServerPlayer p ? p : null);
+                continue;
+            }
+            if (EastJungleWeeds.wild(level,pos)
+                    && resolvedOwner instanceof ServerPlayer cutter && canModify(level,pos,cutter)) {
+                com.stardew.craft.block.nature.WildWeedsBlock.cutWithScythe(level,pos,cutter);
+                continue;
+            }
+            if (state.is(com.stardew.craft.block.ModBlocks.GREEN_RAIN_WEEDS.get())) {
+                if (resolvedOwner instanceof ServerPlayer player)
+                    com.stardew.craft.weather.ecology.GreenRainWeedsBlock.explode(level, pos, player);
+                continue;
+            }
+            // ResourceClump is outside GameLocation.explode's terrain-feature and object lists.
+            if (state.is(com.stardew.craft.block.ModBlocks.GREEN_RAIN_CLUMP.get())) continue;
             if (state.isAir() || !canBombDestroy(level, pos, state, resolvedOwner)) continue;
             if (state.getBlock() instanceof com.stardew.craft.block.mine.MineBarrelBlock) {
                 com.stardew.craft.block.mine.MineBarrelBlock.breakByExplosion(level, pos,
@@ -286,11 +335,16 @@ public class StardewBombEntity extends Entity {
             if (!level.isEmptyBlock(pos.above()) || random.nextDouble() >= 0.9D
                     || !canModify(level, pos, resolvedOwner) || !canModify(level, pos.above(), resolvedOwner)) continue;
             BlockState state = level.getBlockState(pos);
-            BlockState mineSoil = BombMineSoil.tilled(state);
+            BlockState mineSoil = DiggableMineSoilBlock.inMine(level, pos) ? null : BombMineSoil.tilled(state);
+            if (state.getBlock() instanceof DiggableMineSoilBlock
+                    && DiggableMineSoilBlock.canDig(level, pos, state, resolvedOwner instanceof Player player ? player : null)) {
+                mineSoil = DiggableMineSoilBlock.dugState(level, pos, state);
+            }
             if (mineSoil != null) {
                 if (level.setBlock(pos, mineSoil, 11)) {
                     level.levelEvent(2001, pos, Block.getId(state));
-                    BombMineSoil.drop(level, pos, resolvedOwner instanceof ServerPlayer player ? player : null);
+                    ServerPlayer farmer = resolvedOwner instanceof ServerPlayer player ? player : null;
+                    MineBuriedItems.drop(level, pos, farmer, farmer == null ? net.minecraft.world.item.ItemStack.EMPTY : farmer.getMainHandItem());
                 }
                 continue;
             }
@@ -505,11 +559,15 @@ public class StardewBombEntity extends Entity {
         int planeY = Mth.ceil(this.getY() - 1.0E-4D);
         AABB damageBox = new AABB(getBlockX() - radius, planeY - 1, getBlockZ() - radius,
                 getBlockX() + radius + 1, planeY + 2, getBlockZ() + radius + 1);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, damageBox);
+        var entities = new LinkedHashSet<LivingEntity>();
+        for (Entity hitbox : level.getEntities(this, damageBox, entity -> entity instanceof LivingEntity
+                || entity instanceof RoyalSerpentEntity.Link && entity.isPickable())) {
+            if (Mth.ceil(hitbox.getY() - 1.0E-4D) != planeY) continue;
+            entities.add(hitbox instanceof RoyalSerpentEntity.Link link ? link.getParent() : (LivingEntity)hitbox);
+        }
 
         for (LivingEntity entity : entities) {
             if (entity.isRemoved() || !entity.isAlive()) continue;
-            if (Mth.ceil(entity.getY() - 1.0E-4D) != planeY) continue;
 
             DamageSource source = level.damageSources().explosion(
                     this,
@@ -520,9 +578,9 @@ public class StardewBombEntity extends Entity {
                 if (entity.hasEffect(ModMobEffects.DWARF_STATUE_3)) {
                     continue;
                 }
-                entity.hurt(source, radius * 3);
+                entity.hurt(source, hotHead() ? entityData.get(HOT_HEAD_DAMAGE) : radius * 3);
             } else if (entity instanceof Mob) {
-                int damage = radius * 6 + random.nextInt(radius * 2 + 1);
+                int damage = hotHead() ? entityData.get(HOT_HEAD_DAMAGE) : radius * 6 + random.nextInt(radius * 2 + 1);
                 entity.hurt(source, damage);
             }
         }
@@ -550,6 +608,7 @@ public class StardewBombEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        if (tag.contains("HotHeadDamage")) entityData.set(HOT_HEAD_DAMAGE,tag.getInt("HotHeadDamage"));
         if (tag.contains("BombType")) {
             setBombType(BombType.fromOrdinal(tag.getInt("BombType")));
         }
@@ -562,6 +621,7 @@ public class StardewBombEntity extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        if (hotHead()) tag.putInt("HotHeadDamage",entityData.get(HOT_HEAD_DAMAGE));
         tag.putInt("BombType", getBombType().ordinal());
         tag.putInt("Fuse", getFuse());
         if (this.owner != null) {

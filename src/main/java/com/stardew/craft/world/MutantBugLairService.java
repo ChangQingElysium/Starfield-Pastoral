@@ -65,7 +65,7 @@ public final class MutantBugLairService {
     private static final String PORTAL_TARGET_PREFIX = "sdv_portal_target:";
     private static final String LAIR_MOB_TAG = "stardewcraft_mutant_bug_lair_mob";
     private static final int REWARD_SLOT = 13;
-    private static final int CHEST_BROWN_COLOR = 8;
+    private static final int CHEST_GRAY_COLOR = 18;
     private static final int MAINTENANCE_INTERVAL = 40;
     private static final int WEED_TARGET_PERCENT = 15;
     private static final AABB DOMAIN_BOUNDS = new AABB(
@@ -114,6 +114,9 @@ public final class MutantBugLairService {
 
     public static void enter(ServerPlayer player) {
         if (!isEntranceUnlocked(player)) {
+            Vec3 seal = Vec3.atCenterOf(ENTRANCE_PORTAL_BASE);
+            player.serverLevel().sendParticles(com.stardew.craft.weather.ModParticles.KROBUS_MAGIC_SEAL.get(),
+                    seal.x, seal.y, seal.z, 1, 0, 0, 0, 0);
             ObjectDialogueService.show(player, Component.translatable("stardewcraft.mutant_bug_lair.seal_locked"));
             return;
         }
@@ -152,6 +155,7 @@ public final class MutantBugLairService {
                 || !REWARD_CHEST_POS.equals(event.getPos())) {
             return;
         }
+        if (com.stardew.craft.festival.ActiveFestivalHandlers.isParticipant(player)) return;
         openRewardChest(player);
         event.setUseBlock(TriState.FALSE);
         event.setUseItem(TriState.FALSE);
@@ -194,7 +198,7 @@ public final class MutantBugLairService {
                     .setValue(WoodenChestBlock.OPEN, false), 3);
         }
         if (level.getBlockEntity(REWARD_CHEST_POS) instanceof WoodenChestBlockEntity chest) {
-            chest.setColorSelection(CHEST_BROWN_COLOR);
+            chest.setColorSelection(CHEST_GRAY_COLOR);
         }
     }
 
@@ -208,7 +212,7 @@ public final class MutantBugLairService {
 
             @Override
             public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player openingPlayer) {
-                return new WoodenChestMenu(containerId, inventory, container, null, CHEST_BROWN_COLOR, true);
+                return new WoodenChestMenu(containerId, inventory, container, null, CHEST_GRAY_COLOR, true);
             }
         });
     }

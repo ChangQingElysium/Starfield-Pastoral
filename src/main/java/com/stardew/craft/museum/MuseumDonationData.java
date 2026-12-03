@@ -375,6 +375,7 @@ public class MuseumDonationData extends SavedData {
         if (player == null || before == null) {
             return;
         }
+        com.stardew.craft.player.HatShopAchievements.museum(player);
         StardewProgressRegistry.dispatchChanges(
                 player,
                 before.collection(),

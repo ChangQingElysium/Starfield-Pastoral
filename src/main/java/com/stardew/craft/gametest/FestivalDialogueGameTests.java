@@ -180,7 +180,7 @@ public final class FestivalDialogueGameTests {
     }
 
     private static void withFestival(CheckedAction action) throws Exception {
-        var field = EggFestivalNpcService.class.getDeclaredField("NPC_ACTORS");
+        var field = EggFestivalNpcService.class.getDeclaredField("actors");
         field.setAccessible(true);
         var actors = (FestivalNpcActorRuntime) field.get(null);
         boolean active = actors.isActorsActive();

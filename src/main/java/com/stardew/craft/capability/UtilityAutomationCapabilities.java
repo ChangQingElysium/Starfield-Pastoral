@@ -141,6 +141,7 @@ public final class UtilityAutomationCapabilities {
             ModBlocks.SOLAR_PANEL.get(),
             ModBlocks.GEODE_CRUSHER.get(),
             ModBlocks.COFFEE_MAKER.get(),
+            ModBlocks.SODA_MACHINE.get(),
             ModBlocks.BONE_MILL.get());
     }
 

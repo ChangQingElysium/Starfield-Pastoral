@@ -1,5 +1,7 @@
 package com.stardew.craft.fishing.server;
 
+import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
+import com.stardew.craft.gingerisland.StardropPool;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.fishing.data.FishingDataManager;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
@@ -38,6 +40,7 @@ public final class FishingSession {
 	private int minigameDifficulty = -1;
 	private int motionTypeId;
 	private boolean skipMinigame;
+	private boolean stardropPoolBite;
 	private int hookEntityId;
 	private boolean hookInWater;
 	private boolean inSplash;
@@ -120,6 +123,10 @@ public final class FishingSession {
 		return ticksUntilTimeout;
 	}
 
+	boolean stardropPoolBite() {
+		return stardropPoolBite;
+	}
+
 	public boolean skipMinigame() {
 		return skipMinigame;
 	}
@@ -161,17 +168,31 @@ public final class FishingSession {
 				BlockPos hookPos = e.blockPosition();
 				this.bobberPos = hookPos;
 				boolean iceFishingContest = com.stardew.craft.festival.FestivalOfIceService.isFishingContestActive(player);
-				boolean inWater = level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.WATER)
-					|| level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.LAVA)
-					|| iceFishingContest;
-				if (inWater && !hookInWater) {
+				boolean inWater = iceFishingContest
+                        ? com.stardew.craft.festival.FestivalOfIceService.isFishingHole(hookPos)
+                            && (level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.WATER)
+                                || e.isInWater() && level.getFluidState(hookPos.below()).is(net.minecraft.tags.FluidTags.WATER))
+                        : level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.WATER)
+                            || level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.LAVA);
+				if (inWater && NightMarketSubmarineService.inOpenCabin(player)
+                        && (!NightMarketSubmarineService.fishingAllowed(level) || !NightMarketSubmarineService.atFishingPool(level, hookPos))) {
+                    state = State.DONE;
+                    return false;
+                }
+                if (inWater && !hookInWater) {
 					hookInWater = true;
 					if (iceFishingContest) {
 						this.waterDepth = 5;
 						this.inSplash = false;
 					} else {
-						// Caldera's vanilla location data has distinct rolls through water depth 8.
-						this.waterDepth = FishingWaterDepthService.estimateClearWaterDistance(level, hookPos, 8);
+						if (com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, hookPos)) {
+							// The source inflates the 11-wide ring before its final width check.
+							// Once the inner four rings are clear, distanceToLand returns five.
+							int distance = FishingWaterDepthService.estimateClearWaterDistance(level, hookPos, 4);
+							this.waterDepth = distance == 4 ? 5 : distance;
+						} else {
+							this.waterDepth = FishingWaterDepthService.estimateClearWaterDistance(level, hookPos, 8);
+						}
 						// SDV: bobber within fishSplashPoint rect → timeUntilFishingBite /= 4 + later +0.4 chance + +1 depth.
 						try {
 							com.stardew.craft.fishing.splash.FishSplashState fs =
@@ -210,6 +231,13 @@ public final class FishingSession {
 
 			// 使用最新的bobberPos进行鱼类选择（因为初始创建session时用的是player位置占位符）
 			BlockPos actualBobberPos = (hookEntityId >= 0) ? this.bobberPos : bobberPos;
+			state = State.BITE_READY;
+			ticksUntilTimeout = 20 * 10;
+			stardropPoolBite = StardropPool.containsFloat(level, actualBobberPos);
+			if (stardropPoolBite) {
+				skipMinigame = true;
+				return true;
+			}
 			Optional<FishingDataManager.FishSelection> selected = FishingDataManager.get().selectFish(player, level, actualBobberPos, waterDepth, this.inSplash, random);
 			if (selected.isEmpty()) {
 				plannedCatch = ItemStack.EMPTY;
@@ -253,9 +281,6 @@ public final class FishingSession {
 				ItemStack rod = getRodFromPlayer(player);
 			decideTreasure(player, rod, random);
 
-			// 咬钩了：等待玩家再次右键"收杆"才进入小游戏。
-			state = State.BITE_READY;
-			ticksUntilTimeout = 20 * 10;
 			return true;
 		}
 

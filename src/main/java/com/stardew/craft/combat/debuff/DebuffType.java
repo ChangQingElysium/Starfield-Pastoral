@@ -14,7 +14,7 @@ public enum DebuffType {
     DARKNESS("darkness", 6000, true),            // 黑暗 - 降低命中
     FROZEN("frozen", 2000, false),             // 冻结 - 无法移动
     BURNING("burning", 6000, true),             // 燃烧 - 持续伤害
-    NAUSEATED("nauseated", 5000, true),           // 恶心 - 无法恢复体力
+    NAUSEATED("nauseated", 120000, true),         // 反胃，限制进食和饮用
     STUNNED("stunned", 1500, false);            // 眩晕 - 无法行动
     
     private final String id;

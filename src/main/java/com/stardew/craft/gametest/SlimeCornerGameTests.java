@@ -38,6 +38,35 @@ public final class SlimeCornerGameTests {
             mob.discard();h.succeed();
         });
     }
+    @GameTest(template="flight_room")
+    public static void specialCarrierKeepsItsBodyAndUsesLocalLoot(GameTestHelper h) {
+        var level = h.getLevel();
+        var pos = Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(5, 2, 5)));
+        var slime = (com.stardew.craft.entity.monster.GreenSlimeEntity) MineMonsterSpawnHandler.spawnConfiguredMonster(
+                level, "sludge", pos, 0, new MonsterSpawnContext(MonsterSpawnContext.Source.COMMAND, 100, false, null), m -> {});
+        var tag = com.stardew.craft.mining.OrdinaryMineSpecialLoot.TAG;
+        int plain = slime.antenna(), color = slime.color();
+        float health = slime.getHealth();
+        slime.addTag(tag);
+        h.assertTrue(plain != 2 && slime.antenna() == 2 && color == slime.color() && health == slime.getHealth(),
+                "The room award must change only the antenna");
+        var saved = slime.saveWithoutId(new net.minecraft.nbt.CompoundTag());
+        var copy = com.stardew.craft.entity.ModEntities.SLUDGE.get().create(level);
+        copy.load(saved);
+        h.assertTrue(copy.antenna() == 2 && copy.getTags().contains(tag), "Carrier lost its star on reload");
+        copy.removeTag(tag);
+        h.assertTrue(copy.antenna() == plain, "Clearing the reward must restore the normal antenna");
+        copy.discard();
+        // This test dimension is outside the mines. Normal born drops must still be released here.
+        slime.monsterState().addBornDrop(net.minecraft.resources.ResourceLocation.withDefaultNamespace("brick"));
+        slime.setHealth(0);
+        slime.die(level.damageSources().generic());
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, slime.getBoundingBox().inflate(2));
+        h.assertTrue(drops.stream().anyMatch(e -> e.getItem().is(net.minecraft.world.item.Items.BRICK)),
+                "A carried mine reward replaced normal drops outside the mine");
+        h.succeed();
+    }
+
     @GameTest(template="flight_room",timeoutTicks=65)
     public static void greenSlime(GameTestHelper h){verify(h,"green_slime");}
     @GameTest(template="flight_room",timeoutTicks=65)

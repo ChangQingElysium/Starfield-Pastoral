@@ -5,7 +5,7 @@
   "textures": {
     "1": "stardewcraft:block/utility/iridium_sprinkler",
     "6": "stardewcraft:block/utility/quality_sprinkler",
-    "particle": "stardewcraft:block/utility/iridium_sprinkler"
+    "particle": "stardewcraft:block/utility/iridium_sprinkler_particle"
   },
   "elements": [
     {

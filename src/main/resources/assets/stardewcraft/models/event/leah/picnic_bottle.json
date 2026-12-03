@@ -1,0 +1,198 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "glass": "stardewcraft:event/leah/picnic_bottle",
+    "particle": "stardewcraft:event/leah/picnic_bottle_glass"
+  },
+  "elements": [
+    {
+      "name": "glass",
+      "from": [
+        5.5,
+        0,
+        5.5
+      ],
+      "to": [
+        10.5,
+        8,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            0.0,
+            0.0,
+            1.25,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#glass",
+          "uv": [
+            1.5,
+            0.0,
+            2.75,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#glass",
+          "uv": [
+            3.0,
+            0.0,
+            4.25,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#glass",
+          "uv": [
+            4.5,
+            0.0,
+            5.75,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#glass",
+          "uv": [
+            6.0,
+            0.0,
+            7.25,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#glass",
+          "uv": [
+            7.5,
+            0.0,
+            8.75,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "neck",
+      "from": [
+        6.5,
+        8,
+        6.5
+      ],
+      "to": [
+        9.5,
+        13,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            9.0,
+            0.0,
+            9.75,
+            1.25
+          ]
+        },
+        "east": {
+          "texture": "#glass",
+          "uv": [
+            10.0,
+            0.0,
+            10.75,
+            1.25
+          ]
+        },
+        "south": {
+          "texture": "#glass",
+          "uv": [
+            11.0,
+            0.0,
+            11.75,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#glass",
+          "uv": [
+            12.0,
+            0.0,
+            12.75,
+            1.25
+          ]
+        },
+        "up": {
+          "texture": "#glass",
+          "uv": [
+            13.0,
+            0.0,
+            13.75,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "cork",
+      "from": [
+        7,
+        13,
+        7
+      ],
+      "to": [
+        9,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass",
+          "uv": [
+            14.0,
+            0.0,
+            14.5,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#glass",
+          "uv": [
+            14.75,
+            0.0,
+            15.25,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#glass",
+          "uv": [
+            15.5,
+            0.0,
+            16.0,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#glass",
+          "uv": [
+            0.0,
+            2.25,
+            0.5,
+            2.5
+          ]
+        },
+        "up": {
+          "texture": "#glass",
+          "uv": [
+            0.75,
+            2.25,
+            1.25,
+            2.75
+          ]
+        }
+      }
+    }
+  ]
+}

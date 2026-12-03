@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import com.stardew.craft.api.v1.world.StardewWorldAnchor;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.cutscene.server.EventSeenData;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.npc.data.NpcDataRegistry;
@@ -33,13 +34,33 @@ public final class NpcContentRecoveryGameTests {
         player.setPos(0,70,0);
         var npc=new StardewNpcEntity(ModEntities.STARDEW_NPC.get(),h.getLevel());
         npc.setNpcId("sandy");npc.setPos(1,70,0);
+        var seen = EventSeenData.get(h.getLevel());
+        var firstVisitor = UUID.randomUUID();
+        var profile = NpcDataRegistry.capabilities().get("sandy");
+        var known = new NpcFriendshipDataManager.FriendshipState();
         try {
-            h.assertTrue(NpcSocialRules.canSocialize("sandy",player),"Meeting Sandy silently requires personal Vault progress");
+            if (!seen.hasAnyPlayerSeen("67")) {
+                h.assertTrue(!NpcSocialRules.shouldShowOnSocialPage("sandy", profile, known, player),
+                        "A previous friendship cannot bypass the Oasis event");
+            }
+            seen.markSeen(firstVisitor, "67");
+            h.assertTrue(!seen.hasSeen(player.getUUID(), "67"), "The visitor's event is personal");
+            h.assertTrue(NpcSocialRules.shouldShowOnSocialPage("sandy", profile, null, player)
+                            && !NpcSocialRules.isMet(null) && !NpcSocialRules.shouldCreateFriendshipForSocialPage("sandy"),
+                    "Other players see an unknown Sandy without claiming a friendship");
+            h.assertTrue(NpcSocialRules.shouldShowOnSocialPage("sandy", profile, known, player)
+                            && NpcSocialRules.isMet(known), "Personal friendship reveals Sandy's identity");
+            h.assertTrue(NpcSocialRules.canSocialize("sandy",player),"Another player's Oasis visit opens social contact");
             h.assertTrue(NpcInteractionService.probeInteractionHint(player,npc).visible(),"Sandy has no interaction hint");
             NpcInteractionService.onInteract(player,npc,InteractionHand.MAIN_HAND);
             h.assertTrue(npc.isFacingOverrideActive(),"Right click did not enter the dialogue-facing flow");
             h.assertTrue(!data.hasMailFlag(CCStoryFlags.CC_VAULT),"Talking incorrectly unlocked the bus");
-        } finally { npc.cancelAutonomousActions();NpcExecutionCoordinator.cancel(npc); }
+        } finally {
+            seen.clearSeen(firstVisitor, "67");
+            npc.cancelAutonomousActions();
+            NpcExecutionCoordinator.cancel(npc);
+        }
+        com.stardew.craft.StardewCraft.LOGGER.info("[OASIS-SOCIAL] Passed shared unlock, personal visibility and first contact");
         h.succeed();
     }
 

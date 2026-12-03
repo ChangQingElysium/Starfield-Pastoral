@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/bonsai_6_3",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "minecraft:block/terracotta"
+  }
+}

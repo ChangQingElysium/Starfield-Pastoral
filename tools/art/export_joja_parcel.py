@@ -58,7 +58,7 @@ def main(output_root=None):
             elements.append(element)
         suffix = '' if kind == 'bottom' else '_' + kind
         write(ASSETS / f'models/decor/common/{NAME}{suffix}.json', {
-            'parent': 'minecraft:block',
+            'parent': 'minecraft:block/block',
             'textures': {'0': f'stardewcraft:block/decor/common/{NAME}',
                          'particle': f'stardewcraft:block/decor/common/{NAME}_particle'},
             'elements': elements,

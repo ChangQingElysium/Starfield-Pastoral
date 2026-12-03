@@ -42,6 +42,21 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MapDecorStaticBlock extends Block {
     private static final ThreadLocal<Integer> DROP_SUPPRESSION_DEPTH = ThreadLocal.withInitial(() -> 0);
 
+    private static final ThreadLocal<BlockPos> REPLACING_STRUCTURE_CELL = new ThreadLocal<>();
+
+    /** The caller has validated and will write the complete old and new footprints.
+     * Let those writes retire the other parts, including where two footprints overlap. */
+    public static void replaceStructureCell(Level level, BlockPos pos, BlockState next, int flags) {
+        var previous = REPLACING_STRUCTURE_CELL.get();
+        REPLACING_STRUCTURE_CELL.set(pos);
+        try {
+            level.setBlock(pos,next,flags);
+        } finally {
+            if (previous == null) REPLACING_STRUCTURE_CELL.remove();
+            else REPLACING_STRUCTURE_CELL.set(previous);
+        }
+    }
+
     public static void runWithDropsSuppressed(Runnable action) {
         int previous = DROP_SUPPRESSION_DEPTH.get();
         DROP_SUPPRESSION_DEPTH.set(previous + 1);
@@ -202,7 +217,7 @@ public class MapDecorStaticBlock extends Block {
         return shapeForPart(facing, offset);
     }
 
-    private VoxelShape shapeForPart(Direction facing, CellOffset offsetFromMain) {
+    protected VoxelShape shapeForPart(Direction facing, CellOffset offsetFromMain) {
         return orientedShape(facing).move(-offsetFromMain.dx, -offsetFromMain.dy, -offsetFromMain.dz);
     }
 
@@ -312,6 +327,26 @@ public class MapDecorStaticBlock extends Block {
         });
     }
 
+    /** Existing layouts can have a different footprint from new placements of the same furniture. */
+    protected Set<CellOffset> savedOffsets(BlockState state) {
+        return occupiedOffsets(state.getValue(FACING));
+    }
+
+    protected boolean matchesSavedExtension(BlockState main, CellOffset offset, BlockState candidate) {
+        return candidate.is(this) && candidate.getValue(PART) == Part.EXTENSION
+                && candidate.getValue(FACING) == main.getValue(FACING);
+    }
+
+    public boolean hasSingleUpperExtension() {
+        var offsets = occupiedOffsets(Direction.NORTH);
+        return offsets.size() == 2 && offsets.contains(new CellOffset(0, 1, 0));
+    }
+
+    /** Upper model for a one-column, two-cell piece displayed without placing it in the world. */
+    public BlockState upperDisplayState() {
+        return extensionState(defaultBlockState(), BlockPos.ZERO.above());
+    }
+
     private boolean hasExtensions() {
         return localOccupiedOffsets().size() > 1;
     }
@@ -321,8 +356,18 @@ public class MapDecorStaticBlock extends Block {
         // Older foliage reserved its whole crown. A root-only prop can no
         // longer own any EXTENSION, so building over that legacy cell is safe
         // without loading chunks, deleting its root or scanning on each tick.
-        return state.getValue(PART) == Part.EXTENSION && !hasExtensions()
+        return retiredFurnitureCell(context.getLevel(),context.getClickedPos(),state)
+                || state.getValue(PART) == Part.EXTENSION && !hasExtensions()
                 || super.canBeReplaced(state, context);
+    }
+
+    /** Old bed trim and the stove pipe used to reserve an entire rectangular envelope. */
+    private static boolean retiredFurnitureCell(Level level, BlockPos pos, BlockState state) {
+        if (!(state.getBlock() instanceof MapDecorStaticBlock decor) || state.getValue(PART)!=Part.EXTENSION
+                || !(decor instanceof com.stardew.craft.gingerisland.TropicalBedBlock bed && bed.isDoubleBed()
+                || "stardewcraft:block/ginger_island/stove_fireplace".equals(decor.modelId))) return false;
+        return level.getBlockState(pos)==state && level.hasChunksAt(pos.offset(-3,0,-3),pos.offset(3,0,3))
+                && decor.findMainPos(level,pos,state)==null;
     }
 
     protected CellOffset findOffsetForExtension(BlockGetter level, BlockPos pos, BlockState extensionState) {
@@ -396,7 +441,8 @@ public class MapDecorStaticBlock extends Block {
             if (level.isOutsideBuildHeight(extensionPos) || !level.getWorldBorder().isWithinBounds(extensionPos)) {
                 return false;
             }
-            if (!level.getBlockState(extensionPos).canBeReplaced(context)) {
+            var existing=level.getBlockState(extensionPos);
+            if (!retiredFurnitureCell(level,extensionPos,existing) && !existing.canBeReplaced(context)) {
                 return false;
             }
         }
@@ -412,6 +458,18 @@ public class MapDecorStaticBlock extends Block {
     public int waterPlacementForwardOffset() {
         VoxelShape shape = canonicalShape();
         return shape.isEmpty() ? 0 : Math.max(0, (int) Math.ceil(-shape.bounds().minZ)) + 1;
+    }
+
+    public boolean canPaintFurniture(net.minecraft.server.level.ServerPlayer player, BlockPos root) {
+        var level = player.serverLevel();
+        if (!player.mayBuild()) return false;
+        for (var cell : placementPositions(root, level.getBlockState(root).getValue(FACING))) {
+            var state = level.getBlockState(cell);
+            if (!state.is(this) || !root.equals(findMainPos(level, cell, state))
+                    || !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyDecorationAt(player, level, cell))
+                return false;
+        }
+        return true;
     }
 
     /** Exact reserved cells, including future visual states and MAIN; no surrounding air envelope. */
@@ -450,14 +508,14 @@ public class MapDecorStaticBlock extends Block {
 
     /** Safe for structure installers as well as BlockItem placement. No partial footprint on failure. */
     public boolean placeExtensions(Level level, BlockPos pos, BlockState state) {
-        var cells = occupiedOffsets(state.getValue(FACING));
+        var cells = savedOffsets(state);
         Map<BlockPos, BlockState> previous = new java.util.LinkedHashMap<>();
         for (CellOffset offset : cells) {
             if (offset.isZero()) continue;
             BlockPos target = pos.offset(offset.dx, offset.dy, offset.dz);
             BlockState existing = level.getBlockState(target);
             if (level.isOutsideBuildHeight(target) || !level.getWorldBorder().isWithinBounds(target)
-                    || (!existing.canBeReplaced() && !(existing.is(this)
+                    || (!existing.canBeReplaced() && !retiredFurnitureCell(level,target,existing) && !(existing.is(this)
                         && existing.getValue(PART) == Part.EXTENSION
                         && pos.equals(findMainPos(level, target, existing))))) return false;
             previous.put(target, existing);
@@ -476,6 +534,10 @@ public class MapDecorStaticBlock extends Block {
     /** Per-cell state, e.g. a light source at the lamp head, with shared placement/cleanup. */
     protected BlockState extensionState(BlockState mainState, BlockPos offset) {
         return mainState.setValue(PART, Part.EXTENSION);
+    }
+
+    public BlockState displayStateAt(BlockState main, BlockPos offset) {
+        return offset.equals(BlockPos.ZERO) ? main : extensionState(main, offset);
     }
 
     /** Stateful props can preserve the fluid that each individual extension replaces. */
@@ -516,7 +578,7 @@ public class MapDecorStaticBlock extends Block {
 
     @Override
     protected List<ItemStack> getDrops(@Nonnull BlockState state, @Nonnull LootParams.Builder params) {
-        if (state.getValue(PART) == Part.EXTENSION) {
+        if (state.getValue(PART) == Part.EXTENSION || asItem() == net.minecraft.world.item.Items.AIR) {
             return List.of();
         }
         return List.of(new ItemStack(this));
@@ -555,24 +617,21 @@ public class MapDecorStaticBlock extends Block {
                          @Nonnull BlockPos pos,
                          @Nonnull BlockState newState,
                          boolean isMoving) {
-        if (!state.is(newState.getBlock()) && hasExtensions()) {
+        if (!state.is(newState.getBlock()) && hasExtensions() && !pos.equals(REPLACING_STRUCTURE_CELL.get())) {
             BlockPos mainPos = findMainPos(level, pos, state);
             if (mainPos != null) {
-                // 安全网：EXTENSION 被非玩家方式移除时（如爆炸等），掉落物品
-                // （水流已被 canBeReplaced 拦截，但保留此逻辑以防万一）
-                if (!dropsSuppressed() && !level.isClientSide && state.getValue(PART) == Part.EXTENSION
-                        && level.getBlockState(mainPos).is(this)) {
-                    popResource(level, mainPos, extensionRemovalDrop(level, mainPos));
-                }
-                Direction facing = mainFacingForCleanup(level, mainPos, state);
-                for (CellOffset offset : occupiedOffsets(facing)) {
-                    BlockPos target = mainPos.offset(offset.dx, offset.dy, offset.dz);
-                    if (target.equals(pos)) {
-                        continue;
+                if (state.getValue(PART) == Part.EXTENSION) {
+                    // Retire the root first. Removing another extension while its root is
+                    // still present would treat it as a second independent furniture drop.
+                    if (!dropsSuppressed() && !level.isClientSide) {
+                        popResource(level, mainPos, extensionRemovalDrop(level, mainPos));
                     }
-                    BlockState targetState = level.getBlockState(target);
-                    if (targetState.is(this)) {
-                        level.removeBlock(target, false);
+                    level.removeBlock(mainPos, false);
+                } else {
+                    for (CellOffset offset : savedOffsets(state)) {
+                        if (offset.isZero()) continue;
+                        BlockPos target = pos.offset(offset.dx, offset.dy, offset.dz);
+                        if (matchesSavedExtension(state, offset, level.getBlockState(target))) level.removeBlock(target, false);
                     }
                 }
             }
@@ -589,7 +648,7 @@ public class MapDecorStaticBlock extends Block {
             BlockPos mainPos = findMainPos(level, pos, state);
             if (mainPos != null) {
                 if (!player.isCreative()) {
-                    popResource(level, mainPos, extensionRemovalDrop(level, mainPos));
+                    popResource(level, mainPos, extensionRemovalDrop(level, mainPos, player));
                 }
                 // 关键：先清掉 MAIN，让 MAIN 的 onRemove 级联删除所有 EXTENSION。
                 // 此时各 EXTENSION 的 onRemove 调用 findMainPos 会返回 null，从而不会触发安全网 popResource，
@@ -599,11 +658,12 @@ public class MapDecorStaticBlock extends Block {
                     level.setBlock(mainPos, mainState.getFluidState().createLegacyBlock(), 35);
                 }
                 // 兜底：MAIN 级联应已清掉所有格子；如还有残留则强制清理（不会再触发掉落，因为 MAIN 已不在）。
-                Direction facing = mainFacingForCleanup(level, mainPos, state);
-                for (CellOffset offset : occupiedOffsets(facing)) {
+                if (!mainState.is(this)) return state;
+                for (CellOffset offset : savedOffsets(mainState)) {
+                    if (offset.isZero()) continue;
                     BlockPos target = mainPos.offset(offset.dx, offset.dy, offset.dz);
                     BlockState targetState = level.getBlockState(target);
-                    if (targetState.is(this)) {
+                    if (matchesSavedExtension(mainState, offset, targetState)) {
                         level.setBlock(target, targetState.getFluidState().createLegacyBlock(), 35);
                     }
                 }
@@ -616,12 +676,8 @@ public class MapDecorStaticBlock extends Block {
     /** Stateful furniture may own its single packed drop in MAIN.onRemove instead. */
     protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos) { return new ItemStack(this); }
 
-    private Direction mainFacingForCleanup(BlockGetter level, BlockPos mainPos, BlockState fallbackState) {
-        BlockState mainState = level.getBlockState(mainPos);
-        if (mainState.is(this) && mainState.hasProperty(FACING)) {
-            return mainState.getValue(FACING);
-        }
-        return fallbackState.hasProperty(FACING) ? fallbackState.getValue(FACING) : Direction.NORTH;
+    protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos, Player player) {
+        return extensionRemovalDrop(level, mainPos);
     }
 
     protected record CellOffset(int dx, int dy, int dz) {

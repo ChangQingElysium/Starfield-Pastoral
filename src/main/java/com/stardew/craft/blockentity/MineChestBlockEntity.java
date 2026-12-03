@@ -121,8 +121,9 @@ public class MineChestBlockEntity extends net.minecraft.world.level.block.entity
         if(rewardKey==0 && level instanceof ServerLevel serverLevel) {
             rewardKey=MineRewardClaimManager.get(serverLevel).allocateTemporaryKey();
             var floors=com.stardew.craft.mining.MineFloorDataManager.get(serverLevel);
-            var data=floors.getFloorData(floor);
-            if(data!=null){data.addTreasureKey(rewardKey);floors.setFloorData(floor,data);}
+            var address=com.stardew.craft.mining.MineFloorAddress.at(worldPosition);
+            var data=floors.getFloorData(address);
+            if(data!=null){data.addTreasureKey(rewardKey);floors.setFloorData(address,data);}
             setChanged();syncToClient();
         }
         return rewardKey;

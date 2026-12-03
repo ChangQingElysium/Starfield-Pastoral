@@ -423,7 +423,7 @@
       "animal_type_id": "ostrich",
       "source_key": "Ostrich",
       "source_house": "Barn",
-      "family": "coop",
+      "family": "barn",
       "gender": "Female",
       "purchase_price": -1,
       "sell_price": 16000,
@@ -458,8 +458,7 @@
       "required_building_tier": 0,
       "shop_order": 90,
       "default_name": "Ostrich",
-      "display_name_key": "entity.stardewcraft.ostrich",
-      "project_override_reason": "StardewCraft project decision: ostrich lives in Coop"
+      "display_name_key": "entity.stardewcraft.ostrich"
     },
     {
       "animal_type_id": "cow",

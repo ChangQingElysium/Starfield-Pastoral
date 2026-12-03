@@ -8,14 +8,20 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
-/**
- * 沙漠骆驼商人持久化数据：仅记录唯一占位实体的 UUID，确保每存档不重复、不缺失。
- * <p>骆驼商人模型尚未完成，目前以原版沙漠群系村民（NoAI）作为占位。
- */
+/** Per-world merchant identity and packaged camp migration. */
 public final class CamelMerchantManager extends SavedData {
-    private static final String DATA_NAME = "stardew_camel_merchant";
+    static final String DATA_NAME = "stardew_camel_merchant";
 
     private UUID villagerUuid;
+    private boolean campInstalled;
+    Boolean lastDark;
+
+    boolean campInstalled() { return campInstalled; }
+
+    void markCampInstalled() {
+        campInstalled = true;
+        setDirty();
+    }
 
     public static CamelMerchantManager get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(
@@ -42,6 +48,7 @@ public final class CamelMerchantManager extends SavedData {
 
     public static CamelMerchantManager load(CompoundTag tag, HolderLookup.Provider provider) {
         CamelMerchantManager m = new CamelMerchantManager();
+        m.campInstalled = tag.getBoolean("CampInstalled");
         if (tag.hasUUID("VillagerUUID")) {
             m.villagerUuid = tag.getUUID("VillagerUUID");
         }
@@ -51,6 +58,7 @@ public final class CamelMerchantManager extends SavedData {
     @Override
     @SuppressWarnings("null")
     public @NotNull CompoundTag save(@NotNull CompoundTag tag, @NotNull HolderLookup.Provider provider) {
+        tag.putBoolean("CampInstalled", campInstalled);
         if (villagerUuid != null) {
             tag.putUUID("VillagerUUID", villagerUuid);
         }

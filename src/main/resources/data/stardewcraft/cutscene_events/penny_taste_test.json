@@ -1,0 +1,134 @@
+{
+  "id": "penny_taste_test",
+  "legacy_ids": [
+    "36"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "trailer",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          70,
+          34,
+          3
+        ],
+        "max": [
+          73,
+          37,
+          6
+        ]
+      },
+      {
+        "min": [
+          76,
+          23,
+          1
+        ],
+        "max": [
+          79,
+          25,
+          4
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "penny_taste_test"
+    },
+    {
+      "type": "friendship",
+      "npc": "penny",
+      "min": 1500
+    },
+    {
+      "type": "npc_present",
+      "npc": "penny",
+      "server_only": true
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "npc_id": "penny", "actor": "penny", "x": -3, "y": 0, "z": -0.08, "anchor": "penny_kitchen", "facing": 180},
+    {"cmd": "camera", "anchor": "penny_kitchen", "x": -0.5, "y": 0.43, "z": 1.88, "yaw": 130.91, "pitch": 14.81},
+    {"cmd": "music", "track": "MUSIC_BOX_SONG"},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "spawn_actor", "npc_id": "player", "actor": "farmer", "x": 0, "y": 0, "z": 0, "anchor": "penny_trailer_entry", "facing": 180, "requires_anchor": "penny_trailer_entry"},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close", "requires_anchor": "penny_trailer_entry"},
+    {"cmd": "spawn_actor", "npc_id": "player", "actor": "farmer", "x": 0, "y": 0, "z": 0, "anchor": "penny_house_entry", "facing": 180, "requires_anchor": "penny_house_entry"},
+    {"cmd": "camera", "x": 1.42, "y": 0.0, "z": -6.6, "anchor": "penny_house_entry", "yaw": 20.01, "pitch": 8.09, "requires_anchor": "penny_house_entry"},
+    {"cmd": "move_actor", "actor": "farmer", "x": 0, "y": 0, "z": -6.8, "anchor": "penny_house_entry", "ticks": 48, "relative": false, "requires_anchor": "penny_house_entry"},
+    {"cmd": "camera", "x": 0.48, "y": -0.34, "z": 5.62, "anchor": "penny_kitchen", "yaw": 8.45, "pitch": 48.03, "requires_anchor": "penny_house_entry"},
+    {"cmd": "move_actor", "actor": "farmer", "x": 0, "y": 5, "z": -13.3, "anchor": "penny_house_entry", "ticks": 54, "relative": false, "requires_anchor": "penny_house_entry"},
+    {"cmd": "camera", "x": 1.4, "y": 0.13, "z": 1.05, "anchor": "penny_kitchen", "yaw": 22.68, "pitch": 12.43, "requires_anchor": "penny_house_entry"},
+    {"cmd": "move_actor", "actor": "farmer", "x": 0, "y": 0, "z": 2.2, "anchor": "penny_kitchen", "ticks": 32, "relative": false, "requires_anchor": "penny_house_entry"},
+    {"cmd": "camera", "anchor": "penny_kitchen", "x": -0.5, "y": 0.43, "z": 1.88, "yaw": 130.91, "pitch": 14.81},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.cook.arrive"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": -0.3, "y": 0, "z": 0.05, "anchor": "penny_kitchen", "speed": 0.105},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": -1.76, "y": 0, "z": 0.03, "anchor": "penny_kitchen", "speed": 0.105},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"},
+    {"cmd": "camera", "anchor": "penny_kitchen", "x": -2, "y": 0.42, "z": 2, "yaw": 169.14, "pitch": 19.28},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.cook.finishing"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 180},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "animate", "actor": "penny", "anim": "cook_finish", "loop": true, "blend_seconds": 0.14},
+    {"cmd": "play_sound", "sound": "stardewcraft:crafting"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "play_sound", "sound": "stardewcraft:crafting"},
+    {"cmd": "pause", "ticks": 7},
+    {"cmd": "play_sound", "sound": "stardewcraft:crafting"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "play_sound", "sound": "stardewcraft:crafting"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "animate", "actor": "penny", "anim": "cook_finish", "hold_at_seconds": 0.12},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:openbox"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "play_sound", "sound": "stardewcraft:furnace"},
+    {"cmd": "animate", "actor": "penny", "anim": "cook_lift"},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "play_sound", "sound": "stardewcraft:clank"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "animate", "actor": "penny", "anim": "cook_offer"},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.cook.taste"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "animate", "actor": "penny", "anim": "cook_release"},
+    {"cmd": "eat_item", "actor": "farmer", "item": "stardewcraft:vegetable_medley", "ticks": 50},
+    {"cmd": "animate", "actor": "penny", "anim": "idle", "blend_seconds": 0.24},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:gulp"},
+    {"cmd": "animate", "actor": "farmer", "anim": "tasting_reaction"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "question", "npc_id": "penny", "text": "event.penny.cook.question", "choices": [{"text": "event.penny.cook.lie", "commands": [{"cmd": "record_dialogue_answer", "id": "72"}, {"cmd": "add_friendship", "npc": "penny", "points": 50}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_cook1"}]}, {"text": "event.penny.cook.takeaway", "commands": [{"cmd": "record_dialogue_answer", "id": "73"}, {"cmd": "add_friendship", "npc": "penny", "points": -50}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_cook2"}]}, {"text": "event.penny.cook.rubbery", "commands": [{"cmd": "record_dialogue_answer", "id": "73"}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_cook3"}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.cook.result"},
+    {"cmd": "animate", "actor": "farmer", "anim": "idle"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.cook.movie"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "anchor": "penny_kitchen", "x": 0.5, "y": 0.37, "z": 1.85, "yaw": 132.77, "pitch": 16.56},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "farmer", "x": 3.14, "y": 0, "z": 0.1, "anchor": "penny_kitchen", "speed": 0.105}, {"cmd": "navigate_actor", "actor": "penny", "x": 1.92, "y": 0, "z": -0.08, "anchor": "penny_kitchen", "speed": 0.105}]},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "queue_npc_dialogue", "npc": "penny", "text": "event.penny.cook.thanks", "apply_on_skip": false},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

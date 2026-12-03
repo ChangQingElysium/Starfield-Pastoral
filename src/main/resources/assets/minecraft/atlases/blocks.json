@@ -1,5 +1,51 @@
 {
   "sources": [
+    {"type":"single","resource":"stardewcraft:event/leah/painting/wood"},
+    {"type":"single","resource":"stardewcraft:event/sam/acoustic_guitar"},
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/sam/composer_letter"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:entity/pond_fish/shrimp"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:entity/fishing_native/baits/deluxe_bait"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:entity/fishing_native/bobbers/0"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/trout_derby"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/pierre"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/pierre_hanging"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/free_cactus"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/desert_makeover_box"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/desert_cavern_challenge_sign"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/desert_bus_marker"
+    },
     {
       "type": "single",
       "resource": "stardewcraft:gui/powers/special_charm"
@@ -15,6 +61,118 @@
     {
       "type": "single",
       "resource": "stardewcraft:entity/special_effect/ice_spine"
-    }
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/linus/shore_leaf_tunic"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/linus/leaf_tunic_particle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/picnic_bottle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/picnic_bottle_glass"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/picnic_table"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/laptop"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/laptop_case"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/egg_heads"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/egg_heads_particle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_figure"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_figure_particle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_nullspace"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_nullspace_particle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_plinth"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/leah/gallery_plinth_particle"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/abigail/grave_sword"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/abigail/spirit_board"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/abigail/planchette"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/abigail/wood_flute"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/abigail/mini_harp"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/harvey/radio"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/harvey/radio_case"
+    },
+    {
+      "type": "single",
+      "resource": "stardewcraft:event/harvey/plane"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/fair_prize_counter"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:festival_signs/fair_entrance_banner"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:cinema_signs/marquee"
+    },
+    {
+      "type": "stardewcraft:localized_sign",
+      "sprite": "stardewcraft:ceremony_signs/joja_completion_banner"
+    },
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_0"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_1"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_2"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_3"}
   ]
 }

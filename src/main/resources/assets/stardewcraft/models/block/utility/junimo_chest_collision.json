@@ -2,19 +2,22 @@
   "textures": {
     "particle": "minecraft:block/oak_log"
   },
-  "elements": [
-    {
-      "from": [
-        1,
-        0,
-        1
-      ],
-      "to": [
-        15,
-        21,
-        15
-      ],
-      "faces": {}
-    }
-  ]
+  "elements": [],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          1,
+          0,
+          1
+        ],
+        "to": [
+          15,
+          21,
+          15
+        ]
+      }
+    ]
+  }
 }

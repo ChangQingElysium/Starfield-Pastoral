@@ -11,6 +11,7 @@ final class NativeBugRenderTypes {
     private NativeBugRenderTypes() {}
     static final RenderType MEMBRANE=membrane("bug");
     static final RenderType ARMORED_MEMBRANE=membrane("armored_bug");
+    static final RenderType ASSASSIN_MEMBRANE=membrane("assassin_bug");
     private static RenderType membrane(String id){return RenderType.create("stardew_"+id+"_membrane",DefaultVertexFormat.NEW_ENTITY,
             VertexFormat.Mode.QUADS,1536,true,true,RenderType.CompositeState.builder()
                     .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)

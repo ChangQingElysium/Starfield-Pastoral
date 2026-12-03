@@ -35,7 +35,7 @@ public final class CommunityCenterProgress {
             case 3 -> completedBundles > 1;    // Boiler Room: after 2nd bundle
             case 5 -> completedBundles > 2;    // Bulletin Board: after 3rd bundle
             case 4 -> completedBundles > 3;    // Vault: after 4th bundle
-            case 6 -> false;                   // Abandoned Joja: requires event check
+            case 6 -> CCStoryFlags.farmHasFlag(player, CCStoryFlags.ABANDONED_OPEN);
             default -> false;
         };
     }

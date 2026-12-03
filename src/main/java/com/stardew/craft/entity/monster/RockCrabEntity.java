@@ -1,7 +1,9 @@
 package com.stardew.craft.entity.monster;
 
 import com.stardew.craft.monster.*;
+import com.stardew.craft.combat.MonsterStats;
 import com.stardew.craft.effect.ModMobEffects;
+import com.stardew.craft.item.ModItems;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,7 +41,15 @@ public final class RockCrabEntity extends StardewMonsterEntity {
     private long lastPickTick=Long.MIN_VALUE;
 
     public RockCrabEntity(EntityType<? extends RockCrabEntity> type,Level level) { this(type,level,"rock_crab"); }
-    public RockCrabEntity(EntityType<? extends RockCrabEntity> type,Level level,String variant) { super(type,level);this.variant=variant;movement=new SourceGroundMovement(this,variant.equals("rock_crab")?2:3,2);addTag("sd_mob_crab"); }
+    public RockCrabEntity(EntityType<? extends RockCrabEntity> type, Level level, String variant) {
+        super(type, level);
+        this.variant = variant;
+        movement = new SourceGroundMovement(this, variant.equals("rock_crab") || stickBug() ? 2 : 3, 2);
+        if (stickBug()) addTag("sd_mob_stick_bug");
+        else if (!magmaCap()) addTag("sd_mob_crab");
+    }
+    public boolean magmaCap() { return "false_magma_cap".equals(variant); }
+    public boolean stickBug() { return "stick_bug".equals(variant); }
     public String variant() { return variant; }
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes().add(Attributes.MAX_HEALTH,30).add(Attributes.ATTACK_DAMAGE,5)
@@ -48,9 +58,22 @@ public final class RockCrabEntity extends StardewMonsterEntity {
     @Override protected void registerGoals() {}
     @Override protected ResourceLocation definitionId() { return ResourceLocation.parse("stardewcraft:"+variant); }
     @Override protected void configureSpawn(MonsterDefinition definition,MonsterSpawnContext context) {
+        if (stickBug()) {
+            // makeStickBug overrides Rock Crab's randomized current health and damage.
+            setInitialHealth(definition.health());
+            replaceCombatStats(MonsterStats.builder().damage(definition.damage())
+                    .resilience(definition.resilience()).missChance(definition.missChance())
+                    .experience(definition.experience()).build());
+            // These are constructor drops. Stick Bug has no Monsters table row to reroll.
+            do {
+                monsterState().addBornDrop(ModItems.QI_GEM.getId());
+            } while (random.nextBoolean());
+            monsterState().addBornDrop(ResourceLocation.parse("stardewcraft:ginger"));
+            return;
+        }
         var resolved=MonsterStatResolver.base(definition,context,random);
         setInitialHealth(resolved.initialHealth());replaceCombatStats(resolved.combat());
-        waiter=random.nextDouble()<.4;
+        waiter=random.nextDouble()<.4 && !magmaCap();
         if(variant.equals("iridium_crab"))waiter=true;
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -67,7 +90,7 @@ public final class RockCrabEntity extends StardewMonsterEntity {
     @Override public net.minecraft.world.phys.AABB getBoundingBoxForCulling() { return super.getBoundingBoxForCulling().inflate(.6); }
     private boolean valid(Player p) {
         return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)
-                &&(monsterState().context().generation()==null||com.stardew.craft.mining.OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());
+                &&sharesVolcanoRoom(p)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));
     }
     public static boolean withinNotice(int x,int z,int playerX,int playerZ) { return Math.abs(x-playerX)<=3&&Math.abs(z-playerZ)<=3; }
     @Override protected void customServerAiStep() {
@@ -103,6 +126,7 @@ public final class RockCrabEntity extends StardewMonsterEntity {
         move(MoverType.SELF,new Vec3(0,fallSpeed,0));setDeltaMovement(Vec3.ZERO);
     }
     public boolean pickShell(Player player) {
+        if (stickBug()) return false;
         if(level().isClientSide)return shellHealth()>0;
         if(!isAlive()||shellHealth()<=0)return false;
         long now=level().getGameTime();
@@ -142,7 +166,7 @@ public final class RockCrabEntity extends StardewMonsterEntity {
         if(source.is(DamageTypes.GENERIC_KILL)||source.is(DamageTypes.FELL_OUT_OF_WORLD))return super.hurt(source,amount);
         boolean explosion=source.is(DamageTypeTags.IS_EXPLOSION);
         if(!explosion&&source.getDirectEntity() instanceof Player p&&p.getMainHandItem().is(ItemTags.PICKAXES)&&shellHealth()>0){pickShell(p);return false;}
-        if(!level().isClientSide&&explosion)breakShell();
+        if(!level().isClientSide&&explosion&&!stickBug())breakShell();
         if(disguised()) { if(!level().isClientSide)playSound(ModSounds.CRAFTING.get(),1,1);return false; }
         float before=getHealth();boolean result=super.hurt(source,amount);
         if(!level().isClientSide&&getHealth()<before) {

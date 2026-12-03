@@ -283,7 +283,7 @@ public final class StardewTreeRuntimeRegistry {
         if (saplingDef != null) {
             int stage = state.getBlock() instanceof WildTreeSaplingBlock sapling
                     ? sapling.getStage() * 3
-                    : 0;
+                    : state.getOptionalValue(com.stardew.craft.block.tree.MushroomTreeSaplingBlock.AGE).orElse(0);
             if (level instanceof ServerLevel serverLevel) {
                 stage = TreeGrowthManager.get(serverLevel).getGrowthStage(serverLevel, position);
             }
@@ -341,7 +341,7 @@ public final class StardewTreeRuntimeRegistry {
             StardewTreeType definition = new StardewTreeType(
                     wildId(def),
                     StardewTreeType.Kind.WILD,
-                    "block.stardewcraft." + def.id() + "_tree",
+                    def == WildTrees.MUSHROOM ? "block.stardewcraft.mushroom_tree_crown" : "block.stardewcraft." + def.id() + "_tree",
                     28,
                     6,
                     true

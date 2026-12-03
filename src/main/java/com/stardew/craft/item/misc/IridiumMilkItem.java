@@ -100,15 +100,7 @@ public class IridiumMilkItem extends Item implements IStardewItem {
     public @Nonnull ItemStack finishUsingItem(@Nonnull ItemStack stack, @Nonnull Level level,
             @Nonnull LivingEntity livingEntity) {
         if (!level.isClientSide && livingEntity instanceof ServerPlayer serverPlayer) {
-            PlayerStardewData data = PlayerStardewDataAPI.getData(serverPlayer);
-            if (!canApplyPermanentReward(data)) {
-                return stack;
-            }
-            data.addMailFlag(SecretNoteStoryFlags.QI_CAVE);
-            data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_SCENE_PENDING);
-            data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_TEMP_REWARD_GRANTED);
-            data.setMaxHealth(data.getMaxHealth() + MAX_HEALTH_GAIN);
-            PlayerDataEventHandler.syncPlayerData(serverPlayer, data);
+            if (!applyPermanentReward(serverPlayer)) return stack;
             serverPlayer.awardStat(Stats.ITEM_USED.get(this));
             playIridiumMilkFeedback(serverPlayer);
             if (!serverPlayer.getAbilities().instabuild) {
@@ -116,6 +108,17 @@ public class IridiumMilkItem extends Item implements IStardewItem {
             }
         }
         return stack;
+    }
+
+    public static boolean applyPermanentReward(ServerPlayer player) {
+        PlayerStardewData data = PlayerStardewDataAPI.getData(player);
+        if (!canApplyPermanentReward(data)) return false;
+        data.addMailFlag(SecretNoteStoryFlags.QI_CAVE);
+        data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_SCENE_PENDING);
+        data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_TEMP_REWARD_GRANTED);
+        data.setMaxHealth(data.getMaxHealth() + MAX_HEALTH_GAIN);
+        PlayerDataEventHandler.syncPlayerData(player, data);
+        return true;
     }
 
     static boolean canApplyPermanentReward(PlayerStardewData data) {

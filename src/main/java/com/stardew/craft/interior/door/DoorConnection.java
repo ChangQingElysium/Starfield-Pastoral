@@ -8,28 +8,88 @@ import org.jetbrains.annotations.Nullable;
 
 /** Two fixed upright apertures in the same level. No entity or ticking block entity. */
 public record DoorConnection(Vec3 outside, Vec3 inside, double width,
-                             int outsideDirectionZ, int insideDirectionZ) {
+                             int outsideSign, int insideSign, double height, boolean eastWest, int turns) {
+    public DoorConnection(Vec3 outside, Vec3 inside, double width, int outsideSign, int insideSign, double height, boolean eastWest) {
+        this(outside, inside, width, outsideSign, insideSign, height, eastWest, 0);
+    }
+    public DoorConnection(Vec3 outside, Vec3 inside, double width, int outsideSign, int insideSign, double height) {
+        this(outside, inside, width, outsideSign, insideSign, height, false);
+    }
+
+    public Vec3 halfSpan() {
+        return halfSpan(true);
+    }
+
+    public boolean xNormal(boolean entering) {
+        return entering || (turns & 1) == 0 ? eastWest : !eastWest;
+    }
+
+    public Vec3 halfSpan(boolean entering) {
+        return xNormal(entering) ? new Vec3(0, 0, width * .5) : new Vec3(width * .5, 0, 0);
+    }
+
+    public double lateralOffset(Vec3 point, Vec3 center, boolean entering) {
+        return xNormal(entering) ? point.z - center.z : point.x - center.x;
+    }
+
+    public DoorConnection(Vec3 outside, Vec3 inside, double width, int outsideSign, int insideSign) {
+        this(outside, inside, width, outsideSign, insideSign, 2);
+    }
+    public double halfHeight() { return height * .5; }
+
     public DoorConnection {
         if (outside == null || inside == null || !finite(outside) || !finite(inside)
-                || !Double.isFinite(width) || width <= 0) {
+                || !Double.isFinite(width) || width <= 0 || !Double.isFinite(height) || height <= 0) {
             throw new IllegalArgumentException("Door apertures must be finite and have positive width");
         }
-        if ((outsideDirectionZ != -1 && outsideDirectionZ != 1)
-                || (insideDirectionZ != -1 && insideDirectionZ != 1)) {
+        if (turns < 0 || turns > 3) throw new IllegalArgumentException("Invalid door rotation");
+        if ((outsideSign != -1 && outsideSign != 1)
+                || (insideSign != -1 && insideSign != 1)) {
             throw new IllegalArgumentException("Door directions must be -1 or 1");
         }
     }
 
     public Vec3 origin(boolean entering) { return entering ? outside : inside; }
     public Vec3 destination(boolean entering) { return entering ? inside : outside; }
-    public Vec3 translation(boolean entering) { return destination(entering).subtract(origin(entering)); }
+    public float yawChange(boolean entering) {
+        int steps = turns == 3 ? -1 : turns;
+        return 90f * (entering ? steps : -steps);
+    }
+
+    public Vec3 rotate(Vec3 v, boolean entering) {
+        return switch (entering ? turns : (4 - turns) % 4) {
+            case 1 -> new Vec3(-v.z, v.y, v.x);
+            case 2 -> new Vec3(-v.x, v.y, -v.z);
+            case 3 -> new Vec3(v.z, v.y, -v.x);
+            default -> v;
+        };
+    }
+
+    public Vec3 mapPoint(Vec3 source, boolean entering) {
+        return destination(entering).add(rotate(source.subtract(origin(entering)), entering));
+    }
 
     /** Preserve jumping/falling height, while lifting a body approaching below the threshold floor. */
     public Vec3 movementDestinationBase(Vec3 source, boolean entering) {
-        Vec3 from = origin(entering);
-        Vec3 to = destination(entering);
-        return new Vec3(source.x + to.x - from.x, Math.max(to.y - 1, source.y + to.y - from.y),
-                source.z + to.z - from.z);
+        Vec3 point = mapPoint(source, entering);
+        return new Vec3(point.x, Math.max(destination(entering).y - halfHeight(), point.y), point.z);
+    }
+
+    public void movePlayer(net.minecraft.world.entity.player.Player player, Vec3 destination, boolean entering) {
+        var before = player.position();
+        var lastTick = rotate(new Vec3(player.xo, player.yo, player.zo).subtract(before), entering).add(destination);
+        var lastFrame = rotate(new Vec3(player.xOld, player.yOld, player.zOld).subtract(before), entering).add(destination);
+        player.setPos(destination);
+        player.xo = lastTick.x; player.yo = lastTick.y; player.zo = lastTick.z;
+        player.xOld = lastFrame.x; player.yOld = lastFrame.y; player.zOld = lastFrame.z;
+        if (turns != 0) {
+            float yaw = yawChange(entering);
+            player.setYRot(player.getYRot() + yaw);
+            player.yRotO += yaw;
+            player.yHeadRot += yaw; player.yHeadRotO += yaw;
+            player.yBodyRot += yaw; player.yBodyRotO += yaw;
+            player.setDeltaMovement(rotate(player.getDeltaMovement(), entering));
+        }
     }
 
     /** Finds the first clear threshold height, accounting for carpet and other thin floor shapes. */
@@ -49,11 +109,13 @@ public record DoorConnection(Vec3 outside, Vec3 inside, double width,
     }
 
     public Vec3 direction(boolean entering) {
-        return new Vec3(0, 0, entering ? outsideDirectionZ : insideDirectionZ);
+        int sign = entering ? outsideSign : insideSign;
+        return xNormal(entering) ? new Vec3(sign, 0, 0) : new Vec3(0, 0, sign);
     }
 
     public double distance(Vec3 point, boolean entering) {
-        return -(point.z - origin(entering).z) * (entering ? outsideDirectionZ : insideDirectionZ);
+        Vec3 center = origin(entering);
+        return -(xNormal(entering) ? point.x - center.x : point.z - center.z) * (entering ? outsideSign : insideSign);
     }
 
     public boolean crosses(Vec3 beforeFeet, Vec3 afterFeet, double bodyWidth, double bodyHeight, boolean entering) {
@@ -63,9 +125,9 @@ public record DoorConnection(Vec3 outside, Vec3 inside, double width,
         if (before <= 0 || after > 0 || before - after > 1.5) return false;
         Vec3 atPlane = beforeFeet.lerp(afterFeet, before / (before - after));
         Vec3 center = origin(entering);
-        return Math.abs(atPlane.x - center.x) + bodyWidth * .5 <= width * .5 + 1e-6
-                && atPlane.y >= center.y - 1.625
-                && atPlane.y + bodyHeight <= center.y + 1.625;
+        return Math.abs(lateralOffset(atPlane, center, entering)) + bodyWidth * .5 <= width * .5 + 1e-6
+                && atPlane.y >= center.y - halfHeight() - .625
+                && atPlane.y + bodyHeight <= center.y + halfHeight() + .625;
     }
 
     public static boolean finite(Vec3 pos) {

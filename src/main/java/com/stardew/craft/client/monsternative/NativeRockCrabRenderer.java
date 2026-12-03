@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 @SuppressWarnings({"null", "removal"})
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class NativeRockCrabRenderer extends EntityRenderer<RockCrabEntity> {
-    private static final String[] VARIANTS = {"rock_crab","lava_crab","iridium_crab"};
+    private static final String[] VARIANTS = {"rock_crab","lava_crab","iridium_crab","false_magma_cap","stick_bug"};
     private static volatile java.util.Map<String, NativeNpcModel> loaded = java.util.Map.of();
     private java.util.Map<String,NativeNpcModel> posedModels;
     private final java.util.Map<RockCrabEntity,NativeRockCrabPlayback> motions=new java.util.WeakHashMap<>();
@@ -39,6 +39,8 @@ public final class NativeRockCrabRenderer extends EntityRenderer<RockCrabEntity>
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.LAVA_CRAB.get(), NativeRockCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.IRIDIUM_CRAB.get(), NativeRockCrabRenderer::new);
+        event.registerEntityRenderer(ModEntities.FALSE_MAGMA_CAP.get(), NativeRockCrabRenderer::new);
+        event.registerEntityRenderer(ModEntities.STICK_BUG.get(), NativeRockCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.ROCK_CRAB.get(), NativeRockCrabRenderer::new);
     }
     @SubscribeEvent public static void reload(RegisterClientReloadListenersEvent event) {
@@ -69,8 +71,14 @@ public final class NativeRockCrabRenderer extends EntityRenderer<RockCrabEntity>
                 finite(quad.normal(), 3);
                 for (var v : quad.vertices()) finite(v, 5);
             }
-            for (String suffix : new String[]{"disguise","emerge","idle","walk","walk_start","walk_stop","retract","bare_idle","flee","flee_start","flee_stop","shell_hit","shell_break","death_shell","death_bare"}) {
-                var clip = model.clips().get("animation.rock_crab." + suffix);
+            boolean cap = variant.equals("false_magma_cap");
+            boolean stickBug = variant.equals("stick_bug");
+            String prefix = "animation." + (cap || stickBug ? variant : "rock_crab") + ".";
+            String[] suffixes = stickBug ? new String[]{"idle","disguise","emerge","retract","walk","hit","death"}
+                    : cap ? new String[]{"idle","disguise","emerge","retract","walk","flee","hit","death"}
+                    : new String[]{"disguise","emerge","idle","walk","walk_start","walk_stop","retract","bare_idle","flee","flee_start","flee_stop","shell_hit","shell_break","death_shell","death_bare"};
+            for (String suffix : suffixes) {
+                var clip = model.clips().get(prefix + suffix);
                 if (clip == null || !Double.isFinite(clip.length()) || clip.length() <= 0) throw new IllegalArgumentException("Missing/invalid " + suffix);
                 for (var track : clip.tracks()) {
                     if (track.bone() < 0 || track.bone() >= model.bones().size() || track.keys().isEmpty()
@@ -106,9 +114,13 @@ public final class NativeRockCrabRenderer extends EntityRenderer<RockCrabEntity>
         var model = loaded.get(entity.variant());
         if (model == null || entity.isInvisible()) return;
         if (posedModels != loaded) { posedModels=loaded;motions.clear(); }
-        var motion=motions.computeIfAbsent(entity,e->new NativeRockCrabPlayback(model));
+        var motion=motions.computeIfAbsent(entity,e->new NativeRockCrabPlayback(model,
+                e.magmaCap() || e.stickBug() ? e.variant() : null));
+        double hitTime = entity.stickBug()
+                ? (entity.hurtTime > 0 ? (entity.hurtDuration - entity.hurtTime + partialTick) / 20. : -1)
+                : entity.shellHitTime(partialTick);
         motion.sample(entity.phase(),entity.moving(),entity.animationTime(partialTick),(entity.tickCount+partialTick)/20.,
-                entity.shellHitTime(partialTick),entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
+                hitTime,entity.deathTime>0?(entity.deathTime+partialTick)/20.:0);
         var matrices=motion.pose().matrices();
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(180-Mth.rotLerp(partialTick,entity.yRotO,entity.getYRot())));

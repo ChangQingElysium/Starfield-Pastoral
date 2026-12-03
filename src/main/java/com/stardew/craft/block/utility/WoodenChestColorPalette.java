@@ -9,6 +9,7 @@ public final class WoodenChestColorPalette {
         OFFICE_SEATING(228),
         STOOL(228),
         DINING_CHAIR(228),
+        DINER_VINYL(228),
         BEDDING(208);
 
         private final int whiteBase;
@@ -42,6 +43,28 @@ public final class WoodenChestColorPalette {
         0xF2EEE2
     };
 
+    // The shared white swatch remains index 20 in existing saves. Only sofas have the extra brown finish.
+    public static final int SOFA_BROWN = 21;
+    public static final int SOFA_BROWN_RGB = 0x804422;
+
+    // 0..21 are the original solid finishes. The next 22 use the same cushion colors with a dark frame.
+    public static final int DARK_SOFA_OFFSET = SOFA_BROWN + 1;
+    public static final int LAST_SOFA_FINISH = DARK_SOFA_OFFSET + SOFA_BROWN;
+    public static final int DARK_SOFA_FRAME_RGB = 0x37384E;
+
+    public static int sofaFinish(int index) {
+        return index >= 0 && index <= LAST_SOFA_FINISH ? index : defaultColorIndex();
+    }
+
+    public static int sofaTint(int finish, int layer) {
+        // Layer 1 belongs to original inventory sprites. Layer 2 is the upholstered seat cushion.
+        if (layer != 0 && layer != 2) return 0xFFFFFFFF;
+        boolean dark = finish >= DARK_SOFA_OFFSET;
+        if (dark && layer == 0) return 0xFF000000 | compensateForMaterialWhite(DARK_SOFA_FRAME_RGB, TintMaterial.SOFA.whiteBase);
+        int cushion = dark ? finish - DARK_SOFA_OFFSET : finish;
+        return 0xFF000000 | tintRgbAt(cushion, TintMaterial.SOFA);
+    }
+
     private WoodenChestColorPalette() {
     }
 
@@ -74,8 +97,17 @@ public final class WoodenChestColorPalette {
         if (index < 0) {
             return 0xFFFFFF;
         }
-        int target = rgbAt(index);
+        int target = material == TintMaterial.SOFA && index == SOFA_BROWN ? SOFA_BROWN_RGB : rgbAt(index);
         TintMaterial resolved = material == null ? TintMaterial.DIRECT : material;
+        if (resolved == TintMaterial.STOOL) {
+            if (index == com.stardew.craft.item.UpholsteredSeatItem.GREEN) target = 0x40A051;
+            if (index == com.stardew.craft.item.UpholsteredSeatItem.TEAL) target = 0x2E95AB;
+        }
+        if (resolved == TintMaterial.DINER_VINYL) {
+            // The two named diner chairs have their own source swatches in TileSheets/furniture.
+            if (index == com.stardew.craft.item.UpholsteredSeatItem.RED) target = 0xE21616;
+            if (index == com.stardew.craft.item.UpholsteredSeatItem.BLUE) target = 0x4598E0;
+        }
         return compensateForMaterialWhite(target, resolved.whiteBase);
     }
 

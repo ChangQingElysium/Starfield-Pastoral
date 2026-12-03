@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "source_sha256": "b0a58b47a5a26ff60978f51fcb43fb3f7d8db8ae38fc2cd0135d0976533466e9",
+  "texture_sha256": "8131ef258ea2ce026860dc5aad1f2fd6c59f2097c7dd4cab75d658fe88de258c",
+  "hidden_bone": "held_banana",
+  "visibility": {
+    "animation.gorilla.idle": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.approach_walk": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.grab_banana": [
+      {
+        "time": 0,
+        "visible": false
+      },
+      {
+        "time": 0.55,
+        "visible": true
+      }
+    ],
+    "animation.gorilla.eat": [
+      {
+        "time": 0,
+        "visible": true
+      },
+      {
+        "time": 0.15,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.after_eat": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.reward": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.return_walk": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.cosmetic_idle": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.approach_start": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.approach_stop": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.return_start": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ],
+    "animation.gorilla.return_stop": [
+      {
+        "time": 0,
+        "visible": false
+      }
+    ]
+  },
+  "clips": {
+    "animation.gorilla.idle": {
+      "seconds": 4.0,
+      "loop": true
+    },
+    "animation.gorilla.approach_walk": {
+      "seconds": 0.8,
+      "loop": true
+    },
+    "animation.gorilla.grab_banana": {
+      "seconds": 1.8,
+      "loop": false
+    },
+    "animation.gorilla.eat": {
+      "seconds": 3.0,
+      "loop": false
+    },
+    "animation.gorilla.after_eat": {
+      "seconds": 1.0,
+      "loop": false
+    },
+    "animation.gorilla.reward": {
+      "seconds": 1.0,
+      "loop": false
+    },
+    "animation.gorilla.return_walk": {
+      "seconds": 0.4,
+      "loop": true
+    },
+    "animation.gorilla.cosmetic_idle": {
+      "seconds": 8.0,
+      "loop": true
+    },
+    "animation.gorilla.approach_start": {
+      "seconds": 0.4,
+      "loop": false
+    },
+    "animation.gorilla.approach_stop": {
+      "seconds": 0.4,
+      "loop": false
+    },
+    "animation.gorilla.return_start": {
+      "seconds": 0.4,
+      "loop": false
+    },
+    "animation.gorilla.return_stop": {
+      "seconds": 0.4,
+      "loop": false
+    }
+  },
+  "source_art_modified": false
+}

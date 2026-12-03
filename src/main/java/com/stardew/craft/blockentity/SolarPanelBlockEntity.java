@@ -116,11 +116,13 @@ public class SolarPanelBlockEntity extends BlockEntity implements UtilityAutomat
 
     @SuppressWarnings("null")
     private boolean computePaused(Level level, BlockPos pos) {
+        boolean raining = level instanceof net.minecraft.server.level.ServerLevel server
+                ? com.stardew.craft.weather.WeatherManager.isRaining(server, pos)
+                : com.stardew.craft.weather.WeatherManager.isRaining(level);
         BlockState state = getBlockState();
         if (!state.hasProperty(com.stardew.craft.block.utility.SolarPanelBlock.FACING)) {
             BlockPos above = pos.above();
             boolean openSky = level.canSeeSky(above);
-            boolean raining = com.stardew.craft.weather.WeatherManager.isRaining(level);
             return !openSky || raining;
         }
 
@@ -130,7 +132,6 @@ public class SolarPanelBlockEntity extends BlockEntity implements UtilityAutomat
         BlockPos extAbove = extPos.above();
 
         boolean openSky = level.canSeeSky(mainAbove) && level.canSeeSky(extAbove);
-        boolean raining = com.stardew.craft.weather.WeatherManager.isRaining(level);
         return !openSky || raining;
     }
 

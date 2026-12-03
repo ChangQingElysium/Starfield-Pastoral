@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/computer_1",
+  "textures": {
+    "particle": "stardewcraft:block/decor/joja/computer_particle"
+  }
+}

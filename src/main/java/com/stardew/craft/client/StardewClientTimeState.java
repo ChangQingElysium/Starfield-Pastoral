@@ -47,6 +47,13 @@ public final class StardewClientTimeState {
         }
     }
 
+    /** The server clock, including sub-tick motion, independent of cinematic sky overrides. */
+    public static double clockDayTime(ClientLevel level, float partialTick) {
+        if (baseDayTime < 0 || !(ModDimensions.STARDEW_VALLEY.equals(level.dimension())
+                || ModMiningDimensions.STARDEW_MINING.equals(level.dimension()))) return level.getDayTime();
+        return timeFrozen ? baseDayTime : baseDayTime + (level.getGameTime() - baseGameTime + partialTick) * clockSpeed;
+    }
+
     /**
      * 玩家离开星露谷维度时重置状态。
      */
@@ -99,6 +106,8 @@ public final class StardewClientTimeState {
 
         // 直接设置正值。tickTime() 已被 ClientLevelTickTimeMixin 取消，
         // handleSetTime 已被 ClientSetTimeMixin 拦截，不会被覆盖。
-        level.setDayTime(targetDayTime);
+        var scene = com.stardew.craft.cutscene.runtime.EventPlayer.get().currentEvent();
+        boolean dockNight = scene != null && com.stardew.craft.gingerisland.WillyRepairNight.isNightScene(scene.id());
+        level.setDayTime(dockNight ? 18000L : targetDayTime);
     }
 }

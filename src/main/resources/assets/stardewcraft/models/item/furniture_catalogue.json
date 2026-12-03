@@ -1,6 +1,17 @@
 {
-	"parent": "stardewcraft:decor/common/furniture_catalogue",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/furniture_catalogue"
-	}
+  "parent": "stardewcraft:decor/common/furniture_catalogue",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/furniture_catalogue"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/furniture_catalogue"
+      }
+    }
+  },
+  "gui_light": "front"
 }

@@ -1,0 +1,281 @@
+{
+  "textures": {
+    "wood": "stardewcraft:block/marnie_money_box",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "name": "lettered front",
+      "from": [
+        1.5,
+        0,
+        1
+      ],
+      "to": [
+        14.5,
+        8,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            0.0,
+            1.625,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            1.75,
+            0.0,
+            3.375,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            3.5,
+            0.0,
+            3.625,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            3.75,
+            0.0,
+            3.875,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            4.0,
+            0.0,
+            5.625,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            5.75,
+            0.0,
+            7.375,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "rear board",
+      "from": [
+        1.5,
+        0,
+        14
+      ],
+      "to": [
+        14.5,
+        8,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#wood",
+          "uv": [
+            7.5,
+            0.0,
+            9.125,
+            2.0
+          ]
+        },
+        "north": {
+          "texture": "#wood",
+          "uv": [
+            9.25,
+            0.0,
+            10.875,
+            2.0
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            11.0,
+            0.0,
+            11.125,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            11.25,
+            0.0,
+            11.375,
+            2.0
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            11.5,
+            0.0,
+            13.125,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            13.25,
+            0.0,
+            14.875,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "left side",
+      "from": [
+        1.5,
+        0,
+        2
+      ],
+      "to": [
+        2.5,
+        8,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            0.0,
+            2.25,
+            1.5,
+            4.25
+          ]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            1.625,
+            2.25,
+            3.125,
+            4.25
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            3.25,
+            2.25,
+            3.375,
+            5.25
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            3.5,
+            2.25,
+            3.625,
+            5.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "right side",
+      "from": [
+        13.5,
+        0,
+        2
+      ],
+      "to": [
+        14.5,
+        8,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#wood",
+          "uv": [
+            3.75,
+            2.25,
+            5.25,
+            4.25
+          ]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [
+            5.375,
+            2.25,
+            6.875,
+            4.25
+          ]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            7.0,
+            2.25,
+            7.125,
+            5.25
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            7.25,
+            2.25,
+            7.375,
+            5.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "recessed floor",
+      "from": [
+        2.5,
+        0,
+        2
+      ],
+      "to": [
+        13.5,
+        1,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#wood",
+          "uv": [
+            7.5,
+            2.25,
+            8.875,
+            5.25
+          ]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [
+            9.0,
+            2.25,
+            10.375,
+            5.25
+          ]
+        }
+      }
+    }
+  ]
+}

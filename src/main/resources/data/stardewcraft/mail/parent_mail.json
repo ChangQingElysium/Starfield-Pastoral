@@ -3,7 +3,7 @@
     "id": "mom1",
     "text": "stardewcraft.mail.mom1",
     "background": 0,
-    "money": 500
+    "attachedItems": [{"id": "stardewcraft:cookie", "count": 1}]
   },
   {
     "id": "mom2",

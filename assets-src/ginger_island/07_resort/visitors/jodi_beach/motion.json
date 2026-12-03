@@ -1,0 +1,32 @@
+{
+  "intent": "\u6210\u5e74\u5973\u6027\uff0c\u539f\u7248 Polite/Neutral\uff1b\u65e5\u5e38\u5229\u843d\u3001\u53cc\u81c2\u9760\u8fd1\u8eab\u4f53\uff0c\u8eaf\u5e72\u67d4\u548c\u53cd\u5411\u534f\u8c03\uff0c\u80a9\u524d\u8fab\u9650\u5236\u9888\u90e8\u89d2\u5ea6\u3002",
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.809690625,
+  "attentionRig": {
+    "hipHeight": 12,
+    "soleY": 0,
+    "toeDepth": 2,
+    "halfStance": 1.82,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 8,
+    "pitch": 5
+  },
+  "requiredClips": [
+    "animation.jodi.idle",
+    "animation.jodi.blink",
+    "animation.jodi.walk"
+  ]
+}

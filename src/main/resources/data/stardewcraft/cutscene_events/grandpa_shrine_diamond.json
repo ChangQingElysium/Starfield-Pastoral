@@ -1,0 +1,17 @@
+{
+  "id": "grandpa_shrine_diamond",
+  "skippable": false,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "play_sound", "sound": "stardewcraft:yoba"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "object_dialogue", "text": "event.grandpa.shrine.offering"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

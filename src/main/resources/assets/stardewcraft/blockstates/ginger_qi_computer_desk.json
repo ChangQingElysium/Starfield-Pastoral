@@ -1,31 +1,59 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "facing=north,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_legacy",
+      "y": 0
+    },
+    "facing=north,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
+    },
+    "facing=north,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk",
       "y": 0
     },
-    "facing=north,part=extension": {
+    "facing=north,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
     },
-    "facing=east,part=main": {
+    "facing=east,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_legacy",
+      "y": 90
+    },
+    "facing=east,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
+    },
+    "facing=east,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk",
       "y": 90
     },
-    "facing=east,part=extension": {
+    "facing=east,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
     },
-    "facing=south,part=main": {
+    "facing=south,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_legacy",
+      "y": 180
+    },
+    "facing=south,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
+    },
+    "facing=south,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk",
       "y": 180
     },
-    "facing=south,part=extension": {
+    "facing=south,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
     },
-    "facing=west,part=main": {
+    "facing=west,part=main,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_legacy",
+      "y": 270
+    },
+    "facing=west,part=extension,fitted=false": {
+      "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
+    },
+    "facing=west,part=main,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk",
       "y": 270
     },
-    "facing=west,part=extension": {
+    "facing=west,part=extension,fitted=true": {
       "model": "stardewcraft:block/ginger_island/qi_computer_desk_extension"
     }
   }

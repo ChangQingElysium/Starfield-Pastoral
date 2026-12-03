@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "style=store": {
+      "model": "stardewcraft:block/joja/wall_sign_store_particles"
+    },
+    "style=fresh": {
+      "model": "stardewcraft:block/joja/wall_sign_fresh_particles"
+    },
+    "style=slogan": {
+      "model": "stardewcraft:block/joja/wall_sign_slogan_particles"
+    }
+  }
+}

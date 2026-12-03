@@ -1,0 +1,395 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_0": "stardewcraft:block/cinema/marquee/lamp_0"
+  },
+  "elements": [
+    {
+      "name": "Soffit 0",
+      "from": [
+        2,
+        8,
+        7
+      ],
+      "to": [
+        18,
+        12,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.3125,
+            1.8125,
+            14.8125,
+            1.9375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.84375,
+            1.8125,
+            15.125,
+            1.9375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            15.15625,
+            1.8125,
+            15.65625,
+            2.09375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.03125,
+            0.5,
+            3.3125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Front gutter 0",
+      "from": [
+        2,
+        8,
+        4
+      ],
+      "to": [
+        18,
+        14,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.28125,
+            3.03125,
+            6.78125,
+            3.21875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.8125,
+            3.03125,
+            6.90625,
+            3.21875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.9375,
+            3.03125,
+            7.4375,
+            3.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.46875,
+            3.03125,
+            7.96875,
+            3.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Wall cleat 115",
+      "from": [
+        7,
+        3,
+        14
+      ],
+      "to": [
+        10,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.5625,
+            3.03125,
+            13.65625,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.6875,
+            3.03125,
+            13.75,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.78125,
+            3.03125,
+            13.875,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.90625,
+            3.03125,
+            13.96875,
+            3.1875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            3.03125,
+            14.09375,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.125,
+            3.03125,
+            14.21875,
+            3.09375
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Knee 115",
+      "from": [
+        7.5,
+        4,
+        8
+      ],
+      "to": [
+        9.5,
+        6,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            3.03125,
+            14.3125,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            14.34375,
+            3.03125,
+            14.5625,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            14.59375,
+            3.03125,
+            14.65625,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.6875,
+            3.03125,
+            14.90625,
+            3.09375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.9375,
+            3.03125,
+            15.0,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.03125,
+            3.03125,
+            15.09375,
+            3.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Socket 2-0",
+      "from": [
+        7,
+        9,
+        2
+      ],
+      "to": [
+        11,
+        13,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.28125,
+            5.9375,
+            13.40625,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.4375,
+            5.9375,
+            13.46875,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            5.9375,
+            13.53125,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.5625,
+            5.9375,
+            13.6875,
+            5.96875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.71875,
+            5.9375,
+            13.84375,
+            5.96875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 2-0",
+      "from": [
+        8,
+        10,
+        0
+      ],
+      "to": [
+        11,
+        13,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

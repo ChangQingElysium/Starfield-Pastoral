@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "south": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel",
+    "north": "stardewcraft:block/deco/wallpaper/style_12_segment_0",
+    "east": "stardewcraft:block/deco/wallpaper/style_12_segment_0",
+    "west": "stardewcraft:block/deco/wallpaper/style_12_segment_0",
+    "up": "stardewcraft:block/deco/wallpaper/style_12_segment_0",
+    "down": "stardewcraft:block/deco/wallpaper/style_12_segment_0",
+    "particle": "stardewcraft:block/joja/warehouse_scene/chilled/wood_panel"
+  }
+}

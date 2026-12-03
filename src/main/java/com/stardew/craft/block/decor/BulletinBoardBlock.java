@@ -54,6 +54,10 @@ public class BulletinBoardBlock extends MapDecorWallStaticBlock {
             // EXTENSION cell is the visual right half for every facing.
             openBillboardScreen(state.getValue(PART) == Part.MAIN);
         } else if (player instanceof ServerPlayer serverPlayer) {
+            if (state.getValue(PART) == Part.MAIN) {
+                PacketDistributor.sendToPlayer(serverPlayer,
+                        com.stardew.craft.network.payload.WeddingCalendarPayload.forViewer(serverPlayer));
+            }
             // 服务端同步每日任务和任务日志到客户端
             PlayerStardewData data = PlayerDataManager.getPlayerData(serverPlayer);
             if (data != null) {

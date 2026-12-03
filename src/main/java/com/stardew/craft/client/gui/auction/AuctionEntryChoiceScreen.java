@@ -4,7 +4,6 @@ import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.AuctionEntryChoicePayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class AuctionEntryChoiceScreen extends AuctionScreen {
@@ -23,7 +22,8 @@ public class AuctionEntryChoiceScreen extends AuctionScreen {
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
         item(g, new ItemStack(ModItems.AUCTION_PADDLE.get()), (choiceW - 32) / 2, 10, 2);
-        item(g, new ItemStack(Items.OAK_DOOR), houseX + (choiceW - 32) / 2, 10, 2);
+        // The farmhouse glyph from the original Skills page instead of a Minecraft door.
+        com.stardew.craft.client.gui.common.CommonGuiTextures.drawSkillsHouseIcon(g, houseX + (choiceW - 30) / 2, 11, 3, 1);
         paragraph(g, tr("entry.auction_hint"), 4, hintY, choiceW - 8, AuctionUi.MUTED);
         paragraph(g, tr("entry.house_hint"), houseX + 4, hintY, choiceW - 8, AuctionUi.MUTED);
     }

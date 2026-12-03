@@ -3,6 +3,7 @@ package com.stardew.craft.economy.sell;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.item.artisan.SmokedFishItem;
+import com.stardew.craft.item.PowerSpecialItemService;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.ProfessionType;
@@ -13,6 +14,7 @@ import com.stardew.craft.api.v1.profession.StardewProfessionEffectHandlers;
 import com.stardew.craft.core.ModTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.TagKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public final class ProfessionSellPriceService {
     private static final Set<String> CROP_TYPES = Set.of(
@@ -57,25 +60,17 @@ public final class ProfessionSellPriceService {
 
     public static SellQuote quoteItem(ServerPlayer player, ItemStack stack, SellSource source) {
         PlayerStardewData data = PlayerStardewDataAPI.getData(player);
-        return quoteItemWithChecker(player, stack, source, SecretNote23Service.hasBearKnowledge(data),
+        return quoteItemWithChecker(player, stack, source, foragingMultiplier(data, stack),
                 false, profession -> hasProfession(player, profession));
     }
 
     public static SellQuote quoteItem(PlayerStardewData data, ItemStack stack, SellSource source) {
-        return quoteItemWithData(data, stack, source, SecretNote23Service.hasBearKnowledge(data),
+        return quoteItemWithData(data, stack, source, foragingMultiplier(data, stack),
                 profession -> hasProfession(data, profession));
     }
 
     public static SellQuote quoteItemForProfessionNames(Set<String> professionNames, ItemStack stack, SellSource source) {
-        Set<String> normalizedNames = new HashSet<>();
-        for (String name : professionNames) {
-            if (name != null && !name.isBlank()) {
-                normalizedNames.add(name.toLowerCase(Locale.ROOT));
-            }
-        }
-
-        return quoteItemWithChecker(null, stack, source, false,
-            false, profession -> normalizedNames.contains(profession.getName().toLowerCase(Locale.ROOT)));
+        return quoteItemForProfessionNames(professionNames, Set.of(), Set.of(), stack, source);
     }
 
     public static SellQuote quoteItemForProfessionNames(Set<String> professionNames, Set<String> mailFlags,
@@ -86,17 +81,7 @@ public final class ProfessionSellPriceService {
     public static SellQuote quoteItemForProfessionNames(Set<String> professionNames, Set<String> mailFlags,
                                                          Set<String> specialItems, ItemStack stack,
                                                          SellSource source) {
-        Set<String> normalizedNames = new HashSet<>();
-        for (String name : professionNames) {
-            if (name != null && !name.isBlank()) {
-                normalizedNames.add(name.toLowerCase(Locale.ROOT));
-            }
-        }
-        boolean hasBearKnowledge = (mailFlags != null
-                && mailFlags.contains(SecretNoteStoryFlags.BEAR_KNOWLEDGE))
-                || (specialItems != null && specialItems.contains(SecretNote23Service.SPECIAL_ITEM_ID));
-        return quoteItemWithChecker(null, stack, source, hasBearKnowledge,
-                false, profession -> normalizedNames.contains(profession.getName().toLowerCase(Locale.ROOT)));
+        return quoteItemForProfessionNames(professionNames, mailFlags, specialItems, false, stack, source);
     }
 
     /** Client preview variant with the Price Catalogue book state supplied by the synced player cache. */
@@ -109,15 +94,33 @@ public final class ProfessionSellPriceService {
                 normalizedNames.add(name.toLowerCase(Locale.ROOT));
             }
         }
-        boolean hasBearKnowledge = (mailFlags != null
-                && mailFlags.contains(SecretNoteStoryFlags.BEAR_KNOWLEDGE))
-                || (specialItems != null && specialItems.contains(SecretNote23Service.SPECIAL_ITEM_ID));
-        return quoteItemWithChecker(null, stack, source, hasBearKnowledge, hasArtifactPriceBook,
+        double foragingMultiplier = foragingMultiplier(stack,
+                flag -> mailFlags != null && mailFlags.contains(flag),
+                id -> specialItems != null && specialItems.contains(id));
+        return quoteItemWithChecker(null, stack, source, foragingMultiplier, hasArtifactPriceBook,
                 profession -> normalizedNames.contains(profession.getName().toLowerCase(Locale.ROOT)));
     }
 
+    private static double foragingMultiplier(PlayerStardewData data, ItemStack stack) {
+        return data == null ? 1.0 : foragingMultiplier(stack, data::hasMailFlag, data::hasSpecialItem);
+    }
+
+    private static final ResourceLocation SPRING_ONION = ResourceLocation.fromNamespaceAndPath("stardewcraft", "spring_onion");
+
+    private static double foragingMultiplier(ItemStack stack, Predicate<String> hasFlag, Predicate<String> hasItem) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (SPRING_ONION.equals(id)) {
+            boolean mastered = hasFlag.test(PowerSpecialItemService.SPRING_ONION_MASTERY_FLAG)
+                    || hasItem.test(PowerSpecialItemService.SPRING_ONION_MASTERY_ID);
+            return mastered ? 5.0 : 1.0;
+        }
+        boolean bearKnowledge = hasFlag.test(SecretNoteStoryFlags.BEAR_KNOWLEDGE)
+                || hasItem.test(SecretNote23Service.SPECIAL_ITEM_ID);
+        return SecretNote23Service.sellPriceMultiplier(bearKnowledge, id);
+    }
+
     private static SellQuote quoteItemWithChecker(ServerPlayer player, ItemStack stack, SellSource source,
-                                                   boolean hasBearKnowledge, boolean hasArtifactPriceBook,
+                                                   double foragingMultiplier, boolean hasArtifactPriceBook,
                                                    ProfessionChecker checker) {
         String typeKey = StardewItemDataApi.getTypeKey(stack);
         int baseUnitPrice = StardewItemDataApi.getSellPrice(stack);
@@ -133,11 +136,11 @@ public final class ProfessionSellPriceService {
                 || "stardewcraft.type.artifact_quality".equals(typeKey))) {
             baseUnitPrice *= 3;
         }
-        return quote(baseUnitPrice, stack.getCount(), context, stack, player, hasBearKnowledge, checker);
+        return quote(baseUnitPrice, stack.getCount(), context, stack, player, foragingMultiplier, checker);
     }
 
     private static SellQuote quoteItemWithData(PlayerStardewData data, ItemStack stack, SellSource source,
-                                                boolean hasBearKnowledge, ProfessionChecker checker) {
+                                                double foragingMultiplier, ProfessionChecker checker) {
         String typeKey = StardewItemDataApi.getTypeKey(stack);
         int baseUnitPrice = StardewItemDataApi.getSellPrice(stack);
         if (typeKey.isBlank() || baseUnitPrice < 0) {
@@ -148,11 +151,11 @@ public final class ProfessionSellPriceService {
         if (data != null) {
             baseUnitPrice = BookPowerEffects.applyArtifactSellPrice(data, context.itemTypeKey(), baseUnitPrice);
         }
-        return quote(baseUnitPrice, stack.getCount(), context, stack, null, hasBearKnowledge, checker);
+        return quote(baseUnitPrice, stack.getCount(), context, stack, null, foragingMultiplier, checker);
     }
 
     public static SellQuote quoteAnimal(ServerPlayer player, int basePrice, SellSource source) {
-        return quote(basePrice, 1, SellContext.forAnimal(source), ItemStack.EMPTY, player, false,
+        return quote(basePrice, 1, SellContext.forAnimal(source), ItemStack.EMPTY, player, 1.0,
             profession -> hasProfession(player, profession));
     }
 
@@ -175,21 +178,21 @@ public final class ProfessionSellPriceService {
     }
 
     private static SellQuote quote(int baseUnitPrice, int count, SellContext context, ItemStack stack,
-                                   ServerPlayer player, boolean hasBearKnowledge, ProfessionChecker checker) {
+                                   ServerPlayer player, double foragingMultiplier, ProfessionChecker checker) {
         if (baseUnitPrice <= 0 || count <= 0) {
             return SellQuote.unsellable(context, count);
         }
 
-        double multiplier = resolveMultiplier(context, stack, player, hasBearKnowledge, checker);
+        double multiplier = resolveMultiplier(context, stack, player, foragingMultiplier, checker);
         int finalUnitPrice = Math.max(0, (int) Math.floor(baseUnitPrice * multiplier));
         int totalPrice = finalUnitPrice * count;
         return new SellQuote(baseUnitPrice, finalUnitPrice, count, totalPrice, multiplier, context, true);
     }
 
     private static double resolveMultiplier(SellContext context, ItemStack stack, ServerPlayer player,
-                                            boolean hasBearKnowledge, ProfessionChecker checker) {
+                                            double foragingMultiplier, ProfessionChecker checker) {
         String typeKey = context.itemTypeKey();
-        double multiplier = 1.0;
+        double multiplier = foragingMultiplier;
         boolean isCrop = CROP_TYPES.contains(typeKey);
         boolean isAnimalProduct = ANIMAL_PRODUCT_TYPES.contains(typeKey);
         boolean isArtisan = ARTISAN_TYPES.contains(typeKey);
@@ -200,9 +203,6 @@ public final class ProfessionSellPriceService {
         boolean isMetalBar = METAL_BAR_TYPES.contains(typeKey) || isInTag(stack, ModTags.Items.BLACKSMITH_PRICE_ITEMS);
         boolean isGem = GEM_TYPES.contains(typeKey) || isInTag(stack, ModTags.Items.GEMOLOGIST_PRICE_ITEMS);
         boolean isTapperProduct = TAPPER_TYPES.contains(typeKey) || isInTag(stack, ModTags.Items.TAPPER_PRICE_ITEMS);
-
-        multiplier *= SecretNote23Service.sellPriceMultiplier(
-                hasBearKnowledge, BuiltInRegistries.ITEM.getKey(stack.getItem()));
 
         if (isCrop && checker.hasProfession(ProfessionType.TILLER)) {
             multiplier *= 1.10;

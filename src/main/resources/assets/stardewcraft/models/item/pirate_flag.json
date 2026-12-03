@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/common/pirate_flag",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/common/pirate_flag"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/pirate_flag"
+      }
+    }
+  },
+  "gui_light": "front"
+}

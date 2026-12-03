@@ -1,0 +1,152 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "atlas": "stardewcraft:block/joja/entry/spring_atlas",
+    "particle": "stardewcraft:block/joja/entry/entry_glass_particle"
+  },
+  "elements": [
+    {
+      "name": "right_glass",
+      "from": [
+        2.5,
+        2,
+        3
+      ],
+      "to": [
+        3.5,
+        30,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0625,
+            2.0625,
+            15.125,
+            3.8125
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            13.4375,
+            2.0625,
+            14.125,
+            3.8125
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            14.9375,
+            2.0625,
+            15.0,
+            3.8125
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            14.1875,
+            2.0625,
+            14.875,
+            3.8125
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            15.1875,
+            2.0625,
+            15.875,
+            2.125
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0625,
+            4.0,
+            0.75,
+            4.0625
+          ],
+          "texture": "#atlas",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "left_glass",
+      "from": [
+        28.5,
+        2,
+        3
+      ],
+      "to": [
+        29.5,
+        30,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.8125,
+            4.0,
+            11.875,
+            5.75
+          ],
+          "texture": "#atlas"
+        },
+        "east": {
+          "uv": [
+            11.0625,
+            4.0,
+            11.75,
+            5.75
+          ],
+          "texture": "#atlas"
+        },
+        "south": {
+          "uv": [
+            11.9375,
+            4.0,
+            12.0,
+            5.75
+          ],
+          "texture": "#atlas"
+        },
+        "west": {
+          "uv": [
+            10.3125,
+            4.0,
+            11.0,
+            5.75
+          ],
+          "texture": "#atlas"
+        },
+        "up": {
+          "uv": [
+            12.0625,
+            4.0,
+            12.75,
+            4.0625
+          ],
+          "texture": "#atlas",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            12.8125,
+            4.0,
+            13.5,
+            4.0625
+          ],
+          "texture": "#atlas",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

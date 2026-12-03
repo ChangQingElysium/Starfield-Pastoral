@@ -18,7 +18,7 @@ public final class DoubleSwingBlockEntityRenderer implements LargeDecorBlockEnti
     @Override public AABB getRenderBoundingBox(DoubleSwingBlockEntity entity) { return entity.getRenderBoundingBox(); }
     @Override public void render(DoubleSwingBlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
         var level = entity.getLevel(); if (level == null) return;
-        int season = TerrainSeasonTextures.currentTextureSet();
+        int season = TerrainSeasonTextures.at(entity);
         double seconds = DoubleSwingMotion.seconds(level.getGameTime(), partialTick);
         var consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
         pose.pushPose(); pose.translate(.5, 0, .5);

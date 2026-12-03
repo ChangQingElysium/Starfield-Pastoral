@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
@@ -120,7 +121,7 @@ public final class NaturalDecorModels {
         }
     }
 
-    private static final class Surface extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Surface extends SeasonalBlockModel implements IDynamicBakedModel {
         private final BakedModel[] seasons;
         private final List<BakedQuad>[] lowered;
         private final boolean tropical;
@@ -155,12 +156,12 @@ public final class NaturalDecorModels {
                 RandomSource random, ModelData data, @Nullable RenderType type) {
             // Item passes use entity render types; only filter chunk layers for placed blocks.
             if (side != null || (state != null && type != null && type != RenderType.cutout())) return List.of();
-            int season = season();
+            int season = tropical ? 1 : season(data);
             return lowered == null ? seasons[season].getQuads(state, null, random, data, type) : lowered[season];
         }
         private int season() { return tropical ? 1 : TerrainSeasonTextures.currentTextureSet(); }
         @Override public TextureAtlasSprite getParticleIcon() { return seasons[season()].getParticleIcon(); }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return seasons[tropical ? 1 : season(data)].getParticleIcon(); }
     }
 
     private static final class PlantItem extends BakedModelWrapper<BakedModel> {

@@ -12,7 +12,7 @@
   "world": {
     "location": "Town",
     "map_overlay": "Town-Fair",
-    "shops": ["Festival_Fair_StarTokenShop"],
+    "shops": ["Festival_StardewValleyFair_StarTokens"],
     "mechanic_id": "stardew_valley_fair"
   }
 }

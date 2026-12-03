@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "stardewcraft:retro_dresser",
+    "stardewcraft:retro_bookcase",
+    "stardewcraft:retro_end_table",
+    "stardewcraft:retro_table",
+    "stardewcraft:retro_chair",
+    "stardewcraft:retro_stool",
+    "stardewcraft:retro_couch"
+  ]
+}

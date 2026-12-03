@@ -44,6 +44,14 @@ public record ShopPickupPayload(
     }
 
     static void recordValidatedPurchase(ServerPlayer player, String itemId, int quantity) {
+        recordValidatedPurchase(player, "", itemId, quantity);
+    }
+
+    static void recordValidatedPurchase(ServerPlayer player, String shopId, String itemId, int quantity) {
+        recordValidatedPurchase(player, shopId, itemId, quantity, 0);
+    }
+
+    static void recordValidatedPurchase(ServerPlayer player, String shopId, String itemId, int quantity, int purchaseStack) {
         if (player == null || itemId == null || itemId.isEmpty() || quantity <= 0) return;
         ResourceLocation id = ResourceLocation.tryParse(itemId);
         if (id == null) return;
@@ -51,11 +59,17 @@ public record ShopPickupPayload(
         if (item == null || item == Items.AIR) return;
 
         int remaining = quantity;
-        int maxStackSize = Math.max(1, item.getDefaultMaxStackSize());
+        var prototype = com.stardew.craft.gingerisland.ResortBar.stockStack(shopId, new ItemStack(item));
+        if (com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(shopId)
+                && com.stardew.craft.shop.PierreStocklist.ITEM.equals(itemId)) {
+            com.stardew.craft.shop.PierreStocklist.acquired(player, prototype);
+        }
+        prototype = com.stardew.craft.item.UpholsteredSeatItem.stockStack(prototype, purchaseStack);
+        int maxStackSize = prototype.getMaxStackSize();
         ShopPendingPickupData data = ShopPendingPickupData.get(player.server);
         while (remaining > 0) {
             int count = Math.min(remaining, maxStackSize);
-            data.add(player.getUUID(), new ItemStack(item, count));
+            data.add(player.getUUID(), prototype.copyWithCount(count));
             remaining -= count;
         }
     }

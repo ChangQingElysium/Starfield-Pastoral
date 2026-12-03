@@ -37,6 +37,13 @@ public class JunimoHutDecorBlockEntityRenderer extends StardewGeoBlockRenderer<J
         poseStack.popPose();
     }
 
+    /** 小屋叶冠是一层层单面叶片：只画正面（同 Blockbench “渲染面 = 外面”），不剔背面时叶片反面又暗又反，叶冠看着一团乱。 */
+    @Override
+    public net.minecraft.client.renderer.RenderType getRenderType(JunimoHutDecorBlockEntity entity, net.minecraft.resources.ResourceLocation texture,
+                                                                   MultiBufferSource buffers, float partialTick) {
+        return net.minecraft.client.renderer.RenderType.entityCutout(texture);
+    }
+
     @Override
     protected void rotateBlock(@Nonnull Direction facing, @Nonnull PoseStack poseStack) {
         // Rotation is already handled in render()

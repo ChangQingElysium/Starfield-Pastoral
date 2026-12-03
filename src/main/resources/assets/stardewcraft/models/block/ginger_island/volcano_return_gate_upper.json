@@ -1,0 +1,213 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_gate_atlas",
+    "particle": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        7
+      ],
+      "to": [
+        4,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#metal",
+          "uv": [
+            12.0,
+            2.0,
+            12.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#metal",
+          "uv": [
+            12.5,
+            2.0,
+            13.0,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        },
+        "down": {
+          "texture": "#metal",
+          "uv": [
+            13.0,
+            2.0,
+            13.5,
+            2.25
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -43,6 +43,12 @@ public final class CutsceneAnchorRegistry {
         return name == null ? null : ORIGINS.get(name);
     }
 
+    /** Face a live event target. Authored angles remain the fallback for static scenes. */
+    public static float yawTo(String name, double x, double z, float fallback) {
+        Vec3 target = get(name);
+        return target == null ? fallback : (float)Math.toDegrees(Math.atan2(x-target.x, target.z-z));
+    }
+
     public static double offsetX(String anchor) {
         Vec3 v = get(anchor);
         return v == null ? 0.0 : v.x;

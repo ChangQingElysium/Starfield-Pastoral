@@ -14,9 +14,8 @@ import net.minecraft.world.phys.Vec3;
 /** Additional content is journaled with blocks, so replay never regenerates inventory or animal identity. */
 public final class BuildingTransferExtras {
     private BuildingTransferExtras() {}
-    public static void requireUpgradeClear(ServerLevel level, BuildingRecord record) {
+    public static void requireUpgradeClear(ServerLevel level, BuildingRecord record, BuildingBounds next) {
         var bounds = BuildingTransfer.contentBounds(record);
-        var next = PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier()+1).bounds(),record.anchor(),PrefabDefinitions.rotation(record.facing()));
         var floors = SurfaceFloorData.get(level);
         for (var pos : BlockPos.betweenClosed(record.claim().min(),record.claim().maxInclusive()))
             if ((bounds.contains(pos) || next.contains(pos) || next.contains(pos.above())) && floors.at(pos) != null) throw new BuildingTransfer.Collision(pos.immutable());
@@ -25,7 +24,7 @@ public final class BuildingTransferExtras {
     }
     public static CompoundTag capture(ServerLevel level, BuildingRecord before, BuildingRecord after) {
         var tag = new CompoundTag(); var bounds = BuildingTransfer.contentBounds(before);
-        boolean moving = before.tier() == after.tier();
+        boolean moving = before.family().equals(after.family()) && before.tier() == after.tier();
         var floors = new ListTag(); var decorations = new ListTag(); var animals = new ListTag(); var products = new ListTag();
         var rotation = PrefabDefinitions.rotation(after.facing()).getRotated(PrefabDefinitions.inverse(PrefabDefinitions.rotation(before.facing())));
         if (moving) {
@@ -64,7 +63,7 @@ public final class BuildingTransferExtras {
         }
         for (var product : livestock.eggs()) if (product.home().equals(before.id())) {
             var row = new CompoundTag(); row.putUUID("Id", product.id());
-            if (product.position() != null) row.putLong("Position", (moving ? BuildingTransfer.destination(before, after, product.position()) : product.position()).asLong());
+            if (product.position() != null) row.putLong("Position", (moving && bounds.contains(product.position()) ? BuildingTransfer.destination(before, after, product.position()) : product.position()).asLong());
             products.add(row);
         }
         tag.put("PetBowls", com.stardew.craft.pet.PetBowlBuildings.capture(level, before, after));
@@ -105,8 +104,9 @@ public final class BuildingTransferExtras {
                 position = Vec3.atBottomCenterOf(safe);
             }
             var old = animal.location();
-            data.put(animal.at(new LivestockLocation(BlockPos.containing(position), after.anchor(), !row.getBoolean("Follow"), old == null ? 0 : old.environmentStamp(), old != null && old.leftOut())));
+            data.put(animal.at(new LivestockLocation(BlockPos.containing(position), after.anchor(), !LivestockHomes.bounds(after).contains(BlockPos.containing(position)), old == null ? 0 : old.environmentStamp(), old != null && old.leftOut())));
             var entity = level.getEntity(animal.id());
+            if (entity instanceof net.minecraft.world.entity.PathfinderMob mob) mob.getNavigation().stop();
             if (row.getBoolean("Follow") && entity != null) entity.moveTo(position.x, position.y, position.z, row.getFloat("Yaw"), row.getFloat("Pitch"));
         }
         for (var raw : tag.getList("Products", 10)) {

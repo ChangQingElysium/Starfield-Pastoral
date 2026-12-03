@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Save-only identity for the withdrawn whole-tree art. No tree geometry or footprint remains. */
+/** Save-only identity: other palms retire; the explicitly restored cliff variant recovers safely. */
 public final class RetiredPalmBlock extends Block {
     public RetiredPalmBlock(Properties properties) {
         super(properties.randomTicks().noOcclusion());
@@ -74,6 +74,10 @@ public final class RetiredPalmBlock extends Block {
     private void migrate(BlockState state, ServerLevel level, BlockPos pos) {
         // Only this exact saved cell is owned: never clear a bounding box around a player build.
         if (level.getBlockState(pos).is(this)) {
+            if (!extension(state) && state.getValue(GingerIslandStateDecorBlock.VARIANT) == 1) {
+                ((CliffPalmBlock) GingerIslandBlocks.get("ginger_south_palm_cliff")).restoreLegacy(level, pos, state);
+                return; // Keep blocked roots for later recovery; never consume the only remaining identity.
+            }
             level.setBlock(pos, extension(state) ? Blocks.AIR.defaultBlockState() : ModBlocks.PALM_LOG.get().defaultBlockState(), 3);
         }
     }

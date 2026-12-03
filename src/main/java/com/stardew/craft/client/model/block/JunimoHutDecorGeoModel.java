@@ -8,12 +8,12 @@ import com.stardew.craft.client.model.nativebb.BlockbenchModel;
 public class JunimoHutDecorGeoModel extends BlockbenchModel<JunimoHutDecorBlockEntity> {
     @Override
     public ResourceLocation getModelResource(JunimoHutDecorBlockEntity animatable) {
-        return WizardBuildingKind.JUNIMO_HUT.model();
+        return WizardBuildingKind.junimoHutModel(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(animatable));
     }
 
     @Override
     public ResourceLocation getTextureResource(JunimoHutDecorBlockEntity animatable) {
-        return WizardBuildingKind.JUNIMO_HUT.texture();
+        return WizardBuildingKind.junimoHutTexture(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(animatable));
     }
 
     @Override

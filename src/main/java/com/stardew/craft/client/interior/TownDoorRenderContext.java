@@ -15,22 +15,25 @@ public final class TownDoorRenderContext {
     private static boolean rendererManagesTerrain;
     private static boolean isolatedTarget;
     private static boolean shadowPass;
-    private static Runnable foregroundTranslucents;
+    private static java.util.function.Consumer<net.minecraft.client.renderer.RenderType> foregroundTerrain;
 
-    static void foregroundTranslucents(Runnable render) { foregroundTranslucents = render; }
+    static void foregroundTerrain(java.util.function.Consumer<net.minecraft.client.renderer.RenderType> draw) {
+        foregroundTerrain = draw;
+    }
 
-    /** Consumed once, after the child terrain's translucent layer, before Iris resolves it. */
-    public static void renderForegroundTranslucents() {
-        Runnable render = foregroundTranslucents;
-        foregroundTranslucents = null;
-        if (render != null) render.run();
+    public static void renderForeground(net.minecraft.client.renderer.RenderType layer) {
+        if (foregroundTerrain != null && !shadowPass) foregroundTerrain.accept(layer);
     }
 
     private TownDoorRenderContext() {}
 
     static void begin(Vec3 camera, Vec3 apertureCenter, Vec3 destinationNormal, double apertureWidth) {
+        begin(camera, apertureCenter, destinationNormal, apertureWidth, 1);
+    }
+
+    static void begin(Vec3 camera, Vec3 apertureCenter, Vec3 destinationNormal, double apertureWidth, double halfHeight) {
         if (cameraPosition != null) throw new IllegalStateException("Recursive town door render");
-        PortalCone nextCone = PortalCone.create(camera, apertureCenter, apertureWidth);
+        PortalCone nextCone = PortalCone.create(camera, apertureCenter, destinationNormal, apertureWidth, halfHeight);
         ClipPlane nextPlane = ClipPlane.create(camera, apertureCenter, destinationNormal);
         SectionPos nextOrigin = SectionPos.of(BlockPos.containing(apertureCenter.add(destinationNormal.scale(.05))));
         TargetBounds nextBounds = InteriorRegionRegistry.fixedInteriorAt(BlockPos.containing(
@@ -63,7 +66,7 @@ public final class TownDoorRenderContext {
         rendererManagesTerrain = false;
         isolatedTarget = false;
         shadowPass = false;
-        foregroundTranslucents = null;
+        foregroundTerrain = null;
     }
 
     public static boolean isRendering() {
@@ -143,12 +146,13 @@ public final class TownDoorRenderContext {
 
     /** Four side planes through the destination aperture and virtual camera, matching IP's inner frustum. */
     private record PortalCone(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3) {
-        static PortalCone create(Vec3 camera, Vec3 center, double width) {
-            double half = width * .5;
-            Vec3 v0 = new Vec3(center.x + half, center.y - 1, center.z).subtract(camera);
-            Vec3 v1 = new Vec3(center.x + half, center.y + 1, center.z).subtract(camera);
-            Vec3 v2 = new Vec3(center.x - half, center.y + 1, center.z).subtract(camera);
-            Vec3 v3 = new Vec3(center.x - half, center.y - 1, center.z).subtract(camera);
+        static PortalCone create(Vec3 camera, Vec3 center, Vec3 normal, double width, double halfHeight) {
+            double dx = Math.abs(normal.z) * width * .5;
+            double dz = Math.abs(normal.x) * width * .5;
+            Vec3 v0 = new Vec3(center.x + dx, center.y - halfHeight, center.z + dz).subtract(camera);
+            Vec3 v1 = new Vec3(center.x + dx, center.y + halfHeight, center.z + dz).subtract(camera);
+            Vec3 v2 = new Vec3(center.x - dx, center.y + halfHeight, center.z - dz).subtract(camera);
+            Vec3 v3 = new Vec3(center.x - dx, center.y - halfHeight, center.z - dz).subtract(camera);
             Vec3 forward = center.subtract(camera);
             return new PortalCone(inward(v1.cross(v0), forward), inward(v2.cross(v1), forward),
                     inward(v3.cross(v2), forward), inward(v0.cross(v3), forward));

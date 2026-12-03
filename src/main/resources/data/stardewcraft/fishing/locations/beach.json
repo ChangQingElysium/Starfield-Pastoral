@@ -543,7 +543,7 @@
       "timeRanges": [
         [
           600,
-          2000
+          2600
         ]
       ],
       "maxDepth": 4,
@@ -552,15 +552,20 @@
         "#stardewcraft:is_ocean"
       ],
       "condition": "PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current LEGENDARY_FAMILY",
-      "catchLimit": 1,
-      "isBossFish": true,
+      "catchLimit": -1,
+      "isBossFish": false,
       "weather": "any",
       "spawnRate": 0.1,
       "curiosityLureBuff": 0.07,
       "canBeInherited": false,
       "seasons": [
+        "spring",
+        "summer",
+        "fall",
         "winter"
-      ]
+      ],
+      "minDistanceFromShore": 3,
+      "ignoreFishDataRequirements": true
     },
     {
       "id": "beach_deep_magic_fish",

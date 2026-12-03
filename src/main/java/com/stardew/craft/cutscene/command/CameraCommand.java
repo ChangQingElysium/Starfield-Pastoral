@@ -2,6 +2,7 @@ package com.stardew.craft.cutscene.command;
 
 import com.stardew.craft.cutscene.runtime.EventCameraController;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
+import com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry;
 import net.minecraft.client.Minecraft;
 
 /**
@@ -16,6 +17,8 @@ public class CameraCommand implements EventCommand {
     private final boolean relative;
     private final int ticks;
     private final String anchor;
+    private final String targetAnchor;
+    private final boolean background;
 
     private int ticksElapsed;
     private boolean done;
@@ -26,6 +29,18 @@ public class CameraCommand implements EventCommand {
 
     public CameraCommand(double x, double y, double z, float yaw, float pitch,
                           boolean relative, int ticks, String anchor) {
+        this(x, y, z, yaw, pitch, relative, ticks, anchor, null);
+    }
+
+    public CameraCommand(double x, double y, double z, float yaw, float pitch,
+                          boolean relative, int ticks, String anchor, String targetAnchor) {
+        this(x, y, z, yaw, pitch, relative, ticks, anchor, targetAnchor, false);
+    }
+
+    public CameraCommand(double x, double y, double z, float yaw, float pitch,
+                         boolean relative, int ticks, String anchor, String targetAnchor, boolean background) {
+        this.background = background;
+        this.targetAnchor = targetAnchor;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -55,6 +70,15 @@ public class CameraCommand implements EventCommand {
             pz = z + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetZ(anchor);
         }
 
+        float yaw = this.yaw, pitch = this.pitch;
+        var focus = CutsceneAnchorRegistry.get(targetAnchor);
+        if (focus != null) {
+            // A targeted camera anchor specifies the actual lens position, including clearance.
+            if (anchor != null && !relative) py -= eyeHeight;
+            var look = focus.subtract(px,py,pz);
+            yaw = CutsceneAnchorRegistry.yawTo(targetAnchor, px, pz, yaw);
+            pitch = (float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
+        }
         if (ticks <= 0) {
             // Instant set
             EventCameraController.setPosition(px, py, pz, yaw, pitch);
@@ -72,7 +96,7 @@ public class CameraCommand implements EventCommand {
             }
             EventCameraController.moveTo(px, py, pz, yaw, pitch, ticks);
             ticksElapsed = 0;
-            done = false;
+            done = background;
         }
     }
 

@@ -12,5 +12,6 @@ public final class FestivalHudState {
 
     public static void setHidden(boolean nextHidden) {
         hidden = nextHidden;
+        if (!hidden) EggHuntHud.clear();
     }
 }

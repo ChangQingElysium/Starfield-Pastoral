@@ -1,6 +1,5 @@
 package com.stardew.craft.farm;
 
-import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import com.stardew.craft.entity.monster.MineBatEntity;
 import com.stardew.craft.event.MineMonsterSpawnHandler;
 import com.stardew.craft.item.ModItems;
@@ -18,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-/** Wilderness Farm's original post-19:00 ten-minute monster encounter. */
+/** Farm's post-19:00 ten-minute monster encounter. */
 public final class WildernessFarmMonsterService {
     public static final String MOB_TAG = "sd_wilderness_farm_monster";
     private static final int SPAWN_ATTEMPTS = 64;
@@ -33,8 +32,7 @@ public final class WildernessFarmMonsterService {
         if (level == null) return;
         RandomSource random = level.getRandom();
         for (FarmInstance farm : FarmInstanceRegistry.get(server).getAllFarms()) {
-            if (!farm.isInitialized() || !farm.getFarmLayoutId().equals(
-                    StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS))) continue;
+            if (!farm.isInitialized() || !farm.spawnsMonstersAtNight()) continue;
             List<ServerPlayer> farmers = level.players().stream()
                     .filter(player -> farm.isFarmer(player.getUUID()) && farm.contains(player.blockPosition()))
                     .toList();
@@ -83,7 +81,11 @@ public final class WildernessFarmMonsterService {
         if (combat >= 8 && random.nextDouble() < 0.15D) {
             kind = "shadow_brute"; floor = 81;
         } else if (random.nextDouble() < 0.66D) {
-            kind = com.stardew.craft.monster.FarmGolemRules.iridium(combat, true, random) ? "iridium_golem" : "wilderness_golem"; floor = 1;
+            boolean wilderness = farm.getFarmLayoutId().equals(
+                    com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS));
+            kind = com.stardew.craft.monster.FarmGolemRules.iridium(combat, wilderness, random)
+                    ? "iridium_golem" : "wilderness_golem";
+            floor = 1;
         } else {
             // Farm.spawnGroundMonsterOffScreen builds GreenSlime(virtual mine level 1/41/100/140): the colour
             // comes from the level, which this project expresses with the slime entity type.

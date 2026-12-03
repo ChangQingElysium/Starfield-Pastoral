@@ -117,8 +117,8 @@ public final class GarbageCanLootTable {
             case "Saloon" -> {
                 Random dishRoll = createSyncedDayRandom(daySeed, "garbage_saloon_dish");
                 if (dishRoll.nextDouble() >= specialChance) yield null;
-                ItemStack dish = dishOfTheDay(daySeed);
-                yield dish.isEmpty() ? null : new Result(dish, false, false);
+                var dish = dishOfTheDay(daySeed);
+                yield dish == null ? null : new Result(dish.item(), false, false);
             }
             default -> null;
         };
@@ -129,7 +129,7 @@ public final class GarbageCanLootTable {
     }
 
     /** Game1.UpdateDishOfTheDay: random object 194..239, excluding the fixed Saloon stock. */
-    private static ItemStack dishOfTheDay(long daySeed) {
+    public static @Nullable DailyDish dishOfTheDay(long daySeed) {
         Random rng = createSyncedDayRandom(daySeed, "dish_of_the_day");
         for (int attempt = 0; attempt < 100; attempt++) {
             int objectId = 194 + rng.nextInt(46);
@@ -137,11 +137,20 @@ public final class GarbageCanLootTable {
                     || objectId == 224 || objectId == 217) {
                 continue;
             }
-            ItemStack stack = VanillaObjectCatalog.stackFor(
-                    VanillaObjectCatalog.entryByKey(Integer.toString(objectId)));
-            if (!stack.isEmpty()) return stack;
+            var entry = VanillaObjectCatalog.entryByKey(Integer.toString(objectId));
+            var stack = VanillaObjectCatalog.stackFor(entry);
+            if (entry != null && !stack.isEmpty()) {
+                int stock = 1 + rng.nextInt(rng.nextDouble() < 0.08 ? 13 : 3);
+                return new DailyDish(stack, 2 * entry.basePrice(), stock);
+            }
         }
-        return ItemStack.EMPTY;
+        return null;
+    }
+
+    public record DailyDish(ItemStack item, int price, int stock) {
+        public String itemId() {
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.getItem()).toString();
+        }
     }
 
     // ==================== BeforeAll ====================
@@ -154,12 +163,14 @@ public final class GarbageCanLootTable {
         if (trashCansChecked >= 20 && rng.nextDouble() < 0.002) {
             return new Result(new ItemStack(ModItems.GARBAGE_HAT.get()), false, true, true);
         }
-        // Base_TrashCatalogue ((F)TrashCatalogue, 50+ 次, 0.2%, DoubleMega)：项目没有垃圾目录家具，跳过
+        if (trashCansChecked >= 50 && rng.nextDouble() < 0.002) {
+            return new Result(new ItemStack(ModItems.TRASH_CATALOGUE.get()), false, true);
+        }
         // Base_QiBean: PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current DROP_QI_BEANS, RANDOM 0.25 (needs base chance)
         if (baseChancePassed
                 && PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
                 && rng.nextDouble() < 0.25) {
-            return result(ModItems.VANILLA_CATEGORY_ITEMS.get("qi_bean").get(), 1);
+            return new Result(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1), false, false);
         }
         return null;
     }

@@ -1,0 +1,37 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "stardewcraft:item/quality/silver_star.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue400\u0000\u0000",
+        "\u0000\u0000\u0000",
+        "\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "stardewcraft:item/quality/gold_star.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue401\u0000\u0000",
+        "\u0000\u0000\u0000",
+        "\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "stardewcraft:item/quality/iridium_star.png",
+      "ascent": 7,
+      "height": 8,
+      "chars": [
+        "\ue402\u0000\u0000",
+        "\u0000\u0000\u0000",
+        "\u0000\u0000\u0000"
+      ]
+    }
+  ]
+}

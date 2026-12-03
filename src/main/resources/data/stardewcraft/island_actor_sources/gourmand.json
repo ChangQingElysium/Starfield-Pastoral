@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "entity": "stardewcraft:ginger_gourmand",
+  "model": "stardewcraft:island_actor_native/gourmand.json",
+  "texture": "stardewcraft:textures/entity/island_actor_native/gourmand.png",
+  "source_sha256": "a813f37d0e35a232256b784c8ec6a040617233208d35d903c7d5705ccca01e85",
+  "texture_sha256": "a8a67f218f9d5bdd768b7a3a4ff36aebd0fc1cff8081eabf7bea94beeac0ee2d",
+  "clips": {
+    "source_cave_idle": {
+      "seconds": 1.0,
+      "loop": true
+    },
+    "source_cave_react": {
+      "seconds": 1.0,
+      "loop": false
+    }
+  },
+  "field_source_sha256": "5512a242cbfb57c84246755a53b182c0ebb4ee9595b0a1c41241b1c8a7bd7a14",
+  "gameplay": "Gourmand crop requests; cave reaction and field inspection."
+}

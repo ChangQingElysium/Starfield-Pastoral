@@ -1,0 +1,9 @@
+{
+  "npc_id": "leo",
+  "use_vanilla_tastes": true,
+  "loved_msg": "I love this. I'm going to put it in my nest.",
+  "liked_msg": "Are you sure? This is so nice...",
+  "disliked_msg": "Oh... I don't know if I can digest this...",
+  "hated_msg": "*sniff* *sniff*... Why are you giving this to me? Do you want me to bury it for you?",
+  "neutral_msg": "I accept your gift."
+}

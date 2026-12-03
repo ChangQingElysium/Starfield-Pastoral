@@ -149,6 +149,8 @@ public final class DecorationService {
     }
 
     private static boolean applyAt(Level level, BlockPos pos, DecorationType type, String styleId, int segment) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.farm.FarmhouseInterior.protects(server, pos)) return false;
         if (type == DecorationType.WALLPAPER) {
             return applyWallpaper(level, pos, styleId, segment);
         }
@@ -173,7 +175,7 @@ public final class DecorationService {
         return true;
     }
 
-    private static boolean applyFlooring(Level level, BlockPos pos, String styleId) {
+    public static boolean applyFlooring(Level level, BlockPos pos, String styleId) {
         BlockState current = level.getBlockState(pos);
         if (!current.is(ModBlocks.FLOORING_BLOCK.get())) {
             return false;

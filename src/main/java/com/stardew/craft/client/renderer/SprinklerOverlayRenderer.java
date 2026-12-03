@@ -36,9 +36,14 @@ public class SprinklerOverlayRenderer {
     private static final ResourceLocation RANGE_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             StardewCraft.MODID, "textures/gui/range_overlay.png");
 
+    private static final RenderType SCARECROW_OVERLAY = rangeLayer("stardew_tool_overlay",
+            new RenderType.DepthTestStateShard("always", 519));
+    private static final RenderType SPRINKLER_OVERLAY = rangeLayer("stardew_sprinkler_overlay", RenderType.LEQUAL_DEPTH_TEST);
+
     @SuppressWarnings("null")
-    private static final RenderType OVERLAY_RENDER_TYPE = RenderType.create(
-            "stardew_tool_overlay",
+    private static RenderType rangeLayer(String name, RenderType.DepthTestStateShard depth) {
+        return RenderType.create(
+            name,
             DefaultVertexFormat.POSITION_TEX_COLOR,
             VertexFormat.Mode.QUADS,
             256,
@@ -55,9 +60,9 @@ public class SprinklerOverlayRenderer {
                     }))
                     .setWriteMaskState(new RenderType.WriteMaskStateShard(true, false))
                     .setCullState(new RenderType.CullStateShard(false))
-                    .setDepthTestState(new RenderType.DepthTestStateShard("always", 519))
-                    .createCompositeState(false)
-    );
+                    .setDepthTestState(depth)
+                    .createCompositeState(false));
+    }
 
     private static final int SEARCH_RADIUS = 32;
     private static final int SEARCH_HEIGHT = 4;
@@ -84,6 +89,7 @@ public class SprinklerOverlayRenderer {
         }
 
         Minecraft mc = Minecraft.getInstance();
+        if (mc.options.hideGui) return;
         Player player = mc.player;
         Level level = mc.level;
         if (player == null || level == null) {
@@ -92,7 +98,8 @@ public class SprinklerOverlayRenderer {
 
         HitResult hitResult = mc.hitResult;
         OverlaySelection selection = resolveScarecrowSelection(player, level, hitResult);
-        if (selection == null) {
+        boolean sprinkler = selection == null;
+        if (sprinkler) {
             selection = resolveSprinklerSelection(player, level, hitResult);
         }
         if (selection == null || selection.positions().isEmpty()) {
@@ -105,15 +112,17 @@ public class SprinklerOverlayRenderer {
         Vec3 cameraPos = event.getCamera().getPosition();
         poseStack.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
 
-        VertexConsumer consumer = mc.renderBuffers().bufferSource().getBuffer(OVERLAY_RENDER_TYPE);
+        RenderType layer = sprinkler ? SPRINKLER_OVERLAY : SCARECROW_OVERLAY;
+        VertexConsumer consumer = mc.renderBuffers().bufferSource().getBuffer(layer);
 
         for (BlockPos pos : selection.positions()) {
-            renderTexturedOverlay(poseStack, consumer, pos,
+            float height = sprinkler && level.getBlockState(pos).isCollisionShapeFullBlock(level, pos) ? 1.001f : 0.9385f;
+            renderTexturedOverlay(poseStack, consumer, pos, height,
                     selection.red(), selection.green(), selection.blue(), selection.alpha());
         }
 
         poseStack.popPose();
-        mc.renderBuffers().bufferSource().endBatch(OVERLAY_RENDER_TYPE);
+        mc.renderBuffers().bufferSource().endBatch(layer);
     }
 
     private static OverlaySelection resolveScarecrowSelection(Player player, Level level, HitResult hitResult) {
@@ -195,7 +204,7 @@ public class SprinklerOverlayRenderer {
                     if (!(state.getBlock() instanceof SprinklerBlock sprinkler)) {
                         continue;
                     }
-                    List<BlockPos> watered = SprinklerBlock.getWateredPositions(pos, sprinkler.getTier());
+                    List<BlockPos> watered = SprinklerBlock.getWateredPositions(pos, sprinkler.getTier(), state.getValue(SprinklerBlock.PRESSURE_NOZZLE));
                     for (BlockPos target : watered) {
                         overlayPositions.add(target.immutable());
                     }
@@ -219,9 +228,9 @@ public class SprinklerOverlayRenderer {
 
     @SuppressWarnings("null")
     private static void renderTexturedOverlay(PoseStack poseStack, VertexConsumer consumer, BlockPos pos,
-                                              int r, int g, int b, int a) {
+                                              float height, int r, int g, int b, int a) {
         float x = pos.getX();
-        float y = pos.getY() + 0.9385f;
+        float y = pos.getY() + height;
         float z = pos.getZ();
 
         float minU = 0.0f;

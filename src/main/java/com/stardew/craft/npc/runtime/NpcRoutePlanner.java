@@ -2,7 +2,11 @@ package com.stardew.craft.npc.runtime;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.stardew.craft.farm.FarmhouseUpgrades;
 import com.stardew.craft.api.v1.world.StardewMapSlots;
+import com.stardew.craft.interior.BathhouseWeightRoom;
+import com.stardew.craft.interior.PamHouse;
+import com.stardew.craft.npc.data.NpcRoutePoints;
 import com.stardew.craft.desert.DesertConstants;
 import com.stardew.craft.interior.InteriorRegionRegistry;
 import com.stardew.craft.interior.InteriorPortalRegistry;
@@ -37,6 +41,8 @@ final class NpcRoutePlanner {
     private static JsonObject routeProfiles;
     private static boolean portalTargetsInitialized = false;
 
+    static final String ROBIN_HOME_TRANSFER = "robin_farmhouse_transfer";
+
     private NpcRoutePlanner() {
     }
 
@@ -64,10 +70,38 @@ final class NpcRoutePlanner {
             return NpcRouteContext.invalid("", "missing_runtime_state", "", "");
         }
         if (state.activeScheduleKey().isBlank()) return NpcRouteContext.invalid("", "no_schedule", "", "");
+        if (npcPos != null && PamHouse.installed(level) && PamHouse.inFormerInterior(npcPos)) {
+            Vec3 oldExit = pointFromConfig("trailer_indoor_exit", null);
+            Vec3 outdoors = outdoorExitForLocation(level, "trailer");
+            if (oldExit != null && outdoors != null) {
+                var remaining = resolveRoute(level, npcId, state, BlockPos.containing(outdoors));
+                if (!remaining.ready()) return remaining;
+                var steps = new ArrayList<NpcRouteStep>();
+                steps.add(NpcRouteStep.walk("trailer_indoor_exit", oldExit));
+                steps.add(NpcRouteStep.warp("trailer_outdoor_door", outdoors));
+                steps.addAll(remaining.destinationSteps);
+                return NpcRouteContext.ready(remaining.canonicalLocation, steps);
+            }
+        }
         // A profile supplies the route, never permission to replace an explicit destination.
         var target = NpcScheduleRuntimeService.resolveWorldTarget(level, state, null);
         if (!state.namedPointId().isBlank() && target == null) {
             return NpcRouteContext.waitingForCoordinates(state.locationName(),"target_unavailable",state.namedPointId(),"");
+        }
+        if ("robin".equals(canonicalNpcId) && target != null && npcPos != null
+                && !npcPos.equals(BlockPos.containing(target.position()))
+                && (FarmhouseUpgrades.ROBIN_WORK_POINT.equals(state.namedPointId())
+                    || FarmhouseUpgrades.isRobinWorkCell(level, npcPos))) {
+            return NpcRouteContext.ready(canonicalLocation(state.locationName()), List.of(
+                    NpcRouteStep.warp(ROBIN_HOME_TRANSFER, target.position()),
+                    NpcRouteStep.walk(state.namedPointId(), target.position())));
+        }
+        if (npcPos != null && target != null) {
+            var home = com.stardew.craft.farm.SpouseResidence.of(level, canonicalNpcId);
+            if (home != null) {
+                var commute = FarmhouseCommute.route(level, state, npcPos, target, home);
+                if (commute != null) return commute;
+            }
         }
         // Already at the destination: arrival must not depend on a building's
         // entrance route. This also covers resident actors in unmapped interiors.
@@ -76,7 +110,24 @@ final class NpcRoutePlanner {
             return NpcRouteContext.ready(canonicalLocation(state.locationName()),
                     List.of(NpcRouteStep.walk(state.namedPointId(), target.position())));
         }
-        if (shouldPreferRemoteOutdoorGraphRoute(state, npcPos)) {
+        if (("gus".equals(canonicalNpcId) || ResortGuest.of(canonicalNpcId) != null) && npcPos != null && target != null && "island".equals(state.activeScheduleKey())) {
+            var route = LeoIslandRoute.resort(level, npcPos, state, target.position(), "town");
+            if (route != null) return route;
+        }
+        if ("leo".equals(canonicalNpcId) && npcPos != null && target != null && state.namedPointId().startsWith("leo_island_")) {
+            return LeoIslandRoute.toIsland(level, npcPos, state, target.position());
+        }
+        if (npcPos != null && target != null && DesertConstants.isInDesertRegion(npcPos)
+                && !target.indoorTarget() && DesertConstants.isInDesertRegion(BlockPos.containing(target.position()))) {
+            return NpcRouteContext.ready(canonicalLocation(state.locationName()),
+                    List.of(NpcRouteStep.walk(state.namedPointId(), target.position())));
+        }
+        if (BathhouseWeightRoom.inside(npcPos) && target != null
+                && "bathhouse_menslocker".equals(canonicalLocation(state.locationName()))) {
+            return NpcRouteContext.ready("bathhouse_menslocker",
+                    List.of(NpcRouteStep.walk(state.namedPointId(), target.position())));
+        }
+        if (BathhouseWeightRoom.inside(npcPos) || shouldPreferRemoteOutdoorGraphRoute(state, npcPos)) {
             NpcRouteContext graphRoute = resolveGraphRoute(level, canonicalNpcId, state, npcPos);
             if (graphRoute != null) {
                 return graphRoute;
@@ -126,6 +177,9 @@ final class NpcRoutePlanner {
     }
 
     static Vec3 outdoorExitForLocation(ServerLevel level,String location) {
+        if ("trailer".equals(canonicalLocation(location)) && PamHouse.installed(level)) {
+            return Vec3.atBottomCenterOf(PamHouse.STREET_EXIT);
+        }
         var anchor=anchorForLocation(location);
         if(anchor==null) return null;
         if(!anchor.outdoorDoorPoint().isBlank() && pointFromConfig(level,anchor.outdoorDoorPoint(),null)==null) return null;
@@ -198,7 +252,7 @@ final class NpcRoutePlanner {
         return "";
     }
 
-    private static String canonicalLocation(String location) {
+    static String canonicalLocation(String location) {
         if (location == null || location.isBlank()) {
             return "";
         }
@@ -233,6 +287,7 @@ final class NpcRoutePlanner {
     }
 
     static Vec3 pointFromConfig(ServerLevel level,String pointId,Vec3 defaultPoint) {
+        pointId = NpcRoutePoints.activeId(level, pointId);
         var registered=StardewMapSlots.resolveWorldAnchor(pointId);
         if(registered.isPresent()) {
             var anchor=registered.get();
@@ -242,9 +297,22 @@ final class NpcRoutePlanner {
         var point=com.stardew.craft.npc.data.NpcRoutePoints.get(pointId);
         if(point==null || !point.has("x") || !point.has("y") || !point.has("z")) return defaultPoint;
         if(level!=null && point.has("dimension") && !point.get("dimension").getAsString().equals(level.dimension().location().toString())) return null;
-        return NpcTargetSurface.resolve(level,routePointPosition(point,defaultPoint),
+        Vec3 position = routePointPosition(point,defaultPoint);
+        if (point.has("relative_to")) {
+            var origin = communityCenterOrigin(level);
+            if (origin == null) return null;
+            position = position.add(Vec3.atLowerCornerOf(origin));
+        }
+        return NpcTargetSurface.resolve(level,position,
                 point.has("use_ground_height") && point.get("use_ground_height").getAsBoolean(),
                 point.has("indoor") && point.get("indoor").getAsBoolean());
+    }
+
+    static BlockPos communityCenterOrigin(ServerLevel level) {
+        if (level == null) return null;
+        var owner = NpcScheduleRuntimeService.resolveScheduleContextPlayer(level);
+        var interiors = com.stardew.craft.interior.PlayerInteriorAllocator.get(level);
+        return owner != null && interiors.isCCPlaced(owner) ? interiors.getCCOrigin(owner) : null;
     }
 
     static Vec3 routePointPosition(JsonObject obj, Vec3 defaultPoint) {
@@ -277,18 +345,31 @@ final class NpcRoutePlanner {
         final String pointId;
         final Vec3 target;
 
-        private NpcRouteStep(RouteStepMode mode, String pointId, Vec3 target) {
+        final boolean passThrough;
+        final double speedMultiplier;
+
+        private NpcRouteStep(RouteStepMode mode, String pointId, Vec3 target, boolean passThrough, double speedMultiplier) {
+            this.passThrough = passThrough;
+            this.speedMultiplier = speedMultiplier;
             this.mode = mode;
             this.pointId = pointId;
             this.target = target;
         }
 
         static NpcRouteStep walk(String pointId, Vec3 target) {
-            return new NpcRouteStep(RouteStepMode.WALK, pointId, target);
+            return new NpcRouteStep(RouteStepMode.WALK, pointId, target, false, 1.0);
+        }
+
+        static NpcRouteStep via(String pointId, Vec3 target) {
+            return via(pointId, target, 1.0);
+        }
+
+        static NpcRouteStep via(String pointId, Vec3 target, double speedMultiplier) {
+            return new NpcRouteStep(RouteStepMode.WALK, pointId, target, true, speedMultiplier);
         }
 
         static NpcRouteStep warp(String pointId, Vec3 target) {
-            return new NpcRouteStep(RouteStepMode.WARP, pointId, target);
+            return new NpcRouteStep(RouteStepMode.WARP, pointId, target, false, 1.0);
         }
     }
 
@@ -401,6 +482,8 @@ final class NpcRoutePlanner {
 
             if ("warp".equals(mode)) {
                 destination.add(NpcRouteStep.warp(pointId, point));
+            } else if ("via".equals(mode)) {
+                destination.add(NpcRouteStep.via(pointId, point));
             } else {
                 destination.add(NpcRouteStep.walk(pointId, point));
             }
@@ -419,13 +502,11 @@ final class NpcRoutePlanner {
             var resolvedTarget=NpcScheduleRuntimeService.resolveWorldTarget(level,state,null);
             Vec3 scheduleNamedTarget=resolvedTarget==null?null:resolvedTarget.position();
             if (scheduleNamedTarget != null) {
-                // If the named point is outdoor but the profile route contains a WARP step,
-                // abandon the profile route entirely — the NPC would warp indoor and then
-                // try to A* walk to unreachable outdoor coordinates, causing infinite
-                // plan rebuilds.  Fall through to resolveGenericScheduleRoute() instead.
-                boolean routeHasWarp = destination.stream()
-                        .anyMatch(s -> s.mode == RouteStepMode.WARP);
-                if (routeHasWarp && !isPointIndoor(namedPointId)) {
+                // Outdoor schedule stops discard a building entrance route.
+                // A bus transfer between outdoor locations still belongs to the route.
+                boolean entersInterior = destination.stream()
+                        .anyMatch(s -> s.mode == RouteStepMode.WARP && isPointIndoor(s.pointId));
+                if (entersInterior && !isPointIndoor(namedPointId)) {
                     return null;
                 }
 
@@ -570,7 +651,8 @@ final class NpcRoutePlanner {
             && !"oasis".equals(destinationLocation);
     }
 
-    private static String outdoorSourceLocation(BlockPos npcPos) {
+    static String outdoorSourceLocation(BlockPos npcPos) {
+        if (BathhouseWeightRoom.inside(npcPos)) return "bathhouse_menslocker";
         if (npcPos != null && DesertConstants.isInDesertRegion(npcPos)) {
             return "desert";
         }
@@ -601,6 +683,7 @@ final class NpcRoutePlanner {
             return null;
         }
 
+        if (obj.has("relative_to")) return null;
         return routePointPosition(obj, Vec3.ZERO);
     }
 

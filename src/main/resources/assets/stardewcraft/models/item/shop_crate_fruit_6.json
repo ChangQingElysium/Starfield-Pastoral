@@ -1,6 +1,3 @@
 {
-    "parent":  "stardewcraft:decor/pierre_shop/3_6",
-    "textures":  {
-                     "particle":  "stardewcraft:block/deco/misc/pierres_shop/3_1"
-                 }
+  "parent": "stardewcraft:decor/pierre_shop/3_6"
 }

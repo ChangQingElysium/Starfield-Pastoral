@@ -1,0 +1,162 @@
+{
+  "legacy_id": "QiGemShop",
+  "entries": [
+    {
+      "item": "stardewcraft:junimo_chest",
+      "price": 30,
+      "stock": 1,
+      "purchase_stack": 2,
+      "available_when": [
+        {
+          "type": "stardewcraft:flag",
+          "data": {
+            "id": "gotFirstJunimoChest",
+            "present": false
+          }
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:junimo_chest",
+      "price": 15,
+      "available_when": [
+        {
+          "type": "stardewcraft:flag",
+          "data": {
+            "id": "gotFirstJunimoChest",
+            "present": true
+          }
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:horse_flute",
+      "price": 50
+    },
+    {
+      "item": "stardewcraft:pierres_missing_stocklist",
+      "price": 50,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:ginger_hopper",
+      "price": 10
+    },
+    {
+      "item": "stardewcraft:enricher",
+      "price": 20,
+      "purchase_stack": 4
+    },
+    {
+      "item": "stardewcraft:pressure_nozzle",
+      "price": 20,
+      "purchase_stack": 4
+    },
+    {
+      "item": "stardewcraft:deconstructor",
+      "price": 20
+    },
+    {
+      "item": "stardewcraft:key_to_the_town",
+      "price": 20,
+      "stock": 1,
+      "available_when": [
+        {
+          "type": "stardewcraft:flag",
+          "data": {
+            "id": "HasTownKey",
+            "present": false
+          }
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:galaxy_soul",
+      "price": 40
+    },
+    {
+      "item": "stardewcraft:mushroom_tree_seed",
+      "price": 5
+    },
+    {
+      "item": "stardewcraft:magic_bait",
+      "price": 5,
+      "purchase_stack": 20
+    },
+    {
+      "item": "stardewcraft:qi_seasoning",
+      "price": 10,
+      "purchase_stack": 10
+    },
+    {
+      "item": "stardewcraft:mr_qis_hat",
+      "price": 5
+    },
+    {
+      "item": "stardewcraft:aquatic_sanctuary",
+      "price": 20
+    },
+    {
+      "item": "recipe:stardewcraft:ginger_heavy_tapper",
+      "price": 20,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:mini_shipping_bin",
+      "price": 60
+    },
+    {
+      "item": "recipe:stardewcraft:hyper_speed_gro",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "recipe:stardewcraft:deluxe_fertilizer",
+      "price": 20,
+      "stock": 1
+    },
+    {
+      "item": "recipe:stardewcraft:ginger_hopper",
+      "price": 50,
+      "stock": 1
+    },
+    {
+      "item": "recipe:stardewcraft:magic_bait",
+      "price": 20,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:qi_gem",
+      "trade_item": "stardewcraft:golden_walnut",
+      "trade_item_count": 1,
+      "purchase_stack": 2
+    },
+    {
+      "item": "stardewcraft:exotic_double_bed",
+      "price": 50
+    },
+    {
+      "item": "recipe:stardewcraft:blue_grass_starter",
+      "price": 40,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:casino_firework_red",
+      "price": 1
+    },
+    {
+      "item": "stardewcraft:casino_firework_purple",
+      "price": 1
+    },
+    {
+      "item": "stardewcraft:casino_firework_green",
+      "price": 1
+    },
+    {
+      "item": "stardewcraft:golden_egg",
+      "price": 100,
+      "mail_flag": "Farm_Eternal"
+    }
+  ],
+  "accepted_sell_types": []
+}

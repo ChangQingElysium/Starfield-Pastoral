@@ -34,8 +34,8 @@ import com.stardew.craft.festival.FlowerDanceService;
 import com.stardew.craft.festival.LuauFestivalService;
 import com.stardew.craft.festival.SpiritEveFestivalService;
 import com.stardew.craft.festival.desert.DesertFestivalVendorService;
+import com.stardew.craft.festival.desert.DesertFestivalMineService;
 import com.stardew.craft.festival.desert.DesertFestivalSpecialInteractionService;
-import com.stardew.craft.festival.nightmarket.NightMarketWarperService;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.cosmetic.StardewHatItem;
 import com.stardew.craft.mastery.MasterySite;
@@ -112,6 +112,9 @@ public final class InteractionHintService {
             return Optional.empty();
         }
 
+        var dock = com.stardew.craft.gingerisland.WillyDockService.interactionHint(player, pos);
+        if (dock != null) return Optional.of(dock);
+
         Optional<MapInteractionService.ReadableTarget> readable =
                 MapInteractionService.findReadable(player, pos);
         if (readable.isPresent()) {
@@ -178,6 +181,9 @@ public final class InteractionHintService {
         }
 
         if (entity instanceof StardewNpcEntity npc) {
+            if ("pierre".equalsIgnoreCase(npc.getNpcId()) && LuauFestivalService.canOpenPierreFestivalShop(player)) {
+                return Optional.of(hint(StardewInteractionHintType.GRAB, entityIdentity(entity)));
+            }
             NpcInteractionService.InteractionHintProbe probe =
                     NpcInteractionService.probeInteractionHint(player, npc);
             if (!probe.visible()) {
@@ -284,12 +290,7 @@ public final class InteractionHintService {
                 tag.startsWith("sdv_portal_target:"))) {
             return true;
         }
-        if (entity.getTags().contains(
-                DesertFestivalSpecialInteractionService
-                        .WARPER_MARKER_TAG)
-                || entity.getTags().contains(
-                        NightMarketWarperService
-                                .INTERACTION_MARKER_TAG)) {
+        if (entity.getTags().contains(DesertFestivalSpecialInteractionService.WARPER_MARKER_TAG)) {
             return true;
         }
         if (!MasterySite.isMasteryDimension(player.level())) {
@@ -310,16 +311,24 @@ public final class InteractionHintService {
                     BlockPos pos,
                     BlockState state
             ) {
-        if (ShopInteractionBindings.canOpenBlock(player, pos)) {
+        if (state.is(ModBlocks.WITCH_POTION_TABLE.get())
+                && player.pick(player.blockInteractionRange(), 1, false) instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getBlockPos().equals(pos)
+                && com.stardew.craft.block.decor.WitchPotionTableBlock.inspection(state, hit) != null) {
+            return Optional.of(hint(StardewInteractionHintType.LOOK, blockIdentity(state)));
+        }
+        if (DesertFestivalMineService.hasUnreadExplanation(player, pos) || state.is(ModBlocks.DESERT_FISHING_BOARD.get())) {
+            return Optional.of(hint(StardewInteractionHintType.LOOK, blockIdentity(state)));
+        }
+        if (com.stardew.craft.shop.HatMouseShop.isWindow(player, pos) || ShopInteractionBindings.canOpenBlock(player, pos)) {
             return Optional.of(hint(
                     StardewInteractionHintType.GRAB,
                     blockIdentity(state)));
         }
         if (LuauFestivalService.canInteractWithSoup(player, pos)
-                || LuauFestivalService.canOpenPierreFestivalShop(player)
                 || SpiritEveFestivalService
                         .canOpenGoldenPumpkinChest(player, pos)
-                || DesertFestivalVendorService.canOpenAtPlayer(player)) {
+                || DesertFestivalVendorService.canOpenCounter(player, pos)) {
             return Optional.of(hint(
                     StardewInteractionHintType.GRAB,
                     blockIdentity(state)));
@@ -335,7 +344,7 @@ public final class InteractionHintService {
                     blockIdentity(state)));
         }
         Optional<SpecialOrderDropBoxAnchor> dropBox =
-                SpecialOrderDropBoxAnchor.at(pos);
+                SpecialOrderDropBoxAnchor.at(player.serverLevel(), pos);
         if (dropBox.isPresent()
                 && SpecialOrderDropBoxService.activeDropBoxIds(player)
                         .contains(dropBox.get().dropBoxId())) {

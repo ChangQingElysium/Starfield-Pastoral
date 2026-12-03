@@ -1,0 +1,215 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_3": "stardewcraft:block/cinema/marquee/lamp_3"
+  },
+  "elements": [
+    {
+      "name": "Rolled corner Right reel(1, 1)",
+      "from": [
+        4,
+        8.5,
+        5
+      ],
+      "to": [
+        18,
+        9.5,
+        11
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            14.5,
+            4.5,
+            14.6875,
+            4.53125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.71875,
+            4.5,
+            14.90625,
+            4.53125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.9375,
+            4.5,
+            15.375,
+            4.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.40625,
+            4.5,
+            15.84375,
+            4.6875
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          11,
+          9,
+          8
+        ]
+      }
+    },
+    {
+      "name": "Reel socket Right reel 1",
+      "from": [
+        5,
+        3,
+        3
+      ],
+      "to": [
+        9,
+        7,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.90625,
+            5.65625,
+            4.03125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            4.0625,
+            5.65625,
+            4.125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.15625,
+            5.65625,
+            4.21875,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            5.65625,
+            4.375,
+            5.71875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.40625,
+            5.65625,
+            4.53125,
+            5.71875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel lamp Right reel 1",
+      "from": [
+        6,
+        4,
+        2
+      ],
+      "to": [
+        9,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            5,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

@@ -1,53 +1,28 @@
 package com.stardew.craft.festival;
 
-import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.block.utility.WoodenChestBlock;
-import com.stardew.craft.blockentity.WoodenChestBlockEntity;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.minecart.MinecartStationEntity;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
-import com.stardew.craft.item.ModItems;
-import com.stardew.craft.menu.WoodenChestMenu;
-import com.stardew.craft.network.ItemPickupHudPacket;
-import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
+import com.stardew.craft.network.payload.DesertBusFadePayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
-import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -57,15 +32,11 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.actor;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.yaw;
 
 public final class SpiritEveFestivalService {
     public static final String FESTIVAL_ID = "fall27";
-    private static final String SHOP_ID = "Festival_SpiritsEve_Pierre";
     private static final String OVERLAY_ID = "Town-Halloween";
     private static final String MOVEMENT_OWNER = "spirit_eve";
     private static final String ACTOR_TAG = "stardewcraft_spirit_eve_actor";
@@ -73,50 +44,47 @@ public final class SpiritEveFestivalService {
     private static final String MONSTER_PERSISTENT_FLAG = "stardewcraft_spirit_eve_monster";
     private static final String TAG_PARTICIPATING = "stardewcraft_spirit_eve_participating";
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_spirit_eve_music_synced";
-    private static final String TAG_REWARD_CLAIM_YEAR = "stardewcraft_spirit_eve_reward_claim_year";
     private static final String QUESTION_CONTEXT_SHORTCUT = "spirit_eve_shortcut";
     private static final String SHORTCUT_MINECART_ID = "spirit_eve_shortcut";
     private static final String RETURN_MINECART_ID = "spirit_eve_return_display";
-    private static final int FESTIVAL_START_MINUTE = 22 * 60;
     private static final int SPAWN_RETRY_TICKS = 40;
     private static final int STATIC_VERIFY_TICKS = 20;
-    private static final int ROUTE_WAIT_TICKS = 60;
-    private static final int REWARD_SLOT = 13;
-    private static final int CHEST_BROWN_COLOR = 8;
-    private static final AABB VENUE_BOUNDS = inclusiveBox(new BlockPos(-36, 63, -77), new BlockPos(74, 71, 22));
+    private static final AABB VENUE_BOUNDS = inclusiveBox(new BlockPos(-36, 63, -77), new BlockPos(74, 85, 22));
     // Clear arrival space inside the shipped festival venue, independent of the approach direction.
-    private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(3.5D, 64.0D, -1.5D);
+    private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(-15.5D, 64.0D, -6.5D);
     private static final AABB ENTRY_EXIT_BOUNDS = inclusiveBox(new BlockPos(-39, 84, -70), new BlockPos(78, 64, 29)).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final AABB PIERRE_SHOP_BOUNDS = inclusiveBox(new BlockPos(2, 63, -16), new BlockPos(-1, 67, -19));
-    private static final BlockPos GOLDEN_PUMPKIN_CHEST_POS = new BlockPos(67, 66, -58);
-    private static final BlockPos SHORTCUT_MINECART_POS = new BlockPos(68, 66, -60);
-    private static final BlockPos RETURN_MINECART_POS = new BlockPos(3, 64, -5);
-    private static final Vec3 SHORTCUT_RETURN_TARGET = new Vec3(3.5D, 64.0D, -2.5D);
-    private static final Map<String, FestivalNpcActorRuntime.ActorDefinition> ACTORS = createActors();
-    private static final FestivalNpcActorRuntime NPC_ACTORS = new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
-        "Spirit's Eve",
-        MOVEMENT_OWNER,
-        ACTOR_TAG,
-        "spirit_eve_",
-        VENUE_BOUNDS,
-        STATIC_VERIFY_TICKS,
-        SPAWN_RETRY_TICKS,
-        FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
-        false,
-        ACTORS
-    ));
-    private static final List<MonsterSpawn> MONSTERS = List.of(
-        new MonsterSpawn(EntityType.ENDERMAN, point(-14, 64, -1, 'S')),
-        new MonsterSpawn(EntityType.SKELETON, point(-22, 64, -1, 'S')),
-        new MonsterSpawn(EntityType.SKELETON, point(-22, 64, 1, 'S'))
-    );
+    static boolean atPierreCounter(ServerPlayer player) {
+        int west = currentYear() % 2 == 0 ? -5 : -4;
+        int front = currentYear() % 2 == 0 ? -10 : -11;
+        return player.getX() >= west && player.getX() < west + 4
+                && player.getZ() >= front && player.getZ() < front + 2.5
+                && Math.abs(player.getY() - 64) < 1.5;
+    }
+
+    private static BlockPos shortcutPosition() {
+        return currentYear() % 2 == 0 ? new BlockPos(33, 66, -59) : new BlockPos(68, 66, -60);
+    }
+    private static final Vec3 SHORTCUT_RETURN_TARGET = new Vec3(3.5D, 64.0D, -11.5D);
+    private static int leoLayout;
+    private static boolean evenYear;
+    private static FestivalNpcActorRuntime actors = createRuntime(0);
+
+    private static FestivalNpcActorRuntime createRuntime(int layout) {
+        return new FestivalNpcActorRuntime(new FestivalNpcActorRuntime.Config(
+            "Spirit's Eve", MOVEMENT_OWNER, ACTOR_TAG, "spirit_eve_", VENUE_BOUNDS,
+            STATIC_VERIFY_TICKS, SPAWN_RETRY_TICKS, FestivalNpcActorRuntime.DEFAULT_ROTATE_TICKS,
+            false, SpiritEveActors.residents(evenYear, layout != 0)
+        ));
+    }
+
+    private record CartRide(long start, Vec3 origin) {}
+    private static final Map<UUID, CartRide> CART_RIDES = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(SpiritEveFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
 
-    private static Integer frozenMinute;
 
     private SpiritEveFestivalService() {
     }
@@ -128,9 +96,6 @@ public final class SpiritEveFestivalService {
         if (!isActiveSpiritEveDay() && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
             clearRuntimeState(level);
             return;
-        }
-        if (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID)) {
-            stopTimeFreeze();
         }
         syncParticipantMusic(level);
         ensureFestivalMonsters(level);
@@ -145,7 +110,7 @@ public final class SpiritEveFestivalService {
             return;
         }
         FestivalService.setDebugActiveFestival(FESTIVAL_ID);
-        startTimeFreeze(level);
+
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
@@ -170,7 +135,7 @@ public final class SpiritEveFestivalService {
             removeShortcutMinecarts(level);
         }
         clearFestivalState();
-        stopTimeFreeze();
+
     }
 
     public static void onMapOverlayApplied(ServerLevel level) {
@@ -194,47 +159,40 @@ public final class SpiritEveFestivalService {
         if (level == null) {
             return;
         }
-        NPC_ACTORS.requestDebugStart(level);
+        selectRoster(level);
+        actors.requestDebugStart(level);
         tickActors(level, true);
         ensureFestivalMonsters(level);
     }
 
     public static void restoreNpcs(ServerLevel level) {
-        NPC_ACTORS.restore(level);
+        actors.restore(level);
         removeFestivalMonsters(level);
     }
 
     public static String debugNpcStatus(ServerLevel level) {
         StringBuilder message = new StringBuilder("Spirit's Eve NPC actors: ")
-            .append(NPC_ACTORS.isActorsActive() ? "ACTIVE" : "INACTIVE")
-            .append(", definitions=").append(ACTORS.size());
+            .append(actors.isActorsActive() ? "ACTIVE" : "INACTIVE")
+            .append(", definitions=").append(actors.actorIds().size());
         if (level == null) {
             return message.append(", level=null").toString();
         }
         int monsterCount = level.getEntitiesOfClass(LivingEntity.class, VENUE_BOUNDS.inflate(8.0D), SpiritEveFestivalService::isFestivalMonster).size();
         message.append(", monsters=").append(monsterCount);
-        for (FestivalNpcActorRuntime.ActorDefinition definition : ACTORS.values()) {
-            StardewNpcEntity npc = NPC_ACTORS.findActorEntity(level, definition.npcId());
-            message.append("\n - ").append(definition.npcId())
+        for (String npcId : actors.actorIds().stream().sorted().toList()) {
+            StardewNpcEntity npc = actors.findActorEntity(level, npcId);
+            message.append("\n - ").append(npcId)
                 .append(": ").append(npc == null ? "missing" : fmt(npc.position()));
         }
         return message.toString();
     }
 
     public static boolean controlsNpc(String npcId) {
-        return NPC_ACTORS.controlsNpc(npcId);
+        return actors.controlsNpc(npcId);
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
-            return true;
-        }
-        return currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
@@ -246,12 +204,9 @@ public final class SpiritEveFestivalService {
             clearClientStateIfNeeded(player);
             return;
         }
-        boolean sessionParticipant = currentSession(level)
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
-        if (sessionParticipant || player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
+        if (isParticipant(player)) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
-            startTimeFreeze(level);
+
             syncFestivalMusic(player, FestivalMusicStatePayload.SPIRITS_EVE);
             player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
             return;
@@ -263,6 +218,7 @@ public final class SpiritEveFestivalService {
         if (player == null) {
             return;
         }
+        CART_RIDES.remove(player.getUUID());
         CONFIRM_STATE.clearPlayer(player.getUUID());
         LAST_OUTSIDE_ENTRY.remove(player.getUUID());
         LAST_INSIDE_ENTRY.remove(player.getUUID());
@@ -274,22 +230,11 @@ public final class SpiritEveFestivalService {
     public static void markFestivalDialogueSeen(ServerPlayer player, String npcId) {
     }
 
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.EXIT),
-            SpiritEveFestivalService::isParticipant,
-            SpiritEveFestivalService::isActiveSpiritEveDay
-        );
-    }
-
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
         if (player == null || action == null) {
             return;
         }
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
-            CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.ENTER);
             if (confirmed) {
                 enterFestival(player);
             } else {
@@ -300,7 +245,7 @@ public final class SpiritEveFestivalService {
         if (action != OpenFestivalConfirmPayload.Action.EXIT) {
             return;
         }
-        CONFIRM_STATE.closeDialog(player, OpenFestivalConfirmPayload.Action.EXIT);
+
         if (!isParticipant(player)) {
             return;
         }
@@ -318,45 +263,23 @@ public final class SpiritEveFestivalService {
             return null;
         }
         String canonicalId = canonical(npcId);
-        if (!NPC_ACTORS.actorIds().contains(canonicalId)) {
+        if (!actors.actorIds().contains(canonicalId)) {
             return null;
         }
-        return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, canonicalId, 2);
+        return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, canonicalId,
+            currentYear());
     }
 
     public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || !PIERRE_SHOP_BOUNDS.contains(player.position())) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            return false;
-        }
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            PlayerStardewDataAPI.getMoney(player),
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
-        return true;
+        return ActiveFestivalShop.SPIRITS.open(player);
     }
 
     public static boolean tryOpenGoldenPumpkinChest(ServerPlayer player, BlockPos pos) {
-        if (!canOpenGoldenPumpkinChest(player, pos)) {
-            return false;
-        }
-        ensureRewardProps(player.serverLevel());
-        openGoldenPumpkinChest(player);
-        return true;
+        return SpiritEveMazeChest.open(player, pos);
     }
 
     public static boolean canOpenGoldenPumpkinChest(ServerPlayer player, BlockPos pos) {
-        return player != null
-            && GOLDEN_PUMPKIN_CHEST_POS.equals(pos)
-            && isParticipant(player);
+        return SpiritEveMazeChest.canOpen(player, pos);
     }
 
     public static boolean tryUseShortcutMinecart(ServerPlayer player, MinecartStationEntity minecart) {
@@ -384,50 +307,40 @@ public final class SpiritEveFestivalService {
         if (!QUESTION_CONTEXT_SHORTCUT.equals(context) || player == null || !isParticipant(player)) {
             return;
         }
-        if (!"yes".equals(choiceId)) {
+        if (!"yes".equals(choiceId) || !player.blockPosition().closerThan(shortcutPosition(), 6.0D)) {
             return;
         }
         player.closeContainer();
         player.stopUsingItem();
+        CART_RIDES.putIfAbsent(player.getUUID(), new CartRide(player.serverLevel().getGameTime(), player.position()));
+    }
+
+    private static void tickCartRide(ServerPlayer player, CartRide ride) {
+        long elapsed = player.serverLevel().getGameTime() - ride.start();
+        if (!isParticipant(player) || !player.isAlive()) {
+            CART_RIDES.remove(player.getUUID());
+            PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)1, 1));
+            return;
+        }
+        if (elapsed < 40) {
+            player.setDeltaMovement(Vec3.ZERO);
+            if (player.position().distanceToSqr(ride.origin()) > .015) {
+                player.connection.teleport(ride.origin().x,ride.origin().y,ride.origin().z,player.getYRot(),player.getXRot());
+            }
+            if (elapsed == 30) PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)0, 10));
+            return;
+        }
+        CART_RIDES.remove(player.getUUID());
         player.playNotifySound(ModSounds.STAIRS_DOWN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-        ModTeleport.to(
-            player,
-            player.serverLevel(),
-            SHORTCUT_RETURN_TARGET.x,
-            SHORTCUT_RETURN_TARGET.y,
-            SHORTCUT_RETURN_TARGET.z,
-            yaw('S'),
-            0.0F
-        );
+        ModTeleport.to(player, player.serverLevel(), SHORTCUT_RETURN_TARGET.x, SHORTCUT_RETURN_TARGET.y,
+                SHORTCUT_RETURN_TARGET.z, yaw('S'), 0);
         player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0.0F;
+        player.fallDistance = 0;
+        PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)1, 10));
     }
 
     public static boolean isMainEventActive() {
         return false;
-    }
-
-    public static boolean isTimeFreezeActive() {
-        if (frozenMinute == null) {
-            return false;
-        }
-        var server = ServerLifecycleHooks.getCurrentServer();
-        ServerLevel stardewLevel = server == null ? null : server.getLevel(ModDimensions.STARDEW_VALLEY);
-        return stardewLevel != null
-            && (hasCurrentSessionParticipant(stardewLevel) || FestivalService.isDebugActiveFestival(FESTIVAL_ID));
-    }
-
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        long currentVirtual = timeManager.getVirtualDayTime();
-        if (frozenMinute == null || (!hasCurrentSessionParticipant(level) && !FestivalService.isDebugActiveFestival(FESTIVAL_ID))) {
-            return currentVirtual;
-        }
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long target = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(frozenMinute);
-        if (currentVirtual != target) {
-            timeManager.setVirtualDayTime(target);
-        }
-        return target;
     }
 
     public static String debugStatus(ServerLevel level) {
@@ -438,13 +351,19 @@ public final class SpiritEveFestivalService {
         boolean overlayApplied = level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID);
         return "Spirit's Eve: participants=" + participants
             + ", musicSynced=" + musicSynced
-            + ", npcActors=" + (NPC_ACTORS.isActorsActive() ? "active" : "inactive")
+            + ", npcActors=" + (actors.isActorsActive() ? "active" : "inactive")
             + ", overlayApplied=" + overlayApplied
-            + ", timeFreeze=" + isTimeFreezeActive()
-            + ", overlayBounds=(-36,63,-77)..(74,71,22)"
-            + ", pierreShopBounds=(-1,63,-19)..(2,67,-16)"
+            + ", timeFreeze=" + FestivalService.isVenueClockPaused(FESTIVAL_ID)
+            + ", overlayBounds=(-36,63,-77)..(74,85,22)"
             + ", entryExitBounds=(-39,64,-70)..(78,84,29)"
-            + ", yearVariant=year2";
+            + ", year=" + currentYear();
+    }
+
+    /** Town events must also wait while the evening map is still being applied. */
+    public static boolean ownsTownArrival() {
+        return FestivalService.isDebugActiveFestival(FESTIVAL_ID)
+            || FestivalService.getActiveFestivalToday().filter(definition ->
+                FESTIVAL_ID.equals(definition.id()) && FestivalService.currentTimeOfDay() >= definition.startTime()).isPresent();
     }
 
     private static boolean isActiveSpiritEveDay() {
@@ -473,18 +392,8 @@ public final class SpiritEveFestivalService {
                 && session.phase() != FestivalSessionPhase.CLOSED);
     }
 
-    private static void startTimeFreeze(ServerLevel level) {
-        if (frozenMinute == null) {
-            frozenMinute = FESTIVAL_START_MINUTE;
-        }
-    }
-
-    private static void stopTimeFreeze() {
-        frozenMinute = null;
-    }
-
     private static void clearRuntimeState(ServerLevel level) {
-        stopTimeFreeze();
+
         for (ServerPlayer player : level.players()) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             clearClientStateIfNeeded(player);
@@ -526,8 +435,23 @@ public final class SpiritEveFestivalService {
     }
 
     private static void tickActors(ServerLevel level, boolean activeRequested) {
-        NPC_ACTORS.tick(level, activeRequested);
+        if (activeRequested) {
+            selectRoster(level);
+        }
+        actors.tick(level, activeRequested);
     }
+
+    private static void selectRoster(ServerLevel level) {
+        boolean nextEvenYear = currentYear() % 2 == 0;
+        int layout = level != null && LeoMainlandArrival.hasMovedIn(level) ? (nextEvenYear ? 2 : 1) : 0;
+        if (layout != leoLayout || nextEvenYear != evenYear) {
+            actors.restore(level);
+            evenYear = nextEvenYear;
+            actors = createRuntime(layout);
+            leoLayout = layout;
+        }
+    }
+
 
     private static void ensureFestivalMonsters(ServerLevel level) {
         if (level == null || level.dimension() != ModDimensions.STARDEW_VALLEY) {
@@ -535,59 +459,65 @@ public final class SpiritEveFestivalService {
         }
         boolean activeRequested = (isActiveSpiritEveDay() && hasCurrentSessionParticipant(level))
             || FestivalService.isDebugActiveFestival(FESTIVAL_ID)
-            || NPC_ACTORS.isDebugRequested();
+            || actors.isDebugRequested();
         if (!activeRequested) {
             removeFestivalMonsters(level);
             return;
         }
-        for (int i = 0; i < MONSTERS.size(); i++) {
-            MonsterSpawn spawn = MONSTERS.get(i);
-            if (hasFestivalMonster(level, spawn, i)) {
-                continue;
-            }
-            level.getChunkAt(BlockPos.containing(spawn.point().position()));
-            Mob mob = spawn.type().create(level);
+        var exhibits = SpiritEveActors.exhibits(currentYear() % 2 == 0);
+        var existing = level.getEntitiesOfClass(Mob.class, VENUE_BOUNDS, SpiritEveFestivalService::isFestivalMonster);
+        for (int index = 0; index < exhibits.size(); index++) {
+            var exhibit = exhibits.get(index);
+            String tag = monsterSpawnTag(index);
+            Mob mob = existing.stream().filter(m -> m.getTags().contains(tag) && m.getType() == exhibit.type().get())
+                    .findFirst().orElse(null);
             if (mob == null) {
-                continue;
+                var start = exhibit.path().getFirst();
+                level.getChunkAt(BlockPos.containing(start.position()));
+                mob = exhibit.type().get().create(level);
+                if (mob == null) continue;
+                mob.addTag(MONSTER_TAG);
+                mob.addTag(ACTOR_TAG);
+                mob.addTag(tag);
+                mob.getPersistentData().putBoolean(MONSTER_PERSISTENT_FLAG, true);
+                mob.setNoAi(true);
+                mob.setInvulnerable(true);
+                mob.setPersistenceRequired();
+                mob.setSilent(true);
+                mob.setCanPickUpLoot(false);
+                mob.moveTo(start.position().x, start.position().y, start.position().z, start.yaw(), 0);
+                if (!level.addFreshEntity(mob)) continue;
             }
-            configureFestivalMonster(mob, spawn, i);
-            if (level.addFreshEntity(mob)) {
-                continue;
+            // Both the world-tick and an overlay-apply notification can reach this method.
+            var data = mob.getPersistentData();
+            long now = level.getGameTime();
+            if (data.getLong("ExhibitLastTick") == now) continue;
+            data.putLong("ExhibitLastTick", now);
+            int step = Math.floorMod(data.getInt("ExhibitStep"), exhibit.path().size());
+            var point = exhibit.path().get(step);
+            mob.setYRot(point.yaw());
+            mob.setYHeadRot(point.yaw());
+            mob.setYBodyRot(point.yaw());
+            var delta = point.position().subtract(mob.position()).multiply(1, 0, 1);
+            if (delta.lengthSqr() > 0.0001) {
+                mob.move(net.minecraft.world.entity.MoverType.SELF, delta.scale(Math.min(1, 0.075 / delta.length())));
+            } else if (data.getInt("ExhibitPause") >= point.pauseTicks()) {
+                data.putInt("ExhibitStep", (step + 1) % exhibit.path().size());
+                data.putInt("ExhibitPause", 0);
+            } else {
+                data.putInt("ExhibitPause", data.getInt("ExhibitPause") + 1);
             }
-            mob.discard();
         }
-    }
-
-    private static boolean hasFestivalMonster(ServerLevel level, MonsterSpawn spawn, int index) {
-        String spawnTag = monsterSpawnTag(index);
-        AABB box = new AABB(BlockPos.containing(spawn.point().position())).inflate(1.5D, 2.0D, 1.5D);
-        return !level.getEntitiesOfClass(Mob.class, box, mob ->
-            mob.isAlive() && mob.getType() == spawn.type() && mob.getTags().contains(MONSTER_TAG) && mob.getTags().contains(spawnTag)
-        ).isEmpty();
-    }
-
-    private static void configureFestivalMonster(Mob mob, MonsterSpawn spawn, int index) {
-        FestivalNpcActorRuntime.Waypoint point = spawn.point();
-        mob.addTag(MONSTER_TAG);
-        mob.addTag(ACTOR_TAG);
-        mob.addTag(monsterSpawnTag(index));
-        mob.getPersistentData().putBoolean(MONSTER_PERSISTENT_FLAG, true);
-        mob.setNoAi(true);
-        mob.setInvulnerable(true);
-        mob.setPersistenceRequired();
-        mob.setSilent(true);
-        mob.setCanPickUpLoot(false);
-        if (mob instanceof Skeleton) {
-            mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        for (Mob old : existing) {
+            boolean valid = false;
+            for (int i = 0; i < exhibits.size(); i++) {
+                if (old.getTags().contains(monsterSpawnTag(i)) && old.getType() == exhibits.get(i).type().get()) {
+                    valid = true;
+                    break;
+                }
+            }
+            if (!valid) old.discard();
         }
-        if (mob instanceof EnderMan enderMan) {
-            enderMan.setCarriedBlock(null);
-        }
-        mob.moveTo(point.position().x, point.position().y, point.position().z, point.yaw(), 0.0F);
-        mob.setYHeadRot(point.yaw());
-        mob.setYBodyRot(point.yaw());
-        mob.setDeltaMovement(Vec3.ZERO);
-        mob.hasImpulse = false;
     }
 
     private static void removeFestivalMonsters(ServerLevel level) {
@@ -613,30 +543,12 @@ public final class SpiritEveFestivalService {
         }
         boolean activeRequested = (isActiveSpiritEveDay() && hasCurrentSessionParticipant(level))
             || FestivalService.isDebugActiveFestival(FESTIVAL_ID)
-            || NPC_ACTORS.isDebugRequested();
+            || actors.isDebugRequested();
         if (!activeRequested) {
             removeShortcutMinecarts(level);
             return;
         }
-        ensureRewardChest(level);
-        ensureShortcutMinecart(level, SHORTCUT_MINECART_POS, SHORTCUT_MINECART_ID);
-        ensureShortcutMinecart(level, RETURN_MINECART_POS, RETURN_MINECART_ID);
-    }
-
-    private static void ensureRewardChest(ServerLevel level) {
-        level.getChunkAt(GOLDEN_PUMPKIN_CHEST_POS);
-        BlockState state = level.getBlockState(GOLDEN_PUMPKIN_CHEST_POS);
-        if (!state.is(ModBlocks.WOODEN_CHEST.get())) {
-            state = ModBlocks.WOODEN_CHEST.get().defaultBlockState()
-                .setValue(WoodenChestBlock.FACING, Direction.NORTH)
-                .setValue(WoodenChestBlock.OPEN, false);
-            level.setBlock(GOLDEN_PUMPKIN_CHEST_POS, state, 3);
-        } else if (state.hasProperty(WoodenChestBlock.OPEN) && state.getValue(WoodenChestBlock.OPEN)) {
-            level.setBlock(GOLDEN_PUMPKIN_CHEST_POS, state.setValue(WoodenChestBlock.OPEN, false), 3);
-        }
-        if (level.getBlockEntity(GOLDEN_PUMPKIN_CHEST_POS) instanceof WoodenChestBlockEntity chest) {
-            chest.setColorSelection(CHEST_BROWN_COLOR);
-        }
+        ensureShortcutMinecart(level, shortcutPosition(), SHORTCUT_MINECART_ID);
     }
 
     private static void ensureShortcutMinecart(ServerLevel level, BlockPos pos, String stationId) {
@@ -670,41 +582,7 @@ public final class SpiritEveFestivalService {
             .forEach(MinecartStationEntity::discard);
     }
 
-    private static void openGoldenPumpkinChest(ServerPlayer player) {
-        RewardChestContainer container = new RewardChestContainer(claimedSpiritEveRewardThisYear(player), createSpiritEveRewardStack());
-        player.openMenu(new MenuProvider() {
-            @Override
-            public Component getDisplayName() {
-                return Component.translatable("container.stardew_craft.wooden_chest");
-            }
-
-            @Override
-            public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player openingPlayer) {
-                return new WoodenChestMenu(containerId, playerInventory, container, null, CHEST_BROWN_COLOR, true);
-            }
-        });
-    }
-
-    private static boolean claimedSpiritEveRewardThisYear(ServerPlayer player) {
-        return claimedSpiritEveRewardForYear(player, currentYear());
-    }
-
-    private static boolean claimedSpiritEveRewardForYear(ServerPlayer player, int year) {
-        return player != null && player.getPersistentData().getInt(TAG_REWARD_CLAIM_YEAR) == year;
-    }
-
-    private static void markSpiritEveRewardClaimed(ServerPlayer player, int year) {
-        player.getPersistentData().putInt(TAG_REWARD_CLAIM_YEAR, year);
-    }
-
-    private static ItemStack createSpiritEveRewardStack() {
-        if (currentYear() % 2 == 0) {
-            return new ItemStack(ModItems.PRIZE_TICKET.get());
-        }
-        return new ItemStack(ModItems.GOLDEN_PUMPKIN.get());
-    }
-
-    private static int currentYear() {
+    static int currentYear() {
         StardewTimeManager time = StardewTimeManager.get();
         return time == null ? 1 : time.getCurrentYear();
     }
@@ -741,7 +619,7 @@ public final class SpiritEveFestivalService {
             player.displayClientMessage(Component.translatable("message.stardewcraft.festival.spirit_eve.unavailable"), true);
             return;
         }
-        startTimeFreeze(player.serverLevel());
+
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
         syncFestivalMusic(player, FestivalMusicStatePayload.SPIRITS_EVE);
@@ -760,21 +638,24 @@ public final class SpiritEveFestivalService {
         if (player == null || player.isSpectator() || player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
             return;
         }
-        boolean insideEntry = ENTRY_EXIT_BOUNDS.contains(player.position());
-        if (insideEntry) {
-            LAST_INSIDE_ENTRY.put(player.getUUID(), player.position());
-        } else {
-            LAST_OUTSIDE_ENTRY.put(player.getUUID(), player.position());
+        var ride = CART_RIDES.get(player.getUUID());
+        if (ride != null) {
+            tickCartRide(player, ride);
+            return;
         }
-
+        boolean inside = isInsideVenue(player.position(), currentYear());
         if (isParticipant(player)) {
-            if (!insideEntry) {
-                promptExit(player);
+            if (!inside) {
+                moveToLastInsideEntry(level, player);
+                if (!EXIT_VOTES.contains(player.getUUID())) promptExit(player);
+            } else if (player.onGround()) {
+                LAST_INSIDE_ENTRY.put(player.getUUID(), player.position());
             }
             return;
         }
 
-        if (!insideEntry) {
+        if (!inside) {
+            LAST_OUTSIDE_ENTRY.put(player.getUUID(), player.position());
             return;
         }
         if (!FestivalService.isActiveFestivalEntryOpen(level, FESTIVAL_ID)) {
@@ -787,16 +668,18 @@ public final class SpiritEveFestivalService {
     }
 
     private static void promptEnter(ServerPlayer player) {
-        CONFIRM_STATE.prompt(player, OpenFestivalConfirmPayload.Action.ENTER);
+        // Each entry attempt moves the player outside. Re-crossing must recover a
+        // question displaced by another screen, even if its old reply never arrived.
+        CONFIRM_STATE.reprompt(player, OpenFestivalConfirmPayload.Action.ENTER);
     }
 
     private static void promptExit(ServerPlayer player) {
         CONFIRM_STATE.prompt(player, OpenFestivalConfirmPayload.Action.EXIT);
     }
 
-    private static void moveToLastOutsideEntry(ServerLevel level, ServerPlayer player) {
+    static void moveToLastOutsideEntry(ServerLevel level, ServerPlayer player) {
         Vec3 target = LAST_OUTSIDE_ENTRY.get(player.getUUID());
-        if (isInsideEntryBounds(target) || target == null) {
+        if (target == null || isInsideVenue(target, currentYear())) {
             target = pushOutsideEntry(player.position());
         }
         target = FestivalBoundaryReturn.findSafeOutside(player, ENTRY_EXIT_BOUNDS, target);
@@ -808,9 +691,7 @@ public final class SpiritEveFestivalService {
 
     private static void moveToLastInsideEntry(ServerLevel level, ServerPlayer player) {
         Vec3 target = LAST_INSIDE_ENTRY.get(player.getUUID());
-        if (!isInsideEntryBounds(target)) {
-            target = pushInsideEntry(player.position());
-        }
+        if (target == null && isInsideVenue(player.position(), currentYear())) target = player.position();
         target = safeInsideEntryTarget(player, target);
         ModTeleport.to(player, level, target.x, target.y, target.z, player.getYRot(), player.getXRot());
         player.setDeltaMovement(Vec3.ZERO);
@@ -822,18 +703,49 @@ public final class SpiritEveFestivalService {
         return FestivalBoundaryReturn.pushOutside(ENTRY_EXIT_BOUNDS, current);
     }
 
-    private static Vec3 pushInsideEntry(Vec3 current) {
-        return FestivalBoundaryReturn.pushInside(ENTRY_EXIT_BOUNDS, current);
-    }
-
     private static Vec3 safeInsideEntryTarget(ServerPlayer player, Vec3 preferred) {
-        Vec3 fallback = SAFE_ENTRY_RETURN;
-        Vec3 target = FestivalBoundaryReturn.findSafeInside(player, ENTRY_EXIT_BOUNDS, preferred, fallback);
-        return target != null ? target : fallback;
+        int year = currentYear();
+        Vec3 target = FestivalBoundaryReturn.findSafeInside(player, ENTRY_EXIT_BOUNDS,
+            isInsideVenue(preferred, year) ? preferred : SAFE_ENTRY_RETURN, SAFE_ENTRY_RETURN);
+        return isInsideVenue(target, year) ? target : SAFE_ENTRY_RETURN;
     }
 
-    private static boolean isInsideEntryBounds(Vec3 position) {
-        return position != null && ENTRY_EXIT_BOUNDS.contains(position);
+    static boolean isInsideVenue(Vec3 position, int year) {
+        if (position == null || position.y < 63 || position.y >= 69) return false;
+        BlockPos cell = BlockPos.containing(position);
+        int x = cell.getX();
+        int z = cell.getZ();
+        // Match the shared plaza perimeter and the open west entrance.
+        if (z >= -11) {
+            if (z < -7) return x >= -39 && x <= 36;
+            if (z < 1) return x >= -36 && x <= 36;
+            if (z < 9) return x >= -36 && x <= 14;
+            if (z < 19) return x >= -33 && x <= 14;
+            return z <= 22 && x >= -7 && x <= 14;
+        }
+        if (z >= -15) return x >= -13 && x <= 5;
+        if (z >= -29) return x >= -9 && x <= 6;
+        if (year % 2 == 0) {
+            // The even route follows the shaped park and the north-east prize nook.
+            if (z >= -31) return x >= -9 && x <= -6;
+            if (z >= -33) return x >= -9 && x <= -6 || x >= 13 && x <= 37;
+            if (z >= -35) return x >= -18 && x <= 37;
+            if (z >= -51) return x >= (z >= -39 ? -18 : -24) && x <= 37;
+            if (z == -52) return x >= -24 && x <= 37;
+            if (z >= -60) return x >= -24 && (x <= 18 || x >= 31 && x <= 37);
+            return z >= -65 && x >= -18 && x <= 18;
+        }
+        // The odd route keeps the original west maze and its long east minecart approach.
+        if (x >= 42) {
+            if (z >= -46 && z <= -42) return x <= 73;
+            return x >= 65 && x <= 73 && z >= -61 && z < -46;
+        }
+        if (z >= -32) return x >= -9 && x <= 1;
+        if (z == -33) return x >= -9 && x <= 22;
+        if (z >= -41) return x >= -18 && x <= 38;
+        if (z >= -54) return x >= -24 && x <= 41;
+        if (z >= -57) return x >= -24 && x <= 18;
+        return z >= -65 && x >= -18 && x <= 18;
     }
 
     private static Component blockedEntryMessage(ServerLevel level) {
@@ -858,7 +770,11 @@ public final class SpiritEveFestivalService {
     private static void checkExitVote(ServerLevel level) {
         List<ServerPlayer> voters = onlineExitVoteParticipants(level);
         int voteCount = exitVoteCount(voters);
-        if (voters.isEmpty() || voteCount >= voters.size()) {
+        if (voters.isEmpty()) {
+            CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.EXIT);
+            return;
+        }
+        if (voteCount >= voters.size()) {
             finishFestival(level);
             return;
         }
@@ -873,11 +789,15 @@ public final class SpiritEveFestivalService {
 
     private static void finishFestival(ServerLevel level) {
         List<ServerPlayer> participants = onlineParticipants(level);
+
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
             participant.getPersistentData().putBoolean(TAG_PARTICIPATING, false);
             participant.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, false);
             syncFestivalMusic(participant, FestivalMusicStatePayload.RELEASE);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         clearFestivalState();
         if (level != null) {
@@ -886,16 +806,9 @@ public final class SpiritEveFestivalService {
             removeShortcutMinecarts(level);
             FestivalService.endFestival(level, FESTIVAL_ID);
         }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            player.displayClientMessage(Component.translatable("stardewcraft.warp.farm.unavailable"), true);
-            return;
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
         }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     private static List<ServerPlayer> onlineParticipants(ServerLevel level) {
@@ -929,11 +842,12 @@ public final class SpiritEveFestivalService {
     }
 
     private static void clearFestivalState() {
+        CART_RIDES.clear();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
         CONFIRM_STATE.clearAll();
-        stopTimeFreeze();
-        NPC_ACTORS.setDebugRequested(false);
+
+        actors.setDebugRequested(false);
     }
 
     private static String canonical(String npcId) {
@@ -955,110 +869,6 @@ public final class SpiritEveFestivalService {
         int maxY = Math.max(first.getY(), second.getY());
         int maxZ = Math.max(first.getZ(), second.getZ());
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
-    }
-
-    private static FestivalNpcActorRuntime.ActorDefinition route(String npcId, FestivalNpcActorRuntime.Waypoint... points) {
-        return FestivalNpcActorRuntime.route(npcId, true, ROUTE_WAIT_TICKS, points);
-    }
-
-    private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors() {
-        List<FestivalNpcActorRuntime.ActorDefinition> definitions = new ArrayList<>();
-        definitions.add(actor("pierre", point(1, 64, -21, 'S')));
-        definitions.add(actor("lewis", point(-3, 64, -15, 'S')));
-        definitions.add(actor("marnie", point(-2, 64, -13, 'W')));
-        definitions.add(actor("clint", point(10, 64, -4, 'S')));
-        definitions.add(actor("willy", point(12, 64, -2, 'N')));
-        definitions.add(actor("evelyn", point(23, 64, -4, 'S')));
-        definitions.add(actor("george", point(24, 64, -2, 'N')));
-        definitions.add(actor("caroline", point(9, 64, 2, 'W')));
-        definitions.add(actor("jodi", point(7, 64, 5, 'N')));
-        definitions.add(actor("marlon", point(-4, 64, 1, 'S')));
-        definitions.add(actor("elliott", point(-18, 64, -1, 'E')));
-        definitions.add(route("abigail", point(-10, 64, 1, 'W'), point(-13, 64, 4, 'W')));
-        definitions.add(actor("demetrius", point(-3, 64, 14, 'E')));
-        definitions.add(actor("robin", point(-1, 64, 16, 'N')));
-        definitions.add(actor("maru", point(2, 64, 13, 'W')));
-        definitions.add(actor("pam", point(6, 64, 14, 'N')));
-        definitions.add(actor("gus", point(9, 64, 12, 'S')));
-        definitions.add(actor("shane", point(-13, 66, -38, 'E')));
-        definitions.add(actor("jas", point(-12, 66, -38, 'W')));
-        definitions.add(actor("emily", point(-14, 66, -52, 'S')));
-        definitions.add(actor("sebastian", point(-10, 66, -64, 'S')));
-        definitions.add(actor("alex", point(12, 66, -58, 'S')));
-        definitions.add(actor("haley", point(14, 66, -53, 'S')));
-        definitions.add(actor("harvey", point(13, 66, -39, 'W')));
-        definitions.add(actor("vincent", point(22, 66, -35, 'S')));
-        definitions.add(actor("sam", point(26, 66, -35, 'N')));
-
-        return actorMap(definitions);
-    }
-
-    private record MonsterSpawn(EntityType<? extends Mob> type, FestivalNpcActorRuntime.Waypoint point) {
-    }
-
-    private static final class RewardChestContainer extends SimpleContainer {
-        private final int year;
-        private final boolean initiallyClaimed;
-        private final ItemStack rewardStack;
-        private boolean stopped;
-
-        private RewardChestContainer(boolean claimed, ItemStack rewardStack) {
-            super(27);
-            this.year = currentYear();
-            this.initiallyClaimed = claimed;
-            this.rewardStack = rewardStack.copy();
-            if (!claimed) {
-                setItem(REWARD_SLOT, this.rewardStack.copy());
-            }
-        }
-
-        @Override
-        public void stopOpen(Player player) {
-            super.stopOpen(player);
-            if (stopped || !(player instanceof ServerPlayer serverPlayer)) {
-                return;
-            }
-            stopped = true;
-            boolean rewardLeft = containsRewardItem();
-            if (!initiallyClaimed && !rewardLeft && !claimedSpiritEveRewardForYear(serverPlayer, year)) {
-                markSpiritEveRewardClaimed(serverPlayer, year);
-                serverPlayer.playNotifySound(ModSounds.REWARD.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-                ItemPickupHudPacket.sendTo(serverPlayer, rewardStack, rewardStack.getCount(), rewardStack.is(ModItems.GOLDEN_PUMPKIN.get()));
-                ObjectDialogueService.show(serverPlayer, Component.translatable(
-                    "stardewcraft.festival.spirit_eve.reward_received",
-                    rewardStack.getHoverName(),
-                    rewardStack.getCount()
-                ));
-            }
-            returnNonRewardItems(serverPlayer, !initiallyClaimed);
-            clearContent();
-        }
-
-        private boolean containsRewardItem() {
-            for (int i = 0; i < getContainerSize(); i++) {
-                ItemStack stack = getItem(i);
-                if (!stack.isEmpty() && stack.is(rewardStack.getItem())) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private void returnNonRewardItems(ServerPlayer player, boolean skipRewardItem) {
-            for (int i = 0; i < getContainerSize(); i++) {
-                ItemStack stack = getItem(i);
-                if (stack.isEmpty()) {
-                    continue;
-                }
-                if (skipRewardItem && stack.is(rewardStack.getItem())) {
-                    continue;
-                }
-                ItemStack copy = stack.copy();
-                if (!player.getInventory().add(copy)) {
-                    player.drop(copy, false);
-                }
-            }
-        }
     }
 
 }

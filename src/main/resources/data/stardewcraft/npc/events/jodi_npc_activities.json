@@ -1,0 +1,70 @@
+{
+  "event_id": "jodi:npc_activities",
+  "activities": {
+    "dishes": {
+      "actors": [
+        "jodi"
+      ],
+      "aliases": [
+        "jodi_dishes"
+      ],
+      "bind_asset_name": false,
+      "asset": "jodi_action_library",
+      "play_clip": "animation.jodi.dishes",
+      "enter_ticks": 8,
+      "exit_ticks": 8,
+      "support": "",
+      "transition": "blend"
+    },
+    "exercise": {
+      "actors": [
+        "jodi"
+      ],
+      "aliases": [
+        "jodi_exercise"
+      ],
+      "bind_asset_name": false,
+      "asset": "jodi_action_library",
+      "play_clip": "animation.jodi.exercise",
+      "enter_ticks": 8,
+      "exit_ticks": 8,
+      "support": "",
+      "transition": "blend",
+      "dialogue": "stardewcraft.npc.activity.jodi_exercise"
+    },
+    "sit_down": {
+      "actors": [
+        "jodi"
+      ],
+      "aliases": [
+        "jodi_sit_down"
+      ],
+      "bind_asset_name": false,
+      "asset": "jodi_action_library",
+      "play_clip": "animation.jodi.sit_down",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "support": "chair",
+      "transition": "clips",
+      "enter_clip": "animation.jodi.sit_down",
+      "exit_clip": "animation.jodi.sit_down"
+    },
+    "sleep": {
+      "actors": [
+        "jodi"
+      ],
+      "aliases": [
+        "jodi_sleep"
+      ],
+      "bind_asset_name": false,
+      "asset": "jodi_action_library",
+      "play_clip": "animation.jodi.sleep",
+      "enter_ticks": 16,
+      "exit_ticks": 16,
+      "support": "bed",
+      "transition": "clips",
+      "enter_clip": "animation.jodi.sleep",
+      "exit_clip": "animation.jodi.sleep"
+    }
+  }
+}

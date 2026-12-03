@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/farmhouse/empty_weight_bench"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/farmhouse/weight_bench"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/farmhouse/weight_bench",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/farmhouse/weight_bench",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/farmhouse/weight_bench",
+      "y": 270
+    }
+  }
+}

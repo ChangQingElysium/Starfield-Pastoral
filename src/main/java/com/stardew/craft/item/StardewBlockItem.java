@@ -9,6 +9,9 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import com.stardew.craft.block.decor.DesertPrizeFurniture;
+import javax.annotation.Nullable;
 
 import java.util.List;
 
@@ -29,6 +32,12 @@ public class StardewBlockItem extends BlockItem implements IStardewItem {
 		this.itemTypeKey = itemTypeKey;
 		this.sellPrice = sellPrice;
 		this.descriptionKey = descriptionKey;
+	}
+
+	@Override
+	public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
+		if (getBlock() instanceof DesertPrizeFurniture furniture) return furniture.wallPlacementContext(context);
+		return super.updatePlacementContext(context);
 	}
 
 	@Override

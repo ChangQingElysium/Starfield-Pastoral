@@ -1,0 +1,352 @@
+{
+  "id": "alex_bedroom_weights",
+  "legacy_ids": [
+    "2119820"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "joshhouse",
+    "on_entry": true,
+    "area_min": [
+      37,
+      22,
+      -19
+    ],
+    "area_max": [
+      64,
+      26,
+      5
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "alex_bedroom_weights"
+    },
+    {
+      "type": "friendship",
+      "npc": "alex",
+      "min": 1500
+    },
+    {
+      "type": "npc_present",
+      "npc": "alex",
+      "area_min": [
+        37,
+        22,
+        -19
+      ],
+      "area_max": [
+        64,
+        26,
+        5
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "door",
+      "x": 48,
+      "y": 22,
+      "z": -14,
+      "open": false
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "alex",
+      "npc_id": "alex",
+      "x": 51.5,
+      "y": 22,
+      "z": -17.1,
+      "facing": 0,
+      "relative": false
+    },
+    {
+      "cmd": "set_actor_outfit",
+      "actor": "alex",
+      "outfit": "training"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 48.5,
+      "y": 22,
+      "z": -11.9,
+      "facing": 180,
+      "relative": false
+    },
+    {
+      "cmd": "camera",
+      "x": 52.96,
+      "y": 21.86,
+      "z": -13.95,
+      "yaw": 155.13,
+      "pitch": 4.61,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_JAUNTY"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_lift",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 130
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_lower",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "camera",
+      "x": 51.72,
+      "y": 22.22,
+      "z": -16.6,
+      "yaw": 54.13,
+      "pitch": 11.92,
+      "relative": false
+    },
+    {
+      "cmd": "door",
+      "x": 48,
+      "y": 22,
+      "z": -14,
+      "open": true
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 48.5,
+      "y": 22,
+      "z": -15.42,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 54.72,
+      "y": 22.11,
+      "z": -15.71,
+      "yaw": 97.5,
+      "pitch": 8.64,
+      "relative": false
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 50.55,
+      "y": 22,
+      "z": -15.42,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "face_actor": "alex"
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_release",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_wait",
+      "loop": true
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_weights.greeting"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "pause"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_weights.meaning_to_tell"
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_weights.rude"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_reflect",
+      "loop": true,
+      "blend_seconds": 0.24
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_weights.apology"
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 51.5,
+      "y": 22,
+      "z": -15.42,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "jump",
+      "actor": "farmer",
+      "strength": 0.37
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_wait",
+      "loop": true,
+      "blend_seconds": 0.22
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "happy"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 24
+    },
+    {
+      "cmd": "camera",
+      "x": 52.96,
+      "y": 21.86,
+      "z": -13.95,
+      "yaw": 155.13,
+      "pitch": 4.61,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_regrip",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "weight_finish",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "place_player",
+      "x": 51.5,
+      "y": 22,
+      "z": -15.42,
+      "yaw": 180,
+      "pitch": 0
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

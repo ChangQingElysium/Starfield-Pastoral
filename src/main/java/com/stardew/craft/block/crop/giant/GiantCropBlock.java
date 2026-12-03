@@ -226,7 +226,7 @@ public abstract class GiantCropBlock extends Block {
                     Block.popResource(serverLevel, mainPos, stack);
 
                     if (player instanceof ServerPlayer sp) {
-						ItemStack secretNote = SecretNoteService.tryCreateUnseenNote(sp, level.random);
+						ItemStack secretNote = SecretNoteService.tryCreateUnseenNote(sp, level.random, mainPos);
 						if (!secretNote.isEmpty()) {
 							Block.popResource(serverLevel, mainPos, secretNote);
 						}

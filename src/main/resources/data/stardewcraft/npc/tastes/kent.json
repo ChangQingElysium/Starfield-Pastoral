@@ -1,0 +1,12 @@
+{
+  "npc_id": "kent",
+  "use_vanilla_tastes": true,
+  "liked": [
+    "stardewcraft:egg"
+  ],
+  "loved_msg": "Oh...! Mom used to give me this when I was a young boy. It brings back wonderful memories. Thank you.",
+  "liked_msg": "Hey, now this is a really great gift. Thanks.",
+  "disliked_msg": "Ah... It's a... what is this, exactly? Hmm...",
+  "hated_msg": "This... They gave this to me in Gotoro prison camp. I've been trying to forget about that. *shudder*",
+  "neutral_msg": "That's kind of you. The family will like this."
+}

@@ -8,8 +8,20 @@
       "price": 350
     },
     {
+      "item": "stardewcraft:seasonal_plant_c",
+      "price": 350
+    },
+    {
+      "item": "stardewcraft:seasonal_plant_d",
+      "price": 350
+    },
+    {
       "item": "stardewcraft:flower_cluster",
       "price": 250
+    },
+    {
+      "item": "recipe:stardewcraft:flower_cluster",
+      "price": 1000
     },
     {
       "item": "stardewcraft:daffodil",
@@ -25,6 +37,22 @@
       "item": "stardewcraft:scarecrow_5",
       "price": 2500,
       "stock": 1
+    },
+    {
+      "item": "stardewcraft:wall_flower",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:small_wall_flower",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:ceiling_leaves_a",
+      "price": 400
+    },
+    {
+      "item": "stardewcraft:ceiling_leaves_b",
+      "price": 400
     }
   ],
   "accepted_sell_types": []

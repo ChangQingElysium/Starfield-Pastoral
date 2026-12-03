@@ -24,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -45,11 +46,23 @@ public final class GingerIslandVariantGameTests {
         int functional = 0;
         for (var asset : GingerIslandAssets.blocks()) {
             if (!asset.kind().equals("state_decor") || GingerIslandBlocks.get(asset.id()) instanceof com.stardew.craft.gingerisland.RetiredPalmBlock) continue;
-            var block = (GingerIslandStateDecorBlock) GingerIslandBlocks.get(asset.id());
             assets++;
             worldStates += asset.state_models().size();
+            var registered = GingerIslandBlocks.get(asset.id());
+            if (registered instanceof GingerIslandSurfaceBlock surface) {
+                var choices = GingerIslandVariantStacks.stacksFor(surface.asItem());
+                h.assertTrue(surface.variantCount() == asset.state_models().size() && choices.size() == surface.variantCount() + 1,
+                        "Surface lost random or fixed building choices: " + asset.id());
+                continue;
+            }
+            var block = (GingerIslandStateDecorBlock) registered;
             h.assertTrue(new HashSet<>(block.visualStateValues()).equals(asset.state_models().keySet()),
                     "Hiding a hand choice removed an authored world state: " + asset.id());
+            if (!GingerIslandAssets.hasInventoryForm(asset.id())) {
+                h.assertTrue(block.asItem() == net.minecraft.world.item.Items.AIR, "Map fixture has an inventory form");
+                if (!block.hasBuildingVariants()) functional++;
+                continue;
+            }
             h.assertTrue(GingerIslandVariantStacks.supports(block.asItem()),
                     "Functional decor bypasses the shared catalog: " + asset.id());
             var choices = StardewItemDisplayStacks.stacksForItem(block.asItem());
@@ -123,12 +136,12 @@ public final class GingerIslandVariantGameTests {
             for (var asset : GingerIslandAssets.blocks()) {
                 if (!(GingerIslandBlocks.get(asset.id()) instanceof GingerIslandStateDecorBlock block)
                         || block.hasBuildingVariants()) continue;
-                ItemStack plain = new ItemStack(block);
+                ItemStack plain = PlayerFurnitureGameTests.savedBlockStack(h, block, 1);
                 String defaultValue = block.buildingStateValues().getFirst();
                 BlockPos main = bottom.above(block.placementAnchorYOffset());
                 for (String value : block.visualStateValues()) {
                     if (value.equals(defaultValue)) continue;
-                    ItemStack forged = new ItemStack(block, 2);
+                    ItemStack forged = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                     forged.set(DataComponents.BLOCK_STATE,
                             new BlockItemStateProperties(Map.of(asset.state_property(), value)));
                     player.setItemInHand(InteractionHand.MAIN_HAND, forged);
@@ -182,6 +195,11 @@ public final class GingerIslandVariantGameTests {
                                               BlockPos pos, ItemStack plain) {
         var level = h.getLevel();
         var state = level.getBlockState(pos);
+        if (block.asItem() == net.minecraft.world.item.Items.AIR) {
+            h.assertTrue(block.getCloneItemStack(level,pos,state).isEmpty() && Block.getDrops(state,level,pos,level.getBlockEntity(pos)).isEmpty(),
+                    "Map fixture produced a player item");
+            return;
+        }
         h.assertTrue(ItemStack.isSameItemSameComponents(plain, block.getCloneItemStack(level, pos, state)),
                 "Picking functional MAIN leaks a process state or variant name");
         var drops = net.minecraft.world.level.block.Block.getDrops(state, level, pos, level.getBlockEntity(pos));

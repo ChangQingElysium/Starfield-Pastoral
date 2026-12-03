@@ -1,0 +1,89 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/farmhouse/haley_board_particle"
+  },
+  "children": {
+    "0": {
+      "parent": "stardewcraft:block/farmhouse/haley_board/0",
+      "transform": {
+        "translation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "1": {
+      "parent": "stardewcraft:block/farmhouse/haley_board/1",
+      "transform": {
+        "translation": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "2": {
+      "parent": "stardewcraft:block/farmhouse/haley_board/2",
+      "transform": {
+        "translation": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "3": {
+      "parent": "stardewcraft:block/farmhouse/haley_board/3",
+      "transform": {
+        "translation": [
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        18,
+        155,
+        0
+      ],
+      "translation": [
+        -2,
+        -4,
+        0
+      ],
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    }
+  }
+}

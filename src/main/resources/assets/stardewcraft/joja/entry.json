@@ -1,0 +1,122 @@
+{
+  "spring_closed_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/spring_closed_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "spring_closed_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/spring_closed_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "spring_open_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/spring_open_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "spring_open_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/spring_open_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "fall_closed_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/fall_closed_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "fall_closed_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/fall_closed_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "fall_open_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/fall_open_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "fall_open_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/fall_open_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "winter_closed_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/winter_closed_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "winter_closed_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/winter_closed_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "winter_open_frame": [
+    {
+      "model": "stardewcraft:block/joja/entry/winter_open_frame",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "winter_open_glass": [
+    {
+      "model": "stardewcraft:block/joja/entry/winter_open_glass",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

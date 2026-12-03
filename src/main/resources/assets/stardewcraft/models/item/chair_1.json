@@ -1,6 +1,23 @@
 {
-    "parent":  "stardewcraft:decor/common/chair_1",
-    "textures":  {
-                     "particle":  "stardewcraft:block/decor/common/chair_1"
-                 }
+  "parent": "stardewcraft:decor/common/chair_1",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/chair_1",
+    "textures": {
+      "particle": "stardewcraft:block/decor/common/chair_1"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/chair_1"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/chair_1"
+  },
+  "gui_light": "front"
 }

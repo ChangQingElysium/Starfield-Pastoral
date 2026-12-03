@@ -575,7 +575,7 @@ def convert_block_behaviors(source: str, relative: str) -> tuple[str, int]:
 
 def convert_block_lifecycle(source: str, relative: str) -> tuple[str, int]:
     providers = {"block/" + folder + "/" + name: "removal.PlayerDestroyProvider"
-            for folder, name in (("utility", "WizardBuildingBlock"), ("utility", "FishPondManagerBlock"),
+            for folder, name in (("utility", "SprinklerBlock"), ("utility", "WizardBuildingBlock"), ("utility", "FishPondManagerBlock"),
                 ("utility", "SiloManagerBlock"), ("mine", "MineLadderBlock"), ("mine", "MineExitBlock"), ("mine", "ElevatorBlock"))}
     providers.update({"block/decor/GardenPlanterBlock": "plant.PlantSoilProvider",
         "block/terrain/TerrainGrassBlock": "plant.TreeGrowProvider", "block/mine/MineRailBlock": "rail.RailBehaviorProvider"})

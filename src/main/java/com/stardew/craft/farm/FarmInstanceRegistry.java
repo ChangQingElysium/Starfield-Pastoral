@@ -221,6 +221,7 @@ public class FarmInstanceRegistry extends SavedData {
         if (hasFarm(memberUUID)) return false; // 已有农场（拥有或加入）
         if (!farm.addMember(memberUUID, maxFarmersPerFarm())) return false;
         memberToOwner.put(memberUUID, ownerUUID);
+        assignCabins(farm);
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Added member {} to {}'s farm", memberUUID, ownerUUID);
         return true;
@@ -234,9 +235,16 @@ public class FarmInstanceRegistry extends SavedData {
         if (farm == null) return false;
         if (!farm.removeMember(memberUUID)) return false;
         memberToOwner.remove(memberUUID);
+        assignCabins(farm);
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Removed member {} from {}'s farm", memberUUID, ownerUUID);
         return true;
+    }
+
+    private void assignCabins(FarmInstance farm) {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && this == get(server))
+            com.stardew.craft.building.runtime.BuildingWorldData.get(server).assignCabins(farm,server);
     }
 
     /**
@@ -329,6 +337,8 @@ public class FarmInstanceRegistry extends SavedData {
         }
 
         if (server != null) {
+            com.stardew.craft.npc.runtime.SpousePatioScenery.removeFarm(
+                    server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY), farm);
             com.stardew.craft.animal.runtime.LivestockService.recover(server);
             var buildings = com.stardew.craft.building.runtime.BuildingWorldData.get(server);
             var homes = buildings.all().stream().filter(b -> b.farmId().equals(farm.getInstanceId())).map(com.stardew.craft.building.runtime.BuildingRecord::id).collect(java.util.stream.Collectors.toSet());
@@ -424,6 +434,7 @@ public class FarmInstanceRegistry extends SavedData {
         }
 
         instances.put(toUUID, transferred);
+        assignCabins(transferred);
         slotToOwner.put(farm.getSlotIndex(), toUUID);
 
         // 重建 memberToOwner 索引
@@ -561,6 +572,10 @@ public class FarmInstanceRegistry extends SavedData {
         instance.markActiveOnDay(absoluteDay);
 
         instances.put(playerUUID, instance);
+        if (server != null && this == get(server)) {
+            com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld())
+                    .moveProgress(playerUUID, instance.getInstanceId());
+        }
         slotToOwner.put(slotIndex, playerUUID);
         setDirty();
 

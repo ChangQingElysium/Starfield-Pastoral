@@ -1,42 +1,60 @@
 {
   "parent": "stardewcraft:item/surface_floor_display",
-  "ambientocclusion": false,
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/surface_floor_display",
+    "ambientocclusion": false,
+    "textures": {
+      "surface": "stardewcraft:block/surface_floor/straw_floor_item",
+      "particle": "stardewcraft:block/surface_floor/straw_floor_particle"
+    },
+    "elements": [
+      {
+        "from": [
+          0,
+          8,
+          0
+        ],
+        "to": [
+          16,
+          8,
+          16
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0,
+              0,
+              16,
+              16
+            ],
+            "texture": "#surface"
+          },
+          "down": {
+            "uv": [
+              0,
+              16,
+              16,
+              0
+            ],
+            "texture": "#surface"
+          }
+        }
+      }
+    ]
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/straw_floor"
+      }
+    }
+  },
   "textures": {
     "surface": "stardewcraft:block/surface_floor/straw_floor_item",
     "particle": "stardewcraft:block/surface_floor/straw_floor_particle"
   },
-  "elements": [
-    {
-      "from": [
-        0,
-        8,
-        0
-      ],
-      "to": [
-        16,
-        8,
-        16
-      ],
-      "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#surface"
-        },
-        "down": {
-          "uv": [
-            0,
-            16,
-            16,
-            0
-          ],
-          "texture": "#surface"
-        }
-      }
-    }
-  ]
+  "gui_light": "front"
 }

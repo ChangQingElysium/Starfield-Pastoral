@@ -5,11 +5,14 @@
     "manorhouse",
     "hospital",
     "animalshop",
+    "leotreehouse",
     "archaeologyhouse",
     "sciencehouse",
     "communitycenter",
+    "communitycenter_restored",
     "sunroom",
     "railroad",
+    "bathhouse_menslocker",
     "pierreshop",
     "farm",
     "saloon",
@@ -43,7 +46,9 @@
     "willyshop": "fishshop",
     "sandyhouse": "oasis",
     "oasisshop": "oasis",
-    "wizardhouse": "wizard_tower"
+    "wizardhouse": "wizard_tower",
+    "pam_house": "trailer",
+    "trailer_big": "trailer"
   },
   "anchors": {
     "town": {
@@ -69,8 +74,8 @@
       "use_ground_height": false,
       "use_schedule_tile_offset": false,
       "outdoor_door_point": "seedshop_outdoor_door",
-      "indoor_entry_point": "caroline_schedule_15",
-      "indoor_exit_point": "caroline_schedule_15"
+      "indoor_entry_point": "seedshop_indoor_entry",
+      "indoor_exit_point": "seedshop_indoor_exit"
     },
     "manorhouse": {
       "indoor": true,
@@ -95,6 +100,13 @@
       "outdoor_door_point": "animalshop_outdoor_door",
       "indoor_entry_point": "animalshop_indoor_entry",
       "indoor_exit_point": "animalshop_indoor_exit"
+    },
+    "leotreehouse": {
+      "indoor": true,
+      "use_ground_height": false,
+      "outdoor_door_point": "leo_mountain_arrival",
+      "indoor_entry_point": "leo_tree_inside",
+      "indoor_exit_point": "leo_tree_inside"
     },
     "archaeologyhouse": {
       "indoor": true,
@@ -136,6 +148,14 @@
       "indoor_entry_point": "sciencehouse_indoor_entry",
       "indoor_exit_point": "sciencehouse_indoor_exit"
     },
+    "communitycenter_restored": {
+      "indoor": true,
+      "use_ground_height": false,
+      "portal_target": "community_center_enter",
+      "outdoor_door_point": "communitycenter_outer",
+      "indoor_entry_point": "restored_center_entry",
+      "indoor_exit_point": "restored_center_exit"
+    },
     "communitycenter": {
       "x": -190.0,
       "y": -10.0,
@@ -143,6 +163,10 @@
       "indoor": false,
       "use_ground_height": true,
       "outdoor_door_point": "communitycenter_outer"
+    },
+    "bathhouse_menslocker": {
+      "x": -12.5, "y": 80.0, "z": -180.5,
+      "indoor": true, "use_ground_height": false, "use_schedule_tile_offset": false
     },
     "railroad": {
       "x": -93.0,

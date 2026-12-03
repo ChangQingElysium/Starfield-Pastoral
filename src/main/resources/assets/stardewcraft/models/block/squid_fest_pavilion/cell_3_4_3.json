@@ -1,0 +1,83 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/squid_fest_pavilion",
+    "particle": "minecraft:block/blue_wool"
+  },
+  "elements": [
+    {
+      "name": "roof_east_2",
+      "from": [
+        -16,
+        2,
+        -1
+      ],
+      "to": [
+        18.6366,
+        3,
+        23
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            14.8125,
+            2.34375,
+            15.5625,
+            2.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            3.125,
+            1.09375,
+            3.15625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1.125,
+            3.125,
+            1.875,
+            3.15625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.90625,
+            3.125,
+            3.0,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.03125,
+            3.125,
+            4.125,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          -16,
+          2.5,
+          -1
+        ]
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

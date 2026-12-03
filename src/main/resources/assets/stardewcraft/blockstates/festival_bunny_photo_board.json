@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_lower"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_upper"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_lower",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_upper",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_lower",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_upper",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_lower",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/festival/festival_bunny_photo_board_upper",
+      "y": 270
+    }
+  }
+}

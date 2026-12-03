@@ -76,9 +76,11 @@ public final class StardewNpcDisplayRegistry {
         // runtime identity is "Mister Qi". Keep the gameplay ID stable and
         // explicitly bind it to the source portrait instead of falling back
         // to an unrelated entity texture.
-        String portraitPath = core && "mister_qi".equals(path)
-                ? "mrqi"
-                : path;
+        String portraitPath = core ? switch (path) {
+            case "mister_qi" -> "mrqi";
+            case "leo" -> "parrotboy";
+            default -> path;
+        } : path;
         ResourceLocation portrait = ResourceLocation.fromNamespaceAndPath(
                 namespace, "textures/portraits/" + portraitPath + ".png");
         ResourceLocation mugshot = ResourceLocation.fromNamespaceAndPath(

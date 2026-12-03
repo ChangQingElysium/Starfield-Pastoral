@@ -1,73 +1,78 @@
 {
   "npc_id": "marnie",
   "override_vanilla": true,
-  "_format": "time -> \"location @namedPointId facing [behavior]\"",
-
-  "GreenRain": {
-    "610": "animalshop @marnie_animalshop_counter 2"
-  },
-
   "rain": {
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1200": "animalshop @marnie_animalshop_kitchen 0",
-    "1700": "animalshop @marnie_animalshop_living 1",
+    "_goto": "spring"
+  },
+  "DesertFestival_3": {
+    "700": "animalshop @marnie_ranch_dresser 0",
+    "900": "desert @desert_festival_visit_marnie 2 dialogue:stardewcraft.npc.schedule.marnie.desertfestival_marnie",
+    "2330": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "GreenRain": {
+    "610": "animalshop @marnie_ranch_green_rain 1"
+  },
+  "winter_18": {
+    "900": "animalshop @marnie_ranch_dresser 0 dialogue:stardewcraft.npc.schedule.marnie.winter_18.000",
+    "1040": "hospital @jodi_clinic_beside_vincent 3 dialogue:stardewcraft.npc.schedule.marnie.winter_18.001",
+    "1330": "hospital @jodi_clinic_consult 1 dialogue:stardewcraft.npc.schedule.marnie.winter_18.002",
+    "1610": "animalshop @marnie_animalshop_kitchen 0",
     "2100": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
   },
-
+  "winter_16": {
+    "830": "animalshop @marnie_ranch_dresser 0",
+    "850": "animalshop @marnie_animalshop_counter 2",
+    "1600": "beach @night_market_day2_marnie 0 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.marnie",
+    "2340": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "fall_18": {
+    "900": "animalshop @marnie_ranch_dresser 0",
+    "1030": "hospital @jodi_clinic_wait 0",
+    "1330": "hospital @sam_schedule_27 1 dialogue:stardewcraft.npc.schedule.marnie.fall_18.000",
+    "1600": "animalshop @marnie_animalshop_kitchen 0",
+    "2100": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "Tue": {
+    "900": "animalshop @marnie_ranch_dresser 0",
+    "1000": "seedshop @marnie_class_wait 2",
+    "1300": "seedshop @marnie_class_rope 2 marnie_exercise",
+    "1600": "seedshop @marnie_class_chat 3 dialogue:stardewcraft.npc.schedule.marnie.tue.000",
+    "1810": "animalshop @marnie_animalshop_kitchen 0",
+    "2100": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "Mon": {
+    "810": "seedshop @marnie_grocery_shelf 0",
+    "1200": "animalshop @marnie_animalshop_kitchen 0",
+    "2100": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "Wed": {
+    "_goto": "Sat"
+  },
+  "Fri": {
+    "830": "animalshop @marnie_ranch_dresser 0",
+    "850": "animalshop @marnie_animalshop_counter 2",
+    "1600": "animalshop @marnie_ranch_bedroom_turn 1",
+    "1700": "saloon @marnie_saloon_friday 1 marnie_drink",
+    "2300": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "Sat": {
+    "830": "animalshop @marnie_ranch_dresser 0",
+    "850": "animalshop @marnie_animalshop_counter 2",
+    "1600": "animalshop @marnie_ranch_bedroom_turn 1",
+    "1700": "saloon @marnie_saloon_saturday 1 marnie_drink",
+    "2300": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+  },
+  "Sun": {
+    "_goto": "Sat"
+  },
   "spring": {
-    "_note": "Default spring: work counter -> town walk -> saloon evening",
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1100": "town @marnie_town_walk 2",
-    "1600": "animalshop @marnie_animalshop_counter 2",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
+    "830": "animalshop @marnie_ranch_dresser 0",
+    "850": "animalshop @marnie_animalshop_counter 2",
+    "1600": "animalshop @marnie_animalshop_kitchen 0",
+    "1800": "animalshop @marnie_ranch_bedroom_turn 1",
+    "2100": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
   },
-
-  "summer": {
-    "_note": "Default summer: counter -> forest stroll -> saloon",
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1100": "forest @marnie_forest_walk 2",
-    "1600": "animalshop @marnie_animalshop_counter 2",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
-  },
-
-  "fall": {
-    "_note": "Default fall: counter -> town square -> saloon",
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1100": "town @marnie_town_walk 2",
-    "1600": "animalshop @marnie_animalshop_counter 2",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
-  },
-
-  "winter": {
-    "_note": "Default winter: stays indoors more",
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1200": "animalshop @marnie_animalshop_kitchen 0",
-    "1500": "animalshop @marnie_animalshop_living 1",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
-  },
-
-  "tuesday": {
-    "_note": "Tuesday: closed shop day — goes to town",
-    "600":  "animalshop @marnie_animalshop_kitchen 0",
-    "900":  "town @marnie_town_walk 2",
-    "1200": "seedshop @marnie_seedshop_visit 2",
-    "1600": "animalshop @marnie_animalshop_living 1",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
-  },
-
-  "monday": {
-    "_note": "Monday: shop day",
-    "600":  "animalshop @marnie_animalshop_counter 2",
-    "1200": "animalshop @marnie_animalshop_kitchen 0",
-    "1400": "animalshop @marnie_animalshop_counter 2",
-    "1900": "saloon @marnie_saloon_seat 0",
-    "2230": "animalshop @marnie_animalshop_sleep 3 marnie_sleep"
-  },
-
-  "default": { "_goto": "spring" }
+  "default": {
+    "_goto": "spring"
+  }
 }

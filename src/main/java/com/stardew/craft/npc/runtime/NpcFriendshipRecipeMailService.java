@@ -19,12 +19,14 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 /**
- * Vanilla {@code Stats.checkForCookingAchievements} friendship-recipe mail.
+ * Vanilla {@code Stats.checkForFriendshipAchievements} friendship-recipe mail.
  *
  * <p>The source walks CookingRecipes in source order and uses one shared
  * {@code NpcCooking} pending marker, so at most one recipe letter per NPC can
@@ -36,6 +38,9 @@ public final class NpcFriendshipRecipeMailService {
             "/data/stardewcraft/npc/friendship_recipe_mail.json";
     private static final List<RecipeMailRule> RULES = loadRules();
 
+    private static final Map<String, List<RecipeMailRule>> RULES_BY_SENDER = RULES.stream()
+            .collect(Collectors.groupingBy(RecipeMailRule::npcId));
+
     private NpcFriendshipRecipeMailService() {
     }
 
@@ -43,22 +48,33 @@ public final class NpcFriendshipRecipeMailService {
         if (player == null) return;
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         clearDailyReceivedFlags(player, data);
-        NpcFriendshipDataManager friendships =
-                NpcFriendshipDataManager.get(player.serverLevel());
+        queueEligibleLetters(player);
+    }
 
-        List<RecipeMailRule> selected = selectDailyLetters(
-                RULES,
-                npcId -> friendships.getPointsForNpc(
-                        player.getUUID(), npcId),
-                data::isRecipeUnlocked,
-                mailId -> data.getMailbox().contains(mailId)
+    public static void queueEligibleLetters(ServerPlayer player) {
+        NpcFriendshipDataManager friendships = NpcFriendshipDataManager.get(player.serverLevel());
+        queueLetters(player, RULES, npcId -> friendships.getPointsForNpc(player.getUUID(), npcId));
+    }
+
+    static boolean onFriendshipChanged(ServerPlayer player, String npcId, int points) {
+        List<RecipeMailRule> rules = RULES_BY_SENDER.get(npcId);
+        return rules != null && queueLetters(player, rules, ignored -> points);
+    }
+
+    private static boolean queueLetters(ServerPlayer player, List<RecipeMailRule> rules,
+                                        ToIntFunction<String> points) {
+        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        List<RecipeMailRule> selected = selectDailyLetters(rules, points, data::isRecipeUnlocked,
+                mailId -> data.hasMailFlag(mailId) || data.getMailbox().contains(mailId)
                         || data.getMailForTomorrow().contains(mailId));
+        boolean changed = false;
         for (RecipeMailRule rule : selected) {
             if (MailRegistry.contains(rule.mailId())) {
-                MailService.addMailForTomorrow(
-                        player, rule.mailId());
+                MailService.addMailForTomorrow(player, rule.mailId());
+                changed |= data.getMailForTomorrow().contains(rule.mailId());
             }
         }
+        return changed;
     }
 
     private static void clearDailyReceivedFlags(
@@ -74,6 +90,20 @@ public final class NpcFriendshipRecipeMailService {
         if (changed) {
             PlayerDataEventHandler.syncPlayerData(player, data);
         }
+    }
+
+    /** LetterViewerMenu resolves an unnamed cooking attachment from the sender when the letter opens. */
+    public static String recipeOnOpening(String mailId, String listedRecipe, Predicate<String> alreadyLearned) {
+        for (RecipeMailRule sender : RULES) {
+            if (!sender.mailId().equals(mailId) || !sender.recipeId().equals(listedRecipe)) continue;
+            RecipeMailRule next = null;
+            for (RecipeMailRule rule : RULES) {
+                if (rule.npcId().equals(sender.npcId()) && !alreadyLearned.test(rule.recipeId())
+                        && (next == null || rule.hearts() <= next.hearts())) next = rule;
+            }
+            return next == null ? "" : next.recipeId();
+        }
+        return listedRecipe;
     }
 
     static List<RecipeMailRule> selectDailyLetters(

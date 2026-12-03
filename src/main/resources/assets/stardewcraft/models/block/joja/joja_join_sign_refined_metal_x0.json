@@ -1,0 +1,148 @@
+{
+  "credit": "Made with Blockbench",
+  "ambientocclusion": true,
+  "textures": {
+    "0": "stardewcraft:block/joja/joja_join_sign_refined",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "右侧限位带",
+      "from": [
+        29,
+        8,
+        5
+      ],
+      "to": [
+        30,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            6.0,
+            12.5,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            6.0,
+            12.5,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "左侧限位带",
+      "from": [
+        2,
+        8,
+        5
+      ],
+      "to": [
+        3,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            12.0,
+            6.0,
+            12.5,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.0,
+            6.0,
+            12.5,
+            6.125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            6.0,
+            12.125,
+            6.5
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

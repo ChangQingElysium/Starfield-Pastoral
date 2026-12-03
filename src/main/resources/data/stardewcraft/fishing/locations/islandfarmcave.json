@@ -1,0 +1,15 @@
+{
+  "location": "IslandFarmCave",
+  "fish": [
+    {
+      "id": "frog_hat",
+      "precedence": -10,
+      "item": "stardewcraft:frog_hat",
+      "chance": 0.1,
+      "canBeInherited": false,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "difficulty": 0
+    }
+  ]
+}

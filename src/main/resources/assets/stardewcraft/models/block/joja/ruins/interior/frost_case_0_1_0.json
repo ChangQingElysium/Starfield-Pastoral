@@ -1,0 +1,99 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/frost_case",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.75,
+            0.21875,
+            11.25,
+            0.71875
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            10.125,
+            0.21875,
+            10.625,
+            0.71875
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            11.71875,
+            0.21875,
+            11.78125,
+            0.71875
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.96875,
+            2.96875,
+            1.03125,
+            3.46875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            1.125,
+            2.96875,
+            1.5625,
+            3.46875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            1.6875,
+            2.96875,
+            2.125,
+            3.46875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        }
+      }
+    }
+  ]
+}

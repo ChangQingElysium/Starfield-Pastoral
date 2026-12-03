@@ -38,6 +38,7 @@
     "extension.mixin.HoeToolActionMixin",
     "extension.mixin.AxeToolActionMixin",
     "extension.mixin.ShovelToolActionMixin",
+    "extension.mixin.FishingRodAbilityMixin",
     "extension.mixin.MobEffectAttributesAccessor",
     "extension.mixin.MobEffectAttributeTemplateMixin",
     "datamap.mixin.HolderOwnerAccessor",

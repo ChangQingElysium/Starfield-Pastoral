@@ -1,0 +1,154 @@
+{
+  "id": "maru_comet_watch",
+  "legacy_ids": [
+    "5183338"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "mountain",
+    "areas": [
+      {
+        "min": [
+          -123,
+          69,
+          -104
+        ],
+        "max": [
+          -43,
+          79,
+          -65
+        ]
+      },
+      {
+        "min": [
+          11,
+          81,
+          -151
+        ],
+        "max": [
+          121,
+          93,
+          -80
+        ]
+      },
+      {
+        "min": [
+          155,
+          80,
+          -140
+        ],
+        "max": [
+          194,
+          81,
+          -101
+        ]
+      }
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "5183338"
+    },
+    {
+      "type": "saw_event",
+      "id": "3917666"
+    },
+    {
+      "type": "spouse",
+      "npc": "maru"
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    },
+    {
+      "type": "time",
+      "min": 2200,
+      "max": 2500
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "music", "track": "MUSIC_NIGHT_TIME"},
+    {"cmd": "hide_npc", "npc_id": "maru"},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": 20.42, "y": 81, "z": -122.5, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 23.5, "y": 81, "z": -116.5, "facing": 180},
+    {"cmd": "camera", "x": 19.3, "y": 81.57, "z": -116.82, "yaw": -150.81, "pitch": 16.31, "ticks": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 8},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 23.5, "y": 81, "z": -121.5},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 21.5, "y": 81, "z": -122.5},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.arrive"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.night"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "maru"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.remember"},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 0},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.feelings"},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.married"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "farmer", "emote": "heart"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "jump", "actor": "maru", "visual_height": 0.19},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.time"},
+    {"cmd": "face_actor", "actor": "maru", "yaw": 90},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "emote", "actor": "maru", "emote": "pause"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "text_above_head", "actor": "maru", "text": "event.maru.comet.wow", "ticks": 60, "background": true},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 20.42, "y": 81, "z": -121.5},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.look"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 20.9, "y": 81, "z": -122.44},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_look", "loop": false},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 20},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "music", "track": "MUSIC_SPACE_MUSIC"},
+    {"cmd": "maru_comet"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "camera", "x": 21.82, "y": 81.28, "z": -125.63, "yaw": 26.22, "pitch": 14.5, "ticks": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "animate", "actor": "farmer", "anim": "telescope_rise", "loop": false},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "maru"},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.wish"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "question", "npc_id": "maru", "text": "event.maru.comet.question", "choices": [{"text": "event.maru.comet.baby", "commands": [{"cmd": "jump", "actor": "maru", "visual_height": 0.17}, {"cmd": "pause", "ticks": 10}, {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.baby_reply"}, {"cmd": "emote", "actor": "maru", "emote": "heart"}]}, {"text": "event.maru.comet.together", "commands": [{"cmd": "emote", "actor": "maru", "emote": "heart"}, {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.together_reply"}]}, {"text": "event.maru.comet.money", "commands": [{"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.money_reply"}, {"cmd": "emote", "actor": "maru", "emote": "sad"}, {"cmd": "speak", "npc_id": "maru", "text": "event.maru.comet.romantic"}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "actor_transfer", "actor": "maru", "x": 20.9, "y": 81, "z": -121.87, "ticks": 10},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "maru"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "maru", "anim": "robot_kiss", "loop": false}, {"cmd": "animate", "actor": "farmer", "anim": "lab_kiss", "loop": false}]},
+    {"cmd": "emote", "actor": "maru", "emote": "heart"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "maru_stars"},
+    {"cmd": "camera", "x": 19.66, "y": 83.1, "z": -122.7, "yaw": 113.05, "pitch": -64, "ticks": 260, "background": true},
+    {"cmd": "pause", "ticks": 320},
+    {"cmd": "fade", "mode": "out", "ticks": 20},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "end"}
+  ]
+}

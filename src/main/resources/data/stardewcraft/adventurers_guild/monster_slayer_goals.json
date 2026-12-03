@@ -22,6 +22,7 @@
     "required_kills": 150,
     "monster_tags": [
       "sd_mob_shadow_brute",
+      "sd_mob_shadow_sniper",
       "sd_mob_shadow_shaman"
     ],
     "rewards": [

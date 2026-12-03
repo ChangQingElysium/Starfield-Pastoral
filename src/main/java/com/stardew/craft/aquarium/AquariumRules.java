@@ -16,6 +16,17 @@ import java.util.Map;
 /** Original AquariumFish movement types, independent of fish-pond breeding rules. */
 public final class AquariumRules {
     public static final int SIZE = 23;
+    public static final int DELUXE_SIZE = 26;
+    public static final int COMMUNITY_SIZE = 29;
+    public static final int SANCTUARY_SIZE = 32;
+    public static int capacity(Container contents) {
+        return switch (contents.getContainerSize()) {
+            case SANCTUARY_SIZE -> 6;
+            case COMMUNITY_SIZE -> 5;
+            case DELUXE_SIZE -> 4;
+            default -> 3;
+        };
+    }
     public enum Kind { SWIM, GROUND, HAT, DECORATION, INVALID }
     private static final Map<String, String> MOVEMENT = load();
     private static final Map<net.minecraft.world.item.Item, String> MOVEMENT_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
@@ -67,9 +78,11 @@ public final class AquariumRules {
     }
     public static boolean canPlace(Container contents, int slot, ItemStack stack) {
         Kind kind = kind(stack);
-        if (kind == Kind.INVALID || kind != slotKind(slot)) return false;
+        int cap = capacity(contents);
+        Kind expected = slot < 0 || slot >= contents.getContainerSize() ? Kind.INVALID : slot < cap ? Kind.SWIM : slot < cap * 2 ? Kind.GROUND : slot < cap * 3 ? Kind.HAT : Kind.DECORATION;
+        if (kind == Kind.INVALID || kind != expected) return false;
         int hats = 0, wearers = 0;
-        for (int i = 0; i < SIZE; i++) {
+        for (int i = 0; i < contents.getContainerSize(); i++) {
             ItemStack other = contents.getItem(i);
             if (hatWearer(other)) wearers++;
             if (i == slot) continue;

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/bed_1",
+  "textures": {
+    "particle": "minecraft:block/oak_planks"
+  }
+}

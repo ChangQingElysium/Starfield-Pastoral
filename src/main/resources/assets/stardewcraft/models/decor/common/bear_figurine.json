@@ -8,7 +8,7 @@
 	],
 	"textures": {
 		"1": "stardewcraft:block/decor/common/bear_figurine",
-		"particle": "stardewcraft:block/decor/common/bear_figurine"
+		"particle": "stardewcraft:block/decor/penny/bear_figurine_particle"
 	},
 	"elements": [
 		{

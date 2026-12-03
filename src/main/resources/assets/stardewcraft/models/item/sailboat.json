@@ -1,7 +1,23 @@
 {
   "parent": "stardewcraft:decor/common/sailboat_2",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/sailboat_2",
+    "textures": {
+      "particle": "stardewcraft:block/deco/misc/common/sailboat_2"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/sailboat"
+      }
+    }
+  },
   "textures": {
     "particle": "stardewcraft:block/deco/misc/common/sailboat_2"
-  }
+  },
+  "gui_light": "front"
 }
-

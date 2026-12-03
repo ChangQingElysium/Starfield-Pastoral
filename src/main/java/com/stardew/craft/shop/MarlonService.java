@@ -5,10 +5,14 @@ import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService;
 import com.stardew.craft.festival.desert.DesertFestivalMineService;
+import com.stardew.craft.network.payload.NpcSpeechBubblePayload;
 import com.stardew.craft.network.payload.OpenGilGoalsPayload;
 import com.stardew.craft.network.payload.OpenMarlonMenuPayload;
+import com.stardew.craft.npc.runtime.NpcSpawnManager;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
+import com.stardew.craft.quest.QuestManager;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
@@ -31,43 +35,50 @@ public final class MarlonService {
     private static final int COUNTER_MIN_Z = -147;
     private static final int COUNTER_MAX_Z = -144;
 
-    private static final int DESERT_BOOTH_MIN_X = -233;
-    private static final int DESERT_BOOTH_MAX_X = -226;
-    private static final int DESERT_BOOTH_MIN_Y = 63;
-    private static final int DESERT_BOOTH_MAX_Y = 66;
-    private static final int DESERT_BOOTH_MIN_Z = -209;
-    private static final int DESERT_BOOTH_MAX_Z = -205;
+    private static final ShopCounterFront DESERT_CUSTOMERS = ShopCounterFront.southOf(
+            com.stardew.craft.festival.desert.DesertFestivalMap.tile(19, 7), 2, 3);
 
     private MarlonService() {}
 
+    static boolean canEnterGuild(ServerPlayer player) {
+        if (PlayerDataManager.getPlayerData(player).hasMailFlag("guildMember")) return true;
+        var quests = QuestManager.of(player);
+        return quests.hasQuest("16") || quests.isQuestCompleted("15") || quests.isQuestCompleted("16");
+    }
+
+    public static void onGuildEntry(ServerPlayer player) {
+        // Earlier saves could finish the ten slimes without receiving the follow-up.
+        var quests = QuestManager.of(player);
+        if (!PlayerDataManager.getPlayerData(player).hasMailFlag("guildMember") && quests.isQuestCompleted("15")
+                && !quests.hasQuest("16") && !quests.isQuestCompleted("16")) quests.acceptQuest("16", player);
+        PlayerDataManager.getPlayerData(player).addMailFlag("guildMember");
+        var level = player.serverLevel();
+        if (!level.random.nextBoolean()) return;
+        var marlon = NpcSpawnManager.getTrackedNpc(level, "marlon");
+        if (marlon == null || !marlon.isAlive() || player.distanceToSqr(marlon) > 32 * 32) return;
+        int greeting = level.random.nextInt(5);
+        String line = greeting == 0 ? (PlayerDataManager.getPlayerData(player).isMale() ? "male" : "female")
+                : Integer.toString(greeting);
+        PacketDistributor.sendToPlayer(player, new NpcSpeechBubblePayload(
+                marlon.getId(), Component.translatable("stardewcraft.marlon.greeting." + line), 60));
+    }
+
+    private static final ShopCounterFront CUSTOMER_AREA = new ShopCounterFront(COUNTER_MIN_X, COUNTER_MIN_Y,
+            COUNTER_MIN_Z, COUNTER_MAX_X, COUNTER_MAX_Y, COUNTER_MAX_Z);
+
     public static boolean isPlayerAtCounter(ServerPlayer player) {
-        if (!player.level().dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)) return false;
-        int px = (int) Math.floor(player.getX());
-        int py = (int) Math.floor(player.getY());
-        int pz = (int) Math.floor(player.getZ());
-        return px >= COUNTER_MIN_X && px <= COUNTER_MAX_X
-            && py >= COUNTER_MIN_Y && py <= COUNTER_MAX_Y
-            && pz >= COUNTER_MIN_Z && pz <= COUNTER_MAX_Z;
+        return CUSTOMER_AREA.contains(player);
     }
 
     public static boolean isPlayerAtDesertFestivalBooth(ServerPlayer player) {
-        if (player == null || !DesertFestivalMineService.isActive()) {
-            return false;
-        }
-        if (!player.level().dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)) return false;
-        int px = (int) Math.floor(player.getX());
-        int py = (int) Math.floor(player.getY());
-        int pz = (int) Math.floor(player.getZ());
-        return px >= DESERT_BOOTH_MIN_X && px <= DESERT_BOOTH_MAX_X
-            && py >= DESERT_BOOTH_MIN_Y && py <= DESERT_BOOTH_MAX_Y
-            && pz >= DESERT_BOOTH_MIN_Z && pz <= DESERT_BOOTH_MAX_Z;
+        return DESERT_CUSTOMERS.contains(player) && DesertFestivalMineService.isActive();
     }
 
     public static InteractionResult handleMarlonInteraction(ServerPlayer player, StardewNpcEntity marlon) {
         boolean desertFestivalBooth = isPlayerAtDesertFestivalBooth(player);
-        float yaw = desertFestivalBooth ? 0.0f : 90.0f;
-        marlon.setYRot(yaw);
-        marlon.setYHeadRot(yaw);
+        marlon.setYRot(0);
+        marlon.setYBodyRot(0);
+        marlon.setYHeadRot(0);
 
         boolean hasLost = hasLostItems(player);
         if (!hasLost && !desertFestivalBooth) openAdventureShop(player);
@@ -113,8 +124,11 @@ public final class MarlonService {
 
     public static void openGilGoals(ServerPlayer player) {
         if (!GilService.inGuild(player)) return;
-        PlayerDataManager.getPlayerData(player).addMailFlag("checkedMonsterBoard");
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        if (!data.hasMailFlag("checkedMonsterBoard")) {
+            data.addMailFlag("checkedMonsterBoard");
+            com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
+        }
         List<OpenGilGoalsPayload.GoalEntry> entries = new ArrayList<>();
         for (MonsterSlayerGoalRegistry.SlayerGoal goal : MonsterSlayerGoalRegistry.getAllGoals()) {
             entries.add(new OpenGilGoalsPayload.GoalEntry(
@@ -143,12 +157,12 @@ public final class MarlonService {
      * 打开物品找回商店。
      * The full lost stack costs its sale value (half with Book_Marlon); one stack is mailed next morning.
      */
-    private static void openRecoveryShop(ServerPlayer player) {
+    public static void openRecoveryShop(ServerPlayer player) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         List<ItemStack> lostItems = data.getItemsLostLastDeath();
 
         if (lostItems.isEmpty()) {
-            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.marlon.no_lost_items"));
+            player.sendSystemMessage(Component.translatable("stardewcraft.marlon.no_lost_items"));
             return;
         }
 
@@ -183,7 +197,10 @@ public final class MarlonService {
      * SDV parity: 选定一组物品，清空遗失清单，次日通过邮件返还完整组件和数量。
      */
     public static void handleRecoveryPurchaseFromShop(ServerPlayer player, int itemIndex) {
-        if (!isPlayerAtCounter(player)) { sendRecoveryResult(player, false); return; }
+        if (!isPlayerAtCounter(player) && !com.stardew.craft.telephone.GuildTelephone.inRecoveryShop(player)) {
+            sendRecoveryResult(player, false);
+            return;
+        }
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         List<ItemStack> lostItems = data.getItemsLostLastDeath();
 
@@ -208,10 +225,11 @@ public final class MarlonService {
         data.setMarlonRecoveredItem(recovered);
         data.clearItemsLostLastDeath();
         data.removeMailFlag("MarlonRecovery");
-        com.stardew.craft.mail.MailService.addMailForTomorrow(player, "MarlonRecovery");
+        com.stardew.craft.mail.MailService.addMailForTomorrow(player, "MarlonRecovery",
+                com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
 
         sendRecoveryResult(player, true);
-        PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.MarlonRecoveryConfirmedPayload(net.minecraft.network.chat.Component.translatable(
+        PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.MarlonRecoveryConfirmedPayload(Component.translatable(
                 recovered.getCount() > 1 ? "stardewcraft.marlon.recovery_engaged_stack" : "stardewcraft.marlon.recovery_engaged", recovered.getHoverName())));
 
         com.stardew.craft.StardewCraft.LOGGER.info("[MarlonRecovery] {} recovered '{}' for {}g",

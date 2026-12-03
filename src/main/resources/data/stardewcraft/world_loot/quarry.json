@@ -128,9 +128,12 @@
     {
       "chance": 0.1,
       "query": {
-        "type": "stardewcraft:item",
+        "type": "stardewcraft:one_of",
         "data": {
-          "item": "stardewcraft:mine_stone_basic_coal_node0"
+          "items": [
+            "stardewcraft:mine_stone_basic_coal_node0",
+            "stardewcraft:mine_stone_basic_coal_node1"
+          ]
         }
       }
     },
@@ -139,8 +142,12 @@
         "type": "stardewcraft:one_of",
         "data": {
           "items": [
-            "stardewcraft:mine_stone_343",
-            "stardewcraft:mine_stone_450"
+            "stardewcraft:mine_stone_32",
+            "stardewcraft:mine_stone_38",
+            "stardewcraft:mine_stone_40",
+            "stardewcraft:mine_stone_42",
+            "stardewcraft:mine_stone_668",
+            "stardewcraft:mine_stone_670"
           ]
         }
       }

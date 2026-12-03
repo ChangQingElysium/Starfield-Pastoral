@@ -1,0 +1,113 @@
+{
+  "event_id": "resort:npc_activities",
+  "activities": {
+    "penny_towel": {
+      "actors": [
+        "penny"
+      ],
+      "asset": "penny_beach_towel",
+      "clip_prefix": "animation.penny.beach_towel",
+      "enter_ticks": 100,
+      "exit_ticks": 106
+    },
+    "sam_towel": {
+      "actors": [
+        "sam"
+      ],
+      "asset": "sam_beach_towel",
+      "clip_prefix": "animation.sam.beach_towel",
+      "enter_ticks": 44,
+      "exit_ticks": 50
+    },
+    "abigail_umbrella": {
+      "actors": [
+        "abigail"
+      ],
+      "asset": "abigail_beach_umbrella",
+      "clip_prefix": "animation.abigail.beach_umbrella",
+      "enter_ticks": 74,
+      "exit_ticks": 78
+    },
+    "maru_towel": {
+      "actors": [
+        "maru"
+      ],
+      "asset": "maru_beach_towel",
+      "clip_prefix": "animation.maru.beach_towel",
+      "enter_ticks": 129,
+      "exit_ticks": 135
+    },
+    "sebastian_towel": {
+      "actors": [
+        "sebastian"
+      ],
+      "asset": "sebastian_beach_towel",
+      "clip_prefix": "animation.sebastian.beach_towel",
+      "enter_ticks": 26,
+      "exit_ticks": 32
+    },
+    "sebastian_umbrella": {
+      "actors": [
+        "sebastian"
+      ],
+      "asset": "sebastian_beach_umbrella",
+      "clip_prefix": "animation.sebastian.beach_umbrella",
+      "enter_ticks": 26,
+      "exit_ticks": 32
+    },
+    "alex_towel": {
+      "actors": [
+        "alex"
+      ],
+      "asset": "alex_beach_towel",
+      "clip_prefix": "animation.alex.beach_towel",
+      "enter_ticks": 108,
+      "exit_ticks": 112
+    },
+    "elliott_drink": {
+      "actors": [
+        "elliott"
+      ],
+      "asset": "elliott_beach_drink",
+      "clip_prefix": "animation.elliott.beach_drink",
+      "enter_ticks": 16,
+      "exit_ticks": 22
+    },
+    "emily_dance": {
+      "actors": [
+        "emily"
+      ],
+      "asset": "emily_beach_dance",
+      "clip_prefix": "animation.emily.beach_dance",
+      "enter_ticks": 20,
+      "exit_ticks": 26
+    },
+    "haley_towel": {
+      "actors": [
+        "haley"
+      ],
+      "asset": "haley_beach_towel",
+      "clip_prefix": "animation.haley.beach_towel",
+      "enter_ticks": 77,
+      "exit_ticks": 83
+    },
+    "leah_drink": {
+      "actors": [
+        "leah"
+      ],
+      "asset": "leah_beach_drink",
+      "clip_prefix": "animation.leah.beach_drink",
+      "enter_ticks": 16,
+      "exit_ticks": 22
+    },
+    "shane_drink": {
+      "actors": [
+        "shane"
+      ],
+      "asset": "shane_beach_drink",
+      "clip_prefix": "animation.shane.beach_drink",
+      "enter_ticks": 18,
+      "exit_ticks": 24
+    }
+  }
+}

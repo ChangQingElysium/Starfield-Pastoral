@@ -1,0 +1,173 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "0": "stardewcraft:block/joja/packaged_goods/packaged_goods_reused",
+    "particle": "stardewcraft:block/joja/packaged_goods/particles/green_flat_pack_a"
+  },
+  "elements": [
+    {
+      "from": [
+        4.0,
+        4.0,
+        2.0
+      ],
+      "to": [
+        12.0,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.8125,
+            1.25,
+            8.9375,
+            1.375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.3125,
+            4.6875,
+            8.5,
+            4.8125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.375,
+            8.8125,
+            1.5,
+            8.9375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.1875,
+            8.3125,
+            5.375,
+            8.4375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5.5625,
+            8.5,
+            5.4375,
+            8.3125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.4375,
+            5.4375,
+            8.3125,
+            5.625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        140,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    }
+  }
+}

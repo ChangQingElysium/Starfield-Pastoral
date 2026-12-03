@@ -1,28 +1,23 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.core.ModMiningDimensions;
-import com.stardew.craft.farm.FarmInstance;
-import com.stardew.craft.farm.FarmInstanceRegistry;
-import com.stardew.craft.network.TimeSyncPacket;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
 import com.stardew.craft.network.payload.OpenObjectDialoguePayload;
-import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.network.payload.OpenWinterStarGiftPromptPayload;
 import com.stardew.craft.network.payload.OpenWinterStarOverflowGiftPayload;
 import com.stardew.craft.network.payload.OpenWinterStarRecipientThanksPayload;
 import com.stardew.craft.network.payload.OpenWinterStarReturnGiftPayload;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
 import com.stardew.craft.npc.runtime.NpcInteractionService;
 import com.stardew.craft.npc.runtime.NpcSpawnManager;
-import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.shop.ShopItemEntry;
-import com.stardew.craft.shop.ShopRegistry;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.util.StardewDeterministicRandom;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -47,42 +42,31 @@ public final class WinterStarFestivalService {
     public static final String FESTIVAL_ID = "winter25";
 
     private static final String OVERLAY_ID = "Town-Christmas";
-    private static final String SHOP_ID = "Festival_FeastOfTheWinterStar_Pierre";
     private static final String TAG_PARTICIPATING = "stardewcraft_winter_star_participating";
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_winter_star_music_synced";
     private static final String FLAG_GIFT_GIVEN_PREFIX = "winterStarGiftGiven";
     private static final String FLAG_GIFT_RECEIVED_PREFIX = "winterStarGiftReceived";
-    private static final int FESTIVAL_END_MINUTE = 22 * 60;
-    // Clear arrival space inside the shipped festival venue, independent of the approach direction.
-    private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(6.5D, 65.0D, -6.5D);
+    // The pregen fence covers original entry tile (12,54); its east neighbour opens onto the square.
+    private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(-14.5D, 64.0D, -4.5D);
+    private static final Vec3 AFTER_EXCHANGE = new Vec3(2.5D, 64.0D, 10.5D);
     private static final AABB ENTRY_EXIT_BOUNDS = inclusiveBox(
         new BlockPos(-57, 79, -57),
         new BlockPos(96, 63, 65)
     ).expandTowards(0.0D, -1.0D, 0.0D);
-    private static final AABB PIERRE_SHOP_ZONE = inclusiveBox(
-        new BlockPos(-7, 67, 3),
-        new BlockPos(-10, 63, 7)
-    );
-    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState();
+    private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(WinterStarFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Set<UUID> SECRET_GIFTS_COMPLETED = new java.util.LinkedHashSet<>();
-    private static final Set<UUID> RETURN_GIFTS_RECEIVED = new java.util.LinkedHashSet<>();
-    private static final Set<UUID> RETURN_GIFT_CUTSCENES = new java.util.LinkedHashSet<>();
-    private static final Map<UUID, ItemStack> PENDING_RETURN_GIFTS = new LinkedHashMap<>();
-    private static final String RETURN_GIFT_CUTSCENE_ID = "winter_star_secret_santa";
-    /**
-     * Vanilla Data/Characters source order after WinterStarParticipant/HomeRegion,
-     * socializable, Year 1 presence, and this festival's actor filters are applied.
-     * Marlon isn't socializable and Kent isn't present in Year 1.
-     */
-    private static final List<String> YEAR_ONE_SECRET_FRIEND_CANDIDATES = List.of(
+    private static final Map<UUID, Boolean> RETURN_GIFT_CUTSCENES = new LinkedHashMap<>();
+    private static final Set<UUID> RESUME_ON_LOGIN = new java.util.LinkedHashSet<>();
+    public static final String RETURN_GIFT_CUTSCENE_ID = "winter_star_secret_santa";
+    // Data/Characters order is part of the per-player deterministic draw.
+    private static final List<String> SECRET_FRIEND_CANDIDATES = List.of(
         "abigail", "caroline", "clint", "demetrius", "willy", "elliott", "emily",
-        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "alex", "leah",
-        "lewis", "linus", "marnie", "maru", "pam", "penny", "pierre", "robin", "sam",
-        "sebastian", "shane", "vincent"
+        "evelyn", "george", "gus", "haley", "harvey", "jas", "jodi", "alex", "kent", "leah",
+        "lewis", "linus", "marlon", "marnie", "maru", "pam", "penny", "pierre", "robin", "sam",
+        "sebastian", "shane", "vincent", "leo"
     );
 
     private WinterStarFestivalService() {
@@ -169,25 +153,21 @@ public final class WinterStarFestivalService {
     }
 
     public static boolean isParticipant(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        if (player.getPersistentData().getBoolean(TAG_PARTICIPATING)) {
-            return true;
-        }
-        return currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
+        return FestivalService.isVenueParticipant(player, FESTIVAL_ID, TAG_PARTICIPATING);
     }
 
     public static void onPlayerLogin(ServerPlayer player) {
         if (player == null) {
             return;
         }
-        boolean sessionParticipant = currentSession(player.serverLevel())
-            .map(session -> session.participants().contains(player.getUUID()))
-            .orElse(false);
-        if (FestivalService.isDebugActiveFestival(FESTIVAL_ID) || sessionParticipant) {
+        restoreLegacyAwards(player);
+        var existing = isParticipant(player) ? prepareExchange(player) : currentRecord(player);
+        if (existing != null && existing.contains("Gift")
+                && (!existing.getBoolean("SceneFinished") || !existing.getBoolean("Received"))) {
+            RESUME_ON_LOGIN.add(player.getUUID());
+        }
+        if (isParticipant(player) || (FestivalService.isDebugActiveFestival(FESTIVAL_ID)
+            && player.level().dimension() == ModDimensions.STARDEW_VALLEY)) {
             player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
             syncFestivalMusic(player, FestivalMusicStatePayload.CHRISTMAS_THEME);
             player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
@@ -205,6 +185,7 @@ public final class WinterStarFestivalService {
         LAST_OUTSIDE_ENTRY.remove(player.getUUID());
         LAST_INSIDE_ENTRY.remove(player.getUUID());
         RETURN_GIFT_CUTSCENES.remove(player.getUUID());
+        RESUME_ON_LOGIN.remove(player.getUUID());
         if (!EXIT_VOTE_PARTICIPANTS.isEmpty()) {
             checkExitVote(player.serverLevel());
         }
@@ -213,21 +194,11 @@ public final class WinterStarFestivalService {
     public static void markFestivalDialogueSeen(ServerPlayer player, String npcId) {
     }
 
-    public static boolean handlesConfirmation(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return CONFIRM_STATE.handlesConfirmation(
-            player,
-            action,
-            Set.of(OpenFestivalConfirmPayload.Action.ENTER, OpenFestivalConfirmPayload.Action.EXIT),
-            WinterStarFestivalService::isParticipant,
-            WinterStarFestivalService::isActiveWinterStarDay
-        );
-    }
-
     public static void onPlayerConfirmed(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed) {
         if (player == null || action == null) {
             return;
         }
-        CONFIRM_STATE.closeDialog(player, action);
+
         if (action == OpenFestivalConfirmPayload.Action.ENTER) {
             if (confirmed) {
                 enterFestival(player);
@@ -247,7 +218,14 @@ public final class WinterStarFestivalService {
         if (player == null || !isParticipant(player) || !WinterStarNpcService.containsActor(npcId)) {
             return null;
         }
-        return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, npcId, 1);
+        String id = FestivalNpcActorRuntime.canonical(npcId);
+        int year = year();
+        var relationship = NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), id);
+        if (relationship != null && relationship.isMarried()) {
+            String spouseKey = FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, id + "_spouse", year);
+            if (spouseKey != null) return spouseKey;
+        }
+        return FestivalDialogueService.resolveDialogueKey(FESTIVAL_ID, id, year);
     }
 
     public static boolean tryPromptSecretGift(ServerPlayer player, StardewNpcEntity npc, String npcId) {
@@ -262,8 +240,7 @@ public final class WinterStarFestivalService {
             onOpened.run();
             return true;
         }
-        if (hasSecretGiftCompleted(player)
-            || !npcId.equalsIgnoreCase(getSecretFriendId(player))) {
+        if (!canPromptSecretGift(player, npcId)) {
             return false;
         }
         com.stardew.craft.npc.data.NpcCapabilityProfile profile =
@@ -286,131 +263,150 @@ public final class WinterStarFestivalService {
                 && npcId != null
                 && isInteractionEnabled(player)
                 && !hasSecretGiftCompleted(player)
-                && npcId.equalsIgnoreCase(getSecretFriendId(player));
+                && npcId.equalsIgnoreCase(getSecretFriendId(player))
+                && !isDivorced(player, npcId);
+    }
+
+    /** Utility.highlightSantaObjects accepts only trashable, giftable Data/Objects items. */
+    public static boolean isEligibleSecretGift(ItemStack stack) {
+        return com.stardew.craft.data.VanillaObjectCatalog.resolve(stack) != null
+            && com.stardew.craft.inventory.InventoryTrashPolicy.canTrash(stack)
+            && NpcInteractionService.canBeGivenAsGift(stack);
     }
 
     public static void handleSelectedSecretGift(ServerPlayer player, String npcId, int slot) {
-        if (player == null || npcId == null || slot < 0 || slot >= player.getInventory().getContainerSize()
-            || !isInteractionEnabled(player) || hasSecretGiftCompleted(player)
-            || !npcId.equalsIgnoreCase(getSecretFriendId(player))) {
+        if (player == null || npcId == null || slot < 0 || slot >= player.getInventory().items.size()
+            || !canPromptSecretGift(player, npcId)) {
             return;
         }
         StardewNpcEntity recipient = NpcSpawnManager.getTrackedNpc(player.serverLevel(), npcId);
         ItemStack selected = player.getInventory().getItem(slot);
-        String itemName = selected.isEmpty() ? "" : selected.getHoverName().getString();
-        boolean validGift = recipient != null && NpcInteractionService.canBeGivenAsGift(selected);
-        if (!validGift || (isActiveWinterStarDay()
+        Component itemName = selected.getHoverName().copy();
+        if (recipient == null || !player.canInteractWithEntity(recipient, 1)) return;
+        CompoundTag exchange = prepareExchange(player);
+        ItemStack returnGift = createReturnGift(player, year(), exchange.getString("Giver"));
+        if (returnGift.isEmpty()) return;
+        boolean validGift = isEligibleSecretGift(selected);
+        if (!validGift || (!debugExchange()
             && !NpcInteractionService.applyWinterStarSecretGift(player, recipient, npcId, selected))) {
             PacketDistributor.sendToPlayer(player,
                 new OpenObjectDialoguePayload(Component.translatable("stardewcraft.festival.winter_star.invalid_gift")));
             return;
         }
-        if (!isActiveWinterStarDay()) {
+        if (debugExchange()) {
             player.serverLevel().playSound(null, player.blockPosition(),
                 com.stardew.craft.sound.ModSounds.GIVE_GIFT.get(),
                 net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.0F);
         }
 
-        SECRET_GIFTS_COMPLETED.add(player.getUUID());
-        if (isActiveWinterStarDay()) {
+        exchange.put("Gift", returnGift.save(player.registryAccess()));
+        if (!debugExchange()) {
             addPersistentFlag(player, giftGivenFlag());
         }
         PacketDistributor.sendToPlayer(player, new OpenWinterStarRecipientThanksPayload(npcId, itemName));
     }
 
     public static void advanceReturnGift(ServerPlayer player) {
-        if (player == null || !isInteractionEnabled(player)
-            || !hasSecretGiftCompleted(player)
-            || hasReturnGiftReceived(player)) {
-            return;
+        if (player == null || !isInteractionEnabled(player)) return;
+        if (RETURN_GIFT_CUTSCENES.getOrDefault(player.getUUID(), false)) {
+            var record = currentRecord(player);
+            if (record != null) finishOrShowOverflow(player, record);
+        } else {
+            tryDeliverPendingReturnGift(player);
         }
-        PENDING_RETURN_GIFTS.computeIfAbsent(player.getUUID(), ignored -> createReturnGift(player));
-        tryDeliverPendingReturnGift(player);
     }
 
-    /** Completes this per-player runtime scene without recording a permanent eventSeen id. */
+    /** A confirmed scene end and a disconnected viewer have different recovery paths. */
     public static boolean onCutsceneCompleted(ServerPlayer player, String eventId) {
-        if (player == null || !RETURN_GIFT_CUTSCENE_ID.equals(eventId)) {
-            return false;
+        if (player == null || !RETURN_GIFT_CUTSCENE_ID.equals(eventId)) return false;
+        if (RETURN_GIFT_CUTSCENES.remove(player.getUUID()) == null) return true;
+        var record = currentRecord(player);
+        if (record != null && record.contains("Gift")) {
+            record.putBoolean("SceneFinished", true);
+            if (isParticipant(player)) {
+                LAST_INSIDE_ENTRY.put(player.getUUID(), AFTER_EXCHANGE);
+                moveToLastInsideEntry(player.serverLevel(), player, 0F, 0F);
+            }
+            finishOrShowOverflow(player, record);
         }
-        RETURN_GIFT_CUTSCENES.remove(player.getUUID());
-        ItemStack pending = PENDING_RETURN_GIFTS.get(player.getUUID());
-        if (pending == null || pending.isEmpty() || hasReturnGiftReceived(player)) {
-            return true;
-        }
-        if (!canFitCompletely(player, pending)) {
-            PacketDistributor.sendToPlayer(player, new OpenWinterStarOverflowGiftPayload(
-                BuiltInRegistries.ITEM.getKey(pending.getItem()).toString(), pending.getCount()));
-            return true;
-        }
-        player.getInventory().add(pending.copy());
-        PENDING_RETURN_GIFTS.remove(player.getUUID());
-        markReturnGiftReceived(player);
         return true;
+    }
+
+    public static boolean canFinishReturnGift(ServerPlayer player, String eventId) {
+        if (!RETURN_GIFT_CUTSCENE_ID.equals(eventId)) return true;
+        var record = currentRecord(player);
+        return RETURN_GIFT_CUTSCENES.getOrDefault(player.getUUID(), false) && record != null && record.getBoolean("Received");
+    }
+
+    public static void onViewerWithdrawn(ServerPlayer player, String eventId) {
+        if (RETURN_GIFT_CUTSCENE_ID.equals(eventId)) RETURN_GIFT_CUTSCENES.remove(player.getUUID());
     }
 
     public static void claimReturnGiftDuringCutscene(ServerPlayer player) {
-        if (player == null || !RETURN_GIFT_CUTSCENES.contains(player.getUUID())
-            || hasReturnGiftReceived(player)) {
-            return;
+        if (player == null || !RETURN_GIFT_CUTSCENES.containsKey(player.getUUID())) return;
+        var record = currentRecord(player);
+        if (record != null && record.contains("Gift")) {
+            RETURN_GIFT_CUTSCENES.put(player.getUUID(), true);
+            finishOrShowOverflow(player, record);
         }
-        ItemStack pending = PENDING_RETURN_GIFTS.get(player.getUUID());
-        if (pending == null || pending.isEmpty() || !canFitCompletely(player, pending)) {
-            return;
-        }
-        player.getInventory().add(pending.copy());
-        PENDING_RETURN_GIFTS.remove(player.getUUID());
-        markReturnGiftReceived(player);
     }
 
     public static boolean tryOpenPierreFestivalShop(ServerPlayer player) {
-        if (player == null || !isParticipant(player) || !PIERRE_SHOP_ZONE.contains(player.position())) {
-            return false;
-        }
-        ShopRegistry.ShopDefinition shop = ShopRegistry.get(SHOP_ID);
-        if (shop == null) {
-            com.stardew.craft.StardewCraft.LOGGER.warn("Unknown festival shop id: {}", SHOP_ID);
-            return true;
-        }
-        List<ShopItemEntry> items = ShopRegistry.getFilteredItemsForPlayer(SHOP_ID, shop, player);
-        PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(
-            SHOP_ID,
-            PlayerStardewDataAPI.getMoney(player),
-            items,
-            shop.ownerNpcId(),
-            shop.ownerDialogue(),
-            new ArrayList<>(shop.acceptedSellTypes())
-        ));
-        return true;
+        return ActiveFestivalShop.WINTER_STAR.open(player);
     }
 
     public static boolean isMainEventActive() {
         return false;
     }
 
-    /** Vanilla Utility.GetRandomWinterStarParticipant parity for the local player. */
-    public static String getSecretFriendId(ServerPlayer player) {
-        if (player == null || YEAR_ONE_SECRET_FRIEND_CANDIDATES.isEmpty()) {
-            return "";
-        }
-        List<String> candidates = availableYearOneCandidates();
-        StardewDeterministicRandom random = participantRandom(player);
-        return candidates.get(random.nextInt(candidates.size()));
+    /** Letters and the Skills page consult the current year's eligible residents when opened. */
+    public static String getReminderRecipientId(ServerPlayer player) {
+        return player == null ? "" : draw(player, year(), "");
     }
 
-    /**
-     * Vanilla calls GetRandomWinterStarParticipant a second time with a fresh RNG,
-     * excluding the recipient (and divorced NPCs, once that system exists).
-     */
+    public static String getSecretFriendId(ServerPlayer player) {
+        if (player == null) return "";
+        var record = currentRecord(player);
+        if (record != null && record.contains("Recipient")) return record.getString("Recipient");
+        return getReminderRecipientId(player);
+    }
+
     public static String getGiftGiverId(ServerPlayer player) {
-        String recipient = getSecretFriendId(player);
-        List<String> candidates = new ArrayList<>(availableYearOneCandidates());
-        candidates.remove(recipient);
-        if (candidates.isEmpty()) {
-            return recipient;
+        if (player == null) return "";
+        var record = currentRecord(player);
+        if (record != null && record.contains("Giver")) return record.getString("Giver");
+        return draw(player, year(), getSecretFriendId(player));
+    }
+
+    private static String draw(ServerPlayer player, int giftYear, String excluded) {
+        long multiplayerId = player.getUUID().getMostSignificantBits() ^ player.getUUID().getLeastSignificantBits();
+        return draw(player.server.overworld().getSeed(), giftYear, multiplayerId,
+            com.stardew.craft.gingerisland.LeoMainlandArrival.hasMovedIn(player.serverLevel()), excluded,
+            id -> !excluded.isEmpty() && isDivorced(player, id));
+    }
+
+    private static boolean isDivorced(ServerPlayer player, String npcId) {
+        var relationship = NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), npcId);
+        return relationship != null && relationship.isDivorced();
+    }
+
+    static String draw(long seed, int year, long playerId, boolean leoMoved, String excluded) {
+        return draw(seed, year, playerId, leoMoved, excluded, id -> false);
+    }
+
+    private static String draw(long seed, int year, long playerId, boolean leoMoved, String excluded,
+                               java.util.function.Predicate<String> ineligible) {
+        var random = StardewDeterministicRandom.createFromDoubles(seed / 2L, year, playerId, 0, 0);
+        var candidates = new ArrayList<>(SECRET_FRIEND_CANDIDATES);
+        if (!leoMoved) candidates.remove("leo");
+        candidates.remove(excluded);
+        candidates.removeIf(ineligible);
+        // GetRandomNpc tests existence and sociability after each draw.
+        while (!candidates.isEmpty()) {
+            String selected = candidates.remove(random.nextInt(candidates.size()));
+            if (!selected.equals("marlon") && !(selected.equals("kent") && year == 1)) return selected;
         }
-        StardewDeterministicRandom random = participantRandom(player);
-        return candidates.get(random.nextInt(candidates.size()));
+        return excluded;
     }
 
     public static Component getSecretFriendDisplayName(ServerPlayer player) {
@@ -420,17 +416,13 @@ public final class WinterStarFestivalService {
             : Component.translatable("entity.stardewcraft.npc." + npcId);
     }
 
-    public static long applyTimeFreeze(ServerLevel level, StardewTimeManager timeManager) {
-        return timeManager.getVirtualDayTime(level);
-    }
-
     public static String debugStatus(ServerLevel level) {
         return "Feast of the Winter Star: overlay=" + OVERLAY_ID
             + ", overlayApplied=" + (level != null && FestivalMapOverlayManager.isApplied(level, OVERLAY_ID))
             + ", debug=" + FestivalService.isDebugActiveFestival(FESTIVAL_ID)
             + ", actors=" + WinterStarNpcService.debugStatus(level)
             + ", entryExit=" + ENTRY_EXIT_BOUNDS
-            + ", shopZone=" + PIERRE_SHOP_ZONE;
+            + ", shopZone=" + WinterStarNpcService.counter(year());
     }
 
     private static void tickPlayer(ServerLevel level, ServerPlayer player) {
@@ -472,10 +464,11 @@ public final class WinterStarFestivalService {
             return;
         }
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
+        prepareExchange(player);
         syncFestivalMusic(player, FestivalMusicStatePayload.CHRISTMAS_THEME);
         player.getPersistentData().putBoolean(TAG_MUSIC_SYNCED, true);
         LAST_INSIDE_ENTRY.put(player.getUUID(), SAFE_ENTRY_RETURN);
-        moveToLastInsideEntry(player.serverLevel(), player);
+        moveToLastInsideEntry(player.serverLevel(), player, -90F, 0F);
     }
 
     private static void castExitVote(ServerPlayer player) {
@@ -493,7 +486,11 @@ public final class WinterStarFestivalService {
     private static void checkExitVote(ServerLevel level) {
         List<ServerPlayer> voters = onlineVoteParticipants(level);
         int voteCount = (int) voters.stream().filter(player -> EXIT_VOTES.contains(player.getUUID())).count();
-        if (voters.isEmpty() || voteCount >= voters.size()) {
+        if (voters.isEmpty()) {
+            CONFIRM_STATE.clearVote(OpenFestivalConfirmPayload.Action.EXIT);
+            return;
+        }
+        if (voteCount >= voters.size()) {
             finishFestival(level);
         }
     }
@@ -503,11 +500,14 @@ public final class WinterStarFestivalService {
             return;
         }
         List<ServerPlayer> participants = onlineParticipants(level);
-        jumpToFestivalEndTime(level, participants);
+        if (!participants.isEmpty()) {
+            FestivalService.applyExitTime(level, FESTIVAL_ID);
+        }
         for (ServerPlayer participant : participants) {
+            currentSession(level).ifPresent(session -> ServerCutsceneTracker.withdrawFestivalViewer(participant, session));
             participant.getPersistentData().remove(TAG_PARTICIPATING);
             clearClientStateIfNeeded(participant);
-            returnToFarm(participant);
+            FestivalHomecoming.sendHome(participant, FESTIVAL_ID);
         }
         CONFIRM_STATE.clearAll();
         LAST_OUTSIDE_ENTRY.clear();
@@ -515,6 +515,9 @@ public final class WinterStarFestivalService {
         clearSecretGiftProgress();
         restoreNpcs(level);
         FestivalService.endFestival(level, FESTIVAL_ID);
+        if (!participants.isEmpty()) {
+            FestivalService.syncExitClock();
+        }
     }
 
     private static void moveToLastOutsideEntry(ServerLevel level, ServerPlayer player) {
@@ -533,6 +536,10 @@ public final class WinterStarFestivalService {
     }
 
     private static void moveToLastInsideEntry(ServerLevel level, ServerPlayer player) {
+        moveToLastInsideEntry(level, player, player.getYRot(), player.getXRot());
+    }
+
+    private static void moveToLastInsideEntry(ServerLevel level, ServerPlayer player, float yaw, float pitch) {
         Vec3 target = LAST_INSIDE_ENTRY.get(player.getUUID());
         if (target == null || !ENTRY_EXIT_BOUNDS.contains(target)) {
             target = FestivalBoundaryReturn.pushInside(ENTRY_EXIT_BOUNDS, player.position());
@@ -542,39 +549,10 @@ public final class WinterStarFestivalService {
         if (safeTarget != null) {
             target = safeTarget;
         }
-        ModTeleport.to(player, level, target.x, target.y, target.z, player.getYRot(), player.getXRot());
+        ModTeleport.to(player, level, target.x, target.y, target.z, yaw, pitch);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
         LAST_INSIDE_ENTRY.put(player.getUUID(), target);
-    }
-
-    private static void jumpToFestivalEndTime(ServerLevel level, List<ServerPlayer> participants) {
-        StardewTimeManager timeManager = StardewTimeManager.get();
-        long currentVirtual = timeManager.getVirtualDayTime(level);
-        long dayBase = Math.floorDiv(currentVirtual, 24000L) * 24000L;
-        long targetVirtual = dayBase + com.stardew.craft.event.DimensionEventHandler.stardewMinutesToMcTime(FESTIVAL_END_MINUTE);
-        timeManager.setVirtualDayTime(level, targetVirtual);
-        timeManager.setCurrentTime(FESTIVAL_END_MINUTE);
-        level.setDayTime(targetVirtual);
-        ServerLevel miningLevel = level.getServer().getLevel(ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(targetVirtual);
-        }
-        TimeSyncPacket packet = TimeSyncPacket.fromTimeManager(timeManager);
-        for (ServerPlayer participant : participants) {
-            PacketDistributor.sendToPlayer(participant, packet);
-        }
-    }
-
-    private static void returnToFarm(ServerPlayer player) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-        ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        if (farm == null || stardewLevel == null) {
-            com.stardew.craft.network.payload.HudHintPayload.send(
-                    player, "stardewcraft.warp.farm.unavailable");
-            return;
-        }
-        ModTeleport.to(player, stardewLevel, farm.getSpawnPoint(), farm.getSpawnYaw(), 0.0F);
     }
 
     private static void syncParticipantMusic(ServerLevel level) {
@@ -616,69 +594,138 @@ public final class WinterStarFestivalService {
     }
 
     private static void clearSecretGiftProgress() {
-        SECRET_GIFTS_COMPLETED.clear();
-        RETURN_GIFTS_RECEIVED.clear();
+        WinterStarExchange.clearDebug();
         RETURN_GIFT_CUTSCENES.clear();
-        PENDING_RETURN_GIFTS.clear();
+    }
+
+    private static int year() { return StardewTimeManager.get().getCurrentYear(); }
+
+    private static boolean debugExchange() {
+        return FestivalService.isDebugActiveFestival(FESTIVAL_ID);
+    }
+
+    private static CompoundTag currentRecord(ServerPlayer player) {
+        return WinterStarExchange.record(player, year(), false, debugExchange());
+    }
+
+    private static CompoundTag prepareExchange(ServerPlayer player) {
+        var record = WinterStarExchange.record(player, year(), true, debugExchange());
+        if (!record.contains("Recipient")) {
+            var years = WinterStarExchange.years(player, true, debugExchange());
+            for (String key : List.copyOf(years.getAllKeys())) {
+                var old = years.getCompound(key);
+                if (old != record && (!old.contains("Gift") || old.getBoolean("Received"))) years.remove(key);
+            }
+            assignPair(player, record, year());
+        }
+        return record;
+    }
+
+    private static void assignPair(ServerPlayer player, CompoundTag record, int giftYear) {
+        String recipient = draw(player, giftYear, "");
+        record.putInt("Year", giftYear);
+        record.putString("Recipient", recipient);
+        record.putString("Giver", draw(player, giftYear, recipient));
+    }
+
+    // Old versions saved the year of the offer and receipt, but kept the actual gift only in memory.
+    private static void restoreLegacyAwards(ServerPlayer player) {
+        var data = com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
+        for (String flag : data.getMailFlags()) {
+            if (!flag.startsWith(FLAG_GIFT_GIVEN_PREFIX)) continue;
+            int giftYear;
+            try {
+                giftYear = Integer.parseInt(flag.substring(FLAG_GIFT_GIVEN_PREFIX.length()));
+            } catch (NumberFormatException ignored) {
+                continue;
+            }
+            if (giftYear < 1 || giftYear > year() || data.hasMailFlag(FLAG_GIFT_RECEIVED_PREFIX + giftYear)) continue;
+            var record = WinterStarExchange.record(player, giftYear, true, false);
+            if (record.contains("Gift") || record.getBoolean("Received")) continue;
+            if (!record.contains("Giver")) assignPair(player, record, giftYear);
+            var gift = createReturnGift(player, giftYear, record.getString("Giver"));
+            if (!gift.isEmpty()) record.put("Gift", gift.save(player.registryAccess()));
+        }
     }
 
     private static boolean tryDeliverPendingReturnGift(ServerPlayer player) {
-        if (hasReturnGiftReceived(player)) {
-            return false;
-        }
-        ItemStack pending = PENDING_RETURN_GIFTS.get(player.getUUID());
-        if ((pending == null || pending.isEmpty()) && hasSecretGiftCompleted(player)) {
-            pending = createReturnGift(player);
-            if (!pending.isEmpty()) {
-                PENDING_RETURN_GIFTS.put(player.getUUID(), pending);
-            }
-        }
-        if (pending == null || pending.isEmpty()) {
-            return false;
-        }
-        if (RETURN_GIFT_CUTSCENES.contains(player.getUUID())) {
+        if (!hasSecretGiftCompleted(player)) return false;
+        var record = prepareExchange(player);
+        if (record.getBoolean("SceneFinished")) {
+            if (record.getBoolean("Received")) return false;
+            finishOrShowOverflow(player, record);
             return true;
         }
-        if (!canFitCompletely(player, pending)) {
-            PacketDistributor.sendToPlayer(player,
-                new OpenWinterStarOverflowGiftPayload(
-                    BuiltInRegistries.ITEM.getKey(pending.getItem()).toString(), pending.getCount()));
-            return true;
-        }
-        String giver = getActualGiftGiverId(player);
+        ItemStack pending = WinterStarExchange.gift(player, record);
+        if (pending.isEmpty()) return false;
+        if (RETURN_GIFT_CUTSCENES.containsKey(player.getUUID()) || ServerCutsceneTracker.isActive(player.getUUID())) return true;
+        String giver = record.getString("Giver");
         PacketDistributor.sendToPlayer(player, new OpenWinterStarReturnGiftPayload(
-            giver,
-            returnGiftDialogueKey(giver, false),
-            returnGiftDialogueKey(giver, true),
-            BuiltInRegistries.ITEM.getKey(pending.getItem()).toString(),
-            pending.getCount()
-        ));
-        RETURN_GIFT_CUTSCENES.add(player.getUUID());
+            giver, returnGiftDialogueKey(player, giver, false), returnGiftDialogueKey(player, giver, true),
+            BuiltInRegistries.ITEM.getKey(pending.getItem()).toString(), pending.getCount()));
+        RETURN_GIFT_CUTSCENES.put(player.getUUID(), false);
         ActiveFestivalHandlers.startCutsceneOrRecover(player, RETURN_GIFT_CUTSCENE_ID);
         return true;
     }
 
-    private static boolean canFitCompletely(ServerPlayer player, ItemStack stack) {
-        int remaining = stack.getCount();
-        for (ItemStack inventoryStack : player.getInventory().items) {
-            if (inventoryStack.isEmpty()) {
-                remaining -= stack.getMaxStackSize();
-            } else if (ItemStack.isSameItemSameComponents(inventoryStack, stack)) {
-                remaining -= Math.max(0, inventoryStack.getMaxStackSize() - inventoryStack.getCount());
-            }
-            if (remaining <= 0) return true;
+    private static void finishOrShowOverflow(ServerPlayer player, CompoundTag record) {
+        if (record.getBoolean("Received") || (player.containerMenu.getCarried().isEmpty() && deliver(player, record, year()))) {
+            PacketDistributor.sendToPlayer(player, new OpenWinterStarOverflowGiftPayload("", 0));
+        } else {
+            var remaining = record.contains("Remaining")
+                ? ItemStack.parseOptional(player.registryAccess(), record.getCompound("Remaining"))
+                : WinterStarExchange.gift(player, record);
+            if (!remaining.isEmpty()) PacketDistributor.sendToPlayer(player, new OpenWinterStarOverflowGiftPayload(
+                BuiltInRegistries.ITEM.getKey(remaining.getItem()).toString(), remaining.getCount()));
         }
-        return false;
     }
 
-    private static ItemStack createReturnGift(ServerPlayer player) {
-        String giver = getActualGiftGiverId(player);
-        StardewNpcEntity giverNpc = NpcSpawnManager.getTrackedNpc(player.serverLevel(), giver);
-        int giverX = giverNpc != null ? giverNpc.blockPosition().getX() : 0;
+    private static boolean deliver(ServerPlayer player, CompoundTag record, int giftYear) {
+        if (!WinterStarExchange.deliver(player, record)) return false;
+        if (!debugExchange()) addPersistentFlag(player, FLAG_GIFT_RECEIVED_PREFIX + giftYear);
+        return true;
+    }
+
+    /** Reconnects resume the visitor's scene. After closure only earned inventory is delivered. */
+    static void recoverExchange(ServerPlayer player) {
+        var all = WinterStarExchange.years(player, false, false);
+        boolean resume = RESUME_ON_LOGIN.contains(player.getUUID());
+        if (all == null && !resume) return;
+        if (ServerCutsceneTracker.isActive(player.getUUID()) || player.containerMenu != player.inventoryMenu
+                || !player.containerMenu.getCarried().isEmpty()) return;
+        var venue = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        boolean stillAttending = currentSession(venue).map(session -> session.hasActiveParticipant(player.getUUID())).orElse(false);
+        if (stillAttending && player.serverLevel() != venue) return;
+        RESUME_ON_LOGIN.remove(player.getUUID());
+        boolean inVenue = isInteractionEnabled(player);
+        if (resume && inVenue) {
+            prepareExchange(player);
+            tryDeliverPendingReturnGift(player);
+        }
+        if (all == null) return;
+        for (String key : List.copyOf(all.getAllKeys())) {
+            var record = all.getCompound(key);
+            if (!record.contains("Gift") || record.getBoolean("Received")) continue;
+            int giftYear = record.getInt("Year");
+            if (giftYear == year() && stillAttending) continue;
+            if (WinterStarExchange.deliver(player, record)) {
+                record.putBoolean("SceneFinished", true);
+            if (isParticipant(player)) {
+                LAST_INSIDE_ENTRY.put(player.getUUID(), AFTER_EXCHANGE);
+                moveToLastInsideEntry(player.serverLevel(), player, 0F, 0F);
+            }
+                addPersistentFlag(player, FLAG_GIFT_RECEIVED_PREFIX + giftYear);
+            }
+        }
+    }
+
+    private static ItemStack createReturnGift(ServerPlayer player, int giftYear, String giver) {
+        // In both winter25 scripts the giver starts at tile 29, walks one tile east,
+        // then one west before addSecretSantaItem. The MC actor stays at their table.
+        int giverX = 29;
         long saveId = player.server.overworld().getSeed();
-        StardewTimeManager time = StardewTimeManager.get();
-        StardewDeterministicRandom random = StardewDeterministicRandom.create(
-            saveId / 2L, time.getCurrentYear(), time.getCurrentDay(), time.getCurrentSeason(), giverX);
+        StardewDeterministicRandom random = StardewDeterministicRandom.createFromDoubles(
+            saveId / 2L, giftYear, 25, 3, giverX);
 
         List<GiftSpec> gifts;
         switch (giver) {
@@ -696,7 +743,7 @@ public final class WinterStarFestivalService {
                 new GiftSpec("wood_normal", 99),
                 new GiftSpec("stone", 50),
                 new GiftSpec("wood_hard", 25));
-            case "jas", "vincent" -> gifts = List.of(
+            case "jas", "vincent", "leo" -> gifts = List.of(
                 new GiftSpec("clay", 1),
                 new GiftSpec("ancient_doll", 1),
                 new GiftSpec("rainbow_shell", 1),
@@ -715,14 +762,15 @@ public final class WinterStarFestivalService {
         return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item, selected.count());
     }
 
-    private static String getActualGiftGiverId(ServerPlayer player) {
-        String assigned = getGiftGiverId(player);
-        return NpcSpawnManager.getTrackedNpc(player.serverLevel(), assigned) != null ? assigned : "lewis";
-    }
-
-    private static String returnGiftDialogueKey(String giver, boolean after) {
+    private static String returnGiftDialogueKey(ServerPlayer player, String giver, boolean after) {
         com.google.gson.JsonObject dialogue = com.stardew.craft.npc.data.NpcDataRegistry.dialogues().get(giver);
         String customField = after ? "WinterStar_GiveGift_After" : "WinterStar_GiveGift_Before";
+        var relationship = NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), giver);
+        if (dialogue != null && dialogue.has("entries")) dialogue = dialogue.getAsJsonObject("entries");
+        if (relationship != null && (relationship.isRoommate() || relationship.isMarried())) {
+            String field = customField + (relationship.isRoommate() ? "_Roommate" : "_Spouse");
+            if (dialogue != null && dialogue.has(field)) customField = field;
+        }
         if (dialogue != null && dialogue.has(customField) && dialogue.get(customField).isJsonPrimitive()) {
             return dialogue.get(customField).getAsString();
         }
@@ -769,25 +817,10 @@ public final class WinterStarFestivalService {
         if (player == null) {
             return false;
         }
-        return SECRET_GIFTS_COMPLETED.contains(player.getUUID())
-            || (isActiveWinterStarDay()
+        var record = currentRecord(player);
+        return (record != null && (record.contains("Gift") || record.getBoolean("Received")))
+            || (!debugExchange() && isActiveWinterStarDay()
                 && com.stardew.craft.player.PlayerDataManager.getPlayerData(player).hasMailFlag(giftGivenFlag()));
-    }
-
-    private static boolean hasReturnGiftReceived(ServerPlayer player) {
-        if (player == null) {
-            return false;
-        }
-        return RETURN_GIFTS_RECEIVED.contains(player.getUUID())
-            || (isActiveWinterStarDay()
-                && com.stardew.craft.player.PlayerDataManager.getPlayerData(player).hasMailFlag(giftReceivedFlag()));
-    }
-
-    private static void markReturnGiftReceived(ServerPlayer player) {
-        RETURN_GIFTS_RECEIVED.add(player.getUUID());
-        if (isActiveWinterStarDay()) {
-            addPersistentFlag(player, giftReceivedFlag());
-        }
     }
 
     private static void addPersistentFlag(ServerPlayer player, String flag) {
@@ -802,27 +835,6 @@ public final class WinterStarFestivalService {
 
     private static String giftGivenFlag() {
         return FLAG_GIFT_GIVEN_PREFIX + StardewTimeManager.get().getCurrentYear();
-    }
-
-    private static String giftReceivedFlag() {
-        return FLAG_GIFT_RECEIVED_PREFIX + StardewTimeManager.get().getCurrentYear();
-    }
-
-    private static List<String> availableYearOneCandidates() {
-        return YEAR_ONE_SECRET_FRIEND_CANDIDATES.stream()
-            .filter(WinterStarNpcService::containsActor)
-            .toList();
-    }
-
-    private static StardewDeterministicRandom participantRandom(ServerPlayer player) {
-        long saveId = player.server.overworld().getSeed();
-        UUID uuid = player.getUUID();
-        long multiplayerId = uuid.getMostSignificantBits() ^ uuid.getLeastSignificantBits();
-        return StardewDeterministicRandom.create(
-            saveId / 2L,
-            StardewTimeManager.get().getCurrentYear(),
-            multiplayerId
-        );
     }
 
     private static boolean hasCurrentSessionParticipant(ServerLevel level) {

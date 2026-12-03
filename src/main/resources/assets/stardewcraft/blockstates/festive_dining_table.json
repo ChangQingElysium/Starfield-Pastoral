@@ -1,0 +1,1324 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "north",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "east",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "south",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/winter_dining_table/9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "west",
+        "upholstery": "0|11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/winter_star/festive_dining_table/9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/embroidered/9",
+        "y": 270
+      }
+    }
+  ]
+}

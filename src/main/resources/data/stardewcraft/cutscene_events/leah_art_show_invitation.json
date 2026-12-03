@@ -1,0 +1,32 @@
+{
+  "id": "leah_art_show_invitation",
+  "legacy_ids": ["55"],
+  "skippable": false,
+  "trigger": {"type": "stardewcraft:farm_arrival"},
+  "preconditions": [
+    {"type": "not_saw_event", "id": "leah_art_show_invitation"},
+    {"type": "friendship", "npc": "leah", "min": 2000},
+    {"type": "time", "min": 600, "max": 800},
+    {"type": "not_season", "season": "winter"},
+    {"type": "mail", "id": "LeahArtShowSuggestion"}
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "scene_farm_spawn"},
+    {"cmd": "hide_npc", "npc_id": "leah"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
+    {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},
+    {"cmd": "camera", "anchor": "farm_door_camera", "target_anchor": "farm_door_focus"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.art_show.invitation"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "queue_npc_dialogue", "npc": "leah", "text": "event.leah.art_show.nervous"},
+    {"cmd": "remove_actor", "actor": "leah"},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "show_npc", "npc_id": "leah"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

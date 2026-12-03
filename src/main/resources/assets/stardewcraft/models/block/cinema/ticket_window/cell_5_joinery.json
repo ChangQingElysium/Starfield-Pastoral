@@ -1,0 +1,82 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "Till foot",
+   "from": [
+    -4,
+    13,
+    0
+   ],
+   "to": [
+    6,
+    15,
+    7
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.59375,
+      2.65625,
+      3.90625,
+      2.71875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.9375,
+      2.65625,
+      4.15625,
+      2.71875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.1875,
+      2.65625,
+      4.5,
+      2.71875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      4.53125,
+      2.65625,
+      4.75,
+      2.71875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.78125,
+      2.65625,
+      5.09375,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      5.125,
+      2.65625,
+      5.4375,
+      2.875
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

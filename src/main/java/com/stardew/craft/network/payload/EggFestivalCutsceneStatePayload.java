@@ -17,7 +17,9 @@ public record EggFestivalCutsceneStatePayload(
     boolean playerWon,
     int winnerMask,
     String winnerText,
-    List<UUID> participantIds
+    List<UUID> participantIds,
+    boolean leoAttends,
+    boolean evenYear
 ) implements CustomPacketPayload {
     private static final int MAX_WINNER_TEXT_LENGTH = 1024;
     public EggFestivalCutsceneStatePayload {
@@ -38,6 +40,8 @@ public record EggFestivalCutsceneStatePayload(
             for (int index = 0; index < count; index++) {
                 buf.writeUUID(payload.participantIds().get(index));
             }
+            buf.writeBoolean(payload.leoAttends());
+            buf.writeBoolean(payload.evenYear());
         },
         buf -> {
             int participantCount = buf.readVarInt();
@@ -49,7 +53,9 @@ public record EggFestivalCutsceneStatePayload(
             for (int index = 0; index < idCount; index++) {
                 ids.add(buf.readUUID());
             }
-            return new EggFestivalCutsceneStatePayload(participantCount, playerWon, winnerMask, winnerText, ids);
+            boolean leoAttends = buf.isReadable() && buf.readBoolean();
+            boolean evenYear = buf.isReadable() && buf.readBoolean();
+            return new EggFestivalCutsceneStatePayload(participantCount, playerWon, winnerMask, winnerText, ids, leoAttends, evenYear);
         }
     );
 
@@ -64,6 +70,6 @@ public record EggFestivalCutsceneStatePayload(
 
     @net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
     private static void handleClient(EggFestivalCutsceneStatePayload payload) {
-        EggFestivalCutsceneClientState.set(payload.participantCount(), payload.playerWon(), payload.winnerMask(), payload.winnerText(), payload.participantIds());
+        EggFestivalCutsceneClientState.set(payload.participantCount(), payload.playerWon(), payload.winnerMask(), payload.winnerText(), payload.participantIds(), payload.leoAttends(), payload.evenYear());
     }
 }

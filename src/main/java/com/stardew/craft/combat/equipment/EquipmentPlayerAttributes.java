@@ -154,7 +154,8 @@ public final class EquipmentPlayerAttributes {
                 + mainHandStats.getDefense()
                 + data.getTempDefenseBonus()
                 + BookPowerEffects.getDefenseBonus(data)
-                - (player.hasEffect(com.stardew.craft.effect.ModMobEffects.JINXED) ? 8 : 0);
+                - (player.hasEffect(com.stardew.craft.effect.ModMobEffects.JINXED) ? 8 : 0)
+                - (player.hasEffect(com.stardew.craft.effect.ModMobEffects.BURNT) ? 3 : 0);
         syncModifier(
                 player.getAttribute(Attributes.ARMOR),
                 DEFENSE_ID,

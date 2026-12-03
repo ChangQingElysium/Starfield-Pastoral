@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/common/broken_safe_box",
+  "textures": {
+    "particle": "stardewcraft:block/communitycenter/vault_safe_particle"
+  }
+}

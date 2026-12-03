@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.mojang.logging.LogUtils;
 import com.stardew.craft.cutscene.command.EventCommand;
 import com.stardew.craft.cutscene.command.EventCommandFactory;
+import com.stardew.craft.cutscene.command.WaitForOtherPlayersCommand;
 import com.stardew.craft.cutscene.data.EventData;
 import com.stardew.craft.cutscene.network.MarkEventSeenPayload;
 import com.stardew.craft.client.TemporaryGuiVisibility;
@@ -38,19 +39,60 @@ public final class EventPlayer {
     private List<EventCommand> commands = List.of();
     private List<Integer> commandTokens = List.of();
     private int commandIndex = -1;
+    private int presentationTick;
+    public int presentationTick() { return presentationTick; }
     private long sessionId = 0L;
     private boolean running = false;
     private boolean skippable = false;
     private boolean playerFrozen = false;
     private boolean realPlayerMovedByServer = false;
+    private List<String> pastAnswers = List.of();
+    public List<String> pastAnswers() { return pastAnswers; }
+    public void recordDialogueAnswer(String id) {
+        if (!pastAnswers.contains(id)) pastAnswers.add(id);
+        sendServerAction("record_dialogue_answer", id);
+    }
+    private boolean enteringSamShow;
+    private float concertDoorFraction;
+    public float concertDoorFraction() { return running ? concertDoorFraction : 0; }
+    public void setConcertDoorFraction(float fraction) { concertDoorFraction = fraction; }
+
+    public void enterSamShow() {
+        // Let the renderer compile the venue around the arriving player under the fade.
+        EventCameraController.release();
+        enteringSamShow = true;
+        realPlayerMovedByServer = true;
+    }
+
     private PlayerSnapshot playerSnapshot = null;
 
     /** Dimension the cutscene was started in; if the player leaves it, abort. */
     private net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> startDimension = null;
 
     // Actor and NPC management
-    private final Map<String, Mob> actors = new HashMap<>();
+    private final Map<String, net.minecraft.world.entity.Entity> actors = new HashMap<>();
     private final Set<String> hiddenNpcs = new HashSet<>();
+
+    private final Map<String, EventCommand> actorMotions = new LinkedHashMap<>();
+
+    public EventCommand actorMotion(String actor) {
+        return actorMotions.get(actor);
+    }
+
+    public void startActorMotion(String actor, EventCommand motion) {
+        motion.start(this);
+        if (!motion.isComplete()) actorMotions.put(actor, motion);
+    }
+
+    public void offsetActor(String tag, double x, double z) {
+        var actor = getActor(tag);
+        if (actor == null) return;
+        var before = actor.position();
+        actor.move(net.minecraft.world.entity.MoverType.SELF, new net.minecraft.world.phys.Vec3(x, 0, z));
+        if (actorMotions.get(tag) instanceof com.stardew.craft.cutscene.command.NavigateActorCommand walk) {
+            walk.shiftDestination(actor.position().subtract(before));
+        }
+    }
 
     private EventPlayer() {}
 
@@ -66,16 +108,47 @@ public final class EventPlayer {
      * Start playing an event. Call from client thread only.
      */
     public boolean start(EventData event, long authorizedSessionId) {
+        return start(event, authorizedSessionId, List.of());
+    }
+
+    private com.stardew.craft.cutscene.network.FarmVisitPayload.Farmer broadcastFarmer;
+
+    private com.stardew.craft.cutscene.network.WeddingPlaybackPayload.Cast wedding;
+    public com.stardew.craft.cutscene.network.WeddingPlaybackPayload.Cast wedding() { return wedding; }
+
+    public boolean startWedding(EventData event, com.stardew.craft.cutscene.network.WeddingPlaybackPayload packet) {
+        if (running) return false;
+        wedding = packet.cast();
+        return start(event, packet.sessionId(), List.of(), wedding.farmer());
+    }
+
+    public com.stardew.craft.cutscene.network.FarmVisitPayload.Farmer broadcastFarmer() { return broadcastFarmer; }
+
+    public boolean start(EventData event, long authorizedSessionId, List<String> answers) {
+        return start(event, authorizedSessionId, answers, null);
+    }
+
+    public boolean start(EventData event, long authorizedSessionId, List<String> answers,
+                         com.stardew.craft.cutscene.network.FarmVisitPayload.Farmer farmer) {
         if (running) {
             LOGGER.warn("Tried to start event {} while {} is playing", event.id(), currentEvent.id());
             return false;
         }
 
         LOGGER.info("Starting cutscene event: {}", event.id());
+        pastAnswers = new java.util.ArrayList<>(answers);
+        concertDoorFraction = 0;
+        enteringSamShow = false;
+        String band = answers.contains("77") ? "heavy" : answers.contains("78") ? "techno"
+                : answers.contains("79") ? "honkytonk" : "poppy";
+        String readingGenre = answers.contains("958699") ? "mystery"
+                : answers.contains("958700") ? "romance" : "scifi";
+        presentationTick = 0;
         currentEvent = event;
         sessionId = authorizedSessionId;
         skippable = event.skippableAtStart();
         realPlayerMovedByServer = false;
+        broadcastFarmer = farmer;
         capturePlayerSnapshot();
 
         if (event.trigger() != null && "wake_up".equals(event.trigger().type())
@@ -96,8 +169,26 @@ public final class EventPlayer {
         // Parse commands
         List<EventCommand> parsed = new ArrayList<>();
         List<Integer> parsedTokens = new ArrayList<>();
-        for (int rawIndex = 0; rawIndex < event.rawCommands().size(); rawIndex++) {
-            JsonObject obj = event.rawCommands().get(rawIndex);
+        List<JsonObject> script = event.rawCommands();
+        if ("moonlight_jellies_main_event".equals(event.id())) {
+            var resume = CutsceneAnchorRegistry.get(com.stardew.craft.festival.MoonlightJelliesFestivalService.RESUME_ANCHOR);
+            if (resume != null && resume.x >= 0) {
+                script = com.stardew.craft.festival.MoonlightPlayback.resume(script, (int) resume.x);
+                markRealPlayerMovedByServer();
+                var mc = Minecraft.getInstance();
+                if (mc.level != null && mc.player != null) {
+                    EventScreenFade.holdForLanding(mc.level.dimension(), mc.player.blockPosition(),
+                            net.minecraft.core.Direction.SOUTH);
+                }
+            }
+        }
+        for (int rawIndex = 0; rawIndex < script.size(); rawIndex++) {
+            JsonObject obj = script.get(rawIndex);
+            if (obj == null || !EventData.matchesMailBranch(obj,
+                    com.stardew.craft.client.ClientPlayerDataCache::hasMailFlag)) continue;
+            if (obj.has("requires_anchor") && CutsceneAnchorRegistry.get(obj.get("requires_anchor").getAsString()) == null) continue;
+            if (obj.has("reading_genre") && !readingGenre.equals(obj.get("reading_genre").getAsString())) continue;
+            if (obj.has("concert_band") && !band.equals(obj.get("concert_band").getAsString())) continue;
             try {
                 EventCommand cmd = EventCommandFactory.create(obj);
                 if (cmd != null) {
@@ -149,6 +240,7 @@ public final class EventPlayer {
      */
     public void tick() {
         if (!running || commands.isEmpty()) return;
+        presentationTick++;
 
         TemporaryGuiVisibility.acquire(TemporaryGuiVisibility.Owner.CUTSCENE);
 
@@ -157,10 +249,21 @@ public final class EventPlayer {
         // no longer in (e.g. after a portal teleport mid-cutscene).
         if (startDimension != null) {
             Minecraft mc = Minecraft.getInstance();
+            if (enteringSamShow && mc.level != null && mc.level.dimension() == com.stardew.craft.cutscene.server.SamConcert.VENUE) {
+                startDimension = mc.level.dimension();
+                enteringSamShow = false;
+            }
+            if (mc.level == null && enteringSamShow) return;
             if (mc.level == null || mc.level.dimension() != startDimension) {
                 LOGGER.warn("Cutscene {} aborted: player left starting dimension {}",
                         currentEvent != null ? currentEvent.id() : "?", startDimension);
-                endEvent();
+                boolean hasPendingGate = commands.stream().anyMatch(command ->
+                        command instanceof WaitForOtherPlayersCommand && !command.isComplete());
+                if ("sam_concert".equals(currentEvent.id()) || com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(currentEvent.id()) || hasPendingGate) {
+                    abortFailedPlayback(new IllegalStateException("Unexpected cutscene dimension change"));
+                } else {
+                    endEvent();
+                }
                 return;
             }
         }
@@ -172,6 +275,12 @@ public final class EventPlayer {
         }
 
         try {
+            var motions = actorMotions.values().iterator();
+            while (motions.hasNext()) {
+                var motion = motions.next();
+                motion.tick(this);
+                if (motion.isComplete()) motions.remove();
+            }
             EventCommand current = commands.get(commandIndex);
             current.tick(this);
 
@@ -218,7 +327,8 @@ public final class EventPlayer {
             for (int i = commandIndex; i < commands.size(); i++) {
                 commandIndex = i;
                 EventCommand cmd = commands.get(i);
-                if (cmd.isStateCommand()) {
+                var raw = currentEvent.rawCommands().get(commandTokens.get(i));
+                if (cmd.isStateCommand() && (!raw.has("apply_on_skip") || raw.get("apply_on_skip").getAsBoolean())) {
                     cmd.onSkip(this);
                 }
             }
@@ -227,13 +337,15 @@ public final class EventPlayer {
             return;
         }
 
-        endEvent();
+        endEvent(true);
     }
 
     /**
      * Called by EndCommand or internally to finish the event.
      */
-    public void endEvent() {
+    public void endEvent() { endEvent(false); }
+
+    private void endEvent(boolean skipped) {
         if (!running) return;
 
         String eventId = currentEvent.id();
@@ -247,17 +359,21 @@ public final class EventPlayer {
         // close only screens owned by cutscene commands so the finished event cannot leave one
         // behind, while preserving unrelated menus that may have replaced it.
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof com.stardew.craft.client.gui.common.StardewNpcDialogueScreen
+        if (mc.screen instanceof com.stardew.craft.client.gui.common.FestivalReadyScreen
+                || mc.screen instanceof com.stardew.craft.client.gui.common.CutsceneGiftOverflowScreen
+                || mc.screen instanceof com.stardew.craft.client.gui.arcade.PrairieKingScreen
+                || mc.screen instanceof com.stardew.craft.client.gui.common.StardewNpcDialogueScreen
                 || mc.screen instanceof com.stardew.craft.client.gui.common.StardewObjectDialogueScreen
                 || mc.screen instanceof com.stardew.craft.client.gui.common.StardewConfirmDialogScreen) {
             mc.setScreen(null);
         }
 
         // Remove all actors
-        for (Mob actor : actors.values()) {
+        for (var actor : actors.values()) {
             actor.discard();
         }
         actors.clear();
+        actorMotions.clear();
 
         // Restore hidden NPCs
         for (String npcId : hiddenNpcs) {
@@ -271,18 +387,53 @@ public final class EventPlayer {
         // Clear fade
         EventScreenFade.clear();
         com.stardew.craft.client.cutscene.GreenTeaVisionClientState.clear();
+        com.stardew.craft.client.cutscene.MarildaSkyFlight.clear();
+        com.stardew.craft.client.cutscene.MaruComet.clear();
+        com.stardew.craft.client.cutscene.EmilyDreamscape.clear();
+        com.stardew.craft.client.cutscene.EmilyCampingFire.clear();
+        com.stardew.craft.client.cutscene.HaleyPhotography.clear();
+        com.stardew.craft.client.cutscene.AbigailMineBats.clear();
+        com.stardew.craft.client.cutscene.AbigailSpiritBoard.clear();
+        com.stardew.craft.client.cutscene.HarveyRadioScene.clear();
+        com.stardew.craft.client.cutscene.HarveyBalloonScene.clear();
+        com.stardew.craft.client.cutscene.HaleyDarkroom.clear();
+        com.stardew.craft.cutscene.command.ScreenGlowCommand.clear();
+        com.stardew.craft.client.cutscene.SolarionBoardGame.clear();
+        com.stardew.craft.client.cutscene.HaleyBraceletSearch.clear();
+        com.stardew.craft.client.cutscene.ScenePlayerEyelids.clear();
+        com.stardew.craft.client.cutscene.SceneBathingSkin.clear();
+        com.stardew.craft.cutscene.command.SpringOnionDemoCommand.clear();
         TemporaryGuiVisibility.release(TemporaryGuiVisibility.Owner.CUTSCENE);
         com.stardew.craft.cutscene.command.TemporaryBlockCommand.restoreAll();
+        com.stardew.craft.cutscene.command.BinLidCommand.clear();
+        com.stardew.craft.cutscene.command.SceneModelPropCommand.clearAll();
+        com.stardew.craft.cutscene.command.WeddingCelebrationCommand.clear();
+        com.stardew.craft.client.render.PanPointRenderer.clearScenePoint();
+        com.stardew.craft.client.cutscene.WillyCrabs.clear();
+        com.stardew.craft.client.cutscene.WillyBugWad.clear();
+        com.stardew.craft.client.cutscene.ForestPylonScene.clear();
         com.stardew.craft.cutscene.command.GroundItemCommand.clearAll();
         com.stardew.craft.client.render.CutsceneTextAboveHeadRenderer.clear();
 
         StardewMusicManager.releaseCutsceneOverride();
 
+        if (com.stardew.craft.gingerisland.WillyRepairNight.isNightScene(eventId)) EventScreenFade.holdBlack();
+        if (eventId.equals("sam_concert") && (enteringSamShow || startDimension == com.stardew.craft.cutscene.server.SamConcert.VENUE))
+            EventScreenFade.holdForReturn(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+
+        if (com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(eventId)) {
+            var porch = CutsceneAnchorRegistry.get("farm_spawn");
+            if (porch != null) EventScreenFade.holdForLanding(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY,
+                    net.minecraft.core.BlockPos.containing(porch), net.minecraft.core.Direction.SOUTH);
+        }
+        if (MarkEventSeenPayload.endsAtHome(eventId, skipped))
+            EventScreenFade.holdForReturn(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY, "camping_home");
+
         // Mark as seen on server if the client is still connected.
         // Disconnect-time aborts can reach here after Minecraft has already cleared
         // its connection; PacketDistributor.sendToServer requires a live connection.
         if (mc.getConnection() != null) {
-            PacketDistributor.sendToServer(new MarkEventSeenPayload(eventId, sessionId));
+            PacketDistributor.sendToServer(new MarkEventSeenPayload(eventId, sessionId, skipped));
         }
 
         // Clean up
@@ -296,6 +447,8 @@ public final class EventPlayer {
         startDimension = null;
         realPlayerMovedByServer = false;
         playerSnapshot = null;
+        broadcastFarmer = null;
+        wedding = null;
         CutsceneAnchorRegistry.clear();
         CombatRescueCutsceneContext.reset();
     }
@@ -310,8 +463,25 @@ public final class EventPlayer {
         return running && skippable;
     }
 
+    public long sessionId() { return sessionId; }
+
     public EventData currentEvent() {
         return currentEvent;
+    }
+
+    public void cancelFromServer(String eventId, long session) {
+        if (running && currentEvent.id().equals(eventId) && sessionId == session) {
+            markRealPlayerMovedByServer();
+            reset();
+        }
+    }
+
+    public void onFestivalGateStatus(com.stardew.craft.cutscene.network.FestivalGateStatusPayload packet) {
+        if (running && sessionId == packet.session() && commandIndex >= 0 && commandIndex < commands.size()
+            && commandTokens.get(commandIndex) == packet.token()
+            && commands.get(commandIndex) instanceof WaitForOtherPlayersCommand gate) {
+            gate.status(packet.ready(), packet.total());
+        }
     }
 
     public void sendServerAction(String action, String value) {
@@ -382,16 +552,21 @@ public final class EventPlayer {
 
     // ─── Actor management ───
 
-    public void registerActor(String tag, Mob actor) {
+    public void registerActor(String tag, net.minecraft.world.entity.Entity actor) {
         actors.put(tag, actor);
     }
 
-    public Mob getActor(String tag) {
+    public net.minecraft.world.entity.Entity getSceneEntity(String tag) {
         return actors.get(tag);
     }
 
+    public Mob getActor(String tag) {
+        return actors.get(tag) instanceof Mob mob ? mob : null;
+    }
+
     public void removeActor(String tag) {
-        Mob actor = actors.remove(tag);
+        actorMotions.remove(tag);
+        var actor = actors.remove(tag);
         if (actor != null) {
             actor.discard();
         }
@@ -411,15 +586,19 @@ public final class EventPlayer {
             setPlayerFrozen(false);
             restorePlayerSnapshotIfNeeded();
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.screen instanceof com.stardew.craft.client.gui.common.StardewNpcDialogueScreen
+            if (minecraft.screen instanceof com.stardew.craft.client.gui.common.FestivalReadyScreen
+                || minecraft.screen instanceof com.stardew.craft.client.gui.common.CutsceneGiftOverflowScreen
+                || minecraft.screen instanceof com.stardew.craft.client.gui.arcade.PrairieKingScreen
+                || minecraft.screen instanceof com.stardew.craft.client.gui.common.StardewNpcDialogueScreen
                     || minecraft.screen instanceof com.stardew.craft.client.gui.common.StardewObjectDialogueScreen
                     || minecraft.screen instanceof com.stardew.craft.client.gui.common.StardewConfirmDialogScreen) {
                 minecraft.setScreen(null);
             }
-            for (Mob actor : actors.values()) {
+            for (var actor : actors.values()) {
                 actor.discard();
             }
             actors.clear();
+            actorMotions.clear();
             for (String npcId : hiddenNpcs) {
                 ClientNpcVisibilityState.show(npcId);
             }
@@ -427,12 +606,35 @@ public final class EventPlayer {
             EventCameraController.release();
             EventScreenFade.clear();
             com.stardew.craft.client.cutscene.GreenTeaVisionClientState.clear();
+            com.stardew.craft.client.cutscene.MarildaSkyFlight.clear();
+            com.stardew.craft.client.cutscene.MaruComet.clear();
+            com.stardew.craft.client.cutscene.EmilyDreamscape.clear();
+            com.stardew.craft.client.cutscene.EmilyCampingFire.clear();
+            com.stardew.craft.client.cutscene.HaleyPhotography.clear();
+            com.stardew.craft.client.cutscene.AbigailMineBats.clear();
+            com.stardew.craft.client.cutscene.AbigailSpiritBoard.clear();
+            com.stardew.craft.client.cutscene.HarveyRadioScene.clear();
+            com.stardew.craft.client.cutscene.HarveyBalloonScene.clear();
+            com.stardew.craft.client.cutscene.HaleyDarkroom.clear();
+            com.stardew.craft.cutscene.command.ScreenGlowCommand.clear();
+            com.stardew.craft.client.cutscene.SolarionBoardGame.clear();
+            com.stardew.craft.client.cutscene.HaleyBraceletSearch.clear();
+            com.stardew.craft.client.cutscene.ScenePlayerEyelids.clear();
+            com.stardew.craft.client.cutscene.SceneBathingSkin.clear();
+            com.stardew.craft.cutscene.command.SpringOnionDemoCommand.clear();
             TemporaryGuiVisibility.release(TemporaryGuiVisibility.Owner.CUTSCENE);
             com.stardew.craft.cutscene.command.TemporaryBlockCommand.restoreAll();
+            com.stardew.craft.cutscene.command.BinLidCommand.clear();
+            com.stardew.craft.cutscene.command.SceneModelPropCommand.clearAll();
+            com.stardew.craft.cutscene.command.WeddingCelebrationCommand.clear();
+            com.stardew.craft.client.render.PanPointRenderer.clearScenePoint();
+            com.stardew.craft.client.cutscene.WillyCrabs.clear();
+            com.stardew.craft.client.cutscene.WillyBugWad.clear();
+            com.stardew.craft.client.cutscene.ForestPylonScene.clear();
             com.stardew.craft.cutscene.command.GroundItemCommand.clearAll();
-            com.stardew.craft.client.render.CutsceneTextAboveHeadRenderer.clear();
             StardewMusicManager.releaseCutsceneOverride();
         }
+        com.stardew.craft.client.render.CutsceneTextAboveHeadRenderer.clear();
         currentEvent = null;
         commands = List.of();
         commandTokens = List.of();
@@ -444,6 +646,8 @@ public final class EventPlayer {
         startDimension = null;
         realPlayerMovedByServer = false;
         playerSnapshot = null;
+        broadcastFarmer = null;
+        wedding = null;
         CutsceneAnchorRegistry.clear();
         CombatRescueCutsceneContext.reset();
     }

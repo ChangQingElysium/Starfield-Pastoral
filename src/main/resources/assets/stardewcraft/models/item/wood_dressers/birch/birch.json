@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wood_dressers/birch/birch",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wood_dressers/birch/birch"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/dresser_2"
+      }
+    }
+  },
+  "gui_light": "front"
+}

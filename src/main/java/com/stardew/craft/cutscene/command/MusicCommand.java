@@ -2,7 +2,9 @@ package com.stardew.craft.cutscene.command;
 
 import com.stardew.craft.client.sound.StardewMusicManager;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
+import com.stardew.craft.sound.JukeboxTrackRegistry;
 import com.stardew.craft.sound.ModSounds;
+import com.stardew.craft.sound.SamMusic;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -15,24 +17,37 @@ import java.util.Locale;
  * JSON: {"cmd":"music", "track":"music_wizard_tower"}
  *
  * The track name maps to a ModSounds constant (case-insensitive, upper-cased).
- * Stops existing background music first, then plays the specified track
- * as a looping sound through Minecraft's sound manager.
+ * Stops the current background music before playing the specified track.
  */
 @OnlyIn(Dist.CLIENT)
 public class MusicCommand implements EventCommand {
 
     private final String trackName;
+    private final boolean loop;
 
     public MusicCommand(String trackName) {
+        this(trackName, true);
+    }
+
+    public MusicCommand(String trackName, boolean loop) {
         this.trackName = trackName;
+        this.loop = loop;
     }
 
     @Override
     public void start(EventPlayer player) {
-        // Resolve the SoundEvent from ModSounds by reflection lookup
+        if (SamMusic.isPerformanceCommand(trackName)) {
+            var song = SamMusic.forCommand(trackName, player.pastAnswers());
+            if (song == SamMusic.PRACTICE && net.minecraft.client.Minecraft.getInstance().options
+                    .getSoundSourceVolume(net.minecraft.sounds.SoundSource.MUSIC) <= 0) return;
+            StardewMusicManager.playForCutscene(song.sound.get(), loop);
+            player.sendServerAction("heard_song", trackName);
+            return;
+        }
         SoundEvent event = resolveTrack(trackName);
         if (event != null) {
-            StardewMusicManager.playForCutscene(event);
+            StardewMusicManager.playForCutscene(event, loop);
+            if (JukeboxTrackRegistry.recordsCutsceneTrack(trackName)) player.sendServerAction("heard_song", trackName);
         }
     }
 

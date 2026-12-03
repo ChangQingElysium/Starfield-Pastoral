@@ -1,7 +1,13 @@
 package com.stardew.craft.item.totem;
 
+import com.stardew.craft.network.GlobalHudMessagePayload;
+
+import com.stardew.craft.network.payload.HudHintPayload;
+
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.item.IStardewItem;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.IslandWeather;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.weather.WeatherManager;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,11 +57,9 @@ public class RainTotemItem extends Item implements IStardewItem {
             return InteractionResultHolder.pass(stack);
         }
 
-        // Object.rainTotem: every Stardew location context (Default/Island/Desert, including the mines)
-        // allows the totem and ultimately drives the shared valley weather; other dimensions refuse it.
+        // The island keeps its own forecast even on the eve of a mainland festival.
         if (!player.level().dimension().location().getNamespace().equals(com.stardew.craft.StardewCraft.MODID)) {
-            player.displayClientMessage(
-                    Component.translatable("message.stardewcraft.rain_totem_denied"), true);
+            if (player instanceof ServerPlayer recipient) HudHintPayload.send(recipient, "message.stardewcraft.rain_totem_denied");
             return InteractionResultHolder.fail(stack);
         }
 
@@ -64,12 +68,19 @@ public class RainTotemItem extends Item implements IStardewItem {
             return InteractionResultHolder.fail(stack);
         }
 
-        // SDV: 设置明天天气为 Rain（明天是节日则不生效，也没有“暴风雨正在酝酿”提示）
+        // Object.rainTotem checks festival dates only for the default weather context.
         var clock = com.stardew.craft.time.StardewTimeManager.get();
         boolean festivalTomorrow = clock.getCurrentDay() < 28
                 && com.stardew.craft.festival.FestivalRegistry.activeFestivals().stream()
                         .anyMatch(festival -> festival.isDate(clock.getCurrentSeason(), clock.getCurrentDay() + 1));
-        if (!festivalTomorrow) {
+        var host = IslandWeather.host((ServerLevel) level, player.blockPosition());
+        if (host.isEmpty() && IslandClimate.contains(level.dimension(), player.blockPosition())) {
+            return InteractionResultHolder.fail(stack);
+        }
+        boolean applied = host.isPresent() || !festivalTomorrow;
+        if (host.isPresent()) {
+            IslandWeather.rainTomorrow((ServerLevel) level, host.get());
+        } else if (applied) {
             WeatherManager.setTomorrowWeather(stardewLevel, "Rain");
         }
 
@@ -110,9 +121,8 @@ public class RainTotemItem extends Item implements IStardewItem {
         }
 
         // SDV: 延迟 2000ms 后显示消息 "暴风雨正在酝酿中..."
-        if (!festivalTomorrow) {
-            player.displayClientMessage(
-                    Component.translatable("message.stardewcraft.rain_totem_used"), true);
+        if (applied) {
+            if (player instanceof ServerPlayer recipient) GlobalHudMessagePayload.sendTo(recipient, Component.translatable("message.stardewcraft.rain_totem_used"));
         }
 
         return InteractionResultHolder.consume(stack);

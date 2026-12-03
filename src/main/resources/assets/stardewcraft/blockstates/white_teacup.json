@@ -1,31 +1,36 @@
 {
-	"variants": {
-		"part=main,facing=north": {
-			"model": "stardewcraft:decor/common/white_teacup"
-		},
-		"part=main,facing=east": {
-			"model": "stardewcraft:decor/common/white_teacup",
-			"y": 90
-		},
-		"part=main,facing=south": {
-			"model": "stardewcraft:decor/common/white_teacup",
-			"y": 180
-		},
-		"part=main,facing=west": {
-			"model": "stardewcraft:decor/common/white_teacup",
-			"y": 270
-		},
-		"part=extension,facing=north": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=east": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=south": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		},
-		"part=extension,facing=west": {
-			"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
-		}
-	}
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:decor/joja/teacup_reuse",
+      "y": 0
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:decor/joja/teacup_extension_empty",
+      "y": 0
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:decor/joja/teacup_reuse",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:decor/joja/teacup_extension_empty",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:decor/joja/teacup_reuse",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:decor/joja/teacup_extension_empty",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:decor/joja/teacup_reuse",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:decor/joja/teacup_extension_empty",
+      "y": 270
+    }
+  }
 }

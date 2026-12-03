@@ -20,10 +20,12 @@ import java.util.Map;
 public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List<Cell> contents, List<BlockPos> removed, CompoundTag extras) {
     public record Cell(BlockPos pos, BlockState state, CompoundTag data) {}
     public BuildingTransfer {
+        boolean reskin = !before.family().equals(after.family()) && UtilityBuildings.isCabin(before.family())
+                && UtilityBuildings.authoredCabin(after.family()) && before.mode()==BuildingRecord.Mode.PREFAB;
         if (!before.id().equals(after.id()) || !before.farmId().equals(after.farmId()) || before.farmSlot() != after.farmSlot()
-                || !before.family().equals(after.family()) || !before.dimension().equals(after.dimension())
+                || (!reskin && !before.family().equals(after.family())) || !before.dimension().equals(after.dimension())
                 || after.mode() != before.mode() || after.phase() != BuildingRecord.Phase.READY
-                || after.revision() != before.revision() + 1 || after.tier() < before.tier() || after.tier() > before.tier() + 1) throw new IllegalArgumentException("Invalid building transfer identity");
+                || after.revision() != before.revision() + 1 || after.tier() < before.tier() || (!reskin && after.tier() > before.tier() + 1)) throw new IllegalArgumentException("Invalid building transfer identity");
         java.util.Set<BlockPos> positions = new java.util.HashSet<>();
         for (Cell cell : contents) if (!after.claim().contains(cell.pos()) || !positions.add(cell.pos())) throw new IllegalArgumentException("Invalid transfer cell");
         contents = List.copyOf(contents); removed = List.copyOf(removed); extras = extras.copy();
@@ -55,21 +57,33 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
     }
 
     public static BuildingTransfer upgrade(ServerLevel level, BuildingRecord record) {
+        BuildingRecord target = new BuildingRecord(record.id(), record.farmId(), record.farmSlot(), record.family(), record.mode(),
+                record.dimension(), record.anchor(), record.manager(), record.facing(), record.claim(), BuildingRecord.Phase.READY,
+                record.tier() + 1, BuildingRecord.Residence.VALID, record.revision() + 1, record.displayName());
+        return replaceShell(level,record,target);
+    }
+
+    static BuildingTransfer replaceShell(ServerLevel level, BuildingRecord record, BuildingRecord target) {
         var oldNative = nativeCells(level, record, record.tier());
-        var nextNative = nativeCells(level, record, record.tier() + 1);
+        var nextNative = nativeCells(level, target, target.tier());
         Map<BlockPos, Cell> contents = new LinkedHashMap<>(nextNative);
         var current = contentBounds(record);
         var retainedGround = PrefabDefinitions.retainedGround(level, record);
-        var targetBounds=PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier()+1).bounds(),record.anchor(),PrefabDefinitions.rotation(record.facing()));
+        var targetBounds = contentBounds(target);
         for (BlockPos pos : BlockPos.betweenClosed(record.claim().min(), record.claim().maxInclusive())) {
             if (oldNative.containsKey(pos)) continue;
             var state = level.getBlockState(pos);
             if (state.isAir() || state.is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) continue;
             if(pos.getY()==record.claim().min().getY() && (!current.contains(pos) || retainedGround.contains(pos))
                     && state.isCollisionShapeFullBlock(level,pos) && state.getFluidState().isEmpty() && level.getBlockEntity(pos)==null) continue;
-            if (current.contains(pos) || targetBounds.contains(pos)) throw new Collision(pos.immutable());
+            if (current.contains(pos) || targetBounds.contains(pos)) {
+                if (!target.claim().contains(pos) || nextNative.containsKey(pos)) throw new Collision(pos.immutable());
+                // Extra content which fits the upgraded layout need not strand a paid order.
+                // Capture its complete block/entity data before the transfer clears the old footprint.
+                contents.put(pos.immutable(), capture(level, pos));
+            }
         }
-        BuildingTransferExtras.requireUpgradeClear(level, record);
+        BuildingTransferExtras.requireUpgradeClear(level, record,targetBounds);
         // Pair native functional block entities by type and nearest anchor-relative position.
         // A used facility with no matching destination blocks completion, rather than losing its data.
         var available = new java.util.LinkedHashSet<>(nextNative.keySet());
@@ -99,13 +113,12 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
             for (var property : actual.state().getProperties()) if (java.util.Set.of("full", "has_hay", "honey_level", "lit").contains(property.getName())) state = carryProperty(state, actual.state(), property);
             contents.put(destination, new Cell(destination, state, com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.upgrade(actual.state().getBlock(),state.getBlock(),actual.data())));
         }
-        BuildingRecord target = new BuildingRecord(record.id(), record.farmId(), record.farmSlot(), record.family(), record.mode(),
-                record.dimension(), record.anchor(), record.manager(), record.facing(), record.claim(), BuildingRecord.Phase.READY,
-                record.tier() + 1, BuildingRecord.Residence.VALID, record.revision() + 1, record.displayName());
         // A terrain placeholder in the next tier must not erase an existing solid floor either.
         var nextGround = PrefabDefinitions.retainedGround(level, target);
+        boolean restyling = !record.family().equals(target.family());
         var removed = sourcePositions(level, record).stream()
-                .filter(pos -> !nextGround.contains(pos) || !isGround(level, pos)).toList();
+                .filter(pos -> restyling && pos.getY()==record.claim().min().getY() && oldNative.containsKey(pos)
+                        || !nextGround.contains(pos) || !isGround(level, pos)).toList();
         return new BuildingTransfer(record, target, List.copyOf(contents.values()), removed, BuildingTransferExtras.capture(level, record, target));
     }
 
@@ -169,6 +182,12 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
                 level.removeBlockEntity(pos);
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
             }
+            // Restore the embedded footprint of the old miniature cabin, or the service block
+            // of an authored porch. Existing terrain was excluded from the removal snapshot.
+            if (!before.family().equals(after.family())) {
+                for (var pos : removed) if (pos.getY()==before.claim().min().getY())
+                    level.setBlock(pos,Blocks.DIRT.defaultBlockState(),Block.UPDATE_CLIENTS);
+            }
             for (Cell cell : contents) {
                 level.setBlock(cell.pos(), cell.state(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 if (cell.data() != null && level.getBlockEntity(cell.pos()) != null) {
@@ -185,6 +204,7 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
 
     /** Hide the captured source without changing its durable building record. */
     public void lift(ServerLevel level) {
+        com.stardew.craft.animal.runtime.LivestockService.hideHome(level.getServer(), before.id());
         BuildingProtection.transfer(() -> {
             BuildingTransferExtras.clear(level, extras);
             for (BlockPos pos : removed) {

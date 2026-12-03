@@ -1,0 +1,404 @@
+{
+  "textures": {
+    "tray": "stardewcraft:block/fish_shop/tackle_box",
+    "particle": "stardewcraft:block/fish_shop/enamel_particle"
+  },
+  "elements": [
+    {
+      "name": "case body",
+      "from": [
+        2,
+        0,
+        4
+      ],
+      "to": [
+        14,
+        5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            1.25
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            3.25,
+            0.0,
+            5.25,
+            1.25
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            0.0,
+            8.5,
+            1.25
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            0.0,
+            10.75,
+            1.25
+          ],
+          "texture": "#tray"
+        },
+        "down": {
+          "uv": [
+            11.0,
+            0.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "hinged lid",
+      "from": [
+        2,
+        5,
+        4
+      ],
+      "to": [
+        14,
+        7,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.25,
+            3.0,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            3.25,
+            2.25,
+            5.25,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            2.25,
+            8.5,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            2.25,
+            10.75,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            2.25,
+            14.0,
+            4.25
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "clasp",
+      "from": [
+        7,
+        4,
+        3
+      ],
+      "to": [
+        10,
+        6,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            2.25,
+            15.0,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            15.25,
+            2.25,
+            15.5,
+            2.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            4.5,
+            0.75,
+            5.0
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            1.0,
+            4.5,
+            1.25,
+            5.0
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            4.5,
+            2.25,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            4.5,
+            3.25,
+            4.75
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "handle left",
+      "from": [
+        5,
+        7,
+        7
+      ],
+      "to": [
+        6,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            4.5,
+            3.75,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            4.5,
+            4.5,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            4.5,
+            5.0,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            5.25,
+            4.5,
+            5.75,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            6.0,
+            4.5,
+            6.25,
+            5.0
+          ],
+          "texture": "#tray"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            4.5,
+            6.75,
+            5.0
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "handle right",
+      "from": [
+        11,
+        7,
+        7
+      ],
+      "to": [
+        12,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            4.5,
+            7.25,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            4.5,
+            8.0,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            4.5,
+            8.5,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            4.5,
+            9.25,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            4.5,
+            9.75,
+            5.0
+          ],
+          "texture": "#tray"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            4.5,
+            10.25,
+            5.0
+          ],
+          "texture": "#tray"
+        }
+      }
+    },
+    {
+      "name": "folding grip",
+      "from": [
+        5,
+        8,
+        7
+      ],
+      "to": [
+        12,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            4.5,
+            12.25,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "east": {
+          "uv": [
+            12.5,
+            4.5,
+            13.0,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "south": {
+          "uv": [
+            13.25,
+            4.5,
+            15.0,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "west": {
+          "uv": [
+            15.25,
+            4.5,
+            15.75,
+            4.75
+          ],
+          "texture": "#tray"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            5.25,
+            1.75,
+            5.75
+          ],
+          "texture": "#tray"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            5.25,
+            3.75,
+            5.75
+          ],
+          "texture": "#tray"
+        }
+      }
+    }
+  ]
+}

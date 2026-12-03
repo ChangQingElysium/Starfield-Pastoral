@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"art":"stardewcraft:block/ice_festival/igloo","particle":"minecraft:block/snow"},"elements":[{"from":[3.0,0.0,-3.0],"to":[3.0,11.0,10.5],"faces":{"east":{"texture":"#art","uv":[6.09375,9.1875,6.9375,9.875]},"west":{"texture":"#art","uv":[7.0625,9.1875,7.90625,9.875]}}}]}

@@ -1,0 +1,412 @@
+{
+  "id": "bachelorettes_confrontation",
+  "legacy_ids": [
+    "195012"
+  ],
+  "trigger": {
+    "type": "enter_area",
+    "location": "haleyhouse",
+    "area_min": [
+      -11,
+      23,
+      16
+    ],
+    "area_max": [
+      14,
+      29,
+      42
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "195012"},
+    {"type": "friendship", "npc": "haley", "min": 2500},
+    {"type": "friendship", "npc": "emily", "min": 2500},
+    {"type": "friendship", "npc": "penny", "min": 2500},
+    {"type": "friendship", "npc": "abigail", "min": 2500},
+    {"type": "friendship", "npc": "leah", "min": 2500},
+    {"type": "friendship", "npc": "maru", "min": 2500},
+    {"type": "not_spouse", "npc": "abigail"},
+    {"type": "not_spouse", "npc": "penny"},
+    {"type": "not_spouse", "npc": "leah"},
+    {"type": "not_spouse", "npc": "emily"},
+    {"type": "not_spouse", "npc": "maru"},
+    {"type": "not_spouse", "npc": "haley"},
+    {"type": "not_spouse", "npc": "shane"},
+    {"type": "not_spouse", "npc": "harvey"},
+    {"type": "not_spouse", "npc": "sebastian"},
+    {"type": "not_spouse", "npc": "sam"},
+    {"type": "not_spouse", "npc": "elliott"},
+    {"type": "not_spouse", "npc": "alex"},
+    {"type": "saw_event", "id": "38"},
+    {"type": "saw_event", "id": "2123343"},
+    {"type": "saw_event", "id": "10"},
+    {"type": "saw_event", "id": "901756"},
+    {"type": "saw_event", "id": "54"},
+    {"type": "saw_event", "id": "15"},
+    {"type": "not_saw_event", "id": "195019"},
+    {"type": "not_has_item", "item": "stardewcraft:rabbits_foot"}
+  ],
+  "skippable": false,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -9.68, "y": 24, "z": 40.35, "facing": 180, "relative": false},
+    {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "x": -7.9, "y": 24, "z": 32.95, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": -7.25, "y": 24, "z": 31.55, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "penny", "npc_id": "penny", "x": -5.95, "y": 24, "z": 31.55, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": -4.6, "y": 24, "z": 31.55, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "x": -3.45, "y": 24, "z": 33.1, "facing": 5, "relative": false},
+    {"cmd": "spawn_actor", "actor": "abigail", "npc_id": "abigail", "x": -5.65, "y": 24, "z": 34.25, "facing": 5, "relative": false},
+    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_PLAYFUL"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "move_actor", "actor": "farmer", "x": -9.68, "y": 24, "z": 35.65, "relative": false},
+    {"cmd": "move_actor", "actor": "farmer", "x": -8.48, "y": 24, "z": 35.65, "relative": false},
+    {"cmd": "pause", "ticks": 10},
+    {
+      "cmd": "actor_async",
+      "motion": {"cmd": "shake_actor", "actor": "farmer", "amplitude": 0.035, "ticks": 38}
+    },
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+    {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "animate", "actor": "farmer", "anim": "idle"},
+    {"cmd": "play_sound", "sound": "stardewcraft:thud_step"},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {
+      "cmd": "actor_async",
+      "motion": {"cmd": "shake_actor", "actor": "farmer", "amplitude": 0.035, "ticks": 38}
+    },
+    {"cmd": "face_actor", "actor": "haley", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "emily", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "abigail", "face_actor": "farmer"},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "text_above_head", "actor": "haley", "text": "event.bachelorettes.confrontation.25", "ticks": 42, "background": true, "offset_y": 0.0},
+        {"cmd": "text_above_head", "actor": "abigail", "text": "event.bachelorettes.confrontation.26", "ticks": 42, "background": true, "offset_y": 0.14},
+        {"cmd": "text_above_head", "actor": "leah", "text": "event.bachelorettes.confrontation.27", "ticks": 42, "background": true, "offset_y": 0.28}
+      ]
+    },
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "move_actor", "actor": "farmer", "x": -8.48, "y": 24, "z": 34.35, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "haley"},
+    {"cmd": "stop_music"},
+    {"cmd": "emote", "actor": "farmer", "emote": "sad"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "abigail", "text": "event.bachelorettes.confrontation.37"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.bachelorettes.confrontation.39"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.confrontation.41"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.confrontation.43"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "emily", "text": "event.bachelorettes.confrontation.45"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "music", "track": "MUSIC_RAGTIME"},
+    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.confrontation.48"},
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {"cmd": "text_above_head", "actor": "leah", "text": "event.bachelorettes.confrontation.49", "ticks": 42, "background": true, "offset_y": 0.0}
+      ]
+    },
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "abigail", "text": "event.bachelorettes.confrontation.51"},
+    {"cmd": "pause", "ticks": 20},
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.bachelorettes.confrontation.53.1",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "text_above_head", "actor": "maru", "text": "event.bachelorettes.confrontation.56", "ticks": 42, "background": true, "offset_y": 0.0}
+              ]
+            },
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "abigail", "text": "event.bachelorettes.confrontation.58"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "stop_music"},
+            {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.confrontation.61"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.confrontation.63"},
+            {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "leah", "text": "event.bachelorettes.confrontation.64"},
+            {"cmd": "pause", "ticks": 20},
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+              ]
+            },
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+            {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.confrontation.73"},
+            {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+            {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+            {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+            {"cmd": "play_sound", "sound": "stardewcraft:slimedead"},
+            {"cmd": "pause", "ticks": 40},
+            {"cmd": "fade", "mode": "out", "ticks": 12}
+          ]
+        },
+        {
+          "text": "event.bachelorettes.confrontation.53.2",
+          "commands": [
+            {"cmd": "pause", "ticks": 2},
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {"cmd": "text_above_head", "actor": "haley", "text": "event.bachelorettes.explain.1", "ticks": 42, "background": true, "offset_y": 0.0}
+              ]
+            },
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "choices": [
+                {
+                  "text": "event.bachelorettes.explain.4.1",
+                  "commands": [
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "text_above_head", "actor": "haley", "text": "event.bachelorettes.explain.7", "ticks": 42, "background": true, "offset_y": 0.0},
+                        {"cmd": "text_above_head", "actor": "maru", "text": "event.bachelorettes.explain.8", "ticks": 42, "background": true, "offset_y": 0.14}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "emily", "text": "event.bachelorettes.explain.9"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.explain.13"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.explain.15"},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "leah", "text": "event.bachelorettes.explain.16"},
+                    {"cmd": "face_actor", "actor": "haley", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.explain.40"},
+                    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+                    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+                    {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+                    {"cmd": "play_sound", "sound": "stardewcraft:slimedead"},
+                    {"cmd": "pause", "ticks": 40},
+                    {"cmd": "fade", "mode": "out", "ticks": 12}
+                  ]
+                },
+                {
+                  "text": "event.bachelorettes.explain.4.2",
+                  "commands": [
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "text_above_head", "actor": "haley", "text": "event.bachelorettes.explain.7", "ticks": 42, "background": true, "offset_y": 0.0},
+                        {"cmd": "text_above_head", "actor": "maru", "text": "event.bachelorettes.explain.8", "ticks": 42, "background": true, "offset_y": 0.14}
+                      ]
+                    },
+                    {"cmd": "speak", "npc_id": "emily", "text": "event.bachelorettes.explain.9"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.explain.13"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.explain.15"},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "leah", "text": "event.bachelorettes.explain.16"},
+                    {"cmd": "face_actor", "actor": "haley", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.explain.40"},
+                    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+                    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+                    {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+                    {"cmd": "play_sound", "sound": "stardewcraft:slimedead"},
+                    {"cmd": "pause", "ticks": 40},
+                    {"cmd": "fade", "mode": "out", "ticks": 12}
+                  ]
+                },
+                {
+                  "text": "event.bachelorettes.explain.4.3",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.lifestyle.1"},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.lifestyle.2"},
+                    {"cmd": "pause", "ticks": 2},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "abigail", "text": "event.bachelorettes.lifestyle.4"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+                    {"cmd": "stop_music"},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.lifestyle.8"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.lifestyle.10"},
+                    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "leah", "text": "event.bachelorettes.lifestyle.11"},
+                    {"cmd": "face_actor", "actor": "haley", "face_actor": "farmer"},
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {"cmd": "jump", "actor": "haley", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "abigail", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "emily", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "leah", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "maru", "visual_height": 0.89, "sound": false},
+                        {"cmd": "jump", "actor": "penny", "visual_height": 0.89, "sound": false}
+                      ]
+                    },
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+                    {"cmd": "speak", "npc_id": "maru", "text": "event.bachelorettes.lifestyle.35"},
+                    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+                    {"cmd": "animate", "actor": "farmer", "anim": "startled"},
+                    {"cmd": "jump", "actor": "farmer", "visual_height": 0.89, "sound": true},
+                    {"cmd": "play_sound", "sound": "stardewcraft:slimedead"},
+                    {"cmd": "pause", "ticks": 40},
+                    {"cmd": "fade", "mode": "out", "ticks": 12}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

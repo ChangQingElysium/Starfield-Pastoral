@@ -48,6 +48,12 @@ public record StardewSecretNoteDefinition(
         }
     }
 
+    public static final int JOURNAL_INDEX = 1000;
+
+    public boolean isJournalScrap() {
+        return vanillaNumber >= JOURNAL_INDEX;
+    }
+
     /** Exact SDV %revealtaste:Npc:ObjectId token. */
     public record GiftReveal(String npc, String objectId) {
         public static final Codec<GiftReveal> CODEC = RecordCodecBuilder.create(instance -> instance.group(

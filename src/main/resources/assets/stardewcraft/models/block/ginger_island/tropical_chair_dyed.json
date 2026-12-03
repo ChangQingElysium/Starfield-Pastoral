@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/tropical_chair",
+  "textures": {
+    "cushion": "stardewcraft:block/ginger_island/tropical_chair_cushion"
+  }
+}

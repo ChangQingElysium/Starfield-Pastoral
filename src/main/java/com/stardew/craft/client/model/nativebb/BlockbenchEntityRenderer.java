@@ -36,7 +36,7 @@ public class BlockbenchEntityRenderer<T extends Entity & AnimatedModel> extends 
             String npcId=npcAnimationId(entity);
             double now=(entity.tickCount+partialTick)/20.0;
             var pose=npcId==null ? player.sample(request,now,entity.modelTransitionTicks())
-                    : player.sampleNpc(npcId,request,now,entity.modelTransitionTicks());
+                    : player.sampleNpc(npcId,request,now,net.minecraft.Util.getNanos()*1.0E-9,entity.modelTransitionTicks());
             model.pose(entity,pose,partialTick);var frame=new BlockbenchFrame(asset,pose);
             stack.pushPose();
             float bodyYaw=entity instanceof LivingEntity living

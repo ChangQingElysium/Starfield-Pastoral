@@ -1,0 +1,151 @@
+{
+  "format_version": 1,
+  "family": "cabin_trailer",
+  "authored_front": "south",
+  "reservation_bounds_from_anchor": {
+    "min": [
+      -6,
+      0,
+      -7
+    ],
+    "max_exclusive": [
+      6,
+      11,
+      5
+    ]
+  },
+  "tiers": [
+    {
+      "tier": 1,
+      "structure": "stardewcraft:farm_buildings/cabins/trailer_0",
+      "size": [
+        12,
+        11,
+        12
+      ],
+      "anchor": [
+        6,
+        0,
+        7
+      ],
+      "bounds_from_anchor": {
+        "min": [
+          -6,
+          0,
+          -7
+        ],
+        "max_exclusive": [
+          6,
+          11,
+          5
+        ]
+      },
+      "manager": {
+        "position": [
+          11,
+          0,
+          11
+        ],
+        "facing": "south",
+        "approach": [
+          11,
+          1,
+          11
+        ]
+      },
+      "animal_spawn": [
+        6,
+        2,
+        8
+      ]
+    },
+    {
+      "tier": 2,
+      "structure": "stardewcraft:farm_buildings/cabins/trailer_1",
+      "size": [
+        12,
+        11,
+        12
+      ],
+      "anchor": [
+        6,
+        0,
+        7
+      ],
+      "bounds_from_anchor": {
+        "min": [
+          -6,
+          0,
+          -7
+        ],
+        "max_exclusive": [
+          6,
+          11,
+          5
+        ]
+      },
+      "manager": {
+        "position": [
+          11,
+          0,
+          11
+        ],
+        "facing": "south",
+        "approach": [
+          11,
+          1,
+          11
+        ]
+      },
+      "animal_spawn": [
+        6,
+        2,
+        8
+      ]
+    },
+    {
+      "tier": 3,
+      "structure": "stardewcraft:farm_buildings/cabins/trailer_2",
+      "size": [
+        12,
+        11,
+        12
+      ],
+      "anchor": [
+        6,
+        0,
+        7
+      ],
+      "bounds_from_anchor": {
+        "min": [
+          -6,
+          0,
+          -7
+        ],
+        "max_exclusive": [
+          6,
+          11,
+          5
+        ]
+      },
+      "manager": {
+        "position": [
+          11,
+          0,
+          11
+        ],
+        "facing": "south",
+        "approach": [
+          11,
+          1,
+          11
+        ]
+      },
+      "animal_spawn": [
+        6,
+        2,
+        8
+      ]
+    }
+  ]
+}

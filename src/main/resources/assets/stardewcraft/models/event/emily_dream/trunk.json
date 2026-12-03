@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/ginger_island/pirate_palm_stem",
+  "textures": {
+    "particle": "stardewcraft:block/event/emily_dream/palm_bark",
+    "wood": "stardewcraft:block/event/emily_dream/palm_bark",
+    "scar": "stardewcraft:block/event/emily_dream/palm_bark"
+  }
+}

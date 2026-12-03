@@ -36,6 +36,13 @@ public final class StardewItemDisplayStacks {
         if (com.stardew.craft.gingerisland.GingerIslandVariantStacks.supports(item)) {
             return com.stardew.craft.gingerisland.GingerIslandVariantStacks.stacksFor(item);
         }
+        if (item instanceof com.stardew.craft.item.StyledFurnitureBlockItem styled) {
+            return styled.styleStacks();
+        }
+        if (item == ModItems.JOJA_DISPLAY_GOODS.get()) {
+            return java.util.stream.IntStream.range(0, com.stardew.craft.item.JojaDisplayGoodsItem.VARIANTS.size())
+                    .mapToObj(com.stardew.craft.item.JojaDisplayGoodsItem::stack).toList();
+        }
         if (item == ModItems.SUPPLY_CRATE.get()) {
             return java.util.stream.IntStream.range(0, 3)
                     .mapToObj(com.stardew.craft.block.ModBlocks.SUPPLY_CRATE.get()::variantStack).toList();
@@ -97,6 +104,18 @@ public final class StardewItemDisplayStacks {
                         java.util.Map.of("theme", theme.id())));
                 variants.add(stack);
             }
+            if (item == ModItems.MINE_MASONRY.get()) {
+                ItemStack slate = new ItemStack(item);
+                slate.set(DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(
+                        java.util.Map.of("theme", "earth_dark", "slate", "true")));
+                variants.add(slate);
+            }
+            if (item == ModItems.ELEVATOR.get()) {
+                ItemStack elevator = new ItemStack(item);
+                elevator.set(DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(
+                        java.util.Map.of("theme", "earth_dark", "shale", "true")));
+                variants.add(elevator);
+            }
             return variants;
         }
 
@@ -113,7 +132,17 @@ public final class StardewItemDisplayStacks {
                 stack.set(DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(java.util.Map.of("theme", theme, "shaft", "true")));
                 variants.add(stack);
             }
+            if (item == ModItems.MINE_EXIT.get() || item == ModItems.MINE_STEP_STONE.get()) {
+                ItemStack stack = new ItemStack(item);
+                stack.set(DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(
+                        java.util.Map.of("theme", "earth_dark", "shale", "true")));
+                variants.add(stack);
+            }
             return variants;
+        }
+
+        if (item == ModItems.MEDICAL_PRIVACY_SCREEN.get()) {
+            return List.of(new ItemStack(item), com.stardew.craft.item.MedicalPrivacyScreenItem.stack(item, true));
         }
 
         if (item == ModItems.MINE_LAMP.get()) {
@@ -223,6 +252,7 @@ public final class StardewItemDisplayStacks {
     }
 
     public static boolean isHiddenBaseItem(Item item) {
+        if (item instanceof com.stardew.craft.item.UpholsteredSeatItem) return true;
         if (com.stardew.craft.gingerisland.GingerIslandVariantStacks.isLegacyAlias(item)) return true;
         if (item instanceof FlavoredArtisanDrinkItem drink && drink.isLegacyCompatibilityItem()) {
             return true;

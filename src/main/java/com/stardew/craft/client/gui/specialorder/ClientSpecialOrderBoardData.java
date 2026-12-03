@@ -11,16 +11,24 @@ import java.util.Set;
 public final class ClientSpecialOrderBoardData {
     private static CompoundTag snapshot = new CompoundTag();
     private static final Set<String> viewedOrderIds = new HashSet<>();
+    private static long revision;
 
     private ClientSpecialOrderBoardData() {
     }
 
     public static void replace(CompoundTag data) {
         snapshot = data == null ? new CompoundTag() : data.copy();
+        revision++;
     }
+
+    public static long revision() { return revision; }
 
     public static CompoundTag snapshot() {
         return snapshot.copy();
+    }
+
+    public static boolean hasSkullEndurance() {
+        return snapshot.getCompound("QiBoard").getBoolean("SkullNoFood");
     }
 
     public static boolean hasUnclaimedAvailableOrders() {
@@ -53,6 +61,11 @@ public final class ClientSpecialOrderBoardData {
                 continue;
             }
             out.add(new SpecialOrderQuestView(order));
+        }
+        ListTag challenges = snapshot.getCompound("QiBoard").getList("Active", 10);
+        for (int i = challenges.size() - 1; i >= 0; i--) {
+            CompoundTag order = challenges.getCompound(i);
+            if (order.getBoolean("Accepted") && !order.getBoolean("Failed")) out.add(new SpecialOrderQuestView(order));
         }
         return out;
     }

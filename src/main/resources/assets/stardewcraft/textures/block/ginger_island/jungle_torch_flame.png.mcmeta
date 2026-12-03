@@ -1,0 +1,14 @@
+{
+  "animation": {
+    "width": 64,
+    "height": 64,
+    "frametime": 2,
+    "interpolate": false,
+    "frames": [
+      0,
+      1,
+      2,
+      3
+    ]
+  }
+}

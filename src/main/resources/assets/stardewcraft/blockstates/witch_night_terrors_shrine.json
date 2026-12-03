@@ -1,0 +1,46 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/base"
+    },
+    "facing=north,part=extension,upper=true": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/upper"
+    },
+    "facing=north,part=extension,upper=false": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/base",
+      "y": 90
+    },
+    "facing=east,part=extension,upper=true": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/upper",
+      "y": 90
+    },
+    "facing=east,part=extension,upper=false": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/base",
+      "y": 180
+    },
+    "facing=south,part=extension,upper=true": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/upper",
+      "y": 180
+    },
+    "facing=south,part=extension,upper=false": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/base",
+      "y": 270
+    },
+    "facing=west,part=extension,upper=true": {
+      "model": "stardewcraft:block/witch_hut/night_terrors_shrine/upper",
+      "y": 270
+    },
+    "facing=west,part=extension,upper=false": {
+      "model": "stardewcraft:block/witch_hut/memory_shrine/extension"
+    }
+  }
+}

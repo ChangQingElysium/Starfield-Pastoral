@@ -24,6 +24,7 @@ public class MineExitBlock extends Block {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<MineLadderBlock.Theme> THEME = EnumProperty.create("theme", MineLadderBlock.Theme.class);
     public static final IntegerProperty TIER = IntegerProperty.create("tier", 0, 3);
+    public static final BooleanProperty SHALE = BooleanProperty.create("shale");
     private static final VoxelShape[][] COLLISIONS = new VoxelShape[4][];
     private static final VoxelShape[] OUTLINES = new VoxelShape[4];
 
@@ -41,11 +42,12 @@ public class MineExitBlock extends Block {
 
     public MineExitBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.SOUTH).setValue(TIER, 0).setValue(THEME, MineLadderBlock.Theme.EARTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.SOUTH).setValue(TIER, 0)
+                .setValue(THEME, MineLadderBlock.Theme.EARTH).setValue(SHALE, false));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, TIER, THEME);
+        builder.add(FACING, TIER, THEME, SHALE);
     }
 
     @Nullable
@@ -60,14 +62,18 @@ public class MineExitBlock extends Block {
             if (tier > 0 && !level.getBlockState(cell).canBeReplaced(context)) return null;
             if (!level.getBlockState(wall).isFaceSturdy(level, wall, facing)) return null;
         }
-        var theme = context.getItemInHand().getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE,
-                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY).get(THEME);
+        var properties = context.getItemInHand().getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY);
+        var theme = properties.get(THEME);
+        var wall = level.getBlockState(pos.relative(facing.getOpposite()));
+        boolean shale = Boolean.TRUE.equals(properties.get(SHALE)) || (theme == null && properties.get(SHALE) == null
+                && wall.is(MineGroundMaterial.DANGEROUS_SHALE.wall()));
+        if (shale) theme = MineLadderBlock.Theme.EARTH_DARK;
         if (theme == null) {
             theme = MineLadderBlock.Theme.EARTH;
-            var wall = level.getBlockState(pos.relative(facing.getOpposite()));
             for (var family : MineBuildingTheme.values()) if (family.rank(wall) >= 0) theme = MineLadderBlock.Theme.valueOf(family.name());
         }
-        return defaultBlockState().setValue(FACING, facing).setValue(THEME, theme);
+        return defaultBlockState().setValue(FACING, facing).setValue(THEME, theme).setValue(SHALE, shale);
     }
 
     @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
@@ -112,8 +118,8 @@ public class MineExitBlock extends Block {
 
     @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
-        stack.set(net.minecraft.core.component.DataComponents.BLOCK_STATE,
-                net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(THEME, state));
+        var properties = net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(THEME, state);
+        stack.set(net.minecraft.core.component.DataComponents.BLOCK_STATE, state.getValue(SHALE) ? properties.with(SHALE, state) : properties);
         return stack;
     }
 

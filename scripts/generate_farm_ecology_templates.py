@@ -26,24 +26,9 @@ OUTPUT_DIR = ROOT / "src" / "main" / "resources" / "data" / "stardewcraft" / "fa
 ZONE_SIZE = 10
 FLIP_MASK = 0x1FFFFFFF
 
-TILE_KIND = {
-    9: "oak",
-    10: "maple",
-    11: "pine",
-    13: "weeds",
-    14: "weeds",
-    15: "weeds",
-    16: "stones",
-    17: "stones",
-    18: "twigs",
-    22: "pasture",
-    23: "saplings",
-    24: "large_bush",
-    25: "large_bush",
-    26: "small_bush",
-    33: "small_bush",
-    36: "blue_pasture",
-}
+SOURCE_CATALOG = OUTPUT_DIR.parent / "source_tiles" / "catalog.json"
+ECOLOGY_SOURCE = json.loads(SOURCE_CATALOG.read_text(encoding="utf-8"))["families"]["farm_ecology"]
+TILE_KIND = {int(tile): kind for tile, kind in ECOLOGY_SOURCE["tile_roles"].items()}
 KINDS = tuple(dict.fromkeys(TILE_KIND.values()))
 
 

@@ -15,6 +15,14 @@ public final class ObjectDialogueService {
         PacketDistributor.sendToPlayer(player, new OpenObjectDialoguePayload(message));
     }
 
+    public static void showWithoutTyping(ServerPlayer player, String translationKey) {
+        showWithoutTyping(player, Component.translatable(translationKey));
+    }
+
+    public static void showWithoutTyping(ServerPlayer player, Component message) {
+        PacketDistributor.sendToPlayer(player, new OpenObjectDialoguePayload(List.of(message), "", true));
+    }
+
     public static void show(ServerPlayer player, List<Component> messages) {
         PacketDistributor.sendToPlayer(
                 player, new OpenObjectDialoguePayload(List.copyOf(messages)));

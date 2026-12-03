@@ -83,8 +83,11 @@ public class MineTotemItem extends Item implements IStardewItem {
             return InteractionResultHolder.fail(stack);
         }
 
-        // Teleport to the floor entry (same position as teleportPlayerToFloor)
-        MiningCoordinates.teleportPlayerToFloor(serverPlayer, mineLevel, currentFloor);
+        var room = com.stardew.craft.mining.MineFloorAddress.at(serverPlayer.blockPosition());
+        if (room.number() != currentFloor || !com.stardew.craft.mining.DangerousMines.canUseRoom(serverPlayer,room)) {
+            return InteractionResultHolder.fail(stack);
+        }
+        MiningCoordinates.teleportPlayerToFloor(serverPlayer, mineLevel, room);
 
         // Sound + particles
         mineLevel.playSound(null, serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(),

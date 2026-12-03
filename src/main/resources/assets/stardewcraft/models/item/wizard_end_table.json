@@ -1,0 +1,25 @@
+{
+  "parent": "stardewcraft:block/wizard_tables/wizard_end_table/0",
+  "display": {
+    "gui": {
+      "rotation": [
+        32,
+        140,
+        0
+      ],
+      "scale": [
+        0.96,
+        0.96,
+        0.96
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/wizard_end_table_dyed"
+    }
+  ]
+}

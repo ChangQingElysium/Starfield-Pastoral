@@ -10,6 +10,10 @@ public class StardewHatItem extends StardewCosmeticItem {
         this.modelLocation = modelLocation;
     }
 
+    public boolean isPrismatic() {
+        return getVanillaId().equals("73") || getVanillaId().equals("74");
+    }
+
     public ResourceLocation getModelLocation() {
         return modelLocation;
     }

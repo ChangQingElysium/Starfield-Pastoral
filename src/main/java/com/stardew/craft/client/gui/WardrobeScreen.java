@@ -180,10 +180,16 @@ public class WardrobeScreen extends Screen {
     private void drawRows(GuiGraphics graphics, int mouseX, int mouseY, float s4) {
         List<Integer> visible = visibleIndices();
         if (visible.isEmpty()) {
-            GuiText.drawCenteredClamped(graphics, this.font,
-                Component.translatable("stardewcraft.wardrobe.empty"),
-                panelX + panelW / 2, panelY + mainH / 2 - StardewFonts.lineHeight(font) / 2,
-                Math.max(1, panelW - ui(96)), 0x5C2B00, false);
+            // ShopMenu-style empty text: SpriteText at native size, wrapped instead of shrunk.
+            var sprite = StardewFonts.spriteText();
+            var lines = sprite.split(Component.translatable("stardewcraft.wardrobe.empty"), Math.max(1, panelW - ui(96)));
+            int line = StardewFonts.lineHeight(sprite);
+            int y = panelY + mainH / 2 - lines.size() * line / 2;
+            for (var l : lines) {
+                graphics.drawString(sprite, l, panelX + panelW / 2 - sprite.width(l) / 2, y,
+                    0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
+                y += line;
+            }
             return;
         }
 
@@ -212,8 +218,11 @@ public class WardrobeScreen extends Screen {
             Component name = stack.getCount() > 1
                 ? Component.literal(stack.getHoverName().getString() + " x" + stack.getCount())
                 : stack.getHoverName();
-            Component shown = GuiText.ellipsize(this.font, name, Math.max(ui(96), rowW - ui(144)));
-            graphics.drawString(this.font, shown, rowX + ui(104), rowY + ui(28), 0x1A1A1A, false);
+            // ShopMenu.cs:1926: row names in SpriteText (native size, ellipsized).
+            var sprite = StardewFonts.spriteText();
+            Component shown = GuiText.ellipsize(sprite, name, Math.max(ui(96), rowW - ui(144)));
+            graphics.drawString(sprite, shown, rowX + ui(104), rowY + (rowH - StardewFonts.lineHeight(sprite)) / 2,
+                0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
         }
     }
 

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "stardewcraft:block/wood/stripped_palm_log"
+    },
+    "axis=x": {
+      "model": "stardewcraft:block/wood/stripped_palm_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "stardewcraft:block/wood/stripped_palm_log",
+      "x": 90
+    }
+  }
+}

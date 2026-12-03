@@ -108,7 +108,8 @@ public final class SleepInteractionHandler {
         }
 
         // 只能在已登记的玩家农场实例中睡觉。
-        if (!com.stardew.craft.core.FarmAreaResolver.isInFarmArea(player.level(), event.getPos())) {
+        if (!com.stardew.craft.core.FarmAreaResolver.isInFarmArea(player.level(), event.getPos())
+                && !com.stardew.craft.gingerisland.IslandFarmhouse.maySleep(player,player.serverLevel(),event.getPos())) {
             player.displayClientMessage(
                     net.minecraft.network.chat.Component.translatable("stardewcraft.farm.sleep_farm_only"), true);
             event.setCanceled(true);
@@ -127,6 +128,13 @@ public final class SleepInteractionHandler {
 
         int currentMinute = StardewTimeManager.get().getCurrentTime();
         BlockPos sleepAnchor = resolveSleepAnchor(player.level(), event.getPos(), state);
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock bed
+                && !player.isSleeping() && bed.pillowInUse(player.level(), sleepAnchor)) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("block.minecraft.bed.occupied"), true);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
         if (!player.isSleeping()) {
             player.startSleepInBed(sleepAnchor);
             if (!player.isSleeping()) {
@@ -136,19 +144,26 @@ public final class SleepInteractionHandler {
         }
         if (player.isSleeping()) {
             storePendingBedPos(player, sleepAnchor);
-            com.stardew.craft.player.PlayerStardewData sleepData =
-                    com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-            sleepData.setLastSleepPoint(sleepAnchor);
-            com.stardew.craft.player.PlayerDataManager.get().setDirty();
             PacketDistributor.sendToPlayer(player, new OpenSleepConfirmScreenPayload(currentMinute));
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
+    public static void leaveBed(ServerPlayer player, boolean immediately, boolean updateLevel) {
+        var level = player.serverLevel();
+        var landing = player.getSleepingPos().flatMap(bed ->
+                level.getBlockEntity(bed) instanceof com.stardew.craft.block.utility.TentKitBlock.Camp
+                        ? java.util.Optional.of(net.minecraft.world.phys.Vec3.atBottomCenterOf(bed))
+                        : com.stardew.craft.gingerisland.IslandFarmhouse.wakeBesideBed(player, level, bed)
+                                .or(() -> com.stardew.craft.farm.FarmhouseInterior.wakeBesideBed(player,level,bed)));
+        player.stopSleepInBed(immediately, updateLevel);
+        landing.ifPresent(feet -> com.stardew.craft.warp.ModTeleport.to(
+                player, level, feet.x, feet.y, feet.z, player.getYRot(), 0));
+    }
+
     private static boolean isSleepAnchorState(BlockState state) {
-        return state.getBlock() instanceof BedBlock
-                || state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock;
+        return com.stardew.craft.block.decor.BedDecorBlock.isPlayerBed(state);
     }
 
     private static BlockPos resolveSleepAnchor(Level level, BlockPos pos, BlockState state) {

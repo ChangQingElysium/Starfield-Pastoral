@@ -1,0 +1,31 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/cinema/poster_case/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        9,
+        2,
+        13
+      ],
+      "to": [
+        22,
+        21,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "uv": [
+            0,
+            0,
+            13,
+            9.5
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "id": "stardewcraft:blue_ribbon"
+    },
+    "title": {
+      "translate": "advancement.stardewcraft.blue_ribbon"
+    },
+    "description": {
+      "translate": "advancement.stardewcraft.blue_ribbon.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "win": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

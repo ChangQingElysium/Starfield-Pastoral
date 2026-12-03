@@ -10,6 +10,7 @@ import com.stardew.craft.api.v1.world.StardewWorldLootPools;
 import com.stardew.craft.api.v1.world.StardewArtifactSpotDrops;
 import com.stardew.craft.festival.desert.DesertFestivalService;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.item.cosmetic.StardewCosmeticItem;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -33,6 +34,15 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.function.DoubleSupplier;
+import java.util.function.IntUnaryOperator;
+import java.util.random.RandomGenerator;
+import com.stardew.craft.farm.FarmInstanceRegistry;
+import com.stardew.craft.fishpond.service.FishPondQualifiedItemService;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.IslandWeather;
+import com.stardew.craft.mining.GoldenWalnutData;
+import com.stardew.craft.util.StardewDeterministicRandom;
 
 /**
  * SDV-parity artifact drop service for hoe digging (artifact spots).
@@ -279,6 +289,12 @@ public final class ArtifactDropService {
         String normalized = inverted ? token.substring(1).trim() : token;
         String[] parts = normalized.split("\\s+");
         DropCondition baseCondition = switch (parts[0]) {
+            case "IS_ISLAND_NORTH_BRIDGE_FIXED" -> (location, season, days, random, player) -> player != null
+                    && IslandWeather.host(player.serverLevel(), player.blockPosition())
+                    .map(id -> FarmInstanceRegistry.get(player.server).getFarmByInstanceId(id))
+                    .map(farm -> PlayerDataManager.getPlayerData(farm.getOwnerUUID()))
+                    .map(data -> data.hasMailFlag("Island_UpgradeBridge") || data.hasMailFlagForTomorrow("Island_UpgradeBridge"))
+                    .orElse(false);
             case "PLAYER_LOCATION_NAME" -> buildLocationNameCondition(parts);
             case "LOCATION_SEASON" -> buildSeasonCondition(parts);
             case "RANDOM" -> (location, season, totalDaysPlayed, random, player) -> random.nextDouble() < Double.parseDouble(parts[1]);
@@ -425,7 +441,7 @@ public final class ArtifactDropService {
             drop.randomItems.forEach(item -> items.add(item.getId()));
         }
         if (drop.itemQuery != null && drop.itemQuery.startsWith("(O)")) {
-            var resolved = com.stardew.craft.fishpond.service.FishPondQualifiedItemService.resolve(drop.itemQuery);
+            var resolved = FishPondQualifiedItemService.resolve(drop.itemQuery);
             resolved.filter(item -> item.item() != null && item.registryId() != null
                     && item.registryId().getNamespace().equals(StardewCraft.MODID))
                     .ifPresent(item -> items.add(item.registryId()));
@@ -494,8 +510,9 @@ public final class ArtifactDropService {
             return addonDrops;
         }
         StardewTimeManager tm = StardewTimeManager.get();
-        int season = tm.getCurrentSeason();
-        int totalDaysPlayed = (tm.getCurrentYear() - 1) * 112 + season * 28 + tm.getCurrentDay();
+        int season = ArtifactSpotSpawnService.islandOutdoors(actualLocation)
+                ? IslandClimate.SUMMER : tm.getCurrentSeason();
+        int totalDaysPlayed = ArtifactSpotSpawnService.totalDays();
 
         // Build runtime drop list from the selected location group only.
         List<DropEntry> allDrops = dropsForGroup(dropGroup);
@@ -503,10 +520,26 @@ public final class ArtifactDropService {
 
         List<ItemStack> results = new ArrayList<>();
 
-        if (DESERT_LOCATION.equals(actualLocation) && DesertFestivalService.isFestivalOpen()) {
+        if (ArtifactSpotSpawnService.islandOutdoors(actualLocation)) {
+            var host = IslandWeather.host(level, pos);
+            var islandRoll = StardewDeterministicRandom.create(totalDaysPlayed,
+                    level.getSeed() / 2, pos.getX() * 2000L, pos.getZ(), 0).asMinecraftSource();
+            boolean cracked = host.isPresent() && GoldenWalnutData
+                    .firstCoconutOpened(level.getServer(), host);
+            if (cracked && islandRoll.nextDouble() < .1) {
+                results.add(FishPondQualifiedItemService.createItemStack("(O)791", 1));
+            } else if (islandRoll.nextDouble() < .33) {
+                addDrop(results, FishPondQualifiedItemService
+                        .createItemStack("(O)831", islandRoll.nextInt(2, 5)), true);
+            } else if (islandRoll.nextDouble() < .15) {
+                addDrop(results, new ItemStack(ModItems.ARTIFACT_TROVE.get(), islandRoll.nextInt(1, 3)), true);
+            }
+        }
+        if (DESERT_LOCATION.equals(actualLocation)
+                && com.stardew.craft.festival.FestivalService.isPassiveVenuePresent(level, DesertFestivalService.FESTIVAL_ID)) {
             // DesertFestival.digUpArtifactSpot uses its own stream, without the treasure-totem seed term.
-            var festivalRandom = RandomSource.create(level.getSeed() / 2 + ArtifactSpotSpawnService.totalDays()
-                    + pos.getX() * 2000L + pos.getZ());
+            var festivalRandom = StardewDeterministicRandom.create(totalDaysPlayed, level.getSeed() / 2,
+                    pos.getX() * 2000L, pos.getZ(), 0);
             results.add(new ItemStack(ModItems.CALICO_EGG.get(), 3 + festivalRandom.nextInt(4)));
         }
 
@@ -547,7 +580,7 @@ public final class ArtifactDropService {
                 continue;
             }
 
-            ItemStack stack = resolveDropItem(drop, random, player);
+            ItemStack stack = resolveDropItem(drop, random, player, pos);
             if (!stack.isEmpty()) {
                 addDrop(results, stack, drop.oneDebrisPerDrop);
                 if (generous && drop.generous && random.nextBoolean())
@@ -586,13 +619,13 @@ public final class ArtifactDropService {
         return rollDrops(level, pos, player);
     }
 
-    private static ItemStack resolveDropItem(DropEntry drop, RandomSource random, ServerPlayer player) {
+    private static ItemStack resolveDropItem(DropEntry drop, RandomSource random, ServerPlayer player, BlockPos pos) {
         if (drop.id.startsWith("LOST_BOOK_OR_ITEM")) {
             String fallback = drop.id.substring("LOST_BOOK_OR_ITEM".length()).trim();
             return fallback.isEmpty() ? ItemStack.EMPTY : resolveSpecialQueryDrop(fallback, random);
         }
         if (drop.id.startsWith("SECRET_NOTE_OR_ITEM")) {
-			ItemStack secretNote = SecretNoteService.tryCreateUnseenNote(player, random);
+			ItemStack secretNote = SecretNoteService.tryCreateUnseenNote(player, random, pos);
 			if (!secretNote.isEmpty()) {
 				return secretNote;
 			}
@@ -606,7 +639,7 @@ public final class ArtifactDropService {
         } else if (drop.item != null) {
             item = drop.item.get();
         } else {
-            ItemStack resolved = com.stardew.craft.fishpond.service.FishPondQualifiedItemService
+            ItemStack resolved = FishPondQualifiedItemService
                     .createItemStack(drop.itemQuery, 1);
             if (resolved.isEmpty() || !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(resolved.getItem())
                     .getNamespace().equals(StardewCraft.MODID)) return ItemStack.EMPTY;
@@ -704,38 +737,43 @@ public final class ArtifactDropService {
             drops.add(new ItemStack(ModItems.BOOKS.get("skill_book_" + random.nextInt(5)).get()));
     }
 
+    private static final int[] COSMETIC_HATS = {45,46,47,49,52,53,54,55,57,58,59,62,63,68,69,70,84,85,87,88,89,90};
+    private static final Set<Integer> EXCLUDED_SHIRTS = Set.of(1038,1041,1129,1130,1132,1133,1136,1152,1176,1177,1201,1202,1127);
+
     public static ItemStack rollCosmetic(RandomSource random) {
-        if (random.nextDouble() < .2) {
+        return rollCosmetic(random::nextDouble, random::nextInt);
+    }
+
+    public static ItemStack rollCosmetic(RandomGenerator random) {
+        return rollCosmetic(random::nextDouble, random::nextInt);
+    }
+
+    private static ItemStack rollCosmetic(DoubleSupplier nextDouble, IntUnaryOperator nextInt) {
+        if (nextDouble.getAsDouble() < .2) {
             // These source furniture IDs have no qualified-ID mapping in the mod; do not substitute another item.
-            if (random.nextDouble() >= .05) {
-                switch (random.nextInt(3)) {
-                    case 0 -> { switch (random.nextInt(3)) {
-                        case 0 -> random.nextInt(10);
-                        case 1 -> random.nextInt(15);
-                        default -> random.nextInt(6);
+            if (nextDouble.getAsDouble() >= .05) {
+                switch (nextInt.applyAsInt(3)) {
+                    case 0 -> { switch (nextInt.applyAsInt(3)) {
+                        case 0 -> nextInt.applyAsInt(10);
+                        case 1 -> nextInt.applyAsInt(15);
+                        default -> nextInt.applyAsInt(6);
                     } }
-                    case 1 -> random.nextInt(8);
-                    default -> random.nextInt(15);
+                    case 1 -> nextInt.applyAsInt(8);
+                    default -> nextInt.applyAsInt(15);
                 }
             }
             return ItemStack.EMPTY;
         }
-        var slot = com.stardew.craft.item.cosmetic.StardewCosmeticSlot.SHIRT;
-        int id;
-        if (random.nextDouble() < .25) {
-            int[] hats = {45,46,47,49,52,53,54,55,57,58,59,62,63,68,69,70,84,85,87,88,89,90};
-            id = hats[random.nextInt(hats.length)];
-            slot = com.stardew.craft.item.cosmetic.StardewCosmeticSlot.HAT;
+        String qualifiedId;
+        if (nextDouble.getAsDouble() < .25) {
+            qualifiedId = "(H)" + COSMETIC_HATS[nextInt.applyAsInt(COSMETIC_HATS.length)];
         } else {
-            var excluded = Set.of(1038,1041,1129,1130,1132,1133,1136,1152,1176,1177,1201,1202,1127);
-            do { id = 1112 + random.nextInt(179); } while (excluded.contains(id));
+            int shirt;
+            do { shirt = 1112 + nextInt.applyAsInt(179); } while (EXCLUDED_SHIRTS.contains(shirt));
+            qualifiedId = "(S)" + shirt;
         }
-        for (Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-            if (item instanceof com.stardew.craft.item.cosmetic.StardewCosmeticItem cosmetic
-                    && cosmetic.getCosmeticSlot() == slot && cosmetic.getVanillaId().equals(Integer.toString(id)))
-                return new ItemStack(item);
-        }
-        return ItemStack.EMPTY;
+        var garment = StardewCosmeticItem.byQualifiedId(qualifiedId);
+        return garment == null ? ItemStack.EMPTY : new ItemStack(garment);
     }
 
 }

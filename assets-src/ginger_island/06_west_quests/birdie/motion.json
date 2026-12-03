@@ -1,0 +1,95 @@
+{
+  "intervalMin": 3,
+  "intervalMax": 6,
+  "durationMin": 0.85,
+  "durationMax": 1.1,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.65625,
+  "gait": {
+    "id": "birdie",
+    "revision": "character-articulated-3",
+    "groundOffset": 0,
+    "rootMean": 0.65,
+    "bob": 0.2,
+    "sway": 0.28,
+    "rootYaw": 1.2,
+    "halfStance": 2,
+    "stance": 0.6,
+    "heelPitch": 4,
+    "toePitch": 7,
+    "footLift": 0.6,
+    "swingPeak": 0.56,
+    "bodyPitch": -1.2,
+    "headPitch": 0.8,
+    "armSwing": 10,
+    "armOpening": 5,
+    "elbowBase": 6,
+    "elbowSwing": 4,
+    "bodyYaw": 2.6,
+    "bodyRoll": 0.6,
+    "bodyNod": 0.45,
+    "headNod": 0.25,
+    "headYaw": 1.1,
+    "headRoll": 0.3,
+    "previewSpeed": 0.4861111111111111,
+    "stride": 10.5,
+    "sides": {
+      "right": {
+        "hip": [
+          -2,
+          9,
+          0
+        ],
+        "knee": 5,
+        "ankle": 1.5,
+        "sole": 0,
+        "heel": 2,
+        "toe": -3
+      },
+      "left": {
+        "hip": [
+          2,
+          9,
+          0
+        ],
+        "knee": 5,
+        "ankle": 1.5,
+        "sole": 0,
+        "heel": 2,
+        "toe": -3
+      }
+    },
+    "reachMargin": 0.24090221656122246
+  },
+  "walkCycleSeconds": 1.35,
+  "requiredClips": [
+    "animation.birdie.idle",
+    "animation.birdie.fishing",
+    "animation.birdie.walk",
+    "animation.birdie.keepsake_hold",
+    "animation.birdie.keepsake_enter",
+    "animation.birdie.keepsake_exit",
+    "animation.birdie.jump",
+    "animation.birdie.turn_left",
+    "animation.birdie.turn_right",
+    "animation.birdie.turn_around",
+    "animation.birdie.blink"
+  ],
+  "cloth": {
+    "bone": "skirt",
+    "kind": "skirt",
+    "anchorY": 11,
+    "hemY": 2,
+    "margin": 0.6,
+    "clearancePart": "dress_skirt",
+    "standingDepthMargin": 0.2,
+    "contactBlend": 1.4,
+    "preserveLayerOffset": true,
+    "supportLift": true
+  },
+  "lookLimits": {
+    "yaw": 24,
+    "pitch": 12
+  }
+}

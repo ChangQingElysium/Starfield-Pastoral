@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/utility/sofa_mid_tint",
+  "textures": {
+    "1": "stardewcraft:block/lawn_seating/worn_mid_dye"
+  }
+}

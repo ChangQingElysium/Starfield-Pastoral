@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/decor/penny/small_crystal"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/decor/penny/small_crystal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/decor/penny/small_crystal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/decor/penny/small_crystal",
+      "y": 270
+    }
+  }
+}

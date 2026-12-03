@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/farmhouse/room_floor_125",
+    "bottom": "minecraft:block/sandstone_top",
+    "side": "minecraft:block/sandstone_top",
+    "particle": "stardewcraft:block/farmhouse/room_floor_125"
+  }
+}

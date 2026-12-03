@@ -1,0 +1,163 @@
+{
+  "id": "maru_soil_samples",
+  "legacy_ids": [
+    "6"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "sciencehouse",
+    "on_entry": true,
+    "entry_order": -2,
+    "area_min": [
+      20,
+      45,
+      -132
+    ],
+    "area_max": [
+      63,
+      61,
+      -102
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "maru_soil_samples"
+    },
+    {
+      "type": "friendship",
+      "npc": "maru",
+      "min": 500
+    },
+    {
+      "type": "npc_present",
+      "npc": "maru",
+      "area_min": [
+        20,
+        45,
+        -132
+      ],
+      "area_max": [
+        63,
+        61,
+        -102
+      ]
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 9},
+    {"cmd": "hide_npc", "npc_id": "maru"},
+    {"cmd": "hide_npc", "npc_id": "demetrius"},
+    {"cmd": "scene_block_prop", "id": "soil_sample", "block": "stardewcraft:beaker", "x": 46, "y": 52, "z": -121},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": 45.5, "y": 51, "z": -119.5, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "demetrius", "npc_id": "demetrius", "x": 42.5, "y": 51, "z": -120.5, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 32.5, "y": 51, "z": -119.5, "facing": -90},
+    {"cmd": "camera", "x": 42.85, "y": 51.67, "z": -115.68, "yaw": -179.75, "pitch": 14.57, "relative": false},
+    {"cmd": "music", "track": "MUSIC_BREEZY"},
+    {"cmd": "fade", "mode": "in", "ticks": 9},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 39.5, "y": 51, "z": -119.5, "speed": 0.09375},
+    {"cmd": "face_actor", "actor": "maru", "face_actor": "farmer"},
+    {"cmd": "face_actor", "actor": "demetrius", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.hello"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 40.5, "y": 51, "z": -119.5, "speed": 0.09375},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.soil"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "emote", "actor": "farmer", "emote": "pause"},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.help"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 44.5, "y": 51, "z": -119.5, "speed": 0.09375},
+    {"cmd": "face_actor", "actor": "demetrius", "yaw": 0},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.watch"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 44.5, "y": 51, "z": -120.5, "speed": 0.09375},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 45.5, "y": 51, "z": -120.5, "speed": 0.09375},
+    {"cmd": "face_actor", "actor": "demetrius", "yaw": 180},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 29.55, "y": 51, "z": -119.5, "speed": 0.1875},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 29.55, "y": 51, "z": -116.6, "speed": 0.1875},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 29.55, "y": 51, "z": -115.58, "speed": 0.1875},
+    {"cmd": "remove_actor", "actor": "maru"},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "camera", "x": 43.93, "y": 51.32, "z": -116.7, "yaw": 179.83, "pitch": 13.48, "relative": false},
+    {"cmd": "face_actor", "actor": "demetrius", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.thanks"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "demetrius"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "demetrius", "yaw": 180},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.daughter"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "demetrius", "face_actor": "farmer"},
+    {"cmd": "stop_music"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.future"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "demetrius"},
+    {"cmd": "emote", "actor": "farmer", "emote": "question"},
+    {"cmd": "face_actor", "actor": "demetrius", "yaw": 180},
+    {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.thought"},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": 29.55, "y": 51, "z": -115.58, "facing": 180},
+    {"cmd": "music", "track": "music_kindadumbautumn"},
+    {"cmd": "camera", "x": 42.85, "y": 51.67, "z": -115.68, "yaw": -179.75, "pitch": 14.57, "relative": false},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 29.55, "y": 51, "z": -119.5, "speed": 0.1875},
+    {"cmd": "face_actor", "actor": "maru", "yaw": -90},
+    {"cmd": "emote", "actor": "farmer", "emote": "pause"},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 32.5, "y": 51, "z": -119.5, "speed": 0.1875},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "navigate_actor", "actor": "maru", "x": 40.5, "y": 51, "z": -119.5, "speed": 0.1875},
+    {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.back"},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "maru"},
+    {"cmd": "face_actor", "actor": "demetrius", "face_actor": "maru"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.cover"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "demetrius", "face_actor": "farmer"},
+    {"cmd": "camera", "x": 43.52, "y": 51.62, "z": -115.74, "yaw": 174.3, "pitch": 14.83, "relative": false},
+    {"cmd": "question", "npc_id": "demetrius", "text": "event.maru.soil.question", "skip_default_branch": false, "choices": [
+      {"text": "event.maru.soil.silence", "commands": [
+        {"cmd": "record_dialogue_answer", "id": "15933"},
+        {"cmd": "add_friendship", "npc": "demetrius", "points": 10},
+        {"cmd": "speak", "npc_id": "demetrius", "text": "stardewcraft.npc.demetrius.event_lab_silence"},
+        {"cmd": "pause", "ticks": 10},
+        {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.equipment"},
+        {"cmd": "navigate_actor", "actor": "maru", "x": 44.5, "y": 51, "z": -119.5, "speed": 0.1875},
+        {"cmd": "face_actor", "actor": "demetrius", "yaw": 0},
+        {"cmd": "navigate_actor", "actor": "maru", "x": 44.5, "y": 51, "z": -118.5, "speed": 0.1875},
+        {"cmd": "navigate_actor", "actor": "maru", "x": 45.5, "y": 51, "z": -118.5, "speed": 0.1875},
+        {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+        {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+        {"cmd": "pause", "ticks": 10}
+      ]},
+      {"text": "event.maru.soil.tell", "commands": [
+        {"cmd": "record_dialogue_answer", "id": "15933"},
+        {"cmd": "add_friendship", "npc": "demetrius", "points": -100},
+        {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.sigh"},
+        {"cmd": "face_actor", "actor": "maru", "face_actor": "demetrius"},
+        {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.ask_dad"},
+        {"cmd": "pause", "ticks": 10},
+        {"cmd": "face_actor", "actor": "demetrius", "face_actor": "maru"},
+        {"cmd": "emote", "actor": "demetrius", "emote": "sad"},
+        {"cmd": "speak", "npc_id": "demetrius", "text": "event.maru.soil.admit"},
+        {"cmd": "face_actor", "actor": "demetrius", "yaw": 180},
+        {"cmd": "pause", "ticks": 6},
+        {"cmd": "emote", "actor": "maru", "emote": "sad"},
+        {"cmd": "navigate_actor", "actor": "maru", "x": 42.5, "y": 51, "z": -119.5, "speed": 0.1875},
+        {"cmd": "face_actor", "actor": "maru", "yaw": 180},
+        {"cmd": "speak", "npc_id": "maru", "text": "event.maru.soil.crystallize"},
+        {"cmd": "face_actor", "actor": "demetrius", "yaw": 0},
+        {"cmd": "emote", "actor": "demetrius", "emote": "happy"},
+        {"cmd": "navigate_actor", "actor": "maru", "x": 45.5, "y": 51, "z": -119.5, "speed": 0.1875},
+        {"cmd": "face_actor", "actor": "demetrius", "yaw": 180},
+        {"cmd": "face_actor", "actor": "farmer", "yaw": -90}
+      ]}
+    ]},
+    {"cmd": "fade", "mode": "out", "ticks": 9},
+    {"cmd": "queue_npc_dialogue", "npc": "demetrius", "text": "event.maru.soil.after_demetrius"},
+    {"cmd": "queue_npc_dialogue", "npc": "maru", "text": "event.maru.soil.after_maru"},
+    {"cmd": "place_player", "x": 28.5, "y": 81, "z": -112.5, "yaw": 0, "pitch": 0},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

@@ -94,6 +94,7 @@ public final class SurfaceFloorGameTests {
         var chest = level.getBlockEntity(pos.above());
         var data = SurfaceFloorData.get(level);
         for (var type : SurfaceFloorType.values()) {
+            if (!type.hasItem()) continue;
             var stack = new ItemStack(type.item(), 2); player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             var context = new UseOnContext(player, InteractionHand.MAIN_HAND,
                     new BlockHitResult(Vec3.atCenterOf(pos).add(0,.5,0), Direction.UP, pos, false));
@@ -246,6 +247,7 @@ public final class SurfaceFloorGameTests {
                 helper.assertTrue(display.has(slot), "Missing third-person display: " + slot);
         }
         for (var type : SurfaceFloorType.values()) {
+            if (!type.hasItem()) continue;
             String path = "/assets/stardewcraft/models/item/" + type.id + ".json";
             try (var stream = SurfaceFloorGameTests.class.getResourceAsStream(path)) {
                 helper.assertTrue(stream != null,"Missing item model " + type);

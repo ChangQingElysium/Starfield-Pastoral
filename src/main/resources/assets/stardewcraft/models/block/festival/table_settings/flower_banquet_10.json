@@ -1,0 +1,63 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/flower_banquet"
+ },
+ "elements": [
+  {
+   "name": "盘1",
+   "from": [
+    13.0,
+    0,
+    5.5
+   ],
+   "to": [
+    14.0,
+    1,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.8125,
+      1.25,
+      11.84375,
+      1.28125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      11.875,
+      1.25,
+      11.90625,
+      1.28125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      11.9375,
+      1.25,
+      12.09375,
+      1.28125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      12.125,
+      1.25,
+      12.15625,
+      1.40625
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

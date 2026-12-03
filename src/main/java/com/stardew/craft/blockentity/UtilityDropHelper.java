@@ -38,6 +38,12 @@ public final class UtilityDropHelper {
             return false;
         }
 
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer visitor
+                && IslandHopperBlockEntity.shouldKeepOutput(server, pos, visitor)) {
+            visitor.displayClientMessage(net.minecraft.network.chat.Component.translatable("livestock.stardewcraft.inventory_full"), true);
+            return true;
+        }
+
         ItemStack product = harvestAction.get();
         if (product.isEmpty()) {
             return false;
@@ -65,6 +71,9 @@ public final class UtilityDropHelper {
     public static void grantHarvestRewards(Level level, BlockPos pos, Player player, int vanillaExperience) {
         if (vanillaExperience > 0 && level instanceof ServerLevel serverLevel) {
             ExperienceOrb.award(serverLevel, Vec3.atCenterOf(pos), vanillaExperience);
+        }
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer visitor) {
+            IslandHopperBlockEntity.afterHarvest(server, pos, visitor);
         }
         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.6f, 1.0f);
     }

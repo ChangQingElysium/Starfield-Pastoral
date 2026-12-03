@@ -1,72 +1,100 @@
 {
+  "marriage_Mon": {
+    "830": "joshhouse @alex_green_rain_kitchen 2 dialogue:stardewcraft.npc.schedule.alex.marriage_mon",
+    "1800": "farmhouse 0 0 0"
+  },
+  "marriage_Sun": {
+    "_condition": "MAIL saloonSportsRoom",
+    "800": "town @alex_town_football 2 alex_football",
+    "1100": "saloon @alex_saloon_sports 0 dialogue:stardewcraft.npc.schedule.alex.marriage_sun",
+    "1500": "town @alex_town_hangout 1",
+    "1830": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_1": {
+    "800": "desert @desert_festival_visit_alex 2 dialogue:stardewcraft.npc.schedule.alex.marriage_desert",
+    "2440": "farmhouse 0 0 0"
+  },
   "npc_id": "alex",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
-
+  "_context": "any_player",
   "GreenRain": {
-    "610": "joshhouse @alex_joshhouse_kitchen 1"
+    "610": "joshhouse @alex_green_rain_kitchen 2"
   },
-
+  "DesertFestival_1": {
+    "730": "town @alex_town_football 2 alex_football",
+    "900": "desert @desert_festival_visit_alex 2 dialogue:stardewcraft.npc.schedule.alex.desertfestival_alex",
+    "2450": "joshhouse @alex_bed 1 alex_sleep"
+  },
+  "summer_16": {
+    "800": "town @alex_town_football 2 alex_football",
+    "1030": "hospital @alex_clinic_wait 3 alex_sit_left dialogue:stardewcraft.npc.schedule.alex.summer_16.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.alex.summer_16.001",
+    "1600": "joshhouse @alex_bedroom_after_exam 2",
+    "2400": "joshhouse @alex_bed 1 alex_sleep"
+  },
   "rain": {
-    "800":  "joshhouse @alex_joshhouse_kitchen 1",
+    "800": "joshhouse @alex_joshhouse_kitchen 2 alex_football",
     "1300": "joshhouse @alex_joshhouse_weights 2 alex_lift_weights",
-    "1600": "town @alex_town_hangout 0",
-    "1830": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
+    "1600": "town @alex_town_hangout 1",
+    "1830": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "joshhouse @alex_bed 1 alex_sleep"
   },
-
-  "summer_13": {
-    "_note": "Alex birthday — special schedule: football then visits clinic",
-    "800":  "town @alex_town_football 2 alex_football",
-    "1030": "joshhouse @alex_joshhouse_weights 2 alex_lift_weights",
-    "1600": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
+  "wednesday_6": {
+    "_goto": "season"
   },
-
+  "wednesday": {
+    "_condition": "NOT friendship Haley 6",
+    "800": "town @alex_town_football 2 alex_football",
+    "1200": "haleyhouse @alex_haleyhouse_visit 3 alex_sit_left",
+    "1630": "town @alex_town_hangout 1",
+    "1840": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "joshhouse @alex_bed 1 alex_sleep"
+  },
+  "sunday": {
+    "_condition": "MAIL saloonSportsRoom",
+    "_fallback": "season",
+    "800": "town @alex_town_football 2 alex_football",
+    "1100": "saloon @alex_saloon_sports 0 dialogue:stardewcraft.npc.schedule.alex.sun.000",
+    "1500": "town @alex_town_hangout 1",
+    "1830": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "joshhouse @alex_bed 1 alex_sleep"
+  },
   "spring": {
-    "800":  "town @alex_town_football 2 alex_football",
+    "800": "town @alex_town_football 2 alex_football",
     "1300": "joshhouse @alex_joshhouse_weights 2 alex_lift_weights",
-    "1600": "town @alex_town_hangout 0",
-    "1830": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
+    "1600": "town @alex_town_hangout 1",
+    "1830": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "joshhouse @alex_bed 1 alex_sleep"
   },
-
   "summer": {
-    "730":  "beach @alex_beach_swim 2",
-    "1200": "town @alex_town_hangout 0",
+    "730": "beach @alex_beach_swim 2 square_7_7",
+    "1200": "town @alex_ice_stand 2",
     "1700": "joshhouse @alex_joshhouse_weights 2 alex_lift_weights",
-    "1900": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
+    "1900": "joshhouse @alex_joshhouse_kitchen 2",
+    "2000": "joshhouse @alex_bedroom_dresser 0",
+    "2200": "joshhouse @alex_bed 1 alex_sleep"
   },
-
   "fall": {
     "_goto": "spring"
   },
-
+  "winter_17": {
+    "900": "bathhouse_menslocker @alex_spa_weights 2 alex_lift_weights",
+    "1500": "beach @night_market_day3_alex 1 dialogue:stardewcraft.festival.night_market.dialogue.winter_17.alex",
+    "2400": "joshhouse @alex_bed 1 alex_sleep"
+  },
   "winter": {
-    "_note": "No BathHouse interior — weights at home instead",
-    "900":  "joshhouse @alex_joshhouse_weights 2 alex_lift_weights",
-    "1500": "joshhouse @alex_joshhouse_kitchen 1",
-    "1800": "town @alex_town_hangout 0",
-    "1930": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
-  },
-
-  "wednesday": {
-    "_note": "Wednesday: football then visits Haley's house",
-    "800":  "town @alex_town_football 2 alex_football",
-    "1200": "haleyhouse @alex_haleyhouse_visit 3",
-    "1630": "town @alex_town_hangout 0",
-    "1840": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
-  },
-
-  "sunday": {
-    "_note": "Sunday: football then Saloon for gridball game",
-    "800":  "town @alex_town_football 2 alex_football",
-    "1100": "saloon @alex_saloon_seat 2",
-    "1500": "town @alex_town_hangout 0",
-    "1830": "joshhouse @alex_joshhouse_kitchen 1",
-    "2200": "joshhouse @alex_joshhouse_bedroom 2 alex_sleep"
+    "900": "bathhouse_menslocker @alex_spa_weights 2 alex_lift_weights",
+    "1500": "joshhouse @alex_joshhouse_weights 2",
+    "1800": "town @alex_town_hangout 1",
+    "1930": "joshhouse @alex_joshhouse_kitchen 2",
+    "2100": "joshhouse @alex_bedroom_dresser 0",
+    "2240": "joshhouse @alex_bed 1 alex_sleep"
   }
 }

@@ -8,7 +8,7 @@
   ],
   "textures": {
     "7": "stardewcraft:block/decor/common/iron_stool_forbidden",
-    "particle": "stardewcraft:block/decor/common/iron_stool_forbidden"
+    "particle": "stardewcraft:block/decor/common/iron_stool_particle"
   },
   "elements": [
     {

@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:decor/festival/winter_star_large_red_candy_cane"
+  "parent": "stardewcraft:decor/festival/winter_star_large_red_candy_cane",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/winter_star_large_red_candy_cane"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/winter_star_large_red_candy_cane"
+      }
+    }
+  },
+  "gui_light": "front"
 }

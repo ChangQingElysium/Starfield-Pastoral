@@ -2,12 +2,15 @@ package com.stardew.craft.monster;
 
 import com.stardew.craft.combat.MonsterStats;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
@@ -36,12 +39,20 @@ public abstract class StardewMonsterEntity extends Monster {
         var definition = MonsterDefinitions.require(definitionId());
         monsterState = new MonsterState(definition, context, random);
         configureSpawn(definition, context);
-        // Monster.InitializeForLocation, ordinary difficulty. Store the outcome, never reroll on load.
-        if (definition.mineMonster() && context.bottomReached() && random.nextDouble() < .001) {
+        if (context.difficulty() > sourceBaseDifficulty() && (context.source() == MonsterSpawnContext.Source.ORDINARY_MINE
+                || context.source() == MonsterSpawnContext.Source.SKULL_CAVERN) && !monsterState.stats().isDangerous()) {
+            var harder = MonsterStatResolver.dangerous(monsterState.sourceMaxHealth(), monsterState.stats(),
+                    context.difficulty() - sourceBaseDifficulty());
+            setSourceMaximumAndRefill(harder.initialHealth());
+            replaceCombatStats(harder.combat());
+            onDangerousSpawn(context);
+        }
+        // Monster.InitializeForLocation. Store the outcome, never reroll on load.
+        if (definition.mineMonster() && context.bottomReached() && random.nextDouble() < .001 * (1 + context.difficulty())) {
             monsterState.addBornDrop(ResourceLocation.fromNamespaceAndPath("stardewcraft", random.nextBoolean() ? "diamond" : "prismatic_shard"));
         }
         if (level() instanceof net.minecraft.server.level.ServerLevel server) {
-            int count = com.stardew.craft.festival.desert.DesertFestivalMineService.monsterEggCount(server, context.floor(), random);
+            int count = com.stardew.craft.festival.desert.DesertFestivalMineService.monsterEggCount(server, context.floor(), blockPosition(), random);
             for (int i = 0; i < count; i++) monsterState.addBornDrop(ResourceLocation.fromNamespaceAndPath("stardewcraft", "calico_egg"));
         }
     }
@@ -55,7 +66,77 @@ public abstract class StardewMonsterEntity extends Monster {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(monsterState.sourceMaxHealth(), health));
         setHealth(health);
     }
+    protected final void setSourceMaximumAndRefill(int health) {
+        monsterState.sourceMaxHealth(health);
+        setInitialHealth(health);
+    }
+    @Override public double getAttributeValue(Holder<Attribute> attribute) {
+        if (attribute.equals(Attributes.MAX_HEALTH)) {
+            var health = getAttribute(attribute);
+            var bounds = (RangedAttribute) attribute.value();
+            if (health != null && health.getBaseValue() > bounds.getMaxValue()) {
+                // Source monsters can legitimately exceed the vanilla cap. Use the
+                // synced base value and retain the normal attribute modifier order.
+                double base = health.getBaseValue(), baseMultiplier = 1, totalMultiplier = 1;
+                for (var modifier : health.getModifiers()) {
+                    switch (modifier.operation()) {
+                        case ADD_VALUE -> base += modifier.amount();
+                        case ADD_MULTIPLIED_BASE -> baseMultiplier += modifier.amount();
+                        case ADD_MULTIPLIED_TOTAL -> totalMultiplier *= 1 + modifier.amount();
+                    }
+                }
+                return Math.max(bounds.getMinValue(), base * baseMultiplier * totalMultiplier);
+            }
+        }
+        return super.getAttributeValue(attribute);
+    }
+    protected void onDangerousSpawn(MonsterSpawnContext context) {}
+    protected int sourceBaseDifficulty() { return 0; }
+    /** Volcano floor zero shares no targeting space with the ordinary mine's floor one. */
+    protected final boolean sharesVolcanoRoom(net.minecraft.world.entity.player.Player player) {
+        if (player.isRemoved() || player.level() != level()) return false;
+        var tag = getPersistentData();
+        if (!tag.contains("VolcanoSpawnDay")) return true;
+        var level = (net.minecraft.server.level.ServerLevel)level();
+        int originFloor = tag.contains("VolcanoFloor") ? tag.getInt("VolcanoFloor")
+                : com.stardew.craft.gingerisland.VolcanoPassages.floorAt(level, blockPosition());
+        return originFloor >= 0 && com.stardew.craft.gingerisland.VolcanoPassages.floorAt(level, player.blockPosition()) == originFloor;
+    }
+    private final VolcanoShoreMovement shore = new VolcanoShoreMovement();
+
+    private boolean volcanoWalker() {
+        if (level().isClientSide || !getPersistentData().contains("VolcanoSpawnDay")) return false;
+        var type = getType();
+        return type == com.stardew.craft.entity.ModEntities.TIGER_SLIME.get()
+                || type == com.stardew.craft.entity.ModEntities.HOT_HEAD.get()
+                || type == com.stardew.craft.entity.ModEntities.FALSE_MAGMA_CAP.get();
+    }
+
+    @Override public void move(net.minecraft.world.entity.MoverType mode, net.minecraft.world.phys.Vec3 motion) {
+        if (mode == net.minecraft.world.entity.MoverType.SELF && volcanoWalker()) {
+            if (shore.pool(this) != null) {
+                // Integrate swimming once per server tick. Some species normally
+                // take three horizontal source steps before their gravity step.
+                return;
+            } else if (motion.horizontalDistanceSqr() > 0 && VolcanoShoreMovement.crossesLava(this,motion)) {
+                super.move(mode,new net.minecraft.world.phys.Vec3(0,motion.y,0));
+                horizontalCollision = true;
+                return;
+            }
+        }
+        super.move(mode,motion);
+    }
+
     @Override public void tick() {
+        if (level() instanceof net.minecraft.server.level.ServerLevel level && getPersistentData().contains("VolcanoSpawnDay")) {
+            var tag = getPersistentData();
+            int floor = tag.contains("VolcanoFloor") ? tag.getInt("VolcanoFloor")
+                    : com.stardew.craft.gingerisland.VolcanoPassages.floorAt(level, blockPosition());
+            if (tag.getInt("VolcanoSpawnDay") != com.stardew.craft.gingerisland.VolcanoPassages.encounterDay(level, blockPosition(), floor)) {
+                discard();
+                return;
+            }
+        }
         if (!level().isClientSide && initialized() && monsterState.context().generation() != null
                 && MonsterFactory.ownedFloor(this) == null) {
             if (monsterState.life() == MonsterState.Life.ALIVE || monsterState.life() == MonsterState.Life.DOWNED) monsterState.life(MonsterState.Life.CLEANUP);
@@ -64,6 +145,13 @@ public abstract class StardewMonsterEntity extends Monster {
         }
         if (!level().isClientSide) { phaseTicks++; if (sourceHitRecoveryTicks > 0) sourceHitRecoveryTicks--; }
         super.tick();
+        if (isAlive() && volcanoWalker()) {
+            var feet = shore.pool(this);
+            if (feet != null) {
+                super.move(net.minecraft.world.entity.MoverType.SELF,shore.swim(this,feet));
+                fallDistance = 0;
+            }
+        }
     }
     public final boolean claimSettlement(MonsterState.Settlement settlement) {
         return initialized() && monsterState.claim(settlement);

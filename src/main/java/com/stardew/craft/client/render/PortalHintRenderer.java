@@ -14,18 +14,13 @@ import com.stardew.craft.client.hud.InteractionHintHud;
 import com.stardew.craft.client.render.ClientStarterChestState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
-import com.stardew.craft.festival.FairFestivalService;
 import com.stardew.craft.festival.FestivalOfIceService;
 import com.stardew.craft.festival.desert.DesertFestivalCookService;
 import com.stardew.craft.festival.desert.DesertFestivalRaceService;
 import com.stardew.craft.festival.desert.DesertFestivalService;
 import com.stardew.craft.festival.desert.DesertFestivalSpecialInteractionService;
 import com.stardew.craft.festival.desert.DesertFestivalWillyFishingService;
-import com.stardew.craft.festival.fair.FairFishingGameService;
-import com.stardew.craft.festival.fair.FairSlingshotGameService;
 import com.stardew.craft.festival.nightmarket.NightMarketCoffeeService;
-import com.stardew.craft.festival.nightmarket.NightMarketMermaidService;
-import com.stardew.craft.festival.nightmarket.NightMarketPainterService;
 import com.stardew.craft.festival.nightmarket.NightMarketShopService;
 import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
 import com.stardew.craft.qi.MrQiQuestInteractionService;
@@ -133,10 +128,6 @@ public final class PortalHintRenderer {
     private static final String SHADY_KEY = "stardewcraft.portal.hint.shady_guy";
     private static final String WILLY_CHALLENGE_KEY = "stardewcraft.portal.hint.willy_challenge";
     private static final String COOK_KEY = "stardewcraft.portal.hint.desert_festival_cook";
-    private static final String FAIR_SLINGSHOT_KEY = "stardewcraft.portal.hint.fair_slingshot";
-    private static final String FAIR_FISHING_KEY = "stardewcraft.portal.hint.fair_fishing";
-    private static final String FAIR_TOKEN_PURCHASE_KEY = "stardewcraft.portal.hint.fair_token_purchase";
-    private static final String FAIR_FORTUNE_KEY = "stardewcraft.portal.hint.fair_fortune";
     private static final String CASINO_QI_COIN_MACHINE_KEY =
             "stardewcraft.portal.hint.casino_qi_coin_machine";
     private static final String CASINO_QI_COIN_SHOP_KEY =
@@ -210,6 +201,7 @@ public final class PortalHintRenderer {
     }
 
     public static void onRenderGui(GuiGraphics graphics) {
+        if (com.stardew.craft.gingerisland.WillyDockIndicators.drawHint(graphics)) return;
         Minecraft mc = Minecraft.getInstance();
         updateTextFade();
         PortalHint hint = activeScreenHint;
@@ -352,7 +344,9 @@ public final class PortalHintRenderer {
                             || Math.abs(pos.getZ()-center.getZ())>range
                             || !be.getBlockState().is(ModBlocks.PORTAL_TRIGGER.get())) continue;
                     String targetId = ptbe.getTargetId();
-                    if (targetId == null || targetId.isBlank()) continue;
+                    if (targetId == null || targetId.isBlank() || com.stardew.craft.gingerisland.WillyDockService.TARGET.equals(targetId)) continue;
+                    if ("mine_entrance".equals(targetId) && !com.stardew.craft.mining.MountainLandslide.isCleared(
+                            com.stardew.craft.client.hud.StardewTimeHud.getClientTimeCache().getAbsoluteDay())) continue;
                     if (MrQiQuestInteractionService.SAND_DRAGON_TARGET_ID.equals(targetId)
                             && !ClientQuestData.hasQuest(MrQiQuestRules.QUEST_SAND_DRAGON)) {
                         continue;
@@ -462,12 +456,6 @@ public final class PortalHintRenderer {
                     ? HintStyle.ENTER
                     : HintStyle.LOCKED;
         }
-        if ("quarry_entrance".equals(targetId)) {
-            return com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(
-                    com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM)
-                    ? HintStyle.ENTER
-                    : HintStyle.LOCKED;
-        }
         if ("desert_bus".equals(targetId)) {
             return com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(
                     com.stardew.craft.communitycenter.state.CCStoryFlags.CC_VAULT)
@@ -508,19 +496,7 @@ public final class PortalHintRenderer {
         if (DesertFestivalCookService.TARGET_ID.equals(targetId)) {
             return HintStyle.COOK;
         }
-        if (FairSlingshotGameService.TARGET_ID.equals(targetId)) {
-            return HintStyle.INTERACT;
-        }
-        if (FairFishingGameService.TARGET_ID.equals(targetId)) {
-            return HintStyle.INTERACT;
-        }
-        if (FairFestivalService.STAR_TOKEN_SHOP_TARGET_ID.equals(targetId)) {
-            return HintStyle.SHOP;
-        }
         if (FestivalOfIceService.TRAVELING_MERCHANT_TARGET_ID.equals(targetId)) {
-            return HintStyle.SHOP;
-        }
-        if (NightMarketPainterService.TARGET_ID.equals(targetId)) {
             return HintStyle.SHOP;
         }
         if (NightMarketCoffeeService.TARGET_ID.equals(targetId)) {
@@ -535,15 +511,6 @@ public final class PortalHintRenderer {
         }
         if (NightMarketSubmarineService.EXIT_TARGET_ID.equals(targetId)) {
             return HintStyle.EXIT;
-        }
-        if (NightMarketMermaidService.TARGET_ID.equals(targetId)) {
-            return HintStyle.INTERACT;
-        }
-        if (FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID.equals(targetId)) {
-            return HintStyle.SHOP;
-        }
-        if (FairFestivalService.FORTUNE_TELLER_TARGET_ID.equals(targetId)) {
-            return HintStyle.INTERACT;
         }
         if (targetId.contains("return_overworld") || "skull_cavern_exit".equals(targetId)) {
             return HintStyle.RETURN_OVERWORLD;
@@ -563,20 +530,12 @@ public final class PortalHintRenderer {
             case DesertFestivalSpecialInteractionService.SCHOLAR_TARGET_ID -> "desert_festival_scholar";
             case DesertFestivalWillyFishingService.TARGET_ID -> "desert_festival_willy_challenge";
             case DesertFestivalCookService.TARGET_ID -> "desert_festival_cook";
-            case FairSlingshotGameService.TARGET_ID -> "fair_slingshot_game";
-            case FairFishingGameService.TARGET_ID -> "fair_fishing_game";
-            case FairFestivalService.STAR_TOKEN_SHOP_TARGET_ID -> "fair_star_token_shop";
             case FestivalOfIceService.TRAVELING_MERCHANT_TARGET_ID -> "festival_of_ice_traveling_merchant";
-            case NightMarketPainterService.TARGET_ID -> "night_market_lupini";
             case NightMarketCoffeeService.TARGET_ID -> "night_market_coffee";
             case NightMarketShopService.DECORATION_BOAT_TARGET_ID -> "night_market_decoration_boat";
             case NightMarketShopService.MAGIC_BOAT_TARGET_ID -> "night_market_magic_boat";
             case NightMarketSubmarineService.ENTRANCE_TARGET_ID -> "night_market_submarine";
             case NightMarketSubmarineService.EXIT_TARGET_ID -> "night_market_submarine_exit";
-            case NightMarketMermaidService.TARGET_ID -> "night_market_mermaid_show";
-            case FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID -> "fair_star_token_purchase";
-            case FairFestivalService.FORTUNE_TELLER_TARGET_ID -> "fair_fortune_teller";
-            case "quarry_entrance", "quarry_exit" -> "quarry";
             case "sewer_enter" -> "sewer";
             case "mutant_bug_lair_enter", "mutant_bug_lair_exit" -> "mutant_bug_lair";
             case "witch_hut_enter", "witch_hut_exit" -> "witch_hut";
@@ -673,14 +632,6 @@ public final class PortalHintRenderer {
             hintKey = WILLY_CHALLENGE_KEY;
         } else if (DesertFestivalCookService.TARGET_ID.equals(hint.targetId)) {
             hintKey = COOK_KEY;
-        } else if (FairSlingshotGameService.TARGET_ID.equals(hint.targetId)) {
-            hintKey = FAIR_SLINGSHOT_KEY;
-        } else if (FairFishingGameService.TARGET_ID.equals(hint.targetId)) {
-            hintKey = FAIR_FISHING_KEY;
-        } else if (FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID.equals(hint.targetId)) {
-            hintKey = FAIR_TOKEN_PURCHASE_KEY;
-        } else if (FairFestivalService.FORTUNE_TELLER_TARGET_ID.equals(hint.targetId)) {
-            hintKey = FAIR_FORTUNE_KEY;
         } else if (hint.hintStyle == HintStyle.INTERACT || hint.hintStyle == HintStyle.WHITE) {
             hintKey = INTERACT_KEY;
         } else if ("desert_bus".equals(hint.targetId)) {
@@ -700,12 +651,8 @@ public final class PortalHintRenderer {
                 || SecretNote20Service.TARGET_ID.equals(targetId)
                 || MrQiQuestInteractionService.SAND_DRAGON_TARGET_ID.equals(targetId)
                 || DesertFestivalCookService.TARGET_ID.equals(targetId)
-                || FairSlingshotGameService.TARGET_ID.equals(targetId)
-                || FairFishingGameService.TARGET_ID.equals(targetId)
                 || com.stardew.craft.casino.CasinoAccessService.QI_COIN_MACHINE_TARGET_ID.equals(targetId)
-                || com.stardew.craft.casino.CasinoAccessService.QI_COIN_SHOP_TARGET_ID.equals(targetId)
-                || FairFestivalService.STAR_TOKEN_PURCHASE_TARGET_ID.equals(targetId)
-                || FairFestivalService.FORTUNE_TELLER_TARGET_ID.equals(targetId);
+                || com.stardew.craft.casino.CasinoAccessService.QI_COIN_SHOP_TARGET_ID.equals(targetId);
     }
 
     private static int accentRgb(PortalHint hint) {

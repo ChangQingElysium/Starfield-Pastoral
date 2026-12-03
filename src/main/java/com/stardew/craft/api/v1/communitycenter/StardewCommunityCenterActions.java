@@ -2,11 +2,9 @@ package com.stardew.craft.api.v1.communitycenter;
 
 import com.stardew.craft.communitycenter.data.BundleDefinition;
 import com.stardew.craft.communitycenter.menu.BundleMenu;
-import com.stardew.craft.communitycenter.network.BundleClaimRewardPayload;
 import com.stardew.craft.communitycenter.network.BundleSyncPayload;
 import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
 import com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterVariantRegistry;
-import com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterRewardRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
@@ -32,7 +30,7 @@ public final class StardewCommunityCenterActions {
             return Result.REJECTED;
         }
         player.containerMenu.broadcastChanges();
-        BundleSyncPayload.sendFullSync(player);
+        BundleSyncPayload.sendFarmSync(player);
         return Result.SUCCESS;
     }
 
@@ -65,13 +63,13 @@ public final class StardewCommunityCenterActions {
             return Result.REJECTED;
         }
         player.containerMenu.broadcastChanges();
-        BundleSyncPayload.sendFullSync(player);
+        BundleSyncPayload.sendFarmSync(player);
         return Result.SUCCESS;
     }
 
     public static Result claimReward(ServerPlayer player, int bundleId) {
         Objects.requireNonNull(player, "player");
-        if (!(player.containerMenu instanceof BundleMenu)) {
+        if (!(player.containerMenu instanceof BundleMenu menu) || menu.isReadOnly() || !menu.stillValid(player)) {
             return Result.NO_ACTIVE_BUNDLE_MENU;
         }
         CommunityCenterSavedData data = CommunityCenterSavedData.get(player.serverLevel());
@@ -80,19 +78,18 @@ public final class StardewCommunityCenterActions {
         }
         BundleDefinition definition =
                 StardewCommunityCenterVariantRegistry.bundle(player.getUUID(), bundleId);
-        if (definition == null) {
+        if (definition == null || definition.areaId() != menu.getAreaId()) {
             return Result.REJECTED;
         }
 
-        ItemStack reward =
-                BundleClaimRewardPayload.parseRewardString(definition.rewardString());
-        reward = StardewCommunityCenterRewardRegistry.resolve(
-                player, bundleId, definition.rewardString(), reward);
-        if (!reward.isEmpty() && !player.getInventory().add(reward)) {
+        ItemStack reward = com.stardew.craft.communitycenter.reward.MissedRewardsService.rewardStack(player, definition);
+        if (reward.isEmpty()) return Result.REJECTED;
+        player.getInventory().add(reward);
+        if (!reward.isEmpty()) {
             player.drop(reward, false);
         }
         data.setRewardAvailable(player.getUUID(), bundleId, false);
-        BundleSyncPayload.sendFullSync(player);
+        BundleSyncPayload.sendFarmSync(player);
         return Result.SUCCESS;
     }
 

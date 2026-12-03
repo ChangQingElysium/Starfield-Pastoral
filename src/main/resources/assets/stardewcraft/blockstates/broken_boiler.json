@@ -1,31 +1,7 @@
 {
   "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:block/decor/common/broken_boiler"
-    },
-    "part=main,facing=east": {
-      "model": "stardewcraft:block/decor/common/broken_boiler",
-      "y": 90
-    },
-    "part=main,facing=south": {
-      "model": "stardewcraft:block/decor/common/broken_boiler",
-      "y": 180
-    },
-    "part=main,facing=west": {
-      "model": "stardewcraft:block/decor/common/broken_boiler",
-      "y": 270
-    },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/broken_boiler_extension_empty"
-    },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/broken_boiler_extension_empty"
-    },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/broken_boiler_extension_empty"
-    },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/broken_boiler_extension_empty"
+    "": {
+      "model": "stardewcraft:block/communitycenter/boiler_particles"
     }
   }
 }

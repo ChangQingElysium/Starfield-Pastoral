@@ -1,0 +1,43 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "can": "stardewcraft:block/event/shane/pier_can",
+    "spill": "stardewcraft:block/farmhouse/shane_spill",
+    "rug": "stardewcraft:block/farmhouse/shane_green_mat0",
+    "particle": "minecraft:block/green_wool"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        0.2,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#rug",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#rug",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

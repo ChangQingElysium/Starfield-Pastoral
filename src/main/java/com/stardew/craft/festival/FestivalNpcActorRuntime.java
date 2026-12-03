@@ -26,6 +26,8 @@ public final class FestivalNpcActorRuntime {
     private final Config config;
     private final Hooks hooks;
     private final Map<String, ActorRuntime> runtime = new LinkedHashMap<>();
+    private final com.stardew.craft.npc.runtime.FestivalChildren children = new com.stardew.craft.npc.runtime.FestivalChildren();
+    private long nextFamilyCheck;
     private boolean actorsActive;
     private boolean debugRequested;
 
@@ -39,6 +41,10 @@ public final class FestivalNpcActorRuntime {
     }
 
     public void tick(ServerLevel level, boolean activeRequested) {
+        tick(level,activeRequested,true);
+    }
+
+    void tick(ServerLevel level, boolean activeRequested, boolean setupCast) {
         if (level == null) {
             return;
         }
@@ -55,9 +61,23 @@ public final class FestivalNpcActorRuntime {
                 tickActor(level, definition, now);
             }
         }
+        if (!setupCast) {
+            children.clear(level);
+            nextFamilyCheck=0;
+        } else if (now>=nextFamilyCheck || nextFamilyCheck-now>20) {
+            nextFamilyCheck=now+20;
+            var present = new ArrayList<StardewNpcEntity>();
+            for (var actor : runtime.values()) {
+                if (level.getEntity(actor.boundEntityId()) instanceof StardewNpcEntity npc
+                        && npc.getTags().contains(config.actorTag()) && !npc.isInvisible()) present.add(npc);
+            }
+            children.refresh(level,present);
+        }
     }
 
     public void requestDebugStart(ServerLevel level) {
+        children.clear(level);
+        nextFamilyCheck=0;
         debugRequested = true;
         actorsActive = false;
         runtime.clear();
@@ -72,6 +92,8 @@ public final class FestivalNpcActorRuntime {
     }
 
     public void restore(ServerLevel level) {
+        children.clear(level);
+        nextFamilyCheck=0;
         if (!actorsActive && !debugRequested && runtime.isEmpty()) {
             return;
         }
@@ -239,9 +261,38 @@ public final class FestivalNpcActorRuntime {
         npc.setWalking(false);
     }
 
+    Waypoint standingPoint(ActorDefinition definition) {
+        ActorRuntime actor = runtime.get(definition.npcId());
+        return actor != null && actor.station != null ? actor.station : definition.point();
+    }
+
+    /** Move a stationary festival resident during a scene change, including late spawns. */
+    void setStation(ServerLevel level, String npcId, Waypoint point) {
+        ActorDefinition definition = config.actors().get(npcId);
+        if (definition == null) {
+            return;
+        }
+        ActorRuntime actor = runtime(npcId);
+        if (point.equals(actor.station)) {
+            return;
+        }
+        actor.station = point;
+        actor.walkingToStation = false;
+        NpcCentralMovementService.resetAuthoredMovementPlan(npcId, config.movementOwner());
+        placeAt(level, findActorEntity(level, npcId), point);
+    }
+
+    void walkToStation(String npcId, Waypoint target) {
+        if (!config.actors().containsKey(npcId)) return;
+        var actor = runtime(npcId);
+        actor.station = target;
+        actor.walkingToStation = true;
+        NpcCentralMovementService.resetAuthoredMovementPlan(npcId, config.movementOwner());
+    }
+
     private void tickActor(ServerLevel level, ActorDefinition definition, long now) {
         ActorRuntime actorRuntime = runtime.computeIfAbsent(definition.npcId(), ignored -> new ActorRuntime(config));
-        Waypoint spawnPoint = definition.points().get(0);
+        Waypoint spawnPoint = standingPoint(definition);
         NpcSpawnManager.claimFestivalSpawnTarget(
             config.movementOwner(), definition.npcId(), spawnPoint.position(), spawnPoint.yaw());
         NpcChunkForceManager.ensureRouteTargetChunkForced(level, definition.npcId(), spawnPoint.position());
@@ -264,7 +315,7 @@ public final class FestivalNpcActorRuntime {
         if (!npc.getTags().contains(config.actorTag()) || actorRuntime.boundEntityId() != npc.getId()) {
             actorRuntime.setBoundEntityId(npc.getId());
             NpcCentralMovementService.resetAuthoredMovementPlan(definition.npcId(), config.movementOwner());
-            placeAt(level, npc, definition.points().get(0));
+            placeAt(level, npc, spawnPoint);
             actorRuntime.setLastStaticVerifyTick(now);
             actorRuntime.setWaitUntilTick(now + definition.waitTicks());
             hooks.onActorBound(level, definition, npc, actorRuntime);
@@ -287,6 +338,18 @@ public final class FestivalNpcActorRuntime {
             NpcCentralMovementService.stopAuthoredMovement(npc);
             return;
         }
+        if (actorRuntime.walkingToStation) {
+            if (NpcCentralMovementService.tickAuthoredWalkRoute(level, npc, config.movementOwner(),
+                    config.routePrefix() + "station_" + definition.npcId(), List.of(spawnPoint.position()), false) >= 0) {
+                actorRuntime.walkingToStation = false;
+                applyYaw(npc, spawnPoint.yaw());
+            }
+            return;
+        }
+        if (actorRuntime.station != null) {
+            keepAtPoint(level, npc, spawnPoint, actorRuntime, now);
+            return;
+        }
         if (definition.rotatingFacings().length > 0) {
             keepRotatingAtPoint(level, npc, definition, actorRuntime, now);
             return;
@@ -294,7 +357,7 @@ public final class FestivalNpcActorRuntime {
         if (definition.hasRoute()) {
             tickRoute(level, npc, definition, actorRuntime, now);
         } else {
-            keepAtPoint(level, npc, definition.points().get(0), actorRuntime, now);
+            keepAtPoint(level, npc, spawnPoint, actorRuntime, now);
         }
     }
 
@@ -317,11 +380,13 @@ public final class FestivalNpcActorRuntime {
     }
 
     private void keepAtPoint(ServerLevel level, StardewNpcEntity npc, Waypoint point, ActorRuntime actorRuntime, long now) {
-        if (now - actorRuntime.lastStaticVerifyTick() < config.staticVerifyTicks()) {
+        Vec3 target = point.position();
+        boolean displaced = npc.distanceToSqr(target.x, npc.getY(), target.z) > 0.64D;
+        if (!displaced && now - actorRuntime.lastStaticVerifyTick() < config.staticVerifyTicks()) {
             return;
         }
         actorRuntime.setLastStaticVerifyTick(now);
-        if (npc.position().distanceToSqr(point.position()) > 0.64D) {
+        if (npc.position().distanceToSqr(target) > 0.64D) {
             placeAt(level, npc, point);
         } else {
             applyYaw(npc, point.yaw());
@@ -348,7 +413,7 @@ public final class FestivalNpcActorRuntime {
             Waypoint reached = definition.routePoints().get(reachedRouteIndex);
             applyYaw(npc, reached.yaw());
             npc.setWalking(false);
-            actorRuntime.setWaitUntilTick(now + definition.waitTicks());
+            actorRuntime.setWaitUntilTick(now + (reached.pauseTicks() >= 0 ? reached.pauseTicks() : definition.waitTicks()));
         }
     }
 
@@ -473,7 +538,15 @@ public final class FestivalNpcActorRuntime {
         }
     }
 
-    public record Waypoint(Vec3 position, float yaw) {
+    public record Waypoint(Vec3 position, float yaw, int pauseTicks) {
+        public Waypoint(Vec3 position, float yaw) {
+            this(position, yaw, -1);
+        }
+
+        public Waypoint pauseFor(int ticks) {
+            return new Waypoint(position, yaw, ticks);
+        }
+
     }
 
     public interface Hooks {
@@ -513,6 +586,8 @@ public final class FestivalNpcActorRuntime {
     }
 
     public static final class ActorRuntime {
+        private Waypoint station;
+        private boolean walkingToStation;
         private int boundEntityId = -1;
         private long waitUntilTick;
         private long lastSpawnRequestTick;

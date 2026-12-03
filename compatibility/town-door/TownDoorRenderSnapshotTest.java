@@ -6,6 +6,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TownDoorRenderSnapshotTest {
+    @Test void requiredIrisStateMustNotBeSilentlySkipped() {
+        assertThrows(NoSuchFieldException.class,
+                () -> TownDoorRenderSnapshot.irisImmediateFields(State.class));
+    }
     @Test void restoresMutableFogAndProjectionAsWellAsTheOriginalReferences() throws Exception {
         State state = new State();
         Vector3d fog = state.fog;

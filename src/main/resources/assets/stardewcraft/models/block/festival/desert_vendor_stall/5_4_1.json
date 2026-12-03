@@ -1,0 +1,85 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/cloth_particle"
+  },
+  "elements": [
+    {
+      "name": "主幅",
+      "from": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "to": [
+        8.0,
+        7.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.65625,
+            0.375,
+            9.90625,
+            0.875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            11.6875,
+            1.375,
+            11.9375,
+            1.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "东翼",
+      "from": [
+        7.8868598,
+        7.568794,
+        0.0
+      ],
+      "to": [
+        15.8868598,
+        8.568794,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            10.40625,
+            2.65625,
+            10.65625,
+            3.15625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            11.09375,
+            3.65625,
+            11.34375,
+            4.15625
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          11.8868598,
+          8.068794,
+          8.0
+        ]
+      }
+    }
+  ]
+}

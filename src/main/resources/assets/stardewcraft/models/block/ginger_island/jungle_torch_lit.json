@@ -1,0 +1,125 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/jungle_torch",
+    "particle": "stardewcraft:block/ginger_island/jungle_torch_particle"
+  },
+  "children": {
+    "holder": {
+      "parent": "stardewcraft:block/ginger_island/jungle_torch"
+    },
+    "flame": {
+      "parent": "minecraft:block/block",
+      "render_type": "minecraft:cutout",
+      "textures": {
+        "2": "stardewcraft:block/ginger_island/jungle_torch_flame",
+        "particle": "stardewcraft:block/ginger_island/jungle_torch_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            2,
+            21,
+            8
+          ],
+          "to": [
+            14,
+            32,
+            8
+          ],
+          "faces": {
+            "north": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            },
+            "south": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            }
+          },
+          "shade": false,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        {
+          "from": [
+            8,
+            21,
+            2
+          ],
+          "to": [
+            8,
+            32,
+            14
+          ],
+          "faces": {
+            "west": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            },
+            "east": {
+              "uv": [
+                0.5,
+                0.5,
+                3.5,
+                3.25
+              ],
+              "texture": "#2"
+            }
+          },
+          "shade": false,
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      ],
+      "transform": {
+        "translation": [
+          0,
+          0.3125,
+          0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0.529,
+          0,
+          0.529
+        ],
+        "to": [
+          15.471,
+          29.01,
+          15.471
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
+}

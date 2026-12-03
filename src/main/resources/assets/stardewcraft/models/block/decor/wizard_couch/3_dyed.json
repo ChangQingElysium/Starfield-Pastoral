@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/decor/wizard_couch/3",
+ "textures": {
+  "panel": "stardewcraft:block/decor/wizard_couch_neutral"
+ }
+}

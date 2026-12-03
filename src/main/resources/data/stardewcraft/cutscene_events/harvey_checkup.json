@@ -1,0 +1,97 @@
+{
+  "id": "harvey_checkup",
+  "legacy_ids": ["56"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "joshhouse",
+    "on_entry": true,
+    "area_min": [37, 22, -19],
+    "area_max": [64, 26, 5]
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "harvey_checkup"},
+    {"type": "friendship", "npc": "harvey", "min": 500},
+    {
+      "type": "npc_present",
+      "npc": "george",
+      "area_min": [37, 22, -19],
+      "area_max": [64, 26, 5]
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 48.65, "y": 22, "z": 3.62, "relative": false, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 56.35, "y": 22, "z": -1.47, "relative": false, "facing": -90},
+    {"cmd": "spawn_actor", "actor": "george", "npc_id": "george", "x": 58.13, "y": 22, "z": -1.47, "relative": false, "facing": -90},
+    {"cmd": "camera", "x": 50.2, "y": 22.67, "z": -1.33, "yaw": 24.97, "pitch": 17.99, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_JAUNTY"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 48.65, "y": 22, "z": 0.75, "speed": 0.105, "relative": false},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 49.68, "y": 22, "z": 0.75, "speed": 0.105, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "camera", "x": 57.91, "y": 22.58, "z": 2.42, "yaw": 169.51, "pitch": 15.27, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.inhale"},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.turn"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "face_actor", "actor": "george", "yaw": 0},
+    {"cmd": "face_actor", "actor": "george", "face_actor": "harvey"},
+    {"cmd": "camera", "x": 58.36, "y": 22.4, "z": 2.34, "yaw": 162.93, "pitch": 11.35, "ticks": 9, "relative": false},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.advice"},
+    {"cmd": "emote", "actor": "george", "emote": "angry"},
+    {"cmd": "speak", "npc_id": "george", "text": "event.harvey_checkup.protest"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.training"},
+    {"cmd": "camera", "x": 58.6, "y": 23.03, "z": 3.38, "yaw": 141.93, "pitch": 15.88, "ticks": 9, "relative": false},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 49.68, "y": 22, "z": 0.04, "speed": 0.105, "relative": false},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 56.35, "y": 22, "z": 0.04, "speed": 0.105, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"}, {"cmd": "camera", "x": 60.05, "y": 22.8, "z": 2.79, "yaw": 139.02, "pitch": 15.55, "ticks": 10, "relative": false}]},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.private"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "george"},
+    {"cmd": "speak", "npc_id": "george", "text": "event.harvey_checkup.opinion"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "harvey"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.very_well"},
+    {
+      "cmd": "question",
+      "npc_id": "harvey",
+      "text": "event.harvey_checkup.question",
+      "choices": [
+        {
+          "text": "event.harvey_checkup.doctor",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "84"},
+            {"cmd": "add_friendship", "npc": "harvey", "points": 40},
+            {"cmd": "add_friendship", "npc": "george", "points": -20},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_george1"}
+          ]
+        },
+        {
+          "text": "event.harvey_checkup.self",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "84"},
+            {"cmd": "add_friendship", "npc": "harvey", "points": 40},
+            {"cmd": "add_friendship", "npc": "george", "points": -20},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_george1"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "george"},
+    {"cmd": "face_actor", "actor": "george", "face_actor": "fake_player"},
+    {"cmd": "emote", "actor": "george", "emote": "sad"},
+    {"cmd": "speak", "npc_id": "george", "text": "event.harvey_checkup.agree"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_checkup.thanks"},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

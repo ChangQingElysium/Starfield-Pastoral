@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source_name": "Putrid Ghost",
+  "family": "putrid_ghost",
+  "health": 500,
+  "damage": 25,
+  "resilience": 0,
+  "miss_chance": 0,
+  "experience": 25,
+  "mine_monster": true,
+  "drops": [
+    {"item": "stardewcraft:omni_geode", "chance": 0.99}
+  ]
+}

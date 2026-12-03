@@ -6,7 +6,7 @@ import com.stardew.craft.network.payload.OpenAnimalPurchaseScreenPayload;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 
-/** Public animal-shop API adapts to the same folio, preserving arbitrary registered IDs. */
+/** Public animal-shop API adapts to the same PurchaseAnimalsMenu screen, preserving arbitrary registered IDs. */
 public final class AnimalPurchaseScreen extends LivestockShopScreen {
     private final OpenAnimalPurchaseScreenPayload source;
 
@@ -22,6 +22,7 @@ public final class AnimalPurchaseScreen extends LivestockShopScreen {
         row.putString("Family", a.family());
         row.putInt("MinTier", a.requiredTier());
         row.putInt("Price", a.price());
+        if (a.descriptionKey() != null && !a.descriptionKey().isEmpty()) row.putString("Description", a.descriptionKey());
         row.putString("Texture", a.shopTextureId());
         row.putInt("TextureWidth", a.shopTextureWidth());
         row.putInt("TextureHeight", a.shopTextureHeight());

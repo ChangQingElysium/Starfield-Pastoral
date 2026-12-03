@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=north,variant=0": {
+      "model": "stardewcraft:block/mine/prehistoric/curled_frond",
+      "y": 0
+    },
+    "facing=east,variant=0": {
+      "model": "stardewcraft:block/mine/prehistoric/curled_frond",
+      "y": 90
+    },
+    "facing=south,variant=0": {
+      "model": "stardewcraft:block/mine/prehistoric/curled_frond",
+      "y": 180
+    },
+    "facing=west,variant=0": {
+      "model": "stardewcraft:block/mine/prehistoric/curled_frond",
+      "y": 270
+    },
+    "facing=north,variant=1": {
+      "model": "stardewcraft:block/mine/prehistoric/forked_frond",
+      "y": 0
+    },
+    "facing=east,variant=1": {
+      "model": "stardewcraft:block/mine/prehistoric/forked_frond",
+      "y": 90
+    },
+    "facing=south,variant=1": {
+      "model": "stardewcraft:block/mine/prehistoric/forked_frond",
+      "y": 180
+    },
+    "facing=west,variant=1": {
+      "model": "stardewcraft:block/mine/prehistoric/forked_frond",
+      "y": 270
+    },
+    "facing=north,variant=2": {
+      "model": "stardewcraft:block/mine/prehistoric/tall_frond",
+      "y": 0
+    },
+    "facing=east,variant=2": {
+      "model": "stardewcraft:block/mine/prehistoric/tall_frond",
+      "y": 90
+    },
+    "facing=south,variant=2": {
+      "model": "stardewcraft:block/mine/prehistoric/tall_frond",
+      "y": 180
+    },
+    "facing=west,variant=2": {
+      "model": "stardewcraft:block/mine/prehistoric/tall_frond",
+      "y": 270
+    }
+  }
+}

@@ -4,16 +4,28 @@
   "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
   "entries": [
     {
+      "item": "stardewcraft:chicken_decal",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 60
+    },
+    {
       "item": "stardewcraft:pizza",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 5
     },
     {
+      "item": "stardewcraft:egg_white",
+      "stock": 12,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 1
+    },
+    {
       "item": "stardewcraft:pepper_poppers",
       "stock": 3,
       "trade_item": "stardewcraft:calico_egg",
-      "trade_item_count": 30
+      "trade_item_count": 30,
+      "purchase_stack": 3
     }
   ],
   "accepted_sell_types": []

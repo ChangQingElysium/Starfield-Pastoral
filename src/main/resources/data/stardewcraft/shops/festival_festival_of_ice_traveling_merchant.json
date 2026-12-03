@@ -11,8 +11,28 @@
       "price": 5000
     },
     {
-      "item": "stardewcraft:light_6",
+      "item": "stardewcraft:frozen_dreams",
+      "price": 2000
+    },
+    {
+      "item": "stardewcraft:carpet_15",
+      "price": 4000
+    },
+    {
+      "item": "stardewcraft:winter_dining_table",
       "price": 3000
+    },
+    {
+      "item": "stardewcraft:icy_banner",
+      "price": 800
+    },
+    {
+      "item": "stardewcraft:light_9",
+      "price": 1000
+    },
+    {
+      "item": "stardewcraft:winter_end_table",
+      "price": 1000
     },
     {
       "item": "stardewcraft:cranberry_sauce",

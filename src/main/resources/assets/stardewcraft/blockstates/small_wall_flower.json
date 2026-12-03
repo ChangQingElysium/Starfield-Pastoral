@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:decor/festival/small_wall_flower"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:decor/festival/small_wall_flower",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:decor/festival/small_wall_flower",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:decor/festival/small_wall_flower",
+      "y": 270
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/decor/extensions/small_wall_flower_extension_empty"
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/decor/extensions/small_wall_flower_extension_empty",
+      "y": 90
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/decor/extensions/small_wall_flower_extension_empty",
+      "y": 180
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/decor/extensions/small_wall_flower_extension_empty",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/festival/sams_skateboard",
+  "particle": "stardewcraft:block/festival/sams_skateboard_grip"
+ },
+ "elements": []
+}

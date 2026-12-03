@@ -1,0 +1,364 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "y": 270
+      }
+    }
+  ]
+}

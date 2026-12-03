@@ -2,9 +2,16 @@ package com.stardew.craft.client.gui;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.client.deco.PaintbrushSelectionManager;
+import com.stardew.craft.client.gui.common.CommonGuiTextures;
+import com.stardew.craft.client.gui.common.GuiText;
+import com.stardew.craft.client.gui.common.StardewGuiContentSize;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
 import com.stardew.craft.network.payload.ApplyDecorationStylePayload;
 import com.stardew.craft.network.payload.OpenDecorationScreenPayload;
+import com.stardew.craft.sound.ModSounds;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -18,19 +25,40 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Wallpaper / flooring picker in the original ChooseFromIconsMenu idiom on the design canvas (1 unit = 1 source
+ * pixel): 0.7 black fade, SpriteText scroll title, a grid of 16-unit icon backs from Cursors_1_6 (222,317) /
+ * hovered (256,317) on a 17-unit pitch (iconSpacing 4 px), the red staminaRect frame around the current style
+ * and the (272,317) lock tile for locked styles. Each icon is the original Wallpaper.drawInMenu container from
+ * Cursors2 (39,31) / (55,31); the pattern inside is cropped at 1x instead of the source's 2x downscale so the
+ * canvas keeps integer sprite scales. The grid and our extras (tiled preview, names, unlock hints, wallpaper
+ * segment choice, region apply) sit in standard IClickableMenu texture boxes; scrolling uses the original
+ * scroll arrows, runner and thumb.
+ */
 @SuppressWarnings("null")
-public class DecorationSelectionScreen extends Screen {
+public class DecorationSelectionScreen extends Screen implements StardewGuiContentSize {
 
-    private static final ResourceLocation LOCKED_ICON = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/locked.png");
-    private static final ResourceLocation WALLPAPER_FRAME = common("decoration_wallpaper_frame");
-    private static final ResourceLocation FLOORING_FRAME = common("decoration_flooring_frame");
-    
-    private static final int BG_OVERLAY = 0xD8111116;
-    private static final int TITLE_COLOR = 0xFFF7F2DB; 
-    private static final int TEXT_MUTED = 0xFFA0A0A0;
+    private static final ResourceLocation CURSORS_1_6 = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/cursors_1_6.png");
+    private static final ResourceLocation CURSORS2 = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/cursors2.png");
+    private static final int C16_SIZE = 512;
+    private static final int C2_W = 256, C2_H = 320;
 
-    private static final int UI_WIDTH = 380;
-    private static final int UI_HEIGHT = 200;
+    private static final int COLS = 10;
+    private static final int VISIBLE_ROWS = 7;
+    private static final int ICON = 16;
+    private static final int PITCH = 17;
+    private static final int PAD = 12;
+    private static final int LEFT_W = 96;
+    private static final int PREVIEW_H = 60;
+    private static final int GAP = 10;
+    private static final int GRID_W = COLS * PITCH - 1;
+    private static final int GRID_H = VISIBLE_ROWS * PITCH - 1;
+    private static final int ARROW_W = 11, ARROW_H = 12;
+    private static final int PANEL_W = PAD + LEFT_W + GAP + GRID_W + 6 + ARROW_W + PAD;
+    private static final int PANEL_H = PAD + 8 + GRID_H + 8 + PAD;
+    private static final int TITLE_SPACE = SdvUi.SCROLL_HEIGHT + 4;
+    private static final int SEGMENT_H = 26;
+    private static final int BUTTON_H = 14;
 
     private final OpenDecorationScreenPayload payload;
     private final List<OpenDecorationScreenPayload.DecorationOption> options;
@@ -38,37 +66,39 @@ public class DecorationSelectionScreen extends Screen {
 
     private int scrollRow = 0;
     private int currentFocusIndex = -1;
-    private float showcaseAlpha = 1.0f;
-    private float[] itemHoverScales;
 
     // Segment override for wallpaper blocks (-1 = auto, 0/1/2 = bottom/middle/top)
     private int selectedSegment;
-    private static final String[] SEGMENT_LABEL_KEYS = {
+    private static final String[] SEGMENT_KEYS = {
+            "stardewcraft.ui.deco.segment.auto",
             "stardewcraft.ui.deco.segment.bottom",
             "stardewcraft.ui.deco.segment.middle",
             "stardewcraft.ui.deco.segment.top"
     };
-
-    // derived constants
-    private static final int COLS = 10;
-    private static final int VISIBLE_ROWS = 7;
-    private static final int CELL_SIZE = 22;
 
     public DecorationSelectionScreen(OpenDecorationScreenPayload payload) {
         super(Component.translatable("stardewcraft.deco.screen.title"));
         this.payload = payload;
         this.options = new ArrayList<>(payload.options());
         this.isWallpaper = "WALLPAPER".equals(payload.decorationType());
-        this.itemHoverScales = new float[options.size()];
         this.selectedSegment = payload.currentSegment();
-        for (int i = 0; i < itemHoverScales.length; i++) {
-            itemHoverScales[i] = 1.0f;
-        }
+    }
+
+    @Override
+    public int minimumCanvasWidth() {
+        return Math.max(PANEL_W, segmentRowWidth(SdvUi.small())) + 16;
+    }
+
+    @Override
+    public int minimumCanvasHeight() {
+        return TITLE_SPACE + PANEL_H + (isWallpaper ? 4 + SEGMENT_H : 0) + 16;
     }
 
     @Override
     protected void init() {
         super.init();
+        // ChooseFromIconsMenu measures and draws its texts with Game1.smallFont; native size, same font everywhere.
+        font = SdvUi.small();
         currentFocusIndex = -1;
         for (int i = 0; i < options.size(); i++) {
             if (options.get(i).styleId().equals(payload.currentStyleId())) {
@@ -83,54 +113,70 @@ public class DecorationSelectionScreen extends Screen {
         capScroll();
     }
 
-    private void capScroll() {
-        int maxRows = Math.max(0, ((options.size() - 1) / COLS) + 1);
-        int maxScroll = Math.max(0, maxRows - VISIBLE_ROWS);
-        scrollRow = Mth.clamp(scrollRow, 0, maxScroll);
+    // ---- geometry ----------------------------------------------------------------------------
+
+    private int totalHeight() { return TITLE_SPACE + PANEL_H + (isWallpaper ? 4 + SEGMENT_H : 0); }
+    private int panelX() { return (width - PANEL_W) / 2; }
+    private int panelY() { return (height - totalHeight()) / 2 + TITLE_SPACE; }
+    private int gridX() { return panelX() + PAD + LEFT_W + GAP; }
+    private int gridY() { return panelY() + PAD + 8; }
+    private int arrowX() { return gridX() + GRID_W + 6; }
+    private int upArrowY() { return gridY(); }
+    private int downArrowY() { return gridY() + GRID_H - ARROW_H; }
+    private int segmentY() { return panelY() + PANEL_H + 4; }
+
+    private int maxScroll() {
+        int rows = options.isEmpty() ? 0 : (options.size() - 1) / COLS + 1;
+        return Math.max(0, rows - VISIBLE_ROWS);
     }
+
+    private void capScroll() {
+        scrollRow = Mth.clamp(scrollRow, 0, maxScroll());
+    }
+
+    private int cellAt(double mouseX, double mouseY) {
+        int gx = gridX(), gy = gridY();
+        if (mouseX < gx || mouseY < gy) return -1;
+        int c = (int) ((mouseX - gx) / PITCH), r = (int) ((mouseY - gy) / PITCH);
+        if (c >= COLS || r >= VISIBLE_ROWS) return -1;
+        if (mouseX - gx - c * PITCH >= ICON || mouseY - gy - r * PITCH >= ICON) return -1;
+        int idx = (scrollRow + r) * COLS + c;
+        return idx < options.size() ? idx : -1;
+    }
+
+    // ---- input -------------------------------------------------------------------------------
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (scrollY > 0) {
-            scrollRow -= 1;
-            capScroll();
-            return true;
-        } else if (scrollY < 0) {
-            scrollRow += 1;
-            capScroll();
-            return true;
-        }
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        if (scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        int before = scrollRow;
+        scrollRow += scrollY > 0 ? -1 : 1;
+        capScroll();
+        if (before != scrollRow) SdvUi.play(ModSounds.SHWIP.get());
+        return true;
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            // Check segment buttons first (wallpaper only)
             if (isWallpaper) {
                 int segResult = checkSegmentButtonClick(mouseX, mouseY);
                 if (segResult != Integer.MIN_VALUE) {
                     selectedSegment = segResult;
+                    SdvUi.play(ModSounds.SMALL_SELECT.get());
                     return true;
                 }
             }
-
-            int gridX = getGridX();
-            int gridY = getGridY();
-            
-            for (int r = 0; r < VISIBLE_ROWS; r++) {
-                for (int c = 0; c < COLS; c++) {
-                    int idx = (scrollRow + r) * COLS + c;
-                    if (idx >= options.size()) continue;
-
-                    int cx = gridX + c * CELL_SIZE;
-                    int cy = gridY + r * CELL_SIZE;
-
-                    if (mouseX >= cx && mouseX <= cx + CELL_SIZE && mouseY >= cy && mouseY <= cy + CELL_SIZE) {
-                        onConfirm(idx);
-                        return true;
-                    }
-                }
+            if (maxScroll() > 0 && SdvUi.inside(mouseX, mouseY, arrowX(), upArrowY(), ARROW_W, ARROW_H)) {
+                return mouseScrolled(mouseX, mouseY, 0, 1);
+            }
+            if (maxScroll() > 0 && SdvUi.inside(mouseX, mouseY, arrowX(), downArrowY(), ARROW_W, ARROW_H)) {
+                return mouseScrolled(mouseX, mouseY, 0, -1);
+            }
+            int idx = cellAt(mouseX, mouseY);
+            if (idx >= 0) {
+                onConfirm(idx);
+                return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -161,317 +207,198 @@ public class DecorationSelectionScreen extends Screen {
             isWallpaper ? selectedSegment : -1);
     }
 
-    private int getPanelX() {
-        return (width - UI_WIDTH) / 2;
-    }
+    // ---- drawing -----------------------------------------------------------------------------
 
-    private int getPanelY() {
-        return (height - UI_HEIGHT) / 2;
-    }
-
-    private int getGridX() {
-        return getPanelX() + 154;
-    }
-
-    private int getGridY() {
-        return getPanelY() + 26;
+    @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        SdvUi.fade(g, width, height, 0.7F); // ChooseFromIconsMenu: fadeToBlackRect * 0.7
     }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(g, mouseX, mouseY, partialTick);
+        renderBackground(g, mouseX, mouseY, partialTick);
+        int px = panelX();
+        int py = panelY();
+        CommonGuiTextures.drawTextureBox(g, px, py, PANEL_W, PANEL_H, 1.0F, true);
+        SdvUi.scrollTitle(g, title, px + PANEL_W / 2, py - TITLE_SPACE + 3, PANEL_W);
 
-        int px = getPanelX();
-        int py = getPanelY();
-
-        // 更加优雅深邃的底色和高光边缘
-        g.fill(px - 16, py - 10, px + UI_WIDTH + 16, py + UI_HEIGHT + 10, BG_OVERLAY);
-        g.fillGradient(px + 144, py + 10, px + 145, py + UI_HEIGHT - 10, 0x40FFFFFF, 0x00FFFFFF);
-
-        String titleStr = this.title.getString();
-        g.drawString(this.font, titleStr, px + 154, py + 6, TITLE_COLOR, false);
-
-        // Scroll indicator
-        int totalRows = Math.max(1, ((options.size() - 1) / COLS) + 1);
-        String pageTxt = (scrollRow + 1) + " / " + Math.max(1, totalRows - VISIBLE_ROWS + 1);
-        g.drawString(this.font, pageTxt, px + UI_WIDTH - this.font.width(pageTxt), py + 6, TEXT_MUTED, false);
-
-        updateVisualFocus(mouseX, mouseY);
-
+        int hovered = cellAt(mouseX, mouseY);
+        if (hovered >= 0) currentFocusIndex = hovered;
         if (currentFocusIndex >= 0 && currentFocusIndex < options.size()) {
-            drawElegantShowcase(g, px + 10, py + 10, currentFocusIndex);
+            drawShowcase(g, px + PAD, py + PAD, currentFocusIndex);
         }
 
-        // Segment toggle buttons for wallpaper mode
-        if (isWallpaper) {
-            drawSegmentButtons(g, px + 10, py + UI_HEIGHT - 28, 126);
-        }
-
-        int gridX = getGridX();
-        int gridY = getGridY();
-
+        int gx = gridX(), gy = gridY();
         for (int r = 0; r < VISIBLE_ROWS; r++) {
             for (int c = 0; c < COLS; c++) {
                 int idx = (scrollRow + r) * COLS + c;
                 if (idx >= options.size()) continue;
-
-                int cx = gridX + c * CELL_SIZE;
-                int cy = gridY + r * CELL_SIZE;
-
-                // 绘制内嵌槽位背景
-                g.fill(cx, cy, cx + CELL_SIZE - 2, cy + CELL_SIZE - 2, 0x4A000000);
-
                 OpenDecorationScreenPayload.DecorationOption option = options.get(idx);
-                float scale = itemHoverScales[idx];
-
-                g.pose().pushPose();
-                // Move center to center of cell for scaling
-                g.pose().translate(cx + (CELL_SIZE - 2) / 2.0f, cy + (CELL_SIZE - 2) / 2.0f, 0);
-
-                if (scale > 1.0f) {
-                    g.pose().scale(scale, scale, 1.0f);
-                    float lift = (scale - 1.0f) * -5.0f; // 更有张力的弹升
-                    g.pose().translate(0, lift, 100); // 抬高Z轴防止被其他图形覆盖
-                }
-
-                if (!option.unlocked()) {
-                    RenderSystem.setShaderColor(0.1F, 0.1F, 0.1F, 1.0F); // 更暗的未解锁状态
-                    drawDecorationIcon(g, option, -8, -8, 16, 16);
-                    RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-                } else {
-                    drawDecorationIcon(g, option, -8, -8, 16, 16);
-                }
-
-                // 绘制当前正在使用的样式提示框（一圈淡淡的金光）
+                int cx = gx + c * PITCH;
+                int cy = gy + r * PITCH;
                 if (option.styleId().equals(payload.currentStyleId())) {
-                    int shimmerLight = 180 + (int)(50 * Math.sin(System.currentTimeMillis() / 200.0));
-                    int goldC = (0xFF << 24) | (255 << 16) | (shimmerLight << 8) | 50;
-                    g.renderOutline(-10, -10, 20, 20, goldC);
-                    g.fill(-9, -9, -9+18, -9+18, 0x30FFD700); // 内部微光
+                    // ChooseFromIconsMenu: the selected icon sits on a red staminaRect inflated by one unit.
+                    g.fill(cx - 1, cy - 1, cx + ICON + 1, cy + ICON + 1, 0xFFFF0000);
                 }
-
-                g.pose().popPose();
+                if (!option.unlocked()) {
+                    g.blit(CURSORS_1_6, cx, cy, 272, 317, ICON, ICON, C16_SIZE, C16_SIZE);
+                    continue;
+                }
+                g.blit(CURSORS_1_6, cx, cy, idx == hovered ? 256 : 222, 317, ICON, ICON, C16_SIZE, C16_SIZE);
+                drawDecorationIcon(g, option, cx, cy);
             }
+        }
+        drawScrollBar(g);
+        if (isWallpaper) drawSegmentButtons(g, mouseX, mouseY);
+
+        if (hovered >= 0) {
+            OpenDecorationScreenPayload.DecorationOption option = options.get(hovered);
+            List<Component> lines = new ArrayList<>();
+            lines.add(displayName(hovered));
+            if (!option.unlocked()) lines.add(Component.translatable(option.unlockHintKey()));
+            g.renderComponentTooltip(font, lines, mouseX, mouseY);
         }
     }
 
-    private void updateVisualFocus(int mouseX, int mouseY) {
-        int gridX = getGridX();
-        int gridY = getGridY();
-
-        for (int r = 0; r < VISIBLE_ROWS; r++) {
-            for (int c = 0; c < COLS; c++) {
-                int idx = (scrollRow + r) * COLS + c;
-                if (idx >= options.size()) continue;
-
-                int cx = gridX + c * CELL_SIZE;
-                int cy = gridY + r * CELL_SIZE;
-
-                boolean isHover = mouseX >= cx - 2 && mouseX <= cx + CELL_SIZE + 2 &&
-                                  mouseY >= cy - 2 && mouseY <= cy + CELL_SIZE + 2;
-
-                if (isHover) {
-                    if (currentFocusIndex != idx) {
-                        currentFocusIndex = idx;
-                        showcaseAlpha = 0.0f;
-                    }
-                    itemHoverScales[idx] = Mth.lerp(0.3f, itemHoverScales[idx], 1.35f);
-                } else {
-                    itemHoverScales[idx] = Mth.lerp(0.15f, itemHoverScales[idx], 1.0f);
-                }
-            }
-        }
-        
-        if (showcaseAlpha < 1.0f) {
-            showcaseAlpha = Mth.lerp(0.1f, showcaseAlpha, 1.0f);
-        }
+    /** Wallpapers and floors have no individual names; ShopMenu shows the item name, so we number it. */
+    private Component displayName(int index) {
+        return Component.translatable(isWallpaper ? "stardewcraft.catalogue.tab.wallpaper" : "stardewcraft.catalogue.tab.flooring")
+                .append(" #" + (index + 1));
     }
 
-    private void drawElegantShowcase(GuiGraphics g, int px, int py, int focusIdx) {
-        int width = 126; // area width available left of divider
+    private void drawScrollBar(GuiGraphics g) {
+        if (maxScroll() <= 0) return;
+        int ax = arrowX();
+        CommonGuiTextures.drawScrollArrowUp(g, ax, upArrowY(), 1.0F);
+        CommonGuiTextures.drawScrollArrowDown(g, ax, downArrowY(), 1.0F);
+        int runnerX = ax + 2;
+        int runnerY = upArrowY() + ARROW_H + 2;
+        int runnerH = downArrowY() - 2 - runnerY;
+        CommonGuiTextures.drawScrollTrackBox(g, runnerX, runnerY, 6, runnerH, 1.0F);
+        int thumbY = runnerY + (runnerH - 10) * scrollRow / maxScroll();
+        CommonGuiTextures.drawScrollBarThumb(g, runnerX, thumbY, 1.0F);
+    }
+
+    private void drawShowcase(GuiGraphics g, int x, int y, int focusIdx) {
         OpenDecorationScreenPayload.DecorationOption option = options.get(focusIdx);
         boolean unlocked = option.unlocked();
 
-        int alpha = (int)(showcaseAlpha * 255);
-        alpha = Mth.clamp(alpha, 0, 255);
-        int alphaMask = alpha << 24;
-
-        Component title = unlocked ? Component.literal(option.styleId()).withStyle(net.minecraft.ChatFormatting.BOLD) : Component.literal("???").withStyle(net.minecraft.ChatFormatting.BOLD);
-        String printTitle = title.getString();
-        
-        g.pose().pushPose();
-        float titleScale = 1.25f;
-        int scaledWidth = (int)(width / titleScale);
-        if (this.font.width(printTitle) > scaledWidth - 4) {
-            printTitle = this.font.plainSubstrByWidth(printTitle, scaledWidth - 12) + "...";
-        }
-        int tx = px + (width - (int)(this.font.width(printTitle) * titleScale)) / 2;
-        g.pose().translate(tx, py, 0);
-        g.pose().scale(titleScale, titleScale, 1.0f);
-        
-        // 🌟 Cinematic label shimmer (breathing gold)
-        int shimmerR = 255;
-        int shimmerG = 200 + (int)(30 * Math.sin(System.currentTimeMillis() / 250.0));
-        int shimmerB = 100;
-        int shimmerColor = (shimmerR << 16) | (shimmerG << 8) | shimmerB;
-        g.drawString(this.font, printTitle, 0, 0, alphaMask | shimmerColor, false);
-        g.pose().popPose();
-
-        // draw preview area
-        int areaY = py + 22;
-        int areaH = 80;
-        
-        // 🌟 视觉优化：底部动态椭圆阴影，配合上下浮动产生真实的空间Z轴感
-        float floatY = (float)Math.sin((System.currentTimeMillis() % 6000) / 6000.0f * Math.PI * 2) * 4.0f;
-        float shadowScale = 1.0f - (floatY + 4.0f) / 16.0f;
-        int shadowWidth = (int)(40 * shadowScale);
-        int shadowAlpha = (int)(showcaseAlpha * 120 * shadowScale);
-        g.fillGradient(px + width / 2 - shadowWidth, areaY + areaH + 10, px + width / 2 + shadowWidth, areaY + areaH + 16, (shadowAlpha << 24) | 0x000000, 0x00000000);
-
-        // Preview box translation & floating
-        g.pose().pushPose();
-        g.pose().translate(0, floatY, 0);
-
-        // Frame shadow behind the preview
-        g.fill(px + 4, areaY + 4, px + width - 4, areaY + areaH - 4, (alpha << 24) | 0x050505);
-
-        // Border of preview
-        int borderColor = (alphaMask | 0xFF353540);
-        g.renderOutline(px + 3, areaY + 3, width - 6, areaH - 6, borderColor);
-        
+        CommonGuiTextures.drawTextureBox(g, x, y, LEFT_W, PREVIEW_H, 1.0F, false);
+        int ix = x + 4, iy = y + 4, iw = LEFT_W - 8, ih = PREVIEW_H - 8;
         if (unlocked) {
-            drawTiledPreview(g, option, px + 5, areaY + 5, width - 10, areaH - 10, alpha);
+            drawTiledPreview(g, option, ix, iy, iw, ih, 1.0F);
         } else {
-            // lock display
-            g.fill(px + 5, areaY + 5, px + width - 5, areaY + areaH - 5, (alpha << 24) | 0x111111);
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, showcaseAlpha * 0.5f);
-            g.blit(LOCKED_ICON, px + width / 2 - 8, areaY + areaH / 2 - 8, 0, 0, 16, 16, 16, 16);
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+            drawTiledPreview(g, option, ix, iy, iw, ih, 0.4F);
+            g.blit(CURSORS_1_6, x + (LEFT_W - ICON) / 2, y + (PREVIEW_H - ICON) / 2, 272, 317, ICON, ICON, C16_SIZE, C16_SIZE);
         }
 
-        // Inner elegant shadow/vignette overlay on top of the tiles for depth
-        g.fillGradient(px + 5, areaY + 5, px + width - 5, areaY + 15, (alphaMask | 0x88000000), 0x00000000);
-        g.fillGradient(px + 5, areaY + areaH - 15, px + width - 5, areaY + areaH - 5, 0x00000000, (alphaMask | 0x88000000));
+        int textY = y + PREVIEW_H + 4;
+        Component name = GuiText.ellipsize(font, displayName(focusIdx), LEFT_W);
+        g.drawString(font, name, x + (LEFT_W - font.width(name)) / 2, textY, SdvUi.TEXT, false);
+        textY += SdvUi.line(font) + 2;
 
-        g.pose().popPose(); // End floaty preview box
-
-        if (!unlocked) {
-            Component desc = Component.translatable(option.unlockHintKey());
-            List<FormattedCharSequence> descLines = this.font.split(desc, width - 4);
-            int descY = areaY + areaH + 24;
-            for (int i = 0; i < Math.min(4, descLines.size()); i++) {
-                int dx = px + (width - this.font.width(descLines.get(i))) / 2;
-                g.drawString(this.font, descLines.get(i), dx, descY, alphaMask | 0xFFF38D8D, false);
-                descY += 10;
-            }
-        } else if (option.styleId().equals(payload.currentStyleId())) {
-            // Display currently equipped text brightly
-            Component eqText = Component.translatable("stardewcraft.ui.deco.currently_equipped");
-            int eqWidth = this.font.width(eqText);
-            int dx = px + (width - eqWidth) / 2;
-            int descY = areaY + areaH + 24;
-            g.drawString(this.font, eqText, dx, descY, alphaMask | 0xFF88FF88, false);
+        Component info = !unlocked ? Component.translatable(option.unlockHintKey())
+                : option.styleId().equals(payload.currentStyleId()) ? Component.translatable("stardewcraft.ui.deco.currently_equipped")
+                : null;
+        if (info == null) return;
+        int color = unlocked ? SdvUi.TEXT : 0xFFA01010;
+        int maxLines = Math.max(1, (gridY() + GRID_H - textY) / SdvUi.line(font));
+        List<FormattedCharSequence> lines = font.split(info, LEFT_W);
+        for (int i = 0; i < Math.min(maxLines, lines.size()); i++) {
+            FormattedCharSequence line = lines.get(i);
+            g.drawString(font, line, x + (LEFT_W - font.width(line)) / 2, textY, color, false);
+            textY += SdvUi.line(font);
         }
     }
 
-    private void drawSegmentButtons(GuiGraphics g, int px, int py, int areaW) {
-        // 4 buttons: Auto, Bottom(0), Middle(1), Top(2)
-        Component label = Component.translatable("stardewcraft.ui.deco.position");
-        g.drawString(this.font, label, px, py + 4, 0xFFAAAAAA, false);
-        int btnX = px + this.font.width(label) + 4;
-        int btnW = 24;
-        int btnH = 14;
-        int gap = 3;
+    // ---- wallpaper segment buttons (our extra), drawn as OptionsButton boxes ----------------
 
-        // Auto button
-        drawSegBtn(g, btnX, py, btnW, btnH,
-                Component.translatable("stardewcraft.ui.deco.segment.auto"), selectedSegment == -1);
-        btnX += btnW + gap;
+    private static int buttonWidth(Font font, Component label) { return font.width(label) + 12; }
 
-        // Segment 0/1/2
-        for (int i = 0; i < 3; i++) {
-            drawSegBtn(g, btnX, py, btnW, btnH, Component.translatable(SEGMENT_LABEL_KEYS[i]), selectedSegment == i);
-            btnX += btnW + gap;
+    private int segmentRowWidth(Font font) {
+        if (!isWallpaper) return 0;
+        int w = font.width(positionLabel()) + 6;
+        for (String key : SEGMENT_KEYS) w += buttonWidth(font, Component.translatable(key)) + 3;
+        return w - 3 + 16;
+    }
+
+    /** "Position: x, z" of the wallpapered wall block the segment buttons apply to. */
+    private Component positionLabel() {
+        var pos = payload.targetPos();
+        return Component.translatable("stardewcraft.ui.deco.position", pos.getX(), pos.getZ());
+    }
+
+    private int segmentStartX() { return (width - segmentRowWidth(font)) / 2 + 8; }
+
+    private void drawSegmentButtons(GuiGraphics g, int mouseX, int mouseY) {
+        int rowW = segmentRowWidth(font);
+        int boxX = (width - rowW) / 2;
+        int y = segmentY();
+        CommonGuiTextures.drawTextureBox(g, boxX, y, rowW, SEGMENT_H, 1.0F, true);
+        Component label = positionLabel();
+        int bx = segmentStartX();
+        int by = y + (SEGMENT_H - BUTTON_H) / 2;
+        g.drawString(font, label, bx, by + 3, SdvUi.TEXT, false);
+        bx += font.width(label) + 6;
+        for (int i = 0; i < SEGMENT_KEYS.length; i++) {
+            Component text = Component.translatable(SEGMENT_KEYS[i]);
+            int bw = buttonWidth(font, text);
+            boolean active = selectedSegment == i - 1;
+            boolean hover = SdvUi.inside(mouseX, mouseY, bx, by, bw, BUTTON_H);
+            // OptionsButton: drawTextureBox(Cursors (432,439,9,9)); the chosen one keeps full opacity.
+            SdvUi.textureBox(g, 432, 439, 9, bx, by, bw, BUTTON_H, false, active || hover ? 1.0F : 0.5F);
+            int color = active ? SdvUi.TEXT : SdvUi.alpha(SdvUi.TEXT, 0.6F);
+            g.drawString(font, text, bx + 6, by + 3, color, false);
+            bx += bw + 3;
         }
     }
 
-    private void drawSegBtn(GuiGraphics g, int x, int y, int w, int h, Component text, boolean active) {
-        int bg = active ? 0xCC3A5A1F : 0x66333333;
-        int border = active ? 0xCC88CC44 : 0x66666666;
-        int textColor = active ? 0xFFFFFFDD : 0xFFAAAAAA;
-        g.fill(x, y, x + w, y + h, bg);
-        g.renderOutline(x, y, w, h, border);
-        int tw = this.font.width(text);
-        g.drawString(this.font, text, x + (w - tw) / 2, y + 3, textColor, false);
-    }
-
-    /**
-     * Returns the segment value if a segment button was clicked, or Integer.MIN_VALUE if not.
-     */
+    /** Returns the segment value if a segment button was clicked, or Integer.MIN_VALUE if not. */
     private int checkSegmentButtonClick(double mouseX, double mouseY) {
-        int px = getPanelX() + 10;
-        int py = getPanelY() + UI_HEIGHT - 28;
-        Component label = Component.translatable("stardewcraft.ui.deco.position");
-        int btnX = px + this.font.width(label) + 4;
-        int btnW = 24;
-        int btnH = 14;
-        int gap = 3;
-
-        // Auto button → returns -1
-        if (mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= py && mouseY <= py + btnH) {
-            return -1;
-        }
-        btnX += btnW + gap;
-
-        // Segment 0, 1, 2
-        for (int i = 0; i < 3; i++) {
-            if (mouseX >= btnX && mouseX <= btnX + btnW && mouseY >= py && mouseY <= py + btnH) {
-                return i;
-            }
-            btnX += btnW + gap;
+        int bx = segmentStartX() + font.width(positionLabel()) + 6;
+        int by = segmentY() + (SEGMENT_H - BUTTON_H) / 2;
+        for (int i = 0; i < SEGMENT_KEYS.length; i++) {
+            int bw = buttonWidth(font, Component.translatable(SEGMENT_KEYS[i]));
+            if (SdvUi.inside(mouseX, mouseY, bx, by, bw, BUTTON_H)) return i - 1;
+            bx += bw + 3;
         }
         return Integer.MIN_VALUE;
     }
-    
-    private void drawTiledPreview(GuiGraphics graphics, OpenDecorationScreenPayload.DecorationOption option, int areaX, int areaY, int areaW, int areaH, int alpha) {
-        ResourceLocation tex = ResourceLocation.parse(option.texture());
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, showcaseAlpha);
-        
-        // 开启裁剪，防止预览溢出边框
-        graphics.enableScissor(areaX, areaY, areaX + areaW, areaY + areaH);
 
+    // ---- sprites -----------------------------------------------------------------------------
+
+    private void drawTiledPreview(GuiGraphics graphics, OpenDecorationScreenPayload.DecorationOption option,
+                                  int areaX, int areaY, int areaW, int areaH, float brightness) {
+        ResourceLocation tex = ResourceLocation.parse(option.texture());
+        RenderSystem.enableBlend();
+        graphics.setColor(brightness, brightness, brightness, 1.0F);
+        graphics.enableScissor(areaX, areaY, areaX + areaW, areaY + areaH);
         if (isWallpaper) {
             int idx = parseStyleIndex(option.styleId());
             int baseX = (idx % 16) * 16;
             int srcY = (idx / 16) * 48 + 8;
-            int sampleW = 16;
             int sampleH = 28;
             int sampleY = areaY + (areaH - sampleH) / 2;
-            for (int px = 0; px < areaW; px += sampleW) {
-                graphics.blit(tex, areaX + px, sampleY, sampleW, sampleH, baseX, srcY, 16, 28, option.texWidth(), option.texHeight());
+            for (int px = 0; px < areaW; px += 16) {
+                graphics.blit(tex, areaX + px, sampleY, baseX, srcY, 16, sampleH, option.texWidth(), option.texHeight());
             }
         } else {
             int idx = parseStyleIndex(option.styleId());
             int bx = (idx % 8) * 32;
             int by = option.styleId().startsWith("MoreFloors:") ? (idx / 8) * 32 : 336 + (idx / 8) * 32;
-            int tile = 16;
-            for (int py = 0; py < areaH; py += tile) {
-                int pz = (py / tile) % 2;
-                for (int px = 0; px < areaW; px += tile) {
-                    int px2 = (px / tile) % 2;
-                    int srcX = bx + px2 * 16;
-                    int srcY = by + pz * 16;
-                    graphics.blit(tex, areaX + px, areaY + py, tile, tile, srcX, srcY, 16, 16, option.texWidth(), option.texHeight());
+            for (int py = 0; py < areaH; py += 16) {
+                int pz = (py / 16) % 2;
+                for (int px = 0; px < areaW; px += 16) {
+                    int px2 = (px / 16) % 2;
+                    graphics.blit(tex, areaX + px, areaY + py, bx + px2 * 16, by + pz * 16, 16, 16,
+                            option.texWidth(), option.texHeight());
                 }
             }
         }
-        
         graphics.disableScissor();
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
     }
-    
-    // Kept helper
+
     private int parseStyleIndex(String styleId) {
         int split = styleId.indexOf(':');
         try {
@@ -484,42 +411,17 @@ public class DecorationSelectionScreen extends Screen {
         }
     }
 
-    private void drawDecorationIcon(GuiGraphics graphics,
-                                    OpenDecorationScreenPayload.DecorationOption option,
-                                    int x,
-                                    int y,
-                                    int w,
-                                    int h) {
-        int FRAME_SRC_SIZE = 16;
-        ResourceLocation frameTexture = isWallpaper ? WALLPAPER_FRAME : FLOORING_FRAME;
-        graphics.blit(frameTexture, x, y, w, h, 0.0f, 0.0f, FRAME_SRC_SIZE, FRAME_SRC_SIZE, FRAME_SRC_SIZE, FRAME_SRC_SIZE);
-
-        ResourceLocation tex = ResourceLocation.parse(option.texture());
-        int srcW = option.sourceWidth();
-        int srcH = option.sourceHeight();
-        int innerW;
-        int innerH;
-        int innerX;
-        int innerY;
-
-        if (isWallpaper) {
-            innerW = 8;
-            innerH = 14;
-            innerX = x + (w - innerW) / 2;
-            innerY = y + 1;
-        } else {
-            innerW = 14;
-            innerH = 13;
-            innerX = x + (w - innerW) / 2;
-            innerY = y + 1;
-        }
-
-        graphics.blit(tex, innerX, innerY, innerW, innerH,
-            option.sourceX(), option.sourceY(), srcW, srcH,
-            option.texWidth(), option.texHeight());
-    }
-
-    private static ResourceLocation common(String name) {
-        return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/common/" + name + ".png");
+    /** Wallpaper.drawInMenu: Cursors2 container, then the pattern; here cropped at 1x to its window. */
+    private void drawDecorationIcon(GuiGraphics graphics, OpenDecorationScreenPayload.DecorationOption option, int x, int y) {
+        graphics.blit(CURSORS2, x, y, isWallpaper ? 39 : 55, 31, ICON, ICON, C2_W, C2_H);
+        int innerW = isWallpaper ? 8 : 14;
+        int innerH = isWallpaper ? 14 : 13;
+        int innerX = x + (ICON - innerW) / 2;
+        int innerY = y + 1;
+        int srcX = option.sourceX() + Math.max(0, (option.sourceWidth() - innerW) / 2);
+        int srcY = option.sourceY() + Math.max(0, (option.sourceHeight() - innerH) / 2);
+        graphics.blit(ResourceLocation.parse(option.texture()), innerX, innerY, srcX, srcY,
+                Math.min(innerW, option.sourceWidth()), Math.min(innerH, option.sourceHeight()),
+                option.texWidth(), option.texHeight());
     }
 }

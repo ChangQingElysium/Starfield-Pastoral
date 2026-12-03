@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "print": "stardewcraft:block/event/shane_stadium/tunnelers",
+    "back": "minecraft:block/gray_wool",
+    "particle": "#back"
+  },
+  "elements": [
+    {
+      "from": [
+        -8,
+        0,
+        7.6
+      ],
+      "to": [
+        24,
+        16,
+        8.4
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#print"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#back"
+        }
+      }
+    }
+  ]
+}

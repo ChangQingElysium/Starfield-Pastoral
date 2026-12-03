@@ -20,6 +20,8 @@ public class ParticleCommand implements EventCommand {
     private final double x, y, z;
     private final int count;
     private final int durationTicks;
+    private final int interval;
+    private final double spread, height;
     private final String anchor;
     private int elapsed = 0;
 
@@ -28,6 +30,14 @@ public class ParticleCommand implements EventCommand {
     }
 
     public ParticleCommand(String particleType, double x, double y, double z, int count, int durationTicks, String anchor) {
+        this(particleType,x,y,z,count, durationTicks, anchor, 1, 1.5, 1.0);
+    }
+
+    public ParticleCommand(String particleType, double x, double y, double z, int count, int durationTicks, String anchor,
+                           int interval, double spread, double height) {
+        this.spread = spread;
+        this.height = height;
+        this.interval = Math.max(1, interval);
         this.particleType = particleType;
         this.x = x;
         this.y = y;
@@ -45,7 +55,7 @@ public class ParticleCommand implements EventCommand {
     @SuppressWarnings("null")
     @Override
     public void tick(EventPlayer player) {
-        elapsed++;
+        if (elapsed++ % interval != 0) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
 
@@ -54,9 +64,9 @@ public class ParticleCommand implements EventCommand {
         double ay = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetY(anchor);
         double az = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetZ(anchor);
         for (int i = 0; i < count; i++) {
-            double ox = (Math.random() - 0.5) * 1.5;
-            double oy = Math.random() * 1.0;
-            double oz = (Math.random() - 0.5) * 1.5;
+            double ox = (Math.random() - 0.5) * spread;
+            double oy = Math.random() * height;
+            double oz = (Math.random() - 0.5) * spread;
             mc.level.addParticle(particle, x + ax + ox, y + ay + oy, z + az + oz, 0, 0.05, 0);
         }
     }
@@ -68,8 +78,11 @@ public class ParticleCommand implements EventCommand {
 
     private static ParticleOptions resolveType(String type) {
         return switch (type.toLowerCase()) {
+            case "end_rod" -> ParticleTypes.END_ROD;
+            case "electric_spark" -> ParticleTypes.ELECTRIC_SPARK;
             case "heart" -> ParticleTypes.HEART;
             case "happy_villager", "happy" -> ParticleTypes.HAPPY_VILLAGER;
+            case "splash" -> ParticleTypes.SPLASH;
             case "smoke" -> ParticleTypes.SMOKE;
             case "large_smoke" -> ParticleTypes.LARGE_SMOKE;
             case "flame" -> ParticleTypes.FLAME;

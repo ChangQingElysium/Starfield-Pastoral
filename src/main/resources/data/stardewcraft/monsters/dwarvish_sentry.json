@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "source_name": "Dwarvish Sentry",
+  "family": "dwarvish_sentry",
+  "health": 300,
+  "damage": 18,
+  "resilience": 5,
+  "miss_chance": 0,
+  "experience": 15,
+  "mine_monster": true,
+  "drops": [
+    {
+      "item": "stardewcraft:emerald",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:aquamarine",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:ruby",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:amethyst",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:topaz",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:jade",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:diamond",
+      "chance": 0.1
+    }
+  ]
+}

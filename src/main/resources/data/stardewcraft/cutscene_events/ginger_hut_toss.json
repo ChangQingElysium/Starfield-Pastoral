@@ -1,0 +1,11 @@
+{
+  "id": "ginger_hut_toss",
+  "skippable": false,
+  "trigger": {"type":"manual"},
+  "preconditions": [],
+  "commands": [
+    {"cmd":"lock_player"},
+    {"cmd":"pause","ticks":60},
+    {"cmd":"end"}
+  ]
+}

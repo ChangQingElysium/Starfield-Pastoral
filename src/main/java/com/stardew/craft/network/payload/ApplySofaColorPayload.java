@@ -3,8 +3,9 @@ package com.stardew.craft.network.payload;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.decor.BedDecorBlock;
 import com.stardew.craft.block.utility.CushionBlock;
-import com.stardew.craft.block.utility.OfficeChair2Block;
-import com.stardew.craft.block.utility.OfficeStoolBlock;
+import com.stardew.craft.block.utility.DyeableChairBlock;
+import com.stardew.craft.event.FarmAreaProtectionEvents;
+import com.stardew.craft.block.utility.OfficeSeatBlock;
 import com.stardew.craft.block.utility.OakTableBlock;
 import com.stardew.craft.block.utility.SofaBlock;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
@@ -79,7 +80,23 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
             }
 
             BlockState state = player.level().getBlockState(payload.targetPos());
+            int stoolColor = DyeableChairBlock.originalStoolColor(state);
+            if (stoolColor >= 0) {
+                if (player.mayBuild() && FarmAreaProtectionEvents.canModifyDecorationAt(player, player.serverLevel(), payload.targetPos()))
+                    player.level().setBlockAndUpdate(payload.targetPos(), state.setValue(DyeableChairBlock.COLOR,
+                            payload.colorIndex() < 0 ? stoolColor : clamped));
+                return;
+            }
 
+            if (state.getBlock() instanceof com.stardew.craft.block.decor.PaintedFurniture furniture) {
+                furniture.paint(player, payload.targetPos(), state, payload.colorIndex());
+                return;
+            }
+
+            if (state.getBlock() instanceof com.stardew.craft.block.utility.UpholsteredChairBlock seat) {
+                seat.paint(player, payload.targetPos(), state, payload.colorIndex());
+                return;
+            }
             if (state.getBlock() instanceof BedDecorBlock bedBlock) {
                 bedBlock.applyColor(player.level(), payload.targetPos(), state,
                         payload.colorIndex() < 0 ? -1 : clamped);
@@ -87,12 +104,13 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
             }
 
             if (state.getBlock() instanceof SofaBlock) {
+                int sofaColor = WoodenChestColorPalette.sofaFinish(payload.colorIndex());
                 for (BlockPos sofaPos : collectConnectedSofas(payload.targetPos(), player.level())) {
                     BlockState sofaState = player.level().getBlockState(sofaPos);
                     if (!(sofaState.getBlock() instanceof SofaBlock) || !sofaState.hasProperty(SofaBlock.COLOR)) {
                         continue;
                     }
-                    BlockState updated = sofaState.setValue(SofaBlock.COLOR, clamped);
+                    BlockState updated = sofaState.setValue(SofaBlock.COLOR, sofaColor);
                     if (updated != sofaState) {
                         player.level().setBlock(sofaPos, updated, 3);
                     }
@@ -117,18 +135,11 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
                 return;
             }
 
-            if (state.getBlock() instanceof OfficeStoolBlock && state.hasProperty(OfficeStoolBlock.COLOR)) {
-                BlockState updated = state.setValue(OfficeStoolBlock.COLOR, clamped);
-                if (updated != state) {
-                    player.level().setBlock(payload.targetPos(), updated, 3);
-                }
-                return;
-            }
-
-            if (state.getBlock() instanceof OfficeChair2Block && state.hasProperty(OfficeChair2Block.COLOR)) {
-                BlockState updated = state.setValue(OfficeChair2Block.COLOR, clamped);
-                if (updated != state) {
-                    player.level().setBlock(payload.targetPos(), updated, 3);
+            if (state.getBlock() instanceof OfficeSeatBlock seat) {
+                BlockPos root = seat.findMainPos(player.level(), payload.targetPos(), state);
+                if (root != null) {
+                    BlockState main = player.level().getBlockState(root);
+                    player.level().setBlockAndUpdate(root, main.setValue(OfficeSeatBlock.COLOR, clamped));
                 }
                 return;
             }
@@ -199,7 +210,7 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
                     continue;
                 }
                 BlockState nextState = level.getBlockState(next);
-                if (nextState.getBlock() instanceof SofaBlock) {
+                if (nextState.is(currentState.getBlock())) {
                     queue.add(next);
                 }
             }

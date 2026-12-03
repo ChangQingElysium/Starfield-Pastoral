@@ -1,0 +1,59 @@
+{
+  "textures": {
+    "atlas": "stardewcraft:block/event/qi_cavern/serpent_jar",
+    "particle": "stardewcraft:block/event/qi_cavern/serpent_jar_particle"
+  },
+  "elements": [
+    {
+      "name": "neck",
+      "from": [
+        7,
+        6,
+        7
+      ],
+      "to": [
+        10,
+        17.15,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#atlas",
+          "uv": [
+            10.75,
+            4.25,
+            11.125,
+            5.625
+          ]
+        },
+        "south": {
+          "texture": "#atlas",
+          "uv": [
+            11.75,
+            4.25,
+            12.125,
+            5.625
+          ]
+        },
+        "west": {
+          "texture": "#atlas",
+          "uv": [
+            12.25,
+            4.25,
+            12.625,
+            5.625
+          ]
+        },
+        "east": {
+          "texture": "#atlas",
+          "uv": [
+            11.25,
+            4.25,
+            11.625,
+            5.625
+          ]
+        }
+      }
+    }
+  ]
+}

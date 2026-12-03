@@ -1,0 +1,83 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/squid_fest_pavilion",
+    "particle": "minecraft:block/stripped_spruce_log"
+  },
+  "elements": [
+    {
+      "name": "display_rod_32",
+      "from": [
+        0,
+        5.2,
+        10
+      ],
+      "to": [
+        27,
+        7.1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.375,
+            6.1875,
+            5.21875,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5.25,
+            6.1875,
+            5.3125,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.34375,
+            6.1875,
+            6.1875,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.21875,
+            6.1875,
+            6.28125,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.3125,
+            6.1875,
+            7.15625,
+            6.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            7.1875,
+            6.1875,
+            8.03125,
+            6.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "ambientocclusion": false
+}

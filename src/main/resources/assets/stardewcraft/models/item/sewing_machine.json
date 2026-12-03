@@ -1,0 +1,22 @@
+{
+  "parent": "stardewcraft:block/utility/sewing_machine",
+  "display": {
+    "gui": {
+      "rotation": [
+        27,
+        153,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
+}

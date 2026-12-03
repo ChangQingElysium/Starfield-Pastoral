@@ -1,0 +1,78 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "glass": "stardewcraft:block/event/haley/jar",
+    "particle": "stardewcraft:block/event/haley/lid_particle"
+  },
+  "elements": [
+    {
+      "name": "screw_lid",
+      "from": [
+        4.0,
+        7.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        8.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            4.75,
+            2.25,
+            5.0
+          ],
+          "texture": "#glass"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            4.75,
+            4.5,
+            5.0
+          ],
+          "texture": "#glass"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            4.75,
+            6.75,
+            5.0
+          ],
+          "texture": "#glass"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            4.75,
+            9.0,
+            5.0
+          ],
+          "texture": "#glass"
+        },
+        "up": {
+          "uv": [
+            9.25,
+            4.75,
+            11.25,
+            6.75
+          ],
+          "texture": "#glass"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            4.75,
+            13.5,
+            6.75
+          ],
+          "texture": "#glass"
+        }
+      }
+    }
+  ]
+}

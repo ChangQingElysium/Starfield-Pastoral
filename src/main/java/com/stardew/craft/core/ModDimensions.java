@@ -19,6 +19,15 @@ public class ModDimensions {
             ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "stardew_valley")
     );
     
+    public static final ResourceKey<Level> GINGER_CALDERA = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "volcano_caldera"));
+    public static final ResourceKey<Level> LEGACY_CALDERA = ResourceKey.create(Registries.DIMENSION,
+            ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "ginger_caldera"));
+
+    public static boolean isCaldera(ResourceKey<Level> dimension) {
+        return GINGER_CALDERA.equals(dimension) || LEGACY_CALDERA.equals(dimension);
+    }
+
     // 星露谷维度类型Key
     @SuppressWarnings("null")
     public static final ResourceKey<DimensionType> STARDEW_VALLEY_TYPE = ResourceKey.create(

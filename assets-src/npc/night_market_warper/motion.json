@@ -1,0 +1,13 @@
+{
+  "intervalMin": 3.6,
+  "intervalMax": 6.8,
+  "durationMin": 0.14,
+  "durationMax": 0.19,
+  "doubleChance": 0,
+  "blinkMode": "occluded",
+  "groundOffset": 0,
+  "walkStride": 0.65,
+  "requiredClips": [
+    "animation.night_market_warper.idle"
+  ]
+}

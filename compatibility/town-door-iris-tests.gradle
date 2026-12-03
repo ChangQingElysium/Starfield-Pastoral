@@ -6,6 +6,11 @@ allprojects {
             repositories.maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
             dependencies.add('testImplementation', 'maven.modrinth:iris:t3ruzodq') // Iris 1.8.12, NeoForge 1.21.1
             dependencies.add('testImplementation', 'maven.modrinth:sodium:Pb3OXVqC') // Sodium 0.6.13
+            def fabricIris = configurations.create('townDoorFabricIrisBinary') {
+                canBeConsumed = false
+                transitive = false
+            }
+            dependencies.add(fabricIris.name, 'maven.modrinth:iris:zsoi0dso') // Iris 1.8.8, Fabric 1.21.1
             sourceSets.test.java.srcDir(project.layout.projectDirectory.dir('compatibility/town-door-iris'))
             sourceSets.test.resources.srcDir(project.layout.projectDirectory.dir('compatibility/town-door-iris/fixtures'))
             tasks.named('prepareNeoForgeTestFiles') {
@@ -19,6 +24,8 @@ allprojects {
                 if (System.getProperty('os.name').toLowerCase().contains('mac')) jvmArgs '-XstartOnFirstThread'
             }
             tasks.named('test') {
+                inputs.files(fabricIris)
+                doFirst { systemProperty 'stardewcraft.test.fabricIrisJar', fabricIris.singleFile.absolutePath }
                 reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/town-door-iris')
                 reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/town-door-iris')
             }

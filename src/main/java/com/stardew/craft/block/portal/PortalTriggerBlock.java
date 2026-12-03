@@ -45,9 +45,6 @@ public class PortalTriggerBlock extends Block implements EntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (isMrQiSandDragon(level, pos) && !canSelectMrQiSandDragon(context)) {
-            return Shapes.empty();
-        }
         String targetId = portalTargetId(level, pos);
         if (isCasinoPortal(targetId) && !canSelectCasinoPortal(context, targetId)) {
             return Shapes.empty();
@@ -101,29 +98,6 @@ public class PortalTriggerBlock extends Block implements EntityBlock {
                 player.getX(), player.getY(), player.getZ());
     }
 
-    private static boolean isMrQiSandDragon(BlockGetter level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity portal
-                && com.stardew.craft.qi.MrQiQuestInteractionService.SAND_DRAGON_TARGET_ID
-                .equals(portal.getTargetId());
-    }
-
-    private static boolean canSelectMrQiSandDragon(CollisionContext context) {
-        if (context instanceof EntityCollisionContext entityContext) {
-            Entity entity = entityContext.getEntity();
-            if (entity instanceof ServerPlayer player) {
-                return com.stardew.craft.qi.MrQiQuestInteractionService.hasActiveSandDragonQuest(player);
-            }
-            if (entity instanceof Player) {
-                return FMLEnvironment.dist == Dist.CLIENT
-                        && com.stardew.craft.quest.network.ClientQuestData.hasQuest(
-                        com.stardew.craft.qi.MrQiQuestRules.QUEST_SAND_DRAGON);
-            }
-        }
-        return FMLEnvironment.dist == Dist.CLIENT
-                && com.stardew.craft.quest.network.ClientQuestData.hasQuest(
-                com.stardew.craft.qi.MrQiQuestRules.QUEST_SAND_DRAGON);
-    }
-
     @Override
     public void entityInside(BlockState state,Level level,BlockPos pos,Entity entity) {
         if(entity instanceof ServerPlayer player && !player.isSpectator()
@@ -135,7 +109,14 @@ public class PortalTriggerBlock extends Block implements EntityBlock {
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        // 无碰撞箱，玩家可穿过
+        if (pos.getZ() == -146 && pos.getX() >= 83 && pos.getX() <= 84
+                && "mine_entrance".equals(portalTargetId(level, pos)) && level instanceof Level world) {
+            boolean cleared = world.isClientSide
+                    ? com.stardew.craft.mining.MountainLandslide.isCleared(
+                            com.stardew.craft.client.hud.StardewTimeHud.getClientTimeCache().getAbsoluteDay())
+                    : com.stardew.craft.mining.MountainLandslide.isCleared();
+            if (!cleared) return Shapes.block();
+        }
         return Shapes.empty();
     }
 
@@ -180,9 +161,13 @@ public class PortalTriggerBlock extends Block implements EntityBlock {
     @Override
     protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
                         net.minecraft.util.RandomSource random) {
-        if (com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-                && com.stardew.craft.desert.DesertConstants.isLegacyBusTarget(portalTargetId(level, pos))) {
+        if (!com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.equals(level.dimension())) return;
+        String target = portalTargetId(level, pos);
+        if (com.stardew.craft.desert.DesertConstants.isLegacyBusTarget(target)) {
             level.removeBlock(pos, false);
+        } else if (com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isLegacyTrigger(target)
+                && level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity trigger) {
+            level.setBlockAndUpdate(pos, trigger.replacedState());
         }
     }
 

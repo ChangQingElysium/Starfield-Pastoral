@@ -45,18 +45,14 @@ public class MiningCoordinates {
      */
     @SuppressWarnings("null")
     public static void teleportPlayerToFloor(ServerPlayer player, ServerLevel level, int floor) {
-        double x = 0.5;
-        double y = (floor == 0) ? 66.0 : 66.0;
-        int z = (floor == 0) ? -8 : floor * FLOOR_SPACING + 14;
-        double z_pos = z + 0.5;
+        teleportPlayerToFloor(player,level,DangerousMines.destination(player,floor));
+    }
 
-        float yaw = 180.0f;
-        if (OrdinaryMineRuntime.handles(floor)) {
-            OrdinaryMineRuntime.ensure(level, floor);
-            var layout = OrdinaryMineLayout.load(level, floor);
-            var spawn = layout.spawn(floor);
-            x=spawn.x; y=spawn.y; z_pos=spawn.z; yaw=floor<=0?180:0;
-        }
+    public static void teleportPlayerToFloor(ServerPlayer player, ServerLevel level, MineFloorAddress address) {
+        int floor = address.number();
+        OrdinaryMineRuntime.ensure(level, address, player);
+        var spawn = OrdinaryMineLayout.load(level, address).spawn(address);
+        float yaw = floor <= 0 ? 180 : 0;
 
         // 传送前给予短暂无敌帧（防止 fall damage / 撞击伤害）。不要使用 setInvulnerable(true)，
         // 该状态会写入玩家实体，若延迟恢复任务被跳过会导致存档永久无敌。
@@ -64,20 +60,34 @@ public class MiningCoordinates {
 
         // Publish the intended floor before ChangedDimension handles the teleport.
         var miningData=MiningDataManager.getPlayerData(player);
-        miningData.setCurrentFloor(floor);MiningDataManager.savePlayerData(player,miningData);
-        ModTeleport.to(player, level, x, y, z_pos, yaw, 0.0f);
-        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.stardew.craft.network.MiningFloorSyncPacket(floor));
+        if (floor == 120 && (player.serverLevel() != level || !MineFloorAddress.at(player.blockPosition()).equals(address)))
+            miningData.recordMineBottomVisit();
+        miningData.setCurrentFloor(floor,DangerousMines.recordsPersonalDepth(player,floor));
+        MiningDataManager.savePlayerData(player,miningData);
+        ModTeleport.to(player, level, spawn.x, spawn.y, spawn.z, yaw, 0.0f);
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,com.stardew.craft.network.MiningFloorSyncPacket.of(player, floor));
 
         // 清除速度，防止残留 momentum 造成摔落伤害
+        if (floor > 120) {
+            com.stardew.craft.festival.desert.DesertFestivalMineService.enteredFloor(player);
+            com.stardew.craft.festival.desert.DesertFestivalMarlonChallengeService.recordSkullCavernFloorReached(player, floor);
+        }
         player.setDeltaMovement(0, 0, 0);
         player.fallDistance = 0;
         MineRewardClaimManager.get(level).sync(player);
+        var data=MineFloorDataManager.get(level).getFloorData(address);
+        if(data!=null && (data.encounter()==MineFloorEncounter.MONSTERS || data.encounter()==MineFloorEncounter.SLIMES)) {
+            var message=com.stardew.craft.util.StardewDeterministicRandom.createFromDoubles(
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(),0,0,0,0).nextDouble()<.5
+                    ?"stardewcraft.mines.infested":"stardewcraft.mines.overrun";
+            com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,net.minecraft.network.chat.Component.translatable(message));
+        }
         player.hurtMarked = true; // 同步到客户端
 
         player.invulnerableTime = Math.max(player.invulnerableTime, 20);
 
         StardewCraft.LOGGER.info("[MINE] Teleported player {} to floor {} at ({}, {}, {})", 
-            player.getName().getString(), floor, x, y, z);
+            player.getName().getString(), floor, spawn.x, spawn.y, spawn.z);
     }
     
     /**

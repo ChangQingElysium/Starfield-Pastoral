@@ -1,6 +1,9 @@
 package com.stardew.craft.entity;
 
+import com.stardew.craft.shop.HatMouseEntity;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.cutscene.runtime.ConcertActorEntity;
+import com.stardew.craft.gingerisland.PiratePatron;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -50,6 +53,15 @@ public final class ModEntities {
                     com.stardew.craft.entity.monster.MineSquidKidEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineSquidKidEntity.WIDTH, com.stardew.craft.entity.monster.MineSquidKidEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("squid_kid"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineBlueSquidEntity>> BLUE_SQUID = ENTITY_TYPES.register(
+            "blue_squid", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.MineBlueSquidEntity::new, MobCategory.MONSTER)
+                    .sized(.75F,1.2F).clientTrackingRange(8).updateInterval(1).build("blue_squid"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineLeaperEntity>> LEAPER = ENTITY_TYPES.register(
+            "leaper", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.MineLeaperEntity::new, MobCategory.MONSTER)
+                    .sized(.65F, .52F).clientTrackingRange(8).updateInterval(1).build("leaper"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.BlueSquidBubbleEntity>> BLUE_SQUID_BUBBLE = ENTITY_TYPES.register(
+            "blue_squid_bubble", () -> EntityType.Builder.of(com.stardew.craft.entity.projectile.BlueSquidBubbleEntity::new, MobCategory.MISC)
+                    .sized(21F/64,21F/64).clientTrackingRange(8).updateInterval(1).build("blue_squid_bubble"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.RexBreathEntity>> REX_BREATH = ENTITY_TYPES.register("rex_breath", () -> EntityType.Builder.<com.stardew.craft.entity.projectile.RexBreathEntity>of(com.stardew.craft.entity.projectile.RexBreathEntity::new, MobCategory.MISC).sized(29F/64,29F/64).clientTrackingRange(8).updateInterval(1).build("rex_breath"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.SquidFireballEntity>> SQUID_FIREBALL = ENTITY_TYPES.register("squid_fireball", () -> EntityType.Builder.<com.stardew.craft.entity.projectile.SquidFireballEntity>of(com.stardew.craft.entity.projectile.SquidFireballEntity::new, MobCategory.MISC).sized(21F/64,21F/64).clientTrackingRange(8).updateInterval(1).build("squid_fireball"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineShadowShamanEntity>> SHADOW_SHAMAN = ENTITY_TYPES.register(
@@ -63,11 +75,23 @@ public final class ModEntities {
                     com.stardew.craft.entity.monster.MineShadowBruteEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineShadowBruteEntity.WIDTH, com.stardew.craft.entity.monster.MineShadowBruteEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("shadow_brute"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineShadowSniperEntity>> SHADOW_SNIPER = ENTITY_TYPES.register(
+            "shadow_sniper", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.MineShadowSniperEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.MineShadowSniperEntity.WIDTH, com.stardew.craft.entity.monster.MineShadowSniperEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("shadow_sniper"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.ShadowBoltEntity>> SHADOW_BOLT = ENTITY_TYPES.register(
+            "shadow_bolt", () -> EntityType.Builder.of(com.stardew.craft.entity.projectile.ShadowBoltEntity::new, MobCategory.MISC)
+                    .sized(.19F, .19F).clientTrackingRange(8).updateInterval(1).build("shadow_bolt"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineMetalHeadEntity>> METAL_HEAD = ENTITY_TYPES.register(
             "metal_head", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineMetalHeadEntity>of(
                     com.stardew.craft.entity.monster.MineMetalHeadEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineMetalHeadEntity.WIDTH, com.stardew.craft.entity.monster.MineMetalHeadEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("metal_head"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.HotHeadEntity>> HOT_HEAD = ENTITY_TYPES.register(
+            "hot_head", () -> EntityType.Builder.<com.stardew.craft.entity.monster.HotHeadEntity>of(
+                    com.stardew.craft.entity.monster.HotHeadEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.HotHeadEntity.WIDTH, com.stardew.craft.entity.monster.HotHeadEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("hot_head"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineRockGolemEntity>> ROCK_GOLEM = ENTITY_TYPES.register(
             "rock_golem", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineRockGolemEntity>of(
                     com.stardew.craft.entity.monster.MineRockGolemEntity::new, MobCategory.MONSTER)
@@ -90,6 +114,15 @@ public final class ModEntities {
                     com.stardew.craft.entity.monster.MineSkeletonEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineSkeletonEntity.WIDTH, com.stardew.craft.entity.monster.MineSkeletonEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("skeleton"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineSkeletonEntity>> SKELETON_MAGE = ENTITY_TYPES.register(
+            "skeleton_mage", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineSkeletonEntity>of(
+                    (type, level) -> new com.stardew.craft.entity.monster.MineSkeletonEntity(type, level, true), MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.MineSkeletonEntity.WIDTH, com.stardew.craft.entity.monster.MineSkeletonEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("skeleton_mage"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.SkeletonSpellEntity>> SKELETON_SPELL =
+            ENTITY_TYPES.register("skeleton_spell", () -> EntityType.Builder.of(
+                    com.stardew.craft.entity.projectile.SkeletonSpellEntity::new, MobCategory.MISC)
+                    .sized(21F/64, 21F/64).clientTrackingRange(8).updateInterval(1).build("skeleton_spell"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.SkeletonBoneEntity>> SKELETON_BONE = ENTITY_TYPES.register(
             "skeleton_bone", () -> EntityType.Builder.<com.stardew.craft.entity.projectile.SkeletonBoneEntity>of(
                     com.stardew.craft.entity.projectile.SkeletonBoneEntity::new, MobCategory.MISC)
@@ -108,6 +141,17 @@ public final class ModEntities {
                     .sized(com.stardew.craft.entity.monster.MineGhostEntity.WIDTH, com.stardew.craft.entity.monster.MineGhostEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("carbon_ghost"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineGhostEntity>> PUTRID_GHOST =
+            ENTITY_TYPES.register("putrid_ghost", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineGhostEntity>of(
+                    (type, level) -> new com.stardew.craft.entity.monster.MineGhostEntity(type, level,
+                            com.stardew.craft.entity.monster.MineGhostEntity.Variant.PUTRID), MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.MineGhostEntity.WIDTH, com.stardew.craft.entity.monster.MineGhostEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("putrid_ghost"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.PutridSpitEntity>> PUTRID_SPIT =
+            ENTITY_TYPES.register("putrid_spit", () -> EntityType.Builder.of(
+                    com.stardew.craft.entity.projectile.PutridSpitEntity::new, MobCategory.MISC)
+                    .sized(.27F, .27F).clientTrackingRange(8).updateInterval(1).build("putrid_spit"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineDustSpiritEntity>> DUST_SPIRIT = ENTITY_TYPES.register(
             "dust_sprite", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineDustSpiritEntity>of(
                     com.stardew.craft.entity.monster.MineDustSpiritEntity::new, MobCategory.MONSTER)
@@ -119,6 +163,11 @@ public final class ModEntities {
                     com.stardew.craft.entity.monster.MineDuggyEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineDuggyEntity.WIDTH, com.stardew.craft.entity.monster.MineDuggyEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("duggy"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineDuggyEntity>> MAGMA_DUGGY = ENTITY_TYPES.register(
+            "magma_duggy", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineDuggyEntity>of(
+                    com.stardew.craft.entity.monster.MineDuggyEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.MineDuggyEntity.WIDTH, com.stardew.craft.entity.monster.MineDuggyEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("magma_duggy"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineGrubEntity>> GRUB = ENTITY_TYPES.register(
             "grub", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineGrubEntity>of(
@@ -135,6 +184,11 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineSerpentEntity>> SERPENT = ENTITY_TYPES.register(
             "serpent", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineSerpentEntity>of(com.stardew.craft.entity.monster.MineSerpentEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MineSerpentEntity.WIDTH, com.stardew.craft.entity.monster.MineSerpentEntity.HEIGHT).clientTrackingRange(8).updateInterval(1).build("serpent"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.RoyalSerpentEntity>> ROYAL_SERPENT = ENTITY_TYPES.register(
+            "royal_serpent", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RoyalSerpentEntity>of(
+                    com.stardew.craft.entity.monster.RoyalSerpentEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.MineSerpentEntity.WIDTH, com.stardew.craft.entity.monster.MineSerpentEntity.HEIGHT)
+                    .clientTrackingRange(10).updateInterval(1).build("royal_serpent"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MinePepperRexEntity>> PEPPER_REX = ENTITY_TYPES.register(
             "pepper_rex", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MinePepperRexEntity>of(com.stardew.craft.entity.monster.MinePepperRexEntity::new, MobCategory.MONSTER)
                     .sized(com.stardew.craft.entity.monster.MinePepperRexEntity.WIDTH, com.stardew.craft.entity.monster.MinePepperRexEntity.HEIGHT).clientTrackingRange(8).updateInterval(1).build("pepper_rex"));
@@ -175,6 +229,30 @@ public final class ModEntities {
             "iridium_crab", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
                     (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "iridium_crab"), MobCategory.MONSTER)
                     .sized(1.0F, 1.2F).clientTrackingRange(8).updateInterval(1).build("iridium_crab"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.RockCrabEntity>> FALSE_MAGMA_CAP = ENTITY_TYPES.register(
+            "false_magma_cap", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
+                    (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "false_magma_cap"), MobCategory.MONSTER)
+                    .sized(.875F, .76F).clientTrackingRange(8).updateInterval(1).build("false_magma_cap"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.RockCrabEntity>> STICK_BUG = ENTITY_TYPES.register(
+            "stick_bug", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
+                    (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "stick_bug"), MobCategory.MONSTER)
+                    .sized(.74F, .32F).clientTrackingRange(8).updateInterval(1).build("stick_bug"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MagmaSpriteEntity>> MAGMA_SPRITE =
+            ENTITY_TYPES.register("magma_sprite", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.MagmaSpriteEntity::new, MobCategory.MONSTER)
+                    .fireImmune().sized(.65F, .8F).clientTrackingRange(8).updateInterval(1).build("magma_sprite"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MagmaSpriteEntity>> MAGMA_SPARKER =
+            ENTITY_TYPES.register("magma_sparker", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.MagmaSpriteEntity::new, MobCategory.MONSTER)
+                    .fireImmune().sized(.65F, .8F).clientTrackingRange(8).updateInterval(1).build("magma_sparker"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.SpikerEntity>> SPIKER =
+            ENTITY_TYPES.register("spiker", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.SpikerEntity::new, MobCategory.MONSTER)
+                    .sized(1F,.4375F).clientTrackingRange(8).updateInterval(1).build("spiker"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.DwarvishSentryEntity>> DWARVISH_SENTRY =
+            ENTITY_TYPES.register("dwarvish_sentry", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.DwarvishSentryEntity::new, MobCategory.MONSTER)
+                    .sized(.875F,.75F).clientTrackingRange(8).updateInterval(1).build("dwarvish_sentry"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.LavaLurkEntity>> LAVA_LURK =
+            ENTITY_TYPES.register("lava_lurk", () -> EntityType.Builder.of(com.stardew.craft.entity.monster.LavaLurkEntity::new, MobCategory.MONSTER)
+                    .fireImmune().sized(.67F, .85F).clientTrackingRange(8).updateInterval(1).build("lava_lurk"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineBatEntity>> BAT = ENTITY_TYPES.register(
             "bat", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineBatEntity>of(
@@ -200,6 +278,12 @@ public final class ModEntities {
                     .sized(com.stardew.craft.entity.monster.MineBatEntity.WIDTH, com.stardew.craft.entity.monster.MineBatEntity.HEIGHT)
                     .clientTrackingRange(8).updateInterval(1).build("iridium_bat"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.HauntedSkullEntity>> HAUNTED_SKULL =
+            ENTITY_TYPES.register("haunted_skull", () -> EntityType.Builder.of(
+                            com.stardew.craft.entity.monster.HauntedSkullEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.HauntedSkullEntity.WIDTH, com.stardew.craft.entity.monster.HauntedSkullEntity.HEIGHT)
+                    .clientTrackingRange(8).updateInterval(1).build("haunted_skull"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.GreenSlimeEntity>> GREEN_SLIME = ENTITY_TYPES.register(
             "green_slime", () -> EntityType.Builder.<com.stardew.craft.entity.monster.GreenSlimeEntity>of(
                     com.stardew.craft.entity.monster.GreenSlimeEntity::new, MobCategory.MONSTER)
@@ -207,6 +291,13 @@ public final class ModEntities {
                             com.stardew.craft.entity.monster.GreenSlimeRules.COLLISION_BODY_HEIGHT
                                     + com.stardew.craft.entity.monster.GreenSlimeRules.COLLISION_TOP_MARGIN)
                     .clientTrackingRange(8).updateInterval(1).build("green_slime"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.GreenSlimeEntity>> TIGER_SLIME = ENTITY_TYPES.register(
+            "tiger_slime", () -> EntityType.Builder.<com.stardew.craft.entity.monster.GreenSlimeEntity>of(
+                    com.stardew.craft.entity.monster.GreenSlimeEntity::new, MobCategory.MONSTER)
+                    .sized(com.stardew.craft.entity.monster.GreenSlimeRules.COLLISION_WIDTH,
+                            com.stardew.craft.entity.monster.GreenSlimeRules.COLLISION_BODY_HEIGHT
+                                    + com.stardew.craft.entity.monster.GreenSlimeRules.COLLISION_TOP_MARGIN)
+                    .clientTrackingRange(8).updateInterval(1).build("tiger_slime"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.GreenSlimeEntity>> FROST_JELLY = ENTITY_TYPES.register(
             "frost_jelly", () -> EntityType.Builder.<com.stardew.craft.entity.monster.GreenSlimeEntity>of(
@@ -431,11 +522,105 @@ public final class ModEntities {
                     // Keep the stationary worker's facing and animation smooth on clients.
                     .sized(0.6f, 1.9f).clientTrackingRange(8).updateInterval(1).build("robin_construction"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.CoveParrot>> COVE_PARROT = ENTITY_TYPES.register(
+            "cove_parrot", () -> EntityType.Builder.<com.stardew.craft.gingerisland.CoveParrot>of(
+                    com.stardew.craft.gingerisland.CoveParrot::new, MobCategory.MISC)
+                    .sized(.84F,1.06F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("cove_parrot"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.GemBird>> GEM_BIRD = ENTITY_TYPES.register(
+            "gem_bird", () -> EntityType.Builder.<com.stardew.craft.gingerisland.GemBird>of(
+                    com.stardew.craft.gingerisland.GemBird::new, MobCategory.MISC)
+                    .sized(.6F, 1.58F).clientTrackingRange(8).noSave().noSummon().build("gem_bird"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.FieldOffice>> FIELD_PROFESSOR = ENTITY_TYPES.register(
+            "field_professor", () -> EntityType.Builder.<com.stardew.craft.gingerisland.FieldOffice>of(
+                    com.stardew.craft.gingerisland.FieldOffice::new, MobCategory.MISC)
+                    .sized(.62F, 1.8F).clientTrackingRange(6).noSave().noSummon().build("field_professor"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.Birdie>> BIRDIE = ENTITY_TYPES.register(
+            "birdie", () -> EntityType.Builder.<com.stardew.craft.gingerisland.Birdie>of(
+                    com.stardew.craft.gingerisland.Birdie::new, MobCategory.MISC)
+                    .sized(.62F, 1.35F).clientTrackingRange(8).noSave().noSummon().build("birdie"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.PirateDartman>> PIRATE_DARTMAN = ENTITY_TYPES.register(
+            "pirate_dartman", () -> EntityType.Builder.<com.stardew.craft.gingerisland.PirateDartman>of(
+                    com.stardew.craft.gingerisland.PirateDartman::new, MobCategory.MISC)
+                    .sized(.62F, 2F).clientTrackingRange(8).noSave().noSummon().build("pirate_dartman"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.PirateBartender>> PIRATE_BARTENDER = ENTITY_TYPES.register(
+            "pirate_bartender", () -> EntityType.Builder.<com.stardew.craft.gingerisland.PirateBartender>of(
+                    com.stardew.craft.gingerisland.PirateBartender::new, MobCategory.MISC)
+                    .sized(.72F, 1.9F).clientTrackingRange(8).noSave().noSummon().build("pirate_bartender"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_GREEN =
+            registerPatron("pirate_green", "ginger.cove.pirates1", .76F, 2.075F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_RED =
+            registerPatron("pirate_red", "ginger.cove.pirates2", .88F, 1.82F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_WELL_DRESSED =
+            registerPatron("pirate_well_dressed", "ginger.cove.pirates3", .7F, 2F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_BLACKGULL =
+            registerPatron("pirate_blackgull", "ginger.cove.pirates4", .80F, 2F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_GRIM =
+            registerPatron("pirate_grim", "ginger.cove.pirates5", .80F, 2F);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<PiratePatron>> PIRATE_STUPOR =
+            registerPatron("pirate_stupor", "ginger.cove.pirates6", .80F, 2F);
+
+    private static DeferredHolder<EntityType<?>, EntityType<PiratePatron>> registerPatron(
+            String id, String dialogueKey, float width, float height) {
+        return ENTITY_TYPES.register(id, () -> EntityType.Builder.<PiratePatron>of(
+                (type, level) -> new PiratePatron(type, level, dialogueKey), MobCategory.MISC)
+                .sized(width, height).clientTrackingRange(8).noSave().noSummon().build(id));
+    }
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.npc.runtime.CribInfant>> CRIB_INFANT =
+            ENTITY_TYPES.register("crib_infant", () -> EntityType.Builder.of(com.stardew.craft.npc.runtime.CribInfant::new, MobCategory.MISC)
+                    .sized(.82F,.3F).fireImmune().noSave().noSummon().clientTrackingRange(4).build("crib_infant"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<HatMouseEntity>> HAT_MOUSE = ENTITY_TYPES.register(
+            "hat_mouse", () -> EntityType.Builder.of(HatMouseEntity::new, MobCategory.MISC)
+                    .sized(15F / 16 * HatMouseEntity.MODEL_SCALE, 19.75F / 16 * HatMouseEntity.MODEL_SCALE).fireImmune().noSave().noSummon().clientTrackingRange(4).build("hat_mouse"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.CalderaMaskEntity>> CALDERA_MASK = ENTITY_TYPES.register(
+            "caldera_mask", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.CalderaMaskEntity::new, MobCategory.MISC)
+                    .sized(13F/16, 12F/16).fireImmune().noSave().noSummon().clientTrackingRange(4).build("caldera_mask"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.VolcanoMerchantEntity>> VOLCANO_MERCHANT = ENTITY_TYPES.register(
+            "volcano_merchant", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.VolcanoMerchantEntity::new, MobCategory.CREATURE)
+                    .sized(.72F, 19F / 16F).fireImmune().noSummon().clientTrackingRange(8).build("volcano_merchant"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.NorthMarsupial>> NORTH_MARSUPIAL = ENTITY_TYPES.register(
+            "north_marsupial", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.NorthMarsupial::new, MobCategory.MISC)
+                    .sized(.55F, 1.22F).noSave().noSummon().clientTrackingRange(5).build("north_marsupial"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.CalderaMonkeyEntity>> CALDERA_MONKEY = ENTITY_TYPES.register(
+            "caldera_monkey", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.CalderaMonkeyEntity::new, MobCategory.MISC)
+                    .sized(1.25F, 1.5F).fireImmune().noSave().noSummon().clientTrackingRange(6).build("caldera_monkey"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.GiantTurtleEntity>> GINGER_GIANT_TURTLE = ENTITY_TYPES.register(
             "ginger_giant_turtle", () -> EntityType.Builder.<com.stardew.craft.gingerisland.GiantTurtleEntity>of(
                     com.stardew.craft.gingerisland.GiantTurtleEntity::new, MobCategory.MISC)
                     .sized(com.stardew.craft.gingerisland.GiantTurtleEntity.WIDTH, com.stardew.craft.gingerisland.GiantTurtleEntity.HEIGHT)
                     .clientTrackingRange(12).updateInterval(2).build("ginger_giant_turtle"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.SandDuggy>> SAND_DUGGY = ENTITY_TYPES.register(
+            "sand_duggy", () -> EntityType.Builder.<com.stardew.craft.gingerisland.SandDuggy>of(
+                    com.stardew.craft.gingerisland.SandDuggy::new, MobCategory.MISC)
+                    .sized(.6F, 1F).noSave().noSummon().clientTrackingRange(6).build("sand_duggy"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.IslandMermaid>> ISLAND_MERMAID = ENTITY_TYPES.register(
+            "island_mermaid", () -> EntityType.Builder.<com.stardew.craft.gingerisland.IslandMermaid>of(
+                    com.stardew.craft.gingerisland.IslandMermaid::new, MobCategory.MISC)
+                    .sized(1.6F, 2.05F).noSave().noSummon().clientTrackingRange(8).build("island_mermaid"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.GourmandEntity>> GINGER_GOURMAND = ENTITY_TYPES.register(
+            "ginger_gourmand", () -> EntityType.Builder.<com.stardew.craft.gingerisland.GourmandEntity>of(
+                    com.stardew.craft.gingerisland.GourmandEntity::new, MobCategory.MISC)
+                    .sized(2F, 29F / 16).clientTrackingRange(8).updateInterval(2).build("ginger_gourmand"));
 
 	public static final DeferredHolder<EntityType<?>, EntityType<StardewNpcEntity>> STARDEW_NPC = ENTITY_TYPES.register(
 			"stardew_npc",
@@ -446,7 +631,20 @@ public final class ModEntities {
 					.build("stardew_npc")
 	);
 
-	public static final DeferredHolder<EntityType<?>, EntityType<EventActorEntity>> EVENT_ACTOR = ENTITY_TYPES.register(
+    public static final DeferredHolder<EntityType<?>, EntityType<ConcertActorEntity>> CONCERT_ACTOR =
+            ENTITY_TYPES.register("concert_actor", () -> EntityType.Builder.<ConcertActorEntity>of(
+                    ConcertActorEntity::new, MobCategory.MISC).sized(0.6F, 1.8F)
+                    .clientTrackingRange(16).updateInterval(2).build("concert_actor"));
+
+	public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.npc.runtime.OldMariner>> OLD_MARINER =
+            ENTITY_TYPES.register("old_mariner", () -> EntityType.Builder.of(com.stardew.craft.npc.runtime.OldMariner::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).clientTrackingRange(8).noSave().build("old_mariner"));
+
+public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.WalnutRoomQi>> WALNUT_ROOM_QI =
+            ENTITY_TYPES.register("walnut_room_qi", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.WalnutRoomQi::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F).clientTrackingRange(8).noSave().build("walnut_room_qi"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<EventActorEntity>> EVENT_ACTOR = ENTITY_TYPES.register(
 			"event_actor",
 			() -> EntityType.Builder.<EventActorEntity>of(EventActorEntity::new, MobCategory.MISC)
 					.sized(0.6F, 1.8F)
@@ -484,6 +682,11 @@ public final class ModEntities {
 					.updateInterval(20)
 					.build("bookseller")
 	);
+
+	public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.npc.DesertTraderCamel>> DESERT_TRADER_CAMEL =
+            ENTITY_TYPES.register("desert_trader_camel", () -> EntityType.Builder.of(
+                            com.stardew.craft.entity.npc.DesertTraderCamel::new, MobCategory.MISC)
+                    .sized(1.7F, 2.375F).clientTrackingRange(10).noSave().build("desert_trader_camel"));
 
 	public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.npc.CamelMerchantEntity>> CAMEL_MERCHANT = ENTITY_TYPES.register(
 			"camel_merchant",
@@ -580,33 +783,50 @@ public final class ModEntities {
 	@SuppressWarnings("null")
 	public static void onEntityAttributeCreation(EntityAttributeCreationEvent event) {
         event.put(SQUID_KID.get(), com.stardew.craft.entity.monster.MineSquidKidEntity.createAttributes().build());
+        event.put(LEAPER.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
+        event.put(BLUE_SQUID.get(), net.minecraft.world.entity.monster.Monster.createMonsterAttributes().build());
         event.put(SHADOW_SHAMAN.get(), com.stardew.craft.entity.monster.MineShadowShamanEntity.createAttributes().build());
         event.put(SHADOW_BRUTE.get(), com.stardew.craft.entity.monster.MineShadowBruteEntity.createAttributes().build());
+        event.put(SHADOW_SNIPER.get(), com.stardew.craft.entity.monster.MineShadowSniperEntity.createAttributes().build());
         event.put(METAL_HEAD.get(), com.stardew.craft.entity.monster.MineMetalHeadEntity.createAttributes().build());
+        event.put(HOT_HEAD.get(), com.stardew.craft.entity.monster.MineMetalHeadEntity.createAttributes().build());
         event.put(ROCK_GOLEM.get(), com.stardew.craft.entity.monster.MineRockGolemEntity.createAttributes().build());
         event.put(WILDERNESS_GOLEM.get(), com.stardew.craft.entity.monster.MineRockGolemEntity.createAttributes().build());
         event.put(IRIDIUM_GOLEM.get(), com.stardew.craft.entity.monster.MineRockGolemEntity.createAttributes().build());
         event.put(SKELETON.get(), com.stardew.craft.entity.monster.MineSkeletonEntity.createAttributes().build());
+        event.put(SKELETON_MAGE.get(), com.stardew.craft.entity.monster.MineSkeletonEntity.createAttributes().build());
         event.put(GHOST.get(), com.stardew.craft.entity.monster.MineGhostEntity.createAttributes().build());
+        event.put(PUTRID_GHOST.get(), com.stardew.craft.entity.monster.MineGhostEntity.createAttributes().build());
         event.put(CARBON_GHOST.get(), com.stardew.craft.entity.monster.MineGhostEntity.createAttributes().build());
         event.put(DUST_SPIRIT.get(), com.stardew.craft.entity.monster.MineDustSpiritEntity.createAttributes().build());
         event.put(DUGGY.get(), com.stardew.craft.entity.monster.MineDuggyEntity.createAttributes().build());
+        event.put(MAGMA_DUGGY.get(), com.stardew.craft.entity.monster.MineDuggyEntity.createAttributes().build());
         event.put(GRUB.get(), com.stardew.craft.entity.monster.MineGrubEntity.createAttributes().build());
         event.put(FLY.get(), com.stardew.craft.entity.monster.MineFlyEntity.createAttributes().build());
         event.put(SERPENT.get(), com.stardew.craft.entity.monster.MineSerpentEntity.createAttributes().build());
+        event.put(ROYAL_SERPENT.get(), com.stardew.craft.entity.monster.MineSerpentEntity.createAttributes().build());
         event.put(PEPPER_REX.get(), com.stardew.craft.entity.monster.MinePepperRexEntity.createAttributes().build());
         event.put(MUMMY.get(), com.stardew.craft.entity.monster.MineMummyEntity.createAttributes().build());
         event.put(BIG_SLIME.get(), com.stardew.craft.entity.monster.MineBigSlimeEntity.createAttributes().build());
         event.put(ARMORED_BUG.get(), com.stardew.craft.entity.monster.MineBugEntity.createAttributes().build());
         event.put(BUG.get(), com.stardew.craft.entity.monster.MineBugEntity.createAttributes().build());
         event.put(LAVA_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
+        event.put(FALSE_MAGMA_CAP.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
+        event.put(STICK_BUG.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
         event.put(IRIDIUM_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
         event.put(ROCK_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
+        event.put(MAGMA_SPRITE.get(), com.stardew.craft.entity.monster.MagmaSpriteEntity.createAttributes().build());
+        event.put(MAGMA_SPARKER.get(), com.stardew.craft.entity.monster.MagmaSpriteEntity.createAttributes().build());
+        event.put(LAVA_LURK.get(), com.stardew.craft.entity.monster.LavaLurkEntity.createAttributes().build());
+        event.put(SPIKER.get(), com.stardew.craft.entity.monster.SpikerEntity.createAttributes().build());
+        event.put(DWARVISH_SENTRY.get(), com.stardew.craft.entity.monster.DwarvishSentryEntity.createAttributes().build());
         event.put(BAT.get(), com.stardew.craft.entity.monster.MineBatEntity.createAttributes().build());
         event.put(FROST_BAT.get(), com.stardew.craft.entity.monster.MineBatEntity.createAttributes().build());
         event.put(LAVA_BAT.get(), com.stardew.craft.entity.monster.MineBatEntity.createAttributes().build());
         event.put(IRIDIUM_BAT.get(), com.stardew.craft.entity.monster.MineBatEntity.createAttributes().build());
+        event.put(HAUNTED_SKULL.get(), com.stardew.craft.entity.monster.HauntedSkullEntity.createAttributes().build());
         event.put(GREEN_SLIME.get(), com.stardew.craft.entity.monster.GreenSlimeEntity.createAttributes().build());
+        event.put(TIGER_SLIME.get(), com.stardew.craft.entity.monster.GreenSlimeEntity.createAttributes().build());
         event.put(FROST_JELLY.get(), com.stardew.craft.entity.monster.GreenSlimeEntity.createAttributes().build());
         event.put(SLUDGE.get(), com.stardew.craft.entity.monster.GreenSlimeEntity.createAttributes().build());
 		event.put(DUCK.get(), BaseCoopAnimalEntity.createAttributes().build());
@@ -623,10 +843,15 @@ public final class ModEntities {
 		event.put(SHEEP.get(), BaseCoopAnimalEntity.createAttributes().build());
 		event.put(PIG.get(), BaseCoopAnimalEntity.createAttributes().build());
 		event.put(STARDEW_NPC.get(), StardewNpcEntity.createAttributes().build());
-		event.put(EVENT_ACTOR.get(), EventActorEntity.createAttributes().build());
+		event.put(VOLCANO_MERCHANT.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(OLD_MARINER.get(), EventActorEntity.createAttributes().build());
+		event.put(WALNUT_ROOM_QI.get(), EventActorEntity.createAttributes().build());
+        event.put(EVENT_ACTOR.get(), EventActorEntity.createAttributes().build());
+        event.put(CONCERT_ACTOR.get(), EventActorEntity.createAttributes().build());
 		event.put(EVENT_PLAYER_ACTOR.get(), EventPlayerActorEntity.createAttributes().build());
 		event.put(JUNIMO.get(), JunimoEntity.createAttributes().build());
 		event.put(BOOKSELLER.get(), com.stardew.craft.entity.npc.BooksellerEntity.createAttributes().build());
+		event.put(DESERT_TRADER_CAMEL.get(), net.minecraft.world.entity.animal.camel.Camel.createAttributes().build());
 		event.put(CAMEL_MERCHANT.get(), com.stardew.craft.entity.npc.CamelMerchantEntity.createAttributes().build());
 		event.put(TRAVELING_CART.get(), com.stardew.craft.entity.npc.TravelingCartEntity.createAttributes().build());
 		event.put(CROW.get(), com.stardew.craft.entity.passive.CrowEntity.createAttributes().build());

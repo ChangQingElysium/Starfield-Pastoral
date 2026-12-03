@@ -61,6 +61,15 @@ public final class ShopPendingPickupData extends SavedData {
         return claimed;
     }
 
+    public void removeCalicoEggs() {
+        for (var items : pendingByPlayer.values()) {
+            if (com.stardew.craft.festival.desert.CalicoEggs.remove(items) > 0) {
+                items.removeIf(ItemStack::isEmpty);
+                setDirty();
+            }
+        }
+    }
+
     public List<ItemStack> takeAll(UUID playerId) {
         List<ItemStack> pending = pendingByPlayer.remove(playerId);
         if (pending == null || pending.isEmpty()) return List.of();

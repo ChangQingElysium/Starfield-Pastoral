@@ -14,6 +14,32 @@ import static org.junit.jupiter.api.Assertions.*;
 class TownDoorIrisContractTest {
     private ClassLoader previousLoader;
 
+    @Test void immediateStateRestoresBothShippedIrisVersions() throws Exception {
+        checkImmediateState(net.irisshaders.iris.vertices.ImmediateState.class, 5);
+        var jar = java.nio.file.Path.of(System.getProperty("stardewcraft.test.fabricIrisJar"));
+        // Do not put two Iris mods on the Mixin classpath. This small state holder
+        // only depends on the JDK and can be checked in its own binary classloader.
+        try (var loader = new java.net.URLClassLoader(new java.net.URL[]{jar.toUri().toURL()},
+                ClassLoader.getPlatformClassLoader())) {
+            checkImmediateState(Class.forName("net.irisshaders.iris.vertices.ImmediateState", true, loader), 4);
+        }
+    }
+
+    private static void checkImmediateState(Class<?> type, int fieldCount) throws Exception {
+        var fields = TownDoorRenderSnapshot.irisImmediateFields(type);
+        assertEquals(fieldCount, fields.length);
+        var original = TownDoorRenderSnapshot.capture(null, fields);
+        try {
+            for (var field : fields) field.setBoolean(null, true);
+            var outer = TownDoorRenderSnapshot.capture(null, fields);
+            for (var field : fields) field.setBoolean(null, false);
+            outer.restore();
+            for (var field : fields) assertTrue(field.getBoolean(null), field.getName());
+        } finally {
+            original.restore();
+        }
+    }
+
     @Test void sodiumVisibilitySnapshotsOwnTheRegionArrays() throws Exception {
         var source = new net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList(null);
         String[] names = {"sectionsWithGeometry", "sectionsWithSprites", "sectionsWithEntities"};

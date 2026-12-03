@@ -1,0 +1,381 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "reel_right": "stardewcraft:block/cinema/marquee/reel_right",
+    "lamp_3": "stardewcraft:block/cinema/marquee/lamp_3"
+  },
+  "elements": [
+    {
+      "name": "Mount Right reel",
+      "from": [
+        11,
+        -8,
+        11
+      ],
+      "to": [
+        17,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.3125,
+            4.5,
+            5.5,
+            5.03125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5.53125,
+            4.5,
+            5.6875,
+            5.03125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.71875,
+            4.5,
+            5.90625,
+            5.03125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.9375,
+            4.5,
+            6.09375,
+            5.03125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.125,
+            4.5,
+            6.3125,
+            4.65625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.34375,
+            4.5,
+            6.53125,
+            4.65625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Flange Right reel north 12",
+      "from": [
+        8,
+        -6,
+        5
+      ],
+      "to": [
+        20,
+        30,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            0,
+            6.0,
+            9
+          ],
+          "texture": "#reel_right"
+        }
+      }
+    },
+    {
+      "name": "Flange Right reel south 12",
+      "from": [
+        8,
+        -6,
+        11
+      ],
+      "to": [
+        20,
+        30,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.78125,
+            4.5,
+            8.15625,
+            5.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Flange Right reel north 24",
+      "from": [
+        -4,
+        -6,
+        5
+      ],
+      "to": [
+        8,
+        30,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            0,
+            9.0,
+            9
+          ],
+          "texture": "#reel_right"
+        }
+      }
+    },
+    {
+      "name": "Flange Right reel south 24",
+      "from": [
+        -4,
+        -6,
+        11
+      ],
+      "to": [
+        8,
+        30,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.59375,
+            4.5,
+            8.96875,
+            5.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel socket Right reel 2",
+      "from": [
+        3,
+        1,
+        3
+      ],
+      "to": [
+        7,
+        5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0625,
+            5.65625,
+            5.1875,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5.21875,
+            5.65625,
+            5.28125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.3125,
+            5.65625,
+            5.375,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            5.40625,
+            5.65625,
+            5.53125,
+            5.71875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5.5625,
+            5.65625,
+            5.6875,
+            5.71875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel lamp Right reel 2",
+      "from": [
+        4,
+        2,
+        2
+      ],
+      "to": [
+        7,
+        5,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            5,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "Spindle Right reel",
+      "from": [
+        10,
+        8,
+        3
+      ],
+      "to": [
+        18,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.375,
+            5.65625,
+            7.625,
+            5.90625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            7.65625,
+            5.65625,
+            7.71875,
+            5.90625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.75,
+            5.65625,
+            7.8125,
+            5.90625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.84375,
+            5.65625,
+            8.09375,
+            5.71875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.125,
+            5.65625,
+            8.375,
+            5.71875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

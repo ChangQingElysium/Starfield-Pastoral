@@ -1,0 +1,301 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "statue": "stardewcraft:block/festival/calico_statue",
+    "particle": "stardewcraft:block/festival/calico_statue_particle"
+  },
+  "elements": [
+    {
+      "name": "腰背",
+      "from": [
+        5.5,
+        0,
+        8
+      ],
+      "to": [
+        10.5,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#statue",
+          "uv": [
+            2.0,
+            3.375,
+            2.625,
+            4.625
+          ]
+        },
+        "east": {
+          "texture": "#statue",
+          "uv": [
+            2.75,
+            3.375,
+            3.375,
+            4.625
+          ]
+        },
+        "south": {
+          "texture": "#statue",
+          "uv": [
+            3.5,
+            3.375,
+            4.125,
+            4.625
+          ]
+        },
+        "west": {
+          "texture": "#statue",
+          "uv": [
+            4.25,
+            3.375,
+            4.875,
+            4.625
+          ]
+        },
+        "up": {
+          "texture": "#statue",
+          "uv": [
+            5.0,
+            3.375,
+            5.625,
+            4.0
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          8,
+          0,
+          10
+        ]
+      }
+    },
+    {
+      "name": "胸肩",
+      "from": [
+        4.5,
+        9,
+        5
+      ],
+      "to": [
+        11.5,
+        15,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#statue",
+          "uv": [
+            5.75,
+            3.375,
+            6.625,
+            4.125
+          ]
+        },
+        "east": {
+          "texture": "#statue",
+          "uv": [
+            6.75,
+            3.375,
+            7.5,
+            4.125
+          ]
+        },
+        "south": {
+          "texture": "#statue",
+          "uv": [
+            7.625,
+            3.375,
+            8.5,
+            4.125
+          ]
+        },
+        "west": {
+          "texture": "#statue",
+          "uv": [
+            8.625,
+            3.375,
+            9.375,
+            4.125
+          ]
+        },
+        "up": {
+          "texture": "#statue",
+          "uv": [
+            9.5,
+            3.375,
+            10.375,
+            4.125
+          ]
+        },
+        "down": {
+          "texture": "#statue",
+          "uv": [
+            10.5,
+            3.375,
+            11.375,
+            4.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "颈",
+      "from": [
+        6,
+        15,
+        5
+      ],
+      "to": [
+        10,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#statue",
+          "uv": [
+            11.5,
+            3.625,
+            12.0,
+            3.75
+          ]
+        },
+        "east": {
+          "texture": "#statue",
+          "uv": [
+            12.125,
+            3.625,
+            12.625,
+            3.75
+          ]
+        },
+        "south": {
+          "texture": "#statue",
+          "uv": [
+            12.75,
+            3.625,
+            13.25,
+            3.75
+          ]
+        },
+        "west": {
+          "texture": "#statue",
+          "uv": [
+            13.375,
+            3.625,
+            13.875,
+            3.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "左直前腿",
+      "from": [
+        5,
+        0,
+        4.5
+      ],
+      "to": [
+        7,
+        9,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#statue",
+          "uv": [
+            14.0,
+            3.375,
+            14.25,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#statue",
+          "uv": [
+            14.375,
+            3.375,
+            14.75,
+            4.5
+          ]
+        },
+        "south": {
+          "texture": "#statue",
+          "uv": [
+            14.875,
+            3.375,
+            15.125,
+            4.5
+          ]
+        },
+        "west": {
+          "texture": "#statue",
+          "uv": [
+            15.25,
+            3.375,
+            15.625,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "右直前腿",
+      "from": [
+        9,
+        0,
+        4.5
+      ],
+      "to": [
+        11,
+        9,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#statue",
+          "uv": [
+            5.5,
+            5.375,
+            5.75,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#statue",
+          "uv": [
+            5.875,
+            5.375,
+            6.25,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#statue",
+          "uv": [
+            6.375,
+            5.375,
+            6.625,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#statue",
+          "uv": [
+            6.75,
+            5.375,
+            7.125,
+            6.5
+          ]
+        }
+      }
+    }
+  ]
+}

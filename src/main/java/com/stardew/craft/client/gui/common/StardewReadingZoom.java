@@ -33,6 +33,7 @@ public final class StardewReadingZoom {
         // Keep the preference controls visible while changing zoom; the HUD editor
         // already previews each element with its final configured scale.
         return screen != null && screen.getClass().getName().startsWith("com.stardew.craft.")
+                && !(screen instanceof com.stardew.craft.npc.runtime.FamilyNightWindow.Client.BlackScreen)
                 && !(screen instanceof ReadingTextSettingsScreen)
                 && !(screen instanceof StardewHudLayoutEditorScreen)
                 && StardewFonts.readingScale() != 1.0F;

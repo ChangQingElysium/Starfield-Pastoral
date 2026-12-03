@@ -34,6 +34,8 @@ public record OpenNpcDialogueScreenPayload(
         List<String> answeredDialogueIds
 ) implements CustomPacketPayload {
     public static final String DIRECT_DIALOGUE_PREFIX = "__direct_dialogue::";
+    private static final java.util.regex.Pattern FIRST_PAGE_EMOTION =
+            java.util.regex.Pattern.compile("^[^#]*?\\$(?:[hsula](?![A-Za-z])|[0-9]+)");
     /** Event 191393: community center opening (Game1.isLocationAccessible CommunityCenter/JojaMart). */
     public static final String CC_OPEN_EVENT_ID = "191393";
     /** Marker in {@link #answeredDialogueIds()}: this player has seen {@link #CC_OPEN_EVENT_ID}. */
@@ -120,9 +122,22 @@ public record OpenNpcDialogueScreenPayload(
         }
 
         String trueKey = rawKey.substring(i);
-        String displayText = resolveClientTextSource(trueKey);
+        var household = com.stardew.craft.npc.data.HouseholdDialogueLine.parse(trueKey);
+        String displayText = household == null ? resolveClientTextSource(trueKey) : household.speakerText(rawTranslation(household.key()));
+        String giftKey = "stardewcraft.npc." + payload.npcId() + ".acceptgift_(o)";
+        if (trueKey.startsWith(giftKey)) {
+            String token = trueKey.substring(giftKey.length());
+            displayText = displayText.replace("[" + token + "]", "").stripTrailing();
+        }
 
-        String finalDisplayText = prefixBuilder.toString() + displayText;
+        // A gift supplies a default portrait for the first page. The localized
+        // script can explicitly choose another one, e.g. Caroline's birthday $a.
+        String prefix = prefixBuilder.toString();
+        if ((prefix.equals("$h") || prefix.equals("$s"))
+                && (payload.garbleDwarvish() || FIRST_PAGE_EMOTION.matcher(displayText).find())) {
+            prefix = "";
+        }
+        String finalDisplayText = prefix + displayText;
         finalDisplayText = resolvePreviouslyAnsweredQuestion(
                 finalDisplayText, payload.npcId(), payload.answeredDialogueIds());
 
@@ -138,7 +153,13 @@ public record OpenNpcDialogueScreenPayload(
         }
 
         com.stardew.craft.client.gui.common.StardewNpcDialogueScreen screen = new com.stardew.craft.client.gui.common.StardewNpcDialogueScreen(
-            payload.npcId(), finalDisplayText, payload.friendshipPoints());
+            payload.npcId(), finalDisplayText, payload.friendshipPoints(), household);
+
+        if ("stardewcraft.marriage.accept".equals(payload.translateKey())
+                || "stardewcraft.marriage.krobus_accept".equals(payload.translateKey())) {
+            com.stardew.craft.client.sound.StardewMusicManager.stopForCutsceneSilence();
+            screen.withAfterClose(com.stardew.craft.client.sound.StardewMusicManager::releaseCutsceneOverride);
+        }
 
         // If afterCloseItemId is set, trigger hold-up animation + HUD on dialogue close
         String afterItemId = payload.afterCloseItemId();
@@ -201,7 +222,9 @@ public record OpenNpcDialogueScreenPayload(
                 + "."
                 + redirect.toLowerCase(Locale.ROOT);
         String redirectedText = rawTranslation(translationKey);
-        return redirectedText.equals(translationKey) ? beforeQuestion : redirectedText;
+        if (redirectedText.equals(translationKey)) return beforeQuestion;
+        // Dialogue.parseDialogueString keeps the preceding lines and substitutes the question.
+        return beforeQuestion.isBlank() ? redirectedText : beforeQuestion + "#$b#" + redirectedText;
     }
 
     /**
@@ -279,10 +302,18 @@ public record OpenNpcDialogueScreenPayload(
                 ? "player" : fallbackPlayerName;
         String playerName = com.stardew.craft.client.ClientPlayerDataCache.getPlayerDisplayName(fallback);
         boolean male = com.stardew.craft.client.ClientPlayerDataCache.isPlayerMale();
+        return resolvePlayerDialogueText(text, playerName, male, answeredDialogueIds);
+    }
+
+    public static String resolvePlayerDialogueText(String text, String playerName, boolean male, List<String> answeredDialogueIds) {
         String resolved = text == null ? "" : text.replace("@", playerName);
         resolved = resolveInlineGenderTokens(resolved, male);
         resolved = resolveGenderSplit(resolved, male);
         resolved = resolveDialogueCommands(resolved, answeredDialogueIds);
+        if (hasToken(resolved, "book")) {
+            String genre = answeredDialogueIds.contains("958699") ? "mystery" : answeredDialogueIds.contains("958700") ? "romance" : "default";
+            resolved = replaceToken(resolved, "book", rawTranslation("event.elliott.book." + genre));
+        }
         return resolvePercentTokens(resolved, playerName);
     }
 
@@ -342,6 +373,18 @@ public record OpenNpcDialogueScreenPayload(
             if (!qSafe.isEmpty()) {
                 text = text + qSafe;
             }
+        }
+
+        while (text.startsWith("$p ") && text.contains("|$p ")) {
+            int headerEnd = text.indexOf('#');
+            int separator = text.indexOf('|');
+            if (headerEnd < 3 || separator < headerEnd) break;
+            String[] ids = text.substring(3, headerEnd).trim().split("[,\\s]+");
+            if (java.util.Arrays.stream(ids).anyMatch(answeredDialogueIds::contains)) {
+                text = text.substring(headerEnd + 1, separator);
+                break;
+            }
+            text = text.substring(separator + 1);
         }
 
         // Handle $y (quick inline question) — uses ' delimiters, not #
@@ -439,7 +482,8 @@ public record OpenNpcDialogueScreenPayload(
                 boolean win = rng.nextFloat() < chance;
                 if (win) {
                     if (i < segments.length) { output.add(segments[i]); i++; }
-                    // skip lose segment (unless it's another chained $c)
+                    // The original "$c chance#win#$e#lose" skips the separator and the losing line.
+                    if (i < segments.length && segments[i].trim().equals("$e")) i++;
                     if (i < segments.length && !segments[i].trim().startsWith("$c ")) i++;
                 } else {
                     if (i < segments.length) i++; // skip win segment
@@ -631,12 +675,11 @@ public record OpenNpcDialogueScreenPayload(
 
         // %firstnameletter → first half of player name (SDV parity)
         if (hasToken(text, "firstnameletter")) {
-            String half = playerName.length() > 1
-                ? playerName.substring(0, playerName.length() / 2) : playerName;
+            String half = playerName.substring(0, playerName.length() / 2);
             text = replaceToken(text, "firstnameletter", half);
         }
 
-        // %season → derive from MC client level dayTime
+        // %season uses the synchronized Stardew calendar and the active language.
         if (hasToken(text, "season")) {
             text = replaceToken(text, "season", getClientSeason());
         }
@@ -671,7 +714,7 @@ public record OpenNpcDialogueScreenPayload(
         if (hasToken(text, "band")) {
             text = replaceToken(text, "band", rawTranslation("stardewcraft.dialogue.band_default"));
         }
-        text = replaceToken(text, "book", "Blue Tower");
+        if (hasToken(text, "book")) text = replaceToken(text, "book", rawTranslation("event.elliott.book.default"));
 
         // Behaviour / event tokens → strip (no visible text)
         text = replaceToken(text, "noturn", "");
@@ -716,6 +759,11 @@ public record OpenNpcDialogueScreenPayload(
     /** Resolve either a serialized Component or a normal translation key on the client. */
     public static String resolveClientTextSource(String source) {
         if (source == null || source.isBlank()) return "";
+        var part = com.stardew.craft.npc.data.NpcDialoguePart.parse(source);
+        if (part != null) {
+            String key = part.translationKey();
+            return part.localizedText(key.startsWith("{") ? resolveClientTextSource(key) : rawTranslation(key));
+        }
         if (isDirectText(source)) {
             return rawTranslation(source);
         }
@@ -735,12 +783,9 @@ public record OpenNpcDialogueScreenPayload(
     }
 
     private static String getClientSeason() {
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.level == null) return "Spring";
-        long days = mc.level.getDayTime() / 24000;
-        return switch ((int) ((days / 28) % 4)) {
-            case 1 -> "Summer"; case 2 -> "Fall"; case 3 -> "Winter"; default -> "Spring";
-        };
+        String season = com.stardew.craft.client.hud.StardewTimeHud.getClientTimeCache()
+                .getSeasonName().toLowerCase(java.util.Locale.ROOT);
+        return Component.translatable("stardewcraft.season." + season).getString();
     }
 
     private static String getClientTime() {

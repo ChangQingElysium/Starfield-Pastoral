@@ -417,7 +417,8 @@ public final class NpcDataManager {
                         continue;
                     }
                     JsonObject object = point.getValue().getAsJsonObject();
-                    if (!object.has("x")
+                    // Instance-local points acquire world coordinates from their schedule owner.
+                    if (object.has("relative_to") || !object.has("x")
                             || !object.has("y")
                             || !object.has("z")) {
                         continue;

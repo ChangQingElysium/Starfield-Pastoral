@@ -4,7 +4,7 @@
   "credit": "Made with Blockbench",
   "textures": {
     "6": "stardewcraft:block/utility/quality_sprinkler",
-    "particle": "stardewcraft:block/utility/quality_sprinkler"
+    "particle": "stardewcraft:block/utility/quality_sprinkler_particle"
   },
   "elements": [
     {

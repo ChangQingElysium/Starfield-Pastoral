@@ -2,6 +2,16 @@
   "location": "IslandWest",
   "fish": [
     {
+      "id": "snake_skull",
+      "item": "stardewcraft:snake_skull",
+      "precedence": -10,
+      "chance": 0.1,
+      "difficulty": 0,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "condition": "PLAYER_HAS_MAIL Current islandNorthCaveOpened"
+    },
+    {
       "id": "octopus",
       "precedence": 0,
       "item": "stardewcraft:octopus",
@@ -25,10 +35,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "summer"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "super_cucumber",
@@ -54,11 +61,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "summer",
-        "winter"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "tuna",
@@ -84,11 +87,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "summer",
-        "winter"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "pufferfish",
@@ -114,10 +113,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "summer"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "flounder",
@@ -143,11 +139,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "spring",
-        "summer"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "tilapia",
@@ -173,11 +165,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Freshwater",
-      "seasons": [
-        "summer",
-        "fall"
-      ]
+      "fishAreaId": "Freshwater"
     },
     {
       "id": "midnight_carp",
@@ -203,11 +191,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Freshwater",
-      "seasons": [
-        "fall",
-        "winter"
-      ]
+      "fishAreaId": "Freshwater"
     },
     {
       "id": "river_jelly",
@@ -287,13 +271,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Ocean",
-      "seasons": [
-        "spring",
-        "summer",
-        "fall",
-        "winter"
-      ]
+      "fishAreaId": "Ocean"
     },
     {
       "id": "blue_discus",
@@ -319,13 +297,7 @@
         "#stardewcraft:is_ginger_island_ocean",
         "#stardewcraft:is_ginger_island_river"
       ],
-      "fishAreaId": "Freshwater",
-      "seasons": [
-        "spring",
-        "summer",
-        "fall",
-        "winter"
-      ]
+      "fishAreaId": "Freshwater"
     }
   ]
 }

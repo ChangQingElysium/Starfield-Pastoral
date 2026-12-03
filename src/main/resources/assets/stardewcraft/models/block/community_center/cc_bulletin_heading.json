@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "0": "stardewcraft:block/community_center/cc_bulletin_board",
+    "particle": "stardewcraft:block/community_center/cc_bulletin_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        -9,
+        14,
+        12
+      ],
+      "to": [
+        25,
+        22,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.125,
+            3.875,
+            2.25,
+            4.375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            5.125,
+            3.875,
+            4.9375,
+            4.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            3.875,
+            2.375,
+            4.375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.8125,
+            3.875,
+            4.625,
+            4.375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            7.375,
+            3.875,
+            5.25,
+            4.0625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9.625,
+            3.875,
+            7.5,
+            4.0625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

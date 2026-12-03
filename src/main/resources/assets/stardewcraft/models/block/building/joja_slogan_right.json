@@ -1,0 +1,40 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    128,
+    128
+  ],
+  "textures": {
+    "0": "stardewcraft:block/building/joja_slogan",
+    "particle": "stardewcraft:block/building/joja_slogan_particle"
+  },
+  "elements": [
+    {
+      "name": "墙面印字右半",
+      "from": [
+        -16,
+        0,
+        15.8
+      ],
+      "to": [
+        32,
+        8,
+        15.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            0,
+            12,
+            1
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout"
+}

@@ -10,8 +10,11 @@ import com.stardew.craft.client.farm.FarmJoinClientState;
 import com.stardew.craft.client.farm.FarmLayoutClientCatalog;
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.network.payload.FarmJoinListRequestPayload;
+import com.stardew.craft.item.cosmetic.StartingClothing;
+import com.stardew.craft.item.cosmetic.StardewCosmeticSlot;
 import com.stardew.craft.network.payload.PlayerProfileSubmitPayload;
 import com.stardew.craft.sound.ModSounds;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -23,6 +26,7 @@ import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -38,12 +42,15 @@ import java.util.function.BooleanSupplier;
 @SuppressWarnings("null")
 public class FarmSelectionScreen extends Screen {
     protected final FarmSetupDraft draft;
+    private java.util.UUID wizardVisit;
+    private String wizardSkin = "";
     private final boolean profileOnly;
     private final List<StardewFarmSelectionOptions.Option> options;
     private final Map<AbstractWidget, Integer> content = new IdentityHashMap<>();
     private final List<AbstractWidget> footer = new ArrayList<>();
     private final List<TextLine> text = new ArrayList<>();
     private final List<Paper> papers = new ArrayList<>();
+    private final List<OutfitIcon> outfitIcons = new ArrayList<>();
     private final Map<String, EditBox> fields = new HashMap<>();
     private final Random random = new Random();
     private FarmSetupLayout layout;
@@ -61,10 +68,24 @@ public class FarmSelectionScreen extends Screen {
 
     FarmSelectionScreen(boolean profileOnly, List<StardewFarmLayoutPreview> layouts,
                         List<StardewFarmSelectionOptions.Option> options) {
-        super(profileOnly ? Component.translatable("gui.stardewcraft.player_profile.legacy_title") : tr("title"));
+        this(profileOnly, layouts, options, profileOnly ? Component.translatable("gui.stardewcraft.player_profile.legacy_title") : tr("title"));
+    }
+
+    private FarmSelectionScreen(boolean profileOnly, List<StardewFarmLayoutPreview> layouts,
+                                List<StardewFarmSelectionOptions.Option> options, Component title) {
+        super(title);
         this.profileOnly = profileOnly;
         this.options = List.copyOf(options);
         draft = new FarmSetupDraft(layouts, options);
+    }
+
+    public FarmSelectionScreen(java.util.UUID wizardVisit) {
+        this(true, List.of(), List.of(), Component.translatable("block.stardewcraft.wizard_illusion_shrine"));
+        this.wizardVisit = wizardVisit;
+        draft.preferredName = com.stardew.craft.client.ClientPlayerDataCache.getPreferredName();
+        draft.favoriteThing = com.stardew.craft.client.ClientPlayerDataCache.getFavoriteThing();
+        draft.male = com.stardew.craft.client.ClientPlayerDataCache.isPlayerMale();
+        wizardSkin = com.stardew.craft.client.WizardPlayerSkins.selected(Minecraft.getInstance().player.getUUID());
     }
 
     private static List<StardewFarmLayoutPreview> clientLayouts() {
@@ -93,7 +114,7 @@ public class FarmSelectionScreen extends Screen {
 
     private void buildForm() {
         clearWidgets();
-        content.clear(); footer.clear(); text.clear(); fields.clear(); papers.clear();
+        content.clear(); footer.clear(); text.clear(); fields.clear(); papers.clear(); outfitIcons.clear();
         layout = FarmSetupLayout.fit(width, height, profileOnly);
         Component createLabel = profileOnly ? Component.translatable("gui.stardewcraft.player_profile.confirm") : tr("create");
         Component joinLabel = Component.translatable("gui.stardewcraft.farm_selection.join_farm");
@@ -201,7 +222,7 @@ public class FarmSelectionScreen extends Screen {
         buildForm();
         // Keep keyboard navigation on the pager after its widgets are rebuilt.
         SetupButton fallback = null;
-        for (var widget : content.keySet()) if (widget instanceof SetupButton button && button.style.equals("pager") && button.active) {
+        for (var widget : content.keySet()) if (widget instanceof SetupButton button && button.style.equals("pager") && button.clothingSlot == null && button.active) {
             fallback = button;
             if (button.icon.equals(delta < 0 ? "arrow_left" : "arrow_right")) {
                 setFocused(button); reveal(button); return;
@@ -227,7 +248,8 @@ public class FarmSelectionScreen extends Screen {
     private int profile(int x, int y, int w) {
         y = heading(tr("profile"), x + 4, y + 4, w - 34);
         x += 4; w -= 8;
-        if (profileOnly) y = paragraph(Component.translatable("gui.stardewcraft.player_profile.legacy_intro"), x, y, w, FarmSetupArt.MUTED) + 6;
+        if (wizardVisit != null) y = skinPicker(x, y, w);
+        else if (profileOnly) y = paragraph(Component.translatable("gui.stardewcraft.player_profile.legacy_intro"), x, y, w, FarmSetupArt.MUTED) + 6;
         y = field("name", tr("name"), x, y, w, 48, draft.preferredName, value -> draft.preferredName = value);
         y = field("favorite", tr("favorite"), x, y, w, 64, draft.favoriteThing, value -> draft.favoriteThing = value);
         y = paragraph(tr("gender"), x, y, w, FarmSetupArt.INK) + 3;
@@ -243,7 +265,75 @@ public class FarmSelectionScreen extends Screen {
             button.radio = true;
             addContent(button);
         }
-        return paragraph(tr("profile_hint"), x, y + genderHeight + 8, w, FarmSetupArt.MUTED);
+        y += genderHeight + 8;
+        if (!profileOnly) {
+            y = clothingChoice(StardewCosmeticSlot.SHIRT, x, y, w);
+            y = clothingChoice(StardewCosmeticSlot.PANTS, x, y, w);
+        }
+        return paragraph(tr("profile_hint"), x, y, w, FarmSetupArt.MUTED);
+    }
+
+    private int skinPicker(int x, int y, int w) {
+        var player = minecraft.player;
+        var preview = new net.minecraft.client.gui.components.PlayerSkinWidget(w - 64, 62,
+                minecraft.getEntityModels(), () -> com.stardew.craft.client.WizardPlayerSkins.resolve(wizardSkin,
+                        minecraft.getSkinManager().getInsecureSkin(player.getGameProfile())));
+        preview.setPosition(x + 32, y);
+        addContent(preview);
+        var skins = com.stardew.craft.player.WizardSkinSelection.OPTIONS;
+        for (int step : new int[]{-1, 1}) {
+            var button = new SetupButton(step < 0 ? x : x+w-26, y+20, 26, 24, Component.literal(step < 0 ? "‹" : "›"), () -> {
+                wizardSkin = skins.get(Math.floorMod(skins.indexOf(wizardSkin) + step, skins.size()));
+                buildForm();
+            }, () -> false);
+            addContent(button);
+        }
+        Component label = wizardSkin.isEmpty() ? Component.translatable("stardewcraft.wizard_shrine.account")
+                : Component.literal(Character.toUpperCase(wizardSkin.charAt(0)) + wizardSkin.substring(1));
+        return paragraph(Component.translatable("stardewcraft.wizard_shrine.skin").append("  ").append(label), x, y + 64, w, FarmSetupArt.INK) + 6;
+    }
+
+    com.stardew.craft.network.payload.FarmJoinRequestPayload joinRequest(java.util.UUID owner) {
+        return new com.stardew.craft.network.payload.FarmJoinRequestPayload(owner, draft.shirtId, draft.pantsId);
+    }
+
+    private int clothingChoice(StardewCosmeticSlot slot, int x, int y, int w) {
+        var choices = StartingClothing.choices(slot);
+        if (choices.isEmpty()) return y;
+        boolean shirt = slot == StardewCosmeticSlot.SHIRT;
+        String selected = shirt ? draft.shirtId : draft.pantsId;
+        int index = 0;
+        for (int i = 0; i < choices.size(); i++) {
+            if (choices.get(i).qualifiedId().equals(selected)) { index = i; break; }
+        }
+        y = paragraph(Component.translatable(slot.typeKey()), x, y, w, FarmSetupArt.INK) + 2;
+        var garment = choices.get(index);
+        var label = garment.getDescription();
+        int labelWidth = Math.max(1, w - 84);
+        int labelHeight = font.split(label, labelWidth).size() * (lineHeight() + 2);
+        int h = Math.max(22, labelHeight + 6);
+        outfitIcons.add(new OutfitIcon(x + 32, y + (h - 16) / 2, garment.getDefaultInstance()));
+        paragraph(label, x + 52, y + (h - labelHeight) / 2, labelWidth, FarmSetupArt.INK);
+        for (int step : new int[]{-1, 1}) {
+            String nextId = choices.get(Math.floorMod(index + step, choices.size())).qualifiedId();
+            boolean left = step < 0;
+            var button = new SetupButton(left ? x : x + w - 26, y, 26, h, tr(left ? "previous" : "next"), () -> {
+                if (shirt) draft.shirtId = nextId; else draft.pantsId = nextId;
+                buildForm();
+                for (var widget : content.keySet()) {
+                    if (widget instanceof SetupButton arrow && arrow.clothingSlot == slot
+                            && arrow.icon.equals(left ? "arrow_left" : "arrow_right")) {
+                        setFocused(arrow); reveal(arrow); break;
+                    }
+                }
+            }, () -> false);
+            button.style = "pager";
+            button.icon = left ? "arrow_left" : "arrow_right";
+            button.clothingSlot = slot;
+            button.active = choices.size() > 1;
+            addContent(button);
+        }
+        return y + h + 5;
     }
 
     private int pets(int x, int y, int w) {
@@ -380,7 +470,10 @@ public class FarmSelectionScreen extends Screen {
             return;
         }
         submitted = true;
-        if (profileOnly) {
+        if (wizardVisit != null) {
+            PacketDistributor.sendToServer(new com.stardew.craft.network.payload.WizardShrineWindow.Apply(wizardVisit,
+                    draft.preferredName.trim(), draft.favoriteThing.trim(), draft.male, wizardSkin));
+        } else if (profileOnly) {
             PacketDistributor.sendToServer(new PlayerProfileSubmitPayload(draft.preferredName.trim(), draft.favoriteThing.trim(), draft.male));
         } else {
             var payload = draft.payload();
@@ -479,6 +572,10 @@ public class FarmSelectionScreen extends Screen {
                 FarmSetupArt.sprite(g, "fold", paper.x() + paper.w() - 16, yy, 16, 16);
             }
         }
+        for (var icon : outfitIcons) {
+            int y = icon.y() - scroll;
+            if (y + 16 > layout.bodyTop() && y < layout.bodyBottom()) g.renderItem(icon.stack(), icon.x(), y);
+        }
         for (var line : text) if (line.y() - scroll >= layout.bodyTop() && line.y() - scroll + lineHeight() <= layout.bodyBottom())
             g.drawString(font, line.text(), line.x(), line.y() - scroll, line.color(), false);
         for (var widget : children()) if (widget instanceof AbstractWidget control && content.containsKey(control)
@@ -517,6 +614,7 @@ public class FarmSelectionScreen extends Screen {
         private final BooleanSupplier chosen;
         private boolean check, radio;
         private String style = "tab", icon;
+        private StardewCosmeticSlot clothingSlot;
         private StardewFarmLayoutPreview farm;
         private ResourceLocation petIcon;
         private SetupButton(int x, int y, int w, int h, Component label, Runnable action, BooleanSupplier chosen) {
@@ -589,5 +687,6 @@ public class FarmSelectionScreen extends Screen {
     }
 
     private record Paper(int x, int y, int w, int h, int artY) { }
+    private record OutfitIcon(int x, int y, ItemStack stack) { }
     private record TextLine(int x, int y, FormattedCharSequence text, int color) { }
 }

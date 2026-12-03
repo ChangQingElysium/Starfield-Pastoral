@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/weeds/wild_weeds_spring_0",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/mine/ground_weeds/mine_ground_weeds_313_particle"
+  }
+}

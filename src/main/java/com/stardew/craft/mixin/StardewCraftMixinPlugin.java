@@ -23,6 +23,11 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.equals("com.stardew.craft.mixin.RenovationTerrainMixin")) {
+            // Sodium replaces vanilla setupRender and positions terrain from the camera itself.
+            LoadingModList list = LoadingModList.get();
+            return list != null && list.getModFileById("sodium") == null;
+        }
         if (mixinClassName.equals("com.stardew.craft.mixin.OptionalAnimatedArmorFishingMixin")) {
             return hasRendererVersion("geckolib", "4.8.2");
         }

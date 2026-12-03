@@ -20,6 +20,7 @@ import com.stardew.craft.player.StardewCraftingRecipeData;
 import com.stardew.craft.player.UnlockSourceData;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.gui.Font;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -168,6 +169,22 @@ public class LevelUpMenuScreen extends Screen implements StardewGuiContentSize {
         }
     }
 
+    /** Centered native-size text: first candidate font that fits, ellipsized if none does (no fractional scale). */
+    private static void drawCenteredNative(GuiGraphics graphics, Component text, int centerX, int y, int maxWidth,
+                                           int color, Font... fonts) {
+        Font font = SdvUi.fitting(text, Math.max(1, maxWidth), fonts);
+        Component shown = GuiText.ellipsize(font, text, Math.max(1, maxWidth));
+        graphics.drawString(font, shown, centerX - font.width(shown) / 2, y, color, false);
+    }
+
+    private static void drawProfessionName(GuiGraphics graphics, Component name, int x, int y, int maxWidth,
+                                           int color, Font dialogueFont, Font smallFont) {
+        Font font = SdvUi.fitting(name, Math.max(1, maxWidth), dialogueFont, smallFont);
+        int dy = font == dialogueFont ? 0
+            : (StardewFonts.lineHeight(dialogueFont) - StardewFonts.lineHeight(smallFont)) / 2;
+        graphics.drawString(font, GuiText.ellipsize(font, name, Math.max(1, maxWidth)), x, y + dy, color, false);
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         int guiWidth = getMenuWidthPx();
@@ -191,26 +208,27 @@ public class LevelUpMenuScreen extends Screen implements StardewGuiContentSize {
         }
 
         LevelUpMenuTextures.drawHeaderRibbon(graphics, xPos + guiWidth / 2 - px(116), yPos - px(20), s4());
-        StardewGuiUtil.drawDialogueBoxFrame(graphics, xPos, yPos, guiWidth, guiHeight);
+        // Game1.drawDialogueBox(drawOnlyBox): with no question pending the frame starts 64 px below y.
+        StardewGuiUtil.drawDialogueBoxFrame(graphics, xPos, yPos + px(64), guiWidth, guiHeight - px(64));
 
         if (isProfessionChooser) {
             drawSkillIcon(graphics, currentSkill, xPos + px(SPACE_SIDE + BORDER_WIDTH), yPos + px(SPACE_TOP + 16));
             drawSkillIcon(graphics, currentSkill, xPos + guiWidth - px(SPACE_SIDE + BORDER_WIDTH + 64), yPos + px(SPACE_TOP + 16));
 
             int partitionY = yPos + px(192);
-            int titleY = yPos + px(SPACE_TOP - 8);
+            int titleY = yPos + px(SPACE_TOP + 16);
             int chooseY = Math.min(
                     partitionY - StardewFonts.lineHeight(smallFont),
-                    titleY + StardewFonts.lineHeight(dialogueFont) + px(8));
+                    Math.max(yPos + px(SPACE_TOP + 64), titleY + StardewFonts.lineHeight(dialogueFont)));
 
             Component title = Component.translatable(
                     "stardewcraft.levelup.title.level_skill", currentLevel, getSkillName(currentSkill));
-            GuiText.drawCenteredClamped(graphics, dialogueFont, title, xPos + guiWidth / 2,
-                titleY, guiWidth - px(240), 0x3A2A1A, false);
+            drawCenteredNative(graphics, title, xPos + guiWidth / 2, titleY, guiWidth - px(240), 0x56160C,
+                dialogueFont, smallFont);
 
             Component chooseText = Component.translatable("stardewcraft.levelup.choose_profession");
-            GuiText.drawCenteredClamped(graphics, smallFont, chooseText, xPos + guiWidth / 2,
-                chooseY, guiWidth - px(160), 0x3A2A1A, false);
+            drawCenteredNative(graphics, chooseText, xPos + guiWidth / 2, chooseY, guiWidth - px(160), 0x56160C,
+                smallFont);
 
             // IClickableMenu.drawHorizontalPartition + drawVerticalIntersectingPartition
             int partitionUnit = px(64);
@@ -224,23 +242,27 @@ public class LevelUpMenuScreen extends Screen implements StardewGuiContentSize {
             boolean inChoiceRows = mouseY >= yPos + px(192) && mouseY <= yPos + guiHeight;
             boolean hoverLeft = inChoiceRows && mouseX >= xPos && mouseX < xPos + guiWidth / 2;
             boolean hoverRight = inChoiceRows && mouseX >= xPos + guiWidth / 2 && mouseX <= xPos + guiWidth;
-            int leftColor = hoverLeft ? 0x00AA00 : 0x3A2A1A;
-            int rightColor = hoverRight ? 0x00AA00 : 0x3A2A1A;
+            int leftColor = hoverLeft ? 0x008000 : 0x56160C;
+            int rightColor = hoverRight ? 0x008000 : 0x56160C;
 
             int leftX = xPos + px(SPACE_SIDE + 32);
             int rightX = xPos + px(SPACE_SIDE) + guiWidth / 2;
             int textY = yPos + px(SPACE_TOP + 160);
             int lineY = yPos + px(SPACE_TOP + 128 + 8 + 64 * 2);
 
-            graphics.drawString(dialogueFont, GuiText.ellipsize(dialogueFont, leftName, guiWidth / 2 - px(96)),
-                leftX, textY, leftColor, false);
-            LevelUpMenuTextures.drawProfession(graphics, xPos + px(SPACE_SIDE) + guiWidth / 2 - px(112), yPos + px(SPACE_TOP + 144), professions[0], s4());
+            // SDV LevelUpMenu.cs:725/731: profession names in Game1.dialogueFont. The native-size font is 4/3 of
+            // the original, so a name that would run under the profession icon falls back to smallFont.
+            int leftIconX = xPos + px(SPACE_SIDE) + guiWidth / 2 - px(112);
+            int rightIconX = xPos + px(SPACE_SIDE) + guiWidth - px(128);
+            drawProfessionName(graphics, leftName, leftX, textY, leftIconX - px(8) - leftX, leftColor,
+                dialogueFont, smallFont);
+            LevelUpMenuTextures.drawProfession(graphics, leftIconX, yPos + px(SPACE_TOP + 144), professions[0], s4());
             GuiText.drawWrapped(graphics, smallFont, getProfessionDesc(professions[0]),
                     leftX + px(-4), lineY, guiWidth / 2 - px(64), leftColor, false, 0);
 
-            graphics.drawString(dialogueFont, GuiText.ellipsize(dialogueFont, rightName, guiWidth / 2 - px(96)),
-                rightX, textY, rightColor, false);
-            LevelUpMenuTextures.drawProfession(graphics, xPos + px(SPACE_SIDE) + guiWidth - px(128), yPos + px(SPACE_TOP + 144), professions[1], s4());
+            drawProfessionName(graphics, rightName, rightX, textY, rightIconX - px(8) - rightX, rightColor,
+                dialogueFont, smallFont);
+            LevelUpMenuTextures.drawProfession(graphics, rightIconX, yPos + px(SPACE_TOP + 144), professions[1], s4());
             GuiText.drawWrapped(graphics, smallFont, getProfessionDesc(professions[1]),
                     rightX + px(-4), lineY, guiWidth / 2 - px(48), rightColor, false, 0);
         } else {
@@ -249,13 +271,13 @@ public class LevelUpMenuScreen extends Screen implements StardewGuiContentSize {
 
             Component title = Component.translatable(
                     "stardewcraft.levelup.title.level_skill", currentLevel, getSkillName(currentSkill));
-            GuiText.drawCenteredClamped(graphics, dialogueFont, title, xPos + guiWidth / 2,
-                yPos + px(SPACE_TOP + 16), guiWidth - px(240), 0x3A2A1A, false);
+            drawCenteredNative(graphics, title, xPos + guiWidth / 2, yPos + px(SPACE_TOP + 16),
+                guiWidth - px(240), 0x56160C, dialogueFont, smallFont);
 
             int lineY = yPos + px(SPACE_TOP + 80);
             for (Component info : extraInfoForLevel) {
-                GuiText.drawCenteredClamped(graphics, smallFont, info, xPos + guiWidth / 2,
-                    lineY, guiWidth - px(160), 0x3A2A1A, false);
+                drawCenteredNative(graphics, info, xPos + guiWidth / 2, lineY, guiWidth - px(160), 0x56160C,
+                    smallFont);
                 lineY += px(48);
             }
 
@@ -270,7 +292,7 @@ public class LevelUpMenuScreen extends Screen implements StardewGuiContentSize {
                 int textWidth = smallFont.width(shown);
                 int textX = xPos + guiWidth / 2 - textWidth / 2 - px(64);
                 int textY = lineY + px(entry.bigCraftable() ? 38 : 12);
-                graphics.drawString(smallFont, shown, textX, textY, 0x3A2A1A, false);
+                graphics.drawString(smallFont, shown, textX, textY, 0x56160C, false);
                 if (!entry.icon().isEmpty()) {
                     CommonGuiTextures.drawItem(graphics, entry.icon(),
                         xPos + guiWidth / 2 + textWidth / 2 - px(48),

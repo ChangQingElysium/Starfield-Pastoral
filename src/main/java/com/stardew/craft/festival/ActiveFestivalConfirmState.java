@@ -6,19 +6,28 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 
 public final class ActiveFestivalConfirmState {
-    private final EnumMap<OpenFestivalConfirmPayload.Action, Set<UUID>> dialogs = new EnumMap<>(OpenFestivalConfirmPayload.Action.class);
+    @FunctionalInterface
+    public interface ReplyHandler {
+        void accept(ServerPlayer player, OpenFestivalConfirmPayload.Action action, boolean confirmed);
+    }
+
+    private record Pending(ActiveFestivalConfirmState owner, OpenFestivalConfirmPayload.Action action, UUID id) {}
+
+    // A player has a single foreground confirmation screen across all active festivals.
+    private static final Map<UUID, Pending> pendingByPlayer = new HashMap<>();
+    private final ReplyHandler replyHandler;
     private final EnumMap<OpenFestivalConfirmPayload.Action, Set<UUID>> votes = new EnumMap<>(OpenFestivalConfirmPayload.Action.class);
     private final EnumMap<OpenFestivalConfirmPayload.Action, Set<UUID>> voteParticipants = new EnumMap<>(OpenFestivalConfirmPayload.Action.class);
 
-    public Set<UUID> dialogs(OpenFestivalConfirmPayload.Action action) {
-        return dialogs.computeIfAbsent(action, ignored -> new LinkedHashSet<>());
+    public ActiveFestivalConfirmState(ReplyHandler replyHandler) {
+        this.replyHandler = replyHandler;
     }
 
     public Set<UUID> votes(OpenFestivalConfirmPayload.Action action) {
@@ -66,7 +75,7 @@ public final class ActiveFestivalConfirmState {
 
     public record VoteProgress(int votes, int participants) {
         public boolean complete() {
-            return participants == 0 || votes >= participants;
+            return participants > 0 && votes >= participants;
         }
     }
 
@@ -74,41 +83,53 @@ public final class ActiveFestivalConfirmState {
         if (player == null || action == null) {
             return false;
         }
-        if (dialogs(action).add(player.getUUID())) {
-            sendPrompt(player, action);
-            return true;
+        Pending pending = pendingByPlayer.get(player.getUUID());
+        if (pending != null && pending.owner() == this && pending.action() == action) {
+            return false;
         }
-        return false;
+        reprompt(player, action);
+        return true;
     }
 
-    /**
-     * Re-sends a prompt after an explicit player interaction. The original
-     * packet may have been replaced by another server-opened screen while the
-     * server still remembers the dialog as open.
-     */
     public void reprompt(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        if (player == null || action == null) {
-            return;
+        if (player != null && action != null) {
+            PacketDistributor.sendToPlayer(player, openPrompt(player.getUUID(), action));
         }
-        dialogs(action).add(player.getUUID());
-        sendPrompt(player, action);
     }
 
-    private static void sendPrompt(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        PacketDistributor.sendToPlayer(player, new OpenFestivalConfirmPayload(action));
+    OpenFestivalConfirmPayload openPrompt(UUID player, OpenFestivalConfirmPayload.Action action) {
+        UUID id = UUID.randomUUID();
+        pendingByPlayer.put(player, new Pending(this, action, id));
+        return new OpenFestivalConfirmPayload(action, id);
     }
 
-    public void closeDialog(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        if (player == null || action == null) {
-            return;
+    boolean hasPrompt(UUID player, OpenFestivalConfirmPayload.Action action) {
+        Pending pending = pendingByPlayer.get(player);
+        return pending != null && pending.owner() == this && pending.action() == action;
+    }
+
+    static ActiveFestivalConfirmState consumePrompt(UUID player, OpenFestivalConfirmPayload.Action action, UUID id) {
+        Pending pending = pendingByPlayer.get(player);
+        if (pending == null || pending.action() != action || !pending.id().equals(id)) {
+            return null;
         }
-        dialogs(action).remove(player.getUUID());
+        pendingByPlayer.remove(player);
+        return pending.owner();
+    }
+
+    public static void answer(ServerPlayer player, OpenFestivalConfirmPayload.Action action, UUID id, boolean confirmed) {
+        ActiveFestivalConfirmState owner = consumePrompt(player.getUUID(), action, id);
+        if (owner != null) {
+            owner.replyHandler.accept(player, action, confirmed);
+        }
+    }
+
+    static void clearServerPrompts() {
+        pendingByPlayer.clear();
     }
 
     public void clearDialog(OpenFestivalConfirmPayload.Action action) {
-        if (action != null) {
-            dialogs(action).clear();
-        }
+        pendingByPlayer.values().removeIf(pending -> pending.owner() == this && pending.action() == action);
     }
 
     public void clearVote(OpenFestivalConfirmPayload.Action action) {
@@ -136,15 +157,11 @@ public final class ActiveFestivalConfirmState {
         if (playerId == null) {
             return;
         }
-        for (Set<UUID> set : dialogs.values()) {
-            set.remove(playerId);
-        }
+        pendingByPlayer.computeIfPresent(playerId, (id, pending) -> pending.owner() == this ? null : pending);
     }
 
     public void clearDialogs() {
-        for (Set<UUID> set : dialogs.values()) {
-            set.clear();
-        }
+        pendingByPlayer.values().removeIf(pending -> pending.owner() == this);
     }
 
     public void clearVotes() {
@@ -159,39 +176,5 @@ public final class ActiveFestivalConfirmState {
     public void clearAll() {
         clearDialogs();
         clearVotes();
-    }
-
-    public boolean hasDialog(ServerPlayer player, OpenFestivalConfirmPayload.Action action) {
-        return player != null && action != null && dialogs(action).contains(player.getUUID());
-    }
-
-    public boolean hasAnyDialog(ServerPlayer player, Collection<OpenFestivalConfirmPayload.Action> actions) {
-        if (player == null || actions == null || actions.isEmpty()) {
-            return false;
-        }
-        UUID playerId = player.getUUID();
-        for (OpenFestivalConfirmPayload.Action action : actions) {
-            if (dialogs(action).contains(playerId)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean handlesConfirmation(ServerPlayer player,
-                                       OpenFestivalConfirmPayload.Action action,
-                                       Collection<OpenFestivalConfirmPayload.Action> actions,
-                                       Predicate<ServerPlayer> participantCheck,
-                                       BooleanSupplier activeDayCheck) {
-        if (player == null || action == null || actions == null || !actions.contains(action)) {
-            return false;
-        }
-        if (participantCheck != null && participantCheck.test(player)) {
-            return true;
-        }
-        if (hasAnyDialog(player, actions)) {
-            return true;
-        }
-        return activeDayCheck != null && activeDayCheck.getAsBoolean();
     }
 }

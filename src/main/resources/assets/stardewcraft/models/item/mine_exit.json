@@ -42,6 +42,12 @@
         "stardewcraft:mine_exit_theme": 1.0
       },
       "model": "stardewcraft:item/mine_exit_desert_dark"
+    },
+    {
+      "predicate": {
+        "stardewcraft:mine_shale_approach": 1
+      },
+      "model": "stardewcraft:item/mine_exit_danger_shale"
     }
   ]
 }

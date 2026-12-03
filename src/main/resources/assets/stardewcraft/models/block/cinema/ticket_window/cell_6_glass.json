@@ -1,0 +1,46 @@
+{
+ "render_type": "minecraft:translucent",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "Notice pane",
+   "from": [
+    8,
+    -2,
+    9
+   ],
+   "to": [
+    23,
+    13,
+    9.25
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14.71875,
+      1.6875,
+      15.1875,
+      2.15625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      15.21875,
+      1.6875,
+      15.6875,
+      2.15625
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

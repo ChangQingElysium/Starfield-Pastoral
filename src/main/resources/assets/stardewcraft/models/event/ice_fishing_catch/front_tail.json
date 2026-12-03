@@ -1,0 +1,139 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "catch": "stardewcraft:block/event/ice_fishing_catch/catch",
+    "particle": "stardewcraft:block/event/ice_fishing_catch/wood"
+  },
+  "elements": [
+    {
+      "name": "前鱼尾柄",
+      "from": [
+        4,
+        10.5,
+        3
+      ],
+      "to": [
+        6,
+        11.5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#catch",
+          "uv": [
+            13.5,
+            5.125,
+            13.75,
+            5.25
+          ]
+        },
+        "east": {
+          "texture": "#catch",
+          "uv": [
+            13.875,
+            5.125,
+            14.125,
+            5.25
+          ]
+        },
+        "west": {
+          "texture": "#catch",
+          "uv": [
+            14.25,
+            5.125,
+            14.5,
+            5.25
+          ]
+        },
+        "up": {
+          "texture": "#catch",
+          "uv": [
+            14.625,
+            5.125,
+            14.875,
+            5.375
+          ]
+        },
+        "down": {
+          "texture": "#catch",
+          "uv": [
+            15.0,
+            5.125,
+            15.25,
+            5.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "前鱼尾鳍",
+      "from": [
+        2,
+        10.5,
+        -1
+      ],
+      "to": [
+        8,
+        11.5,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#catch",
+          "uv": [
+            0.0,
+            6.125,
+            0.75,
+            6.25
+          ]
+        },
+        "east": {
+          "texture": "#catch",
+          "uv": [
+            0.875,
+            6.125,
+            1.375,
+            6.25
+          ]
+        },
+        "south": {
+          "texture": "#catch",
+          "uv": [
+            1.5,
+            6.125,
+            2.25,
+            6.25
+          ]
+        },
+        "west": {
+          "texture": "#catch",
+          "uv": [
+            2.375,
+            6.125,
+            2.875,
+            6.25
+          ]
+        },
+        "up": {
+          "texture": "#catch",
+          "uv": [
+            3.0,
+            6.125,
+            3.75,
+            6.625
+          ]
+        },
+        "down": {
+          "texture": "#catch",
+          "uv": [
+            3.875,
+            6.125,
+            4.625,
+            6.625
+          ]
+        }
+      }
+    }
+  ]
+}

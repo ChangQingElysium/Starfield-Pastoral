@@ -46,11 +46,11 @@ def main(output_root=None):
             element['faces'][direction] = {'uv': uv, 'texture': f'#{index}'}
         elements.append(element)
     write(ASSETS / f'models/decor/common/{NAME}.json', {
-        'parent': 'minecraft:block', 'render_type': 'minecraft:cutout',
+        'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
         'ambientocclusion': False, 'textures': textures, 'elements': elements,
     })
     write(ASSETS / f'models/block/decor/extensions/{NAME}_extension_empty.json', {
-        'parent': 'minecraft:block', 'textures': {'particle': textures['particle']}, 'elements': [],
+        'parent': 'minecraft:block/block', 'textures': {'particle': textures['particle']}, 'elements': [],
     })
     write(ASSETS / f'models/item/{NAME}.json', {
         'parent': f'stardewcraft:decor/common/{NAME}',

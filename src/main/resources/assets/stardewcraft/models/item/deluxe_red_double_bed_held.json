@@ -1,0 +1,10 @@
+{
+  "parent": "stardewcraft:block/decor/deluxe_red_double_bed",
+  "transform": {
+    "translation": [
+      0,
+      0,
+      0
+    ]
+  }
+}

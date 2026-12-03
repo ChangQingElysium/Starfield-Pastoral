@@ -1,5 +1,6 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.gingerisland.IslandShippingBin;
 import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
 import com.stardew.craft.block.utility.ShippingBinBlock;
@@ -115,7 +116,7 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
         }
 
         AABB lidOpenArea = ShippingBinBlock.proximityArea(pos, state);
-        boolean shouldOpenByProximity = !level.getEntitiesOfClass(Player.class, lidOpenArea, p -> !p.isSpectator()).isEmpty();
+        boolean shouldOpenByProximity = !level.getEntitiesOfClass(Player.class, lidOpenArea, p -> !p.isSpectator() && be.allowsDepositor(p.getUUID())).isEmpty();
         if (be.nearbyOpen != shouldOpenByProximity) {
             be.nearbyOpen = shouldOpenByProximity;
             be.refreshOpenState();
@@ -142,7 +143,7 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
         // ItemEntity persists the actual thrower's UUID, even after they disconnect.
         CompoundTag entityTag = entity.saveWithoutId(new CompoundTag());
         UUID depositor = entityTag.hasUUID("Thrower") ? entityTag.getUUID("Thrower") : null;
-        if (depositor == null || PlayerDataManager.get().getData(depositor) == null) return;
+        if (depositor == null || !allowsDepositor(depositor) || PlayerDataManager.get().getData(depositor) == null) return;
         flushExpiredBufferIfNeeded();
         ItemStack incoming = entity.getItem().copy();
         pushToBufferSlot(incoming, depositor);
@@ -164,6 +165,9 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
             if (!recordShippingForOwner(oldStack, availableDayForCurrentBuffer())) {
                 Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), oldStack);
             }
+        }
+        if (!newStack.isEmpty() && level instanceof ServerLevel server && IslandShippingBin.at(server, worldPosition)) {
+            IslandShippingBin.noteDeposit(server);
         }
         items.set(0, newStack.copy());
         bufferOwnerId = newStack.isEmpty() ? null : depositor;
@@ -239,7 +243,7 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
     }
 
     public boolean depositFromPlayer(Player player, ItemStack stack) {
-        if (level == null || level.isClientSide || !(player instanceof ServerPlayer) || !canShip(stack)) {
+        if (level == null || level.isClientSide || !(player instanceof ServerPlayer) || !allowsDepositor(player.getUUID()) || !canShip(stack)) {
             return false;
         }
 
@@ -471,9 +475,14 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
         return false;
     }
 
+    private boolean allowsDepositor(UUID actor) {
+        return !(level instanceof ServerLevel server) || !IslandShippingBin.at(server, worldPosition)
+                || IslandShippingBin.canShip(server, actor);
+    }
+
     @Override
     public boolean stillValid(Player player) {
-        return Container.stillValidBlockEntity(this, player);
+        return Container.stillValidBlockEntity(this, player) && allowsDepositor(player.getUUID());
     }
 
     @Override

@@ -123,8 +123,8 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
         SpawnFishRule recipe = entry.primaryRule();
         Font font = Minecraft.getInstance().font;
         CommonGuiTextures.drawTextureBoxNoShadow(graphics, 0, 0, WIDTH, HEIGHT, 1.0F);
-        CommonGuiTextures.drawItemSlot18(graphics, FISH_X - 1, FISH_Y - 1, 1.0F);
-        CommonGuiTextures.drawItemSlot18(graphics, ROD_X - 1, ROD_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, FISH_X - 1, FISH_Y - 1, 1.0F);
+        JeiDrawHelper.slot(graphics, ROD_X - 1, ROD_Y - 1, 1.0F);
 
         Component difficulty = Component.translatable("stardewcraft.jei.difficulty",
                 Component.translatable(difficultyKey(recipe.difficulty())), recipe.difficulty());

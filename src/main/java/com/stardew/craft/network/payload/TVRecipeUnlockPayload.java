@@ -35,6 +35,7 @@ public record TVRecipeUnlockPayload(String recipeId) implements CustomPacketPayl
     public static void handle(TVRecipeUnlockPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer serverPlayer) {
+                if (com.stardew.craft.weather.WeatherManager.isGreenRainAt(serverPlayer.serverLevel(), serverPlayer.blockPosition())) return;
                 PlayerStardewData data = PlayerStardewDataAPI.getData(serverPlayer);
                 StardewTimeManager timeManager = StardewTimeManager.get();
                 int dayKey = timeManager.getAbsoluteDay();

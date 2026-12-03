@@ -66,6 +66,7 @@ final class SlimeBreeding {
             for (int i = 0; i < 3; i++) if (owner.getRandom().nextDouble() < .001) {
                 var candidates = level.getEntitiesOfClass(GreenSlimeEntity.class, owner.getBoundingBox().inflate(3),
                         other -> other != owner && other.isAlive() && !other.male() && other.breeding().readyMs <= 0
+                                && com.stardew.craft.gingerisland.IslandTigerGrove.mayMate(owner, other)
                                 && other.breeding().childhoodMs == 0 && other.breeding().partner == null);
                 if (!candidates.isEmpty()) {
                     mate = candidates.getFirst(); partner = mate.getUUID();
@@ -129,7 +130,9 @@ final class SlimeBreeding {
             double speed = owner.getAttributeValue(Attributes.MOVEMENT_SPEED) / .25 * 2;
             owner.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(Math.clamp(speed + random.nextInt(3) - 1, 1, 6) / 2 * .25);
         }
-        MonsterFactory.addOffspring(level, baby);
+        if (MonsterFactory.addOffspring(level, baby)) {
+            com.stardew.craft.gingerisland.IslandTigerGrove.offspringAdded(owner, baby, level);
+        }
     }
     void save(CompoundTag tag) {
         tag.putInt("SlimeMateReadyMs", readyMs); tag.putInt("SlimeChildhoodMs", childhoodMs);

@@ -39,7 +39,19 @@ public class BushBlockEntityRenderer implements BlockEntityRenderer<BushBlockEnt
             renderState = state.setValue(BerryBushBlock.BERRY, currentBerry(be));
         }
 
-        renderBlockModel(renderState, poseStack, bufferSource, packedLight, packedOverlay);
+        BakedModel model = blockRenderer.getBlockModel(renderState);
+        var level = be.getLevel();
+        ModelData modelData = level == null ? ModelData.EMPTY
+                : model.getModelData(level, be.getBlockPos(), renderState, be.getModelData());
+        poseStack.pushPose();
+        float tilt = level == null ? 0 : be.presentationTilt(level.getGameTime(), partialTick);
+        if (tilt != 0) {
+            poseStack.translate(.5, 0, .5);
+            poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(tilt));
+            poseStack.translate(-.5, 0, -.5);
+        }
+        renderBlockModel(renderState, model, modelData, poseStack, bufferSource, packedLight, packedOverlay);
+        poseStack.popPose();
     }
 
     @Override
@@ -63,7 +75,7 @@ public class BushBlockEntityRenderer implements BlockEntityRenderer<BushBlockEnt
         if (be.getLastHarvestAbsoluteDay() == time.getAbsoluteDay()) {
             return BerryBushBlock.BerryKind.NONE;
         }
-        BerryBushBlock.BerryKind berry = BerryBushBlock.getBloomBerry(time.getCurrentSeason(), time.getCurrentDay());
+        BerryBushBlock.BerryKind berry = BerryBushBlock.getBloomBerry(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(be), time.getCurrentDay());
         if (berry == BerryBushBlock.BerryKind.NONE) {
             return BerryBushBlock.BerryKind.NONE;
         }
@@ -72,14 +84,11 @@ public class BushBlockEntityRenderer implements BlockEntityRenderer<BushBlockEnt
             : BerryBushBlock.BerryKind.NONE;
     }
 
-    private void renderBlockModel(BlockState renderState,
+    private void renderBlockModel(BlockState renderState, BakedModel model, ModelData modelData,
                                   PoseStack poseStack,
                                   MultiBufferSource bufferSource,
                                   int packedLight,
                                   int packedOverlay) {
-        ModelData modelData = ModelData.EMPTY;
-        BakedModel model = blockRenderer.getBlockModel(renderState);
-
         for (RenderType renderType : model.getRenderTypes(renderState, RandomSource.create(42L), modelData)) {
             blockRenderer.getModelRenderer().renderModel(
                 poseStack.last(),

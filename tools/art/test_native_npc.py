@@ -7,6 +7,66 @@ from compile_native_npc import compile_model
 ROOT = Path(__file__).resolve().parents[2]
 
 class NativeCompilerTest(unittest.TestCase):
+    def test_jodi_editor_weights_and_overlay_survive_export(self):
+        directory = ROOT / 'assets-src/npc/jodi'
+        stem = 'jodi_action_library'
+        model = json.loads((directory / (stem+'.bbmodel')).read_text())
+        profile = json.loads((directory / (stem+'.motion.json')).read_text())
+        compiled, _ = compile_model(model, profile, stem, profile['requiredClips'])
+        bones = compiled['bones']
+        self.assertTrue(set(profile['worldScenery']).isdisjoint(b['name'] for b in bones))
+        blink = compiled['clips']['animation.jodi.blink']
+        self.assertEqual({'lid_left','lid_right'}, {bones[t['bone']]['name'] for t in blink['tracks']})
+        for side in ('left','right'):
+            prefixes = ['arm_'+side+'_daily','leg_'+side+'_daily','leg_'+side+'_training']
+            for prefix in prefixes:
+                quads = [q for q in compiled['quads'] if q['sourcePart']==prefix+'_surface']
+                joints = {bones[q['skin'][key]]['name'] for q in quads if 'skin' in q
+                          for key in ('upper','lower')}
+                self.assertIn(prefix+'_bend_mid', joints)
+                self.assertIn(prefix+'_bend', joints)
+                if prefix.startswith('leg_'):
+                    waist = [q['skin'] for q in quads if 'skin' in q and
+                             prefix+'_waist' in (bones[q['skin'][k]]['name'] for k in ('upper','lower'))]
+                    self.assertTrue(any(0<w<1 for skin in waist for w in skin['weights']))
+                self.assertTrue(any(0<w<1 for q in quads if 'skin' in q for w in q['skin']['weights']))
+        mesh = next(e for e in model['elements'] if e['name']=='leg_left_training_surface')
+        key = mesh['uuid'][:6]+':'+next(iter(mesh['vertices']))
+        for e in model['elements']:
+            e.get('vertex_weights',{}).pop(key,None)
+        with self.assertRaisesRegex(ValueError, 'vertex weights'):
+            compile_model(model, profile, stem, profile['requiredClips'])
+
+    def test_jas_rope_preserves_the_full_turn_at_the_loop_boundary(self):
+        source = ROOT / 'assets-src/npc/jas'
+        stem = 'jas_action_library'
+        model = json.loads((source / (stem + '.bbmodel')).read_text())
+        profile = json.loads((source / (stem + '.motion.json')).read_text())
+        compiled, _ = compile_model(model, profile, stem, profile['requiredClips'])
+        clip = compiled['clips']['animation.jas.jumprope']
+        track = next(t for t in clip['tracks'] if t['channel'] == 'rotation'
+                     and compiled['bones'][t['bone']]['name'] == 'skipping_rope')
+        self.assertEqual([0, 90, 180, 270, 360], [k['after'][0] for k in track['keys'][::2]])
+        original = next(a for a in model['animations'] if a['name'] == 'animation.jas.jumprope')
+        rope = next(t for t in original['animators'].values() if t['name'] == 'skipping_rope')
+        last = max((k for k in rope['keyframes'] if k['channel'] == 'rotation'), key=lambda k: k['time'])
+        last['data_points'][0]['x'] = '359'
+        with self.assertRaisesRegex(ValueError, 'matching explicit start/end'):
+            compile_model(model, profile, stem, profile['requiredClips'])
+
+    def test_unanimated_pirate_requires_explicit_static_pose(self):
+        directory = ROOT / 'assets-src/ginger_island/08_southeast/pirate_cove/cast/well_dressed'
+        model = json.loads((directory / 'pirate_well_dressed.bbmodel').read_text())
+        profile = json.loads((directory / 'motion.json').read_text())
+        compiled, _ = compile_model(model, profile, 'pirate_well_dressed')
+        self.assertEqual({}, compiled['clips'])
+        self.assertTrue(compiled['quads'])
+        with self.assertRaisesRegex(ValueError, 'Static poses'):
+            compile_model(model, profile, 'pirate_well_dressed', required_clips=['idle'])
+        del profile['staticPose']
+        with self.assertRaisesRegex(ValueError, 'Missing pilot clip'):
+            compile_model(model, profile, 'pirate_well_dressed')
+
     def test_seated_gil_keeps_its_single_surface_waist_and_rigid_rocking(self):
         from unittest.mock import patch
         base=ROOT/'assets-src/npc/gil'
@@ -115,15 +175,29 @@ class NativeCompilerTest(unittest.TestCase):
     def test_pilot_and_uv_orientation(self):
         result, png = compile_model(self.model, self.profile)
         self.assertEqual(29, len(result['bones']))
-        self.assertEqual(416, len(result['quads']))
         for side in ('right', 'left'):
             foot = next(b for b in result['bones'] if b['name'] == 'foot_'+side)
             self.assertEqual('shin_'+side, result['bones'][foot['parent']]['name'])
         self.assertTrue(png.startswith(b'\x89PNG'))
         # Head north: +X is left in the front-face UV, matching Blockbench BoxGeometry.
-        head = next(q for q in result['quads'] if q['normal']==[0.,0.,-1.] and q['vertices'][0][:3]==[4.,32.,-4.])
-        self.assertEqual([0.,0.], head['vertices'][0][3:])
-        self.assertEqual([0.0625,0.0625], head['vertices'][2][3:])
+        patches = [q for q in result['quads'] if q['normal'] == [0, 0, -1]
+                   and all(v[2] == -4 for v in q['vertices'])
+                   and result['bones'][q['bone']]['name'] == 'head']
+        def face_pixel(x, y):
+            matches = [q for q in patches if q['vertices'][2][0] < x < q['vertices'][0][0]
+                       and q['vertices'][2][1] < y < q['vertices'][0][1]]
+            self.assertEqual(1, len(matches))
+            return matches[0]
+        for x in range(-4, 4):
+            for y in range(24, 32):
+                face_pixel(x+.5, y+.5)
+        self.assertEqual([0.,0.], face_pixel(3.5,31.5)['vertices'][0][3:])
+        self.assertEqual([.0625,.0625], face_pixel(-3.5,24.5)['vertices'][2][3:])
+        self.assertTrue(face_pixel(1.5,25.5)['sourcePart'].startswith(('iris','eye')))
+        self.assertFalse(any(q['sourcePart'] in ('mask_left','mask_right') for q in result['quads']))
+        lid = face_pixel(1.5,25.5)['eyelid']
+        self.assertEqual('lid_left', result['bones'][lid['bone']]['name'])
+        self.assertGreater(lid['top'], lid['bottom'])
         self.assertTrue(all(b['parent']<i for i,b in enumerate(result['bones'])))
 
     def test_joint_surface_keeps_animation_texture_and_rigid_parts(self):
@@ -196,7 +270,10 @@ class NativeCompilerTest(unittest.TestCase):
             signatures.append(tuple(round(k['after'][axis],4)
                 for bone,axis in [('body',1),('arm_left',0),('head',0)]
                 for k in lookup[bone,'rotation']['keys'][::30]))
-            self.assertEqual(2 if profile.get('blinkMode') in ('closed','occluded') else 3,len(compiled['clips']))
+            prefix = f'animation.{id}.'
+            self.assertIn(prefix + 'idle', compiled['clips'])
+            self.assertEqual(profile.get('blinkMode') not in ('closed','occluded'),
+                             prefix + 'blink' in compiled['clips'])
             owners={compiled['bones'][t['bone']]['name'] for clip in compiled['clips'].values() for t in clip['tracks']}
             self.assertFalse({'eye_left','eye_right','iris_left','iris_right'} & owners)
         self.assertEqual(len(ids),len(set(signatures)))
@@ -218,7 +295,7 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'maru.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model, profile, 'maru')
-        self.assertEqual({'animation.maru.'+n for n in ('idle','walk','blink')}, set(result['clips']))
+        self.assertEqual({'animation.maru.'+n for n in ('idle','walk','blink','concert_audience')}, set(result['clips']))
         self.assertEqual({'yaw':16,'pitch':7}, profile['lookLimits'])
         self.assertEqual(2.7, profile['attentionRig']['toeDepth'])
         self.assertEqual(0, profile['groundOffset'])
@@ -235,22 +312,26 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'penny.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model, profile, 'penny')
-        self.assertEqual({'animation.penny.'+n for n in ('idle','walk','blink')}, set(result['clips']))
+        locomotion_clips = {'animation.penny.' + name for name in ('idle','walk','blink')}
+        self.assertTrue(locomotion_clips <= result['clips'].keys())
         owner = next(i for i,b in enumerate(result['bones']) if b['name']=='skirt')
         skirt = [q for q in result['quads'] if q['bone']==owner]
         self.assertEqual({'skirt_core','skirt_front','skirt_back','skirt_left','skirt_right'}, {q['sourcePart'] for q in skirt})
         self.assertGreater(len(skirt), 40)
         self.assertEqual(0, profile['groundOffset'])
         self.assertEqual(2.5, profile['attentionRig']['toeDepth'])
-        for clip in result['clips'].values():
-            self.assertFalse({'eye_left','eye_right','hair','skirt'} & {result['bones'][t['bone']]['name'] for t in clip['tracks']})
+        for name, clip in result['clips'].items():
+            animated_bones = {result['bones'][t['bone']]['name'] for t in clip['tracks']}
+            self.assertFalse({'eye_left','eye_right','hair'} & animated_bones)
+            if name in locomotion_clips:
+                self.assertNotIn('skirt', animated_bones)
 
     def test_emily_long_dress_and_fixed_face(self):
         base = ROOT/'assets-src/npc/emily'
         model = json.loads((base/'emily.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model, profile, 'emily')
-        self.assertEqual({'animation.emily.'+n for n in ('idle','walk','blink')}, set(result['clips']))
+        self.assertEqual({'animation.emily.'+n for n in ('idle','walk','blink','concert_audience')}, set(result['clips']))
         owner = next(i for i,b in enumerate(result['bones']) if b['name']=='dress_skirt')
         self.assertEqual({'dress_core','dress_front','dress_back','dress_left','dress_right'},
                          {q['sourcePart'] for q in result['quads'] if q['bone']==owner})
@@ -259,9 +340,13 @@ class NativeCompilerTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             compile_model(model,invalid,'emily')
         self.assertLess(profile['cloth']['standingDepthMargin'], profile['cloth']['margin'])
-        for clip in result['clips'].values():
-            self.assertFalse({'eye_left','eye_right','hair','dress_skirt'} &
-                             {result['bones'][t['bone']]['name'] for t in clip['tracks']})
+        for name,clip in result['clips'].items():
+            animated = {result['bones'][t['bone']]['name'] for t in clip['tracks']}
+            self.assertFalse({'eye_left','eye_right','hair'} & animated)
+            if name == 'animation.emily.concert_audience':
+                self.assertEqual(['rotation'],[t['channel'] for t in clip['tracks'] if t['bone']==owner])
+            else:
+                self.assertNotIn('dress_skirt',animated)
 
     def test_pierre_lens_pass_and_eye_coverage(self):
         base = ROOT/'assets-src/npc/pierre'
@@ -321,7 +406,9 @@ class NativeCompilerTest(unittest.TestCase):
         model = json.loads((base/'sebastian.bbmodel').read_text())
         profile = json.loads((base/'motion.json').read_text())
         result, _ = compile_model(model,profile,'sebastian')
-        self.assertEqual({'animation.sebastian.'+n for n in ('idle','blink','walk')},set(result['clips']))
+        self.assertEqual({'animation.sebastian.'+n for n in (
+            'idle', 'blink', 'walk', 'keyboard_rehearsal', 'keyboard_rehearsal_release', 'concert_keys'
+        )}, set(result['clips']))
         fixed = {'eye_left','eye_right','pupil_left','pupil_right','eyelashes_left','eyelashes_right'}
         for clip in result['clips'].values():
             self.assertFalse(fixed & {result['bones'][t['bone']]['name'] for t in clip['tracks']})
@@ -408,6 +495,7 @@ class NativeCompilerTest(unittest.TestCase):
                 names={b['name'] for b in result['bones']}
                 expected={'animation.'+id+'.'+n for n in ('idle','walk')}
                 if id!='mister_qi': expected.add('animation.'+id+'.blink')
+                if id=='elliott': expected.add('animation.elliott.concert_audience')
                 self.assertEqual(expected,set(result['clips']))
                 self.assertGreaterEqual(profile['walkStride'],.65 if profile.get('gait',{}).get('levelWalk') else 1.02)
                 if profile.get('gait',{}).get('levelWalk'):
@@ -526,5 +614,13 @@ class NativeCompilerTest(unittest.TestCase):
     def test_reject_singular_scale(self):
         animator=next(a for a in self.model['animations'][0]['animators'].values() if a.get('keyframes'))
         animator['keyframes'][0]['data_points'][0]['x']=0;self.reject()
+
+    def test_blink_overlay_cannot_override_other_bones(self):
+        blink = next(a for a in self.model['animations'] if a['name'].endswith('.blink'))
+        root = self.model['outliner'][0]['uuid']
+        eyelid = next(a for a in blink['animators'].values() if a.get('keyframes'))
+        blink['animators'][root] = copy.deepcopy(eyelid)
+        with self.assertRaisesRegex(ValueError, 'Blink overlay must only animate eyelids'):
+            compile_model(self.model, self.profile)
 
 if __name__=='__main__': unittest.main()

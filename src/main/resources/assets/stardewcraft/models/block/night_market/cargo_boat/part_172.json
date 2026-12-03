@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/night_market/cargo_boat","particle":"stardewcraft:block/night_market/cargo_boat_particle"},"elements":[{"from":[-2.4,0.0,0.3],"to":[12.8,2.0,13.86666667],"faces":{"up":{"texture":"#art","uv":[4.51875,0.03125,4.99375,0.453125]}}}]}

@@ -1,0 +1,37 @@
+{
+  "event_id": "clint:npc_activities",
+  "activities": {
+    "hammer": {
+      "actors": [
+        "clint"
+      ],
+      "aliases": [
+        "clint_hammer"
+      ],
+      "asset": "clint_forge",
+      "bind_asset_name": false,
+      "transition": "clips",
+      "enter_clip": "animation.clint.forge_take",
+      "play_clip": "animation.clint.forge_strike",
+      "exit_clip": "animation.clint.forge_stow",
+      "enter_ticks": 8,
+      "exit_ticks": 8
+    },
+    "sleep": {
+      "actors": [
+        "clint"
+      ],
+      "aliases": [
+        "clint_sleep"
+      ],
+      "asset": "clint",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.clint.sleep_enter",
+      "play_clip": "animation.clint.sleep_play",
+      "exit_clip": "animation.clint.sleep_exit",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

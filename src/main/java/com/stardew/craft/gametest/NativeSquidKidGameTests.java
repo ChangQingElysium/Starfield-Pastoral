@@ -13,6 +13,31 @@ import net.neoforged.neoforge.gametest.*;
 @SuppressWarnings("null")
 public final class NativeSquidKidGameTests {
     @GameTest(templateNamespace="stardewcraft_bug",template="ring_utilities",timeoutTicks=25)
+    public static void dangerousVolleyResumesAtTheSavedSourceFrame(GameTestHelper h) {
+        var random = net.minecraft.util.RandomSource.create(117);
+        var brain = new SquidKidBehavior();
+        h.assertTrue(!brain.stepDangerous(false, random), "Squid opened fire without sight");
+        h.assertTrue(brain.stepDangerous(true, random), "Dangerous volley did not open immediately");
+        for (int i = 0; i < 10; i++)
+            h.assertTrue(!brain.stepDangerous(true, random), "A second shot came early");
+        var restored = new SquidKidBehavior();
+        restored.load(brain.save());
+        for (int frame = 11; frame <= 73; frame++) {
+            boolean expected = frame == 24 || frame == 48 || frame == 72;
+            h.assertTrue(restored.stepDangerous(true, random) == expected, "Wrong volley timing at frame " + frame);
+        }
+        h.assertTrue(!restored.volleyActive() && restored.cooldown() >= 2984 && restored.cooldown() < 6500,
+                "The fourth shot did not arm the source cooldown");
+
+        var obscured = new SquidKidBehavior();
+        h.assertTrue(obscured.stepDangerous(true, random), "Missing first shot");
+        for (int i = 0; i < 28; i++)
+            h.assertTrue(!obscured.stepDangerous(false, random), "Squid fired across a wall");
+        h.assertTrue(obscured.stepDangerous(true, random), "Held volley did not resume when the player returned");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_bug",template="ring_utilities",timeoutTicks=25)
     public static void oneHealthFloaterBouncesAgainstGroundObjectsAndSaves(GameTestHelper h){
         var level=h.getLevel();var pos=h.absolutePos(new BlockPos(8,3,8));var at=Vec3.atBottomCenterOf(pos);
         for(int x=-4;x<=4;x++)for(int z=-2;z<=2;z++){level.setBlock(pos.offset(x,-1,z),Blocks.STONE.defaultBlockState(),3);for(int y=0;y<4;y++)level.setBlock(pos.offset(x,y,z),Blocks.AIR.defaultBlockState(),3);}

@@ -1,5 +1,12 @@
 package com.stardew.craft.entity.npc;
 
+import com.stardew.craft.desert.DesertConstants;
+import com.stardew.craft.festival.FestivalMapOverlayManager;
+import com.stardew.craft.festival.desert.DesertFestivalService;
+import com.stardew.craft.gingerisland.GingerIslandBlocks;
+import com.stardew.craft.templates.MaterialTemplateBlock;
+import com.stardew.craft.templates.TemplateShape;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.BlockGetter;
@@ -36,11 +43,17 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
     com.stardew.craft.npc.runtime.NpcSquareArea squareArea;
     private record Failure(float cost, long expiresAt) {}
     private final java.util.LinkedHashMap<BlockPos, Failure> failures = new java.util.LinkedHashMap<>();
+    private boolean desertMarketGround;
     private List<AABB> trafficBodies = List.of();
 
     @Override
     public void prepare(PathNavigationRegion region, Mob mob) {
         super.prepare(region, mob);
+        // At the desert market the sand itself is the pedestrian surface.
+        // Pricing it as off-road makes the wooden stall counters attractive shortcuts.
+        desertMarketGround = DesertConstants.isInDesertRegion(mob.blockPosition())
+                && mob.level() instanceof ServerLevel server
+                && FestivalMapOverlayManager.isApplied(server, DesertFestivalService.FESTIVAL_ID);
         // Snapshot nearby actors once per A* search. NPCs are dynamic soft obstacles:
         // prefer an open aisle when one exists, but never declare a one-tile doorway
         // permanently unreachable just because another NPC is passing through it.
@@ -69,6 +82,9 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
     @Override
     public PathType getPathType(net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
         PathType type = super.getPathType(context,x,y,z);
+        if (type == PathType.BLOCKED && Double.isFinite(floorCoverSurface(context.level(), new BlockPos(x, y, z)))) {
+            return PathType.WALKABLE;
+        }
         if (type == PathType.FENCE && context.level().getBlockState(new BlockPos(x,y,z)).getBlock()
                 instanceof net.minecraft.world.level.block.FenceGateBlock) {
             // The route executor can operate gates just like wooden doors. Do not
@@ -76,6 +92,25 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             return PathType.DOOR_WOOD_CLOSED;
         }
         return type;
+    }
+
+    @Override
+    protected double getFloorLevel(BlockPos pos) {
+        double mat = floorCoverSurface(currentContext.level(), pos);
+        return Double.isNaN(mat) ? super.getFloorLevel(pos) : mat;
+    }
+
+    static double floorCoverSurface(BlockGetter level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        boolean lowerTemplateSlab = state.getBlock() instanceof MaterialTemplateBlock template
+                && template.templateShape() == TemplateShape.SLAB
+                && !state.getValue(MaterialTemplateBlock.FLIPPED)
+                && state.getFluidState().isEmpty();
+        if ((state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || lowerTemplateSlab)
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+            return pos.getY() + state.getCollisionShape(level, pos).max(net.minecraft.core.Direction.Axis.Y);
+        }
+        return GingerIslandBlocks.matSurface(level, pos);
     }
 
     private static final float YELLOW_DIRT_COST = 0.0F;
@@ -147,7 +182,8 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             // Vanilla accepts a one-block jump even with a 0.6 step height. Reject
             // that edge, not the cached node: the same node may have a level approach.
             if (!canStepBetween(node, neighbor)) continue;
-            if (neighbor.type == PathType.WATER || neighbor.type == PathType.WATER_BORDER || neighbor.type == PathType.LAVA) {
+            if (neighbor.type == PathType.WATER || neighbor.type == PathType.LAVA
+                    || neighbor.type == PathType.WATER_BORDER && !hasDryBankSupport(level, neighbor)) {
                 neighbor.costMalus = -1.0F;
                 continue;
             }
@@ -176,7 +212,7 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             // making the pathfinder give up.
             if (isYellowDirt(surfaceBlock)) {
                 neighbor.costMalus = YELLOW_DIRT_COST;
-            } else if (isRoadBlock(surfaceBlock)) {
+            } else if (isRoadBlock(surfaceBlock) || desertMarketGround && surfaceBlock == Blocks.SAND) {
                 neighbor.costMalus = ROAD_COST;
             } else {
                 neighbor.costMalus = OFF_ROAD_COST;
@@ -191,6 +227,15 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             buffer[accepted++] = neighbor;
         }
         return accepted;
+    }
+
+    private static boolean hasDryBankSupport(BlockGetter level, Node node) {
+        var feet = new BlockPos(node.x, node.y, node.z);
+        var floor = feet.below();
+        // WATER_BORDER includes dry ground when the water is even a block lower.
+        // Use it only on a complete dry surface, with the usual body clearance.
+        return level.getFluidState(feet).isEmpty() && level.getFluidState(floor).isEmpty()
+                && level.getBlockState(floor).isCollisionShapeFullBlock(level, floor);
     }
 
     private boolean hasNpcClearance(Node node) {

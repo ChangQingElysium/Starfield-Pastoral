@@ -52,6 +52,18 @@
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:stardrop_tea" } }
   },
   {
+    "id": "level_5_double",
+    "level": 5,
+    "priority": 1,
+    "available_when": [{ "type": "stardewcraft:farmhouse_tier", "data": 1 }],
+    "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:blue_pinstripe_double_bed" } }
+  },
+  {
+    "id": "level_5_single",
+    "level": 5,
+    "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:blue_pinstripe_bed" } }
+  },
+  {
     "id": "level_6",
     "level": 6,
     "reward": { "type": "stardewcraft:one_of", "data": { "items": ["stardewcraft:quality_sprinkler", "stardewcraft:preserves_jar"], "count": 4 } }

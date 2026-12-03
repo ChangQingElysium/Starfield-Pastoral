@@ -33,6 +33,10 @@ public class StardewBombEntityRenderer extends EntityRenderer<StardewBombEntity>
     private static final ResourceLocation BLOCK_ATLAS =
         TextureAtlas.LOCATION_BLOCKS;
 
+    private final com.stardew.craft.client.npcnative.NativeNpcPoseRenderer chargeGeometry = new com.stardew.craft.client.npcnative.NativeNpcPoseRenderer();
+    private com.stardew.craft.client.npcnative.NativeNpcPose chargePose;
+    private com.stardew.craft.client.npcnative.NativeNpcModel chargeModel;
+
     public StardewBombEntityRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
@@ -46,6 +50,22 @@ public class StardewBombEntityRenderer extends EntityRenderer<StardewBombEntity>
     public void render(StardewBombEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
 
+        if (entity.hotHead()) {
+            var model = com.stardew.craft.client.monsternative.NativeMetalHeadRenderer.chargeModel();
+            if (model == null) return;
+            if (chargeModel != model) {
+                chargeModel = model;
+                chargePose = new com.stardew.craft.client.npcnative.NativeNpcPose(model);
+            }
+            chargePose.reset();
+            chargePose.apply("animation.hot_head_bomb.shake",(entity.tickCount + partialTick) / 20.);
+            poseStack.pushPose();
+            poseStack.scale(1/16F,1/16F,1/16F);
+            chargeGeometry.renderGeometry(poseStack,buffer,packedLight,model,chargePose);
+            poseStack.popPose();
+            super.render(entity,entityYaw,partialTick,poseStack,buffer,packedLight);
+            return;
+        }
         BombType type = entity.getBombType();
         int fuse = entity.getFuse();
 

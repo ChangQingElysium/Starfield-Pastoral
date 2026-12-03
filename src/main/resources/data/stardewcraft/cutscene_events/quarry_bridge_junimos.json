@@ -1,0 +1,46 @@
+{
+  "id": "quarry_bridge_junimos",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 137.1,
+      "y": 85.3,
+      "z": -106.0,
+      "yaw": 178,
+      "pitch": 17,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 136
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

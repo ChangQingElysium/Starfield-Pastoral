@@ -1,0 +1,333 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "reel_left": "stardewcraft:block/cinema/marquee/reel_left",
+    "lamp_3": "stardewcraft:block/cinema/marquee/lamp_3"
+  },
+  "elements": [
+    {
+      "name": "Mount Left reel",
+      "from": [
+        3,
+        -8,
+        11
+      ],
+      "to": [
+        9,
+        9,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.34375,
+            3.34375,
+            2.53125,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            2.5625,
+            3.34375,
+            2.71875,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            3.34375,
+            2.9375,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.96875,
+            3.34375,
+            3.125,
+            3.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.15625,
+            3.34375,
+            3.34375,
+            3.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.375,
+            3.34375,
+            3.5625,
+            3.5
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Flange Left reel north 12",
+      "from": [
+        0,
+        -6,
+        5
+      ],
+      "to": [
+        12,
+        30,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            0,
+            6.0,
+            9
+          ],
+          "texture": "#reel_left"
+        }
+      }
+    },
+    {
+      "name": "Flange Left reel south 12",
+      "from": [
+        0,
+        -6,
+        11
+      ],
+      "to": [
+        12,
+        30,
+        11
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.8125,
+            3.34375,
+            5.1875,
+            4.46875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel socket Left reel 3",
+      "from": [
+        4,
+        -2,
+        3
+      ],
+      "to": [
+        8,
+        2,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.125,
+            4.5,
+            3.25,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.28125,
+            4.5,
+            3.34375,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.375,
+            4.5,
+            3.4375,
+            4.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            3.46875,
+            4.5,
+            3.59375,
+            4.5625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            3.625,
+            4.5,
+            3.75,
+            4.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Reel lamp Left reel 3",
+      "from": [
+        5,
+        -1,
+        2
+      ],
+      "to": [
+        8,
+        2,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            5,
+            3
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            5
+          ],
+          "texture": "#lamp_3",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "Spindle Left reel",
+      "from": [
+        2,
+        8,
+        3
+      ],
+      "to": [
+        10,
+        16,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.28125,
+            4.5,
+            4.53125,
+            4.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            4.5625,
+            4.5,
+            4.625,
+            4.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.65625,
+            4.5,
+            4.71875,
+            4.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            4.5,
+            5.0,
+            4.5625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            5.03125,
+            4.5,
+            5.28125,
+            4.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

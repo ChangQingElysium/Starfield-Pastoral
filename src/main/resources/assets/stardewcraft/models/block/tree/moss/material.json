@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/tree/moss/bark",
+    "particle": "stardewcraft:block/tree/moss/particle"
+  }
+}

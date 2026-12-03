@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:event/emily_parrot/perch",
+  "textures": {
+    "particle": "minecraft:block/smooth_stone"
+  }
+}

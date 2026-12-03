@@ -4,6 +4,8 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.mining.MiningCoordinates;
+import com.stardew.craft.mining.MineFloorAddress;
+import com.stardew.craft.mining.DangerousMines;
 import com.stardew.craft.mining.MiningDataManager;
 import com.stardew.craft.mining.MiningPlayerData;
 import com.stardew.craft.network.MiningFloorSyncPacket;
@@ -209,6 +211,9 @@ public class MineLadderBlock extends Block {
     public static void descendOneFloor(ServerPlayer serverPlayer, ServerLevel level, BlockPos pos) {
         MiningPlayerData playerData = MiningDataManager.getPlayerData(serverPlayer);
         int currentFloor = playerData.getCurrentFloor();
+        var current = MineFloorAddress.at(serverPlayer.blockPosition());
+        if (current.number() != currentFloor || !current.equals(MineFloorAddress.at(pos))
+                || !DangerousMines.canUseRoom(serverPlayer,current)) return;
 
         // 禁止从普通矿井 120 层用梯子直接下到骷髅矿（121+）
         // 骷髅矿入口必须走沙漠传送门（handleDesertMineEntrance）
@@ -219,22 +224,20 @@ public class MineLadderBlock extends Block {
             return;
         }
 
-        int previousMaxFloor = playerData.getMaxFloorReached();
+        int previousMaxFloor = DangerousMines.elevatorDepth(serverPlayer);
         int nextFloor = currentFloor + 1;
 
         StardewCraft.LOGGER.info("[MINE] Player {} descending from floor {} to floor {}", 
             serverPlayer.getName().getString(), currentFloor, nextFloor);
 
-        com.stardew.craft.mining.OrdinaryMineRuntime.ensure(level, nextFloor);
-
-        playerData.setCurrentFloor(nextFloor);
-        MiningDataManager.savePlayerData(serverPlayer, playerData);
-        PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(serverPlayer);
-        com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, nextFloor);
+        var destination = DangerousMines.destination(serverPlayer,nextFloor);
 
         level.playSound(null, pos, com.stardew.craft.sound.ModSounds.STAIRS_DOWN.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
 
-        MiningCoordinates.teleportPlayerToFloor(serverPlayer, level, nextFloor);
+        MiningCoordinates.teleportPlayerToFloor(serverPlayer, level, destination);
+        PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(serverPlayer);
+        com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, nextFloor);
+        com.stardew.craft.specialorder.QiChallengeOrders.recordMineFloor(serverPlayer, nextFloor);
 
         // 骷髅矿会话追踪
         if (nextFloor > 120) {
@@ -242,16 +245,15 @@ public class MineLadderBlock extends Block {
             com.stardew.craft.mining.SkullCavernSessionManager.updateDeepestFloor(nextFloor);
             com.stardew.craft.festival.desert.DesertFestivalMineService.recordFloorReached(serverPlayer, currentFloor, nextFloor, false);
             com.stardew.craft.secretnote.SecretNoteStoryTriggerService
-                    .grantTemporaryQiCaveRewardIfEligible(serverPlayer, nextFloor);
+                    .startMeetingIfEligible(serverPlayer, nextFloor);
         }
 
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
-            serverPlayer, new MiningFloorSyncPacket(nextFloor));
+            serverPlayer, MiningFloorSyncPacket.of(serverPlayer, nextFloor));
 
-        final int floor = nextFloor;
         level.getServer().tell(new net.minecraft.server.TickTask(
             level.getServer().getTickCount() + 3,
-            () -> com.stardew.craft.mining.OrdinaryMineRuntime.refreshLights(level, floor)
+            () -> com.stardew.craft.mining.OrdinaryMineRuntime.refreshLights(level, destination)
         ));
 
         if (nextFloor <= 120 && nextFloor % 5 == 0 && nextFloor > previousMaxFloor) {
@@ -276,38 +278,34 @@ public class MineLadderBlock extends Block {
         MiningPlayerData playerData = MiningDataManager.getPlayerData(serverPlayer);
         int currentFloor = playerData.getCurrentFloor();
 
-        if(currentFloor<=120)return;
+        var current = MineFloorAddress.at(serverPlayer.blockPosition());
+        if(currentFloor<=120 || current.number()!=currentFloor || !current.equals(MineFloorAddress.at(shaftPos))
+                || !DangerousMines.canUseRoom(serverPlayer,current))return;
         int levelsDown=com.stardew.craft.mining.SkullCavernRuntime.shaftLevels(currentFloor,level.getSeed(),com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
         int targetFloor=currentFloor+levelsDown;
 
         StardewCraft.LOGGER.info("[MINE] Player {} jumping shaft from floor {} down {} levels to floor {}",
                 serverPlayer.getName().getString(), currentFloor, levelsDown, targetFloor);
 
-        // 生成目标层
-        com.stardew.craft.mining.OrdinaryMineRuntime.ensure(level, targetFloor);
-
-        // 更新数据
-        playerData.setCurrentFloor(targetFloor);
-        MiningDataManager.savePlayerData(serverPlayer, playerData);
-        PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(serverPlayer);
-        com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, targetFloor);
-
+        var destination = current.onFloor(targetFloor);
         // SDV 原版音效：fallDown — 暂用原版坠落音
         level.playSound(null, shaftPos, net.minecraft.sounds.SoundEvents.PLAYER_BIG_FALL,
                 SoundSource.PLAYERS, 1.0F, 0.8F);
 
         // 传送到目标层
-        MiningCoordinates.teleportPlayerToFloor(serverPlayer, level, targetFloor);
+        MiningCoordinates.teleportPlayerToFloor(serverPlayer, level, destination);
+        PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(serverPlayer);
+        com.stardew.craft.quest.StardewQuestEvents.fireMineFloorReached(serverPlayer, targetFloor);
 
         // 骷髅矿会话追踪
         com.stardew.craft.mining.SkullCavernSessionManager.onPlayerEnter(serverPlayer);
         com.stardew.craft.mining.SkullCavernSessionManager.updateDeepestFloor(targetFloor);
         com.stardew.craft.festival.desert.DesertFestivalMineService.recordFloorReached(serverPlayer, currentFloor, targetFloor, true);
         com.stardew.craft.secretnote.SecretNoteStoryTriggerService
-                .grantTemporaryQiCaveRewardIfEligible(serverPlayer, targetFloor);
+                .startMeetingIfEligible(serverPlayer, targetFloor);
 
         net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
-                serverPlayer, new MiningFloorSyncPacket(targetFloor));
+                serverPlayer, MiningFloorSyncPacket.of(serverPlayer, targetFloor));
 
         // SD 体力伤害：levelsDown × 3
         int damage = levelsDown * 3;
@@ -318,6 +316,7 @@ public class MineLadderBlock extends Block {
         sdData.setHealth(newHealth);
         com.stardew.craft.player.PlayerDataManager.get().setDirty();
         com.stardew.craft.player.PlayerDataEventHandler.syncPlayerVitals(serverPlayer, sdData);
+        com.stardew.craft.specialorder.QiChallengeOrders.recordMineFloor(serverPlayer, targetFloor);
 
         // 落地消息
         String msgKey = levelsDown > 7
@@ -329,7 +328,7 @@ public class MineLadderBlock extends Block {
         final int floor = targetFloor;
         level.getServer().tell(new net.minecraft.server.TickTask(
             level.getServer().getTickCount() + 3,
-            () -> com.stardew.craft.mining.OrdinaryMineRuntime.refreshLights(level, floor)
+            () -> com.stardew.craft.mining.OrdinaryMineRuntime.refreshLights(level, destination)
         ));
     }
 

@@ -1,0 +1,132 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "foliage": "stardewcraft:block/decor/festival/seasonal_plant_a/spring",
+    "particle": "stardewcraft:block/decor/festival/seasonal_plant_a/spring_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0.8,
+        14.899999999999999,
+        14.34
+      ],
+      "to": [
+        6.1,
+        18.9,
+        14.34
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            7.625,
+            1.125,
+            8.625,
+            1.75
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            8.75,
+            1.125,
+            9.75,
+            1.75
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          15.30864,
+          16.44834
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        6.15,
+        14.2,
+        14.34
+      ],
+      "to": [
+        10.55,
+        19,
+        14.34
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            12.125,
+            1.125,
+            12.875,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            13.0,
+            1.125,
+            13.75,
+            2.0
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          15.30864,
+          16.44834
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        10.8,
+        14.9,
+        14.34
+      ],
+      "to": [
+        15.5,
+        18.8,
+        14.34
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            0.0,
+            2.5,
+            1.0,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            1.125,
+            2.5,
+            2.125,
+            3.625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          15.30864,
+          16.44834
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ]
+}

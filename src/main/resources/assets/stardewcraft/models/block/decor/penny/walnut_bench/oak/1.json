@@ -1,0 +1,7 @@
+{
+ "parent": "stardewcraft:block/decor/penny/walnut_bench/1",
+ "textures": {
+  "0": "stardewcraft:block/decor/penny/oak_bench",
+  "particle": "stardewcraft:block/decor/common/oak_round_table_particle"
+ }
+}

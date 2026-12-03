@@ -132,6 +132,14 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 targetRegionDir, entries, replaceAllManagedFiles);
             try {
                 stageManifestEntries(stagingDir, entriesToCopy);
+                Path stagedTown = stagingDir.resolve("r.0.0.mca");
+                if (Files.isRegularFile(stagedTown)) {
+                    stageSistersSewingRoom(stagedTown);
+                }
+                Path stagedIsland = stagingDir.resolve("r.0.3.mca");
+                if (Files.isRegularFile(stagedIsland)) {
+                    stageInitialIsland(stagedIsland);
+                }
             } catch (Exception e) {
                 cleanupStagingDirectory(stagingDir);
                 StardewCraft.LOGGER.error("[VALLEY_PREGEN] Failed staging prebuilt regions: {}", e.getMessage(), e);
@@ -559,6 +567,130 @@ public final class StardewValleyPrebuiltRegionInstaller {
         } catch (AtomicMoveNotSupportedException ignored) {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
         }
+    }
+
+    /** Prepare chunk (0, 2) in the installation copy, before the region is exposed to the world. */
+    private static void stageSistersSewingRoom(Path staged) throws Exception {
+        try (var region = new java.io.RandomAccessFile(staged.toFile(), "rw");
+             var patch = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream(
+                     "/pregen/stardew_valley/sisters_sewing_room.chunk")) {
+            if (patch == null) throw new IOException("Missing sisters' sewing room chunk");
+            region.seek((2 * 32) * Integer.BYTES);
+            int location = region.readInt();
+            long offset = (location >>> 8) * 4096L;
+            byte[] replacement = patch.readAllBytes();
+            if (offset < 8192 || offset + replacement.length > region.length()
+                    || replacement.length != (location & 255) * 4096) {
+                throw new IOException("Invalid sewing room sector allocation");
+            }
+            byte[] original = new byte[replacement.length];
+            region.seek(offset);
+            region.readFully(original);
+            var sha = MessageDigest.getInstance("SHA-256");
+            if (!HexFormat.of().formatHex(sha.digest(original)).equals("aeb951875f79c3689aacc8b85bca101d4b84af5c47fe9f4503899ee613e6656b")
+                    || !HexFormat.of().formatHex(sha.digest(replacement)).equals("c8ac53ce875acec857619877f666ac9af8956cf5fd7af79f7ab147d480a41b18")) {
+                throw new IOException("Unexpected sewing room chunk contents");
+            }
+            region.seek(offset);
+            region.write(replacement);
+        }
+    }
+
+    private static void stageInitialIsland(Path staged) throws Exception {
+        Files.write(staged, initialIsland(Files.readAllBytes(staged)));
+    }
+
+    static byte[] initialIsland(byte[] region) throws Exception {
+        if (!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(region))
+                .equals("7f30ae1348d44f38eafda09e22bb757d3ab0423c242f1f2cbb401518c9379d72"))
+            throw new IOException("Unexpected Ginger Island base region");
+        try (var stream = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream("/pregen/stardew_valley/ginger_initial_island.patch.gz")) {
+            if (stream == null) throw new IOException("Missing initial island buildings");
+            try (var input = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(stream))) {
+                int length = input.readInt(), count = input.readInt();
+                if (length != 4296704 || count != 125) throw new IOException("Invalid island region patch");
+                region = java.util.Arrays.copyOf(region,length);
+                var header = java.nio.ByteBuffer.wrap(region);
+                for (int i = 0; i < count; i++) {
+                    int index = input.readInt(), entry = input.readInt();
+                    int offset = (entry >>> 8) * 4096, size = (entry & 255) * 4096;
+                    if (index < 0 || index >= 4096 || index % 4 != 0 || offset < 8192 || size == 0 || offset > length-size)
+                        throw new IOException("Invalid island chunk record");
+                    header.putInt(index,entry);
+                    input.readFully(region,offset,size);
+                }
+                if (input.read() != -1) throw new IOException("Trailing island buildings");
+            }
+        }
+        if (!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(region))
+                .equals("6503af8d9ed571c33621ff992ec73b8435fc9738136e9255490023d3d5c2937d"))
+            throw new IOException("Initial Ginger Island failed verification");
+        return region;
+    }
+
+    static void applyFreshJungle(byte[] region) throws IOException, java.security.NoSuchAlgorithmException {
+        var digest = MessageDigest.getInstance("SHA-256");
+        if (!HexFormat.of().formatHex(digest.digest(region)).equals("7f30ae1348d44f38eafda09e22bb757d3ab0423c242f1f2cbb401518c9379d72"))
+            throw new IOException("Unreviewed east jungle region baseline");
+        try (var resource = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream("/pregen/stardew_valley/east_jungle_fresh.patch.gz")) {
+            if (resource == null) throw new IOException("Missing east jungle patch");
+            try (var patch = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(resource))) {
+                if (patch.readInt() != 2) throw new IOException("Invalid east jungle patch count");
+                for (int record = 0; record < 2; record++) {
+                    int offset = patch.readInt(), size = patch.readInt();
+                    if (offset < 8192 || offset % 4096 != 0 || size != 4096 || offset > region.length - size)
+                        throw new IOException("Invalid east jungle chunk bounds");
+                    patch.readFully(region, offset, size);
+                }
+                if (patch.read() != -1) throw new IOException("Trailing east jungle patch data");
+            }
+        }
+        if (!HexFormat.of().formatHex(digest.digest(region)).equals("cb6c8f5a7d1f83d521161219a808b58bdcc4b2b9edbbd661efb0ad4e60db6597"))
+            throw new IOException("Invalid east jungle patch result");
+        try (var resource = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream("/pregen/stardew_valley/leo_treehouse_fresh.patch.gz")) {
+            if (resource == null) throw new IOException("Missing Leo treehouse patch");
+            var header = java.nio.ByteBuffer.wrap(region);
+            try (var patch = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(resource))) {
+                if (patch.readInt() != 8) throw new IOException("Invalid treehouse chunk count");
+                for (int record = 0; record < 8; record++) {
+                    int slot = patch.readUnsignedShort(), sectors = patch.readUnsignedShort();
+                    if (slot >= 4096 || slot % 4 != 0 || sectors != 1) throw new IOException("Invalid treehouse chunk header");
+                    int entry = header.getInt(slot), offset = (entry >>> 8) * 4096;
+                    if ((entry & 255) < sectors || offset < 8192 || offset > region.length - 4096)
+                        throw new IOException("Invalid treehouse sector allocation");
+                    header.putInt(slot, (entry & ~255) | sectors);
+                    patch.readFully(region, offset, 4096);
+                }
+                if (patch.read() != -1) throw new IOException("Trailing treehouse patch data");
+            }
+        }
+        if (!HexFormat.of().formatHex(digest.digest(region)).equals("3328e775141b487ce1aae60817ef42ac2cdfc1c7780a589461e6dbc1d955fbea"))
+            throw new IOException("Invalid treehouse patch result");
+    }
+
+    static void applyFreshVolcanoExterior(byte[] region) throws IOException, java.security.NoSuchAlgorithmException {
+        // Called only after the treehouse baseline passes its SHA-256 check, in a new world's staging area.
+        String path = "/pregen/stardew_valley/volcano_exterior_fresh.patch.gz";
+        try (var source = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream(path)) {
+            if (source == null) throw new IOException("Missing volcano exterior patch");
+            try (var patch = new java.io.DataInputStream(new java.util.zip.GZIPInputStream(source))) {
+                int length = patch.readInt();
+                int count = patch.readInt();
+                if (length != region.length || count != 7) throw new IOException("Invalid volcano patch header");
+                int previous = -1;
+                for (int i = 0; i < count; i++) {
+                    int offset = patch.readInt();
+                    if (offset <= previous || offset % 4096 != 0 || offset > length - 4096)
+                        throw new IOException("Invalid volcano patch sector");
+                    patch.readFully(region, offset, 4096);
+                    previous = offset;
+                }
+                if (patch.read() != -1) throw new IOException("Trailing volcano patch data");
+            }
+        }
+        var digest = MessageDigest.getInstance("SHA-256");
+        if (!HexFormat.of().formatHex(digest.digest(region)).equals("1dc40b8e13fa61ec21ab7e5548717f0802655f1ab19b67b4372b49a3d6a1b02f"))
+            throw new IOException("Invalid volcano exterior patch result");
     }
 
     private static void deleteRecursively(Path root) throws IOException {

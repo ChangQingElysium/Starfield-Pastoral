@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "stardewcraft:block/tree/mushroom_tree_buried"
+    },
+    "age=1": {
+      "model": "stardewcraft:block/tree/mushroom_tree_button"
+    },
+    "age=2": {
+      "model": "stardewcraft:block/tree/mushroom_tree_sprout"
+    },
+    "age=3": {
+      "model": "stardewcraft:block/tree/mushroom_tree_juvenile"
+    },
+    "age=4": {
+      "model": "stardewcraft:block/tree/mushroom_tree_juvenile"
+    }
+  }
+}

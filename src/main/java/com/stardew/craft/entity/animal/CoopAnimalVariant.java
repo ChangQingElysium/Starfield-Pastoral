@@ -4,7 +4,7 @@ public enum CoopAnimalVariant {
 	WHITE_CHICKEN(
 			"geo/entity/animal/white_chicken.geo.json",
 			"animations/entity/animal/white_chicken.animation.json",
-			"textures/entity/animal/white_chicken.png",
+			"textures/entity/animal/white_hen.png",
 			"geo/entity/animal/baby_chicken.geo.json",
 			"animations/entity/animal/baby_chicken.animation.json",
 			"textures/entity/animal/baby_chicken.png"
@@ -96,6 +96,22 @@ public enum CoopAnimalVariant {
 			"geo/entity/animal/baby_pig.geo.json",
 			"animations/entity/animal/baby_pig.animation.json",
 			"textures/entity/animal/baby_pig.png"
+    ),
+    BLUE_CHICKEN(
+            "geo/entity/animal/blue_chicken.geo.json",
+            "animations/entity/animal/white_chicken.animation.json",
+            "textures/entity/animal/blue_chicken.png",
+            "geo/entity/animal/baby_blue_chicken.geo.json",
+            "animations/entity/animal/baby_chicken.animation.json",
+            "textures/entity/animal/baby_blue_chicken.png"
+    ),
+	BROWN_CHICKEN(
+			"geo/entity/animal/white_chicken.geo.json",
+			"animations/entity/animal/white_chicken.animation.json",
+			"textures/entity/animal/white_chicken.png",
+			"geo/entity/animal/baby_chicken.geo.json",
+			"animations/entity/animal/baby_chicken.animation.json",
+			"textures/entity/animal/baby_chicken.png"
 	);
 
 	private final String adultModel;

@@ -29,18 +29,19 @@ public final class MineTimberSupportBlock extends Block {
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 1);
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
+    public static final BooleanProperty WEATHERED = BooleanProperty.create("weathered");
     private static final Map<BlockState, VoxelShape> OUTLINES = new ConcurrentHashMap<>();
 
     public MineTimberSupportBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.SOUTH).setValue(TIER, 0)
-                .setValue(LEFT, false).setValue(RIGHT, false).setValue(VARIANT, 0)
+                .setValue(LEFT, false).setValue(RIGHT, false).setValue(VARIANT, 0).setValue(WEATHERED, false)
                 .setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH));
     }
 
     @Override public MapCodec<MineTimberSupportBlock> codec() { return CODEC; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, TIER, LEFT, RIGHT, VARIANT, MineBuildingTheme.PROPERTY);
+        builder.add(FACING, TIER, LEFT, RIGHT, VARIANT, WEATHERED, MineBuildingTheme.PROPERTY);
     }
 
     @Nullable
@@ -52,10 +53,12 @@ public final class MineTimberSupportBlock extends Block {
         }
         Direction facing = context.getClickedFace().getAxis().isHorizontal()
                 ? context.getClickedFace() : context.getHorizontalDirection().getOpposite();
-        Integer variant = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE,
-                BlockItemStateProperties.EMPTY).get(VARIANT);
+        var properties = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        Integer variant = properties.get(VARIANT);
+        var theme = MineBuildingTheme.forPlacement(context);
         BlockState state = defaultBlockState().setValue(FACING, facing).setValue(VARIANT, variant == null ? 0 : variant)
-                .setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.forPlacement(context));
+                .setValue(MineBuildingTheme.PROPERTY, theme)
+                .setValue(WEATHERED, theme == MineBuildingTheme.EARTH_DARK && Boolean.TRUE.equals(properties.get(WEATHERED)));
         return state.canSurvive(context.getLevel(), pos) ? connections(state, context.getLevel(), pos) : null;
     }
 
@@ -92,6 +95,7 @@ public final class MineTimberSupportBlock extends Block {
         level.scheduleTick(pos, this, 1);
         BlockState root = level.getBlockState(pos.below(state.getValue(TIER)));
         if (state.getValue(TIER) > 0 && root.is(this)) state = state.setValue(VARIANT, root.getValue(VARIANT))
+                .setValue(WEATHERED, root.getValue(WEATHERED))
                 .setValue(MineBuildingTheme.PROPERTY, root.getValue(MineBuildingTheme.PROPERTY));
         return connections(state, level, pos);
     }
@@ -133,7 +137,7 @@ public final class MineTimberSupportBlock extends Block {
     @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
         stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(VARIANT, state)
-                .with(MineBuildingTheme.PROPERTY, state));
+                .with(MineBuildingTheme.PROPERTY, state).with(WEATHERED, state));
         return stack;
     }
 

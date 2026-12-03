@@ -31,7 +31,9 @@ ROOT_BOXES = {
     # Keep only the low stems solid; adjacent foliage can overlap decorations.
     'golden_walnut_bush_rework': ([4, 0, 4], [12, 12, 12]),
     'golden_walnut_bush_empty': ([4, 0, 4], [12, 12, 12]),
-    'island_yellowgreen_leaf_clump': ([3, 0, 4], [13, 5, 12]),
+    # Explicit builder-requested obstacle. Only this shrub reserves four cells;
+    # the upper leaf tips and every other herb remain outside solid occupancy.
+    'island_yellowgreen_leaf_clump': ([5, 0, 5], [27, 16, 27]),
     'island_blue_spiky_seedling': ([4, 0, 4], [12, 9, 12]),
 }
 
@@ -67,7 +69,7 @@ def normalize_static_model(name, model):
     model['stardewcraft:collision'] = {'mode': 'custom', 'policy': 'aabb',
                                       'boxes': [{'from': list(lo), 'to': list(hi)}]}
     model['stardewcraft:plant_root'] = {'version': 1, 'offset_pixels': offset,
-                                      'foliage_reserves_cells': False}
+                                      'foliage_reserves_cells': name == 'island_yellowgreen_leaf_clump'}
     return model
 
 

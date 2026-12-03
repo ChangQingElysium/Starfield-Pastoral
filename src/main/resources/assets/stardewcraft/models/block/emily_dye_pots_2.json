@@ -1,0 +1,188 @@
+{
+  "textures": {
+    "woodwork": "stardewcraft:block/emily_dye_pots",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        2,
+        15
+      ],
+      "name": "crown",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            3.75,
+            3.75,
+            5.75,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.875,
+            3.75,
+            7.875,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            8.0,
+            3.75,
+            9.5,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            9.625,
+            3.75,
+            11.125,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            11.25,
+            3.75,
+            13.25,
+            5.25
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            13.375,
+            3.75,
+            15.375,
+            5.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        9
+      ],
+      "to": [
+        14,
+        4,
+        11
+      ],
+      "name": "thread spool",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            5.625,
+            6.0,
+            5.875,
+            6.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            6.0,
+            6.0,
+            6.25,
+            6.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            6.375,
+            6.0,
+            6.625,
+            6.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            6.75,
+            6.0,
+            7.0,
+            6.25
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            7.125,
+            6.0,
+            7.375,
+            6.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        9,
+        2,
+        9
+      ],
+      "to": [
+        12,
+        3,
+        10
+      ],
+      "name": "loose thread",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            7.5,
+            6.0,
+            7.875,
+            6.125
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            8.0,
+            6.0,
+            8.375,
+            6.125
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            8.5,
+            6.0,
+            8.625,
+            6.125
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            8.75,
+            6.0,
+            9.125,
+            6.125
+          ]
+        }
+      }
+    }
+  ]
+}

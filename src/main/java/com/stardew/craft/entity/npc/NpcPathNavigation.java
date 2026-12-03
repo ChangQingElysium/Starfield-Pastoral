@@ -158,6 +158,12 @@ public class NpcPathNavigation extends GroundPathNavigation {
     }
 
     @Override
+    protected double getGroundY(Vec3 waypoint) {
+        double mat = NpcNodeEvaluator.floorCoverSurface(level, BlockPos.containing(waypoint));
+        return Double.isNaN(mat) ? super.getGroundY(waypoint) : mat;
+    }
+
+    @Override
     protected void followThePath() {
         Vec3 position = getTempMobPos();
         Vec3 waypoint = path.getNextEntityPos(mob);

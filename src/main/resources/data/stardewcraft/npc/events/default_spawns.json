@@ -1,6 +1,7 @@
 {
   "event_id": "default_spawns",
   "spawns": {
+    "leo": {"x": 228.5, "y": 48.0625, "z": 1823.5, "yaw": 0},
     "abigail": {
       "x": 32.5,
       "y": 37,
@@ -65,7 +66,7 @@
       "x": 73.5,
       "y": 45,
       "z": 97.5,
-      "yaw": -90.0,
+      "yaw": 180.0,
       "retired_positions": [
         {
           "x": 17670.5,
@@ -84,8 +85,8 @@
     "emily": {
       "x": 6.5,
       "y": 24.0,
-      "z": 25.5,
-      "yaw": 90.0
+      "z": 22.5,
+      "yaw": 0.0
     },
     "george": {
       "x": 56.5,
@@ -94,10 +95,10 @@
       "yaw": -90.0
     },
     "gus": {
-      "x": 25.5,
+      "x": 33.5,
       "y": 36.0,
-      "z": 11.5,
-      "yaw": 90.0
+      "z": -0.5,
+      "yaw": 0.0
     },
     "haley": {
       "x": -3.5,
@@ -147,6 +148,13 @@
       ],
       "point": "jas_animalshop_living"
     },
+    "kent": {
+      "x": -14.0,
+      "y": 39.0,
+      "z": 21.0,
+      "point": "jodi_samhouse_bedroom",
+      "yaw": 180.0
+    },
     "jodi": {
       "x": -27.5,
       "y": 39,
@@ -162,10 +170,10 @@
       "point": "jodi_samhouse_kitchen"
     },
     "leah": {
-      "x": -84.5,
+      "x": -84.77,
       "y": 38,
-      "z": 47.5,
-      "yaw": 180.0,
+      "z": 50.64,
+      "yaw": 90.0,
       "retired_positions": [
         {
           "x": 17094.5,
@@ -173,13 +181,13 @@
           "z": 18823.5
         }
       ],
-      "point": "leah_house_easel"
+      "point": "leah_cottage_sculpt"
     },
     "linus": {
-      "x": 45.5,
-      "y": 85,
-      "z": -159.5,
-      "yaw": 180.0,
+      "x": 51.5,
+      "y": 89,
+      "z": -154.5,
+      "yaw": 0.0,
       "retired_positions": [
         {
           "x": -184.5,
@@ -187,7 +195,7 @@
           "z": 237.5
         }
       ],
-      "point": "linus_schedule_01"
+      "point": "linus_schedule_11"
     },
     "marnie": {
       "x": -86.5,
@@ -307,7 +315,7 @@
       "x": 105.5,
       "y": 60.0,
       "z": -148.5,
-      "yaw": 90.0
+      "yaw": 0.0
     },
     "wizard": {
       "x": -178.5,

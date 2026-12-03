@@ -1,0 +1,7 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/night_sky_decal_particle"
+  },
+  "elements": []
+}

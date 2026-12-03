@@ -1,0 +1,46 @@
+{
+  "id": "desert_bus_repair_joja",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": -55.1,
+      "y": 66.9,
+      "z": -55.5,
+      "yaw": 155,
+      "pitch": 22,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 194
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

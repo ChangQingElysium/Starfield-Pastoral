@@ -1,0 +1,82 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/serpent_statue/purple",
+  "particle": "stardewcraft:block/night_market/stone_owl_decorative_particle"
+ },
+ "elements": [
+  {
+   "name": "横楣",
+   "from": [
+    4,
+    0,
+    5
+   ],
+   "to": [
+    12,
+    3,
+    12
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.75,
+      1.75,
+      11.75,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.875,
+      1.75,
+      12.875,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      15.0,
+      1.75,
+      15.875,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.0,
+      1.75,
+      14.875,
+      2.125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      1.125,
+      4.625,
+      0.125,
+      5.5
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      2.25,
+      4.625,
+      1.25,
+      5.5
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

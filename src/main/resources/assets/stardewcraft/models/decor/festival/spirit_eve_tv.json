@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/tv_1",
+  "textures": {
+    "2": "stardewcraft:block/festival/spirit_eve_tv",
+    "particle": "minecraft:block/spruce_planks"
+  }
+}

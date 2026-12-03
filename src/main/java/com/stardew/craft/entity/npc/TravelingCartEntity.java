@@ -13,6 +13,24 @@ import net.minecraft.world.level.Level;
 @SuppressWarnings("null")
 public class TravelingCartEntity extends PathfinderMob implements AnimatedModel {
 
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Integer> FESTIVAL_WINDOW =
+            net.minecraft.network.syncher.SynchedEntityData.defineId(TravelingCartEntity.class, net.minecraft.network.syncher.EntityDataSerializers.INT);
+
+    @Override protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FESTIVAL_WINDOW, 0);
+    }
+
+    public int festivalWindow() { return entityData.get(FESTIVAL_WINDOW); }
+
+    @Override public void tick() {
+        super.tick();
+        if (!level().isClientSide && tickCount % 10 == 0 && getTags().contains(
+                com.stardew.craft.festival.desert.DesertFestivalSpecialInteractionService.FESTIVAL_TRAVELING_CART_MARKER_TAG)) {
+            entityData.set(FESTIVAL_WINDOW, com.stardew.craft.festival.FestivalService.currentTimeOfDay() >= 1000 ? 2 : 1);
+        }
+    }
+
     public TravelingCartEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
         this.setPersistenceRequired();
@@ -59,7 +77,7 @@ public class TravelingCartEntity extends PathfinderMob implements AnimatedModel 
 
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return ModelAnimation.loop("animation.traveling_cart.idle");
+        return ModelAnimation.loop(festivalWindow() > 0 ? "pig_idle" : "animation.traveling_cart.idle");
     }
 
     @Override public int modelTransitionTicks() { return 0; }

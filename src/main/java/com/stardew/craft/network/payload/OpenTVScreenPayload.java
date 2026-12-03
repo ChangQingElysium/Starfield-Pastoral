@@ -20,6 +20,7 @@ public record OpenTVScreenPayload(
         boolean fishingAvailable,
         boolean cursedAvailable,
         // Weather — raw weather ID from WeatherManager
+        boolean signalLost,
         String tomorrowWeather,       // "Sun","Rain","Storm","Snow","WindSpring","WindFall","Festival"
         // Fortune
         double dailyLuck,
@@ -55,6 +56,7 @@ public record OpenTVScreenPayload(
         buf.writeBoolean(p.fishingAvailable);
         buf.writeBoolean(p.cursedAvailable);
 
+        buf.writeBoolean(p.signalLost);
         buf.writeUtf(p.tomorrowWeather, 64);
 
         buf.writeDouble(p.dailyLuck);
@@ -79,7 +81,7 @@ public record OpenTVScreenPayload(
     private static OpenTVScreenPayload read(FriendlyByteBuf buf) {
         return new OpenTVScreenPayload(
                 buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(),
-                buf.readUtf(64),
+                buf.readBoolean(), buf.readUtf(64),
                 buf.readDouble(), buf.readVarInt(),
                 buf.readVarInt(),
                 buf.readVarInt(), buf.readUtf(128), buf.readBoolean(), buf.readBoolean(),

@@ -8,6 +8,11 @@ import net.minecraft.world.phys.AABB;
 
 public final class LivestockHomes {
     private LivestockHomes() {}
+    /** A hidden move preview has the same unavailable facilities as a pending transfer. */
+    public static boolean suspended(BuildingWorldData buildings, BuildingRecord home) {
+        return home == null || home.phase() == BuildingRecord.Phase.MISSING || !PrefabDefinitions.available(home)
+                || buildings.transfer(home.id()) != null || buildings.moveLift(home.id()) != null;
+    }
     public static com.stardew.craft.animal.model.AnimalBuildingTierDefinition rules(BuildingRecord home) {
         String family=home.family().getNamespace().equals("stardewcraft")?home.family().getPath():home.family().toString();
         return com.stardew.craft.animal.model.AnimalBuildingTierDefinitions.find(family,home.tier());

@@ -17,11 +17,23 @@
       "price": 100
     },
     {
+      "item": "stardewcraft:seasonal_plant_a",
+      "price": 350
+    },
+    {
+      "item": "stardewcraft:seasonal_plant_b",
+      "price": 350
+    },
+    {
+      "item": "stardewcraft:colorful_set",
+      "price": 500
+    },
+    {
       "item": "stardewcraft:pastel_banner",
       "price": 1000
     },
     {
-      "item": "stardewcraft:standing_hoe",
+      "item": "stardewcraft:decorative_pitchfork",
       "price": 1000
     }
   ],

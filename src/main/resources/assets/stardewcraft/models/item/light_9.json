@@ -1,6 +1,23 @@
 {
   "parent": "stardewcraft:decor/common/light_9",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/light_9",
+    "textures": {
+      "particle": "stardewcraft:block/decor/common/light_9_particle"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/light_9"
+      }
+    }
+  },
   "textures": {
     "particle": "stardewcraft:block/decor/common/light_9_particle"
-  }
+  },
+  "gui_light": "front"
 }

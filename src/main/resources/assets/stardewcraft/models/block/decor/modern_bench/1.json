@@ -1,0 +1,439 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/modern_bench",
+  "particle": "stardewcraft:block/decor/modern_bench_particle",
+  "panel": "stardewcraft:block/decor/modern_bench"
+ },
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "elements": [
+  {
+   "name": "R front shoe",
+   "from": [
+    13,
+    0,
+    1
+   ],
+   "to": [
+    15,
+    6,
+    3
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.875,
+      0.0,
+      2.0,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.0625,
+      0.0,
+      2.1875,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.25,
+      0.0,
+      2.375,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      2.4375,
+      0.0,
+      2.5625,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      2.625,
+      0.0,
+      2.75,
+      0.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "R rear shoe",
+   "from": [
+    13,
+    0,
+    13
+   ],
+   "to": [
+    15,
+    6,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.8125,
+      0.0,
+      2.9375,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.0,
+      0.0,
+      3.125,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      3.1875,
+      0.0,
+      3.3125,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      3.375,
+      0.0,
+      3.5,
+      0.375
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      3.5625,
+      0.0,
+      3.6875,
+      0.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "folded base",
+   "from": [
+    0,
+    6,
+    1
+   ],
+   "to": [
+    15,
+    8,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.75,
+      0.0,
+      4.6875,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      5.6875,
+      0.0,
+      6.5625,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      7.5625,
+      0.0,
+      8.5,
+      0.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      10.4375,
+      0.0,
+      11.375,
+      0.875
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "seat inset",
+   "from": [
+    0,
+    8,
+    1
+   ],
+   "to": [
+    13,
+    10,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.4375,
+      0.0,
+      12.25,
+      0.125
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "east": {
+     "uv": [
+      13.125,
+      0.0,
+      13.875,
+      0.125
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "up": {
+     "uv": [
+      0.8125,
+      0.9375,
+      1.625,
+      1.6875
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "back shell",
+   "from": [
+    0,
+    8,
+    13
+   ],
+   "to": [
+    15,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.6875,
+      1.375,
+      2.625,
+      1.875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.625,
+      1.375,
+      3.75,
+      1.875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.75,
+      1.375,
+      5.6875,
+      1.875
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "back inset",
+   "from": [
+    0,
+    11,
+    12
+   ],
+   "to": [
+    13,
+    16,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      5.9375,
+      1.3125,
+      6.75,
+      1.625
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "east": {
+     "uv": [
+      7.625,
+      1.3125,
+      7.6875,
+      1.625
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "down": {
+     "uv": [
+      10.375,
+      0.9375,
+      11.1875,
+      1.0
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "R side sheet",
+   "from": [
+    13,
+    8,
+    1
+   ],
+   "to": [
+    15,
+    16,
+    13
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      6.875,
+      2.375,
+      7.625,
+      2.875
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    },
+    "west": {
+     "uv": [
+      7.6875,
+      2.375,
+      8.4375,
+      2.875
+     ],
+     "texture": "#panel",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "R front return",
+   "from": [
+    13,
+    8,
+    1
+   ],
+   "to": [
+    15,
+    11,
+    2
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.5,
+      1.9375,
+      8.625,
+      2.125
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "R slope 0",
+   "from": [
+    13,
+    13.5,
+    -0.0355
+   ],
+   "to": [
+    15,
+    14.15,
+    7.0355
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      8.6875,
+      1.9375,
+      8.8125,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      8.875,
+      1.9375,
+      9.3125,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      9.375,
+      1.9375,
+      9.8125,
+      2.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      9.875,
+      1.9375,
+      10.0,
+      2.375
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "x",
+    "origin": [
+     14,
+     13.5,
+     3.5
+    ]
+   }
+  }
+ ]
+}

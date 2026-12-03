@@ -67,6 +67,7 @@ public class SharedMoneyData extends SavedData {
         PlayerStardewData playerData = PlayerDataManager.getPlayerData(player);
         playerData.addMoney(amount);
         groups.put(group.id(), group.withBalance(group.balance() + amount));
+        com.stardew.craft.player.HatShopAchievements.income(player);
         setDirty();
         syncGroup(group.id());
     }

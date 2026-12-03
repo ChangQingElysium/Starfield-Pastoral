@@ -1,0 +1,103 @@
+{
+  "npc_id": "leo_mainland",
+  "override_vanilla": true,
+  "9": {
+    "_goto": "spring"
+  },
+  "23": {
+    "_goto": "spring"
+  },
+  "DesertFestival_2": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "700": "leotreehouse @leo_tree_window 0",
+    "900": "desert @leo_desert 3 dialogue:stardewcraft.npc.schedule.leo.desert",
+    "2400": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "rain": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "700": "leotreehouse @leo_tree_window 0",
+    "1000": "tent @linus_schedule_13 1 dialogue:stardewcraft.npc.schedule.leo.tent",
+    "1500": "mountain @leo_tree_path 1",
+    "1900": "leotreehouse @leo_tree_perch 3",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "winter_15": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "1100": "mountain @linus_schedule_05 3",
+    "1600": "beach @leo_night_market 2 dialogue:stardewcraft.npc.schedule.leo.winter_15.000",
+    "2330": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "summer": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "630": "mountain @leo_cliff 2",
+    "940": "mountain @leo_lake_north 1",
+    "1300": "mountain @leo_lake_east 1 square_1_3",
+    "1600": "mountain @linus_schedule_05 3",
+    "2000": "leotreehouse @leo_tree_perch 3",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "fall": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "700": "leotreehouse @leo_tree_window 0",
+    "740": "mountain @linus_schedule_05 3",
+    "900": "town @leo_river 2",
+    "1400": "mountain @leo_lake_west 1",
+    "2000": "leotreehouse @leo_tree_east 1",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "winter": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "1100": "mountain @linus_schedule_05 3",
+    "1400": "archaeologyhouse @leo_library 0 dialogue:stardewcraft.npc.schedule.leo.winter.000",
+    "2000": "leotreehouse @leo_tree_window 0",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "Tue": {
+    "0": "leotreehouse @leo_tree_window 0",
+    "900": {
+      "location": "archaeologyhouse",
+      "point": "leo_school",
+      "facing": 0,
+      "behavior": "leo_sit_up dialogue:stardewcraft.npc.schedule.leo.school"
+    },
+    "1400": "town @leo_south_bank 2",
+    "1620": "mountain @linus_schedule_05 3 dialogue:stardewcraft.npc.schedule.leo.dinner",
+    "2000": "leotreehouse @leo_tree_perch 3",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "Wed": {
+    "_goto": "Tue"
+  },
+  "Sat": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "940": "town @leo_south_tree 2",
+    "1200": "town @leo_playground 2 square_5_1",
+    "1700": "mountain @linus_schedule_05 3",
+    "1900": "leotreehouse @leo_tree_perch 3",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  },
+  "Sun": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "610": "islandhut @leo_island_perch 0",
+    "1030": "islandsouth @leo_island_east_beach 2",
+    "1330": "islandeast @leo_island_ferns 2",
+    "1700": "islandnorth @leo_island_north_clearing 2",
+    "2000": "islandhut @leo_island_nest 1 leo_sleep"
+  },
+  "Mon": {
+    "0": "islandhut @leo_island_perch 0",
+    "930": "islandsouth @leo_island_south_path 2",
+    "1400": "islandeast @leo_island_landing 2",
+    "1700": "islandhut @leo_island_pot 0",
+    "2100": "islandhut @leo_island_nest 1 leo_sleep"
+  },
+  "spring": {
+    "600": "leotreehouse @leo_tree_bed 2",
+    "630": "leotreehouse @leo_tree_window 0",
+    "700": "mountain @linus_schedule_05 3",
+    "930": "mountain @linus_schedule_09 1",
+    "1400": "mountain @linus_schedule_05 3",
+    "1900": "leotreehouse @leo_tree_perch 3",
+    "2200": "leotreehouse @leo_tree_bed 1 leo_sleep"
+  }
+}

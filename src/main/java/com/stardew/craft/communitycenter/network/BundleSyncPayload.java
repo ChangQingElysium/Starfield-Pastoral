@@ -198,6 +198,12 @@ public record BundleSyncPayload(
         });
     }
 
+    public static void sendFarmSync(ServerPlayer player) {
+        for (ServerPlayer member : com.stardew.craft.communitycenter.state.CommunityCenterOwnership.onlineFarmers(player)) {
+            sendFullSync(member);
+        }
+    }
+
     /**
      * Send full sync from server to the given player.
      */

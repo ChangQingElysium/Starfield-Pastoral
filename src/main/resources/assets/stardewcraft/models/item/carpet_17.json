@@ -1,7 +1,23 @@
 {
   "parent": "stardewcraft:decor/carpet/carpet_17",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/carpet_17",
+    "textures": {
+      "particle": "stardewcraft:block/decor/carpet/carpet_17"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/carpet_17"
+      }
+    }
+  },
   "textures": {
     "particle": "stardewcraft:block/decor/carpet/carpet_17"
-  }
+  },
+  "gui_light": "front"
 }
-

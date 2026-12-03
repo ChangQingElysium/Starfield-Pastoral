@@ -4,6 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.festival.FestivalService;
+import com.stardew.craft.farm.FarmhouseUpgrades;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
 import net.minecraft.core.BlockPos;
@@ -37,6 +38,7 @@ public final class BuildingRuntimeEvents {
         BuildingWorldData.get(level.getServer()).constructionThrough(clock.getAbsoluteDay(), work,
                 date -> !FestivalService.isFestivalDay((date - 1) % 28 + 1, (date - 1) / 28 % 4));
         update(level, true);
+        FarmhouseUpgrades.finishDueOrders(level);
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
@@ -92,6 +94,7 @@ public final class BuildingRuntimeEvents {
             var order = data.order(record.id());
             if (order == null) {
                 if (record.phase() == BuildingRecord.Phase.READY) {
+                    com.stardew.craft.horse.StableHorses.ensurePresent(level, record);
                     if (!level.hasChunksAt(record.claim().min(), record.claim().maxInclusive())) PROJECTED.remove(record.id());
                     else if (!PROJECTED.getOrDefault(record.id(), "").equals("ready:" + record.revision())) {
                         BuildingPlacementService.reconcileCompleted(level, record);

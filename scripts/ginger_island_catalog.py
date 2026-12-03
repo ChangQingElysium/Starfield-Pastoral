@@ -34,26 +34,41 @@ LEGACY_ALIASES = {
     'resort_leaf_wrapped_column': ('resort_ruined_column', {'repaired': 'true'}),
 }
 
+# These drafts have no placement, reward, recipe, shop, or saved-world identity in use.
+RETIRED_SCENERY = {
+    'birdie_hut', 'mermaid_performance_rock', 'dig_ammonite_relief',
+    'professor_fragment_0', 'professor_fragment_1', 'professor_fragment_2',
+    'hut_container_tall', 'dig_fossil_fragments', 'island_red_cooker', 'island_sand_cross',
+    'volcano_rib_arch', 'lifesaver',
+    'island_shipwreck', 'captain_cabin_shell', 'captain_cabin_shell_night',
+    'captain_cabin_wall', 'captain_cabin_window', 'captain_cabin_window_night',
+    'resort_roof', 'resort_tile_roof_high', 'resort_tile_roof_low', 'resort_tile_roof_mid',
+    'resort_tile_roof_ridge', 'resort_tile_roof_wide_crown',
+}
+
+SHARED_GAMEPLAY_MODELS = {
+    'pirate_dartboard': 'Placed and operated by pirate_cove_dartboard.',
+    'pirate_cannon': 'Placed and rendered by pirate_party_cannon.',
+    'volcano_magma_cap': 'Rendered by the harvestable forage_magma_cap.',
+}
+
+# These editing sections are already included in their finished models.
+AUTHORING_PARTS = {
+    'banana_altar_0', 'banana_altar_1', 'banana_altar_2',
+    'gem_shrine_0', 'gem_shrine_1', 'gem_shrine_2', 'gem_shrine_3', 'gem_shrine_3_solved',
+    'island_bright_longleaf_left', 'island_bright_longleaf_right', 'gourmand_cane',
+}
+
 MODEL_ONLY = {
+    **SHARED_GAMEPLAY_MODELS,
     **dict.fromkeys(['construction_chip_3d', 'construction_chunk_3d', 'construction_wood_3d'], '施工飞木效果'),
     'golden_walnut_3d': '奖励的三维外观；复用现有金核桃物品',
-    **dict.fromkeys(['banana_altar_0', 'banana_altar_1', 'banana_altar_2'], '香蕉供台的编辑分段；整体供台拥有'),
-    **dict.fromkeys(['gem_shrine_0', 'gem_shrine_1', 'gem_shrine_2', 'gem_shrine_3', 'gem_shrine_3_solved'], '整座宝石鸟神龛的编辑分段'),
     **dict.fromkeys(['bridge_0', 'bridge_1', 'bridge_2', 'bridge_3', 'bridge_broken_1', 'bridge_broken_2'], '挖掘场桥的装配分段'),
-    **dict.fromkeys(['professor_fragment_0', 'professor_fragment_1', 'professor_fragment_2'], '救援巨石破坏碎片'),
-    **dict.fromkeys(['captain_cabin_wall', 'captain_cabin_window', 'captain_cabin_window_night'], '旧船舱编辑源；认可的完整舱壳拥有'),
-    **dict.fromkeys(['island_bright_longleaf_left', 'island_bright_longleaf_right'], '完整长叶植株的编辑分段'),
-    **dict.fromkeys(['dwarvish_sentry_death', 'dwarvish_sentry_thruster'], '怪物死亡／推进器效果'),
     'pirate_dart': '小游戏三维投射物',
-    'gourmand_cane': '田间青蛙 cane 组的独立编辑提取；完整角色已包含手杖',
-    'qi_cat': '齐先生触发的临时效果',
     'island_caldera_floating_face': '完美度山顶临时角色',
     'volcano_dragon_tooth': '采集物的三维外观；复用现有龙牙物品',
     **dict.fromkeys(['field_office_fossil_large', 'field_office_fossil_snake',
                     'field_office_fossil_bat', 'field_office_fossil_frog'], '完整捐赠标本；由同一展台状态装配'),
-    **dict.fromkeys(['resort_tile_roof_high', 'resort_tile_roof_low', 'resort_tile_roof_mid',
-                    'resort_tile_roof_ridge', 'resort_tile_roof_wide_crown'],
-                   '完整度假村屋顶的装配分段；ginger_resort_roof 统一拥有两种棚顶'),
     **dict.fromkeys(['willy_boat_damaged', 'willy_boat_repaired'],
                    '威利船的完整静态造型状态；ginger_willy_boat统一拥有破损和修好外观'),
 }
@@ -77,8 +92,6 @@ ASSEMBLIES = {
         '0': [('field_office_fossil_backing', [0, 0, 0])],
         '1': [('field_office_fossil_backing', [0, 0, 0]), ('field_office_fossil_bat', [0, 0, 0])],
         '2': [('field_office_fossil_backing', [0, 0, 0]), ('field_office_fossil_frog', [0, .35, 0])]}},
-    'resort_roof': {'property': 'variant', 'placement_plan': '07_resort/roof/placement-plan.json',
-                    'states': {'0': '6x4', '1': '7x4'}},
     # Resource states only: repair costs, farmhouse ownership and travel are
     # gameplay responsibilities, not implied by this static registration.
     'willy_boat': {'property': 'repaired', 'states': {
@@ -106,7 +119,7 @@ STATE_ROLES = {
         'north_cliff_outer_corner', 'north_cliff_slab', 'north_cliff_stairs',
         'buried_round_stone_a', 'island_hint_white_flowers', 'island_starfish_gold',
         'resort_towel_green', 'resort_umbrella_coral', 'pirate_palm_planter_teal',
-        'volcano_canister_174', 'resort_roof', 'south_palm', 'palm_wall_ornament_left'], 'appearance'),
+        'volcano_canister_174', 'south_palm', 'palm_wall_ornament_left'], 'appearance'),
     'golden_walnut_bush_rework': 'appearance',
 }
 
@@ -134,7 +147,7 @@ PLANTS = {'golden_walnut_bush_rework', 'island_bright_longleaf_assembly',
 FLOWERS = {'island_hint_white_flowers', 'island_counting_purple_flowers'}
 PASSABLE_PLANTS = FLOWERS | {'island_bright_longleaf_assembly', 'island_broadleaf_rosette',
                             'island_curled_fern', 'island_beached_seaweed',
-                            'island_yellowgreen_leaf_clump', 'island_blue_spiky_seedling'}
+                            'island_blue_spiky_seedling'}
 AQUATIC = {'island_beached_seaweed', 'island_shell_clam', 'island_shell_cockle',
            'island_starfish_gold', 'island_sand_starfish'}
 ROCKS = {'professor_boulder', 'dig_ammonite_relief', 'dig_fossil_fragments',
@@ -142,7 +155,7 @@ ROCKS = {'professor_boulder', 'dig_ammonite_relief', 'dig_fossil_fragments',
          'volcano_bone_spike', 'volcano_dragon_skull', 'volcano_femur_in_rock', 'volcano_rib_arch',
          'volcano_rubble', 'music_crystal'}
 GROUND = {'volcano_mud', 'sand_duggy_hole', 'island_sand_arc', 'island_sand_cross', 'island_sand_dots'}
-UTILITIES = {'hopper', 'qi_challenge_board', 'qi_dropbox', 'island_flute_block'}
+UTILITIES = {'hopper', 'qi_cat', 'qi_challenge_board', 'qi_dropbox', 'island_flute_block'}
 BUILDINGS = {
     'island_arrival_totem',
     'parrot_perch', 'banana_altar_assembly', 'gem_pedestal', 'gem_shrine_assembly',
@@ -150,9 +163,9 @@ BUILDINGS = {
     'golden_parrot_perch', 'farm_return_obelisk', 'island_beach_broken_timber',
     'island_beach_driftwood_pile', 'farm_ruin_boarding', 'farm_thatch_corner',
     'farm_thatch_eave', 'farm_thatch_ridge', 'farm_thatch_slope', 'island_parrot_platform',
-    'birdie_hut', 'captain_cabin_shell', 'crystal_cave_statue', 'island_shipwreck',
+    'birdie_hut', 'crystal_cave_statue',
     'resort_changing_entry', 'resort_leaf_wrapped_column', 'resort_ruined_column',
-    'resort_roof', 'pirate_cove_rowboat', 'willy_boat',
+    'pirate_cove_rowboat', 'willy_boat',
     'caldera_monument', 'volcano_canister_174', 'volcano_dwarf_slab', 'volcano_floor_switch',
     'volcano_parrot_perch', 'volcano_shortcut_hole', 'volcano_spout_dry', 'volcano_well_pipe',
     'volcano_big_gear', 'volcano_bolt', 'volcano_broken_pillar', 'volcano_floor_hatch',
@@ -177,7 +190,7 @@ def item_type(name, kind):
 # These translations are taken from the shipped original locale strings.
 SOURCE_NAMES = {
     'palm_wall_ornament_left': ('Furniture', 'PalmWallOrnament'),
-    'tropical_bed': ('Furniture', 'TropicalBed'), 'tropical_tv': ('Furniture', 'TropicalTV'),
+    'tropical_bed': ('Furniture', 'TropicalDoubleBed'), 'tropical_tv': ('Furniture', 'TropicalTV'),
     'tropical_chair': ('Furniture', 'TropicalChair'), 'jungle_torch': ('Furniture', 'JungleTorch'),
     'basic_window': ('Furniture', 'BasicWindow'), 'physics_101': ('Furniture', 'Physics101'),
     'squirrel_figurine': ('Furniture', 'SquirrelFigurine'), 'bamboo_mat': ('Furniture', 'BambooMat'),

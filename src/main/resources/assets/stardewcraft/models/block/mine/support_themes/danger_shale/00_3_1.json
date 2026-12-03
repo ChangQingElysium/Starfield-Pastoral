@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/mine/support_themes/earth_dark/00_3_1",
+  "textures": {
+    "0": "stardewcraft:block/mine/support_themes/danger_shale",
+    "particle": "stardewcraft:block/mine/support_themes/danger_shale_particle"
+  }
+}

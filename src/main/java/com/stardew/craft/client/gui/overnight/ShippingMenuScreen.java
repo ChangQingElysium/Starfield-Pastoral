@@ -248,7 +248,8 @@ public class ShippingMenuScreen extends Screen {
         int stardewViewportHeight = Math.round(this.height * guiScale());
         int stardewSpaceHeight = Math.min(stardewViewportHeight, 920);
         float itemSpace = stardewSpaceHeight - 96f;
-        this.itemsPerCategoryPage = Math.max(1, (int) (itemSpace / 68f));
+        // Rows advance 68 source px; the native-size SpriteText line can be taller than 17 units.
+        this.itemsPerCategoryPage = Math.max(1, (int) (itemSpace / guiScale() / detailRowStride()));
         if (currentPage >= 0) {
             int items = categoryItems.get(currentPage).size();
             int maxTab = Math.max(0, (items - 1) / this.itemsPerCategoryPage);
@@ -538,11 +539,27 @@ public class ShippingMenuScreen extends Screen {
         graphics.fill(0, 0, this.width, this.height, z, color);
     }
 
+    /** Item-detail row advance: SDV's 68 px, or one native-size SpriteText line if that is taller. */
+    private int detailRowStride() {
+        return Math.max(px(68), StardewFonts.lineHeight(StardewFonts.spriteText()) + 1);
+    }
+
+    private void drawCategoryLabel(GuiGraphics graphics, Component name, int x, int y, int maxWidth) {
+        var sprite = StardewFonts.spriteText();
+        if (sprite.width(name) <= maxWidth) {
+            graphics.drawString(sprite, name, x, y, 0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
+            return;
+        }
+        var fallback = com.stardew.craft.client.gui.common.sdv.SdvUi.fitting(name, maxWidth,
+            StardewFonts.dialogue(), StardewFonts.small());
+        int dy = (StardewFonts.lineHeight(sprite) - StardewFonts.lineHeight(fallback)) / 2;
+        graphics.drawString(fallback, GuiText.ellipsize(fallback, name, maxWidth), x, y + dy, 0xFF663300, false);
+    }
+
     private void drawDatePlaque(GuiGraphics graphics, Component text, int y) {
         var dateFont = StardewFonts.spriteText();
-        float textScale = SdvFontAdapter.scale(dateFont,
-                Minecraft.getInstance().getLanguageManager().getSelected(), guiScale(),
-                SdvFontAdapter.Style.SPRITE_TEXT);
+        // SpriteText.drawStringWithScrollCenteredAt at its native size (integer pose scale 1).
+        float textScale = 1.0F;
         int availableWidth = Math.max(1, this.width - px(160));
         Component shown = GuiText.ellipsize(dateFont, text,
                 Math.max(1, Math.round(availableWidth / textScale)));
@@ -558,13 +575,15 @@ public class ShippingMenuScreen extends Screen {
             return;
         }
         if (saveTimer > SAVE_COMPLETE_PAUSE) {
+            // SaveGameMenu (drawn by ShippingMenu) uses Game1.dialogueFont for both texts.
             Component text = Component.translatable("stardewcraft.overnight.saving");
-            Component shown = GuiText.ellipsize(font, text, Math.max(1, width - px(128)));
-            graphics.drawString(font, shown, px(64), height - px(64), 0xFFFFFFFF, false);
+            var dialogueFont = StardewFonts.dialogue();
+            Component shown = GuiText.ellipsize(dialogueFont, text, Math.max(1, width - px(128)));
+            graphics.drawString(dialogueFont, shown, px(64), height - px(64), 0xFFFFFFFF, false);
         } else {
             SaveGameMenuScreen.drawSparklingSavedText(
                 graphics,
-                font,
+                StardewFonts.dialogue(),
                 Component.translatable("stardewcraft.overnight.saved").getString(),
                 px(64),
                 height - px(64),
@@ -767,9 +786,14 @@ public class ShippingMenuScreen extends Screen {
                 CommonGuiTextures.drawTextureBoxNoShadow(graphics, boxX, boxY, categoryLabelsWidth, px(104), s4());
 
                 // Name text
+                // SDV ShippingMenu.cs:864: SpriteText.drawString(c.hoverText, ...). Native-size SpriteText is
+                // 4/3 of the original, so a label that would reach the dial dots falls back to dialogueFont,
+                // then smallFont (all native size, no fractional scaling).
                 Component catName = getCategoryName(i);
-                graphics.drawString(this.font, GuiText.ellipsize(this.font, catName, categoryLabelsWidth - px(40)),
-                    boxX + px(20), boxY + px(24), 0x663300, false);
+                int labelX = boxX + px(20);
+                int dotsLeft = startX - itemSlotWidth + px(-192 - 24);
+                drawCategoryLabel(graphics, catName, labelX, boxY + px(24),
+                    Math.max(1, Math.min(categoryLabelsWidth - px(40), dotsLeft - px(8) - labelX)));
 
                 int dotsX = startX - itemSlotWidth + px(-192 - 24);
                 for (int m = 0; m < 6; m++) {
@@ -824,6 +848,8 @@ public class ShippingMenuScreen extends Screen {
             OvernightSettlementPayload.ShippedItem item = items.get(i);
             
             CommonGuiTextures.drawItemWithDecorations(graphics, this.font, item.stack(), startX, currentY, s4());
+            var rowFont = StardewFonts.spriteText();
+            int rowColor = 0xFF000000 | StardewFonts.spriteTextDefaultRgb();
             
             // Draw Subtotal (Name x Price)
             Component itemName = item.stack().getHoverName();
@@ -832,19 +858,20 @@ public class ShippingMenuScreen extends Screen {
             String totalStr = String.format(Locale.ROOT, "%,d", stackTotal);
             
             String dotsAndName = subtotalStr;
-            int totalPosX = startX + boxwidth - px(64) - this.font.width(totalStr);
+            // SDV ShippingMenu.cs:898-908: both strings use SpriteText.
+            int totalPosX = startX + boxwidth - px(64) - rowFont.width(totalStr);
             int nameX = startX + px(64 + 12);
             int nameMaxWidth = Math.max(1, totalPosX - nameX - px(16));
             
-            while (this.font.width(dotsAndName + totalStr) < boxwidth - px(192)) {
+            while (rowFont.width(dotsAndName + totalStr) < boxwidth - px(192)) {
                 dotsAndName += " .";
             }
             
-            graphics.drawString(this.font, GuiText.ellipsize(this.font, Component.literal(dotsAndName), nameMaxWidth),
-                nameX, currentY + px(12), 0x553311, false);
-            graphics.drawString(this.font, totalStr, totalPosX, currentY + px(12), 0x553311, false);
+            graphics.drawString(rowFont, GuiText.ellipsize(rowFont, Component.literal(dotsAndName), nameMaxWidth),
+                nameX, currentY + px(12) / 2, rowColor, false);
+            graphics.drawString(rowFont, totalStr, totalPosX, currentY + px(12) / 2, rowColor, false);
             
-            currentY += px(68);
+            currentY += detailRowStride();
         }
 
         // Back button

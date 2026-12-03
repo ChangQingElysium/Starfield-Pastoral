@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/decor/house/hanging_basket",
+    "2": "stardewcraft:block/cinema/basket_spring_growth",
+    "particle": "stardewcraft:block/decor/house/hanging_basket_particle"
+  },
+  "elements": []
+}

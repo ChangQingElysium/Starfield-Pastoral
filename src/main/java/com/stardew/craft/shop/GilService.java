@@ -5,7 +5,9 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.action.StardewActions;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
+import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -19,6 +21,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -47,7 +50,10 @@ public final class GilService {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (!inGuild(player)) { TALKED_THIS_VISIT.remove(player.getUUID()); AFTER_DIALOGUE.remove(player.getUUID()); }
             else {
-                if (player.tickCount % 20 == 0) GuildBoardPlacement.replaceLegacyNotices(player.serverLevel());
+                if (player.tickCount % 20 == 0) {
+                    GuildBoardPlacement.replaceLegacyNotices(player.serverLevel());
+                    GuildBackRoom.placeBook(player.serverLevel());
+                }
                 var data = PlayerDataManager.getPlayerData(player);
                 data.addMailFlag("guildMember");
                 for (String goal : data.getClaimedSlayerRewards()) data.addMailFlag("Gil_" + goal);
@@ -65,10 +71,16 @@ public final class GilService {
 
     public static InteractionResult interact(ServerPlayer player) {
         if (!canReach(player)) return InteractionResult.PASS;
-        boolean talked = !TALKED_THIS_VISIT.add(player.getUUID());
         var data = PlayerDataManager.getPlayerData(player);
         if (data.getMonsterKills("FlameSpirits") >= 150 && !data.hasMailFlag("Gil_Telephone")) {
-            for (var farmer : PlayerDataManager.get().getAllPlayerData().values()) farmer.addMailFlag("Gil_Telephone");
+            var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+            var farmers = farm == null ? List.of(player.getUUID()) : farm.getAllFarmers();
+            for (var farmer : farmers) {
+                var recipient = PlayerDataManager.getPlayerData(farmer);
+                recipient.addMailFlag("Gil_Telephone");
+                var online = player.server.getPlayerList().getPlayer(farmer);
+                if (online != null) PlayerDataEventHandler.syncPlayerData(online, recipient);
+            }
             AFTER_DIALOGUE.add(player.getUUID());
             PacketDistributor.sendToPlayer(player, new OpenNpcDialogueScreenPayload("gil", "stardewcraft.gil.telephone", 0));
             return InteractionResult.SUCCESS;
@@ -76,6 +88,7 @@ public final class GilService {
         if (rewardGoals(player).stream().anyMatch(g -> available(player, g.goalKey()) && g.hasReward())) {
             player.openMenu(new SimpleMenuProvider((id, inventory, owner) -> new GilRewardMenu(id, inventory), Component.translatable("entity.stardewcraft.npc.gil")));
         } else {
+            boolean talked = !TALKED_THIS_VISIT.add(player.getUUID());
             PacketDistributor.sendToPlayer(player, new OpenNpcDialogueScreenPayload("gil",
                     talked ? "stardewcraft.gil.snoring" : "stardewcraft.gil.come_back_later", 0));
         }

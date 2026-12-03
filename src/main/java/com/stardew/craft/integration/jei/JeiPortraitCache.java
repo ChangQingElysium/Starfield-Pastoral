@@ -10,15 +10,17 @@ import java.util.Map;
 
 /**
  * Pre-loads and caches NPC portrait drawables for JEI display.
- * Each portrait is cropped from the top-left 64×64 region of the portrait sprite sheet.
+ * Each portrait is the face window of the neutral (top-left 64×64) portrait, drawn without scaling.
  */
 @SuppressWarnings("null")
 public final class JeiPortraitCache {
 
     private static final Map<String, IDrawable> PORTRAITS = new HashMap<>();
 
-    /** Default rendered size for portraits in JEI (28×28 pixels). */
+    /** Rendered face window for portraits in JEI (28×28 portrait pixels, unscaled). */
     public static final int DEFAULT_SIZE = 28;
+    /** Top-left of the face window inside a 64×64 portrait. */
+    private static final int FACE_U = 18, FACE_V = 8;
 
     private JeiPortraitCache() {}
 
@@ -48,9 +50,8 @@ public final class JeiPortraitCache {
             ResourceLocation tex = ResourceLocation.fromNamespaceAndPath(
                     StardewCraft.MODID, "textures/portraits/" + npcId + ".png");
             int[] size = TEX_SIZES.getOrDefault(npcId, new int[]{128, 128});
-            int faceW = Math.min(64, size[0]);
-            int faceH = Math.min(64, size[1]);
-            IDrawable drawable = guiHelper.drawableBuilder(tex, 0, 0, faceW, faceH)
+            // The face window of the neutral 64x64 portrait, drawn 1:1 so JEI keeps the page's pixel density.
+            IDrawable drawable = guiHelper.drawableBuilder(tex, FACE_U, FACE_V, DEFAULT_SIZE, DEFAULT_SIZE)
                     .setTextureSize(size[0], size[1])
                     .build();
             PORTRAITS.put(npcId, drawable);
@@ -76,7 +77,7 @@ public final class JeiPortraitCache {
             case "AnimalShop" -> "marnie";
             case "OasisShop" -> "sandy";
             case "Blacksmith" -> "clint";
-            case "Saloon" -> "gus";
+            case "Saloon", "ResortBar" -> "gus";
             case "Hospital" -> "harvey";
             case "AdventureShop" -> "marlon";
             case "CarpenterShop" -> "robin";

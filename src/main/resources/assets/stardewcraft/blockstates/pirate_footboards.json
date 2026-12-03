@@ -1,0 +1,26 @@
+{
+  "variants": {
+    "pattern=wide,part=0": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_wide"
+    },
+    "pattern=along,part=0": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_along",
+      "y": 90
+    },
+    "pattern=landing,part=0": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_landing"
+    },
+    "pattern=turn,part=0": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_turn"
+    },
+    "part=1": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_extension"
+    },
+    "part=2": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_extension"
+    },
+    "part=3": {
+      "model": "stardewcraft:block/ginger_island/pirate_footboards_extension"
+    }
+  }
+}

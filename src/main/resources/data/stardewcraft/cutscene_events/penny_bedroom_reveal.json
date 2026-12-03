@@ -1,0 +1,334 @@
+{
+  "id": "penny_bedroom_reveal",
+  "legacy_ids": [
+    "4324303"
+  ],
+  "skippable": false,
+  "trigger": {
+    "type": "stardewcraft:spouse_bed_reunion",
+    "npc": "penny"
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "4324303"
+    },
+    {
+      "type": "saw_event",
+      "id": "4325434"
+    },
+    {
+      "type": "not_active_dialogue_event",
+      "id": "pennyRedecorating"
+    },
+    {
+      "type": "not_mail",
+      "id": "noQuilt"
+    },
+    {
+      "type": "mail",
+      "id": "stardewcraft_penny_bedroom_quilt"
+    },
+    {
+      "type": "mail",
+      "id": "stardewcraft_penny_bedroom_surfaces"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SPRING_DAY_AMBIENT"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "penny"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "quilt_camera",
+      "target_anchor": "quilt_focus"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 42
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "anchor": "home_farmer",
+      "target_anchor": "home_spouse"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "penny",
+      "npc_id": "penny",
+      "anchor": "home_spouse",
+      "target_anchor": "home_farmer"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "home_camera",
+      "target_anchor": "home_focus"
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 50
+    },
+    {
+      "cmd": "animate",
+      "actor": "penny",
+      "anim": "quilt_close",
+      "loop": false,
+      "blend_seconds": 0.15
+    },
+    {
+      "cmd": "pause",
+      "ticks": 15
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "penny",
+      "text": "event.penny.quilt.morning"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "face_actor": "penny"
+    },
+    {
+      "cmd": "emote",
+      "actor": "penny",
+      "emote": "happy"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "surprise"
+    },
+    {
+      "cmd": "jump",
+      "actor": "farmer",
+      "visual_height": 0.16,
+      "sound": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 15
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "penny",
+      "target_anchor": "quilt_focus"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "target_anchor": "quilt_focus"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "penny",
+      "text": "event.penny.quilt.handmade"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "penny",
+      "face_actor": "farmer"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "face_actor": "penny"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "penny",
+      "text": "event.penny.quilt.think"
+    },
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.penny.quilt.like",
+          "commands": [
+            {
+              "cmd": "emote",
+              "actor": "penny",
+              "emote": "heart"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.penny.quilt.happy"
+            },
+            {
+              "cmd": "emote",
+              "actor": "farmer",
+              "emote": "heart"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 12
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "animate",
+                  "actor": "penny",
+                  "anim": "quilt_kiss",
+                  "loop": false,
+                  "blend_seconds": 0.15
+                },
+                {
+                  "cmd": "animate",
+                  "actor": "farmer",
+                  "anim": "lean_in",
+                  "loop": false,
+                  "blend_seconds": 0.15
+                },
+                {
+                  "cmd": "position_offset",
+                  "actor": "penny",
+                  "towards_actor": "farmer",
+                  "distance": 0.12,
+                  "ticks": 8
+                },
+                {
+                  "cmd": "position_offset",
+                  "actor": "farmer",
+                  "towards_actor": "penny",
+                  "distance": 0.12,
+                  "ticks": 8
+                }
+              ]
+            },
+            {
+              "cmd": "pause",
+              "ticks": 22
+            },
+            {
+              "cmd": "animate",
+              "actor": "penny",
+              "anim": "idle",
+              "loop": false,
+              "blend_seconds": 0.15
+            },
+            {
+              "cmd": "animate",
+              "actor": "farmer",
+              "anim": "settle_back",
+              "loop": false,
+              "blend_seconds": 0.15
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "position_offset",
+                  "actor": "penny",
+                  "towards_actor": "farmer",
+                  "distance": -0.12,
+                  "ticks": 8
+                },
+                {
+                  "cmd": "position_offset",
+                  "actor": "farmer",
+                  "towards_actor": "penny",
+                  "distance": -0.12,
+                  "ticks": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "event.penny.quilt.dislike",
+          "commands": [
+            {
+              "cmd": "emote",
+              "actor": "penny",
+              "emote": "sad"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.penny.quilt.sorry"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "target_anchor": "quilt_focus"
+            }
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 35
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "penny"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "penny"
+    },
+    {
+      "cmd": "message",
+      "text": "event.penny.quilt.work"
+    },
+    {
+      "cmd": "message",
+      "text": "event.penny.quilt.home"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

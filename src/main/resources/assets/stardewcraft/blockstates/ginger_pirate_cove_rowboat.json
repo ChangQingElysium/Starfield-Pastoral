@@ -1,31 +1,59 @@
 {
   "variants": {
-    "facing=north,part=main": {
+    "afloat=false,facing=north,part=main": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat",
       "y": 0
     },
-    "facing=north,part=extension": {
+    "afloat=false,facing=north,part=extension": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
     },
-    "facing=east,part=main": {
+    "afloat=false,facing=east,part=main": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat",
       "y": 90
     },
-    "facing=east,part=extension": {
+    "afloat=false,facing=east,part=extension": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
     },
-    "facing=south,part=main": {
+    "afloat=false,facing=south,part=main": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat",
       "y": 180
     },
-    "facing=south,part=extension": {
+    "afloat=false,facing=south,part=extension": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
     },
-    "facing=west,part=main": {
+    "afloat=false,facing=west,part=main": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat",
       "y": 270
     },
-    "facing=west,part=extension": {
+    "afloat=false,facing=west,part=extension": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
+    },
+    "afloat=true,facing=north,part=main": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_afloat",
+      "y": 0
+    },
+    "afloat=true,facing=north,part=extension": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
+    },
+    "afloat=true,facing=east,part=main": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_afloat",
+      "y": 90
+    },
+    "afloat=true,facing=east,part=extension": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
+    },
+    "afloat=true,facing=south,part=main": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_afloat",
+      "y": 180
+    },
+    "afloat=true,facing=south,part=extension": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
+    },
+    "afloat=true,facing=west,part=main": {
+      "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_afloat",
+      "y": 270
+    },
+    "afloat=true,facing=west,part=extension": {
       "model": "stardewcraft:block/ginger_island/pirate_cove_rowboat_extension"
     }
   }

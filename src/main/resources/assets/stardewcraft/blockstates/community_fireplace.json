@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "cell=0": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=1": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=2": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=3": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=4": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=5": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=6": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=7": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=8": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=9": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=10": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=11": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=12": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=13": {
+      "model": "stardewcraft:block/communitycenter/fireplace/plaque_particle"
+    },
+    "cell=14": {
+      "model": "stardewcraft:block/communitycenter/fireplace/plaque_particle"
+    },
+    "cell=15": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=16": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=17": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=18": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    },
+    "cell=19": {
+      "model": "stardewcraft:block/communitycenter/fireplace/particle"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "credit": "Authored in Blockbench; native cuboids and planes",
+  "texture_size": [
+    256,
+    256
+  ],
+  "textures": {
+    "0": "stardewcraft:block/communitycenter/cc_fireplace",
+    "particle": "stardewcraft:block/communitycenter/cc_fireplace_particle"
+  },
+  "elements": [
+    {
+      "name": "chimney_left",
+      "from": [
+        8,
+        0,
+        7
+      ],
+      "to": [
+        14,
+        32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5625,
+            6.875,
+            11.9375,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            12.0,
+            6.875,
+            12.375,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            12.4375,
+            6.875,
+            13.0,
+            8.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.5625,
+            6.3125,
+            13.9375,
+            6.875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "chimney_foot",
+      "from": [
+        14,
+        0,
+        7
+      ],
+      "to": [
+        32,
+        5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.5625,
+            8.9375,
+            9.6875,
+            9.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.75,
+            8.9375,
+            10.875,
+            9.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.0625,
+            9.0,
+            13.1875,
+            9.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "chimney_back",
+      "from": [
+        14,
+        5,
+        10
+      ],
+      "to": [
+        32,
+        32,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0625,
+            9.9375,
+            1.1875,
+            11.625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

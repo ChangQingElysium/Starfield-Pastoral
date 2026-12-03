@@ -2,8 +2,11 @@ package com.stardew.craft.client.gui.common;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.client.NpcDisplayNames;
+import com.stardew.craft.client.NpcSeasonalAppearance;
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.client.gui.StardewCollectivePauseScreen;
+import com.stardew.craft.client.npcnative.NativeNpcAssets;
+import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.sound.ModSounds;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.Util;
@@ -20,6 +23,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Map;
 import java.util.List;
 import java.util.Locale;
@@ -39,6 +43,17 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
     private final String npcId;
     private final String rawText;
     private final int friendshipPoints;
+    private boolean anonymousSpeaker;
+    private boolean answeringMachine;
+    public StardewNpcDialogueScreen withAnsweringMachine(boolean machine) {
+        answeringMachine = machine;
+        return this;
+    }
+    private boolean beachPortrait;
+    private boolean winterPortrait;
+    private boolean clinicPortrait;
+
+    public void concealSpeakerName() { anonymousSpeaker = true; }
     private static final Map<ResourceLocation, PortraitResource> PORTRAIT_CACHE = new ConcurrentHashMap<>();
 
     public static void clearPortraitCache() {
@@ -51,6 +66,12 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
     private record NpcResponseAction(String answerId, int scoreDelta, String nextNodeId, String responseText) {}
     private final List<NpcResponseAction> questionResponses = new ArrayList<>();
     private boolean questionScreenOpened;
+    private StardewQuestionDialogSpec cutsceneQuestion;
+
+    public StardewNpcDialogueScreen withCutsceneQuestion(StardewQuestionDialogSpec question) {
+        cutsceneQuestion = question;
+        return this;
+    }
 
     private int pageIndex;
     private int characterIndexInDialogue;
@@ -84,9 +105,17 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
     private record DialoguePage(String text, boolean showPortrait, int portraitIndex) {
     }
 
+    private final com.stardew.craft.npc.data.HouseholdDialogueLine householdLine;
+
     public StardewNpcDialogueScreen(String npcId, String text, int friendshipPoints) {
+        this(npcId, text, friendshipPoints, null);
+    }
+
+    public StardewNpcDialogueScreen(String npcId, String text, int friendshipPoints,
+                                    com.stardew.craft.npc.data.HouseholdDialogueLine householdLine) {
         super(Component.literal("NPC Dialogue"));
         this.npcId = npcId == null ? "" : npcId;
+        this.householdLine = householdLine;
         this.rawText = text == null ? "..." : text;
         this.friendshipPoints = Math.max(0, friendshipPoints);
     }
@@ -105,6 +134,22 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
     @Override
     protected void init() {
         super.init();
+        beachPortrait = false;
+        winterPortrait = false;
+        clinicPortrait = false;
+        if (minecraft != null && minecraft.player != null && minecraft.level != null) {
+            String id = normalizedNpcId();
+            var speakers = minecraft.level.getEntitiesOfClass(StardewNpcEntity.class,
+                    minecraft.player.getBoundingBox().inflate(8), npc -> id.equals(npc.getNpcId()));
+            beachPortrait = speakers.stream().anyMatch(StardewNpcEntity::wearsBeachAttire);
+            var position = speakers.stream()
+                    .min(Comparator.comparingDouble(npc -> npc.distanceToSqr(minecraft.player)))
+                    .map(StardewNpcEntity::blockPosition).orElse(minecraft.player.blockPosition());
+            clinicPortrait = NpcSeasonalAppearance.wearsClinicUniform(id, minecraft.level, position);
+            if (!beachPortrait && !clinicPortrait && NativeNpcAssets.model(id + "_winter") != null) {
+                winterPortrait = NpcSeasonalAppearance.isWinter(minecraft.level, position);
+            }
+        }
         recomputeLayout();
         rebuildPages();
         this.questionScreenOpened = false;
@@ -245,7 +290,7 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
             return;
         }
 
-        if (!questionResponses.isEmpty()) {
+        if (!questionResponses.isEmpty() || cutsceneQuestion != null) {
             openQuestionResponsesIfReady();
             return;
         }
@@ -256,7 +301,7 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
 
     private void openQuestionResponsesIfReady() {
         if (questionScreenOpened
-                || questionResponses.isEmpty()
+                || (questionResponses.isEmpty() && cutsceneQuestion == null)
                 || pageIndex + 1 < pages.size()
                 || characterIndexInDialogue < currentPage().text().length()) {
             return;
@@ -266,6 +311,12 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
             return;
         }
         questionScreenOpened = true;
+        if (cutsceneQuestion != null) {
+            var spec = StardewQuestionDialogSpec.of(Component.literal(currentPage().text()),
+                    cutsceneQuestion.responses(), cutsceneQuestion.onAnswer(), cutsceneQuestion.defaultSelectedIndex());
+            minecraft.setScreen(StardewConfirmDialogScreen.createDialogueContinuation(spec));
+            return;
+        }
         List<Component> options = new ArrayList<>();
         for (NpcResponseAction action : questionResponses) {
             options.add(Component.literal(action.responseText()));
@@ -428,7 +479,7 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
                     ? queryPart.substring(firstHash + 1, nextHash).trim()
                     : "";
                 if (!baseText.isEmpty()) {
-                    mainText += (mainText.isEmpty() ? "" : " ") + baseText;
+                    mainText += (mainText.isEmpty() ? "" : "#$b#") + baseText;
                 }
                 
                 // Parse responses
@@ -464,6 +515,10 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
             .replace("$e", "\f");
         String[] rawChunks = normalized.split("\\f");
         List<DialogueChunk> result = new ArrayList<>();
+        boolean hazmatPortrait = "demetrius".equals(normalizedNpcId())
+                && com.stardew.craft.client.hud.StardewTimeHud.getClientTimeCache().getCurrentYear() == 1
+                && "GreenRain".equals(com.stardew.craft.weather.ClientWeatherCache.getCurrentWeather(
+                        com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
         for (String raw : rawChunks) {
             String chunk = raw.trim();
             if (chunk.isEmpty()) {
@@ -526,7 +581,7 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
 
             chunk = chunk.trim();
             if (!chunk.isEmpty()) {
-                result.add(new DialogueChunk(chunk, showPortrait, Math.max(0, portraitIndex)));
+                result.add(new DialogueChunk(householdLine == null ? chunk : householdLine.display(chunk), showPortrait, hazmatPortrait ? 7 : Math.max(0, portraitIndex)));
             }
         }
         return result;
@@ -569,6 +624,24 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
                     pageBuilder.append(' ');
                 }
                 pageBuilder.append(word);
+            }
+            // CJK text has no spaces, so one "word" can be longer than a page at the native SpriteText size
+            // (SpriteText.getSubstringBeyondHeight splits by character there): split it by code point.
+            while (pageBuilder.length() > 0
+                    && DialogueTextWrapper.wrap(dialogueTextFont(), pageBuilder.toString(), wrapWidth).size() > maxLines) {
+                String text = pageBuilder.toString();
+                int fit = text.offsetByCodePoints(0, 1);
+                for (int next = fit; next < text.length(); next = text.offsetByCodePoints(next, 1)) {
+                    int candidateEnd = text.offsetByCodePoints(next, 1);
+                    if (DialogueTextWrapper.wrap(dialogueTextFont(), text.substring(0, candidateEnd), wrapWidth).size()
+                            > maxLines) {
+                        break;
+                    }
+                    fit = candidateEnd;
+                }
+                out.add(new DialoguePage(text.substring(0, fit).trim(), chunk.showPortrait(), chunk.portraitIndex()));
+                pageBuilder.setLength(0);
+                pageBuilder.append(text.substring(fit).stripLeading());
             }
         }
 
@@ -686,7 +759,7 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
         int xOffset = newPortraitShakeTimer > 0 ? mapping.ui((int) (Math.random() * 3.0) - 1) : 0;
         drawNpcPortrait(graphics, portraitBoxX + mapping.ui(16) + xOffset, portraitBoxY + mapping.ui(24), page.portraitIndex());
 
-        String displayName = NpcDisplayNames.translated(normalizedNpcId());
+        String displayName = anonymousSpeaker ? "???" : NpcDisplayNames.translated(normalizedNpcId());
         int nameX = xPositionOfPortraitArea + widthOfPortraitArea / 2;
         int nameY = portraitBoxY + mapping.ui(312);
         drawScaledCenteredText(graphics, displayName, nameX, nameY, 0x2E251A);
@@ -720,7 +793,22 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
     }
 
     private PortraitResource resolvePortraitResource() {
+        if (answeringMachine) return loadPortrait(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
+                "textures/portraits/answering_machine.png"), 64, 64);
         String id = normalizedNpcId();
+        if (beachPortrait) {
+            var beach = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,"textures/portraits/" + id + "_beach.png");
+            if (hasResource(beach)) return loadPortrait(beach,128,128);
+        }
+        if (clinicPortrait) {
+            var hospital = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/portraits/maru_hospital.png");
+            if (hasResource(hospital)) return loadPortrait(hospital, 128, 128);
+        }
+        if (winterPortrait) {
+            String portraitId = "leo".equals(id) ? "parrotboy" : id;
+            var winter = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/portraits/" + portraitId + "_winter.png");
+            if (hasResource(winter)) return loadPortrait(winter, 128, 128);
+        }
         com.stardew.craft.api.v1.npc.StardewNpcDisplay display =
                 com.stardew.craft.api.v1.npc.StardewNpcDisplays.resolve(id);
         ResourceLocation genericFallback = ResourceLocation.fromNamespaceAndPath(
@@ -786,13 +874,16 @@ public class StardewNpcDialogueScreen extends Screen implements StardewCollectiv
         return resolved;
     }
 
+    /**
+     * DialogueBox draws with SpriteText. Integer-scale policy: the authored SpriteText is drawn at its native
+     * size (pose scale 1, 4/3 of the source size); wrapping, pagination and box sizes all follow from this.
+     */
     private float textScale() {
-        return SdvFontAdapter.scale(
-                dialogueTextFont(), languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return 1.0F;
     }
 
     private int scaledLineHeight() {
-        return SdvFontAdapter.lineStep(languageCode(), guiScale(), SdvFontAdapter.Style.SPRITE_TEXT);
+        return SdvFontAdapter.nativeLineStep(SdvFontAdapter.Style.SPRITE_TEXT);
     }
 
     private int unscaledLineStep(float scale) {

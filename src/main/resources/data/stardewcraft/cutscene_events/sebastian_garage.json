@@ -1,0 +1,1099 @@
+{
+  "id": "sebastian_garage",
+  "legacy_ids": [
+    "384883"
+  ],
+  "trigger": {
+    "type": "enter_area",
+    "location": "mountain",
+    "areas": [
+      {
+        "min": [
+          -123,
+          69,
+          -104
+        ],
+        "max": [
+          -43,
+          79,
+          -65
+        ]
+      },
+      {
+        "min": [
+          11,
+          81,
+          -151
+        ],
+        "max": [
+          121,
+          93,
+          -80
+        ]
+      },
+      {
+        "min": [
+          155,
+          80,
+          -140
+        ],
+        "max": [
+          194,
+          81,
+          -101
+        ]
+      }
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sebastian_garage"
+    },
+    {
+      "type": "friendship",
+      "npc": "sebastian",
+      "min": 1000
+    },
+    {
+      "type": "time",
+      "min": 1100,
+      "max": 1700
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 36,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 36,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 36,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 36,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 36,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 36,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 36,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 36,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 36,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 36,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 37,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 37,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 37,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 37,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 37,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 37,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 37,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 37,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 37,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 37,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 38,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 38,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 38,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 38,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 38,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 38,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 38,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 38,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 38,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 38,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 39,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 39,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 39,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 39,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 39,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 39,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 39,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 39,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 39,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 39,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 40,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 40,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 40,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 40,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 40,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 40,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 40,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 40,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 40,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 40,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 41,
+          "y": 80,
+          "z": -114,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 41,
+          "y": 80,
+          "z": -113,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 41,
+          "y": 80,
+          "z": -112,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:polished_andesite",
+          "x": 41,
+          "y": 80,
+          "z": -111,
+          "replaces": "stardewcraft:dirt"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 41,
+          "y": 81,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 41,
+          "y": 82,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:gray_concrete",
+          "x": 41,
+          "y": 83,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 41,
+          "y": 84,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_slab",
+          "x": 41,
+          "y": 84,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:dark_oak_planks",
+          "x": 41,
+          "y": 84,
+          "z": -114,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 36,
+          "y": 81,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 36,
+          "y": 81,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 36,
+          "y": 82,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 36,
+          "y": 82,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 36,
+          "y": 83,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 36,
+          "y": 83,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 41,
+          "y": 81,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 41,
+          "y": 81,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 41,
+          "y": 82,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 41,
+          "y": 82,
+          "z": -112,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:spruce_planks",
+          "x": 41,
+          "y": 83,
+          "z": -113,
+          "replaces": "minecraft:air"
+        },
+        {
+          "cmd": "temporary_block",
+          "block": "minecraft:stripped_spruce_log",
+          "x": 41,
+          "y": 83,
+          "z": -112,
+          "replaces": "minecraft:air"
+        }
+      ]
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:cutscene/sebastian_motorcycle",
+      "x": 39,
+      "y": 81,
+      "z": -112.48,
+      "scale": 1.22,
+      "yaw": 0
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:event/maru/wrench",
+      "x": 38.15,
+      "y": 80.62,
+      "z": -110.74,
+      "scale": 0.86,
+      "yaw": 72
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "sebastian",
+      "npc_id": "sebastian",
+      "x": 39.04,
+      "y": 81,
+      "z": -110.72,
+      "relative": false,
+      "facing": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "change_oil",
+      "loop": true
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 32.4,
+      "y": 81,
+      "z": -109.38,
+      "relative": false,
+      "facing": -90
+    },
+    {
+      "cmd": "camera",
+      "x": 35.4,
+      "y": 82.04,
+      "z": -104.5,
+      "yaw": -162.18,
+      "pitch": 13.24,
+      "relative": false,
+      "ticks": 0,
+      "background": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SPRING_DAY_AMBIENT"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 37.4,
+      "y": 81,
+      "z": -109.38,
+      "relative": false,
+      "speed": 0.11
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 37.4,
+      "y": 81,
+      "z": -110.38,
+      "relative": false,
+      "speed": 0.11
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "x": 39.65,
+      "y": 81.41,
+      "z": -106.4,
+      "yaw": 168.25,
+      "pitch": 12.54,
+      "relative": false,
+      "ticks": 0,
+      "background": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "garage_slide_out",
+      "loop": false
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:dwoop"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "garage_listen",
+      "loop": true
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.hello"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.motorcycle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "garage_slide_in",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "change_oil_slow",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:parry"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_ECHOS"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "screen_glow",
+      "color": 5261055
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.sundown"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.road"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.city"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:clank"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "change_oil_slow",
+      "loop": false,
+      "hold_at_seconds": 0
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:milking"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "screen_glow",
+      "release": true
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SPRING_DAY_AMBIENT"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.oil"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 24
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "garage_slide_out",
+      "loop": false
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:dwoop"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 38
+    },
+    {
+      "cmd": "animate",
+      "actor": "sebastian",
+      "anim": "garage_listen",
+      "loop": true
+    },
+    {
+      "cmd": "question",
+      "npc_id": "sebastian",
+      "text": "event.sebastian.384883.question",
+      "choices": [
+        {
+          "text": "event.sebastian.384883.accept",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "sebastian",
+              "points": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sebastian",
+              "text": "stardewcraft.npc.sebastian.event_garage1"
+            }
+          ]
+        },
+        {
+          "text": "event.sebastian.384883.decline",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "sebastian",
+              "points": -10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sebastian",
+              "text": "stardewcraft.npc.sebastian.event_garage2"
+            }
+          ]
+        },
+        {
+          "text": "event.sebastian.384883.afraid",
+          "commands": [
+            {
+              "cmd": "speak",
+              "npc_id": "sebastian",
+              "text": "stardewcraft.npc.sebastian.event_garage3"
+            }
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 18
+    },
+    {
+      "cmd": "camera",
+      "x": 38,
+      "y": 82.86,
+      "z": -105.7,
+      "yaw": -166.0,
+      "pitch": 12.48,
+      "relative": false,
+      "ticks": 160,
+      "background": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 80
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

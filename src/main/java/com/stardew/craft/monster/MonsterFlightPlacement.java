@@ -9,14 +9,14 @@ public final class MonsterFlightPlacement {
   var original=mob.position();var body=mob.getBoundingBox().inflate(.025);
   var context=mob.monsterState().context();
   if(context.generation()!=null){
-   var layout=OrdinaryMineLayout.load((ServerLevel)mob.level(),context.floor());
-   var origin=layout.origin(context.floor()).offset(layout.tileX,0,layout.tileZ);
+   var layout=OrdinaryMineLayout.load((ServerLevel)mob.level(),context.address());
+   var origin=layout.origin(context.address()).offset(layout.tileX,0,layout.tileZ);
    var cell=layout.cell(mob.getBlockX()-origin.getX(),mob.getBlockZ()-origin.getZ());
    if(cell==null||!cell.reachable()||!MonsterSpace.loaded(mob,body)||!mob.level().noCollision(mob,body)){
     Vec3 best=null;double nearest=Double.MAX_VALUE;
     for(var candidate:layout.cells)if(candidate.reachable()&&!layout.blocksSight(candidate.x(),candidate.z())){
      for(int y=0;y<=3;y++){
-      Vec3 point=Vec3.atBottomCenterOf(layout.position(context.floor(),candidate.x(),candidate.z())).add(0,.75+y,0);
+      Vec3 point=Vec3.atBottomCenterOf(layout.position(context.address(),candidate.x(),candidate.z())).add(0,.75+y,0);
       double distance=original.distanceToSqr(point);if(distance>=nearest)continue;
       var box=body.move(point.subtract(original));
       if(MonsterSpace.loaded(mob,box)&&mob.level().noCollision(mob,box)&&!mob.level().containsAnyLiquid(box)){best=point;nearest=distance;}

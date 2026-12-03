@@ -9,7 +9,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootParams;
 
-/** Old IDs retain their authored model, pivot and BlockItem; retrieval uses the reviewed owner. */
+/** Old blocks retain their model and pivot. Only owners with an inventory form can be retrieved. */
 public final class GingerIslandLegacyAliasBlock extends MapDecorStaticBlock {
     private final GingerIslandAssets.BlockAsset asset;
 
@@ -22,6 +22,7 @@ public final class GingerIslandLegacyAliasBlock extends MapDecorStaticBlock {
 
     public ItemStack canonicalStack() {
         var owner = (GingerIslandStateDecorBlock) GingerIslandBlocks.get(catalogOwner());
+        if (owner.asItem() == net.minecraft.world.item.Items.AIR) return ItemStack.EMPTY;
         // Repair/donation phases remain world progress, never pre-completed inventory items.
         if (!owner.hasBuildingVariants()) return new ItemStack(owner);
         return GingerIslandVariantStacks.nameStack(owner.stackForVisualState(
@@ -33,7 +34,8 @@ public final class GingerIslandLegacyAliasBlock extends MapDecorStaticBlock {
     }
 
     @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return state.getValue(PART) == Part.MAIN ? List.of(canonicalStack()) : List.of();
+        var stack = canonicalStack();
+        return state.getValue(PART) == Part.MAIN && !stack.isEmpty() ? List.of(stack) : List.of();
     }
 
     @Override protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos) {

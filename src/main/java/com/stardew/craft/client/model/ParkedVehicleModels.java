@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.stardew.craft.StardewCraft;
@@ -27,7 +28,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 /** Native JSON assemblies baked on reload; season swaps never change the placed structure. */
@@ -37,7 +37,7 @@ public final class ParkedVehicleModels {
     private static final String[] VEHICLES = {"bus", "mayor_pickup", "joja_truck"};
     private static volatile Map<String, List<List<Part>>> vehicles = Map.of();
     private ParkedVehicleModels() {}
-    public record Part(String group, boolean glass, double x, double y, double z, List<BakedQuad> quads) {}
+    public record Part(String group, double hingeX, double hingeZ, boolean glass, double x, double y, double z, List<BakedQuad> quads) {}
     public static List<Part> parts(String vehicle, int season) {
         var variants = vehicles.get(vehicle);
         return variants == null ? List.of() : variants.get(Math.clamp(season, 0, variants.size() - 1));
@@ -69,7 +69,8 @@ public final class ParkedVehicleModels {
                 for (var entry : description(vehicle, SEASONS[s]).getAsJsonArray("parts")) {
                     var part = entry.getAsJsonObject(); var offset = part.getAsJsonArray("scene_offset");
                     var model = Objects.requireNonNull(event.getModels().get(id(part.get("model").getAsString())));
-                    parts.add(new Part(part.get("group").getAsString(), part.get("material").getAsString().equals("glass"),
+                    var pivot = part.getAsJsonArray("pivot");
+                    parts.add(new Part(part.get("group").getAsString(), pivot.get(0).getAsDouble(), pivot.get(2).getAsDouble(), part.get("material").getAsString().equals("glass"),
                             offset.get(0).getAsDouble(), offset.get(1).getAsDouble(), offset.get(2).getAsDouble(),
                             List.copyOf(model.getQuads(null, null, RandomSource.create(0)))));
                 }
@@ -86,10 +87,10 @@ public final class ParkedVehicleModels {
             }
         }
     }
-    private static final class ParticleModel extends BakedModelWrapper<BakedModel> {
+    private static final class ParticleModel extends SeasonalBlockModel {
         private final TextureAtlasSprite[] particles;
         ParticleModel(BakedModel original, TextureAtlasSprite[] particles) { super(original); this.particles = particles; }
         @Override public TextureAtlasSprite getParticleIcon() { return particles[particles.length == 1 ? 0 : TerrainSeasonTextures.currentTextureSet()]; }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return particles[particles.length == 1 ? 0 : season(data)]; }
     }
 }

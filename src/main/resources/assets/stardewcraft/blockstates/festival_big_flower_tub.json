@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=north,part=0": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p000"
+    },
+    "facing=north,part=1": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p100"
+    },
+    "facing=north,part=2": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p001"
+    },
+    "facing=north,part=3": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p101"
+    },
+    "facing=north,part=4": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p010"
+    },
+    "facing=north,part=5": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p110"
+    },
+    "facing=north,part=6": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p011"
+    },
+    "facing=north,part=7": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p111"
+    },
+    "facing=east,part=0": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p000",
+      "y": 90
+    },
+    "facing=east,part=1": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p100",
+      "y": 90
+    },
+    "facing=east,part=2": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p001",
+      "y": 90
+    },
+    "facing=east,part=3": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p101",
+      "y": 90
+    },
+    "facing=east,part=4": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p010",
+      "y": 90
+    },
+    "facing=east,part=5": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p110",
+      "y": 90
+    },
+    "facing=east,part=6": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p011",
+      "y": 90
+    },
+    "facing=east,part=7": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p111",
+      "y": 90
+    },
+    "facing=south,part=0": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p000",
+      "y": 180
+    },
+    "facing=south,part=1": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p100",
+      "y": 180
+    },
+    "facing=south,part=2": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p001",
+      "y": 180
+    },
+    "facing=south,part=3": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p101",
+      "y": 180
+    },
+    "facing=south,part=4": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p010",
+      "y": 180
+    },
+    "facing=south,part=5": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p110",
+      "y": 180
+    },
+    "facing=south,part=6": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p011",
+      "y": 180
+    },
+    "facing=south,part=7": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p111",
+      "y": 180
+    },
+    "facing=west,part=0": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p000",
+      "y": 270
+    },
+    "facing=west,part=1": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p100",
+      "y": 270
+    },
+    "facing=west,part=2": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p001",
+      "y": 270
+    },
+    "facing=west,part=3": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p101",
+      "y": 270
+    },
+    "facing=west,part=4": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p010",
+      "y": 270
+    },
+    "facing=west,part=5": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p110",
+      "y": 270
+    },
+    "facing=west,part=6": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p011",
+      "y": 270
+    },
+    "facing=west,part=7": {
+      "model": "stardewcraft:block/festival/festival_big_flower_tub/p111",
+      "y": 270
+    }
+  }
+}

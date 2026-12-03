@@ -1,64 +1,76 @@
 {
   "npc_id": "jas",
   "override_vanilla": true,
-  "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
-
-  "GreenRain": {
-    "610": "animalshop @jas_animalshop_kitchen 0"
-  },
-
-  "rain": {
-    "900":  "animalshop @jas_animalshop_kitchen 0",
-    "1100": "animalshop @jas_animalshop_living 1",
-    "1500": "animalshop @jas_animalshop_read 0 jas_read",
-    "1900": "animalshop @jas_animalshop_bedroom 2",
-    "2100": "animalshop @jas_animalshop_sleep 2 jas_sleep"
-  },
-
-  "tuesday": {
-    "900":  "archaeologyhouse @jas_museum_read 0 jas_read",
-    "1400": "town @jas_town_playground 0",
-    "1620": "town @jas_town_walk 0",
-    "1750": "animalshop @jas_animalshop_sleep 2 jas_sleep"
-  },
-
-  "wednesday": {
-    "_goto": "tuesday"
-  },
-
-  "friday": {
-    "_goto": "tuesday"
-  },
-
-  "saturday": {
-    "1000": "town @jas_town_walk 0",
-    "1200": "town @jas_town_jumprope 2 jas_jumprope",
-    "1700": "town @jas_town_playground 0",
-    "2000": "animalshop @jas_animalshop_sleep 2 jas_sleep"
-  },
-
-  "spring": {
-    "900":  "animalshop @jas_animalshop_kitchen 0",
-    "1100": "forest @jas_forest_jumprope 2 jas_jumprope",
-    "1500": "animalshop @jas_animalshop_read 0 jas_read",
-    "1900": "animalshop @jas_animalshop_bedroom 2",
-    "2100": "animalshop @jas_animalshop_sleep 2 jas_sleep"
-  },
-
-  "summer": {
-    "900":  "animalshop @jas_animalshop_kitchen 0",
-    "1100": "forest @jas_forest_jumprope 2",
-    "1320": "beach @jas_beach_play 2 jas_jumprope",
-    "1600": "animalshop @jas_animalshop_read 0 jas_read",
-    "1900": "animalshop @jas_animalshop_bedroom 2",
-    "2100": "animalshop @jas_animalshop_sleep 2 jas_sleep"
-  },
-
-  "fall": {
+  "9": {
     "_goto": "spring"
   },
-
-  "winter": {
-    "_goto": "rain"
+  "23": {
+    "_goto": "spring"
+  },
+  "GreenRain": {
+    "610": "animalshop @jas_ranch_green_rain 2"
+  },
+  "rain": {
+    "900": "animalshop @jas_childrens_room_north 0",
+    "1100": "animalshop @jas_ranch_counter_walk 2 square_3_3",
+    "1500": "animalshop @jas_ranch_hearth_read 3 jas_read",
+    "1900": "animalshop @jas_animalshop_bedroom 2",
+    "2100": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "DesertFestival_3": {
+    "700": "animalshop @jas_childrens_room_north 0",
+    "900": "desert @desert_festival_visit_jas 2 dialogue:stardewcraft.npc.schedule.jas.desertfestival_jas",
+    "1130": "desert @jas_southern_oasis 2 dialogue:stardewcraft.npc.schedule.jas.desertfestival_jas",
+    "2250": "desert @desert_festival_visit_jas 2 dialogue:stardewcraft.npc.schedule.jas.desertfestival_jas",
+    "2330": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "summer": {
+    "900": "animalshop @jas_childrens_room_north 0",
+    "1100": "forest @jas_forest_pasture 1",
+    "1320": "beach @jas_beach_play 2 jas_jumprope dialogue:stardewcraft.npc.schedule.jas.summer.000",
+    "1600": "animalshop @jas_ranch_counter_read 3 jas_read",
+    "1900": "animalshop @jas_animalshop_bedroom 2",
+    "2100": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "winter_15": {
+    "900": "animalshop @jas_childrens_room_north 0",
+    "1100": "forest @jas_forest_jumprope 2 jas_jumprope dialogue:stardewcraft.npc.schedule.jas.winter_15.000",
+    "1450": "beach @night_market_day1_jas 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.jas",
+    "2300": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "winter_18": {
+    "900": "animalshop @jas_childrens_room_north 0 dialogue:stardewcraft.npc.schedule.jas.winter_18.000",
+    "1030": "hospital @jodi_clinic_wait 0",
+    "1330": "hospital @sam_schedule_27 1 dialogue:stardewcraft.npc.schedule.jas.winter_18.001",
+    "1600": "animalshop @jas_ranch_bedroom_read 3 jas_read",
+    "2000": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "Tue": {
+    "900": "archaeologyhouse @jas_museum_read 3 jas_read_on_cushion",
+    "1400": "town @jas_class_river 2",
+    "1620": "town @jas_class_pavement 0",
+    "1750": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "Wed": {
+    "_goto": "Tue"
+  },
+  "Fri": {
+    "_goto": "Tue"
+  },
+  "Sat": {
+    "1000": "town @jas_town_tree_lawn 1",
+    "1200": "town @jas_town_jumprope 2 jas_jumprope",
+    "1700": "town @jas_town_street_turn 1",
+    "2000": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "spring": {
+    "900": "animalshop @jas_childrens_room_north 0",
+    "1100": "forest @jas_forest_jumprope 2 jas_jumprope dialogue:stardewcraft.npc.schedule.jas.spring.000",
+    "1500": "animalshop @jas_ranch_counter_read 3 jas_read",
+    "1900": "animalshop @jas_animalshop_bedroom 2",
+    "2100": "animalshop @jas_animalshop_sleep 3 jas_sleep"
+  },
+  "default": {
+    "_goto": "spring"
   }
 }

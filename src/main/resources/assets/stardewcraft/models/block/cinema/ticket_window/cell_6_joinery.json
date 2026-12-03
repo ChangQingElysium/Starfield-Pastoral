@@ -1,0 +1,88 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  512,
+  512
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/ticket_window/window",
+  "particle": "stardewcraft:block/cinema/ticket_window/paint_particle"
+ },
+ "elements": [
+  {
+   "name": "Left window stop",
+   "from": [
+    6,
+    -4,
+    5
+   ],
+   "to": [
+    8,
+    15,
+    6
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.15625,
+      1.6875,
+      9.21875,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      9.25,
+      1.6875,
+      9.3125,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      9.34375,
+      1.6875,
+      9.375,
+      2.28125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      9.40625,
+      1.6875,
+      9.46875,
+      1.71875
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "Notice card",
+   "from": [
+    9,
+    5,
+    8.6
+   ],
+   "to": [
+    21,
+    11,
+    8.8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.1875,
+      2.65625,
+      3.5625,
+      2.84375
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

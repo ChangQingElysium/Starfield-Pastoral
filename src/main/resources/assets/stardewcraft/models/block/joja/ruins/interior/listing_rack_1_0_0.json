@@ -1,0 +1,226 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/listing_rack",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        3,
+        15
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.21875,
+            0.0,
+            2.71875,
+            0.09375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            0.375,
+            0.0,
+            0.875,
+            0.09375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.5,
+            0.40625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            5.34375,
+            0.0,
+            5.84375,
+            0.40625
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        3
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.21875,
+            0.34375,
+            8.71875,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "north": {
+          "uv": [
+            6.65625,
+            0.34375,
+            7.15625,
+            0.75
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            11.125,
+            0.0,
+            11.625,
+            0.0625
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        3
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.125,
+            0.84375,
+            2.625,
+            0.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            0.34375,
+            0.84375,
+            0.84375,
+            0.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            3.84375,
+            0.84375,
+            4.34375,
+            1.25
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            5.125,
+            0.84375,
+            5.625,
+            1.25
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        3
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            13.375,
+            0.84375,
+            13.875,
+            0.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            11.59375,
+            0.84375,
+            12.09375,
+            0.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            15.09375,
+            0.84375,
+            15.59375,
+            1.25
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            0.40625,
+            1.28125,
+            0.90625,
+            1.6875
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

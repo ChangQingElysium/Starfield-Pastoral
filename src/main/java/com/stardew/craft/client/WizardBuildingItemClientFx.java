@@ -1,36 +1,14 @@
 package com.stardew.craft.client;
 
-import com.stardew.craft.StardewCraft;
 import com.stardew.craft.item.WizardBuildingItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.Mth;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderTooltipEvent;
 
-/** Animated tooltip treatment shared by all six Wizard Tower buildings. */
-@EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
+/** Flowing category label shared by all six Wizard Tower buildings. */
 public final class WizardBuildingItemClientFx {
     private WizardBuildingItemClientFx() {
-    }
-
-    @SubscribeEvent
-    public static void onTooltipColor(RenderTooltipEvent.Color event) {
-        if (!(event.getItemStack().getItem() instanceof WizardBuildingItem item)) {
-            return;
-        }
-        WizardBuildingItem.Kind kind = item.kind();
-        float phase = (float) ((System.currentTimeMillis() % 3_800L) / 3_800.0D * Math.PI * 2.0D);
-        event.setBorderStart(lerpArgb(kind.borderBaseArgb(), kind.borderHighlightArgb(),
-                0.5F + 0.5F * Mth.sin(phase)));
-        event.setBorderEnd(lerpArgb(kind.borderBaseArgb(), kind.borderHighlightArgb(),
-                0.5F + 0.5F * Mth.sin(phase + 1.9F)));
-        event.setBackgroundStart(kind.backgroundStartArgb());
-        event.setBackgroundEnd(kind.backgroundEndArgb());
     }
 
     public static MutableComponent flowingTypeLabel(String raw, WizardBuildingItem.Kind kind) {
@@ -47,12 +25,6 @@ public final class WizardBuildingItemClientFx {
                             kind.nameBaseRgb(), kind.nameHighlightRgb(), k))).withBold(true)));
         }
         return result;
-    }
-
-    private static int lerpArgb(int a, int b, float k) {
-        k = Mth.clamp(k, 0.0F, 1.0F);
-        int aa = (a >>> 24) & 0xFF, ba = (b >>> 24) & 0xFF;
-        return (Math.round(aa + (ba - aa) * k) << 24) | lerpRgb(a, b, k);
     }
 
     private static int lerpRgb(int a, int b, float k) {

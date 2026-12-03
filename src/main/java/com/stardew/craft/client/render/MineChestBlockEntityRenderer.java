@@ -54,6 +54,11 @@ public final class MineChestBlockEntityRenderer implements BlockEntityRenderer<M
     @Override
     public void render(MineChestBlockEntity chest, float partialTick, PoseStack pose, MultiBufferSource buffer,
             int light, int overlay) {
+        var scene = com.stardew.craft.cutscene.runtime.EventPlayer.get().currentEvent();
+        if (scene != null && com.stardew.craft.secretnote.SecretNoteStoryTriggerService.EVENT.equals(scene.id())) {
+            var origin = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.get("qi_cave");
+            if (origin != null && chest.getBlockPos().equals(net.minecraft.core.BlockPos.containing(origin).offset(9, 0, 9))) return;
+        }
         pose.pushPose();
         pose.translate(.5, 0, .5);
         pose.mulPose(Axis.YP.rotationDegrees(180 - chest.getBlockState().getValue(MineChestBlock.FACING).toYRot()));

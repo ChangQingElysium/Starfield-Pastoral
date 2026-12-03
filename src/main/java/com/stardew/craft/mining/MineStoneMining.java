@@ -318,18 +318,20 @@ public final class MineStoneMining {
         return new Result(drops, 0);
     }
 
-    /** GameLocation.OnStoneDestroyed/breakStone for 343 outside generated mines. */
+    /** OnStoneDestroyed adds dated geodes for 343/450 only. Ordinary outdoor stones share the coal roll. */
     public static Result rollSurfaceStone(Context c, int daysPlayed, boolean outdoors, boolean hasPlayer,
                                            RandomSource datedExtras, RandomSource outdoorCoal) {
         List<ItemStack> drops = new ArrayList<>();
-        if (datedExtras.nextDouble() < 0.035 * (c.geodeBlessing ? 1.25 : 1) && daysPlayed > 1) {
-            Item geode = daysPlayed > 60 && datedExtras.nextDouble() < 0.2 ? ModItems.FROZEN_GEODE.get()
-                    : daysPlayed > 120 && datedExtras.nextDouble() < 0.2 ? ModItems.MAGMA_GEODE.get() : ModItems.GEODE.get();
-            drops.add(new ItemStack(geode));
+        if (c.sourceId.equals("343") || c.sourceId.equals("450")) {
+            if (datedExtras.nextDouble() < 0.035 * (c.geodeBlessing ? 1.25 : 1) && daysPlayed > 1) {
+                Item geode = daysPlayed > 60 && datedExtras.nextDouble() < 0.2 ? ModItems.FROZEN_GEODE.get()
+                        : daysPlayed > 120 && datedExtras.nextDouble() < 0.2 ? ModItems.MAGMA_GEODE.get() : ModItems.GEODE.get();
+                drops.add(new ItemStack(geode));
+            }
+            if (datedExtras.nextDouble() < 0.035 * (c.prospector ? 2 : 1) + (c.coalBlessing ? 0.03 : 0)
+                    && daysPlayed > 1) drops.add(new ItemStack(ModItems.COAL.get()));
+            if (datedExtras.nextDouble() < 0.01 && daysPlayed > 1) drops.add(new ItemStack(ModItems.STONE.get()));
         }
-        if (datedExtras.nextDouble() < 0.035 * (c.prospector ? 2 : 1) + (c.coalBlessing ? 0.03 : 0)
-                && daysPlayed > 1) drops.add(new ItemStack(ModItems.COAL.get()));
-        if (datedExtras.nextDouble() < 0.01 && daysPlayed > 1) drops.add(new ItemStack(ModItems.STONE.get()));
         int xp = 0;
         if (outdoors) {
             drops.add(new ItemStack(ModItems.STONE.get()));
@@ -355,9 +357,8 @@ public final class MineStoneMining {
     }
 
     private static RandomSource surfaceDayRandom(ServerLevel level, BlockPos pos, int daysPlayed, int salt) {
-        // Keep each source branch deterministic by world, day and block; MC and .NET RNG sequences differ.
-        return RandomSource.create(level.getSeed() ^ ((long) daysPlayed * 341873128712L)
-                ^ net.minecraft.util.Mth.getSeed(pos.getX() * salt, pos.getY(), pos.getZ()));
+        return com.stardew.craft.util.StardewDeterministicRandom.create(daysPlayed,
+                level.getServer().overworld().getSeed() / 2, (long)pos.getX() * salt, pos.getZ(), 0).asMinecraftSource();
     }
 
     private static Result gemDrop(int source, Context c, RandomSource r) {
@@ -412,16 +413,27 @@ public final class MineStoneMining {
                 player != null && PlayerStardewDataAPI.hasProfession(player, ProfessionType.PROSPECTOR),
                 player != null && player.hasEffect(com.stardew.craft.effect.ModMobEffects.DWARF_STATUE_4),
                 player != null && player.hasEffect(com.stardew.craft.effect.ModMobEffects.DWARF_STATUE_2),
-                festival, festival ? DesertFestivalMineService.currentRating(level) : 0,
+                festival, festival ? DesertFestivalMineService.lootRating(level,pos,player) : 0,
                 (player != null && PlayerStardewDataAPI.hasProfession(player, ProfessionType.MINER) ? 1 : 0)
                         + (player != null && player.hasEffect(com.stardew.craft.effect.ModMobEffects.DWARF_STATUE_0) ? 1 : 0),
                 player != null && PlayerDataManager.getPlayerData(player).hasMastery(SkillType.MINING));
         // This source entry runs before the location-specific stone rewards, including calico nodes.
         DesertFestivalMineService.tryAddStoneEggDrop(level, player, pos, r);
+        if (player != null && PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
+                && level.getRandom().nextDouble() <= 0.02) {
+            Block.popResource(level, pos, com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
+        }
         boolean generatedMine = level.dimension() == ModMiningDimensions.STARDEW_MINING;
         int daysPlayed = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+        if (!generatedMine && !com.stardew.craft.gingerisland.VolcanoPassages.room(level,pos))
+            r = surfaceDayRandom(level,pos,daysPlayed,4000);
         IslandStoneRewards.beforeNodeDrop(level, pos, c.sourceId, player != null, r);
-        Result result = (c.sourceId.equals("343") || c.sourceId.equals("450")) && !generatedMine
+        boolean plainSurfaceStone = switch (c.sourceId) {
+            case "343", "450" -> true;
+            case "32", "38", "40", "42" -> !com.stardew.craft.gingerisland.VolcanoPassages.room(level,pos);
+            default -> false;
+        };
+        Result result = plainSurfaceStone && !generatedMine
                 ? rollSurfaceStone(c, daysPlayed, surfaceIsOutdoors(level.dimension().location(), pos,
                         level.dimensionType().hasSkyLight()), player != null,
                         surfaceDayRandom(level, pos, daysPlayed, 2000), surfaceDayRandom(level, pos, daysPlayed, 1000))
@@ -436,7 +448,7 @@ public final class MineStoneMining {
             boolean gemNode = c.sourceId.equals("4") || c.sourceId.equals("12") || c.sourceId.equals("2") || c.sourceId.equals("14") || c.sourceId.equals("6") || c.sourceId.equals("8") || c.sourceId.equals("10") || c.sourceId.equals("44");
             PlayerDataManager.getPlayerData(player).recordMineBlockBroken(c.sourceId.equals("VolcanoCoalNode1") || c.sourceId.equals("BasicCoalNode0") || c.sourceId.equals("BasicCoalNode1") || c.sourceId.equals("850") || c.sourceId.equals("VolcanoGoldNode") || c.sourceId.equals("VolcanoCoalNode0") || c.sourceId.equals("849") || c.sourceId.equals("843") || c.sourceId.equals("844") || c.sourceId.equals("95") || c.sourceId.equals("751") || c.sourceId.equals("290") || c.sourceId.equals("764") || c.sourceId.equals("46") || c.sourceId.equals("765") || isCalicoStone(c.sourceId) || gemNode, gemNode, false);
         }
-        ItemStack note = com.stardew.craft.secretnote.SecretNoteService.tryCreateFromSource(player, r, 0.0075F);
+        ItemStack note = com.stardew.craft.secretnote.SecretNoteService.tryCreateFromSource(player, r, 0.0075F, pos);
         if (!note.isEmpty()) Block.popResource(level, pos, note);
         if (!bomb && BookPowerEffects.shouldDropDiamondFromStone(PlayerDataManager.getPlayerData(player), r)) {
             Block.popResource(level, pos, new ItemStack(ModItems.DIAMOND.get(), c.geologist && r.nextBoolean() ? 2 : 1));

@@ -14,7 +14,7 @@ from pathlib import Path
 import sys
 
 from import_block_model import import_bbmodel, output_path, write_json, rotate
-from ginger_island_catalog import FAMILIES, MODEL_ONLY, ASSEMBLIES, STATE_VALUES, STATE_ROLES, LEGACY_ALIASES, PASSABLE_PLANTS, item_type
+from ginger_island_catalog import FAMILIES, MODEL_ONLY, AUTHORING_PARTS, ASSEMBLIES, STATE_VALUES, STATE_ROLES, LEGACY_ALIASES, PASSABLE_PLANTS, RETIRED_SCENERY, item_type
 from ginger_island_item_icons import write_item_model
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +22,19 @@ SOURCE = ROOT / 'assets-src/ginger_island'
 ASSETS = ROOT / 'src/main/resources/assets/stardewcraft'
 LEDGER = ROOT / 'docs/ginger-island-research/integration/source-assets.json'
 MUSIC_CRYSTAL = SOURCE / '06_west_quests/crystal_cave/music_crystal.bbmodel'
+
+def cooled_surface_model(legacy):
+    """Keep authored cap faces and UVs. Real fluid supplies the exposed lava between them."""
+    model = copy.deepcopy(legacy)
+    del model['textures']['lava']
+    stones = [e for e in model['elements'] if any(f['texture'] == '#stone' for f in e['faces'].values())]
+    for stone in stones:
+        stone['from'][1] -= 16
+        stone['to'][1] -= 15
+    model['elements'] = stones
+    model['stardewcraft:collision'] = {'mode': 'custom', 'boxes': [{'from': [0, 0, 0], 'to': [16, 1, 16]}]}
+    return model
+
 
 # Functional objects use the established gameplay service, never the decoration fallback.
 KINDS = {
@@ -36,6 +49,8 @@ KINDS = {
     'ostrich_incubator_empty': ('ostrich_incubator', 'utility'),
     'stove_fireplace': ('fireplace', 'furniture'),
     'island_torch_unlit': ('altar_torch', 'furniture'),
+    'jungle_torch': ('jungle_torch', 'furniture'),
+    'crystal_cave_brazier': ('puzzle_brazier', 'furniture'),
     'volcano_floor_switch': ('volcano_switch', 'building'),
     'field_office_canvas_floor': ('cube', 'building'),
 }
@@ -53,7 +68,14 @@ REUSES = {
 
 # These files are explicitly superseded or are material/assembly experiments.
 EXCLUDED = {
-    **dict.fromkeys(['south_palm_ground.bbmodel', 'south_palm_cliff.bbmodel',
+    'jungle-assembly-review.bbmodel': 'Flame assembly review only; export_island_flames.py composes authoritative native parts',
+    'brazier-assembly-review.bbmodel': 'Flame assembly review only; no independent block or item',
+    'gourmand_hanging_globe.bbmodel': 'Dedicated hanging-light family exporter',
+    'gourmand_hanging_globe_small.bbmodel': 'Same hanging-light family, small size',
+    'gourmand_hanging_cord.bbmodel': 'Internal hanging-light suspension; no independent registration',
+    'gourmand_cave_plant.bbmodel': 'Dedicated source-matched cave plant exporter',
+    'south_palm_cliff.bbmodel': 'Dedicated restored wall palm exporter: scripts/restore_cliff_palm.py',
+    **dict.fromkeys(['south_palm_ground.bbmodel',
                      'coconut_palm.bbmodel', 'resort_young_palm.bbmodel'],
                     'User withdrew whole-tree palms on 2026-10-23; use palm building kit'),
     'golden_walnut_bush.bbmodel': 'superseded by golden_walnut_bush_rework',
@@ -249,6 +271,35 @@ def simplified_collision(path, project, model):
     Source geometry and the existing cabin blueprint determine the coarse regions.
     """
     name = path.stem
+    if name == 'farm_return_obelisk':
+        # The carved shaft below the cap is made of face planes down to floor level.
+        return [box((3.2574, 0, 3.2574), (28.7426, 63, 29.5))], 'aabb'
+    if name == 'tropical_bed':
+        return [box((0, 4, 2), (32, 13, 45)), box((0, 0, 0), (32, 16, 3)),
+                box((5, 16, 0.5), (27, 19, 2.5)), box((0, 0, 45), (32, 24, 48)),
+                box((9, 13, 38), (23, 15, 45))], 'compound_bed'
+    if name in ('stove_fireplace', 'stove_fireplace_lit'):
+        return [box((2, 0, 2), (30, 28, 15)), box((1, 4, 0), (31, 7, 16)),
+                box((3, 28, 1), (29, 31, 16)), box((12, 31, 6), (20, 53, 14)),
+                box((9, 51, 7), (15, 63, 13)), box((3, 60, 6), (14, 66, 14))], 'compound_stove'
+    if name in ('farm_thatch_slope', 'farm_thatch_eave'):
+        # A roof module fits one building cell. Straw fringes are visual overhangs;
+        # four broad strips follow the sloped shell without reserving adjacent air.
+        return [box([0, max(0, z - 4), z], [16, min(16, z + 5), z + 4])
+                for z in (0, 4, 8, 12)], 'compound_roof_shell'
+    if name == 'farm_thatch_corner':
+        return [box([n, n, n], [16, n + 4, 16]) for n in (0, 4, 8, 12)], 'compound_roof_shell'
+    if name == 'farm_thatch_ridge':
+        return [box([0, 0, 0], [16, 6, 4]), box([0, 3, 4], [16, 11, 12]),
+                box([0, 0, 12], [16, 6, 16])], 'compound_roof_shell'
+    if name == 'resort_beach_chair':
+        return [box([1, 0, 1], [15, 11, 15]),
+                box([0, 11, 1], [2, 16, 15]), box([14, 11, 1], [16, 16, 15]),
+                box([1, 11, 14], [15, 18, 19]), box([1, 18, 17], [15, 23, 21]),
+                box([1, 23, 19], [15, 27, 23])], 'compound_seat_back'
+    if name in ('crystal_cave_statue', 'crystal_cave_statue_active'):
+        # Tiny decorative side overhangs cannot reserve the two source-adjacent brazier cells.
+        return [box([0, 0, -2], [16, 32, 23.5])], 'aabb'
     if path == MUSIC_CRYSTAL:
         points = [quad['vertices'][start:start + 3] for quad in model['quads'] for start in (0, 5, 10, 15)]
         return [box([min(p[a] for p in points) for a in range(3)],
@@ -300,14 +351,10 @@ def simplified_collision(path, project, model):
                 # Drooping trim is visual. The solid upper canopy clears both
                 # standing players and ChairBlock's initial seat teleport.
                 box((-14.18, 22, -14.18), (30.18, 32, 30.18))], 'compound_umbrella'
-    if name == 'captain_cabin_shell':
-        # This is the merged form of the 130 owned shell cells in shell-layout.json.
-        # 48 interior cells and the two western entry cells remain available.
-        bounds = [box((0, 0, 0), (96, 16, 80)), box((0, 80, 0), (96, 96, 80)),
-                  box((0, 16, 0), (96, 80, 16)), box((0, 16, 64), (96, 80, 80)),
-                  box((80, 16, 16), (96, 80, 64)), box((0, 16, 16), (16, 80, 32)),
-                  box((0, 16, 48), (16, 80, 64)), box((0, 48, 32), (16, 80, 48))]
-        return bounds, 'compound_cabin_shell'
+    if name in ('caldera_forge', 'caldera_summit_forge'):
+        from caldera_forge_collision import profile
+        data = profile(summit=name == 'caldera_summit_forge')
+        return data['boxes'], data['policy']
     if name == 'professor_field_tent_assembly':
         return [box((0, 0, 0), (31, 40, 12)), box((49, 0, 0), (80, 40, 12)),
                 box((31, 32, 0), (49, 41, 12)), box((0, 0, 12), (80, 41, 40))], 'compound_tent_entry'
@@ -317,7 +364,14 @@ def simplified_collision(path, project, model):
                   box((42, 4, 26), (48, 40, 32)), box((0, 5, 6), (3, 8, 26)),
                   box((45, 5, 6), (48, 8, 26)), box((6, 6, 28), (42, 9, 31)),
                   box((6, 6, 1), (16, 9, 4)), box((32, 6, 1), (42, 9, 4)),
-                  box((-10, 40, -12), (58, 60, 43))]
+                  # Only actual wood supports are solid. The old full canopy
+                  # envelope reserved 5x4 cells outside the source's 3x2 deck.
+                  box((2, 39, 2), (4, 41, 30)), box((44, 39, 2), (46, 41, 30)),
+                  box((4, 39, 2), (44, 41, 4)), box((4, 39, 28), (44, 41, 30)),
+                  box((22, 40, 3), (26, 43, 29)), box((22, 43, 14), (26, 47, 18)),
+                  box((13, 43, 23), (35, 45, 25)),
+                  box((14, 45, 23), (16, 57, 25)), box((32, 45, 23), (34, 57, 25)),
+                  box((10, 57, 22), (20, 59, 25)), box((28, 57, 22), (38, 59, 25))]
         return bounds, 'compound_platform'
     if name == 'pirate_round_table':
         return [box((1, 14, 1), (31, 16, 31)), box((9, 11, 9), (23, 14, 23)),
@@ -365,33 +419,6 @@ def simplified_collision(path, project, model):
         return [box((0, 0, 15), (1, 32, 16)), box((15, 0, 15), (16, 32, 16)),
                 box((1, 30, 15), (15, 32, 16)), box((1, 0, 0), (15, 1, 16)),
                 box((0, 1, 0), (1, 30, 15)), box((15, 1, 0), (16, 30, 15))], 'compound_door_frame'
-    if name == 'island_shipwreck':
-        import re
-        elements = ordered_elements(project)
-        if len(elements) != len(parts): raise ValueError('Ship collision source order mismatch')
-        regions = {}; threshold = None
-        for element, part in zip(elements, parts):
-            item = element['name']; b = part_bounds(part)
-            if b is None: continue
-            if item == 'captain_entry_threshold': threshold = part
-            match = re.match(r'(stern|bow)_(-?1)_', item)
-            if match: key = match[1] + '_side_' + match[2]
-            elif item.startswith('stern_transom'): key = 'stern_transom'
-            elif item.startswith(('deck_plank', 'bilge_floor', 'stern_keel')): key = 'stern_deck_and_floor'
-            elif item.startswith(('bow_floor', 'bow_keel')): key = 'bow_floor'
-            elif item.startswith(('bow_stem', 'bow_fracture', 'bow_splinter')): key = 'bow_stem'
-            elif item.startswith(('fallen_mast', 'mast_binding')): key = 'fallen_mast'
-            elif item.startswith(('cross_yard', 'yard_broken_tip')): key = 'cross_yard'
-            elif item.startswith('floating_board'): key = 'floating_board_' + str(int(item.rsplit('_', 1)[1]) // 3)
-            else: continue  # Rope, algae and tiny broken trim are visual detail.
-            regions.setdefault(key, []).append(b)
-        if threshold is None: raise ValueError('Ship has no authored entrance')
-        # Source doorway: x=-138..-105, z=-50..-24. Its parent transform is
-        # inherited from the unrotated threshold, including the hull's tilt.
-        from ginger_island_boat_geometry import shipwreck_entry_part
-        entry = part_bounds(shipwreck_entry_part(project, threshold))
-        result = [piece for items in regions.values() for piece in subtract_box(envelope(items), entry)]
-        return result, 'compound_ship_entry'
     return [envelope(bounds)], 'aabb'
 
 
@@ -409,6 +436,10 @@ def disposition(path):
     rel = str(path.relative_to(SOURCE))
     if rel.startswith('01_willy_boat/work/'):
         return 'Willy boat authoring stages; only formal two-state sources at 01_willy_boat root export'
+    if path.stem in AUTHORING_PARTS:
+        return 'Editing section already included in its finished model.'
+    if path.stem in RETIRED_SCENERY:
+        return 'Unused scene draft retired after checking the finished island and saved worlds.'
     if path.name in EXCLUDED:
         return EXCLUDED[path.name]
     if any(word in rel.lower() for word in ('reject', 'preview', '_check', '-check', 'whitebox',
@@ -545,6 +576,11 @@ def export_static(path, project, identifier):
         if 'coordinates must be between' not in str(error):
             raise
         model, files = native_composite(project, identifier, metadata)
+    if path.stem == 'farm_return_obelisk':
+        # These faces span four cells. Root-cell AO extrapolates past the face corners.
+        model['ambientocclusion'] = False
+        for child in model.get('children', {}).values():
+            child['ambientocclusion'] = False
     if path == MUSIC_CRYSTAL:
         # The authored mesh is centered on zero; an MC block anchor is at (8,8).
         # Keep the shape/UVs intact and reserve only the one-cell crystal foot,
@@ -565,6 +601,8 @@ def export_static(path, project, identifier):
         particles = [particle if particle.exists() else path.parent / 'south_palm_particle.png']
     elif path.stem == 'resort_young_palm':
         particles = [path.parent / 'resort_young_palm_particle.png']
+    elif path.stem in ('resort_umbrella_coral', 'resort_umbrella_mint'):
+        particles = [path.with_name(path.stem + '_particle.png')]
     elif path.stem in ('willy_boat_damaged', 'willy_boat_repaired'):
         particle = path.parent / 'willy_boat_particle.png'
         if not particle.is_file():
@@ -665,9 +703,7 @@ def assemble_models(exported, export, names=None):
                      'textures': {'particle': exported[components[0][0]]['textures']['particle']},
                      'children': children, 'stardewcraft:collision': {'mode': 'custom', 'boxes': boxes,
                                                                  'policy': 'compound_assembly'}}
-            if name == 'resort_roof':
-                add_resort_roof_timber(model, family, state)
-            elif name == 'south_palm':
+            if name == 'south_palm':
                 model['stardewcraft:collision']['policy'] = 'compound_palm_trunk'
             elif name == 'willy_boat':
                 model['stardewcraft:collision']['policy'] = 'compound_willy_boat_entry'
@@ -679,6 +715,60 @@ def assemble_models(exported, export, names=None):
     return result
 
 
+def write_hopper_parts(identifier, particle):
+    source = SOURCE / '12_completion/reward_machines/hopper/hopper_animated.bbmodel'
+    project = json.loads(source.read_text())
+    lid, = (part for part in project['elements'] if part['name'] == 'bin_lid')
+    # Export the two rigid rest-pose pieces. The renderer applies the authored hinge motion.
+    project['animations'] = []
+    project['meta']['model_format'] = 'java_block'
+    model, textures = import_bbmodel(project, identifier + '_open')
+    parts = model.pop('elements')
+    model['textures']['particle'] = particle
+    cover, = (part for part in parts if part['from'] == lid['from'] and part['to'] == lid['to'])
+    for name, elements in (('_body', [part for part in parts if part is not cover]), ('_lid', [cover])):
+        write_json(output_path(identifier + name, 'models'), {**model, 'elements': elements})
+    for path, pixels in textures.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(pixels)
+
+
+INVENTORY_FORMS = frozenset(json.loads((ROOT / 'src/main/resources/data/stardewcraft/ginger_island/inventory_forms.json').read_text()))
+
+
+def write_block_loot(runtime, table):
+    if runtime not in INVENTORY_FORMS:
+        table = {'type': 'minecraft:block', 'pools': []}
+    write_json(ROOT / 'src/main/resources/data/stardewcraft/loot_table/blocks' / (runtime + '.json'), table)
+
+
+def write_tropical_chair_upholstery(identifier, model):
+    """Reuse the authored seat's UVs and luminance for the paintbrush material."""
+    from PIL import Image, ImageOps
+
+    base = copy.deepcopy(model)
+    cushion, = [part for part in base['elements']
+                if part['from'] == [2, 10, 2] and part['to'] == [14, 12, 13]]
+    atlas_id = base['textures']['0']
+    with Image.open(output_path(atlas_id, 'textures', '.png')) as source:
+        atlas = source.convert('RGBA')
+    mask_atlas = Image.new('RGBA', atlas.size)
+    for face in cushion['faces'].values():
+        u0, v0, u1, v1 = face['uv']
+        box = (round(min(u0,u1)*atlas.width/16), round(min(v0,v1)*atlas.height/16),
+               round(max(u0,u1)*atlas.width/16), round(max(v0,v1)*atlas.height/16))
+        fabric = atlas.crop(box)
+        # Lighten the green weave for the project's standard neutral upholstery base.
+        grey = ImageOps.grayscale(fabric).point(lambda value: min(255, round(value * 1.65)))
+        mask_atlas.paste(Image.merge('RGBA', (grey, grey, grey, fabric.getchannel('A'))), box)
+        face.update(texture='#cushion', tintindex=1)
+    base['textures']['cushion'] = atlas_id
+    write_json(output_path(identifier, 'models'), base)
+    mask_atlas.save(output_path(atlas_id + '_cushion', 'textures', '.png'))
+    write_json(output_path(identifier + '_dyed', 'models'), {
+        'parent': identifier, 'textures': {'cushion': atlas_id + '_cushion'}})
+
+
 def write_registration(definition, exported_model, export):
     if not export: return
     name = definition['id'].removeprefix('ginger_')
@@ -688,8 +778,12 @@ def write_registration(definition, exported_model, export):
     particle = exported_model['textures']['particle']
     if definition['kind'] == 'cube':
         write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': {'': {'model': identifier}}})
+        if runtime not in INVENTORY_FORMS:
+            write_block_loot(runtime,
+                       {'type': 'minecraft:block', 'pools': []})
+            return
         write_item_model(runtime, identifier, definition)
-        write_json(ROOT / 'src/main/resources/data/stardewcraft/loot_table/blocks' / (runtime + '.json'),
+        write_block_loot(runtime,
                    {'type': 'minecraft:block', 'pools': [{'rolls': 1,
                     'conditions': [{'condition': 'minecraft:survives_explosion'}],
                     'entries': [{'type': 'minecraft:item', 'name': 'stardewcraft:' + runtime}]}]})
@@ -698,6 +792,9 @@ def write_registration(definition, exported_model, export):
     variants = {}
     prop = definition.get('state_property')
     choices = definition.get('state_models', {})
+    if name == 'hopper':
+        write_hopper_parts(identifier, particle)
+        prop, choices = 'open', {'false': identifier, 'true': identifier + '_body'}
     if prop == 'variant':
         # The shared property has six values; surplus values resolve to the base.
         choices = {str(i): choices.get(str(i), identifier) for i in range(6)}
@@ -706,7 +803,22 @@ def write_registration(definition, exported_model, export):
             suffix = ',' + prop + '=' + state if prop else ''
             variants[f'facing={direction},part=main{suffix}'] = {'model': model, 'y': i * 90}
             variants[f'facing={direction},part=extension{suffix}'] = {'model': empty}
-    write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': variants})
+    if name == 'tropical_chair':
+        write_tropical_chair_upholstery(identifier, exported_model)
+        # The extension is invisible. Both halves still retain the upholstery in block state.
+        parts = [{'when': {'part': 'extension'}, 'apply': {'model': empty}}]
+        for i, direction in enumerate(('north', 'east', 'south', 'west')):
+            for finish, model in [('0', identifier), ('|'.join(map(str, range(1,22))), identifier + '_dyed')]:
+                parts.append({'when': {'part': 'main', 'facing': direction, 'upholstery': finish},
+                              'apply': {'model': model, 'y': i * 90}})
+        blockstate = {'multipart': parts}
+    else:
+        blockstate = {'variants': variants}
+    write_json(ASSETS / 'blockstates' / (runtime + '.json'), blockstate)
+    if runtime not in INVENTORY_FORMS:
+        write_block_loot(runtime,
+                   {'type': 'minecraft:block', 'pools': []})
+        return
     write_item_model(runtime, identifier, definition)
     loot_item = {'type': 'minecraft:item', 'name': 'stardewcraft:' + runtime}
     if definition.get('catalog_owner'):
@@ -715,12 +827,12 @@ def write_registration(definition, exported_model, export):
         if STATE_ROLES[owner_name] == 'appearance':
             loot_item['functions'] = [{'function': 'minecraft:set_components',
                                       'components': {'minecraft:block_state': definition['canonical_state']}}]
-    if prop == 'variant' and name in ('resort_roof', 'resort_umbrella_coral', 'south_palm', 'golden_walnut_bush_rework'):
+    if prop == 'variant' and name in ('resort_umbrella_coral', 'south_palm', 'golden_walnut_bush_rework'):
         # A shared owner must not turn a 7x4 roof into 6x4, or mint into coral,
         # when broken and placed again. 1.21 stores this in BLOCK_STATE data.
         loot_item['functions'] = [{'function': 'minecraft:copy_state', 'block': 'stardewcraft:' + runtime,
                                    'properties': ['variant']}]
-    write_json(ROOT / 'src/main/resources/data/stardewcraft/loot_table/blocks' / (runtime + '.json'),
+    write_block_loot(runtime,
                {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'conditions': [
                    {'condition': 'minecraft:block_state_property', 'block': 'stardewcraft:' + runtime,
                     'properties': {'part': 'main'}}, {'condition': 'minecraft:survives_explosion'}],
@@ -748,7 +860,8 @@ def write_alias_visibility(definitions):
         assert definition['canonical_state'].keys() == {canonical['state_property']}
         value = definition['canonical_state'][canonical['state_property']]
         assert value in canonical['state_models']
-        aliases.append('stardewcraft:' + definition['id'])
+        if definition['id'] in INVENTORY_FORMS:
+            aliases.append('stardewcraft:' + definition['id'])
     write_json(ROOT / 'src/main/resources/data/stardewcraft/tags/item/ginger_island_legacy_aliases.json',
                {'replace': False, 'values': sorted(aliases)})
     hidden = ROOT / 'src/main/resources/data/stardewcraft/tags/item/hidden.json'
@@ -968,93 +1081,6 @@ def export_arrival_totem(export):
                       'particle': model['textures']['particle']}, ensure_ascii=False))
 
 
-def native_plank_children(children, walls, plank, prefix):
-    # Tile existing 16px material per world block. Cropped border tiles keep
-    # native density; no stretched UVs or newly painted textures are generated.
-    sides = {'east': (2, -1, 1, -1), 'west': (2, 1, 1, -1),
-             'north': (0, -1, 1, -1), 'south': (0, 1, 1, -1),
-             'up': (0, 1, 2, 1), 'down': (0, 1, 2, -1)}
-    for wall in walls:
-        ranges = []
-        for a in range(3):
-            lo, hi = wall['from'][a], wall['to'][a]
-            cuts = [lo] + list(range((math.floor(lo / 16) + 1) * 16, hi, 16)) + [hi]
-            ranges.append(list(zip(cuts, cuts[1:])))
-        for segments in itertools.product(*ranges):
-            lo, hi = [s[0] for s in segments], [s[1] for s in segments]
-            offset = [math.floor(v / 16) * 16 for v in lo]
-            local_lo, local_hi = [lo[a] - offset[a] for a in range(3)], [hi[a] - offset[a] for a in range(3)]
-            faces = {}
-            for side, (u, us, v, vs) in sides.items():
-                # Only outside faces of a continuous wall; no interior cut quads.
-                axis = {'east': 0, 'west': 0, 'up': 1, 'down': 1, 'north': 2, 'south': 2}[side]
-                high = side in ('east', 'up', 'south')
-                if (hi if high else lo)[axis] != wall['to' if high else 'from'][axis]:
-                    continue
-                uv = [local_lo[u] if us > 0 else 16 - local_hi[u],
-                      local_lo[v] if vs > 0 else 16 - local_hi[v],
-                      local_hi[u] if us > 0 else 16 - local_lo[u],
-                      local_hi[v] if vs > 0 else 16 - local_lo[v]]
-                faces[side] = {'texture': '#plank', 'uv': uv}
-            if faces:
-                children[prefix + str(len(children))] = {
-                    'parent': 'minecraft:block/block', 'textures': {'plank': plank, 'particle': plank},
-                    'elements': [{'from': local_lo, 'to': local_hi, 'faces': faces}],
-                    'transform': {'translation': [v / 16 for v in offset]}}
-
-
-def add_resort_roof_timber(model, family, state):
-    """Connect the source roof to y=-16 walls, without another block owner.
-
-    The approved tiles remain unchanged. Square timber strips follow their
-    original 22.5-degree underside; the step fits inside the 2px tile thickness.
-    Physics uses a few coarse front/back regions, not the individual strips.
-    """
-    plan_file = SOURCE / family['placement_plan']
-    plan = json.loads(plan_file.read_text())
-    roof = plan['roof_plans'][family['states'][state]]
-    width = (max(p['block'][0] for p in roof['placements']) + 1) * 16
-    depth = (max(p['block'][2] for p in roof['placements']) + 1) * 16
-    if width not in (96, 112) or depth != 64 or plan['pitch_degrees'] != 22.5:
-        raise ValueError('Review timber joints after changing the approved resort roof profile')
-    slope = plan['rise_per_block'] / 16
-    plank = 'stardewcraft:block/wood/oak_planks'
-    if not (ASSETS / 'textures/block/wood/oak_planks.png').exists():
-        raise ValueError('Resort roof requires the native oak plank material')
-    profile = lambda x: slope * min(x, width - x)
-    def top(lo, hi):
-        points = [profile(lo), profile(hi)]
-        if lo <= width / 2 <= hi:
-            points.append(profile(width / 2))
-        return math.ceil(max(points))
-    beams = [box((0, -16, 0), (width, -3, 3)),
-             box((0, -16, depth - 3), (width, -3, depth))]
-    visible = beams[:]
-    collision = beams[:]
-    for z in (0, depth - 3):
-        # A 2px square step rises by <2px, inside the unchanged opaque tiles.
-        for x in range(0, width, 2):
-            visible.append(box((x, -3, z), (x + 2, top(x, x + 2), z + 3)))
-        for x in range(0, width, 16):
-            collision.append(box((x, -3, z), (x + 16, top(x, x + 16), z + 3)))
-    native_plank_children(model['children'], visible, plank, 'timber_')
-    model['stardewcraft:collision']['boxes'].extend(collision)
-    # Tiny decorative eaves keep their approved visual overhang, but never
-    # reserve the next building's cell. Only the nominal roof body owns space.
-    for region in model['stardewcraft:collision']['boxes']:
-        region['from'][0] = max(0, region['from'][0])
-        region['to'][0] = min(width, region['to'][0])
-        region['from'][2] = max(0, region['from'][2])
-        region['to'][2] = min(depth, region['to'][2])
-        if any(a >= b for a, b in zip(region['from'], region['to'])):
-            raise ValueError('Roof collision is outside its nominal building footprint')
-    model['stardewcraft:collision']['policy'] = 'compound_roof_with_gables'
-    model['stardewcraft:timber_profile'] = {'source_plan': str(plan_file.relative_to(ROOT)),
-        'width_px': width, 'depth_px': depth, 'underside_slope': slope,
-        'beam_min_y': -16, 'beam_max_y': -3, 'gable_step_px': 2, 'material': plank,
-        'collision_xz_pixels': [0, 0, width, depth]}
-
-
 def export_terrain(export):
     """Texture-only authored blocks are assets too; check scenes are never registered."""
     import shutil
@@ -1097,8 +1123,9 @@ def export_terrain(export):
                     write_json(output_path(model_id, 'models'), cube({**faces, 'up': tex}))
                     states['variant=' + str(i)] = {'model': model_id}
             write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': states})
-            write_item_model(runtime, identifier, definition)
-            write_json(ROOT / 'src/main/resources/data/stardewcraft/loot_table/blocks' / (runtime + '.json'),
+            if runtime in INVENTORY_FORMS:
+                write_item_model(runtime, identifier, definition)
+            write_block_loot(runtime,
                        {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'conditions': [{'condition': 'minecraft:survives_explosion'}],
                          'entries': [{'type': 'minecraft:item', 'name': 'stardewcraft:' + runtime}]}]})
         definitions.append(definition)
@@ -1154,10 +1181,15 @@ def export_terrain(export):
                                  for k, v in model['textures'].items()}
             model['stardewcraft:collision'] = {'mode': 'custom', 'boxes': [{'from': [0, 14, 0], 'to': [16, 16, 16]}]}
             name = 'stardewcraft:block/ginger_island/cooled_lava/' + str(mask)
-            write_json(output_path(name, 'models'), model); states['neighbors=' + str(mask)] = {'model': name}
+            write_json(output_path(name, 'models'), model)
+            states[f'neighbors={mask},surface=false'] = {'model': name}
+            surface = name + '_surface'
+            write_json(output_path(surface, 'models'), cooled_surface_model(model))
+            states[f'neighbors={mask},surface=true'] = {'model': surface}
         write_json(output_path(identifier, 'models'), {'parent': 'stardewcraft:block/ginger_island/cooled_lava/0'})
         write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': states})
-        write_item_model(runtime, identifier)
+        if runtime in INVENTORY_FORMS:
+            write_item_model(runtime, identifier)
         write_json(ROOT / 'src/main/resources/data/stardewcraft/tags/worldgen/biome/volcano_cooling.json',
                    {'replace': False, 'values': ['stardewcraft:volcano']})
         for material in (1, 2):
@@ -1175,6 +1207,70 @@ def export_terrain(export):
     return definitions, entries
 
 
+def export_cliff_carving(export):
+    fitted_id = 'stardewcraft:block/ginger_island/caldera_cliff_carving'
+    path = ROOT / 'assets-src/volcano_summit/carving/caldera_cliff_carving.bbmodel'
+    model, files = import_bbmodel(json.loads(path.read_text()), fitted_id)
+    model['textures']['particle'] = 'stardewcraft:block/ginger_island/caldera_monument_particle'
+    for output, content in files.items():
+        if export:
+            output.write_bytes(content)
+        elif output.read_bytes() != content:
+            raise ValueError(f'Cliff carving texture differs: {output}')
+    scale = 2.5
+    parts = model['parts']
+    for part in parts:
+        for corner in ('from', 'to'):
+            part[corner] = [round(v * scale, 6) for v in part[corner]]
+        matrix = part['transform']
+        matrix[12:15] = [round(v * scale, 7) for v in matrix[12:15]]
+
+    # Reserve the base and the narrowing stone courses. The air above each
+    # sloping shoulder stays available to the cliff rather than an empty box.
+    boxes = []
+    for y in range(0, 60, 4):
+        inset = max(-2.2, y - 5)
+        boxes.append({'from': [inset * scale, y * scale, -scale if y == 0 else 0],
+                      'to': [(116 - inset) * scale, min(60.25, y+4) * scale, 14 * scale]})
+    boxes[-1]['to'][1] = 60.25 * scale
+    model['stardewcraft:collision'] = {'mode': 'custom', 'boxes': boxes}
+    source_state = output_path('stardewcraft:ginger_caldera_monument', 'blockstates')
+    states = json.loads(source_state.read_text())
+    for key, variant in states['variants'].items():
+        if 'part=main' in key:
+            variant['model'] = fitted_id
+    for path, content in [(output_path(fitted_id, 'models'), model),
+                          (output_path('stardewcraft:caldera_cliff_carving', 'blockstates'), states)]:
+        if export:
+            write_json(path, content)
+        elif json.loads(path.read_text()) != content:
+            raise ValueError(f'Cliff carving export differs: {path}')
+
+
+def export_summit_forge(export):
+    # The fixed installation is larger than the portable building. Both use
+    # the same workstation service and an empty extension with copper particles.
+    name = 'caldera_summit_forge'
+    path = ROOT / 'assets-src/volcano_summit/forge' / (name + '.bbmodel')
+    identifier = 'stardewcraft:block/ginger_island/' + name
+    model, files = export_static(path, json.loads(path.read_text()), identifier)
+    states = json.loads((ASSETS / 'blockstates/ginger_caldera_forge.json').read_text())
+    for key, variant in states['variants'].items():
+        if 'part=main' in key:
+            variant['model'] = identifier
+    for output, content in [(output_path(identifier, 'models'), model),
+                            (ASSETS / 'blockstates' / (name + '.json'), states)]:
+        if export:
+            write_json(output, content)
+        elif json.loads(output.read_text()) != content:
+            raise ValueError(f'Summit forge export differs: {output}')
+    for output, content in files.items():
+        if export:
+            output.write_bytes(content)
+        elif output.read_bytes() != content:
+            raise ValueError(f'Summit forge texture differs: {output}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--export', action='store_true')
@@ -1184,11 +1280,21 @@ def main():
                         help='Export only the authored island arrival landmark and its owner')
     parser.add_argument('--only-catalog-aliases', action='store_true',
                         help='Merge only the three reviewed families, retain legacy IDs, refresh their source ledger')
+    parser.add_argument('--only-cliff-carving', action='store_true',
+                        help='Check or export the monumental relief fitted to the summit cliff')
+    parser.add_argument('--only-summit-forge', action='store_true',
+                        help='Check or export the fixed Caldera furnace from its authoring project')
     parser.add_argument('--only-music-crystal', action='store_true',
                         help='Export only the user-authorized music crystal Mesh and its one gray building item')
     args = parser.parse_args()
-    if sum((args.only_willy_boat, args.only_arrival_totem, args.only_catalog_aliases, args.only_music_crystal)) > 1:
+    if sum((args.only_willy_boat, args.only_arrival_totem, args.only_catalog_aliases, args.only_music_crystal, args.only_summit_forge, args.only_cliff_carving)) > 1:
         parser.error('Choose one targeted export')
+    if args.only_cliff_carving:
+        export_cliff_carving(args.export)
+        return
+    if args.only_summit_forge:
+        export_summit_forge(args.export)
+        return
     if args.only_willy_boat:
         export_willy_boat(args.export)
         return
@@ -1223,6 +1329,21 @@ def main():
         if name in REUSES:
             if args.export: remove_reused_registration(name)
             entries.append({**entry, 'status': 'existing_runtime_binding', 'binding': REUSES[name]}); continue
+        if rel == 'assets-src/ginger_island/13_environment/north_marsupial/island_north_marsupial.bbmodel':
+            entries.append({**entry, 'status': 'existing_runtime_binding', 'binding': 'stardewcraft:north_marsupial',
+                            'runtime_scope': 'north buried walnut clue; authored idle, first-dig leap and dry-day return'}); continue
+        if name in ('sand_duggy', 'sand_duggy_whacked') and path.parent.name == 'sand_duggy':
+            entries.append({**entry, 'status': 'existing_runtime_binding', 'binding': 'stardewcraft:sand_duggy',
+                            'runtime_scope': 'four-hole puzzle; shared actor with a separate hit appearance'}); continue
+        if name == 'gourmand' and rel == 'assets-src/ginger_island/06_west_quests/gourmand/gourmand.bbmodel':
+            entries.append({**entry, 'status': 'existing_runtime_binding',
+                            'binding': 'stardewcraft:ginger_gourmand',
+                            'runtime_scope': 'cave scene actor and authored motion; crop quests pending'}); continue
+        if name in ('qi_walnut_door', 'qi_gem_shop'):
+            if args.export:
+                from export_qi_room_fixtures import export_walnut_door, export_gem_shop
+                (export_walnut_door if name == 'qi_walnut_door' else export_gem_shop)()
+            entries.append({**entry, 'status': 'existing_runtime_binding', 'binding': {'block': 'stardewcraft:' + runtime}}); continue
         if project.get('animations') or '/cast/' in rel or name == 'fizz':
             entries.append({**entry, 'status': 'actor_pending_export'}); continue
         identifier = 'stardewcraft:block/ginger_island/' + name
@@ -1230,6 +1351,20 @@ def main():
             model, files = export_static(path, project, identifier)
         except (ValueError, KeyError, TypeError) as error:
             entries.append({**entry, 'status': 'export_pending', 'reason': str(error)}); continue
+        if name in ('dwarvish_sentry_death', 'dwarvish_sentry_thruster'):
+            # DwarvishSentryRenderer draws crossed quads directly from this frame strip.
+            texture = model['textures']['0']
+            if args.export:
+                target = output_path(texture, 'textures', '.png')
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(files[target])
+            entries.append({**entry, 'status': 'texture_only', 'texture': texture})
+            continue
+        if name == 'qi_cat':
+            for part in model.get('parts', model.get('elements', [])):
+                for face in part['faces'].values():
+                    if face['texture'] == '#1':
+                        face['neoforge_data'] = {'block_light': 12, 'sky_light': 0, 'ambient_occlusion': False}
         exported[name] = model
         if args.export:
             write_json(output_path(identifier, 'models'), model)
@@ -1247,7 +1382,12 @@ def main():
                             'binding': {'block': 'stardewcraft:ginger_' + owner, 'state': state}})
             continue
         if name in MODEL_ONLY:
-            if args.export: remove_reused_registration(name, keep_model=True)
+            if args.export:
+                remove_reused_registration(name, keep_model=True)
+                if name in ('pirate_cannon', 'pirate_dartboard'):
+                    # The playable party props use these models for their extension cells.
+                    write_json(output_path(identifier + '_extension', 'models'),
+                               {'textures': {'particle': model['textures']['particle']}, 'elements': []})
             entries.append({**entry, 'status': 'model_only', 'model': identifier, 'reason': MODEL_ONLY[name]})
             continue
         if name in state_owners:
@@ -1265,9 +1405,9 @@ def main():
                                 'regions': len(model['stardewcraft:collision']['boxes'])}})
             continue
         if args.export:
-            write_item_model(runtime, identifier)
+            if runtime in INVENTORY_FORMS:
+                write_item_model(runtime, identifier)
             empty = identifier + '_extension'
-            write_json(output_path(empty, 'models'), {'textures': {'particle': model['textures']['particle']}, 'elements': []})
             variants = {}
             for i, direction in enumerate(('north', 'east', 'south', 'west')):
                 if name == 'heavy_tapper':
@@ -1290,12 +1430,14 @@ def main():
                 else:
                     variants['facing=' + direction + ',part=main'] = {'model': identifier, 'y': i * 90}
                     variants['facing=' + direction + ',part=extension'] = {'model': empty}
+            if any(v['model'] == empty for v in variants.values()) and name != 'field_office_canvas_floor':
+                write_json(output_path(empty, 'models'), {'textures': {'particle': model['textures']['particle']}, 'elements': []})
             write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': variants})
             conditions = [{'condition': 'minecraft:survives_explosion'}]
             if name != 'volcano_floor_switch':
                 conditions.insert(0, {'condition': 'minecraft:block_state_property', 'block': 'stardewcraft:' + runtime,
                                       'properties': {'upper': 'false'} if name == 'heavy_tapper' else {'part': 'main'}})
-            write_json(ROOT / 'src/main/resources/data/stardewcraft/loot_table/blocks' / (runtime + '.json'),
+            write_block_loot(runtime,
                        {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'conditions': conditions,
                            'entries': [{'type': 'minecraft:item', 'name': 'stardewcraft:' + runtime}]}]})
         kind = KINDS.get(name, ('decor', 'building'))[0]
@@ -1366,10 +1508,30 @@ def main():
 
 if __name__ == '__main__':
     main()
-    if '--export' in sys.argv:
+    if '--export' in sys.argv and '--only-summit-forge' not in sys.argv:
         # Preserve the reviewed floor/wall/water datum on every full or targeted
         # export; source art remains unchanged and transforms are idempotent.
         from ginger_island_placement import apply
         apply()
         from import_palm_building_assets import write_legacy_bindings
         write_legacy_bindings()
+        from restore_cliff_palm import export as export_cliff_palm
+        export_cliff_palm()
+        from fix_ginger_rowboat_waterline import apply as apply_rowboat_waterline
+        apply_rowboat_waterline()
+        from export_shortleaf_clump import apply as apply_shortleaf
+        apply_shortleaf()
+        from export_gourmand_lights import apply as apply_gourmand_lights
+        apply_gourmand_lights()
+        from export_gourmand_plant import apply as apply_gourmand_plant
+        apply_gourmand_plant()
+        from export_island_exterior_rock import apply as apply_exterior_rock
+        apply_exterior_rock()
+        from export_island_flames import apply as apply_flames
+        apply_flames()
+        from export_qi_room_fit import apply as apply_qi_room_fit
+        apply_qi_room_fit()
+        from export_tropical_beds import write_beds
+        write_beds()
+        export_summit_forge(True)
+        export_cliff_carving(True)

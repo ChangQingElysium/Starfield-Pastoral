@@ -3,7 +3,8 @@
     {
       "when": {
         "facing": "north",
-        "variant": "0"
+        "variant": "0",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/0",
@@ -13,7 +14,19 @@
     {
       "when": {
         "facing": "north",
-        "variant": "1"
+        "variant": "0",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "1",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/1",
@@ -22,7 +35,19 @@
     },
     {
       "when": {
-        "north": "true"
+        "facing": "north",
+        "variant": "1",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/join_north"
@@ -30,8 +55,18 @@
     },
     {
       "when": {
+        "north": "true",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/join_north"
+      }
+    },
+    {
+      "when": {
         "facing": "east",
-        "variant": "0"
+        "variant": "0",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/0",
@@ -41,7 +76,19 @@
     {
       "when": {
         "facing": "east",
-        "variant": "1"
+        "variant": "0",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "1",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/1",
@@ -50,7 +97,19 @@
     },
     {
       "when": {
-        "east": "true"
+        "facing": "east",
+        "variant": "1",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/join_east"
@@ -58,8 +117,18 @@
     },
     {
       "when": {
+        "east": "true",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/join_east"
+      }
+    },
+    {
+      "when": {
         "facing": "south",
-        "variant": "0"
+        "variant": "0",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/0",
@@ -69,7 +138,19 @@
     {
       "when": {
         "facing": "south",
-        "variant": "1"
+        "variant": "0",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "1",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/1",
@@ -78,7 +159,19 @@
     },
     {
       "when": {
-        "south": "true"
+        "facing": "south",
+        "variant": "1",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/join_south"
@@ -86,8 +179,18 @@
     },
     {
       "when": {
+        "south": "true",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/join_south"
+      }
+    },
+    {
+      "when": {
         "facing": "west",
-        "variant": "0"
+        "variant": "0",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/0",
@@ -97,7 +200,19 @@
     {
       "when": {
         "facing": "west",
-        "variant": "1"
+        "variant": "0",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "1",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/1",
@@ -106,10 +221,31 @@
     },
     {
       "when": {
-        "west": "true"
+        "facing": "west",
+        "variant": "1",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "prehistoric": "false"
       },
       "apply": {
         "model": "stardewcraft:block/mine_canopy/join_west"
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "prehistoric": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/mine/prehistoric/canopy/join_west"
       }
     }
   ]

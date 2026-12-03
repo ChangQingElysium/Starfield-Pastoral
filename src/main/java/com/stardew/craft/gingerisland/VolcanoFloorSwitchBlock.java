@@ -1,10 +1,8 @@
 package com.stardew.craft.gingerisland;
 
-import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -59,7 +57,7 @@ public final class VolcanoFloorSwitchBlock extends Block {
         var current = level.getBlockState(pos);
         if (!current.is(this) || current.getValue(PRESSED)) return;
         level.setBlock(pos, current.setValue(PRESSED, true), Block.UPDATE_ALL);
-        level.playSound(null, pos, ModSounds.OPENBOX.get(), SoundSource.BLOCKS, 1F, 1F);
+        VolcanoPassages.playSwitchSound(player.serverLevel(), pos);
         level.gameEvent(player, GameEvent.BLOCK_ACTIVATE, pos);
     }
 

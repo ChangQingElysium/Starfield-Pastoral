@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/oak_dresser",
+  "textures": {
+    "6": "stardewcraft:block/decor/common/oak_dresser",
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  }
+}

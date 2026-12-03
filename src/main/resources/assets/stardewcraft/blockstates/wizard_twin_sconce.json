@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/wizard_tower/twin_sconce"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/wizard_tower/twin_sconce",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/wizard_tower/twin_sconce",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/wizard_tower/twin_sconce",
+      "y": 270
+    }
+  }
+}

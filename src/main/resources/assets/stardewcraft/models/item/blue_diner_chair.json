@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:item/dining_chair_iron",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/dining_chair_iron"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/blue_diner_chair",
+        "particle": "stardewcraft:block/decor/common/dining_chair_iron_base"
+      }
+    }
+  }
+}

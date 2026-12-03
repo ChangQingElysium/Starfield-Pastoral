@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/festival/festival_flower_bowl"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/festival/festival_flower_pot_clay_empty"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/festival/festival_flower_bowl",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/festival/festival_flower_pot_clay_empty"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/festival/festival_flower_bowl",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/festival/festival_flower_pot_clay_empty"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/festival/festival_flower_bowl",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/festival/festival_flower_pot_clay_empty"
+    }
+  }
+}

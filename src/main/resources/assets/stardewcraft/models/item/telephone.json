@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "parent": "stardewcraft:block/telephone/telephone",
+  "textures": {
+    "particle": "stardewcraft:block/telephone/telephone_wood"
+  },
+  "base": {
+    "parent": "stardewcraft:block/telephone/telephone"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/telephone"
+      }
+    }
+  }
+}

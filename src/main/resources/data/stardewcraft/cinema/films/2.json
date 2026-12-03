@@ -1,0 +1,66 @@
+{
+  "shots": [
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_0.png",
+      "ticks": 150
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_1.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_2.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_3.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_4.png",
+      "ticks": 78
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_5.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_6.png",
+      "ticks": 120
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_7.png",
+      "ticks": 94
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_8.png",
+      "ticks": 112
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_1.png",
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/2_9.png",
+      "ticks": 60
+    }
+  ],
+  "loves": [
+    "caroline",
+    "vincent",
+    "robin",
+    "dwarf",
+    "jas",
+    "sandy"
+  ],
+  "dislikes": [
+    "krobus",
+    "wizard",
+    "george",
+    "harvey",
+    "haley",
+    "linus",
+    "leah",
+    "elliott"
+  ]
+}

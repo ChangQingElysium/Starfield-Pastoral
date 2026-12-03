@@ -107,6 +107,7 @@
   },
   "skill:foraging:3": {
     "recipes": [
+      "cookout_kit",
       "moss_soup"
     ]
   },
@@ -136,6 +137,7 @@
     "recipes": [
       "warp_totem_farm",
       "totem_pole_farm",
+      "tent_kit",
       "survival_burger"
     ]
   },

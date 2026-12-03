@@ -23,6 +23,18 @@ public class ModParticleProviders {
     @SuppressWarnings("null")
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpriteSet(ModParticles.KROBUS_UNSEAL.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.KrobusUnsealParticle(level, x, y, z, dx, dy, dz, sprites));
+        event.registerSpriteSet(ModParticles.KROBUS_MAGIC_SEAL.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                com.stardew.craft.client.particle.KrobusWardParticle.spawn(level, x, y, z, sprites));
+        // Preserve MC rain sound frequency and surface tests while thinning visible splashes.
+        event.registerSpriteSet(ModParticles.GREEN_RAIN_SPLASH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+            level.random.nextInt(3) == 0
+                ? new com.stardew.craft.client.particle.BombEffectParticle(level, x, y + 0.125, z, sprites,
+                    3, 70, 0, 0.5f, false)
+                : null);
+        event.registerSpriteSet(ModParticles.JUNIMO_PLAQUE_STAR.get(), frames -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.JunimoPlaqueStar(level, x, y, z, frames));
         event.registerSpriteSet(ModParticles.BOMB_FUSE.get(), sprites -> (type, level, x, y, z, phase, dy, dz) -> {
             var particle = new com.stardew.craft.client.particle.BombEffectParticle(
                 level, x, y, z, sprites, 5, 53, 0, phase == 4 ? 0.1875f : 0.25f, true);
@@ -53,6 +65,8 @@ public class ModParticleProviders {
         event.registerSpriteSet(ModParticles.MUMMY_DISSOLVE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new com.stardew.craft.client.particle.MummyDissolveParticle(level,x,y,z,sprites));
         event.registerSpriteSet(ModParticles.MONSTER_HEAL.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new com.stardew.craft.client.particle.MonsterSpellParticle(level,x,y,z,sprites,8,40));
         event.registerSpriteSet(ModParticles.SHAMAN_CURSE_IMPACT.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new com.stardew.craft.client.particle.MonsterSpellParticle(level,x,y,z,sprites,2,100+level.random.nextInt(50)));
+        event.registerSpriteSet(ModParticles.MAGMA_EMBER.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.MagmaEmberParticle(level, x, y, z, dx, dy, dz, sprites));
         event.registerSpriteSet(ModParticles.SQUID_DEATH_SPARK.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new com.stardew.craft.client.particle.MonsterSpellParticle(level,x,y,z,sprites,6,30));
         event.registerSpriteSet(ModParticles.SQUID_FIREBALL_IMPACT.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> new com.stardew.craft.client.particle.MonsterSpellParticle(level,x,y,z,sprites,6,30+level.random.nextInt(60)));
         // 注册橙色秋叶粒子
@@ -70,6 +84,32 @@ public class ModParticleProviders {
         // 注册暗黄色油泡粒子
         event.registerSpriteSet(ModParticles.OIL_BUBBLE.get(),
             OilBubbleParticle.Provider::new);
+
+        event.registerSpriteSet(ModParticles.WITCH_RITUAL_FLAME.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.NightShrineSprite(level, x, y, z, dx, dy, dz, sprites,
+                        com.stardew.craft.client.particle.NightShrineSprite.Kind.FLAME));
+        event.registerSpriteSet(ModParticles.WITCH_RITUAL_SMOKE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.NightShrineSprite(level, x, y, z, dx, dy, dz, sprites,
+                        com.stardew.craft.client.particle.NightShrineSprite.Kind.SMOKE));
+        event.registerSpriteSet(ModParticles.WITCH_MEMORY_SPARK.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.NightShrineSprite(level, x, y, z, dx, dy, dz, sprites,
+                        com.stardew.craft.client.particle.NightShrineSprite.Kind.SPARK));
+        event.registerSpriteSet(ModParticles.WITCH_RITUAL_DOVE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.NightShrineSprite(level, x, y, z, dx, dy, dz, sprites,
+                        com.stardew.craft.client.particle.NightShrineSprite.Kind.DOVE));
+        event.registerSpriteSet(ModParticles.WITCH_RITUAL_BAT.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.NightShrineSprite(level, x, y, z, dx, dy, dz, sprites,
+                        com.stardew.craft.client.particle.NightShrineSprite.Kind.BAT));
+        event.registerSpriteSet(ModParticles.COVE_SMOKE_PUFF.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.CoveSmokePuff(level, x, y, z, sprites));
+        event.registerSpriteSet(ModParticles.CALDERA_SPLASH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+            com.stardew.craft.client.particle.CalderaSplashParticle.burst(level, x, y, z, sprites, true));
+        event.registerSpriteSet(ModParticles.VOLCANO_SPOUT_DROP.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+            new com.stardew.craft.client.particle.VolcanoSpoutDrop(level, x, y, z, sprites));
+        event.registerSpriteSet(ModParticles.VOLCANO_SPOUT_STEAM.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+            com.stardew.craft.client.particle.CalderaSplashParticle.spoutSteam(level, x, y, z, sprites));
+        event.registerSpriteSet(ModParticles.VOLCANO_COOLING_STEAM.get(), sprites -> (type, level, x, y, z, dx, dy, dz) ->
+            com.stardew.craft.client.particle.CalderaSplashParticle.burst(level, x, y, z, sprites, false));
 
         // 注册温泉蒸汽粒子
         event.registerSpriteSet(ModParticles.HOT_SPRING_STEAM.get(),

@@ -1,0 +1,436 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "leaf": "stardewcraft:block/ginger_island/pirate_palm_crown",
+    "particle": "stardewcraft:block/ginger_island/island_broadleaf_rosette_particle"
+  },
+  "elements": [
+    {
+      "name": "blade_arch_0",
+      "from": [
+        2.0,
+        9.0,
+        8.0
+      ],
+      "to": [
+        14.0,
+        9.0,
+        20.0
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          8.0,
+          9.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            1.25,
+            2.5
+          ],
+          "texture": "#leaf"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            0.0,
+            1.25,
+            2.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "blade_fall_0",
+      "from": [
+        2.0,
+        -5.6078,
+        19.0866
+      ],
+      "to": [
+        14.0,
+        13.5922,
+        19.0866
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          8.0,
+          13.5922,
+          19.0866
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            4.0,
+            1.25,
+            8.0
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            1.25,
+            4.0,
+            0.0,
+            8.0
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "blade_arch_1",
+      "from": [
+        -4.0,
+        10.44,
+        2.0
+      ],
+      "to": [
+        8.0,
+        10.44,
+        14.0
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8.0,
+          10.44,
+          8.0
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            1.75,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            1.75,
+            0.0,
+            3.0,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "blade_fall_1",
+      "from": [
+        -3.0866,
+        -1.7678,
+        2.0
+      ],
+      "to": [
+        -3.0866,
+        15.0322,
+        14.0
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          -3.0866,
+          15.0322,
+          8.0
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            1.75,
+            4.0,
+            3.0,
+            7.5
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            3.0,
+            4.0,
+            1.75,
+            7.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "blade_arch_2",
+      "from": [
+        2.0,
+        9.72,
+        -4.0
+      ],
+      "to": [
+        14.0,
+        9.72,
+        8.0
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          9.72,
+          8.0
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            3.5,
+            0.0,
+            4.75,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            3.5,
+            0.0,
+            4.75,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "blade_fall_2",
+      "from": [
+        2.0,
+        -7.2878,
+        -3.0866
+      ],
+      "to": [
+        14.0,
+        14.3122,
+        -3.0866
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          14.3122,
+          -3.0866
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            4.0,
+            4.75,
+            8.5
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            4.0,
+            3.5,
+            8.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "blade_arch_3",
+      "from": [
+        8.0,
+        8.28,
+        2.0
+      ],
+      "to": [
+        20.0,
+        8.28,
+        14.0
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          8.28,
+          8.0
+        ]
+      },
+      "faces": {
+        "up": {
+          "uv": [
+            5.25,
+            0.0,
+            6.5,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            5.25,
+            0.0,
+            6.5,
+            2.5
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "blade_fall_3",
+      "from": [
+        19.0866,
+        -3.9278,
+        2.0
+      ],
+      "to": [
+        19.0866,
+        12.8722,
+        14.0
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          19.0866,
+          12.8722,
+          8.0
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5.25,
+            4.0,
+            6.5,
+            7.5
+          ],
+          "texture": "#leaf"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            4.0,
+            5.25,
+            7.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "emerging_0",
+      "from": [
+        4.4,
+        9.0,
+        8.0
+      ],
+      "to": [
+        11.6,
+        23.4,
+        8.0
+      ],
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          8.0,
+          9.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            9.0,
+            0.0,
+            9.75,
+            3.0
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            9.75,
+            0.0,
+            9.0,
+            3.0
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "emerging_1",
+      "from": [
+        8.0,
+        9.0,
+        4.4
+      ],
+      "to": [
+        8.0,
+        21.0,
+        11.6
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8.0,
+          9.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            10.25,
+            0.0,
+            11.0,
+            2.5
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            11.0,
+            0.0,
+            10.25,
+            2.5
+          ],
+          "texture": "#leaf"
+        }
+      }
+    }
+  ]
+}

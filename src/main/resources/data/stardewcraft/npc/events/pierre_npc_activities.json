@@ -1,0 +1,21 @@
+{
+  "event_id": "pierre:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": [
+        "pierre"
+      ],
+      "aliases": [
+        "pierre_sleep"
+      ],
+      "asset": "pierre",
+      "bind_asset_name": false,
+      "support": "bed",
+      "enter_clip": "animation.pierre.sleep_enter",
+      "play_clip": "animation.pierre.sleep_play",
+      "exit_clip": "animation.pierre.sleep_exit",
+      "enter_ticks": 88,
+      "exit_ticks": 88
+    }
+  }
+}

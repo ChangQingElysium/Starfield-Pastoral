@@ -1,6 +1,5 @@
 package com.stardew.craft.entity.monster;
 import com.stardew.craft.monster.*;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.combat.MonsterStats;
 import com.stardew.craft.effect.ModMobEffects;
 import com.stardew.craft.sound.ModSounds;
@@ -63,15 +62,40 @@ public final class MineRockGolemEntity extends StardewMonsterEntity {
         double health=c.floor()>80?2.5:c.floor()>40?1.75:1,damage=c.floor()>80?2:c.floor()>40?1.5:1;
         setInitialHealth((int)(r.initialHealth()*health));replaceCombatStats(MonsterStats.builder().damage((int)(base.getDamage()*damage)).resilience(base.getResilience()).missChance(base.getMissChance()).experience(base.getExperience()).build());movement.face(2);
     }
+    @Override protected void onDangerousSpawn(MonsterSpawnContext context) {
+        var stats=monsterState().stats();
+        replaceCombatStats(MonsterStats.builder().damage(stats.getDamage()).resilience(stats.getResilience()*2)
+                .missChance(stats.getMissChance()).experience(stats.getExperience()).isDangerous(true).build());
+        setSourceSpeed(3);
+    }
     @Override protected void defineSynchedData(SynchedEntityData.Builder b){super.defineSynchedData(b);b.define(MOVING,false);b.define(RISE,0F);b.define(HIT,-100L);}
     @Override public EntityDimensions getDefaultDimensions(Pose pose){return EntityDimensions.scalable(WIDTH,isFarmGolem()?FARM_HEIGHT:1.15F+(HEIGHT-1.15F)*entityData.get(RISE));}
     @Override public void onSyncedDataUpdated(EntityDataAccessor<?> key){super.onSyncedDataUpdated(key);if(RISE.equals(key))refreshDimensions();}
+    private boolean staged;
+    private long stagedDeath = -1;
+
+    /** The woodland rescue only animates a local actor; it never starts combat or drops loot. */
+    public void presentSceneAction(String action) {
+        if (!level().isClientSide || !isNoAi()) return;
+        staged = true;
+        entityData.set(RISE, 1f);
+        entityData.set(MOVING, "walk".equals(action));
+        if ("hit".equals(action)) entityData.set(HIT, level().getGameTime());
+        if ("fall".equals(action)) stagedDeath = level().getGameTime();
+    }
+
+    public int visualPhase() { return staged ? 2 : phase(); }
+    public float visualDeathTicks(float partial) {
+        return stagedDeath >= 0 ? level().getGameTime() - stagedDeath + partial
+                : deathTime > 0 ? deathTime + partial : 0;
+    }
+
     public boolean moving(){return entityData.get(MOVING);}
     public double riseProgress(float p){return Math.min(1,entityData.get(RISE)+(phase()==1?p/12.:0));}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public RockGolemAwakening awakening(){return waking;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));var target=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);double x=getX(),z=getZ();
         for(int i=0;i<3;i++){

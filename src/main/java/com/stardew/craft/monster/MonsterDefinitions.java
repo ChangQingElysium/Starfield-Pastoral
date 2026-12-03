@@ -23,6 +23,10 @@ public final class MonsterDefinitions {
     public static final ResourceLocation BAT = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "bat");
     private static volatile Map<ResourceLocation, MonsterDefinition> definitions = Map.of();
     private MonsterDefinitions() {}
+    public static String sourceName(ResourceLocation id) {
+        var definition = definitions.get(id);
+        return definition == null ? null : definition.sourceName();
+    }
     public static MonsterDefinition require(ResourceLocation id) {
         var result = definitions.get(id);
         if (result == null) throw new IllegalStateException("Monster definition is not loaded: " + id);
@@ -49,11 +53,14 @@ public final class MonsterDefinitions {
                     if (!result.containsKey(id) || !result.get(id).family().equals("bat"))
                         throw new IllegalArgumentException("Missing/invalid bat definition: " + id);
                 }
-                for (String family : java.util.List.of("grub", "fly", "duggy", "dust_sprite", "ghost", "carbon_ghost", "skeleton", "rock_golem", "metal_head", "shadow_brute", "shadow_shaman", "squid_kid", "big_slime", "mummy", "serpent", "pepper_rex")) {
+                for (String family : java.util.List.of("grub", "fly", "duggy", "dust_sprite", "ghost", "carbon_ghost", "putrid_ghost", "skeleton", "skeleton_mage", "haunted_skull", "rock_golem", "metal_head", "shadow_brute", "shadow_sniper", "shadow_shaman", "squid_kid", "blue_squid", "leaper", "big_slime", "mummy", "serpent", "pepper_rex")) {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,family);
                     if(!result.containsKey(id)||!result.get(id).family().equals(family))
                         throw new IllegalArgumentException("Missing/invalid monster definition: "+id);
                 }
+                var royalSerpent = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "royal_serpent");
+                if (!result.containsKey(royalSerpent) || !result.get(royalSerpent).family().equals("serpent"))
+                    throw new IllegalArgumentException("Missing/invalid monster definition: " + royalSerpent);
                 for(String farm:java.util.List.of("wilderness_golem","iridium_golem")) {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,farm);
                     if(!result.containsKey(id)||!result.get(id).family().equals("rock_golem"))throw new IllegalArgumentException("Missing/invalid farm golem: "+id);
@@ -62,7 +69,7 @@ public final class MonsterDefinitions {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,bug);
                     if(!result.containsKey(id)||!result.get(id).family().equals("bug"))throw new IllegalArgumentException("Missing/invalid bug definition: "+id);
                 }
-                for(String crab:java.util.List.of("rock_crab","lava_crab","iridium_crab")) {
+                for(String crab:java.util.List.of("rock_crab","lava_crab","iridium_crab","stick_bug")) {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,crab);
                     if(!result.containsKey(id)||!result.get(id).family().equals("rock_crab"))
                         throw new IllegalArgumentException("Missing/invalid crab definition: "+id);

@@ -4,6 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.CamelMerchantEntity;
+import com.stardew.craft.entity.npc.DesertTraderCamel;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import net.minecraft.core.BlockPos;
@@ -12,17 +13,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
 
 /**
- * 沙漠骆驼商人占位逻辑（GeckoLib 自定义实体 {@link CamelMerchantEntity}）。
+ * 维护平日商帐、窗口商人及围栏内的骆驼。
  * <ul>
  *   <li>位置固定，朝南（yaw=0），无 AI、不可移动、不可受伤、不可消失。</li>
  *   <li>每存档持久化管理，玩家靠近时确保唯一实例。</li>
@@ -33,7 +32,7 @@ import java.util.List;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 @SuppressWarnings("null")
 public final class CamelMerchantEvents {
-    /** 实体持久化标签：用于识别本模组生成的占位实体，方便清理重复。 */
+    /** 实体持久化标签：用于识别本模组生成的商人实体，方便清理重复。 */
     private static final String MARKER_TAG = "stardewcraft_camel_merchant";
 
     /** 固定位置（沙漠骆驼商人）。 */
@@ -93,11 +92,12 @@ public final class CamelMerchantEvents {
 
     /** Desert.DayUpdate：每天清除商人区域内遗留的掉落物。 */
     private static void dailyZoneCleanup(ServerLevel level) {
+        var site = POS;
         int day = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         if (day == lastCleanDay) return;
         lastCleanDay = day;
-        AABB zone = new AABB(POS.getX() + ZONE_MIN_DX, POS.getY() - 4, POS.getZ() + ZONE_MIN_DZ,
-                POS.getX() + ZONE_MAX_DX + 1, POS.getY() + 16, POS.getZ() + ZONE_CLEAN_MAX_DZ + 1);
+        AABB zone = new AABB(site.getX() + ZONE_MIN_DX, site.getY() - 4, site.getZ() + ZONE_MIN_DZ,
+                site.getX() + ZONE_MAX_DX + 1, site.getY() + 16, site.getZ() + ZONE_CLEAN_MAX_DZ + 1);
         for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, zone)) {
             item.discard();
         }
@@ -110,13 +110,33 @@ public final class CamelMerchantEvents {
         level.getChunk(chunkX, chunkZ);
     }
 
+    private static void ensureStallCamel(ServerLevel level) {
+        var site = POS;
+        // The tether and hooves share the exact pivot used in the reviewed camp assembly.
+        double x = site.getX() + .5 - 91 / 16.0, z = site.getZ() + .5 - 3.5 / 16.0;
+        var nearby = level.getEntitiesOfClass(DesertTraderCamel.class, new AABB(POS).inflate(10));
+        var camel = nearby.isEmpty() ? ModEntities.DESERT_TRADER_CAMEL.get().create(level) : nearby.getFirst();
+        if (camel == null) return;
+        for (int i = 1; i < nearby.size(); i++) nearby.get(i).discard();
+        if (nearby.isEmpty() || camel.distanceToSqr(x, site.getY(), z) > .0001 || camel.getYRot() != 90)
+            camel.moveTo(x, site.getY(), z, 90, 0);
+        camel.setYBodyRot(90);
+        camel.setYHeadRot(90);
+        if (nearby.isEmpty()) level.addFreshEntity(camel);
+    }
+
     private static void ensureSingleEntity(ServerLevel level) {
+        var site = POS;
         CamelMerchantManager mgr = CamelMerchantManager.get(level);
+        DesertTraderCampSite.update(level, mgr);
+        // A FULL chunk can have its block data before the saved entities have arrived.
+        if (!level.isPositionEntityTicking(site) || !level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(site).toLong())) return;
+        ensureStallCamel(level);
 
         // 冬季 15-17 日商人不在：移除实体，不重建。
         if (!isMerchantHere()) {
             for (CamelMerchantEntity e : level.getEntitiesOfClass(
-                    CamelMerchantEntity.class, new AABB(POS).inflate(SCAN_RADIUS),
+                    CamelMerchantEntity.class, new AABB(site).inflate(SCAN_RADIUS),
                     e -> e.getTags().contains(MARKER_TAG))) {
                 e.discard();
             }
@@ -126,7 +146,7 @@ public final class CamelMerchantEvents {
 
         // 0. 清理旧存档遗留的占位实体（任何带 MARKER_TAG 但不是 CamelMerchantEntity 的实体，
         //    例如此前用 Villager 实现时留下的村民）。
-        AABB cleanupBox = new AABB(POS).inflate(SCAN_RADIUS);
+        AABB cleanupBox = new AABB(site).inflate(SCAN_RADIUS);
         List<Entity> legacy = level.getEntitiesOfClass(
                 Entity.class, cleanupBox,
                 e -> e.getTags().contains(MARKER_TAG) && !(e instanceof CamelMerchantEntity));
@@ -144,7 +164,7 @@ public final class CamelMerchantEvents {
         }
 
         // 2. 清理重复（同区域内带 MARKER_TAG 但不是 managed 的）
-        AABB scanBox = new AABB(POS).inflate(SCAN_RADIUS);
+        AABB scanBox = new AABB(site).inflate(SCAN_RADIUS);
         List<CamelMerchantEntity> nearby = level.getEntitiesOfClass(
                 CamelMerchantEntity.class, scanBox,
                 e -> e.getTags().contains(MARKER_TAG));
@@ -174,10 +194,11 @@ public final class CamelMerchantEvents {
     }
 
     private static CamelMerchantEntity spawnNewEntity(ServerLevel level) {
+        var site = POS;
         CamelMerchantEntity e = ModEntities.CAMEL_MERCHANT.get().create(level);
         if (e == null) return null;
 
-        e.moveTo(POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5, FACING_YAW, 0.0f);
+        e.moveTo(site.getX() + 0.5, site.getY(), site.getZ() + 0.5, FACING_YAW, 0.0f);
         e.setYHeadRot(FACING_YAW);
         e.setYBodyRot(FACING_YAW);
 
@@ -186,7 +207,7 @@ public final class CamelMerchantEvents {
         e.setPersistenceRequired();
         e.setSilent(true);
         e.setCustomName(Component.translatable("entity.stardewcraft.camel_merchant"));
-        e.setCustomNameVisible(true);
+        e.setCustomNameVisible(false);
         e.addTag(MARKER_TAG);
 
         if (!level.addFreshEntity(e)) {
@@ -205,17 +226,19 @@ public final class CamelMerchantEvents {
 
     /** 每个 tick 强制把实体锁死在固定位置/朝向 + 各种状态位上，防止任何外力扰动。 */
     private static void forceHoldPose(CamelMerchantEntity e) {
+        var site = POS;
+        if (e.isCustomNameVisible()) e.setCustomNameVisible(false);
         if (!e.isNoAi()) e.setNoAi(true);
         if (!e.isInvulnerable()) e.setInvulnerable(true);
         if (!e.isSilent()) e.setSilent(true);
         if (!e.isPersistenceRequired()) e.setPersistenceRequired();
         if (!e.getTags().contains(MARKER_TAG)) e.addTag(MARKER_TAG);
 
-        double dx = e.getX() - (POS.getX() + 0.5);
-        double dy = e.getY() - POS.getY();
-        double dz = e.getZ() - (POS.getZ() + 0.5);
+        double dx = e.getX() - (site.getX() + 0.5);
+        double dy = e.getY() - site.getY();
+        double dz = e.getZ() - (site.getZ() + 0.5);
         if (dx * dx + dy * dy + dz * dz > 1.0e-4) {
-            e.teleportTo(POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5);
+            e.teleportTo(site.getX() + 0.5, site.getY(), site.getZ() + 0.5);
         }
         if (Math.abs(e.getYRot() - FACING_YAW) > 0.01f
                 || Math.abs(e.getYHeadRot() - FACING_YAW) > 0.01f) {
@@ -229,31 +252,14 @@ public final class CamelMerchantEvents {
 
     // -------------------- 交互：打开沙漠骆驼商人商店 --------------------
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (event.getLevel().isClientSide()) return;
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (!(event.getTarget() instanceof CamelMerchantEntity cm)) return;
-        if (!cm.getTags().contains(MARKER_TAG)) return;
+    private static final ShopCounterFront CUSTOMERS = ShopCounterFront.southOf(POS.south(), 2, 3);
 
-        event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-
-        if (!isMerchantHere()) return;
-        openDesertTradeShop(player);
+    public static boolean canTrade(ServerPlayer player) {
+        return CUSTOMERS.contains(player) && isMerchantHere();
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (event.getLevel().isClientSide()) return;
-        if (!(event.getTarget() instanceof CamelMerchantEntity cm)) return;
-        if (!cm.getTags().contains(MARKER_TAG)) return;
-
-        event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-    }
-
-    private static void openDesertTradeShop(ServerPlayer player) {
+    public static void openDesertTradeShop(ServerPlayer player) {
+        if (!canTrade(player)) return;
         ShopRegistry.ShopDefinition shop = ShopRegistry.get("DesertTrade");
         if (shop == null) return;
 

@@ -212,6 +212,7 @@ public final class DailyStatueBlockEntity extends BlockEntity
         for (Map.Entry<String, JsonElement> entry
                 : birthdays.getAsJsonObject("birthdays").entrySet()) {
             JsonObject birthday = entry.getValue().getAsJsonObject();
+            if (birthday.has("min_year") && time.getCurrentYear() < birthday.get("min_year").getAsInt()) continue;
             Integer season = SEASONS.get(birthday.get("season").getAsString()
                     .toLowerCase(Locale.ROOT));
             if (season != null && season == time.getCurrentSeason()

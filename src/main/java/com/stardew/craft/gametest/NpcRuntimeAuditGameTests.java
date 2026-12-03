@@ -60,6 +60,33 @@ public final class NpcRuntimeAuditGameTests {
     }
 
     @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void outdoorFestivalRetainsTheBusRouteUntilArrival(GameTestHelper h) throws ReflectiveOperationException {
+        var original = anchors();
+        try {
+            useTestDimensionAnchors(h, original);
+            var state = new NpcRuntimeState("vincent");
+            state.setLocationName("desert");
+            state.setActiveScheduleKey("DesertFestival_3");
+            state.setNamedPointId("desert_festival_visit_vincent");
+            var planner = Class.forName("com.stardew.craft.npc.runtime.NpcRoutePlanner");
+            var signature = new Class<?>[]{ServerLevel.class, String.class, NpcRuntimeState.class, BlockPos.class};
+            var town = call(planner, "resolveRoute", signature, h.getLevel(), "vincent", state, new BlockPos(-29, 39, 25));
+            var steps = (List<?>) field(town, "destinationSteps");
+            h.assertTrue(steps.size() == 5 && field(steps.getFirst(), "pointId").equals("town_busstop_east_path")
+                            && field(steps.getFirst(), "passThrough").equals(true)
+                            && field(steps.get(3), "mode").toString().equals("WARP"),
+                    "Outdoor visitor lost the authored route to the bus");
+            var desert = call(planner, "resolveRoute", signature, h.getLevel(), "vincent", state, new BlockPos(-225, 64, -177));
+            var local = (List<?>) field(desert, "destinationSteps");
+            h.assertTrue(local.size() == 1 && field(local.getFirst(), "pointId").equals("desert_festival_visit_vincent"),
+                    "NPC already in the desert was sent back to the bus");
+        } finally {
+            WorldAnchorRegistry.replaceLegacyNpcAnchors(original);
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
     public static void legacyProfileDoesNotTreatEntryAsArrival(GameTestHelper h) throws ReflectiveOperationException {
         var original=anchors();
         try {
@@ -101,6 +128,225 @@ public final class NpcRuntimeAuditGameTests {
     @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
     public static void explicitClockChangesReplaceInFlightSchedule(GameTestHelper h) {
         scheduleTransition(h,"clock");
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void adjacentSeatsKeepSeparateFurnitureClaims(GameTestHelper h) throws ReflectiveOperationException {
+        var chair = new NpcSupportTarget(new BlockPos(127, 38, 38), Vec3.ZERO, Vec3.ZERO, 0, 0);
+        var event = new net.minecraft.nbt.CompoundTag();
+        event.putString("support", "cushion");
+        event.putString("point", "vincent_museum_read");
+        event.putLong("block", new BlockPos(125, 38, 39).asLong());
+        h.assertTrue(chair.isSeparateSeat("penny_museum_tutor", event), "Reader at another seat blocked the teacher's stool");
+
+        event.putLong("block", chair.block().asLong());
+        h.assertTrue(!chair.isSeparateSeat("penny_museum_tutor", event), "Two activities reserved the same support cell");
+
+        var sofa = new NpcSupportTarget(new BlockPos(31, 36, -3), Vec3.ZERO, Vec3.ZERO, 0, 0);
+        event.putLong("block", sofa.block().east().asLong());
+        h.assertTrue(!sofa.isSeparateSeat("gus_schedule_01", event), "Second half of a two-cell sofa was double-booked");
+
+        var teacher = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), h.getLevel());
+        var student = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), h.getLevel());
+        student.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(1, 2, 1))));
+        teacher.setPos(student.position().add(.35, 0, 0));
+        event.putLong("block", chair.block().asLong());
+        event.putString("support", "chair");
+        teacher.setScheduleActivityEvent(event);
+        var push = StardewNpcEntity.class.getDeclaredMethod("doPush", net.minecraft.world.entity.Entity.class);
+        push.setAccessible(true);
+        push.invoke(student, teacher);
+        h.assertTrue(teacher.getDeltaMovement().equals(Vec3.ZERO), "A passing reader displaced the anchored teacher");
+        teacher.setScheduleActivityEvent(new net.minecraft.nbt.CompoundTag());
+        push.invoke(student, teacher);
+        h.assertTrue(teacher.getDeltaMovement().lengthSqr() > 0, "The furniture guard suppressed ordinary NPC pushing");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void schoolDaysUseTheSameLessonAndFarewells(GameTestHelper h) throws ReflectiveOperationException {
+        var schedule = NpcDataRegistry.schedules().get("penny");
+        var calendar = new com.stardew.craft.time.StardewTimeManager();
+        calendar.setCurrentYear(2);
+        calendar.setCurrentSeason(0);
+        var signature = new Class<?>[]{ServerLevel.class, String.class, JsonObject.class, int.class,
+                com.stardew.craft.time.StardewTimeManager.class, String.class};
+        for (int day : new int[]{2, 3, 5}) {
+            calendar.setCurrentDay(day);
+            var expected = Map.of(
+                    900, List.of("penny_museum_tutor", "penny_school_read"),
+                    1620, List.of("penny_willow_lane_farewell", "penny_wave_left"),
+                    1750, List.of("penny_pasture_farewell", "penny_wave_left"),
+                    1830, List.of("penny_trailer_sleep", "penny_sleep"));
+            for (var step : expected.entrySet()) {
+                calendar.setCurrentTime(step.getKey() / 100 * 60 + step.getKey() % 100);
+                var node = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                        h.getLevel(), "penny", schedule, step.getKey(), calendar, "Sun");
+                h.assertTrue(node != null && field(node, "namedPointId").equals(step.getValue().getFirst())
+                                && field(node, "routeBehaviorToken").equals(step.getValue().getLast()),
+                        "School day " + day + " did not resolve the " + step.getKey() + " stop");
+            }
+        }
+        NpcScheduleRuntimeService.clearExecutionState();
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void pennyWeatherSelectsBothRainRoutesAndYearOneShelter(GameTestHelper h) throws ReflectiveOperationException {
+        var schedule = NpcDataRegistry.schedules().get("penny");
+        var calendar = new com.stardew.craft.time.StardewTimeManager();
+        calendar.setCurrentYear(2);
+        calendar.setCurrentSeason(0);
+        var signature = new Class<?>[]{ServerLevel.class, String.class, JsonObject.class, int.class,
+                com.stardew.craft.time.StardewTimeManager.class, String.class};
+        var routes = new HashSet<String>();
+        for (int day : new int[]{1, 2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 20, 22}) {
+            calendar.setCurrentDay(day);
+            calendar.setCurrentTime(13 * 60 + 2);
+            var node = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                    h.getLevel(), "penny", schedule, 1302, calendar, "Rain");
+            routes.add(field(node, "namedPointId").toString());
+        }
+        h.assertTrue(routes.equals(Set.of("penny_trailer_kitchen", "penny_museum_rain_browse")),
+                "Penny did not resolve both rain day branches");
+
+        calendar.setCurrentSeason(1);
+        calendar.setCurrentDay(8);
+        calendar.setCurrentTime(10 * 60);
+        for (int year : new int[]{1, 2}) {
+            calendar.setCurrentYear(year);
+            var node = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                    h.getLevel(), "penny", schedule, 1000, calendar, "GreenRain");
+            boolean sheltered = field(node, "namedPointId").equals("penny_saloon_green_rain");
+            h.assertTrue(sheltered == (year == 1), "Green Rain asylum should apply to Penny only in year one");
+            if (sheltered) {
+                h.assertTrue(field(node, "routeBehaviorToken").equals("square_1_3"), "Penny lost the bounded saloon route");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void pennyFriendshipDatesRetainSpringAndGreenRainPriority(GameTestHelper h) {
+        var schedule = NpcDataRegistry.schedules().get("penny");
+        for (int day : new int[]{9, 23}) {
+            var below = new NpcScheduleRules.Context("summer",day,1,"sun",0,day,id->5,id->false);
+            h.assertTrue(NpcScheduleRules.select(schedule,below)==null && schedule.has(Integer.toString(day)),
+                    "Low friendship should leave the date-specific routine available");
+            for (String friend : List.of("sam", "penny")) {
+                var close = new NpcScheduleRules.Context("summer",day,1,"sun",0,day,id->id.equals(friend)?6:0,id->false);
+                h.assertTrue("spring".equals(NpcScheduleRules.select(schedule,close)),
+                        "Six hearts with " + friend + " did not select Penny's spring routine");
+            }
+            var storm = new NpcScheduleRules.Context("summer",day,1,"greenrain",0,day,id->10,id->false);
+            h.assertTrue("GreenRain".equals(NpcScheduleRules.select(schedule,storm)),
+                    "The friendship rule masked Penny's first-year shelter");
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void pennyOutdoorSeatsUseTheExpectedWorldSupport(GameTestHelper h) {
+        var level = h.getLevel();
+        var original = anchors();
+        var replacement = new LinkedHashMap<>(original);
+        var bench = h.absolutePos(new BlockPos(3,2,3));
+        var rail = bench.east(3);
+        for (var row : Map.of("penny_town_bench", bench, "penny_town_bridge_seat", rail).entrySet()) {
+            var id = ResourceLocation.fromNamespaceAndPath("stardewcraft", row.getKey());
+            replacement.put(id, new StardewWorldAnchor(id, level.dimension().location(),
+                    Vec3.atBottomCenterOf(row.getValue()), 0, false, false, null, Set.of()));
+        }
+        try {
+            WorldAnchorRegistry.replaceLegacyNpcAnchors(replacement);
+            level.setBlockAndUpdate(bench, ModBlocks.PARK_BENCH.get().defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH));
+            var slab = net.minecraft.world.level.block.Blocks.STONE_BRICK_SLAB;
+            level.setBlockAndUpdate(rail, slab.defaultBlockState().setValue(net.minecraft.world.level.block.SlabBlock.TYPE,
+                    net.minecraft.world.level.block.state.properties.SlabType.TOP));
+            var benchSeat = NpcSupportTarget.resolve(level, "penny_town_bench");
+            var railSeat = NpcSupportTarget.resolve(level, "penny_town_bridge_seat");
+            h.assertTrue(benchSeat != null && benchSeat.block().equals(bench)
+                            && Math.abs(benchSeat.origin().y - (bench.getY() + 9 / 16.0)) < 1e-6,
+                    "Park bench did not use the actual nine-pixel seat");
+            h.assertTrue(railSeat != null && Math.abs(railSeat.origin().y - (rail.getY() + 1)) < 1e-6
+                            && Math.abs(railSeat.approach().y - rail.getY()) < 1e-6 && railSeat.approach().z > rail.getZ() + 1,
+                    "Bridge seat did not resolve the dry rail top and deck approach");
+            level.setBlockAndUpdate(rail, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+            h.assertTrue(NpcSupportTarget.resolve(level, "penny_town_bridge_seat") == null,
+                    "Changing the authored rail left an activity on a different block");
+        } finally {
+            WorldAnchorRegistry.replaceLegacyNpcAnchors(original);
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void activityApproachAllowsDryDeckAboveWater(GameTestHelper h) throws ReflectiveOperationException {
+        var level = h.getLevel();
+        var feet = h.absolutePos(new BlockPos(3, 3, 3));
+        var deck = net.minecraft.world.level.block.Blocks.STONE_BRICKS.defaultBlockState();
+        var water = net.minecraft.world.level.block.Blocks.WATER.defaultBlockState();
+        for (var cell : List.of(feet, feet.east())) {
+            level.setBlockAndUpdate(cell, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(cell.below(), deck);
+            level.setBlockAndUpdate(cell.below(2), water);
+        }
+        var npc = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), level);
+        npc.setPos(Vec3.atBottomCenterOf(feet));
+        npc.setOnGround(true);
+        var target = Vec3.atBottomCenterOf(feet.east());
+        var signature = new Class<?>[]{ServerLevel.class, StardewNpcEntity.class, Vec3.class};
+        h.assertTrue((boolean) call(NpcCentralMovementService.class, "hasSupportedApproach", signature, level, npc, target),
+                "Water underneath a solid bridge rejected a dry approach");
+        level.setBlockAndUpdate(feet.east(), water);
+        h.assertTrue(!(boolean) call(NpcCentralMovementService.class, "hasSupportedApproach", signature, level, npc, target),
+                "Water over the deck was accepted as dry footing");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")
+    public static void pennyWinterUsesTheScheduleOwnersRestorationProgress(GameTestHelper h) throws ReflectiveOperationException {
+        var runtime = NpcRuntimeDataManager.get(h.getLevel().getServer().overworld());
+        var original = runtime.scheduleContextPlayer();
+        var owner = UUID.randomUUID();
+        var neighbor = UUID.randomUUID();
+        var player = com.stardew.craft.player.PlayerDataManager.getPlayerData(owner);
+        var other = com.stardew.craft.player.PlayerDataManager.getPlayerData(neighbor);
+        var flag = com.stardew.craft.communitycenter.state.CCStoryFlags.CC_IS_COMPLETE;
+        var calendar = new com.stardew.craft.time.StardewTimeManager();
+        calendar.setCurrentYear(2);
+        calendar.setCurrentSeason(3);
+        calendar.setCurrentDay(1);
+        calendar.setCurrentTime(10 * 60 + 32);
+        var schedule = NpcDataRegistry.schedules().get("penny");
+        var signature = new Class<?>[]{ServerLevel.class, String.class, JsonObject.class, int.class,
+                com.stardew.craft.time.StardewTimeManager.class, String.class};
+        try {
+            runtime.setScheduleContextPlayer(owner);
+            other.addMailFlag(flag);
+            var fallback = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                    h.getLevel(), "penny", schedule, 1032, calendar, "Snow");
+            h.assertTrue(field(fallback, "namedPointId").equals("penny_town_lawn_read"),
+                    "A different player's completed community center changed Penny's winter route");
+            player.addMailFlag(flag);
+            var restored = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                    h.getLevel(), "penny", schedule, 1032, calendar, "Snow");
+            h.assertTrue(field(restored, "namedPointId").equals("penny_center_reading")
+                            && field(restored, "routeBehaviorToken").equals("penny_read"),
+                    "Penny did not read in the restored community center");
+            calendar.setCurrentDay(4);
+            calendar.setCurrentTime(11 * 60 + 32);
+            var clinic = call(NpcScheduleRuntimeService.class, "resolveActiveNode", signature,
+                    h.getLevel(), "penny", schedule, 1132, calendar, "Snow");
+            h.assertTrue(field(clinic, "namedPointId").equals("penny_clinic_waiting"),
+                    "Penny's ordinary winter schedule overrode the clinic day");
+        } finally {
+            player.removeMailFlag(flag);
+            other.removeMailFlag(flag);
+            runtime.setScheduleContextPlayer(original);
+        }
+        h.succeed();
     }
 
     @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities")

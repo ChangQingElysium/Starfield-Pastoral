@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "cell=0,facing=north,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_0"
+    },
+    "cell=0,facing=east,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_0",
+      "y": 90
+    },
+    "cell=0,facing=south,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_0",
+      "y": 180
+    },
+    "cell=0,facing=west,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_0",
+      "y": 270
+    },
+    "cell=1,facing=north,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_1"
+    },
+    "cell=1,facing=east,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_1",
+      "y": 90
+    },
+    "cell=1,facing=south,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_1",
+      "y": 180
+    },
+    "cell=1,facing=west,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_1",
+      "y": 270
+    },
+    "cell=2,facing=north,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_2"
+    },
+    "cell=2,facing=east,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_2",
+      "y": 90
+    },
+    "cell=2,facing=south,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_2",
+      "y": 180
+    },
+    "cell=2,facing=west,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel_2",
+      "y": 270
+    },
+    "cell=3,facing=north,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel"
+    },
+    "cell=3,facing=east,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel",
+      "y": 90
+    },
+    "cell=3,facing=south,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel",
+      "y": 180
+    },
+    "cell=3,facing=west,style=0": {
+      "model": "stardewcraft:block/wall_panels/wood_panel",
+      "y": 270
+    },
+    "cell=0,facing=north,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_0"
+    },
+    "cell=0,facing=east,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_0",
+      "y": 90
+    },
+    "cell=0,facing=south,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_0",
+      "y": 180
+    },
+    "cell=0,facing=west,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_0",
+      "y": 270
+    },
+    "cell=1,facing=north,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_1"
+    },
+    "cell=1,facing=east,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_1",
+      "y": 90
+    },
+    "cell=1,facing=south,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_1",
+      "y": 180
+    },
+    "cell=1,facing=west,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_1",
+      "y": 270
+    },
+    "cell=2,facing=north,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_2"
+    },
+    "cell=2,facing=east,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_2",
+      "y": 90
+    },
+    "cell=2,facing=south,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_2",
+      "y": 180
+    },
+    "cell=2,facing=west,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel_2",
+      "y": 270
+    },
+    "cell=3,facing=north,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel"
+    },
+    "cell=3,facing=east,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel",
+      "y": 90
+    },
+    "cell=3,facing=south,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel",
+      "y": 180
+    },
+    "cell=3,facing=west,style=1": {
+      "model": "stardewcraft:block/wall_panels/log_panel",
+      "y": 270
+    },
+    "cell=0,facing=north,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_0"
+    },
+    "cell=0,facing=east,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_0",
+      "y": 90
+    },
+    "cell=0,facing=south,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_0",
+      "y": 180
+    },
+    "cell=0,facing=west,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_0",
+      "y": 270
+    },
+    "cell=1,facing=north,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_1"
+    },
+    "cell=1,facing=east,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_1",
+      "y": 90
+    },
+    "cell=1,facing=south,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_1",
+      "y": 180
+    },
+    "cell=1,facing=west,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_1",
+      "y": 270
+    },
+    "cell=2,facing=north,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_2"
+    },
+    "cell=2,facing=east,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_2",
+      "y": 90
+    },
+    "cell=2,facing=south,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_2",
+      "y": 180
+    },
+    "cell=2,facing=west,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel_2",
+      "y": 270
+    },
+    "cell=3,facing=north,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel"
+    },
+    "cell=3,facing=east,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel",
+      "y": 90
+    },
+    "cell=3,facing=south,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel",
+      "y": 180
+    },
+    "cell=3,facing=west,style=2": {
+      "model": "stardewcraft:block/wall_panels/flower_log_panel",
+      "y": 270
+    }
+  }
+}

@@ -6,7 +6,10 @@ import com.stardew.craft.block.utility.CookingPotBlock;
 import com.stardew.craft.blockentity.FridgeBlockEntity;
 import com.stardew.craft.cooking.service.CookingPotService;
 import com.stardew.craft.cooking.service.VanillaCookingRecipeData;
+import com.stardew.craft.item.ModItems;
+import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.player.PlayerStardewDataAPI;
+import com.stardew.craft.sound.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -51,7 +54,8 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
     @SuppressWarnings("null")
     public static void handle(CookingPotCookSubmitPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (!(context.player() instanceof ServerPlayer player)) {
+            if (!(context.player() instanceof ServerPlayer player)
+                    || !(player.containerMenu instanceof com.stardew.craft.menu.CookingPotMenu menu) || !menu.stillValid(player)) {
                 return;
             }
 
@@ -104,18 +108,36 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
                 }
             }
 
-            ItemStack output = VanillaCookingRecipeData.getOutputStack(recipeLoc, count);
-            moveOutputToCursorFirst(player, output);
-            if (!output.isEmpty()) {
-                boolean added = player.getInventory().add(output);
-                if (!added) {
-                    player.drop(output, false);
-                }
+            ItemStack serving = VanillaCookingRecipeData.getOutputStack(recipeLoc, 1);
+            Predicate<ItemStack> seasoning = stack -> stack.is(ModItems.QI_SEASONING.get());
+            int available = countMatching(player.getInventory(), seasoning) + countMatchingFridges(nearbyFridges, seasoning);
+            int seasoned = QualityHelper.getQuality(serving) == QualityHelper.NORMAL ? Math.min(count, available) : 0;
+            if (seasoned > 0) {
+                int fromFridge = consumeMatching(player.getInventory(), seasoning, seasoned);
+                if (fromFridge > 0) consumeMatchingFridges(nearbyFridges, seasoning, fromFridge);
+                ItemStack gold = serving.copy();
+                QualityHelper.setQuality(gold, QualityHelper.GOLD);
+                deliverDishes(player, gold, seasoned);
+                player.playNotifySound(ModSounds.BREATHIN.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1F, 1F);
+                if (seasoned == available) player.displayClientMessage(Component.translatable("stardewcraft.cooking.last_seasoning"), false);
             }
+            if (count > seasoned) deliverDishes(player, serving, count - seasoned);
             PlayerStardewDataAPI.recordRecipeCrafted(player, storageId, count);
 
             net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, CookingPotIngredientAvailabilityPayload.fromPlayer(player));
         });
+    }
+
+    private static void deliverDishes(ServerPlayer player, ItemStack serving, int crafts) {
+        com.stardew.craft.specialorder.QiChallengeCooking.markCooked(player, serving);
+        long remaining = (long) serving.getCount() * crafts;
+        while (remaining > 0) {
+            int size = (int) Math.min(remaining, serving.getMaxStackSize());
+            ItemStack output = serving.copyWithCount(size);
+            moveOutputToCursorFirst(player, output);
+            if (!output.isEmpty() && !player.getInventory().add(output)) player.drop(output, false);
+            remaining -= size;
+        }
     }
 
     private static int resolveCraftCount(int requestedCount,
@@ -201,7 +223,8 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
 
     private static int consumeMatching(Inventory inventory, Predicate<ItemStack> matcher, int amount) {
         int remain = amount;
-        for (ItemStack stack : inventory.items) {
+        for (int slot = inventory.items.size() - 1; slot >= 0; slot--) {
+            ItemStack stack = inventory.items.get(slot);
             if (remain <= 0) {
                 break;
             }
@@ -233,7 +256,7 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
         int remain = amount;
         for (FridgeBlockEntity fridge : fridges) {
             boolean modified = false;
-            for (int slot = 0; slot < fridge.getContainerSize(); slot++) {
+            for (int slot = fridge.getContainerSize() - 1; slot >= 0; slot--) {
                 if (remain <= 0) {
                     break;
                 }

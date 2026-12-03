@@ -1,15 +1,21 @@
 package com.stardew.craft.item.tool;
 
+import com.stardew.craft.fishpond.service.FishPondQualifiedItemService;
+import com.stardew.craft.gingerisland.NorthExcavation;
+import com.stardew.craft.manager.ArtifactDropService;
+import com.stardew.craft.manager.ArtifactSpotSpawnService;
 import com.stardew.craft.communitycenter.reward.panning.OrePanPointManager;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.item.IStardewItem;
+import com.stardew.craft.item.cosmetic.StardewCosmeticItem;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -33,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.Random;
 
 /**
@@ -73,6 +81,8 @@ public class PanItem extends Item implements IStardewItem {
     }
 
     private final Tier tier;
+    // Transient and per player. Never award a replacement point that appeared during the animation.
+    private final Map<ServerPlayer, GlobalPos> activeUses = new WeakHashMap<>();
 
     public PanItem(Tier tier, Properties properties) {
         super(properties.stacksTo(1));
@@ -80,6 +90,36 @@ public class PanItem extends Item implements IStardewItem {
     }
 
     public Tier getTier() { return tier; }
+
+    public StardewCosmeticItem hat() {
+        return StardewCosmeticItem.byQualifiedId(switch (tier) {
+            case COPPER -> "(H)71";
+            case STEEL -> "(H)SteelPanHat";
+            case GOLD -> "(H)GoldPanHat";
+            case IRIDIUM -> "(H)IridiumPanHat";
+        });
+    }
+
+    /** Preserve the tool's component patch across the original wearable-pan conversion. */
+    public static ItemStack forEquipment(ItemStack stack) {
+        if (stack.getItem() instanceof PanItem pan) {
+            var hat = pan.hat();
+            if (hat != null) return stack.transmuteCopy(hat, 1);
+        }
+        return stack;
+    }
+
+    public static ItemStack forInventory(ItemStack stack) {
+        if (!(stack.getItem() instanceof StardewCosmeticItem cosmetic)) return stack;
+        var tool = switch (cosmetic.qualifiedId()) {
+            case "(H)71" -> ModItems.COPPER_PAN;
+            case "(H)SteelPanHat" -> ModItems.STEEL_PAN;
+            case "(H)GoldPanHat" -> ModItems.GOLD_PAN;
+            case "(H)IridiumPanHat" -> ModItems.IRIDIUM_PAN;
+            default -> null;
+        };
+        return tool == null ? stack : stack.transmuteCopy(tool.get(), 1);
+    }
     public int getUpgradeLevel() { return tier.upgradeLevel; }
 
     @Override public String getItemTypeKey() { return "stardewcraft.type.tool"; }
@@ -143,7 +183,7 @@ public class PanItem extends Item implements IStardewItem {
             return InteractionResultHolder.fail(held);
         }
 
-        // All checks pass — start the use-animation; loot drops when it completes.
+        activeUses.put(sp, GlobalPos.of(sl.dimension(), activePoint));
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(held);
     }
@@ -159,7 +199,8 @@ public class PanItem extends Item implements IStardewItem {
         if (elapsed % 5 != 0) return;
 
         BlockPos point = OrePanPointManager.get(sl).getPoint(sp.getUUID(), sl);
-        if (point == null) return;
+        var startedAt = activeUses.get(sp);
+        if (startedAt == null || startedAt.dimension() != sl.dimension() || !startedAt.pos().equals(point)) return;
         sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH,
             point.getX() + 0.5, point.getY() + 0.9, point.getZ() + 0.5,
             6, 0.25, 0.05, 0.25, 0.02);
@@ -178,7 +219,8 @@ public class PanItem extends Item implements IStardewItem {
 
         OrePanPointManager mgr = OrePanPointManager.get(sl);
         BlockPos activePoint = mgr.getPoint(sp.getUUID(), sl);
-        if (activePoint == null) return stack; // point moved/cleared during use — no-op
+        var startedAt = activeUses.remove(sp);
+        if (startedAt == null || startedAt.dimension() != sl.dimension() || !startedAt.pos().equals(activePoint)) return stack;
 
         performPan(sp, sl, activePoint, mgr, stack, getUpgradeLevel());
         return stack;
@@ -308,6 +350,11 @@ public class PanItem extends Item implements IStardewItem {
                 extraPieces = 1;
             }
 
+            if (rollExtra < 0.01 && r.nextDouble() < 0.5) {
+                ItemStack cosmetic = ArtifactDropService.rollCosmetic(r);
+                if (!cosmetic.isEmpty()) items.add(cosmetic);
+            }
+
             // SDV mystery box 5% — golden variant after Foraging Mastery.
             com.stardew.craft.player.PlayerStardewData data = PlayerDataManager.getPlayerData(who);
             if (data.hasMailFlag("sawQiPlane") && r.nextDouble() < BookPowerEffects.applyMysteryBoxChance(data, 0.05)) {
@@ -335,6 +382,13 @@ public class PanItem extends Item implements IStardewItem {
         }
 
         items.add(new ItemStack(whichOre, orePieces));
+        String coast = ArtifactSpotSpawnService.locationName(who.serverLevel(), point);
+        if ("IslandNorth".equals(coast)) {
+            if (NorthExcavation.bridgeFixed(who.serverLevel()) && r.nextDouble()<.2)
+                items.add(new ItemStack(ModItems.FOSSILIZED_TAIL.get()));
+        } else if (ArtifactSpotSpawnService.islandOutdoors(coast) && r.nextDouble()<.2) {
+            items.add(FishPondQualifiedItemService.createItemStack("(O)831",r.nextInt(2,6)));
+        }
         LAST_MINING_XP.get()[0] = orePieces + extraPieces;
         return items;
     }

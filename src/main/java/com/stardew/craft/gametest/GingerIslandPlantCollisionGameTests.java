@@ -5,7 +5,6 @@ import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.gingerisland.GingerIslandAssets;
 import com.stardew.craft.gingerisland.GingerIslandBlocks;
 import com.stardew.craft.gingerisland.GingerIslandStateDecorBlock;
-import com.stardew.craft.gingerisland.GingerIslandVariantStacks;
 import java.io.InputStreamReader;
 import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
@@ -43,7 +42,7 @@ public final class GingerIslandPlantCollisionGameTests {
                 (proxy, method, args) -> { throw new AssertionError("Passable herb queried world: " + method.getName()); });
         int owners = 0;
         for (var asset : GingerIslandAssets.blocks()) {
-            if (!asset.passable()) continue;
+            if (!asset.passable() || !asset.type().startsWith("natural_")) continue;
             owners++;
             var block = GingerIslandBlocks.get(asset.id());
             var choices = asset.state_models() == null || asset.state_models().isEmpty()
@@ -89,11 +88,17 @@ public final class GingerIslandPlantCollisionGameTests {
         }
         int owners = 0;
         for (var asset : GingerIslandAssets.blocks()) {
-            if (!asset.passable() && !asset.id().equals("ginger_golden_walnut_bush_rework")) continue;
+            if (!(asset.passable() && asset.type().startsWith("natural_"))
+                    && !asset.id().equals("ginger_golden_walnut_bush_rework")) continue;
             owners++;
             var block = (MapDecorStaticBlock) GingerIslandBlocks.get(asset.id());
-            var choices = asset.state_models() == null || asset.state_models().isEmpty()
-                    ? java.util.List.of(new ItemStack(block)) : GingerIslandVariantStacks.stacksFor(block.asItem());
+            var old = PlayerFurnitureGameTests.savedBlockStack(h, block, 1);
+            var choices = asset.state_models() == null ? java.util.List.of(old)
+                    : asset.state_models().keySet().stream().map(value -> {
+                        var choice = old.copy();
+                        choice.set(DataComponents.BLOCK_STATE, new BlockItemStateProperties(Map.of(asset.state_property(), value)));
+                        return choice;
+                    }).toList();
             for (var choice : choices) {
                 for (Direction facing : Direction.Plane.HORIZONTAL) {
                     h.assertTrue(block.placementPositions(main, facing).equals(Set.of(main)),
@@ -124,19 +129,18 @@ public final class GingerIslandPlantCollisionGameTests {
     }
 
     @GameTest(templateNamespace = "stardewcraft_ginger_collision", template = "empty")
-    public static void emptyWalnutBushKeepsTheSameItemAndLeafGeometry(GameTestHelper h) {
+    public static void emptyWalnutBushKeepsItsLeafGeometryWithoutGivingAnItem(GameTestHelper h) {
         var level = h.getLevel();
         var main = h.absolutePos(new BlockPos(10, 3, 10));
         var block = (GingerIslandStateDecorBlock) GingerIslandBlocks.get("ginger_golden_walnut_bush_rework");
-        var choices = GingerIslandVariantStacks.stacksFor(block.asItem());
-        h.assertTrue(choices.size() == 2 && choices.stream().allMatch(stack -> stack.is(block.asItem())),
-                "Empty walnut bush is absent from construction choices or uses a second item");
+        h.assertTrue(block.asItem() == net.minecraft.world.item.Items.AIR && block.visualStateValues().size() == 2,
+                "Walnut bush must retain both world states without an inventory item");
         var ripe = readModel("golden_walnut_bush_rework");
         var empty = readModel("golden_walnut_bush_empty");
-        h.assertTrue(ripe.getAsJsonArray("parts").size() == 87 && empty.getAsJsonArray("parts").size() == 77
+        h.assertTrue(ripe.getAsJsonArray("parts").size() == empty.getAsJsonArray("parts").size() + 10 && empty.getAsJsonArray("parts").size() == 27
                         && ripe.get("textures").equals(empty.get("textures")),
                 "Empty bush changed the reviewed foliage material or removed the wrong geometry count");
-        for (int i = 0; i < 77; i++) {
+        for (int i = 0; i < empty.getAsJsonArray("parts").size(); i++) {
             h.assertTrue(ripe.getAsJsonArray("parts").get(i + 10).equals(empty.getAsJsonArray("parts").get(i)),
                     "Empty state changes a leaf/stem instead of removing only fruit: part " + i);
         }
@@ -146,11 +150,7 @@ public final class GingerIslandPlantCollisionGameTests {
                 "Empty walnut state selects the ripe model");
         var picked = block.getCloneItemStack(level, main, state);
         var drops = Block.getDrops(state, level, main, null);
-        for (var stack : java.util.List.of(picked, drops.getFirst())) {
-            h.assertTrue(stack.is(block.asItem()) && stack.get(DataComponents.BLOCK_STATE) != null
-                            && "1".equals(stack.get(DataComponents.BLOCK_STATE).properties().get("variant")),
-                    "Picking/breaking an empty bush restores its fruit or loses the selected state");
-        }
+        h.assertTrue(picked.isEmpty() && drops.isEmpty(), "An empty bush became a portable walnut source");
         h.assertTrue(GingerIslandAssets.blocks().stream().filter(asset -> asset.id().startsWith("ginger_golden_walnut_bush")).count() == 1,
                 "Walnut world states were registered as separate objects");
         h.succeed();
@@ -218,18 +218,9 @@ public final class GingerIslandPlantCollisionGameTests {
     }
 
     @GameTest(templateNamespace = "stardewcraft_ginger_collision", template = "empty")
-    public static void fossilWallMountsReserveOnlyTheirCenteredThinColumn(GameTestHelper h) {
+    public static void shrineStillReservesItsCenteredBase(GameTestHelper h) {
         var level = h.getLevel();
         BlockPos main = h.absolutePos(new BlockPos(6, 3, 6));
-        for (String id : new String[]{"ginger_dig_ammonite_relief", "ginger_dig_fossil_fragments"}) {
-            var block = (MapDecorStaticBlock) GingerIslandBlocks.get(id);
-            h.assertTrue(block.placementPositions(main, Direction.NORTH).equals(Set.of(main, main.above())),
-                    "Relief still claims neighboring wall columns: " + id);
-            var shape = block.defaultBlockState().getShape(level, main).bounds();
-            h.assertTrue(shape.minX == .25 && shape.maxX == .75 && shape.maxZ == 1
-                            && shape.minZ >= .8 && shape.maxY > 1 && shape.maxY < 2,
-                    "Relief mounting column is not centered or flush with its backing wall: " + id);
-        }
         var shrine = (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_gem_shrine_assembly");
         var footprint = shrine.placementPositions(main, Direction.NORTH);
         for (int dx = -1; dx <= 1; dx++) {

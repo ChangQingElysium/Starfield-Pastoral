@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -25,7 +26,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import net.neoforged.neoforge.client.model.IDynamicBakedModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
@@ -76,7 +76,7 @@ public final class GrandpaShrineModels {
         return new BakedQuad(vertices, source.getTintIndex(), source.getDirection(), target, source.isShade(), source.hasAmbientOcclusion());
     }
 
-    private static final class Seasonal extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final TextureAtlasSprite[][] materials;
         private final List<List<List<BakedQuad>>> quads;
         Seasonal(BakedModel original, TextureAtlasSprite[][] materials) {
@@ -99,9 +99,9 @@ public final class GrandpaShrineModels {
             return quads.get(TerrainSeasonTextures.currentTextureSet()).get(side == null ? 6 : side.ordinal());
         }
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side,
-                RandomSource random, ModelData data, @Nullable RenderType type) { return getQuads(state, side, random); }
+                RandomSource random, ModelData data, @Nullable RenderType type) { return quads.get(season(data)).get(side == null ? 6 : side.ordinal()); }
         @Override public TextureAtlasSprite getParticleIcon() { return materials[TerrainSeasonTextures.currentTextureSet()][1]; }
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return getParticleIcon(); }
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return materials[season(data)][1]; }
         @Override public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
             getTransforms().getTransform(context).apply(left, pose); return this;
         }

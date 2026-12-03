@@ -4,6 +4,8 @@ import com.mojang.serialization.MapCodec;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.blockentity.SkullLobbyLightBlockEntity;
+import com.stardew.craft.mining.MineChallengeShrine;
+import com.stardew.craft.mining.SkullShrine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.*;
 import javax.annotation.Nullable;
 
-/** Fixed native-model assemblies for the Skull Cavern entrance hall. */
+/** Fixed native-model assemblies in the mine rooms. */
 public final class SkullLobbyAssemblyBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty SECTION = IntegerProperty.create("section", 0, 9);
@@ -31,6 +33,12 @@ public final class SkullLobbyAssemblyBlock extends BaseEntityBlock {
     public enum Kind {
         SKULL_SHRINE_WALL(new BlockPos[]{new BlockPos(0,0,0), new BlockPos(0,1,0), new BlockPos(0,2,0), new BlockPos(1,0,0), new BlockPos(1,1,0), new BlockPos(1,2,0)}, Shapes.or(Shapes.empty(), Block.box(-1,4,5,33,36,16), Block.box(0,28,7,7,41,16), Block.box(25,28,7,32,41,16)), new int[]{1,4}),
         SKULL_SHRINE_ALTAR(new BlockPos[]{new BlockPos(0,0,0), new BlockPos(0,1,-1), new BlockPos(0,1,0), new BlockPos(1,0,-1), new BlockPos(1,0,0), new BlockPos(2,0,-1), new BlockPos(2,0,0), new BlockPos(3,0,0), new BlockPos(3,1,-1), new BlockPos(3,1,0)}, Shapes.or(Shapes.empty(), Block.box(16,0,-12,48,14,8), Block.box(4,0,-6,16,24,6), Block.box(48,0,-6,60,24,6)), new int[]{2,9}),
+        MINE_CHALLENGE_SHRINE(new BlockPos[]{BlockPos.ZERO, new BlockPos(-1,0,0), new BlockPos(1,0,0),
+                new BlockPos(-1,1,0), new BlockPos(0,1,0), new BlockPos(1,1,0)},
+                Shapes.or(Block.box(-15,0,1,31,4,14), Block.box(-14,4,1,30,13,12),
+                        Block.box(-14,13,1,0,18,11), Block.box(16,13,1,30,18,11),
+                        Block.box(0,13,1,16,21,8), Block.box(1,9,6,15,24,14),
+                        Block.box(4,24,6,12,27,11)), new int[]{3,5}),
         SKULL_CAVERN_DOOR(new BlockPos[]{new BlockPos(0,0,0), new BlockPos(0,1,0), new BlockPos(0,2,0)}, Shapes.or(Shapes.empty(), Block.box(1,0,5,15,33,12)), new int[]{}),
         SKULL_WALL_BRAZIER(new BlockPos[]{new BlockPos(0,0,0), new BlockPos(0,1,0)}, Shapes.or(Shapes.empty(), Block.box(-2,2,1,18,10,16)), new int[]{1}),
         SKULL_STALAGMITE(new BlockPos[]{new BlockPos(0,0,0), new BlockPos(0,1,0)}, Shapes.or(Shapes.empty(), Block.box(2,0,3,14,2,13), Block.box(4,2,4,12,8,12), Block.box(5,8,5,11,14,11), Block.box(6,14,6,10,20,10), Block.box(7,20,7,9,24,9)), new int[]{});
@@ -79,6 +87,10 @@ public final class SkullLobbyAssemblyBlock extends BaseEntityBlock {
         return rotateOffset(kind.offsets[Math.min(section, kind.offsets.length - 1)], state.getValue(FACING));
     }
     public BlockPos anchor(BlockState state, BlockPos pos) { return pos.subtract(offset(state)); }
+    public int sectionCount() { return kind.offsets.length; }
+    public BlockPos sectionAt(BlockPos root, Direction facing, int index) {
+        return root.offset(rotateOffset(kind.offsets[index], facing));
+    }
     private boolean matches(BlockState state, BlockState other) {
         return other.is(this) && other.getValue(FACING) == state.getValue(FACING);
     }
@@ -145,13 +157,21 @@ public final class SkullLobbyAssemblyBlock extends BaseEntityBlock {
     }
     public static int emission(Kind kind, BlockState state) {
         if (!state.getValue(LIT)) return 0;
-        for (int section : kind.emitters) if (state.getValue(SECTION) == section) return 15;
+        for (int section : kind.emitters) if (state.getValue(SECTION) == section)
+            return kind == Kind.MINE_CHALLENGE_SHRINE ? 11 : 15;
         return 0;
     }
-    public int lightColor() { return kind == Kind.SKULL_WALL_BRAZIER ? 0xffe4a6 : 0xf3afd8; }
+    public int lightColor() {
+        return switch (kind) {
+            case SKULL_WALL_BRAZIER -> 0xffe4a6;
+            case MINE_CHALLENGE_SHRINE -> 0x78baff;
+            default -> 0xf3afd8;
+        };
+    }
     public Vec3 lightOffset(BlockState state) {
         int section = state.getValue(SECTION);
         Vec3 local = kind == Kind.SKULL_WALL_BRAZIER ? new Vec3(.5, .0, .5)
+                : kind == Kind.MINE_CHALLENGE_SHRINE ? new Vec3(.5, .45, .52)
                 : kind == Kind.SKULL_SHRINE_ALTAR ? new Vec3(section == 2 ? .625 : .375, .7, 0)
                 : new Vec3(section == 1 ? .56 : .5, .25, .24);
         double x = local.x - .5, z = local.z - .5;
@@ -169,20 +189,34 @@ public final class SkullLobbyAssemblyBlock extends BaseEntityBlock {
             if (matches(state, other) && other.getValue(SECTION) == i) level.setBlock(q, other.setValue(LIT, lit), 3);
         }
     }
-    /** Creative authoring switch only; dangerous-floor progression remains a separate system. */
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (kind == Kind.MINE_CHALLENGE_SHRINE) {
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+            return player instanceof net.minecraft.server.level.ServerPlayer actor && MineChallengeShrine.use(actor, pos)
+                    ? InteractionResult.CONSUME : InteractionResult.PASS;
+        }
         if(kind==Kind.SKULL_CAVERN_DOOR && level.dimension()==com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING) {
             if(player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                 if(!com.stardew.craft.player.PlayerDataManager.getPlayerData(serverPlayer).hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.HAS_SKULL_KEY)) {
                     com.stardew.craft.network.ObjectDialogueService.show(serverPlayer,"message.stardewcraft.skull_door_locked");
                 } else {
                     com.stardew.craft.event.InteriorPortalInteractionEvents.unlockSkullDoorQuest(serverPlayer);
-                    com.stardew.craft.mining.SkullCavernSessionManager.onPlayerEnter(serverPlayer);
                     com.stardew.craft.mining.MiningCoordinates.teleportPlayerToFloor(serverPlayer,(ServerLevel)level,121);
+                    com.stardew.craft.mining.SkullCavernSessionManager.onPlayerEnter(serverPlayer);
+                    com.stardew.craft.specialorder.QiChallengeOrders.recordMineFloor(serverPlayer,121);
                 }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (kind == Kind.SKULL_SHRINE_ALTAR && level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer actor && SkullShrine.use(actor,pos)) {
+                return InteractionResult.CONSUME;
+            }
+            if (level.isClientSide) return InteractionResult.SUCCESS;
+        }
+        if (level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING
+                && (kind == Kind.SKULL_SHRINE_ALTAR || kind == Kind.SKULL_SHRINE_WALL)) return InteractionResult.PASS;
+        // In construction worlds both halves remain available for creative authoring.
         if (!player.isCreative() || (kind != Kind.SKULL_SHRINE_ALTAR && kind != Kind.SKULL_SHRINE_WALL)) return InteractionResult.PASS;
         if (!level.isClientSide) {
             boolean lit = !state.getValue(LIT);

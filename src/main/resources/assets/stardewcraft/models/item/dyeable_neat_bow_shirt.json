@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/dyeable_neat_bow_shirt",
+    "layer1": "stardewcraft:item/dyeable_neat_bow_shirt_dye"
+  }
+}

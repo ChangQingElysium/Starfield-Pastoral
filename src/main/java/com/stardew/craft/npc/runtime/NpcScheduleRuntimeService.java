@@ -2,9 +2,13 @@ package com.stardew.craft.npc.runtime;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.stardew.craft.farm.FarmhouseInterior;
+import com.stardew.craft.farm.SpouseResidence;
+import com.stardew.craft.farm.FarmhouseUpgrades;
 import com.stardew.craft.api.v1.world.StardewWorldAnchors;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.npc.data.NpcCapabilityProfile;
+import com.stardew.craft.npc.data.NpcScheduleCompiler;
 import com.stardew.craft.npc.data.NpcLocationAnchor;
 import com.stardew.craft.npc.data.NpcDataRegistry;
 import com.stardew.craft.player.PlayerDataManager;
@@ -52,8 +56,8 @@ public final class NpcScheduleRuntimeService {
     private static String cachedWeather = "";
     private static int cachedAbsoluteDay = Integer.MIN_VALUE;
     private static boolean cachedDesertFestivalDay;
-    private static boolean cachedTroutDerbyOpen;
-    private static boolean cachedSquidFestOpen;
+    private static boolean cachedTroutDerbyDay;
+    private static boolean cachedSquidFestDay;
     private static long cachedDataRevision = -1;
     private static long lastResolutionTick = Long.MIN_VALUE;
     private static final Map<String, CursorEntry> CURSORS = new java.util.HashMap<>();
@@ -69,8 +73,8 @@ public final class NpcScheduleRuntimeService {
         int currentTime = minutesToScheduleClock(timeManager.getCurrentTime());
         int absoluteDay = timeManager.getAbsoluteDay();
         boolean desertFestivalDay = DesertFestivalService.isFestivalDay();
-        boolean troutDerbyOpen = TroutDerbyService.isFestivalOpen();
-        boolean squidFestOpen = SquidFestService.isFestivalOpen();
+        boolean troutDerbyDay = TroutDerbyService.isFestivalDay();
+        boolean squidFestDay = SquidFestService.isFestivalDay();
         String activeWeather = WeatherManager.getCurrentWeather(level);
         if (activeWeather == null) activeWeather = "";
 
@@ -79,7 +83,7 @@ public final class NpcScheduleRuntimeService {
             && cachedClockRevision == timeManager.getClockRevision()
             && cachedDataRevision == NpcDataRegistry.revision() && currentTime == cachedScheduleClock && activeWeather.equals(cachedWeather)
             && absoluteDay == cachedAbsoluteDay && desertFestivalDay == cachedDesertFestivalDay
-            && troutDerbyOpen == cachedTroutDerbyOpen && squidFestOpen == cachedSquidFestOpen) {
+            && troutDerbyDay == cachedTroutDerbyDay && squidFestDay == cachedSquidFestDay) {
             return;
         }
         lastResolutionTick = level.getGameTime();
@@ -89,8 +93,8 @@ public final class NpcScheduleRuntimeService {
         cachedWeather = activeWeather;
         cachedAbsoluteDay = absoluteDay;
         cachedDesertFestivalDay = desertFestivalDay;
-        cachedTroutDerbyOpen = troutDerbyOpen;
-        cachedSquidFestOpen = squidFestOpen;
+        cachedTroutDerbyDay = troutDerbyDay;
+        cachedSquidFestDay = squidFestDay;
 
         NpcRuntimeDataManager runtimeData = NpcRuntimeDataManager.get(level);
         boolean changed = false;
@@ -103,6 +107,11 @@ public final class NpcScheduleRuntimeService {
 
             String npcId = profile.npcId();
             NpcRuntimeState state = runtimeData.getOrCreate(npcId);
+            if (state.restsAfterFestival(absoluteDay) || state.isHiddenOnDay(absoluteDay)) {
+                changed |= state.clearSchedule();
+                CURSORS.remove(npcId);
+                continue;
+            }
             ScheduleNode activeNode = resolveActiveNode(level, npcId, NpcDataRegistry.schedules().get(npcId), currentTime, timeManager, activeWeather);
             if (activeNode == null) {
                 changed |= state.clearSchedule();
@@ -166,8 +175,8 @@ public final class NpcScheduleRuntimeService {
         cachedWeather = "";
         cachedAbsoluteDay = Integer.MIN_VALUE;
         cachedDesertFestivalDay = false;
-        cachedTroutDerbyOpen = false;
-        cachedSquidFestOpen = false;
+        cachedTroutDerbyDay = false;
+        cachedSquidFestDay = false;
     }
 
     public static boolean isDesertFestivalMarlonOverride(String npcId) {
@@ -175,19 +184,11 @@ public final class NpcScheduleRuntimeService {
     }
 
     public static TargetPoint resolveDesertFestivalMarlonTarget() {
-        return new TargetPoint(new Vec3(-228.5D, 64.0D, -209.5D), false, false);
+        return new TargetPoint(Vec3.atBottomCenterOf(com.stardew.craft.festival.desert.DesertFestivalMap.tile(19, 6)), false, false);
     }
 
     public static int desertFestivalMarlonFacing() {
         return 2;
-    }
-
-    public static boolean isTroutDerbyWillyOverride(String npcId) {
-        return TroutDerbyService.isWillyScheduleOverride(npcId);
-    }
-
-    public static boolean isSquidFestWillyOverride(String npcId) {
-        return SquidFestService.isWillyScheduleOverride(npcId);
     }
 
     public static TargetPoint resolveWorldTarget(ServerLevel level, NpcRuntimeState state, Vec3 defaultPosition) {
@@ -196,6 +197,22 @@ public final class NpcScheduleRuntimeService {
         }
 
         if (state.activeScheduleKey().isBlank()) return null;
+        if (FarmhouseCommute.headingHome(state)) {
+            var farm = com.stardew.craft.farm.SpouseResidence.of(level, state.npcId());
+            if (farm == null) return null;
+            if (SpousePatio.POINT.equals(state.namedPointId())) {
+                var patio = SpousePatio.of(state.npcId());
+                var spot = patio == null ? null : patio.spot(farm);
+                return spot == null ? null : new TargetPoint(spot.getBottomCenter(), false, false);
+            }
+            var position = FarmhouseCommute.PORCH.equals(state.namedPointId()) ? farm.porchStandingSpot().getBottomCenter()
+                    : FamilyMorning.targetAt(level, farm, state.npcId(), state.namedPointId());
+            return position == null ? null : new TargetPoint(position, false, true);
+        }
+        if (FarmhouseUpgrades.ROBIN_WORK_POINT.equals(state.namedPointId())) {
+            var work = FarmhouseUpgrades.activeRobinWork(level);
+            return work == null ? null : new TargetPoint(work.position(), false, false);
+        }
         // --- Named-point override (project-native "@point_id" schedule format) ---
         // This bypasses anchor lookup and returns the exact world position from route_points.json.
         String pointId = state.namedPointId();
@@ -252,33 +269,148 @@ public final class NpcScheduleRuntimeService {
         return NpcDataRegistry.locationAliases().getOrDefault(raw, raw);
     }
 
+    private static ScheduleNode weddingDay(ServerLevel level, String npc, com.stardew.craft.farm.SpouseResidence home,
+                                            int day, int clock) {
+        var friends = NpcFriendshipDataManager.get(level);
+        var farmer = friends.spouseOwner(npc);
+        var bond = friends.get(farmer,npc);
+        if (bond.weddingDay() != day || bond.isRoommate()) return null;
+        if (com.stardew.craft.cutscene.server.WakeUpEventQueueData.get(level).getQueue(farmer).contains(NpcMarriage.CEREMONY)
+                || com.stardew.craft.cutscene.server.WeddingProcession.atAltar(npc))
+            return new ScheduleNode(FarmhouseCommute.HOME,600,"farmhouse",0,0,2,"",FarmhouseInterior.BEDSIDE,0);
+        if (!bond.celebratingOn(day)) return null;
+        if (clock < 1300) {
+            int facing = (home.porchFacing().get2DDataValue()+2)%4;
+            return new ScheduleNode(FarmhouseCommute.HOME,600,"farm",0,0,facing,"",FarmhouseCommute.PORCH,1);
+        }
+        if (clock < 2200) return new ScheduleNode(FarmhouseCommute.HOME,1300,"farmhouse",0,0,0,"",FarmhouseInterior.KITCHEN,2);
+        return new ScheduleNode(FarmhouseCommute.HOME,2200,"farmhouse",0,0,0,npc+"_sleep",FarmhouseInterior.BED,3);
+    }
+
     private static ScheduleNode resolveActiveNode(ServerLevel level,
                                                   String npcId,
                                                   JsonObject scheduleRoot,
                                                   int currentTime,
                                                   StardewTimeManager timeManager,
                                                   String activeWeather) {
-        if (isTroutDerbyWillyOverride(npcId)) {
-            return new ScheduleNode(TroutDerbyService.FESTIVAL_ID, 610, "forest", 0, 0,
-                TroutDerbyService.WILLY_FACING, "", TroutDerbyService.WILLY_POINT_ID, 0);
+        var spouseHome = com.stardew.craft.farm.SpouseResidence.of(level, npcId);
+        if (spouseHome != null) {
+            var wedding = weddingDay(level, npcId, spouseHome, timeManager.getAbsoluteDay(), currentTime);
+            if (wedding != null) return wedding;
         }
-        if (isSquidFestWillyOverride(npcId)) {
-            return new ScheduleNode(SquidFestService.FESTIVAL_ID, 610, "beach", 0, 0,
-                SquidFestService.WILLY_FACING, "", SquidFestService.WILLY_POINT_ID, 0);
+        boolean hasRainShelter = timeManager.getCurrentYear() == 1 && "GreenRain".equalsIgnoreCase(activeWeather)
+                && scheduleRoot != null && scheduleRoot.has("GreenRain");
+        boolean marriedDesertDay = spouseHome != null && DesertFestivalService.isFestivalDay();
+        if ("leo".equals(npcId)) {
+            if (!com.stardew.craft.gingerisland.HutFirstParrot.leoLivesOnIsland(level)) return null;
+            if (com.stardew.craft.gingerisland.LeoMainlandArrival.hasMovedIn(level)) {
+                scheduleRoot = NpcDataRegistry.schedules().get("leo_mainland");
+                var festivalStall = festivalScheduleNode(level, npcId, currentTime, scheduleRoot);
+                if (festivalStall != null) {
+                    CURSORS.remove(npcId);
+                    return festivalStall;
+                }
+            } else if (com.stardew.craft.gingerisland.LeoMainlandArrival.hasDeparted(level)) {
+                return new ScheduleNode("leoArrival", 600, "mountain", 16, 8, 2, "", "leo_mountain_arrival", 0);
+            } else {
+                activeWeather = com.stardew.craft.gingerisland.IslandWeather.host(level, com.stardew.craft.gingerisland.HutFirstParrot.PERCH)
+                    .map(id -> com.stardew.craft.gingerisland.IslandWeather.forecast(level, id).rain() ? "rain" : "sun")
+                    .orElse("sun");
+            }
+        } else if (!hasRainShelter) {
+            // NPC.TryLoadSchedule gives first-year shelter priority over island visits and Robin's work.
+            ScheduleNode festival = null;
+            if (spouseHome == null) {
+                festival = festivalScheduleNode(level, npcId, currentTime, scheduleRoot);
+            } else if (marriedDesertDay && DesertFestivalVendorService.isSelectedVendor(npcId)) {
+                // SetupMerchantSchedule ends with /2400 bed. Married bed routes lead to the farm.
+                festival = currentTime >= DesertFestivalVendorService.closeTime()
+                        ? new ScheduleNode(FarmhouseCommute.HOME, DesertFestivalVendorService.closeTime(),
+                                "farmhouse", 0, 0, 0, npcId + "_sleep", FarmhouseInterior.BED, 0)
+                        : resolveDesertFestivalVendorNode(npcId, currentTime);
+            }
+            if (festival != null) {
+                // On departure, resume at the current time instead of replaying the morning route.
+                CURSORS.remove(npcId);
+                return festival;
+            }
+            if ("robin".equals(npcId)) {
+                var work = FarmhouseUpgrades.activeRobinWork(level);
+                if (work != null) return new ScheduleNode("farmhouseConstruction", 600, work.location(),
+                        0, 0, work.facing(), "robin_farmhouse_hammer", FarmhouseUpgrades.ROBIN_WORK_POINT, 0);
+            }
+            var resortGuest = ResortGuest.of(npcId);
+            if (resortGuest != null) {
+                var visitor = resortVisit(level,npcId,resortGuest,currentTime);
+                if (visitor != null) {
+                    if (spouseHome != null && currentTime >= 1800 && visitor.namedPointId().equals(resortGuest.bed()))
+                        return new ScheduleNode(FarmhouseCommute.HOME, currentTime >= 2200 ? 2200 : 1800, "farmhouse", 0, 0, 0,
+                                currentTime >= 2200 ? npcId + "_sleep" : "", currentTime >= 2200
+                                        ? FarmhouseInterior.BED : FarmhouseInterior.KITCHEN, 0);
+                    return visitor;
+                }
+            }
+            if ("gus".equals(npcId) && currentTime >= 900
+                    && com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level, npcId)) {
+                if (currentTime < 1800) return new ScheduleNode("island", 900, "islandsouth", 14, 21, 2, "dialogue:stardewcraft.npc.gus.islandsouth_14_21", "ginger_resort_bar", 0);
+                if (currentTime < 2430) return new ScheduleNode("island", 1800, "saloon", 10, 18, 2, "", "gus_schedule_02", 1);
+                return new ScheduleNode("island", 2430, "saloon", 0, 0, 1, "gus_sleep", "gus_schedule_05", 2);
+            }
         }
-        ScheduleNode nightMarketVisitorNode = resolveNightMarketVisitorNode(npcId, currentTime);
-        if (nightMarketVisitorNode != null) {
-            return nightMarketVisitorNode;
+        if (spouseHome != null && !hasRainShelter) {
+            var plan = marriedDay(level, npcId, scheduleRoot, timeManager, activeWeather, marriedDesertDay);
+            String outing = plan.key();
+            NpcScheduleCompiler.Node active = null;
+            int departure = 610;
+            for (var node : plan.nodes()) {
+                int next = plan.departure(node, spouseHome, departure);
+                if (next > currentTime) break;
+                active = node;
+                departure = next;
+            }
+            if (active != null && !active.location().equals("farmhouse"))
+                return new ScheduleNode(outing, departure, active.location(), active.tileX(),
+                        active.tileY(), active.facing(), active.behavior(), active.point(), active.index());
+            int day = timeManager.getAbsoluteDay();
+            var actor = NpcSpawnManager.getTrackedNpc(level, npcId);
+            boolean visitedKitchen = actor != null && actor.getPersistentData().getInt("FarmhouseKitchenDay") == day;
+            boolean roommate = "krobus".equals(npcId);
+            boolean night = currentTime >= 2200 || currentTime < 600;
+            var duty = night ? null : FamilyMorning.resolve(level,npcId,spouseHome,outing,activeWeather,timeManager);
+            if (duty != null) {
+                if (duty.furnitureSpot() != null) {
+                    int facing = (spouseHome.interiorFacing(duty.localFacing()).get2DDataValue() + 2) % 4;
+                    return new ScheduleNode(FarmhouseCommute.HOME,600,"farmhouse",0,0,facing,"",FamilyMorning.FURNITURE,0);
+                }
+                if (duty.topic().startsWith("spouseRoom_") && visitedKitchen) {
+                    boolean frog = duty.localFacing() == net.minecraft.core.Direction.SOUTH && spouseHome.hasRescuedFrogHabitat(level);
+                    var direction = spouseHome.interiorFacing(frog ? net.minecraft.core.Direction.SOUTH : net.minecraft.core.Direction.NORTH);
+                    return new ScheduleNode(FarmhouseCommute.HOME,600,"farmhouse",0,0,(direction.get2DDataValue()+2)%4,"",
+                            frog ? FarmhouseInterior.FROG_SPOT : FarmhouseInterior.ROOM,1);
+                }
+                String point = duty.bedside() ? (roommate ? FarmhouseInterior.ROOM : FarmhouseInterior.BEDSIDE) : FarmhouseInterior.KITCHEN;
+                int facing = duty.bedside() ? (spouseHome.interiorFacing(net.minecraft.core.Direction.EAST).get2DDataValue() + 2) % 4 : 0;
+                return new ScheduleNode(FarmhouseCommute.HOME,600,"farmhouse",0,0,facing,"",point,0);
+            }
+            var patio = SpousePatio.of(npcId);
+            if (currentTime >= 600 && patio != null) {
+                var visit = patio.visit(level,npcId,spouseHome,timeManager,activeWeather,outing);
+                if (visit == SpousePatio.Visit.OUTSIDE)
+                    return new ScheduleNode(FarmhouseCommute.HOME,600,"farm",0,0,patio.facing(),patio.activity(),SpousePatio.POINT,0);
+                if (visit == SpousePatio.Visit.KITCHEN)
+                    return new ScheduleNode(FarmhouseCommute.HOME,currentTime < 1300 ? 600 : 1300,"farmhouse",0,0,0,"",FarmhouseInterior.KITCHEN,1);
+            }
+            if (currentTime >= 600 && currentTime < 1300
+                    && SpousePorch.visit(level,npcId,spouseHome,timeManager,activeWeather,outing)) {
+                int facing = (spouseHome.porchFacing().get2DDataValue()+2)%4;
+                return new ScheduleNode(FarmhouseCommute.HOME,600,"farm",0,0,facing,"",FarmhouseCommute.PORCH,0);
+            }
+            if (roommate && night)
+                return new ScheduleNode(FarmhouseCommute.HOME, 2200, "farmhouse", 0, 0, 2, "", FarmhouseInterior.ROOM, 2);
+            String point = night ? FarmhouseInterior.BED : FarmhouseInterior.KITCHEN;
+            return new ScheduleNode(FarmhouseCommute.HOME, night ? 2200 : 600, "farmhouse",
+                    0, 0, 0, night ? npcId + "_sleep" : "", point, night ? 2 : 0);
         }
-        ScheduleNode desertVendorNode = resolveDesertFestivalVendorNode(npcId, currentTime);
-        if (desertVendorNode != null) {
-            return desertVendorNode;
-        }
-        ScheduleNode desertVisitorNode = resolveDesertFestivalVisitorNode(npcId, currentTime);
-        if (desertVisitorNode != null) {
-            return desertVisitorNode;
-        }
-
         if (scheduleRoot == null) {
             return null;
         }
@@ -291,6 +423,14 @@ public final class NpcScheduleRuntimeService {
         JsonObject activeSchedule = resolveScheduleObjectWithGoto(level, npcId, scheduleRoot, scheduleKey);
         if (activeSchedule == null) {
             return null;
+        }
+        // NPC.changeScheduleForLocationAccessibility replaces the entire day, even before
+        // the first railroad stop. Shipped vanilla schedules have no Railroad_Replacement.
+        if (timeManager.getAbsoluteDay() <= 31 && NpcSchedulePlans.nodes(activeSchedule).stream()
+                .anyMatch(node -> "railroad".equals(node.location()))) {
+            scheduleKey = scheduleRoot.has("default") ? "default" : "spring";
+            activeSchedule = resolveScheduleObjectWithGoto(level, npcId, scheduleRoot, scheduleKey);
+            if (activeSchedule == null) return null;
         }
         List<ScheduleNode> nodes = new ArrayList<>();
         for (var node : NpcSchedulePlans.nodes(activeSchedule)) {
@@ -333,7 +473,7 @@ public final class NpcScheduleRuntimeService {
             arrived = NpcCentralMovementService.hasReachedScheduleTarget(level,npc,previous);
         }
         var checkpoints=nodes.stream().map(ScheduleNode::checkpoint).toList();
-        if(NpcTravelStatus.maySkip(npcId,level.getGameTime())) {
+        if (("leo".equals(npcId) && npc == null) || NpcTravelStatus.maySkip(npcId,level.getGameTime())) {
             cursor.cursor().skipToDue(checkpoints,currentTime);
             NpcTravelStatus.clear(npcId);
         }
@@ -350,6 +490,152 @@ public final class NpcScheduleRuntimeService {
         return active;
     }
 
+    private static ScheduleNode resortVisit(ServerLevel level, String npcId, ResortGuest profile, int clock) {
+        var npc = NpcSpawnManager.getTrackedNpc(level,npcId);
+        var roster = clock < profile.departure() ? List.<String>of()
+                : com.stardew.craft.gingerisland.ResortVisitors.roster(level);
+        if (!roster.contains(npcId)) {
+            if (npc != null && npc.wearsBeachAttire()) npc.setBeachAttire(false);
+            return null;
+        }
+        String changingPoint = profile.changingPoint(level, roster, npcId);
+        boolean hasChangingRoom = !changingPoint.isEmpty();
+        var room = hasChangingRoom ? NpcRoutePlanner.pointFromConfig(level, changingPoint, null) : null;
+        boolean dressed = npc != null && npc.wearsBeachAttire();
+        if (dressed && !hasChangingRoom) {
+            npc.setBeachAttire(false);
+            dressed = false;
+            NpcActorPersistence.capture(npc);
+        }
+        boolean changing = npc != null && room != null && npc.position().distanceToSqr(room) < .65
+                && profile.room().contains(npc.blockPosition());
+        if (changing && clock >= 1150) {
+            dressed = clock < 1730;
+            if (npc.wearsBeachAttire() != dressed) {
+                npc.setBeachAttire(dressed);
+                NpcActorPersistence.capture(npc);
+            }
+        }
+        if (clock >= 1800 && (!hasChangingRoom || !dressed))
+            return new ScheduleNode("island",1800,profile.home(),0,0,profile.facing(),profile.sleep(),profile.bed(),5);
+        // The source uses an arrival time (a1730). Allow for the walk from the furthest shore.
+        boolean evening = clock >= 1705;
+        if (hasChangingRoom && (clock < 1200 || !dressed || evening)) {
+            return new ScheduleNode("island",evening ? 1730 : profile.departure(),"islandsouth",0,0,2,
+                    "",changingPoint,evening ? 4 : 0);
+        }
+        int slot = clock >= 1600 ? 1600 : clock >= 1400 ? 1400 : 1200;
+        var spot = com.stardew.craft.gingerisland.ResortVisitors.activity(level,npcId,slot);
+        if (spot.isEmpty()) {
+            String waitingPoint = hasChangingRoom ? changingPoint : "ginger_resort_17_33";
+            return new ScheduleNode("island",slot,"islandsouth",0,0,2,"",waitingPoint,(slot-1200)/200+1);
+        }
+        int x = spot.getInt("x"), y = spot.getInt("y");
+        String dialogue = spot.getString("dialogue");
+        String behavior = (spot.getString("animation") + (dialogue.isEmpty() ? "" : " dialogue:" + dialogue)).trim();
+        return new ScheduleNode("island",slot,"islandsouth",x,y,2,behavior,"ginger_resort_"+x+"_"+y,(slot-1200)/200+1);
+    }
+
+    record MarriedDay(String key, List<NpcScheduleCompiler.Node> nodes) {
+        static final MarriedDay AT_HOME = new MarriedDay(null, List.of());
+        static final MarriedDay ISLAND = new MarriedDay("island", List.of());
+
+        /** NPC.parseMasterScheduleImpl backs departure up from an arrival appointment. */
+        int departure(NpcScheduleCompiler.Node node, SpouseResidence home, int previous) {
+            double ticks = node.spouseArrivalWalkTicks();
+            if (ticks == 0) return node.time();
+            if (node.index() == 0 || nodes.get(node.index() - 1).location().equals("farmhouse")) {
+                // The measured public leg begins at the farm gate. Private doors move with the house.
+                double indoors = Math.sqrt(home.position(4,1,3).distSqr(home.position(9,1,8)));
+                double outdoors = Math.sqrt(home.porch().distSqr(home.farm().getWestEntryPos()));
+                // The standard farm's kitchen-to-gate walk covers 58 blocks in about 650 ticks.
+                ticks += (indoors + outdoors) * 11.2;
+            }
+            double clockSpeed = com.stardew.craft.Config.TIME_SPEED_MULTIPLIER.get();
+            int due = node.time() / 100 * 60 + node.time() % 100;
+            // The source rounds travel to the nearest ten-minute clock slot.
+            int walkingMinutes = 10 * (int)Math.rint(ticks * clockSpeed * 6 / 1000);
+            return Math.max(previous, minutesToScheduleClock(due - walkingMinutes));
+        }
+    }
+
+    static MarriedDay marriedDay(ServerLevel level, String npcId, JsonObject schedule, StardewTimeManager time,
+                                String weather, boolean desert) {
+        // The island itinerary owns the entire day, including the hours before departure and after return.
+        if (com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level,npcId)
+                && !(time.getCurrentYear()==1 && "GreenRain".equalsIgnoreCase(weather) && schedule!=null && schedule.has("GreenRain")))
+            return MarriedDay.ISLAND;
+        String key = marriedScheduleKey(npcId, schedule, time, weather, desert);
+        if (key == null) return MarriedDay.AT_HOME;
+        var selected = resolveScheduleObjectWithGoto(level, npcId, schedule, key);
+        // A cancelled MAIL route clears ScheduleKey. Successful GOTO fallbacks retain the requested key.
+        if (selected == null) return MarriedDay.AT_HOME;
+        var nodes = NpcSchedulePlans.nodes(selected);
+        return nodes.isEmpty() ? MarriedDay.AT_HOME : new MarriedDay(key, nodes);
+    }
+
+    private static String marriedScheduleKey(String npcId, JsonObject schedule, StardewTimeManager time,
+                                    String weather, boolean desert) {
+        if (schedule == null) return null;
+        if (desert) {
+            String day = "marriage_DesertFestival_" + FestivalService.getDayOfPassiveFestival(DesertFestivalService.FESTIVAL_ID);
+            if (schedule.has(day)) return day;
+            if (schedule.has("marriage_DesertFestival")) return "marriage_DesertFestival";
+        }
+        String date = "marriage_" + time.getSeasonName().toLowerCase(Locale.ROOT) + "_" + time.getCurrentDay();
+        if (schedule.has(date)) return date;
+        int weekday = Math.floorMod(time.getCurrentDay() - 1, 7);
+        boolean job = switch (npcId) {
+            case "penny" -> weekday == 1 || weekday == 2 || weekday == 4;
+            case "harvey", "maru" -> weekday == 1 || weekday == 3;
+            default -> false;
+        };
+        if (job && schedule.has("marriageJob")) return "marriageJob";
+        if (weather.toLowerCase(Locale.ROOT).contains("rain") || "Storm".equalsIgnoreCase(weather)) return null;
+        String key = "marriage_" + List.of("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").get(weekday);
+        return schedule.has(key) ? key : null;
+    }
+
+    private static ScheduleNode festivalScheduleNode(ServerLevel level, String npcId, int currentTime, JsonObject root) {
+        ScheduleNode nightMarketVisitorNode = resolveNightMarketVisitorNode(npcId, currentTime);
+        if (nightMarketVisitorNode != null) {
+            return nightMarketVisitorNode;
+        }
+        ScheduleNode desertVendorNode = resolveDesertFestivalVendorNode(npcId, currentTime);
+        if (desertVendorNode != null) {
+            return desertVendorNode;
+        }
+        if (currentTime >= 2300 && DesertFestivalService.isFestivalDay()
+                && !DesertFestivalVendorService.isSelectedVendor(npcId)) {
+            // A town-to-desert bus trip includes two real walks in this world. Start the last
+            // homeward leg in time to reach bed before the 02:00 world reset.
+            String dayKey = "DesertFestival_" + FestivalService.getDayOfPassiveFestival(DesertFestivalService.FESTIVAL_ID);
+            if (root != null) {
+                String key = root.has(dayKey) ? dayKey : "DesertFestival";
+                if (root.has(key) && root.get(key).isJsonObject()) {
+                    var nodes = NpcSchedulePlans.nodes(root.getAsJsonObject(key));
+                    if (!nodes.isEmpty() && nodes.stream().anyMatch(n -> n.location().equals("desert"))) {
+                        var home = nodes.getLast();
+                        int latestDeparture = switch (home.location()) {
+                            case "leotreehouse" -> 2300;
+                            case "animalshop" -> "jas".equals(npcId) ? 2330 : 2310;
+                            case "leahhouse", "tent", "sciencehouse", "sebastianroom", "elliotthouse" -> 2310;
+                            default -> 2400;
+                        };
+                        if (!home.location().equals("desert") && currentTime >= Math.min(home.time(), latestDeparture))
+                            return new ScheduleNode(key,home.time(),home.location(),home.tileX(),home.tileY(),
+                                    home.facing(),home.behavior(),home.point(),home.index());
+                    }
+                }
+            }
+        }
+        ScheduleNode desertVisitorNode = resolveDesertFestivalVisitorNode(level, npcId, currentTime);
+        if (desertVisitorNode != null) {
+            return desertVisitorNode;
+        }
+        return null;
+    }
+
     private static ScheduleNode resolveDesertFestivalVendorNode(String npcId, int currentTime) {
         if (isDesertFestivalMarlonOverride(npcId)) {
             return new ScheduleNode("desertFestival", 0, "desert", 0, 0, desertFestivalMarlonFacing(), "", "desert_festival_marlon", 0);
@@ -359,19 +645,143 @@ public final class NpcScheduleRuntimeService {
             return null;
         }
         int arrivalTime = DesertFestivalVendorService.arrivalTimeForSlot(slot);
-        if (arrivalTime < 0 || currentTime < arrivalTime || currentTime >= DesertFestivalVendorService.closeTime()) {
+        // The source's a1130/a1140 is when the shop opens. Reserve the walk from
+        // the morning room through the town stop and from the desert bus to the rear entrance.
+        int walkingMinutes = switch (npcId) {
+            case "leo", "clint", "demetrius" -> 270;
+            case "pam", "penny" -> 260;
+            case "shane", "marnie", "jas", "leah", "elliott" -> 240;
+            case "robin", "maru", "sebastian" -> 225;
+            case "vincent", "sam", "kent", "jodi" -> 180;
+            default -> 165;
+        };
+        int departureTime = minutesToScheduleClock(arrivalTime / 100 * 60 + arrivalTime % 100 - walkingMinutes);
+        boolean pam = "pam".equals(npcId);
+        if (pam && currentTime < departureTime) {
+            return new ScheduleNode(DesertFestivalVendorService.PAM_VENDOR_SCHEDULE_KEY, 0,
+                "trailer", 0, 0, 2, "", "pam_trailer_couch", 0);
+        }
+        if (pam && currentTime >= DesertFestivalVendorService.closeTime()) {
+            return new ScheduleNode(DesertFestivalVendorService.PAM_VENDOR_SCHEDULE_KEY, DesertFestivalVendorService.closeTime(),
+                "trailer", 0, 0, 2, "pam_sleep", "pam_trailer_sleep", 2);
+        }
+        // a1130/a1140 specifies arrival. The forge and carpenter's house both need a bus journey.
+        boolean demetrius = "demetrius".equals(npcId);
+        if ("leah".equals(npcId)) {
+            // From the cottage via the town bus: 210 / 213 game minutes to the two counters.
+            departureTime = slot == 0 ? 800 : 807;
+            boolean bedtime = currentTime >= DesertFestivalVendorService.closeTime();
+            if (currentTime < departureTime || bedtime) {
+                return new ScheduleNode("desertFestival", bedtime ? DesertFestivalVendorService.closeTime() : 0,
+                    "leahhouse", 0, 0, 3, bedtime ? "leah_sleep" : "",
+                    bedtime ? "leah_house_sleep" : "leah_cottage_sculpt", bedtime ? 2 : 0);
+            }
+        }
+        if ("gus".equals(npcId)) {
+            // From the saloon bedroom through the town bus: 159 / 156 game minutes.
+            departureTime = slot == 0 ? 840 : 850;
+            if (currentTime < departureTime) {
+                return new ScheduleNode("desertFestival", 0, "saloon", 0, 0, 2, "", "gus_saloon_room", 0);
+            }
+            if (currentTime >= DesertFestivalVendorService.closeTime()) {
+                return new ScheduleNode("desertFestival", DesertFestivalVendorService.closeTime(), "saloon",
+                        0, 0, 1, "gus_sleep", "gus_schedule_05", 2);
+            }
+        }
+        if ("george".equals(npcId)) {
+            // The source starts George at his television. Allow time to wheel to the bus and the counter.
+            departureTime = slot == 0 ? 1010 : 1020;
+            if (currentTime < departureTime) {
+                return new ScheduleNode("desertFestival", 0, "joshhouse", 0, 0, 0,
+                        "", "george_schedule_01", 0);
+            }
+            if (currentTime >= DesertFestivalVendorService.closeTime()) {
+                return new ScheduleNode("desertFestival", DesertFestivalVendorService.closeTime(), "joshhouse", 0, 0, 2,
+                        "george_sleep", "george_schedule_03", 2);
+            }
+        }
+        if ("harvey".equals(npcId)) {
+            // Clinic bedroom to the counters via the bus takes 120 and 117 game minutes.
+            departureTime = slot == 0 ? 910 : 920;
+            if (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime()) {
+                boolean bedtime = currentTime >= DesertFestivalVendorService.closeTime();
+                return new ScheduleNode("desertFestival", bedtime ? DesertFestivalVendorService.closeTime() : 0,
+                        "hospital", 0, 0, bedtime ? 2 : 1, bedtime ? "harvey_sleep" : "", "harvey_room_sleep", bedtime ? 2 : 0);
+            }
+        }
+        if ("jas".equals(npcId)) {
+            // Ranch bedroom to each counter via Willow Lane and the bus: 225 / 220 game minutes.
+            departureTime = slot == 0 ? 745 : 800;
+            if (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime()) {
+                boolean bedtime = currentTime >= DesertFestivalVendorService.closeTime();
+                return new ScheduleNode("desertFestival", bedtime ? DesertFestivalVendorService.closeTime() : 0,
+                        "animalshop", 0, 0, bedtime ? 3 : 2, bedtime ? "jas_sleep" : "",
+                        bedtime ? "jas_animalshop_sleep" : "jas_ranch_bedside", bedtime ? 2 : 0);
+            }
+        }
+        if ("kent".equals(npcId)) {
+            // From the bedroom via Willow Lane and the bus: 173 and 170 game minutes.
+            departureTime = slot == 0 ? 837 : 850;
+            if (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime()) {
+                boolean bedtime = currentTime >= DesertFestivalVendorService.closeTime();
+                return new ScheduleNode("desertFestival", bedtime ? DesertFestivalVendorService.closeTime() : 0,
+                        "samhouse", 0, 0, bedtime ? 3 : 0, bedtime ? "kent_sleep" : "",
+                        bedtime ? "kent_bed" : "kent_vendor_bedside", bedtime ? 2 : 0);
+            }
+        }
+        if ("jodi".equals(npcId)) {
+            // Her kitchen to the two counters takes 171 / 165 game minutes via Willow Lane.
+            departureTime = slot == 0 ? 839 : 855;
+            if (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime()) {
+                boolean bedtime = currentTime >= DesertFestivalVendorService.closeTime();
+                return new ScheduleNode("desertFestival", bedtime ? DesertFestivalVendorService.closeTime() : 0,
+                        "samhouse", 0, 0, bedtime ? 1 : 0, bedtime ? "jodi_sleep" : "",
+                        bedtime ? "jodi_bed" : "jodi_home_kitchen", bedtime ? 2 : 0);
+            }
+        }
+        if ("haley".equals(npcId)) {
+            // Bedside to the counters via the bus takes 127 and 125 game minutes.
+            departureTime = slot == 0 ? 923 : 935;
+            if (currentTime < departureTime) {
+                return new ScheduleNode("desertFestival", 0, "haleyhouse", 0, 0, 2,
+                        "", "haley_bed_edge", 0);
+            }
+            if (currentTime >= DesertFestivalVendorService.closeTime()) {
+                return new ScheduleNode("desertFestival", DesertFestivalVendorService.closeTime(),
+                        "haleyhouse", 0, 0, 3, "haley_sleep", "haley_haleyhouse_sleep", 2);
+            }
+        }
+        if ("emily".equals(npcId)) {
+            // Measured from Haley House via the bus: 137 and 136 game minutes to the two stalls.
+            // The source a1130/a1140 nodes specify arrival, not departure.
+            departureTime = slot == 0 ? 900 : 912;
+            if (currentTime < departureTime) {
+                return new ScheduleNode("desertFestival", 0, "haleyhouse", 0, 0, 2,
+                    "", "emily_haleyhouse_room", 0);
+            }
+            if (currentTime >= DesertFestivalVendorService.closeTime()) {
+                return new ScheduleNode("desertFestival", DesertFestivalVendorService.closeTime(),
+                    "haleyhouse", 0, 0, 1, "emily_sleep", "emily_haleyhouse_sleep", 2);
+            }
+        }
+        if (demetrius && (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime())) {
+            boolean closing = currentTime >= DesertFestivalVendorService.closeTime();
+            return new ScheduleNode("desertFestival", closing ? DesertFestivalVendorService.closeTime() : 0,
+                    "sciencehouse", 0, 0, 2, closing ? "demetrius_sleep" : "", "demetrius_sciencehouse_sleep", 2);
+        }
+        if (currentTime < departureTime || currentTime >= DesertFestivalVendorService.closeTime()) {
             return null;
         }
         return new ScheduleNode(
-            "desertFestival",
-            arrivalTime,
+            pam ? DesertFestivalVendorService.PAM_VENDOR_SCHEDULE_KEY : "desertFestival",
+            departureTime,
             "desert",
             0,
             0,
             2,
             "",
             DesertFestivalVendorService.stallPointForSlot(slot),
-            0
+            pam ? 1 : 0
         );
     }
 
@@ -387,14 +797,14 @@ public final class NpcScheduleRuntimeService {
             0,
             0,
             visit.facing(),
-            "",
+            "dialogue:" + visit.dialogueKey(npcId),
             visit.pointId(),
             0
         );
     }
 
-    private static ScheduleNode resolveDesertFestivalVisitorNode(String npcId, int currentTime) {
-        DesertFestivalNpcVisitService.VisitEntry visit = DesertFestivalNpcVisitService.currentVisit(npcId, currentTime);
+    private static ScheduleNode resolveDesertFestivalVisitorNode(ServerLevel level, String npcId, int currentTime) {
+        DesertFestivalNpcVisitService.VisitEntry visit = DesertFestivalNpcVisitService.currentVisit(level, npcId, currentTime);
         if (visit == null) {
             return null;
         }
@@ -411,10 +821,14 @@ public final class NpcScheduleRuntimeService {
         );
     }
 
+    private static boolean usesAllFarmers(JsonObject root) {
+        return root != null && root.has("_context") && "any_player".equals(root.get("_context").getAsString());
+    }
+
     private static NpcScheduleRules.Context ruleContext(ServerLevel level,String npcId,JsonObject root,StardewTimeManager time,String weather) {
         var friendship = NpcFriendshipDataManager.get(level);
-        boolean anyPlayer=root.has("_context") && root.get("_context").getAsString().equals("any_player");
-        UUID owner=resolveScheduleContextPlayer(level,npcId);
+        boolean anyPlayer=usesAllFarmers(root);
+        UUID owner=resolveScheduleContextPlayer(level);
         return new NpcScheduleRules.Context(time.getSeasonName().toLowerCase(Locale.ROOT),time.getCurrentDay(),
                 time.getCurrentYear(),weather.toLowerCase(Locale.ROOT),level.getSeed(),time.getAbsoluteDay(),
                 id -> (anyPlayer?friendship.getMaxPointsForNpc(id):friendship.getPointsForNpc(owner,id))/NpcInteractionService.POINTS_PER_HEART,
@@ -427,9 +841,8 @@ public final class NpcScheduleRuntimeService {
                                             StardewTimeManager timeManager,
                                             String activeWeather) {
         NpcFriendshipDataManager friendship = NpcFriendshipDataManager.get(level);
-        UUID schedulePlayerId = resolveScheduleContextPlayer(level, npcId);
+        UUID schedulePlayerId = resolveScheduleContextPlayer(level);
         String ruleKey = NpcScheduleRules.select(scheduleRoot,ruleContext(level,npcId,scheduleRoot,timeManager,activeWeather));
-        if (ruleKey != null) return ruleKey;
         Set<String> candidates = new LinkedHashSet<>();
         int day = Math.max(1, timeManager.getCurrentDay());
         String season = timeManager.getSeasonName().toLowerCase(Locale.ROOT);
@@ -437,7 +850,9 @@ public final class NpcScheduleRuntimeService {
         String weekday = WEEKDAY_NAMES[weekdayIndex];
         String weekdayShort = WEEKDAY_SHORT[weekdayIndex];
         String weather = activeWeather == null ? "" : activeWeather.toLowerCase(Locale.ROOT);
-        int hearts = Math.max(0, friendship.getPointsForNpc(schedulePlayerId, canonicalNpcId(npcId)) / NpcInteractionService.POINTS_PER_HEART);
+        int points = usesAllFarmers(scheduleRoot) ? friendship.getMaxPointsForNpc(canonicalNpcId(npcId))
+                : friendship.getPointsForNpc(schedulePlayerId, canonicalNpcId(npcId));
+        int hearts = Math.max(0, points / NpcInteractionService.POINTS_PER_HEART);
 
         // Vanilla checks Green Rain before passive festivals and Pam's repaired-bus schedule.
         if (timeManager.getCurrentYear() == 1 && weather.contains("greenrain")) {
@@ -452,6 +867,8 @@ public final class NpcScheduleRuntimeService {
             }
             candidates.add(festival.id());
         }
+
+        if (ruleKey != null) candidates.add(ruleKey);
 
         // 1) <season>_<day>
         candidates.add(season + "_" + day);
@@ -524,7 +941,7 @@ public final class NpcScheduleRuntimeService {
                 continue;
             }
 
-            if (!scheduleConditionPasses(level, obj, schedulePlayerId, npcId)) {
+            if (!obj.has("_fallback") && !scheduleConditionPasses(level, obj, schedulePlayerId, npcId, usesAllFarmers(scheduleRoot))) {
                 traceRejects.add(candidate + " -> condition_blocked");
                 continue;
             }
@@ -590,38 +1007,25 @@ public final class NpcScheduleRuntimeService {
 
     private static JsonObject resolveScheduleObjectWithGoto(ServerLevel level, String npcId, JsonObject scheduleRoot, String scheduleKey) {
         String current = scheduleKey;
-        UUID schedulePlayerId = resolveScheduleContextPlayer(level, npcId);
+        UUID schedulePlayerId = resolveScheduleContextPlayer(level);
         Set<String> visited = new HashSet<>();
 
-        while (current != null && !current.isBlank() && !visited.contains(current)) {
-            visited.add(current);
-            JsonObject obj = getScheduleObjectCaseInsensitive(scheduleRoot, current);
-            if (obj == null) {
-                return null;
-            }
-
-            if (!scheduleConditionPasses(level, obj, schedulePlayerId, npcId)) {
-                return null;
-            }
-            if (!obj.has("_goto") || !obj.get("_goto").isJsonPrimitive()) {
-                return obj;
-            }
-
-            String next = obj.get("_goto").getAsString();
-            current = next == null ? null : next.trim();
+        while (current != null && visited.add(current.toLowerCase(Locale.ROOT))) {
+            JsonObject day = getScheduleObjectCaseInsensitive(scheduleRoot, current);
+            if (day == null) return null;
+            boolean eligible = scheduleConditionPasses(level, day, schedulePlayerId, npcId, usesAllFarmers(scheduleRoot));
+            String field = eligible ? "_goto" : "_fallback";
+            if (!day.has(field)) return eligible ? day : null;
+            current = com.stardew.craft.npc.data.NpcScheduleCompiler.routeTarget(scheduleRoot,
+                    day.get(field).getAsString(), StardewTimeManager.get().getSeasonName());
         }
-
-        // Detect _goto cycle
-        if (current != null && visited.contains(current)) {
-        }
-
         return null;
     }
 
     private static boolean scheduleConditionPasses(ServerLevel level, JsonObject scheduleObj, UUID schedulePlayerId) {
-        return scheduleConditionPasses(level,scheduleObj,schedulePlayerId,"");
+        return scheduleConditionPasses(level,scheduleObj,schedulePlayerId,"",false);
     }
-    private static boolean scheduleConditionPasses(ServerLevel level, JsonObject scheduleObj, UUID schedulePlayerId,String npcId) {
+    private static boolean scheduleConditionPasses(ServerLevel level, JsonObject scheduleObj, UUID schedulePlayerId,String npcId, boolean allFarmers) {
         if (!scheduleObj.has("_condition") || !scheduleObj.get("_condition").isJsonPrimitive()) {
             return true;
         }
@@ -633,10 +1037,14 @@ public final class NpcScheduleRuntimeService {
 
         String[] parts = raw.trim().split("\\s+");
         if (parts.length >= 4 && "NOT".equalsIgnoreCase(parts[0]) && "friendship".equalsIgnoreCase(parts[1])) {
-            return evaluateFriendshipCondition(level, parts, true, schedulePlayerId);
+            return evaluateFriendshipCondition(level, parts, true, schedulePlayerId, allFarmers);
         }
         if (parts.length >= 3 && "friendship".equalsIgnoreCase(parts[0])) {
-            return evaluateFriendshipCondition(level, parts, false, schedulePlayerId);
+            return evaluateFriendshipCondition(level, parts, false, schedulePlayerId, allFarmers);
+        }
+        if (parts.length == 2 && "EVENT_SEEN".equalsIgnoreCase(parts[0])) {
+            return schedulePlayerId != null && com.stardew.craft.cutscene.server.EventSeenData.get(level)
+                    .hasSeen(schedulePlayerId, parts[1]);
         }
         if (parts.length >= 2 && "MAIL".equalsIgnoreCase(parts[0])) {
             boolean allowed = evaluateMailCondition(parts[1], schedulePlayerId, false);
@@ -675,14 +1083,21 @@ public final class NpcScheduleRuntimeService {
     }
 
     private static boolean evaluateMailCondition(String mailId, UUID schedulePlayerId, boolean negated) {
+        // Town upgrades still affect residents when the farmer who unlocked them is offline.
+        if (CCStoryFlags.CC_VAULT.equals(mailId) || com.stardew.craft.shop.SaloonService.SPORTS_ROOM_FLAG.equals(mailId)
+                || "shanePK".equals(mailId)) {
+            return CCStoryFlags.anyPlayerHasFlag(mailId) != negated;
+        }
         if (mailId == null || mailId.isBlank() || schedulePlayerId == null) {
             return negated;
         }
-        boolean received = PlayerDataManager.getPlayerData(schedulePlayerId).hasMailFlag(mailId);
+        boolean received = EastBeachBridge.REPAIRED.equals(mailId)
+                ? EastBeachBridge.repairedBeforeToday(schedulePlayerId)
+                : PlayerDataManager.getPlayerData(schedulePlayerId).hasMailFlag(mailId);
         return negated ? !received : received;
     }
 
-    private static boolean evaluateFriendshipCondition(ServerLevel level, String[] parts, boolean negate, UUID schedulePlayerId) {
+    private static boolean evaluateFriendshipCondition(ServerLevel level, String[] parts, boolean negate, UUID schedulePlayerId, boolean allFarmers) {
         int startIndex = negate ? 2 : 1;
         if ((parts.length - startIndex) < 2) {
             return true;
@@ -701,7 +1116,7 @@ public final class NpcScheduleRuntimeService {
             }
 
             int thresholdPoints = hearts * NpcInteractionService.POINTS_PER_HEART;
-            int currentPoints = friendship.getPointsForNpc(schedulePlayerId, targetNpc);
+            int currentPoints = allFarmers ? friendship.getMaxPointsForNpc(targetNpc) : friendship.getPointsForNpc(schedulePlayerId, targetNpc);
             if (currentPoints < thresholdPoints) {
                 allMatched = false;
                 break;
@@ -711,7 +1126,7 @@ public final class NpcScheduleRuntimeService {
         return negate ? !allMatched : allMatched;
     }
 
-    private static UUID resolveScheduleContextPlayer(ServerLevel level, String npcId) {
+    static UUID resolveScheduleContextPlayer(ServerLevel level) {
         if (level == null) {
             return null;
         }
@@ -752,107 +1167,10 @@ public final class NpcScheduleRuntimeService {
         return candidate;
     }
 
-    @SuppressWarnings("unused")
-    private static int parseCheckpoint(String raw) {
-        try {
-            return Integer.parseInt(raw.trim());
-        } catch (NumberFormatException ignored) {
-            return -1;
-        }
-    }
-
     private static int minutesToScheduleClock(int totalMinutes) {
         int hour = Math.max(0, totalMinutes / 60);
         int minute = Math.max(0, totalMinutes % 60);
         return hour * 100 + minute;
-    }
-
-    @SuppressWarnings("unused")
-    private static ScheduleNode parseNode(String scheduleKey, int checkpoint, String raw, String previousLocation) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-
-        String[] parts = raw.trim().split("\\s+");
-        if (parts.length < 2) {
-            return null;
-        }
-
-        try {
-            int startIndex = 0;
-            String location;
-            if (isInteger(parts[0])) {
-                if (previousLocation == null || previousLocation.isBlank()) {
-                    return null;
-                }
-                location = previousLocation;
-            } else {
-                location = parts[0];
-                startIndex = 1;
-            }
-
-            // --- NEW FORMAT: "<location> @<namedPointId> [<facing>] [<behavior>]" ---
-            if (startIndex < parts.length && parts[startIndex].startsWith("@")) {
-                String namedPointId = parts[startIndex].substring(1);
-                int facing = 2; // default facing south
-                String behavior = "";
-                if (startIndex + 1 < parts.length && isInteger(parts[startIndex + 1])) {
-                    facing = Integer.parseInt(parts[startIndex + 1]);
-                    behavior = extractRouteBehaviorToken(parts, startIndex + 2);
-                } else if (startIndex + 1 < parts.length) {
-                    behavior = extractRouteBehaviorToken(parts, startIndex + 1);
-                }
-                return new ScheduleNode(scheduleKey, checkpoint, location, 0, 0, facing, behavior, namedPointId, 0);
-            }
-
-            // --- SIMPLE FORMAT: "<location> <facing>" (1 int, outdoor shorthand) ---
-            if (parts.length == startIndex + 1 && isInteger(parts[startIndex])) {
-                int facing = Integer.parseInt(parts[startIndex]);
-                return new ScheduleNode(scheduleKey, checkpoint, location, 0, 0, facing, "", "", 0);
-            }
-
-            // --- LEGACY SDV FORMAT: "<location> <tileX> <tileY> <facing> [<behavior>]" ---
-            if (parts.length < startIndex + 3) {
-                return null;
-            }
-
-            int tileX = Integer.parseInt(parts[startIndex]);
-            int tileY = Integer.parseInt(parts[startIndex + 1]);
-            int facing = Integer.parseInt(parts[startIndex + 2]);
-            String behavior = extractRouteBehaviorToken(parts, startIndex + 3);
-            return new ScheduleNode(scheduleKey, checkpoint, location, tileX, tileY, facing, behavior, "", 0);
-        } catch (NumberFormatException ignored) {
-            return null;
-        }
-    }
-
-    private static boolean isInteger(String token) {
-        if (token == null || token.isBlank()) {
-            return false;
-        }
-        try {
-            Integer.parseInt(token);
-            return true;
-        } catch (NumberFormatException ignored) {
-            return false;
-        }
-    }
-
-    private static String extractRouteBehaviorToken(String[] parts, int tokenStartIndex) {
-        if (parts.length <= tokenStartIndex) {
-            return "";
-        }
-        for (int i = tokenStartIndex; i < parts.length; i++) {
-            String token = parts[i];
-            if (token == null || token.isBlank()) {
-                continue;
-            }
-            if (token.startsWith("\"") || token.contains("\\")) {
-                continue;
-            }
-            return token;
-        }
-        return "";
     }
 
     private record ScheduleNode(String scheduleKey,

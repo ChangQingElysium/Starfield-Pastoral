@@ -122,15 +122,13 @@ public class AuctionBidScreen extends AuctionScreen implements StardewRealtimeSc
         submit.setMessage(tr("bid.submit_amount", amount(draft)));
     }
     @Override protected void drawBody(GuiGraphics g, float partialTick) {
-        paragraph(g, tr("bid.lot_meta", lotIndex(), lotCount(), Math.max(0, remainingSeconds())), 0, 0, contentW, AuctionUi.BODY);
-        float ratio = Math.max(0, Math.min(1, remainingSeconds() / (float) AuctionService.LOT_SECONDS));
-        int timerY = lotY - 9;
-        g.fill(0, timerY, contentW, timerY + 3, 0xFFCCB590);
-        g.fill(0, timerY, Math.round(contentW * ratio), timerY + 3,
-                remainingSeconds() <= AuctionService.FINAL_EXTENSION_SECONDS ? AuctionUi.ERROR : AuctionUi.GOLD);
+        // The remaining time is part of the lot line; the final extension turns it red.
+        boolean closing = remainingSeconds() <= AuctionService.FINAL_EXTENSION_SECONDS;
+        paragraph(g, tr("bid.lot_meta", lotIndex(), lotCount(), Math.max(0, remainingSeconds())), 0, 0, contentW,
+                closing ? AuctionUi.ERROR : AuctionUi.BODY);
         if (wide) {
-            AuctionUi.sprite(g, "pedestal", 36, lotY + 12, 80, 52);
-            item(g, lotStack(), 60, lotY + 13, 2);
+            AuctionUi.slot(g, 50, lotY + 8, 52, 52);
+            item(g, lotStack(), 60, lotY + 18, 2);
             text(g, lotStack().getHoverName(), 0, lotY + 78, 154, AuctionUi.INK);
             text(g, tr("bid.seller", sellerName()), 0, lotY + 82 + line, 154, AuctionUi.MUTED);
         } else {
@@ -140,10 +138,9 @@ public class AuctionBidScreen extends AuctionScreen implements StardewRealtimeSc
         if (wide) {
             paragraph(g, tr("bid.current", ""), priceX, priceY, priceW, AuctionUi.MUTED);
             String price = currentPrice() + "g";
-            int scale = font.width(price) * 2 <= priceW ? 2 : 1;
-            g.pose().pushPose();
-            g.pose().translate(priceX, geometry.valueY(), 0); g.pose().scale(scale, scale, 1);
-            g.drawString(font, price, 0, 0, AuctionUi.INK, false); g.pose().popPose();
+            com.stardew.craft.client.gui.SdvFarmArt.COIN.draw(g, priceX, geometry.valueY());
+            if (17 + numberWidth(price) <= priceW) number(g, price, priceX + 17, geometry.valueY() - 1, AuctionUi.INK);
+            else text(g, Component.literal(price), priceX + 17, geometry.valueY() + 2, priceW - 17, AuctionUi.INK);
         } else paragraph(g, tr("bid.current", currentPrice() + "g"), priceX, priceY, priceW, AuctionUi.INK);
         paragraph(g, tr("bid.next", nextBid() + "g"), priceX, geometry.minimumY(), priceW, AuctionUi.GOLD);
         if (wide) text(g, tr("bid.custom"), priceX, fieldY - line - 5, priceW, AuctionUi.INK);

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.stardew.craft.communitycenter.block.JunimoNoteBlock;
+import com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlock;
 import com.stardew.craft.communitycenter.network.BundleClientData;
 import com.stardew.craft.communitycenter.restore.CCAreaRegistry;
 import net.minecraft.client.Minecraft;
@@ -79,7 +80,14 @@ public final class JunimoNoteOutlineRenderer {
             BlockPos notePos = bounds.noteWorldPos(BundleClientData.INSTANCE.getCCOrigin());
 
             // 只对实际存在的 JunimoNote 方块显示高光（分步解锁）
-            if (!(mc.level.getBlockState(notePos).getBlock() instanceof JunimoNoteBlock)) continue;
+            var noteState = mc.level.getBlockState(notePos);
+            AABB noteShape;
+            if (noteState.getBlock() instanceof JunimoNoteBlock) {
+                noteShape = noteState.getShape(mc.level, notePos).bounds();
+            } else if (areaId == 5 && noteState.getBlock() instanceof CommunityBulletinBoardBlock board
+                    && noteState.getValue(CommunityBulletinBoardBlock.PHASE) == CommunityBulletinBoardBlock.Phase.TASK) {
+                noteShape = board.markerShape(noteState).bounds();
+            } else continue;
 
             double distSq = player.position().distanceToSqr(
                 notePos.getX() + 0.5, notePos.getY() + 0.5, notePos.getZ() + 0.5);
@@ -93,7 +101,7 @@ public final class JunimoNoteOutlineRenderer {
             float pulse = 0.7f + 0.3f * (float) Math.sin(time * Math.PI * 2);
             alpha *= pulse;
 
-            renderNoteOutline(buf, ps, cam, notePos, alpha);
+            renderNoteOutline(buf, ps, cam, noteShape.move(notePos), alpha);
             anyRendered = true;
         }
 
@@ -115,16 +123,8 @@ public final class JunimoNoteOutlineRenderer {
     }
 
     private static void renderNoteOutline(MultiBufferSource.BufferSource buf, PoseStack ps, Vec3 cam,
-                                           BlockPos notePos, float alpha) {
-        // JunimoNoteBlock shape: Block.box(-1, 0, -1, 17, 2, 17) = 略大于1格的扁平
-        // 像素: -1/16 到 17/16, y: 0 到 2/16
-        double x = notePos.getX() - 1.0 / 16.0;
-        double y = notePos.getY();
-        double z = notePos.getZ() - 1.0 / 16.0;
-        double w = 18.0 / 16.0; // 1.125
-        double h = 2.0 / 16.0;  // 0.125
-
-        AABB box = new AABB(x, y, z, x + w, y + h, z + w).inflate(0.03);
+                                           AABB shape, float alpha) {
+        AABB box = shape.inflate(0.015);
 
         int edgeA = (int) (EDGE_A * alpha);
         int faceA = (int) (FACE_A * alpha);

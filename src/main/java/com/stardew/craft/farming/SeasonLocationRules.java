@@ -1,5 +1,6 @@
 package com.stardew.craft.farming;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -36,6 +37,8 @@ public final class SeasonLocationRules {
         if (level == null || pos == null) {
             return false;
         }
+
+        if (IslandClimate.contains(level.dimension(), pos)) return true;
 
         for (BiPredicate<Level, BlockPos> rule : IGNORE_SEASON_RULES) {
             try {

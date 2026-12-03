@@ -1,0 +1,86 @@
+{
+  "id": "abandoned_joja_lightning",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 111.3,
+      "y": 66.7,
+      "z": -7.8,
+      "yaw": 165,
+      "pitch": 13,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_RAIN"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 18
+    },
+    {
+      "cmd": "pause",
+      "ticks": 102
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:thunder_small"
+    },
+    {
+      "cmd": "screen_flash",
+      "ticks": 4,
+      "white": true
+    },
+    {
+      "cmd": "spawn_entity",
+      "entity_type": "lightning",
+      "tag": "door_strike",
+      "x": 109,
+      "y": 65,
+      "z": -16.45
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:parrot_work_complete"
+    },
+    {
+      "cmd": "particle",
+      "type": "electric_spark",
+      "x": 109,
+      "y": 65.4,
+      "z": -16,
+      "count": 5,
+      "ticks": 9,
+      "spread": 1.6,
+      "height": 1.6
+    },
+    {
+      "cmd": "pause",
+      "ticks": 34
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 16
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

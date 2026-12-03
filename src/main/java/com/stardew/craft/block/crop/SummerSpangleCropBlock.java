@@ -56,24 +56,6 @@ public class SummerSpangleCropBlock extends TomatoCropBlock {
         return stack;
     }
 
-    @SuppressWarnings("null")
-    @Override
-    protected ItemStack applyHarvestItemCustomization(ItemStack stack, BlockState state) {
-        if (state.hasProperty(COLOR)) {
-            @SuppressWarnings("null")
-            int color = state.getValue(COLOR);
-            @SuppressWarnings("null")
-            var customData = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    net.minecraft.world.item.component.CustomData.EMPTY);
-            var tag = customData.copyTag();
-            tag.putInt("FlowerColor", color);
-            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                    net.minecraft.world.item.component.CustomData.of(tag));
-            setFlowerVariantModelData(stack, color);
-        }
-        return stack;
-    }
-
     @Override
     protected boolean canRegrow() {
         return false;

@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/hopper_open",
+    "particle": "stardewcraft:block/ginger_island/hopper_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        26,
+        0
+      ],
+      "to": [
+        16,
+        27,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.75,
+            9.875,
+            6.75,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.875,
+            9.875,
+            8.875,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.0,
+            9.875,
+            11.0,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            11.125,
+            9.875,
+            13.125,
+            10.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.25,
+            9.875,
+            15.25,
+            11.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            12.0,
+            2.0,
+            14.0
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

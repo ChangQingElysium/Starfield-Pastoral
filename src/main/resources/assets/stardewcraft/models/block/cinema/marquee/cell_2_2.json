@@ -1,0 +1,308 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_2": "stardewcraft:block/cinema/marquee/lamp_2"
+  },
+  "elements": [
+    {
+      "name": "Crown bead 2",
+      "from": [
+        3,
+        7,
+        4
+      ],
+      "to": [
+        19,
+        10,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.28125,
+            0.0,
+            11.78125,
+            0.09375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            11.8125,
+            0.0,
+            12.3125,
+            0.09375
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.34375,
+            0.0,
+            12.84375,
+            0.3125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.875,
+            0.0,
+            13.375,
+            0.3125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Upper channel 2",
+      "from": [
+        4,
+        1,
+        3
+      ],
+      "to": [
+        20,
+        7,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            1.59375,
+            12.0,
+            1.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            12.03125,
+            1.59375,
+            12.53125,
+            1.65625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            12.5625,
+            1.59375,
+            13.0625,
+            1.65625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Rolled corner Right reel(1, -1)",
+      "from": [
+        4,
+        14.5,
+        5
+      ],
+      "to": [
+        18,
+        15.5,
+        11
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.375,
+            5.65625,
+            1.5625,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1.59375,
+            5.65625,
+            1.78125,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            1.8125,
+            5.65625,
+            2.25,
+            5.84375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            2.28125,
+            5.65625,
+            2.71875,
+            5.84375
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          11,
+          15,
+          8
+        ]
+      }
+    },
+    {
+      "name": "Socket 1-3",
+      "from": [
+        5,
+        2,
+        2
+      ],
+      "to": [
+        9,
+        6,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.34375,
+            5.9375,
+            6.46875,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            5.9375,
+            6.53125,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.5625,
+            5.9375,
+            6.59375,
+            6.0625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.625,
+            5.9375,
+            6.75,
+            5.96875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.78125,
+            5.9375,
+            6.90625,
+            5.96875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 1-3",
+      "from": [
+        6,
+        3,
+        0
+      ],
+      "to": [
+        9,
+        6,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_2",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_2",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_2",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_2",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_2",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

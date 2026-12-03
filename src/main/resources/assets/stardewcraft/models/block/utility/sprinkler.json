@@ -8,7 +8,7 @@
   ],
   "textures": {
     "0": "stardewcraft:block/utility/sprinkler",
-    "particle": "stardewcraft:block/utility/sprinkler"
+    "particle": "stardewcraft:block/utility/sprinkler_particle"
   },
   "elements": [
     {

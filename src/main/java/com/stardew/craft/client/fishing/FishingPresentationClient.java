@@ -1,5 +1,6 @@
 package com.stardew.craft.client.fishing;
 
+import com.stardew.craft.fishing.FishingSurface;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.fishing.FishingPresentationPhase;
 import com.stardew.craft.fishing.network.FishingPresentationPayload;
@@ -114,7 +115,7 @@ public final class FishingPresentationClient {
             s.origin=packet.bobber();s.bobber=s.oldBobber=packet.bobber();s.stack=packet.stack().copy();s.fish=packet.fish();
             double distance=player.position().distanceTo(s.origin);s.profile=distance<4?"_near":distance>8?"_far":"";
             s.splashed=false;s.pulled=s.elapsed()>.45;s.caught=s.elapsed()>s.catchTime()+.15;s.stored=s.elapsed()>=s.hideTime();
-            var existingHook=mc.level.getEntity(packet.hook());if(existingHook!=null&&existingHook.isInWater()&&s.elapsed()>3)s.splashed=true;
+            var existingHook=mc.level.getEntity(packet.hook());if(existingHook!=null&&FishingSurface.isAfloat(existingHook)&&s.elapsed()>3)s.splashed=true;
             s.reelMotion="reel_loop";s.motionStarted=0;
             if(s.phase==FishingPresentationPhase.CHARGE)sound(player,ModSounds.FISHING_ROD_BEND.get(),.3f,.9f);
         }
@@ -163,7 +164,7 @@ public final class FishingPresentationClient {
         for(var entry:STATES.entrySet()){
             var player=(AbstractClientPlayer)mc.level.getPlayerByUUID(entry.getKey());var s=entry.getValue();s.sample();double t=s.elapsed();
             var hook=mc.level.getEntity(s.hook);
-            if(hook!=null&&hook.isInWater()&&!s.splashed){s.splashed=true;splash(visualBobber(s),8);sound(player,ModSounds.DROP_ITEM_IN_WATER.get(),.35f,1.1f);}
+            if(hook!=null&&FishingSurface.isAfloat(hook)&&!s.splashed){s.splashed=true;splash(visualBobber(s),8);sound(player,ModSounds.DROP_ITEM_IN_WATER.get(),.35f,1.1f);}
             if(s.phase==FishingPresentationPhase.MINIGAME&&Util.getMillis()-s.lastReel> (s.held?220:440)){
                 s.lastReel=Util.getMillis();sound(player,s.held?ModSounds.FAST_REEL.get():ModSounds.SLOW_REEL.get(),.16f,s.controlled?1.05f:.88f);
                 if(Math.abs(s.velocity)>2)splash(visualBobber(s),2);

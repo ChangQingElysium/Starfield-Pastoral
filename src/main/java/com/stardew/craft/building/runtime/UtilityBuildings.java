@@ -11,6 +11,48 @@ import net.minecraft.world.level.block.Rotation;
 public final class UtilityBuildings {
     public static final ResourceLocation SILO = ResourceLocation.parse("stardewcraft:silo");
     public static final int SILO_CAPACITY = 240;
+    public static final ResourceLocation STABLE = ResourceLocation.parse("stardewcraft:stable");
+
+    public static boolean prefabOnly(ResourceLocation family) {
+        return FishPondPrefabs.isPond(family) || STABLE.equals(family) || isCabin(family);
+    }
+
+    public static final ResourceLocation CABIN = ResourceLocation.parse("stardewcraft:cabin");
+
+    /** The original small prefab remains an addressable family for occupied legacy homes. */
+    public static final ResourceLocation STONE_CABIN = ResourceLocation.fromNamespaceAndPath("stardewcraft", "cabin_stone");
+    public static final java.util.List<String> CABIN_STYLES = java.util.List.of(
+            "stone","plank","log","neighbor","rustic","beach","trailer");
+    private static final java.util.Set<ResourceLocation> AUTHORED_CABINS = CABIN_STYLES.stream()
+            .map(style -> ResourceLocation.fromNamespaceAndPath("stardewcraft","cabin_"+style))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+
+    public static boolean authoredCabin(ResourceLocation family) { return family != null && AUTHORED_CABINS.contains(family); }
+    public static boolean isCabin(ResourceLocation family) { return CABIN.equals(family) || authoredCabin(family); }
+
+    /** Never sell the superseded miniature prefab. Its existing owners can still move and use it. */
+    public static boolean newConstructionPaused(ResourceLocation family) { return CABIN.equals(family); }
+
+    /** Interior tiers two and three share the final exterior. A resumed delivery can already have its facade. */
+    public static boolean finishCabinExterior(ServerLevel level, BuildingRecord cabin, int interiorTier) {
+        int target = Math.min(3, interiorTier + 1);
+        if (!authoredCabin(cabin.family()) || cabin.tier() >= target) return true;
+        var data = BuildingWorldData.get(level.getServer());
+        if (cabin.tier()+1 != target || data.moveLift(cabin.id()) != null) return false;
+        var transfer = data.transfer(cabin.id());
+        if (transfer == null) {
+            try {
+                transfer = BuildingTransfer.upgrade(level,cabin);
+            } catch (BuildingTransfer.Collision occupied) {
+                return false;
+            }
+            if (data.beginTransfer(transfer) != BuildingWorldData.Result.SUCCESS) return false;
+            level.getServer().overworld().getDataStorage().save();
+        }
+        if (transfer.after().tier() != target) return false;
+        BuildingLifecycleService.completeTransfer(level,transfer);
+        return true;
+    }
     private UtilityBuildings() {}
     public static boolean supported(ResourceLocation family) { return SILO.equals(family); }
     public static boolean managed(ResourceLocation family) { return supported(family) || PrefabDefinitions.supported(family); }

@@ -1,5 +1,9 @@
 package com.stardew.craft.item.totem;
 
+import com.stardew.craft.network.GlobalHudMessagePayload;
+
+import com.stardew.craft.network.payload.HudHintPayload;
+
 import com.stardew.craft.block.utility.totem.TotemPoleBlock;
 import com.stardew.craft.block.utility.totem.TotemType;
 import com.stardew.craft.blockentity.TotemPoleBlockEntity;
@@ -68,7 +72,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         }
         if (totemType == TotemType.FARM
                 && com.stardew.craft.farm.FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID()) == null) {
-            player.displayClientMessage(Component.translatable("message.stardewcraft.totem_no_farm"), true);
+            HudHintPayload.send(player, "message.stardewcraft.totem_no_farm");
             return false;
         }
         performWarp(player, new ItemStack(this), false);
@@ -148,8 +152,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
 
         // 类型不匹配
         if (totemBlock.getTotemType() != totemType) {
-            player.displayClientMessage(
-                    Component.translatable("message.stardewcraft.totem_type_mismatch"), true);
+            if (player instanceof ServerPlayer recipient) HudHintPayload.send(recipient, "message.stardewcraft.totem_type_mismatch");
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
 
@@ -165,7 +168,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         Component poleName = pole.isSystemPole() && pole.getPoleName().startsWith("stardewcraft.")
                 ? Component.translatable(pole.getPoleName())
                 : Component.literal(pole.getPoleName());
-        player.displayClientMessage(Component.translatable("message.stardewcraft.totem_bound", poleName), true);
+        if (player instanceof ServerPlayer recipient) GlobalHudMessagePayload.sendTo(recipient, Component.translatable("message.stardewcraft.totem_bound", poleName));
         return InteractionResult.SUCCESS;
     }
 
@@ -191,7 +194,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
 
         if (totemType == TotemType.FARM
                 && com.stardew.craft.farm.FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID()) == null) {
-            player.displayClientMessage(Component.translatable("message.stardewcraft.totem_no_farm"), true);
+            if (player instanceof ServerPlayer recipient) HudHintPayload.send(recipient, "message.stardewcraft.totem_no_farm");
             return InteractionResultHolder.fail(stack);
         }
 
@@ -325,7 +328,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
     }
 
     @Nullable
-    private BlockPos findNearbyStandablePosition(ServerLevel level, BlockPos anchor, boolean allowCenterColumn) {
+    public static BlockPos findNearbyStandablePosition(ServerLevel level, BlockPos anchor, boolean allowCenterColumn) {
         BlockPos best = null;
         int bestScore = Integer.MAX_VALUE;
 
@@ -360,7 +363,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         return best;
     }
 
-    private boolean isStandableGround(ServerLevel level, BlockPos groundPos) {
+    private static boolean isStandableGround(ServerLevel level, BlockPos groundPos) {
         if (!level.getBlockState(groundPos).isFaceSturdy(level, groundPos, Direction.UP)) {
             return false;
         }

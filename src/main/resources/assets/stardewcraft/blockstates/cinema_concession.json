@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,pizza=false": {
+      "model": "stardewcraft:block/cinema/popcorn",
+      "y": 0
+    },
+    "facing=north,pizza=true": {
+      "model": "stardewcraft:block/cinema/plated_pizza",
+      "y": 0
+    },
+    "facing=east,pizza=false": {
+      "model": "stardewcraft:block/cinema/popcorn",
+      "y": 90
+    },
+    "facing=east,pizza=true": {
+      "model": "stardewcraft:block/cinema/plated_pizza",
+      "y": 90
+    },
+    "facing=south,pizza=false": {
+      "model": "stardewcraft:block/cinema/popcorn",
+      "y": 180
+    },
+    "facing=south,pizza=true": {
+      "model": "stardewcraft:block/cinema/plated_pizza",
+      "y": 180
+    },
+    "facing=west,pizza=false": {
+      "model": "stardewcraft:block/cinema/popcorn",
+      "y": 270
+    },
+    "facing=west,pizza=true": {
+      "model": "stardewcraft:block/cinema/plated_pizza",
+      "y": 270
+    }
+  }
+}

@@ -44,7 +44,7 @@ public record SwitchBundleViewerAreaPayload(int direction) implements CustomPack
             int direction = Integer.signum(payload.direction);
             if (direction == 0) return;
 
-            final int areaCount = 6;
+            final int areaCount = 7;
             int area = menu.getAreaId();
             java.util.UUID uuid = sp.getUUID();
 

@@ -10,8 +10,15 @@ import javax.annotation.Nonnull;
 @SuppressWarnings("null")
 public class CookingPotMenu extends AbstractContainerMenu {
 
+    private final java.util.function.Predicate<Player> stationAvailable;
+
     public CookingPotMenu(int containerId, Inventory playerInventory) {
+        this(containerId, playerInventory, player -> true);
+    }
+
+    public CookingPotMenu(int containerId, Inventory playerInventory, java.util.function.Predicate<Player> stationAvailable) {
         super(ModMenuTypes.COOKING_POT.get(), containerId);
+        this.stationAvailable = stationAvailable;
         
         // 我们给上方留出足够的高度用于绘制漂亮的UI，比如140像素
         // 原版箱子的物品栏Y坐标通常是开始于自定义界面的下方。
@@ -36,7 +43,7 @@ public class CookingPotMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(@Nonnull Player player) {
-        return true;
+        return stationAvailable.test(player);
     }
 
     @Override

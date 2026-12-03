@@ -1,0 +1,17 @@
+{
+  "event_id": "sandy:npc_activities",
+  "activities": {
+    "wave": {
+      "actors": ["sandy"],
+      "asset": "sandy",
+      "bind_asset_name": false,
+      "aliases": ["sandy_wave"],
+      "enter_clip": "animation.sandy.wave_enter",
+      "play_clip": "animation.sandy.wave_loop",
+      "exit_clip": "animation.sandy.wave_exit",
+      "transition": "clips",
+      "enter_ticks": 8,
+      "exit_ticks": 8
+    }
+  }
+}

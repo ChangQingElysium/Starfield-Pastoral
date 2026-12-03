@@ -59,6 +59,7 @@ import com.stardew.craft.client.render.MuseumExhibitStandBlockEntityRenderer;
 import com.stardew.craft.client.render.TableDisplayBlockEntityRenderer;
 import com.stardew.craft.client.render.OfficeStoolBlockEntityRenderer;
 import com.stardew.craft.client.render.StardewHatLayer;
+import com.stardew.craft.client.render.TrimmedShortsLayer;
 import com.stardew.craft.menu.ModMenuTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -90,11 +91,26 @@ public final class ModClientSetup {
 
 	@SuppressWarnings("null")
 	@SubscribeEvent
-	public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    public static void onDishDecorations(net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent event) {
+        var star = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/item/quality/gold_star.png");
+        for (var dish : com.stardew.craft.item.ModItems.COOKING_DISHES.values()) {
+            event.register(dish.get(), (graphics, font, stack, x, y) -> {
+                if (com.stardew.craft.item.quality.QualityHelper.getQuality(stack) != com.stardew.craft.item.quality.QualityHelper.GOLD) return false;
+                graphics.blit(star, x, y, 16, 16, 0F, 0F, 48, 48, 48, 48);
+                return true;
+            });
+        }
+    }
+
+    @SuppressWarnings("null")
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.FRIDGE.get(), com.stardew.craft.client.render.FridgeBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.JOJA_BILLBOARD.get(), com.stardew.craft.client.render.JojaBillboardBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.ICE_CREAM_STAND.get(), com.stardew.craft.client.render.IceCreamStandBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.BOOKSELLER_DECOR.get(), com.stardew.craft.client.render.BooksellerDecorBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.EMILY_PERCH.get(), context ->
+                new com.stardew.craft.client.cutscene.EmilyRescuedParrot.FarmhouseRenderer());
 		event.registerBlockEntityRenderer(ModBlockEntities.SEBASTIAN_COMPUTER.get(), com.stardew.craft.client.render.SebastianComputerBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.BLACKSMITH_VENTILATOR.get(), com.stardew.craft.client.render.BlacksmithVentilatorBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.PLAZA_DISPLAY.get(), com.stardew.craft.client.render.PlazaDisplayBlockEntityRenderer::new);
@@ -132,13 +148,20 @@ public final class ModClientSetup {
 		event.registerEntityRenderer(ModEntities.PIG.get(), CoopAnimalGeoRenderer::new);
 		event.registerEntityRenderer(ModEntities.STARDEW_NPC.get(), context ->
 				new NpcRenderer(context));
-		event.registerEntityRenderer(ModEntities.EVENT_ACTOR.get(),
+		event.registerEntityRenderer(ModEntities.CONCERT_ACTOR.get(),
+                com.stardew.craft.client.renderer.entity.EventActorGeoRenderer::new);
+		event.registerEntityRenderer(ModEntities.OLD_MARINER.get(), com.stardew.craft.client.renderer.entity.EventActorGeoRenderer::new);
+		event.registerEntityRenderer(ModEntities.WALNUT_ROOM_QI.get(),
+                com.stardew.craft.client.renderer.entity.EventActorGeoRenderer::new);
+        event.registerEntityRenderer(ModEntities.EVENT_ACTOR.get(),
 				com.stardew.craft.client.renderer.entity.EventActorGeoRenderer::new);
 		event.registerEntityRenderer(ModEntities.EVENT_PLAYER_ACTOR.get(),
 				com.stardew.craft.client.renderer.entity.EventPlayerActorRenderer::new);
 		event.registerEntityRenderer(ModEntities.JUNIMO.get(), JunimoGeoRenderer::new);
 		event.registerEntityRenderer(ModEntities.BOOKSELLER.get(),
 				com.stardew.craft.client.renderer.entity.BooksellerGeoRenderer::new);
+		event.registerEntityRenderer(ModEntities.DESERT_TRADER_CAMEL.get(), context ->
+				new com.stardew.craft.client.model.nativebb.BlockbenchEntityRenderer<>(context, new com.stardew.craft.client.model.entity.DesertTraderCamelModel()));
 		event.registerEntityRenderer(ModEntities.CAMEL_MERCHANT.get(),
 				com.stardew.craft.client.renderer.entity.CamelMerchantGeoRenderer::new);
 		event.registerEntityRenderer(ModEntities.TRAVELING_CART.get(),
@@ -179,6 +202,7 @@ public final class ModClientSetup {
 		event.registerBlockEntityRenderer(ModBlockEntities.WORM_BIN.get(), WormBinBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.MUSHROOM_BOX.get(), com.stardew.craft.client.render.MushroomBoxBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.AUTO_PETTER.get(), AutoPetterBlockEntityRenderer::new);
+		event.registerBlockEntityRenderer(ModBlockEntities.ISLAND_HOPPER.get(), com.stardew.craft.client.render.IslandHopperRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.WOODEN_CHEST.get(), WoodenChestBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.STORAGE_CHEST.get(), com.stardew.craft.client.render.StorageChestBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.MINE_CHEST.get(), com.stardew.craft.client.render.MineChestBlockEntityRenderer::new);
@@ -191,10 +215,15 @@ public final class ModClientSetup {
 		event.registerBlockEntityRenderer(ModBlockEntities.ANIMAL_PRODUCE_SPOT.get(), AnimalProduceSpotBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.LUCKY_PURPLE_SHORTS.get(), LuckyPurpleShortsBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.LARGE_FIREPLACE.get(), LargeFireplaceBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.YARN_CABINET.get(), com.stardew.craft.client.render.YarnCabinetRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_BULLETIN_BOARD.get(), com.stardew.craft.client.render.CommunityBulletinBoardRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_FIREPLACE.get(), com.stardew.craft.client.render.CommunityFireplaceRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.JUNIMO_HUT_DECOR.get(), com.stardew.craft.client.render.JunimoHutDecorBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.WIZARD_BUILDING.get(), com.stardew.craft.client.render.WizardBuildingBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FLOWER_DANCE_DECOR.get(), com.stardew.craft.client.render.FlowerDanceDecorBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SPIRIT_EVE_EFFECT.get(), com.stardew.craft.client.render.SpiritEveEffectRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.LUAU_FESTIVAL_DECOR.get(), LuauFestivalDecorBlockEntityRenderer::new);
+		event.registerBlockEntityRenderer(ModBlockEntities.FAIR_WHEEL.get(), context -> new com.stardew.craft.client.render.FairWheelPointerRenderer());
 		event.registerBlockEntityRenderer(ModBlockEntities.FAIR_STRENGTH_TESTER.get(), FairStrengthTesterBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FRUIT_TREE.get(), FruitTreeBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.BOOKSHELF_GEO.get(), BookshelfGeoBlockEntityRenderer::new);
@@ -202,7 +231,14 @@ public final class ModClientSetup {
 		event.registerBlockEntityRenderer(ModBlockEntities.BUSH.get(), BushBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_NET.get(), FishNetBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_POND_BUCKET.get(), FishPondBucketBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_CENTER_CLOCK.get(), com.stardew.craft.client.render.CommunityCenterClockRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.GRANDFATHER_CLOCK.get(), com.stardew.craft.client.render.GrandfatherClockBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.JOJA_ENTRY.get(), com.stardew.craft.client.render.JojaEntryRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.JOJA_SHELF.get(), com.stardew.craft.client.render.JojaShelfRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.JOJA_SIGN.get(), com.stardew.craft.client.render.JojaSignRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.VAULT_SAFE.get(), com.stardew.craft.client.render.VaultSafeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_BOILER.get(), com.stardew.craft.client.render.CommunityBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_FISH_TANK.get(), com.stardew.craft.client.aquarium.CommunityFishTankRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.LARGE_FISH_TANK.get(), com.stardew.craft.client.aquarium.AquariumRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_MARKET_CRATE.get(), com.stardew.craft.client.render.FishMarketCrateBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.PLACED_FISH.get(), com.stardew.craft.client.render.PlacedFishBlockEntityRenderer::new);
@@ -226,12 +262,20 @@ public final class ModClientSetup {
 		event.register(ModMenuTypes.ANIMAL_QUERY.get(), AnimalQueryScreen::new);
 		event.register(ModMenuTypes.TREASURE_CHEST.get(), com.stardew.craft.client.fishing.TreasureChestScreen::new);
 		event.register(ModMenuTypes.COOKING_POT.get(), com.stardew.craft.client.gui.CookingPotScreen::new);
+		event.register(ModMenuTypes.DYE_POTS.get(), com.stardew.craft.client.gui.DyePotsScreen::new);
+		event.register(ModMenuTypes.CLOTHING_DYE.get(), com.stardew.craft.client.gui.ClothingDyeScreen::new);
+		event.register(ModMenuTypes.TAILORING.get(), com.stardew.craft.client.gui.TailoringScreen::new);
 		event.register(ModMenuTypes.MINI_FORGE.get(), com.stardew.craft.client.gui.MiniForgeScreen::new);
+		event.register(ModMenuTypes.ENRICHER.get(), WoodenChestScreen::new);
 		event.register(ModMenuTypes.WOODEN_CHEST.get(), WoodenChestScreen::new);
 		event.register(ModMenuTypes.WOODEN_STORAGE.get(), WoodenChestScreen::new);
         event.register(ModMenuTypes.BIG_CHEST.get(), WoodenChestScreen::new);
         event.register(ModMenuTypes.BIG_STONE_CHEST.get(), WoodenChestScreen::new);
         event.register(ModMenuTypes.JUNIMO_CHEST.get(), WoodenChestScreen::new);
+        event.register(ModMenuTypes.COMMUNITY_AQUARIUM.get(), com.stardew.craft.client.gui.AquariumScreen::new);
+
+        event.register(ModMenuTypes.AQUATIC_SANCTUARY.get(), com.stardew.craft.client.gui.AquariumScreen::new);
+        event.register(ModMenuTypes.DELUXE_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 		event.register(ModMenuTypes.AQUARIUM.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 		event.register(ModMenuTypes.STONE_CHEST.get(), StoneChestScreen::new);
 		event.register(ModMenuTypes.STONE_CHEST_RECOVERY.get(), StoneChestScreen::new);
@@ -240,7 +284,16 @@ public final class ModClientSetup {
 		event.register(ModMenuTypes.SPECIAL_ORDER_DROPBOX.get(), com.stardew.craft.client.gui.specialorder.SpecialOrderDropBoxScreen::new);
 		event.register(ModMenuTypes.FAIR_GRANGE_DISPLAY.get(), com.stardew.craft.client.gui.festival.FairGrangeDisplayScreen::new);
 		event.register(ModMenuTypes.BUNDLE.get(), com.stardew.craft.communitycenter.client.BundleScreen::new);
-		event.register(ModMenuTypes.BUNDLE_REWARD.get(), com.stardew.craft.communitycenter.client.BundleRewardScreen::new);
+		event.register(ModMenuTypes.YARN_CABINET.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
+        event.register(ModMenuTypes.VAULT_SAFE.get(), net.minecraft.client.gui.screens.inventory.ContainerScreen::new);
+        event.register(ModMenuTypes.BUNDLE_REWARD.get(), com.stardew.craft.communitycenter.client.BundleRewardScreen::new);
+        event.register(ModMenuTypes.MISSED_BUNDLE_REWARDS.get(), com.stardew.craft.communitycenter.client.BundleRewardScreen::new);
+        event.register(ModMenuTypes.SQUID_FEST_REWARDS.get(),
+            com.stardew.craft.client.gingerisland.ParcelOverflowScreen<com.stardew.craft.festival.squid.SquidFestRewards>::new);
+        event.register(ModMenuTypes.SPIRIT_EVE_REWARD.get(),
+            com.stardew.craft.client.gingerisland.ParcelOverflowScreen<com.stardew.craft.menu.SpiritEveRewardMenu>::new);
+        event.register(ModMenuTypes.PARCEL_OVERFLOW.get(),
+            com.stardew.craft.client.gingerisland.ParcelOverflowScreen<com.stardew.craft.gingerisland.ParcelOverflowMenu>::new);
         event.register(ModMenuTypes.GIL_REWARD.get(), com.stardew.craft.client.gui.GilRewardScreen::new);
 	}
 
@@ -255,7 +308,7 @@ public final class ModClientSetup {
 		for (net.minecraft.client.resources.PlayerSkin.Model skin : event.getSkins()) {
 			net.minecraft.client.renderer.entity.EntityRenderer<? extends net.minecraft.world.entity.player.Player> renderer = event.getSkin(skin);
 			addFreezeLayer(renderer);
-			addHatLayer(renderer);
+			addCosmeticLayers(renderer, skin == net.minecraft.client.resources.PlayerSkin.Model.SLIM);
 		}
 	}
 
@@ -267,9 +320,12 @@ public final class ModClientSetup {
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void addHatLayer(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer) {
+	private static void addCosmeticLayers(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer, boolean slim) {
 		if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
 			playerRenderer.addLayer(new StardewHatLayer(playerRenderer));
+			playerRenderer.addLayer(new TrimmedShortsLayer(playerRenderer));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnPantsLayer(playerRenderer));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnShirtLayer(playerRenderer, slim));
 		}
 	}
 }

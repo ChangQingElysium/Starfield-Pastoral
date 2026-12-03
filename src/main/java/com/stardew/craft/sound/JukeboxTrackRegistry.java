@@ -4,6 +4,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +25,23 @@ public final class JukeboxTrackRegistry {
 
     private static final Map<String, Track> TRACKS = new LinkedHashMap<>();
     private static final List<Track> ORDERED = new ArrayList<>();
+
+    private static final Map<String, String> EVENT_CUES = Map.ofEntries(
+            Map.entry("MUSIC_AEROBICS", "aerobics"),
+            Map.entry("MUSIC_SPACE_MUSIC", "spacemusic"),
+            Map.entry("MUSIC_TINY_MUSIC_BOX", "tinymusicbox"),
+            Map.entry("MUSIC_ABIGAIL_FLUTE", "abigailflute"),
+            Map.entry("MUSIC_ABIGAIL_FLUTE_DUET", "abigailfluteduet"),
+            Map.entry("MUSIC_ECHOS", "echos"),
+            Map.entry("MUSIC_GUS_VIOLIN", "gusviolin"),
+            Map.entry("MUSIC_KINDADUMBAUTUMN", "kindadumbautumn"),
+            Map.entry("MUSIC_EMILY_DREAM", "emilydream"),
+            Map.entry("MUSIC_EMILY_DANCE", "emilydance"),
+            Map.entry("MUSIC_EMILY_THEME", "emilytheme"),
+            Map.entry("MUSIC_JAUNTY", "jaunty"),
+            Map.entry("MUSIC_BOX_SONG", "musicboxsong"));
+
+    private static final List<String> ALWAYS_AVAILABLE;
 
     static {
         // 季节户外音乐
@@ -54,12 +72,45 @@ public final class JukeboxTrackRegistry {
         // 环境
         add("rain",             "stardewcraft.jukebox.rain",             ModSounds.MUSIC_RAIN);
         add("ocean_ambience",   "stardewcraft.jukebox.ocean_ambience",   ModSounds.MUSIC_OCEAN_AMBIENCE);
+        ALWAYS_AVAILABLE = List.copyOf(TRACKS.keySet());
+        add("aerobics", "stardewcraft.jukebox.aerobics", ModSounds.MUSIC_AEROBICS);
+        add("spacemusic", "stardewcraft.jukebox.spacemusic", ModSounds.MUSIC_SPACE_MUSIC);
+        add("tinymusicbox", "stardewcraft.jukebox.tinymusicbox", ModSounds.MUSIC_TINY_MUSIC_BOX);
+        add("abigailflute", "stardewcraft.jukebox.abigailflute", ModSounds.MUSIC_ABIGAIL_FLUTE);
+        add("abigailfluteduet", "stardewcraft.jukebox.abigailfluteduet", ModSounds.MUSIC_ABIGAIL_FLUTE_DUET);
+        add("echos", "stardewcraft.jukebox.echos", ModSounds.MUSIC_ECHOS);
+        add("gusviolin", "stardewcraft.jukebox.gusviolin", ModSounds.MUSIC_GUS_VIOLIN);
+        add("kindadumbautumn", "stardewcraft.jukebox.kindadumbautumn", ModSounds.MUSIC_KINDADUMBAUTUMN);
+        add("emilydream", "stardewcraft.jukebox.emilydream", ModSounds.MUSIC_EMILY_DREAM);
+        add("emilydance", "stardewcraft.jukebox.emilydance", ModSounds.MUSIC_EMILY_DANCE);
+        add("emilytheme", "stardewcraft.jukebox.emilytheme", ModSounds.MUSIC_EMILY_THEME);
+        add("jaunty", "stardewcraft.jukebox.jaunty", ModSounds.MUSIC_JAUNTY);
+        add("musicboxsong", "stardewcraft.jukebox.musicboxsong", ModSounds.MUSIC_BOX_SONG);
+        for (var song : SamMusic.values()) add(song.cue, "stardewcraft.jukebox." + song.cue, song.sound);
     }
 
     private static void add(String id, String translationKey, DeferredHolder<SoundEvent, SoundEvent> sound) {
         Track track = new Track(id, translationKey, sound);
         TRACKS.put(id, track);
         ORDERED.add(track);
+    }
+
+    public static boolean recordsCutsceneTrack(String track) {
+        return (track != null && EVENT_CUES.containsKey(track)) || SamMusic.isPerformanceCommand(track);
+    }
+
+    public static String cutsceneCue(String track, Collection<String> answers) {
+        String cue = track == null ? null : EVENT_CUES.get(track);
+        if (cue != null) return cue;
+        return SamMusic.forCommand(track, answers).cue;
+    }
+
+    public static List<String> availableIds(java.util.Set<String> songsHeard) {
+        var ids = new ArrayList<>(ALWAYS_AVAILABLE);
+        for (String cue : songsHeard) {
+            if (TRACKS.containsKey(cue) && !ALWAYS_AVAILABLE.contains(cue)) ids.add(cue);
+        }
+        return List.copyOf(ids);
     }
 
     /** 获取有序曲目列表（不含 turn_off / random）。 */

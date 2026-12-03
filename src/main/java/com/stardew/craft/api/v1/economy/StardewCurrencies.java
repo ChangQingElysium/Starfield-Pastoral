@@ -15,6 +15,8 @@ public final class StardewCurrencies {
             ResourceLocation.fromNamespaceAndPath("stardewcraft", "fair_star_tokens");
     public static final ResourceLocation QI_COINS =
             ResourceLocation.fromNamespaceAndPath("stardewcraft", "qi_coins");
+    public static final ResourceLocation QI_GEMS =
+            ResourceLocation.fromNamespaceAndPath("stardewcraft", "qi_gems");
 
     private StardewCurrencies() {
     }

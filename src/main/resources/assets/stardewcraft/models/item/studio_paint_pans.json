@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "minecraft:block/terracotta"
+  },
+  "children": {
+    "left": {
+      "parent": "stardewcraft:block/farmhouse/leah_paints_0"
+    },
+    "right": {
+      "parent": "stardewcraft:block/farmhouse/leah_paints_1",
+      "transform": {
+        "translation": [
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        55,
+        35,
+        0
+      ],
+      "translation": [
+        -3,
+        2,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  128,
+  128
+ ],
+ "textures": {
+  "0": "stardewcraft:block/cinema/poster_case/case",
+  "particle": "stardewcraft:block/cinema/poster_case/enamel"
+ },
+ "elements": [
+  {
+   "name": "Folded case",
+   "from": [
+    7,
+    0,
+    14
+   ],
+   "to": [
+    24,
+    23,
+    16
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0.0,
+      0.0,
+      0.25,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      0.375,
+      0.0,
+      2.5,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      2.625,
+      0.0,
+      2.875,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      3.0,
+      0.0,
+      5.125,
+      0.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      5.25,
+      0.0,
+      7.375,
+      0.25
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "Left return",
+   "from": [
+    7,
+    0,
+    12
+   ],
+   "to": [
+    9,
+    23,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      7.5,
+      0.0,
+      7.75,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      7.875,
+      0.0,
+      8.125,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      8.25,
+      0.0,
+      8.5,
+      2.875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      8.625,
+      0.0,
+      8.875,
+      0.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      9.0,
+      0.0,
+      9.25,
+      0.25
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "Lower sill",
+   "from": [
+    9,
+    0,
+    12
+   ],
+   "to": [
+    22,
+    2,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.75,
+      3.0,
+      3.375,
+      3.25
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      3.5,
+      3.0,
+      5.125,
+      3.25
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      5.25,
+      3.0,
+      6.875,
+      3.25
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

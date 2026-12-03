@@ -47,6 +47,10 @@ public final class EventData {
     public List<EventPrecondition> preconditions() { return preconditions; }
     public List<JsonObject> rawCommands() { return rawCommands; }
 
+    public EventData withCommands(List<JsonObject> commands) {
+        return new EventData(id, legacyIds, skippable, trigger, preconditions, List.copyOf(commands));
+    }
+
     public static EventData fromJson(JsonObject root) {
         String id = root.get("id").getAsString();
         List<String> legacyIds = new ArrayList<>();
@@ -77,5 +81,17 @@ public final class EventData {
         }
 
         return new EventData(id, legacyIds, skippable, trigger, preconditions, rawCommands);
+    }
+
+    /** Original event forks evaluated against the viewer's mail at entry. */
+    public static boolean matchesMailBranch(com.google.gson.JsonObject command,
+                                            java.util.function.Predicate<String> received) {
+        if (command.has("if_mail") && !received.test(command.get("if_mail").getAsString())) return false;
+        if (command.has("unless_mail")) {
+            for (var flag : command.getAsJsonArray("unless_mail")) {
+                if (received.test(flag.getAsString())) return false;
+            }
+        }
+        return true;
     }
 }

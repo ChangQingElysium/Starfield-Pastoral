@@ -150,7 +150,27 @@ public final class WildTrees {
 			false
 	);
 
-	public static final List<Def> ALL = List.of(OAK, MAPLE, PINE, MAHOGANY, MYSTIC_TREE);
+	public static final Def MUSHROOM = new Def("mushroom_tree",
+            ModBlocks.MUSHROOM_TREE_SAPLING, ModBlocks.MUSHROOM_TREE_SAPLING,
+            ModBlocks.MUSHROOM_TREE_ROOT, ModBlocks.MUSHROOM_TREE_STEM,
+            ModBlocks.MUSHROOM_TREE_CROWN, ModBlocks.MUSHROOM_TREE_STEM,
+            .2f, 1f, .15f, 0f, 0f, false);
+
+    public static final Def GREEN_10 = new Def("green_rain_tree_10",
+            () -> ModBlocks.GREEN_RAIN_TREE_10_SAPLING0.get(), () -> ModBlocks.GREEN_RAIN_TREE_10_SAPLING1.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_10_ROOT.get(), () -> ModBlocks.GREEN_RAIN_TREE_10_LOG.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_10_CROWN.get(), () -> ModBlocks.GREEN_RAIN_TREE_10_CROWN.get(), .2f, 1f, .15f, .05f, .05f, false);
+    public static final Def GREEN_11 = new Def("green_rain_tree_11",
+            () -> ModBlocks.GREEN_RAIN_TREE_11_SAPLING0.get(), () -> ModBlocks.GREEN_RAIN_TREE_11_SAPLING1.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_11_ROOT.get(), () -> ModBlocks.GREEN_RAIN_TREE_11_LOG.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_11_CROWN.get(), () -> ModBlocks.GREEN_RAIN_TREE_11_CROWN.get(), .2f, 1f, .15f, .05f, .05f, false);
+    public static final Def GREEN_12 = new Def("green_rain_tree_12",
+            () -> ModBlocks.GREEN_RAIN_TREE_12_SAPLING0.get(), () -> ModBlocks.GREEN_RAIN_TREE_12_SAPLING1.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_12_ROOT.get(), () -> ModBlocks.GREEN_RAIN_TREE_12_CROWN.get(),
+            () -> ModBlocks.GREEN_RAIN_TREE_12_CROWN.get(), () -> ModBlocks.GREEN_RAIN_TREE_12_CROWN.get(), .2f, 1f, .15f, .05f, .05f, false);
+
+    public static final List<Def> TIMBER_TREES = List.of(OAK, MAPLE, PINE, MAHOGANY, MYSTIC_TREE);
+    public static final List<Def> ALL = List.of(OAK, MAPLE, PINE, MAHOGANY, MYSTIC_TREE, MUSHROOM, GREEN_10, GREEN_11, GREEN_12);
 
 	public static Def findByAnyPart(BlockState state) {
 		for (Def def : ALL) {
@@ -205,7 +225,13 @@ public final class WildTrees {
 		BlockState state = level.getBlockState(supportPos);
 		Def def = findByModernLog(state);
 		if (def == null) def = findByModernRoot(state);
-		return def != null && findTapperTreeRoot(level, supportPos) != null ? def : null;
+		if (def == null || def == GREEN_10 || def == GREEN_11) return null;
+		BlockPos root = findTapperTreeRoot(level, supportPos);
+		if (root == null) return null;
+		if (def == GREEN_12 && (supportPos.getY() > root.getY() + 1
+				|| Math.abs(supportPos.getX() - root.getX()) + Math.abs(supportPos.getZ() - root.getZ()) > 1
+				|| supportPos.getY() != root.getY() && supportPos.getZ() > root.getZ())) return null;
+		return def;
 	}
 
 	public static BlockPos findTapperTreeRoot(LevelReader level, BlockPos supportPos) {

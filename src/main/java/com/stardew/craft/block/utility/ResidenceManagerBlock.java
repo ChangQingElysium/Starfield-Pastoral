@@ -15,7 +15,7 @@ import net.minecraft.world.phys.BlockHitResult;
 
 /** Runtime-only housing manager; old enclosure/relocation menus cannot alter these buildings. */
 public class ResidenceManagerBlock extends BuildingManagerModelBlock {
-    protected ResidenceManagerBlock(Properties properties,String model){super(properties,model);}
+    public ResidenceManagerBlock(Properties properties,String model){super(properties,model);}
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit){
         if(player instanceof ServerPlayer server && !BuildingManagerInteraction.open(server,pos)) BuildingPlacementService.message(server,"work_stale");
         return InteractionResult.sidedSuccess(level.isClientSide);

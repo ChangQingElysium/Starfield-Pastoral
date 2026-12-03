@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -18,7 +19,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Fireplace clicks toggle; altar torches are controlled by the banana offering event. */
+/** Furniture clicks toggle; scene torches expose setLit for their completion events. */
 public final class IslandFlameBlock extends MapDecorStaticBlock {
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
     private final boolean playerToggle;
@@ -36,10 +37,24 @@ public final class IslandFlameBlock extends MapDecorStaticBlock {
         builder.add(LIT);
     }
 
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = super.getStateForPlacement(context);
+        if (state == null) return null;
+        for (BlockPos cell : placementPositions(context.getClickedPos(), state.getValue(FACING))) {
+            if (!context.getLevel().getFluidState(cell).isEmpty()) return null;
+        }
+        return state;
+    }
+
     public void setLit(Level level, BlockPos main, boolean lit) {
+        if (level.isClientSide) return;
         var state = level.getBlockState(main);
         if (!state.is(this) || state.getValue(PART) != Part.MAIN) return;
         var facing = state.getValue(FACING);
+        // A scene callback must wait for its already-owned cells, never load chunks.
+        for (var offset : occupiedOffsets(facing)) {
+            if (!level.hasChunkAt(main.offset(offset.dx(), offset.dy(), offset.dz()))) return;
+        }
         for (var offset : occupiedOffsets(facing)) {
             var target = main.offset(offset.dx(), offset.dy(), offset.dz());
             var other = level.getBlockState(target);

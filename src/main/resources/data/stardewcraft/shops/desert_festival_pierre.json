@@ -4,6 +4,16 @@
   "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
   "entries": [
     {
+      "item": "stardewcraft:pierre_sign",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 50
+    },
+    {
+      "item": "stardewcraft:calico_egg",
+      "stock": 200,
+      "price": 150
+    },
+    {
       "item": "stardewcraft:squid",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",

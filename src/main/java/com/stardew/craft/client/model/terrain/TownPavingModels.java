@@ -183,7 +183,7 @@ public final class TownPavingModels {
 
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return data.derive().with(SEASON, TerrainSeasonTextures.currentTextureSet())
+            return data.derive().with(SEASON, TerrainSeasonTextures.at(level,pos))
                     .with(RED_TRANSITION, transitions == null ? 46 : TownPavingConnections.redTransitionRow(level, pos))
                     .with(POSITION, TownPavingConnections.phase(pos) * 47
                             + TownPavingConnections.row(pale ? com.stardew.craft.block.terrain.PalePavingConnections.mask(level, pos)
@@ -236,7 +236,7 @@ public final class TownPavingModels {
 
         @Override
         public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData data) {
-            return data.derive().with(SEASON, TerrainSeasonTextures.currentTextureSet())
+            return data.derive().with(SEASON, TerrainSeasonTextures.at(level,pos))
                     .with(PALE_MASK, PalePavingConnections.mask(level, pos)).build();
         }
 

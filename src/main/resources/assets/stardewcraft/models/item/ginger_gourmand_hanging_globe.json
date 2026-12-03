@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:ginger_island_variant": 0.0
+      },
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    {
+      "predicate": {
+        "stardewcraft:ginger_island_variant": 1.0
+      },
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small"
+    }
+  ]
+}

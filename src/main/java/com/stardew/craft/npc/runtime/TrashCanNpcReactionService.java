@@ -107,7 +107,7 @@ public final class TrashCanNpcReactionService {
     private static int changeFriendship(ServerPlayer player, ServerLevel level, String npcId, int delta) {
         NpcFriendshipDataManager friendship = NpcFriendshipDataManager.get(level);
         NpcFriendshipDataManager.FriendshipState state = friendship.getOrCreate(player.getUUID(), npcId);
-        state.addPoints(delta, NpcInteractionService.getMaxFriendshipPointsFor(npcId));
+        state.addPoints(delta, NpcInteractionService.getMaxFriendshipPointsFor(npcId, state));
         friendship.setDirty();
 
         int points = Math.max(0, state.points());
@@ -118,7 +118,8 @@ public final class TrashCanNpcReactionService {
             Math.max(0, Math.min(14, points / 250)),
             Math.max(0, Math.min(2, state.giftsThisWeek())),
             state.lastGiftDayKey() == dayKey,
-            state.lastTalkDayKey() == dayKey
+            state.lastTalkDayKey() == dayKey, state.isDating(), state.weddingDay(), state.isMarried(),
+                friendship.socialRelationship(player.getUUID(), npcId, state)
         ));
         return points;
     }

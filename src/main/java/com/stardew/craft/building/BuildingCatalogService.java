@@ -28,9 +28,19 @@ public final class BuildingCatalogService {
             ServerPlayer player,
             ResourceLocation builder
     ) {
+        return open(player, builder, false);
+    }
+
+    public static boolean openPhonePrices(ServerPlayer player) {
+        return open(player, com.stardew.craft.api.v1.building.StardewBuildingBuilders.ROBIN, true);
+    }
+
+    private static boolean open(ServerPlayer player, ResourceLocation builder, boolean phone) {
         List<StardewBuildingBlueprint> available =
                 BuildingBlueprintRegistry.availableFor(player, builder);
-        if (available.isEmpty()) {
+        var finishes = !phone && builder.equals(com.stardew.craft.api.v1.building.StardewBuildingBuilders.ROBIN)
+                ? com.stardew.craft.building.runtime.CabinAppearance.choices(player) : java.util.List.<com.stardew.craft.building.runtime.CabinAppearance>of();
+        if (available.isEmpty() && finishes.isEmpty()) {
             return false;
         }
         long revision = BuildingBlueprintRegistry.revision();
@@ -46,14 +56,21 @@ public final class BuildingCatalogService {
                     ids.add(blueprint.id());
                     return CarpenterBlueprint.from(blueprint);
                 })
-                .toList();
-        SESSIONS.put(player.getUUID(), new Session(
+                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        for (var finish : finishes) {
+            ids.add(finish.id());
+            clientBlueprints.add(finish.preview(player));
+        }
+        if (phone) SESSIONS.remove(player.getUUID());
+        else SESSIONS.put(player.getUUID(), new Session(
                 builder,
                 revision,
                 Set.copyOf(ids),
                 player.serverLevel().getGameTime() + SESSION_TICKS));
         if (!ids.isEmpty()) {
-            for (var family : ids) if (com.stardew.craft.building.runtime.PrefabDefinitions.available(family))
+            // The catalog uses sprites. A held cabin blueprint requests its own full 3D preview on aim.
+            for (var family : ids) if (!com.stardew.craft.building.runtime.UtilityBuildings.authoredCabin(family)
+                    && com.stardew.craft.building.runtime.PrefabDefinitions.available(family))
                 com.stardew.craft.building.runtime.BuildingPreviewService.sendTemplate(player, family, 1);
         }
         PacketDistributor.sendToPlayer(player,
@@ -62,7 +79,7 @@ public final class BuildingCatalogService {
                         PlayerStardewDataAPI.getMoney(player),
                         clientBlueprints,
                         revision,
-                        robinBusy));
+                        robinBusy, phone));
         return true;
     }
 

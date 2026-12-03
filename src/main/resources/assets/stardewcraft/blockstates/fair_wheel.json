@@ -1,31 +1,31 @@
 {
   "variants": {
     "facing=north,part=main": {
-      "model": "stardewcraft:decor/festival/fair_wheel"
+      "model": "stardewcraft:decor/festival/fair_wheel_body"
     },
     "facing=north,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/luau_festival_extension_empty"
+      "model": "stardewcraft:decor/festival/fair_wheel_extension"
     },
     "facing=east,part=main": {
-      "model": "stardewcraft:decor/festival/fair_wheel",
+      "model": "stardewcraft:decor/festival/fair_wheel_body",
       "y": 90
     },
     "facing=east,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/luau_festival_extension_empty"
+      "model": "stardewcraft:decor/festival/fair_wheel_extension"
     },
     "facing=south,part=main": {
-      "model": "stardewcraft:decor/festival/fair_wheel",
+      "model": "stardewcraft:decor/festival/fair_wheel_body",
       "y": 180
     },
     "facing=south,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/luau_festival_extension_empty"
+      "model": "stardewcraft:decor/festival/fair_wheel_extension"
     },
     "facing=west,part=main": {
-      "model": "stardewcraft:decor/festival/fair_wheel",
+      "model": "stardewcraft:decor/festival/fair_wheel_body",
       "y": 270
     },
     "facing=west,part=extension": {
-      "model": "stardewcraft:block/decor/extensions/luau_festival_extension_empty"
+      "model": "stardewcraft:decor/festival/fair_wheel_extension"
     }
   }
 }

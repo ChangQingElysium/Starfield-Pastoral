@@ -35,14 +35,17 @@ public final class ChestControlGameTests {
                     "Client and server disagree about the menu or slot count");
             for (int index = 0; index < 36; index++) {
                 var slot = menu.slots.get(index);
-                helper.assertTrue(slot.x == 8 + (index % 12) * 18 && slot.y == 18 + (index / 12) * 18,
-                        "Chest slots do not form a 12 by 3 grid");
+                var grid = com.stardew.craft.menu.ChestMenuLayout.NORMAL.geometry();
+                helper.assertTrue(slot.x == grid.gridX() + (index % 12) * 16 && slot.y == grid.cellY(index / 12),
+                        "Chest slots do not form the original contiguous 12 by 3 tile grid");
                 helper.assertTrue(slot.x == client.slots.get(index).x && slot.y == client.slots.get(index).y,
                         "Client hit targets differ from server slots");
             }
             for (int index = 0; index < 36; index++) {
                 var slot = menu.slots.get(36 + index);
-                helper.assertTrue(slot.x == 35 + (index % 9) * 18, "Player inventory is not centered at nine columns");
+                var grid = com.stardew.craft.menu.ChestMenuLayout.NORMAL.geometry();
+                helper.assertTrue(slot.x == grid.inventoryCellX(index < 27 ? index % 9 : index - 27)
+                        && grid.inventoryCellX(0) * 2 + 9 * 16 == grid.width(), "Player inventory is not centered at nine columns");
                 helper.assertTrue(slot.getContainerSlot() == (index < 27 ? index + 9 : index - 27),
                         "Player inventory index was changed by the chest column count");
             }
@@ -169,7 +172,8 @@ public final class ChestControlGameTests {
                 h.assertTrue(server.slots.get(i).x == client.slots.get(i).x && server.slots.get(i).y == client.slots.get(i).y,
                         "Variant client slot is misplaced");
             }
-            h.assertTrue(variant.layout.columns() == (variant.dyeable ? 12 : 9), "Incorrect chest columns");
+            h.assertTrue(variant.layout.columns() == (variant.capacity == 70 ? 14 : variant.capacity == 9 ? 3 : 12),
+                    "Chest columns differ from the original ItemGrabMenu capacity rule");
             chest.setItem(variant.capacity - 1, new ItemStack(Items.DIAMOND, 11));
             server.quickMoveStack(player, variant.capacity - 1);
             h.assertTrue(chest.isEmpty() && player.getInventory().countItem(Items.DIAMOND) == 11, "Final slot cannot be withdrawn");

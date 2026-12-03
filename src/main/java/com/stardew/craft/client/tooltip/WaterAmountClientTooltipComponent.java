@@ -63,9 +63,9 @@ public final class WaterAmountClientTooltipComponent implements ClientTooltipCom
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
 
-        // 左侧 label（白色）
+        // Label in drawHoverText ink on the paper box.
         int textBaselineY = y + BAR_HEIGHT / 2 - 4;
-        graphics.drawString(font, LABEL, x, textBaselineY, 0xFFFFFF, false);
+        com.stardew.craft.client.gui.common.sdv.SdvHoverText.text(graphics, font, LABEL.getVisualOrderText(), x, textBaselineY, 1);
 
         // 背景槽
         graphics.blit(BAR_TEXTURE, barX, y, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);

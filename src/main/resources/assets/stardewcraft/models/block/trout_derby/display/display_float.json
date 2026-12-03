@@ -1,0 +1,321 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "float": "stardewcraft:entity/fishing_native/bobbers/0",
+    "particle": "minecraft:block/red_terracotta"
+  },
+  "elements": [
+    {
+      "name": "rod_bobber_top",
+      "from": [
+        5.1,
+        11.549999999999999,
+        5.1
+      ],
+      "to": [
+        10.9,
+        13.875,
+        10.9
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            5.0,
+            6.125,
+            5.09375
+          ],
+          "texture": "#float"
+        },
+        "east": {
+          "uv": [
+            6.75,
+            5.0,
+            6.875,
+            5.09375
+          ],
+          "texture": "#float"
+        },
+        "south": {
+          "uv": [
+            6.25,
+            5.0,
+            6.375,
+            5.09375
+          ],
+          "texture": "#float"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            5.0,
+            6.625,
+            5.09375
+          ],
+          "texture": "#float"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            5.0,
+            7.125,
+            5.125
+          ],
+          "texture": "#float"
+        },
+        "down": {
+          "uv": [
+            7.25,
+            5.0,
+            7.375,
+            5.125
+          ],
+          "texture": "#float"
+        }
+      }
+    },
+    {
+      "name": "rod_bobber_cream",
+      "from": [
+        2.2,
+        6.9,
+        2.2
+      ],
+      "to": [
+        13.8,
+        11.549999999999999,
+        13.8
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            5.0,
+            7.75,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "east": {
+          "uv": [
+            8.625,
+            5.0,
+            8.875,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "south": {
+          "uv": [
+            7.875,
+            5.0,
+            8.125,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            5.0,
+            8.5,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            5.0,
+            9.25,
+            5.25
+          ],
+          "texture": "#float"
+        },
+        "down": {
+          "uv": [
+            9.375,
+            5.0,
+            9.625,
+            5.25
+          ],
+          "texture": "#float"
+        }
+      }
+    },
+    {
+      "name": "rod_bobber_red",
+      "from": [
+        2.2,
+        2.25,
+        2.2
+      ],
+      "to": [
+        13.8,
+        6.9,
+        13.8
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.75,
+            5.0,
+            10.0,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "east": {
+          "uv": [
+            10.875,
+            5.0,
+            11.125,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "south": {
+          "uv": [
+            10.125,
+            5.0,
+            10.375,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            5.0,
+            10.75,
+            5.1875
+          ],
+          "texture": "#float"
+        },
+        "up": {
+          "uv": [
+            11.25,
+            5.0,
+            11.5,
+            5.25
+          ],
+          "texture": "#float"
+        },
+        "down": {
+          "uv": [
+            11.625,
+            5.0,
+            11.875,
+            5.25
+          ],
+          "texture": "#float"
+        }
+      }
+    },
+    {
+      "name": "rod_bobber_base",
+      "from": [
+        5.1,
+        0.7,
+        5.1
+      ],
+      "to": [
+        10.9,
+        2.25,
+        10.9
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          8,
+          7,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            5.0,
+            12.125,
+            5.0625
+          ],
+          "texture": "#float"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            5.0,
+            12.875,
+            5.0625
+          ],
+          "texture": "#float"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            5.0,
+            12.375,
+            5.0625
+          ],
+          "texture": "#float"
+        },
+        "west": {
+          "uv": [
+            12.5,
+            5.0,
+            12.625,
+            5.0625
+          ],
+          "texture": "#float"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            5.0,
+            13.125,
+            5.125
+          ],
+          "texture": "#float"
+        },
+        "down": {
+          "uv": [
+            13.25,
+            5.0,
+            13.375,
+            5.125
+          ],
+          "texture": "#float"
+        }
+      }
+    }
+  ]
+}

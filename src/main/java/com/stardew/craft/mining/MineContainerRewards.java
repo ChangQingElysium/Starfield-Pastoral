@@ -26,8 +26,9 @@ public final class MineContainerRewards {
         int x = pos.getX(), z = pos.getZ();
         boolean mine = level.dimension() == ModMiningDimensions.STARDEW_MINING;
         if (mine && floor > 0) {
-            var layout = OrdinaryMineLayout.load(level, floor);
-            var origin = layout.origin(floor);
+            var address = MineFloorAddress.at(pos).onFloor(floor);
+            var layout = OrdinaryMineLayout.load(level, address);
+            var origin = layout.origin(address);
             x -= origin.getX() + layout.tileX;
             z -= origin.getZ() + layout.tileZ;
         }
@@ -52,9 +53,9 @@ public final class MineContainerRewards {
         }
         // Festival eggs and trinkets precede the deterministic auxiliary rolls in the source.
         onNonempty.run();
-        // The absent Qi bean quest is inactive. Its leading probability draw still occurs
-        // in the source even when the quest is inactive; preserve subsequent table rolls.
-        random.nextDouble();
+        if (random.nextDouble() <= .05 && player!=null
+                && com.stardew.craft.player.PlayerStardewDataAPI.isSpecialOrderRuleActive(player,"DROP_QI_BEANS"))
+            drops.add(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player,random.nextInt(1,3)));
         if (data != null && data.hasMailFlag("sawQiPlane") && random.nextDouble()
                 < BookPowerEffects.applyMysteryBoxChance(data, .0081 + luck / 15.0)) {
             drops.add(new ItemStack(data.hasMastery(SkillType.FORAGING)

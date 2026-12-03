@@ -29,14 +29,14 @@ public final class RobinConstructionRenderer extends EntityRenderer<RobinConstru
     }
 
     @Override public ResourceLocation getTextureLocation(RobinConstructionEntity entity) {
-        var asset = NativeNpcAssets.robinConstruction();
+        var asset = NativeNpcAssets.robinConstruction(entity);
         return asset == null ? ResourceLocation.withDefaultNamespace("textures/misc/white.png")
                 : ResourceLocation.parse(asset.texture());
     }
 
     @Override public void render(RobinConstructionEntity entity, float yaw, float partialTick,
                                  PoseStack stack, MultiBufferSource buffers, int light) {
-        var asset = NativeNpcAssets.robinConstruction();
+        var asset = NativeNpcAssets.robinConstruction(entity);
         if (asset == null) return;
         if (model != asset) { model = asset; pose = new NativeNpcPose(asset); }
         pose.reset();

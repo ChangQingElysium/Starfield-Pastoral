@@ -1,0 +1,189 @@
+{
+  "id": "haley_darkroom",
+  "legacy_ids": ["15"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "haleyhouse",
+    "area_min": [-11, 23, 16],
+    "area_max": [14, 29, 42],
+    "on_entry": true
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "haley_darkroom"},
+    {"type": "friendship", "npc": "haley", "min": 2500},
+    {
+      "type": "npc_present",
+      "npc": "haley",
+      "area_min": [-11, 23, 16],
+      "area_max": [14, 29, 42]
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": -6.5, "y": 24, "z": 27.42, "facing": 180, "relative": false},
+    {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "x": -9.5, "y": 24, "z": 17.5, "facing": 0, "relative": false},
+    {"cmd": "haley_darkroom", "phase": "bedroom"},
+    {"cmd": "camera", "x": -4.62, "y": 24.58, "z": 26.0, "yaw": 132.4, "pitch": 18.25, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_HOSPITAL_AMBIENT"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "emote", "actor": "fake_player", "emote": "question"},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -6.5, "y": 24, "z": 22.56, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -7.5, "y": 24, "z": 22.56, "relative": false},
+    {"cmd": "simultaneous", "commands": [{"cmd": "move_actor", "actor": "fake_player", "x": -7.5, "y": 24, "z": 21.35, "relative": false}, {"cmd": "camera", "x": -4.74, "y": 24.2, "z": 24.34, "yaw": 138.85, "pitch": 8.05, "ticks": 13, "relative": false}]},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "haley_darkroom", "phase": "knock"},
+    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.invite"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+    {"cmd": "warp", "actor": "fake_player", "x": -7.5, "y": 24, "z": 19.5},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "haley_darkroom", "phase": "room"},
+    {"cmd": "camera", "x": -5.4, "y": 24.66, "z": 16.5, "yaw": 63.0, "pitch": 19.16, "ticks": 0, "relative": false},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+    {"cmd": "jump", "actor": "haley", "strength": 0.28},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.arrival"},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -7.5, "y": 24, "z": 18.5, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -8.5, "y": 24, "z": 18.5, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -8.5, "y": 24, "z": 17.5, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 90},
+    {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.welcome"},
+    {"cmd": "camera", "x": -7.52, "y": 24.3, "z": 19.24, "yaw": 168.98, "pitch": 4.08, "ticks": 13, "relative": false},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 90},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -9.0, "y": 23.9, "z": 18.84, "yaw": 180.0, "pitch": 14.24, "ticks": 14, "relative": false},
+    {
+      "cmd": "question",
+      "npc_id": "haley",
+      "text": "event.haley_darkroom.opinion",
+      "choices": [
+        {
+          "text": "event.haley_darkroom.opinion_1",
+          "commands": [
+            {"cmd": "add_friendship", "npc": "haley", "points": 10},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_darkroom1"}
+          ]
+        },
+        {
+          "text": "event.haley_darkroom.opinion_2",
+          "commands": [
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_darkroom2"}
+          ]
+        },
+        {
+          "text": "event.haley_darkroom.opinion_3",
+          "commands": [
+            {"cmd": "add_friendship", "npc": "haley", "points": -50},
+            {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_darkroom3"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "face_actor", "actor": "haley", "yaw": 180},
+    {"cmd": "emote", "actor": "haley", "emote": "pause"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.hesitate"},
+    {"cmd": "face_actor", "actor": "haley", "yaw": 180},
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.haley_darkroom.decorate",
+          "commands": [
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.decorate_first"},
+            {"cmd": "face_actor", "actor": "haley", "yaw": -90},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.decorate_second"},
+            {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+            {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+            {"cmd": "haley_darkroom", "phase": "disappointed"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "queue_npc_dialogue", "npc": "haley", "text": "event.haley_darkroom.decorate_followup"}
+          ]
+        },
+        {
+          "text": "event.haley_darkroom.leave",
+          "commands": [
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.leave_first"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "simultaneous", "commands": [{"cmd": "move_actor", "actor": "fake_player", "x": -8.5, "y": 24, "z": 18.5, "relative": false}, {"cmd": "camera", "x": -5.75, "y": 24.53, "z": 16.38, "yaw": 50.31, "pitch": 19.71, "ticks": 10, "relative": false}]},
+            {"cmd": "face_actor", "actor": "haley", "yaw": 0},
+            {"cmd": "move_actor", "actor": "fake_player", "x": -7.5, "y": 24, "z": 18.5, "relative": false},
+            {"cmd": "move_actor", "actor": "fake_player", "x": -7.5, "y": 24, "z": 19.5, "relative": false},
+            {"cmd": "play_sound", "sound": "stardewcraft:door_close"},
+            {"cmd": "remove_actor", "actor": "fake_player"},
+            {"cmd": "camera", "x": -8.98, "y": 23.98, "z": 18.82, "yaw": 159.25, "pitch": 14.31, "ticks": 12, "relative": false},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "haley_darkroom", "phase": "disappointed"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.leave_second"},
+            {"cmd": "queue_npc_dialogue", "npc": "haley", "text": "event.haley_darkroom.leave_followup"}
+          ]
+        },
+        {
+          "text": "event.haley_darkroom.kiss",
+          "commands": [
+            {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+            {"cmd": "music", "track": "MUSIC_BOX_SONG"},
+            {"cmd": "pause", "ticks": 30},
+            {"cmd": "emote", "actor": "haley", "emote": "exclamation"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "simultaneous", "commands": [{"cmd": "camera", "x": -8.84, "y": 23.96, "z": 18.84, "yaw": 172.29, "pitch": 8.48, "ticks": 16, "relative": false}, {"cmd": "animate", "actor": "fake_player", "anim": "lean_in"}, {"cmd": "haley_darkroom", "phase": "first_kiss"}, {"cmd": "actor_transfer", "actor": "fake_player", "x": -8.75, "y": 24, "z": 17.59, "ticks": 9}]},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "actor_transfer", "actor": "haley", "x": -9.34, "y": 24, "z": 17.48, "ticks": 10},
+            {"cmd": "pause", "ticks": 14},
+            {"cmd": "play_sound", "sound": "stardewcraft:dwop"},
+            {"cmd": "emote", "actor": "haley", "emote": "heart"},
+            {"cmd": "pause", "ticks": 60},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.after_kiss"},
+            {"cmd": "pause", "ticks": 40},
+            {"cmd": "speak", "npc_id": "haley", "text": "event.haley_darkroom.wait"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "haley", "yaw": 180}, {"cmd": "animate", "actor": "fake_player", "anim": "settle_back"}, {"cmd": "actor_transfer", "actor": "fake_player", "x": -8.52, "y": 24, "z": 17.59, "ticks": 9}]},
+            {"cmd": "face_actor", "actor": "fake_player", "yaw": 90},
+            {"cmd": "pause", "ticks": 12},
+            {"cmd": "haley_darkroom", "phase": "switch"},
+            {"cmd": "pause", "ticks": 6},
+            {"cmd": "play_sound", "sound": "stardewcraft:openbox"},
+            {"cmd": "haley_darkroom", "phase": "light_off"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "simultaneous", "commands": [{"cmd": "haley_darkroom", "phase": "second_kiss"}, {"cmd": "animate", "actor": "fake_player", "anim": "lean_in"}, {"cmd": "actor_transfer", "actor": "fake_player", "x": -8.75, "y": 24, "z": 17.59, "ticks": 9}]},
+            {"cmd": "pause", "ticks": 9},
+            {"cmd": "pause", "ticks": 80},
+            {"cmd": "queue_npc_dialogue", "npc": "haley", "text": "event.haley_darkroom.kiss_followup"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "fade", "mode": "out", "ticks": 16},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

@@ -2,6 +2,42 @@
   "legacy_id": "IslandTrade",
   "entries": [
     {
+      "item": "stardewcraft:warp_totem_farm",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 5
+    },
+    {
+      "item": "stardewcraft:taro_tuber",
+      "trade_item": "stardewcraft:bone_fragment",
+      "trade_item_count": 2
+    },
+    {
+      "item": "stardewcraft:pineapple_seeds",
+      "trade_item": "stardewcraft:magma_cap",
+      "trade_item_count": 1
+    },
+    {
+      "item": "stardewcraft:golden_coconut",
+      "trade_item": "stardewcraft:coconut",
+      "trade_item_count": 10
+    },
+    {
+      "item": "stardewcraft:ginger_tropical_tv",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 30
+    },
+    {
+      "item": "stardewcraft:ginger_jungle_torch",
+      "trade_item": "stardewcraft:cinder_shard",
+      "trade_item_count": 5
+    },
+    {
+      "item": "stardewcraft:ginger_tropical_chair",
+      "trade_item": "stardewcraft:lionfish",
+      "trade_item_count": 1,
+      "day_of_month_parity": 2
+    },
+    {
       "item": "stardewcraft:banana_sapling",
       "trade_item": "stardewcraft:dragon_tooth",
       "trade_item_count": 5
@@ -10,6 +46,85 @@
       "item": "stardewcraft:mango_sapling",
       "trade_item": "stardewcraft:mussel",
       "trade_item_count": 75
+    },
+    {
+      "item": "stardewcraft:luau_skirt",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 50
+    },
+    {
+      "item": "stardewcraft:small_cap",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 30,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:bluebird_mask",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 30,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:deluxe_cowboy_hat",
+      "trade_item": "stardewcraft:taro_root",
+      "trade_item_count": 30,
+      "day_of_week": 4
+    },
+    {
+      "item": "stardewcraft:wild_double_bed",
+      "trade_item": "stardewcraft:cinder_shard",
+      "trade_item_count": 100
+    },
+    {
+      "item": "stardewcraft:tropical_single_bed",
+      "trade_item": "stardewcraft:ginger",
+      "trade_item_count": 20
+    },
+    {
+      "item": "stardewcraft:ginger_tropical_bed",
+      "trade_item": "stardewcraft:banana",
+      "trade_item_count": 5,
+      "day_of_week": 6
+    },
+    {
+      "item": "stardewcraft:ginger_palm_wall_ornament_left",
+      "trade_item": "stardewcraft:pineapple",
+      "trade_item_count": 1,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:ginger_volcano_photo",
+      "trade_item": "stardewcraft:mango",
+      "trade_item_count": 5,
+      "day_of_week": 3
+    },
+    {
+      "item": "stardewcraft:ginger_oceanic_rug",
+      "trade_item": "stardewcraft:blue_discus",
+      "trade_item_count": 3,
+      "day_of_week": 5
+    },
+    {
+      "item": "stardewcraft:mahogany_seed",
+      "trade_item": "stardewcraft:stingray",
+      "trade_item_count": 1
+    },
+    {
+      "item": "recipe:stardewcraft:banana_pudding",
+      "trade_item": "stardewcraft:bone_fragment",
+      "trade_item_count": 30,
+      "stock": 1
+    },
+    {
+      "item": "recipe:stardewcraft:deluxe_retaining_soil",
+      "trade_item": "stardewcraft:cinder_shard",
+      "trade_item_count": 50,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:galaxy_soul",
+      "trade_item": "stardewcraft:radioactive_bar",
+      "trade_item_count": 10
     }
   ],
   "accepted_sell_types": []

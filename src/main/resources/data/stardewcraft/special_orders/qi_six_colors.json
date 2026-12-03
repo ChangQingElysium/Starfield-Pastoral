@@ -1,0 +1,23 @@
+{
+  "legacy_id": "QiChallenge12",
+  "requester": "qi",
+  "qi_challenge": true,
+  "duration": "two_weeks",
+  "repeatable": true,
+  "required_tags": [
+    "!dropbox_QiChallengeBox"
+  ],
+  "title": "ginger.qi.donation.colors_title",
+  "text": "ginger.qi.donation.colors_description",
+  "objectives": [
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.red", "accepted_tags": "color_red/color_dark_red", "drop_box": "QiChallengeBox", "minimum_capacity": 36},
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.orange", "accepted_tags": "color_orange/color_copper/color_dark_orange", "drop_box": "QiChallengeBox"},
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.yellow", "accepted_tags": "color_yellow/color_dark_yellow/color_gold", "drop_box": "QiChallengeBox"},
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.green", "accepted_tags": "color_green/color_dark_green/color_lime/color_yellow_green/color_jade", "drop_box": "QiChallengeBox"},
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.blue", "accepted_tags": "color_blue/color_dark_blue/color_dark_cyan/color_light_cyan/color_cyan/color_aquamarine", "drop_box": "QiChallengeBox"},
+    {"type": "donate", "required_count": 100, "text": "ginger.qi.donation.purple", "accepted_tags": "color_purple/color_dark_purple/color_dark_pink/color_pale_violet_red/color_poppyseed/color_iridium", "drop_box": "QiChallengeBox"}
+  ],
+  "rewards": [
+    { "type": "gems", "amount": 35 }
+  ]
+}

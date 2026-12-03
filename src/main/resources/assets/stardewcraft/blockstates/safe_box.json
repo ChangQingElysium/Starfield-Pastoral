@@ -1,31 +1,7 @@
 {
   "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:block/decor/common/safe_box"
-    },
-    "part=main,facing=east": {
-      "model": "stardewcraft:block/decor/common/safe_box",
-      "y": 90
-    },
-    "part=main,facing=south": {
-      "model": "stardewcraft:block/decor/common/safe_box",
-      "y": 180
-    },
-    "part=main,facing=west": {
-      "model": "stardewcraft:block/decor/common/safe_box",
-      "y": 270
-    },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/safe_box_extension_empty"
-    },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/safe_box_extension_empty"
-    },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/safe_box_extension_empty"
-    },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/safe_box_extension_empty"
+    "": {
+      "model": "stardewcraft:block/communitycenter/vault_safe_particles"
     }
   }
 }

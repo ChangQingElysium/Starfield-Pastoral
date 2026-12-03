@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/redwood/oak_particle"
+  },
+  "elements": []
+}

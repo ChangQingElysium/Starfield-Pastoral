@@ -84,6 +84,16 @@
       "item": "recipe:stardewcraft:triple_shot_espresso",
       "price": 5000,
       "stock": 1
+    },
+    {
+      "item": "random:saloon_dish"
+    },
+    {
+      "item": "stardewcraft:crab_cakes",
+      "price": 550,
+      "available_when": [
+        { "type": "stardewcraft:conversation_topic", "data": "willyCrabs" }
+      ]
     }
   ],
   "accepted_sell_types": []

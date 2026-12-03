@@ -1,7 +1,6 @@
 package com.stardew.craft.cutscene.data;
 
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -31,7 +30,7 @@ import java.util.Set;
 /** Atomic, versioned registry for datapack cutscene definitions. */
 public final class EventRegistry {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Gson GSON = new Gson();
     private static final AtomicDefinitionStore<EventData> STORE = new AtomicDefinitionStore<>();
 
     private static volatile Catalog catalog = Catalog.empty();
@@ -209,7 +208,9 @@ public final class EventRegistry {
             ResourceLocation definitionId = definitionId(data.id());
             ResourceLocation source = sourceByDefinition.get(definitionId);
             for (String legacyId : data.legacyIds()) {
-                if (legacyId == null || legacyId.isBlank() || definitionId(legacyId) == null) {
+                // Original event keys such as prizeTicketIntro are case-sensitive save keys.
+                // Only canonical definitions are used as Minecraft resource locations.
+                if (definitionId(legacyId) == null && (legacyId == null || !legacyId.matches("[A-Za-z][A-Za-z0-9_]*"))) {
                     diagnostics.add(DefinitionDiagnostic.error(
                             source, definitionId, "Invalid legacy cutscene ID: " + legacyId));
                     continue;

@@ -1,5 +1,14 @@
 {
   "npc_id": "dwarf",
+  "interactions": {
+    "Mon": {"count": 2},
+    "Tue": {"count": 3},
+    "firstVisit_Caldera": {"count": 2},
+    "Wed_6": {"count": 2},
+    "Thu_4": {"count": 2},
+    "Thu": {"count": 2},
+    "Fri_2": {"count": 2}
+  },
   "entries": {
     "default": "stardewcraft.npc.dwarf.default",
     "Mon": "stardewcraft.npc.dwarf.mon",

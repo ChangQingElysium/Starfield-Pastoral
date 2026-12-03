@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:item/joja_entry_spring",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:joja_entry_season": 2
+      },
+      "model": "stardewcraft:item/joja_entry_fall"
+    },
+    {
+      "predicate": {
+        "stardewcraft:joja_entry_season": 3
+      },
+      "model": "stardewcraft:item/joja_entry_winter"
+    }
+  ]
+}

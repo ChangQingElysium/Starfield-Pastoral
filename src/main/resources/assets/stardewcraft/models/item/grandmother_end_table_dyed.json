@@ -1,0 +1,16 @@
+{
+  "parent": "stardewcraft:block/decor/penny/grandmother_end_table_dyed",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/grandmother_end_table_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/grandmother_end_table_frame",
+        "layer1": "stardewcraft:item/grandmother_end_table_cloth"
+      }
+    }
+  }
+}

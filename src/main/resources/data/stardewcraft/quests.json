@@ -1,4 +1,5 @@
 {
+  "134": "Basic/stardewcraft.quest.134.title/stardewcraft.quest.134.description/stardewcraft.quest.134.objective///0//false/",
   "1": "Basic/stardewcraft.quest.1.title/stardewcraft.quest.1.description/stardewcraft.quest.1.objective///0//false/",
   "2": "Basic/stardewcraft.quest.2.title/stardewcraft.quest.2.description/stardewcraft.quest.2.objective/null/-1/0/-1/false",
   "3": "Basic/stardewcraft.quest.3.title/stardewcraft.quest.3.description/stardewcraft.quest.3.objective/null/-1/0/-1/false",
@@ -31,7 +32,7 @@
   "31": "Basic/stardewcraft.quest.31.title/stardewcraft.quest.31.description/stardewcraft.quest.31.objective/-1//0//true/",
   "100": "LostItem/stardewcraft.quest.100.title/stardewcraft.quest.100.description/stardewcraft.quest.100.objective/robin stardewcraft:lost_axe/-1/250/-1/true/stardewcraft.quest.100.target_message",
   "101": "ItemDelivery/stardewcraft.quest.101.title/stardewcraft.quest.101.description/stardewcraft.quest.101.objective/jodi stardewcraft:cauliflower/-1/350/-1/true/stardewcraft.quest.101.target_message",
-  "102": "ItemDelivery/stardewcraft.quest.102.title/stardewcraft.quest.102.description/stardewcraft.quest.102.objective/lewis stardewcraft:lucky_purple_shorts 1//750//true/stardewcraft.quest.102.target_message",
+  "102": "LostItem/stardewcraft.quest.102.title/stardewcraft.quest.102.description/stardewcraft.quest.102.objective/lewis stardewcraft:lucky_purple_shorts 1//750//true/stardewcraft.quest.102.target_message",
   "103": "ItemDelivery/stardewcraft.quest.103.title/stardewcraft.quest.103.description/stardewcraft.quest.103.objective/pam stardewcraft:pale_ale/-1/350/-1/true/stardewcraft.quest.103.target_message",
   "104": "ItemDelivery/stardewcraft.quest.104.title/stardewcraft.quest.104.description/stardewcraft.quest.104.objective/demetrius stardewcraft:melon/-1/550/-1/true/stardewcraft.quest.104.target_message",
   "105": "ItemDelivery/stardewcraft.quest.105.title/stardewcraft.quest.105.description/stardewcraft.quest.105.objective/george stardewcraft:hot_pepper/-1/200/-1/true/stardewcraft.quest.105.target_message",
@@ -55,6 +56,9 @@
   "123": "ItemDelivery/stardewcraft.quest.123.title/stardewcraft.quest.123.description/stardewcraft.quest.123.objective/wizard stardewcraft:iridium_bar/-1/5000/-1/true/stardewcraft.quest.123.target_message",
   "124": "ItemDelivery/stardewcraft.quest.124.title/stardewcraft.quest.124.description/stardewcraft.quest.124.objective/willy stardewcraft:lingcod/-1/550/-1/true/stardewcraft.quest.124.target_message",
   "125": "ItemDelivery/stardewcraft.quest.125.title/stardewcraft.quest.125.description/stardewcraft.quest.125.objective/gus stardewcraft:coconut/-1/600/-1/true/stardewcraft.quest.125.target_message",
+  "126": "ItemDelivery/stardewcraft.quest.126.title/stardewcraft.quest.126.description/stardewcraft.quest.126.objective/emily stardewcraft:fiber 200/-1/0/-1/false/stardewcraft.quest.126.target_message",
+  "127": "Basic/stardewcraft.quest.127.title/stardewcraft.quest.127.description/stardewcraft.quest.127.objective/-1//0//true/",
   "128": "SecretLostItem/.../.../.../abigail stardewcraft:ornate_necklace 100 129/-1/0/-1/false/stardewcraft.quest.128.target_message",
-  "129": "SecretLostItem/.../.../.../caroline stardewcraft:ornate_necklace 50 128/-1/0/-1/false/stardewcraft.quest.129.target_message"
+  "129": "SecretLostItem/.../.../.../caroline stardewcraft:ornate_necklace 50 128/-1/0/-1/false/stardewcraft.quest.129.target_message",
+  "130": "Basic/stardewcraft.quest.130.title/stardewcraft.quest.130.description/stardewcraft.quest.130.objective/-1/-1/0/-1/false"
 }

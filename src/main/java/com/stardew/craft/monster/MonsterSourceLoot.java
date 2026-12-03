@@ -46,6 +46,10 @@ public final class MonsterSourceLoot {
         return items;
     }
     public static ItemStack item(String sourceId, int count) {
+        if (sourceId.startsWith("(H)")) {
+            var hat = com.stardew.craft.item.cosmetic.StardewCosmeticItem.byQualifiedId(sourceId);
+            return hat == null || count <= 0 ? ItemStack.EMPTY : new ItemStack(hat, count);
+        }
         return FishPondQualifiedItemService.createItemStack(sourceId.contains(":") || sourceId.startsWith("(") ? sourceId : "(O)" + sourceId, count);
     }
     public static List<ItemStack> materialize(List<String> ids, RandomSource random) {

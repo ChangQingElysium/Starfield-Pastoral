@@ -1,0 +1,784 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "piece": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_0_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_0_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_0_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_0_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_1_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_1_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_1_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_1_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_2_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_2_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_2_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_2_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/extension"
+      }
+    },
+    {
+      "when": {
+        "piece": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_4_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_4_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_4_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_4_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_5_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_5_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_5_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_5_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_glass"
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "6",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_6_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "7",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_7_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "7",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_7_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "7",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_7_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "7",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_7_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_glass"
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "8",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_8_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "9",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_9_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "9",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_9_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "9",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_9_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "9",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_9_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "10",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_10_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "10",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_10_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "10",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_10_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "10",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_10_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "11",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_11_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "11",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_11_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "11",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_11_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "11",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_11_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "12",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_12_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "12",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_12_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "12",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_12_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "12",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_12_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "13",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_13_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "13",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_13_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "13",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_13_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "13",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_13_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "14",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_14_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "14",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_14_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "14",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_14_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "14",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_14_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "15",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_15_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "15",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_15_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "15",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_15_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "15",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_15_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "16",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_16_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "16",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_16_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "16",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_16_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "16",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_16_joinery",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "piece": "17",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_17_joinery"
+      }
+    },
+    {
+      "when": {
+        "piece": "17",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_17_joinery",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "piece": "17",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_17_joinery",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "piece": "17",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cinema/ticket_window/cell_17_joinery",
+        "y": 270
+      }
+    }
+  ]
+}

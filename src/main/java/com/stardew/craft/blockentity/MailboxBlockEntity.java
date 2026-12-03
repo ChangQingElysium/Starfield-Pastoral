@@ -98,7 +98,7 @@ public class MailboxBlockEntity extends BlockEntity {
         tickCounter = 0;
 
         boolean newHasMail = false;
-        if (ownerUUID != null) {
+        if (ownerUUID != null && !getBlockState().getValue(MailboxBlock.SHARED_ISLAND)) {
             PlayerStardewData data = PlayerDataManager.get().getOrCreateData(ownerUUID);
             newHasMail = data.hasMailInMailbox();
         }

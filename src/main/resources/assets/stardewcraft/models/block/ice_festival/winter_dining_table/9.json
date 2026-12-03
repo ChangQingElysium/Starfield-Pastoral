@@ -1,0 +1,215 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/ice_festival/winter_dining_table",
+    "particle": "stardewcraft:block/ice_festival/winter_dining_table_particle"
+  },
+  "elements": [
+    {
+      "name": "整幅桌面",
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#art",
+          "uv": [
+            11.125,
+            0.0,
+            12.125,
+            0.125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.0625,
+            0.0,
+            6.0625,
+            0.125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            1.1875,
+            5.0,
+            2.1875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.0625,
+            0.1875,
+            10.0625,
+            1.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "后长垂边",
+      "from": [
+        0,
+        3,
+        15
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            2.25,
+            11.25,
+            2.9375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            3.0,
+            5.0,
+            3.6875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            15.3125,
+            2.25,
+            15.375,
+            2.9375
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.1875,
+            3.0,
+            10.1875,
+            3.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "右短垂边",
+      "from": [
+        15,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        15
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.875,
+            4.9375,
+            3.8125,
+            5.625
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            4.9375,
+            0.9375,
+            5.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.875,
+            4.9375,
+            3.9375,
+            5.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "右后橡木脚",
+      "from": [
+        11,
+        0,
+        11
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.75,
+            4.9375,
+            7.9375,
+            5.8125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.25,
+            4.9375,
+            8.4375,
+            5.8125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            4.9375,
+            8.6875,
+            5.8125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            4.9375,
+            8.1875,
+            5.8125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.75,
+            4.9375,
+            8.9375,
+            5.125
+          ]
+        }
+      }
+    }
+  ]
+}

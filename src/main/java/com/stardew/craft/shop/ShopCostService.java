@@ -1,6 +1,7 @@
 package com.stardew.craft.shop;
 
 import com.stardew.craft.api.v1.economy.StardewCost;
+import com.stardew.craft.api.v1.economy.StardewCurrencies;
 import com.stardew.craft.api.v1.economy.StardewCostEntry;
 import com.stardew.craft.api.v1.economy.StardewCurrencyCost;
 import com.stardew.craft.api.v1.economy.StardewItemCost;
@@ -20,6 +21,13 @@ import java.util.Optional;
 /** Compatibility bridge from legacy shop price fields to extensible composite costs. */
 public final class ShopCostService {
     private ShopCostService() {
+    }
+
+    public static ResourceLocation currencyForShop(String shopId) {
+        if (com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(shopId)) return StardewCurrencies.QI_GEMS;
+        if (com.stardew.craft.casino.CasinoContentService.SHOP_ID.equals(shopId)) return StardewCurrencies.QI_COINS;
+        if (com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_SHOP_ID.equals(shopId)) return StardewCurrencies.FAIR_STAR_TOKENS;
+        return StardewCurrencies.MONEY;
     }
 
     public static Optional<ResolvedCost> resolve(

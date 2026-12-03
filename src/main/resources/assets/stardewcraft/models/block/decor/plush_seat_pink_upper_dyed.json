@@ -1,0 +1,266 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/decor/plush_seat_pink",
+    "particle": "stardewcraft:block/decor/plush_seat_pink_particle",
+    "fabric": "stardewcraft:block/decor/plush_seat_pink_fabric"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        11
+      ],
+      "to": [
+        15,
+        7,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            1.875,
+            1.75,
+            2.75
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            1.875,
+            1.875,
+            2.375,
+            2.75
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            2.5,
+            1.875,
+            4.25,
+            2.75
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            4.375,
+            1.875,
+            4.875,
+            2.75
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            5.0,
+            1.875,
+            6.75,
+            2.375
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        7,
+        11
+      ],
+      "to": [
+        14,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.875,
+            1.875,
+            8.375,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            8.5,
+            1.875,
+            9.0,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            9.125,
+            1.875,
+            10.625,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            10.75,
+            1.875,
+            11.25,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            11.375,
+            1.875,
+            12.875,
+            2.375
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        11
+      ],
+      "to": [
+        12,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            1.875,
+            14.0,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            14.125,
+            1.875,
+            14.625,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            14.75,
+            1.875,
+            15.75,
+            2.0
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            0.0,
+            4.125,
+            0.5,
+            4.25
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0.625,
+            4.125,
+            1.625,
+            4.625
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        9,
+        11
+      ],
+      "to": [
+        11,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            4.125,
+            2.5,
+            4.25
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            2.625,
+            4.125,
+            3.125,
+            4.25
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            3.25,
+            4.125,
+            4.0,
+            4.25
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            4.125,
+            4.125,
+            4.625,
+            4.25
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            4.75,
+            4.125,
+            5.5,
+            4.625
+          ],
+          "texture": "#fabric",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

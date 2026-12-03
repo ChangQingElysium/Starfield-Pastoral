@@ -16,6 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.uniforms.CommonUniforms", remap = false)
 public abstract class TownDoorIrisCommonUniformsMixin {
+    @Inject(method="addNonDynamicUniforms",at=@At("RETURN"))
+    private static void stardewcraft$caldera(@org.spongepowered.asm.mixin.injection.Coerce Object uniforms,
+            @org.spongepowered.asm.mixin.injection.Coerce Object ids, @org.spongepowered.asm.mixin.injection.Coerce Object pack,
+            @org.spongepowered.asm.mixin.injection.Coerce Object frames,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        com.stardew.craft.client.gingerisland.CalderaMelt.registerIrisUniform(uniforms);
+    }
+
     @Inject(method = "getEyeBrightness", at = @At("HEAD"), cancellable = true, require = 1)
     private static void stardewcraft$destinationLight(CallbackInfoReturnable<Vector2i> cir) {
         if (!TownDoorRenderContext.isRendering()) return;

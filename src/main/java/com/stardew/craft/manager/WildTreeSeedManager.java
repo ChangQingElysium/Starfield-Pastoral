@@ -103,6 +103,10 @@ public class WildTreeSeedManager extends SavedData {
 			if (drop != null) {
 				Block.popResource(level, rootPos, new ItemStack(drop, 1));
 			}
+			if (com.stardew.craft.player.PlayerStardewDataAPI.isSpecialOrderRuleActive(player, "DROP_QI_BEANS")
+					&& level.random.nextBoolean()) {
+				Block.popResource(level, rootPos, com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
+			}
 			entry.hasSeed = false;
 		}
 
@@ -260,6 +264,8 @@ public class WildTreeSeedManager extends SavedData {
 			case "maple" -> ModItems.MAPLE_SEED.get();
 			case "pine" -> ModItems.PINE_CONE.get();
 			case "mahogany" -> ModItems.MAHOGANY_SEED.get();
+			case "mushroom_tree" -> ModItems.MUSHROOM_TREE_SEED.get();
+            case "green_rain_tree_10", "green_rain_tree_11", "green_rain_tree_12" -> ModItems.MOSSY_SEED.get();
 			case "mystic_tree" -> null;
 			default -> null;
 		};

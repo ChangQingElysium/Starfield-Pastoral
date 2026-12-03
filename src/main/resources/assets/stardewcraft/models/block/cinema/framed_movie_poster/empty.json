@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "frame": "stardewcraft:block/cinema/framed_movie_poster/frame",
+    "particle": "stardewcraft:block/cinema/framed_movie_poster/wood"
+  },
+  "elements": []
+}

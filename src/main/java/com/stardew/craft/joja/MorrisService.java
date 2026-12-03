@@ -8,7 +8,8 @@ import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.neoforged.neoforge.network.PacketDistributor;
+import com.stardew.craft.cutscene.server.EventSeenData;
+import com.stardew.craft.npc.runtime.TownCeremonyAwards;
 
 /**
  * Morris（Joja 超市经理）对话与入会流程。
@@ -22,7 +23,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
  *       Yes → signup_confirm (Yes/No)
  *         Yes → 扣 5000g + 次日生效 JOJA_MEMBER → signed_up
  *   已入会：
- *     5 区域全买完（hasCompletedAllJojaAreas）→ no_more_cd
+ *     本人看过仓库庆典且农场尚未订购电影院 → theater_offer
+ *     工程尚未交付 → processing；庆典后无可购工程 → no_more_cd
  *     其他                                → cd_form_offer (Yes/No)
  *       Yes → openMenu(JojaCDMenu)
  *         购买后 close → cd_confirm（由 {@link JojaCDService#handleClose} 触发）
@@ -33,6 +35,7 @@ public final class MorrisService {
     public static final String NODE_JOIN_YES    = "morris_join_yes";
     public static final String NODE_SIGNUP_YES  = "morris_signup_yes";
     public static final String NODE_CD_YES      = "morris_cd_yes";
+    public static final String NODE_THEATER_YES = "morris_theater_yes";
     /** 关闭对话不做任何事；所有 No / Cancel 分支都用这个 sentinel。 */
     public static final String NODE_DISMISS     = "morris_dismiss";
 
@@ -53,6 +56,7 @@ public final class MorrisService {
 
     /** NpcInteractionService.onInteract 的 morris 分支入口。 */
     public static InteractionResult handle(ServerPlayer player, StardewNpcEntity npc) {
+        if (com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return InteractionResult.PASS;
         npc.setYRot(90f);        // 朝 -X（与 default_spawns 一致）
         npc.setYHeadRot(90f);
 
@@ -79,12 +83,17 @@ public final class MorrisService {
         }
 
         // ── 已入会分支 ──
+        boolean sawCeremony = sawWarehouseCeremony(player);
+        if (sawCeremony && !CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.CC_MOVIE_THEATER)) {
+            speak(player, "stardewcraft.npc.morris.theater_offer");
+            return InteractionResult.SUCCESS;
+        }
         // SDV: 有任一 jojaXxx 还在明日待生效队列 → Morris_StillProcessingOrder
         if (hasAnyJojaAreaPending(player)) {
             speak(player, I18N_PROCESSING);
             return InteractionResult.SUCCESS;
         }
-        if (hasAllJojaAreas(player)) {
+        if (sawCeremony) {
             speak(player, I18N_NO_MORE_CD);
             return InteractionResult.SUCCESS;
         }
@@ -94,6 +103,7 @@ public final class MorrisService {
 
     /** NpcInteractionService.handleClientQuestionAnswer 的 morris 分支入口。 */
     public static boolean handleAnswer(ServerPlayer player, String nextDialogueNode) {
+        if (com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return false;
         if (nextDialogueNode == null) return false;
         return switch (nextDialogueNode) {
             case NODE_JOIN_YES -> {
@@ -112,7 +122,8 @@ public final class MorrisService {
                     ObjectDialogueService.show(player, "stardewcraft.uncertainty_statue.not_enough_money");
                     yield true;
                 }
-                com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, CCStoryFlags.JOJA_MEMBER);
+                // SDV JojaMart.cs:47 addMailForTomorrow("JojaMember", noLetter: true, sendToEveryone: true)
+                CCStoryFlags.addFarmFlagForTomorrow(player, CCStoryFlags.JOJA_MEMBER);
                 com.stardew.craft.quest.QuestManager quests = com.stardew.craft.quest.QuestManager.of(player);
                 if (quests != null) {
                     quests.removeQuest("26", player);
@@ -125,6 +136,18 @@ public final class MorrisService {
                 com.stardew.craft.npc.runtime.NpcDialogueTopicService
                         .onJojaDevelopmentFormViewed(player);
                 JojaCDService.openMenu(player);
+                yield true;
+            }
+            case NODE_THEATER_YES -> {
+                if (!CCStoryFlags.isJojaMember(player) || !sawWarehouseCeremony(player)) yield true;
+                if (CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.CC_MOVIE_THEATER)) {
+                    speak(player, I18N_NO_MORE_CD);
+                } else if (PlayerStardewDataAPI.removeMoney(player, JojaConstants.THEATER_PRICE)) {
+                    CCStoryFlags.scheduleMovieTheater(player, true);
+                    speak(player, "stardewcraft.npc.morris.theater_bought");
+                } else {
+                    ObjectDialogueService.show(player, "stardewcraft.npc.morris.theater_insufficient_funds");
+                }
                 yield true;
             }
             case NODE_DISMISS -> true;
@@ -143,16 +166,8 @@ public final class MorrisService {
 
     // ────────────────────────────────────────
 
-    /**
-     * 检查 5 区域是否已经全部完成 —— CC 路径 / Joja 路径都算。
-     * 用 ccXxx 而非 jojaXxx 以确保玩家通过 CC bundle 完成后 Morris 也会说 NoMoreCD，
-     * 而不是继续显示已 greyed-out 的 CD form。
-     */
-    private static boolean hasAllJojaAreas(ServerPlayer p) {
-        for (int i = 0; i < 5; i++) {
-            if (!CCStoryFlags.hasFlag(p, CCStoryFlags.jojaButtonToCcFlag(i))) return false;
-        }
-        return true;
+    private static boolean sawWarehouseCeremony(ServerPlayer player) {
+        return EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), TownCeremonyAwards.JOJA);
     }
 
     private static boolean hasAnyJojaAreaPending(ServerPlayer p) {

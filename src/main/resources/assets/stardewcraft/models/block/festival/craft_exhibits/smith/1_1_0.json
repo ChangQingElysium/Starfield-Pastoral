@@ -1,0 +1,91 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/fair_smith_display",
+  "particle": "minecraft:block/gray_wool"
+ },
+ "elements": [
+  {
+   "name": "斜面台芯",
+   "from": [
+    -15,
+    -3,
+    14
+   ],
+   "to": [
+    31,
+    20,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      3.0625,
+      5.0,
+      5.9375,
+      6.4375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      6.0,
+      5.0,
+      6.125,
+      6.4375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      6.1875,
+      5.0,
+      9.0625,
+      6.4375
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      9.125,
+      5.0,
+      9.25,
+      6.4375
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      9.3125,
+      5.0,
+      12.1875,
+      5.125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      12.25,
+      5.0,
+      15.125,
+      5.125
+     ],
+     "texture": "#0"
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     8,
+     -4,
+     16
+    ]
+   }
+  }
+ ]
+}

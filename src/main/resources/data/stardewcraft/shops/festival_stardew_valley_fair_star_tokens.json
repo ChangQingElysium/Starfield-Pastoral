@@ -2,6 +2,16 @@
   "legacy_id": "Festival_StardewValleyFair_StarTokens",
   "entries": [
     {
+      "item": "stardewcraft:dried_sunflowers",
+      "price": 100,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:fedora",
+      "price": 500,
+      "stock": 1
+    },
+    {
       "item": "stardewcraft:scarecrow_1",
       "price": 800,
       "stock": 1
@@ -17,9 +27,36 @@
       "stock": 1
     },
     {
-      "item": "stardewcraft:carpet_19",
+      "item": "stardewcraft:carpet_13",
       "price": 500,
       "stock": 1
+    },
+    {
+      "item": "stardewcraft:triple_shot_espresso",
+      "price": 400,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:pepper_poppers",
+      "price": 250,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:glowstone_ring",
+      "price": 1000,
+      "stock": 1
+    },
+    {
+      "item": "stardewcraft:hay",
+      "price": 500,
+      "stock": 1,
+      "purchase_stack": 100
+    },
+    {
+      "item": "stardewcraft:mixed_seeds",
+      "price": 1000,
+      "stock": 1,
+      "purchase_stack": 24
     }
   ],
   "accepted_sell_types": []

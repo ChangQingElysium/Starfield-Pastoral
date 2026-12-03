@@ -38,7 +38,14 @@ public final class WildTreeShakeEvents {
 		BlockPos clickedPos = event.getPos();
 		@SuppressWarnings("null")
 		BlockState state = level.getBlockState(clickedPos);
-		WildTrees.Def def = WildTrees.findByAnyPart(state);
+		if (com.stardew.craft.desert.DesertVegetation.shake(player, clickedPos)
+                || com.stardew.craft.gingerisland.IslandCoconutPalms.shake(player, clickedPos)) {
+            player.swing(event.getHand(), true);
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+        WildTrees.Def def = WildTrees.findByAnyPart(state);
 		if (def == null) {
 			return;
 		}
@@ -95,6 +102,8 @@ public final class WildTreeShakeEvents {
 			return false;
 		}
 		ServerLevel level = player.serverLevel();
+		if (com.stardew.craft.desert.DesertVegetation.canShake(player, clickedPos)
+                || com.stardew.craft.gingerisland.IslandCoconutPalms.canShake(player, clickedPos)) return true;
 		WildTrees.Def def = WildTrees.findByAnyPart(
 				level.getBlockState(clickedPos));
 		if (def == null) {

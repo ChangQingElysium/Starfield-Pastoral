@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "source_name": "Hot Head",
+  "family": "metal_head",
+  "health": 250,
+  "damage": 18,
+  "resilience": 8,
+  "miss_chance": 0,
+  "experience": 16,
+  "mine_monster": true,
+  "drops": [
+    {
+      "item": "stardewcraft:solar_essence",
+      "chance": 0.65
+    },
+    {
+      "item": "stardewcraft:bomb_item",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:copper_ore",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:copper_ore",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:iron_ore",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:iron_ore",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:coal",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:pineapple_seeds",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:pineapple_seeds",
+      "chance": 0.1
+    },
+    {
+      "item": "stardewcraft:dwarf_scroll_iii",
+      "chance": 0.005
+    },
+    {
+      "item": "stardewcraft:dwarf_scroll_iv",
+      "chance": 0.001
+    }
+  ]
+}

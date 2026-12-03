@@ -4,6 +4,10 @@
   "owner_dialogue": "stardewcraft.shop.carpenter.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:telephone",
+      "price": 2000
+    },
+    {
       "item": "stardewcraft:wood_normal",
       "price": 10
     },
@@ -29,20 +33,65 @@
     },
     {
       "item": "stardewcraft:bed_1",
-      "price": 100
+      "price": 500
     },
     {
       "item": "stardewcraft:bed_2",
+      "price": 2000,
+      "available_when": [{"type": "stardewcraft:farmhouse_tier", "data": 1}]
+    },
+    {
+      "item": "stardewcraft:child_bed",
+      "price": 2000,
+      "available_when": [{"type": "stardewcraft:farmhouse_tier", "data": 2}]
+    },
+    {
+      "item": "stardewcraft:deluxe_red_double_bed",
       "price": 6000,
-      "mail_flag": "robinDeluxeBed"
+      "available_when": [{"type": "stardewcraft:seen_event", "data": {"id": "special_order_robin_deluxe_bed"}}]
+    },
+    {
+      "item": "stardewcraft:blue_pinstripe_bed",
+      "price": 500,
+      "available_when": [
+        {
+          "type": "stardewcraft:prizes_claimed",
+          "data": 6
+        }
+      ]
+    },
+    {
+      "item": "stardewcraft:blue_pinstripe_double_bed",
+      "price": 500,
+      "available_when": [
+        {
+          "type": "stardewcraft:prizes_claimed",
+          "data": 6
+        },
+        {
+          "type": "stardewcraft:farmhouse_tier",
+          "data": 1
+        }
+      ]
     },
     {
       "item": "stardewcraft:chair_1",
-      "price": 50
+      "price": 350,
+      "day_of_week": 0
     },
     {
       "item": "stardewcraft:oak_table",
-      "price": 100
+      "price": 750,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:tv_1",
+      "price": 700
+    },
+    {
+      "item": "stardewcraft:tv_2",
+      "price": 4500,
+      "available_when": [{"type": "stardewcraft:farmhouse_tier", "data": 1}]
     },
     {
       "item": "stardewcraft:light_1",
@@ -99,8 +148,93 @@
       "price": 250
     },
     {
+      "item": "stardewcraft:oak_dresser",
+      "price": 5000,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:oak_dresser",
+      "price": 5000,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:walnut_bench",
+      "price": 750,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:walnut_bench",
+      "price": 750,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:walnut_bench",
+      "price": 750,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:walnut_table",
+      "price": 750,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:ginger_stove_fireplace",
+      "price": 3000
+    },
+    {
+      "item": "stardewcraft:oak_end_table",
+      "price": 500,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:oak_end_table",
+      "price": 500,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:walnut_chair",
+      "price": 350,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:chair_1",
+      "price": 350,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:dresser_2",
+      "price": 5000,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:oak_table",
+      "price": 750,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:oak_end_table",
+      "price": 500,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:oak_tea_table",
+      "price": 750,
+      "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:oak_tea_table",
+      "price": 750,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:oak_tea_table",
+      "price": 750,
+      "day_of_week": 2
+    },
+    {
       "item": "stardewcraft:furniture_catalogue",
-      "price": 200000
+      "price": 200000,
+      "available_when": [{"type": "stardewcraft:farmhouse_tier", "data": 1}]
     },
     {
       "item": "stardewcraft:paintbrush"

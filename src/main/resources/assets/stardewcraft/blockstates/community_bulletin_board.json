@@ -1,0 +1,85 @@
+{
+  "variants": {
+    "phase=restored,cell=0": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=1": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=2": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=3": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=4": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=5": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=6": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=7": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=restored,cell=8": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=0": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=1": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=2": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=3": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=4": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=5": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=6": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=7": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=ruined,cell=8": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=0": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=1": {
+      "model": "stardewcraft:block/community_center/board_particle_marker"
+    },
+    "phase=task,cell=2": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=3": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=4": {
+      "model": "stardewcraft:block/community_center/board_particle_marker"
+    },
+    "phase=task,cell=5": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=6": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=7": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    },
+    "phase=task,cell=8": {
+      "model": "stardewcraft:block/community_center/board_particle_wood"
+    }
+  }
+}

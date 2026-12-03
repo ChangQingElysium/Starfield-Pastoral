@@ -1,0 +1,274 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "wood": "stardewcraft:block/festival/free_cactus_stall/wood",
+    "letters": "stardewcraft:festival_signs/free_cactus",
+    "particle": "stardewcraft:block/festival/free_cactus_stall/particle"
+  },
+  "elements": [
+    {
+      "name": "立柱1",
+      "from": [
+        10,
+        0,
+        11
+      ],
+      "to": [
+        13,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5625,
+            3.0,
+            3.75,
+            4.0
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            4.0625,
+            3.0,
+            4.25,
+            4.0
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            4.3125,
+            3.0,
+            4.5,
+            4.0
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            3.8125,
+            3.0,
+            4.0,
+            4.0
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "背横档",
+      "from": [
+        0,
+        9,
+        12
+      ],
+      "to": [
+        10,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0625,
+            2.5,
+            5.6875,
+            2.6875
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            7.1875,
+            2.5,
+            7.8125,
+            2.6875
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            6.375,
+            2.5,
+            6.5,
+            2.6875
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            8.6875,
+            2.5,
+            9.3125,
+            2.625
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            10.0,
+            2.5,
+            10.625,
+            2.625
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "牌底边",
+      "from": [
+        0,
+        2,
+        8
+      ],
+      "to": [
+        16,
+        4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.6875,
+            2.5,
+            11.6875,
+            2.625
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            14.0,
+            2.5,
+            15.0,
+            2.625
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            2.5,
+            12.9375,
+            2.625
+          ],
+          "texture": "#wood"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            4.9375,
+            2.0,
+            5.125
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            3.0625,
+            4.9375,
+            4.0625,
+            5.125
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "牌竖框1",
+      "from": [
+        14,
+        4,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.125,
+            5.8125,
+            14.25,
+            6.5625
+          ],
+          "texture": "#wood"
+        },
+        "south": {
+          "uv": [
+            14.5625,
+            5.8125,
+            14.6875,
+            6.5625
+          ],
+          "texture": "#wood"
+        },
+        "west": {
+          "uv": [
+            14.75,
+            5.8125,
+            14.9375,
+            6.5625
+          ],
+          "texture": "#wood"
+        },
+        "east": {
+          "uv": [
+            14.3125,
+            5.8125,
+            14.5,
+            6.5625
+          ],
+          "texture": "#wood"
+        },
+        "down": {
+          "uv": [
+            15.1875,
+            4.9375,
+            15.3125,
+            5.125
+          ],
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "name": "手绘字牌",
+      "from": [
+        0,
+        4,
+        9
+      ],
+      "to": [
+        14,
+        16,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            7.0,
+            7.0,
+            13.0
+          ],
+          "texture": "#letters"
+        },
+        "south": {
+          "uv": [
+            2.6875,
+            7.5,
+            3.5625,
+            8.25
+          ],
+          "texture": "#wood"
+        }
+      }
+    }
+  ]
+}

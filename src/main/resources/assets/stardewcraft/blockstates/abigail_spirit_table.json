@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/farmhouse/abigail_spirit_table",
+      "y": 0
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/farmhouse/abigail_spirit_table",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/farmhouse/abigail_spirit_table",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/farmhouse/abigail_spirit_table",
+      "y": 270
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/farmhouse/spirit_table_extension",
+      "y": 0
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/farmhouse/spirit_table_extension",
+      "y": 90
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/farmhouse/spirit_table_extension",
+      "y": 180
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/farmhouse/spirit_table_extension",
+      "y": 270
+    }
+  }
+}

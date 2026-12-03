@@ -97,8 +97,71 @@ public record OvernightSettlementPayload(
             int newDay,
             int newSeason,
             int newYear,
-            String previousWeather
+            String previousWeather,
+            boolean boatRepair, boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene, String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike
     ) {
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, "");
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, "");
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, "");
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, "");
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene, "");
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene, String greenhouseScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene, greenhouseScene, false);
+        }
+
+        public boolean hasNightScene() { return abandonedStrike || boatRepair || treehouse || goldenParrotBags > 0 || !boulderScene.isEmpty() || !bridgeScene.isEmpty() || !minecartScene.isEmpty() || !busScene.isEmpty() || !greenhouseScene.isEmpty(); }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair, boolean treehouse) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather, boatRepair, treehouse, 0);
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather, boatRepair, false);
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather, false);
+        }
+
         public static final StreamCodec<RegistryFriendlyByteBuf, OvernightContext> STREAM_CODEC = StreamCodec.of(
                 (buffer, value) -> {
                     ByteBufCodecs.VAR_INT.encode(buffer, value.previousDay());
@@ -108,6 +171,15 @@ public record OvernightSettlementPayload(
                     ByteBufCodecs.VAR_INT.encode(buffer, value.newSeason());
                     ByteBufCodecs.VAR_INT.encode(buffer, value.newYear());
                     ByteBufCodecs.STRING_UTF8.encode(buffer, value.previousWeather());
+                    buffer.writeBoolean(value.boatRepair());
+                    buffer.writeBoolean(value.treehouse());
+                    buffer.writeVarInt(value.goldenParrotBags());
+                    buffer.writeUtf(value.boulderScene());
+                    buffer.writeUtf(value.bridgeScene());
+                    buffer.writeUtf(value.minecartScene());
+                    buffer.writeUtf(value.busScene());
+                    buffer.writeUtf(value.greenhouseScene());
+                    buffer.writeBoolean(value.abandonedStrike());
                 },
                 buffer -> new OvernightContext(
                         ByteBufCodecs.VAR_INT.decode(buffer),
@@ -116,11 +188,17 @@ public record OvernightSettlementPayload(
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
-                        ByteBufCodecs.STRING_UTF8.decode(buffer)
+                        ByteBufCodecs.STRING_UTF8.decode(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean()
                 )
         );
 
         public OvernightContext {
+            if (!com.stardew.craft.mining.MountainBoulder.isScene(boulderScene)) boulderScene = "";
+            if (!com.stardew.craft.communitycenter.quarry.QuarryBridge.isScene(bridgeScene)) bridgeScene = "";
+            if (!com.stardew.craft.minecart.MinecartRepair.isScene(minecartScene)) minecartScene = "";
+            if (!com.stardew.craft.desert.DesertBusRepair.isScene(busScene)) busScene = "";
+            if (!com.stardew.craft.greenhouse.GreenhouseRepair.isScene(greenhouseScene)) greenhouseScene = "";
+            goldenParrotBags = Math.clamp(goldenParrotBags, 0, 14);
             previousDay = Math.max(1, previousDay);
             previousSeason = Math.max(0, Math.min(3, previousSeason));
             previousYear = Math.max(1, previousYear);

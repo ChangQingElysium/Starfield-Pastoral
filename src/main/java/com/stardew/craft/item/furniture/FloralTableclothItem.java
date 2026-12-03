@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 
 public class FloralTableclothItem extends SimpleStardewItem {
     public FloralTableclothItem(Properties properties) {
-        super("stardewcraft.type.furniture", -1, properties);
+        super("stardewcraft.type.furniture_accessory", -1, properties);
     }
 
     @Override

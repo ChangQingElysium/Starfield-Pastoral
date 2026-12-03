@@ -76,12 +76,14 @@ public final class SeasonalLeafLighting {
         var sections = chunk.getSections();
         for (int index = 0; index < sections.length; index++) {
             var section = sections[index];
-            if (!section.maybeHas(state -> state.hasProperty(StardewLeavesBlock.DORMANT)
-                    && StardewLeavesBlock.seasonalState(state, level) != state)) continue;
             int baseY = chunk.getMinBuildHeight() + index * 16;
+            cursor.set(chunk.getPos().getMinBlockX(), baseY, chunk.getPos().getMinBlockZ());
+            boolean winter = StardewLeavesBlock.winterAt(level, cursor);
+            if (!section.maybeHas(state -> state.hasProperty(StardewLeavesBlock.DORMANT)
+                    && StardewLeavesBlock.seasonalState(state, winter) != state)) continue;
             for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
                 var state = section.getBlockState(x, y, z);
-                var updated = StardewLeavesBlock.seasonalState(state, level);
+                var updated = StardewLeavesBlock.seasonalState(state, winter);
                 if (updated == state) continue;
                 cursor.set(chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z);
                 // setBlock schedules light propagation and sends the state to clients, including adjacent meshes.

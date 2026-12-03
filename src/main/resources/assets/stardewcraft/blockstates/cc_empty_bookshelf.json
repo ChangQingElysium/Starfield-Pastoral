@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:decor/community_center/cc_empty_bookshelf"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:decor/community_center/cc_empty_bookshelf",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:decor/community_center/cc_empty_bookshelf",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:decor/community_center/cc_empty_bookshelf",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    }
+  }
+}

@@ -1,47 +1,65 @@
 {
+  "DesertFestival_2": {
+    "700": "sciencehouse @robin_sciencehouse_counter 2",
+    "900": "desert @desert_festival_visit_robin 0 dialogue:source:Strings/1_6_Strings:DesertFestival_Robin",
+    "2410": "sciencehouse @robin_sciencehouse_sleep 2"
+  },
   "npc_id": "robin",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
 
   "GreenRain": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+    "610": "sebastianroom @robin_green_rain_basement 2 square_3_3"
   },
 
   "rain": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1800": "sciencehouse @robin_sciencehouse_living 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+    "800": "sciencehouse @robin_sciencehouse_counter 2",
+    "1700": "sciencehouse @sciencehouse_kitchen_sink 0",
+    "1930": "sciencehouse @robin_bedroom_bookcase 0",
+    "2100": "sciencehouse @robin_friday_bed 2 robin_sleep"
   },
 
   "spring": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1700": "saloon @robin_saloon_seat 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+    "800": "sciencehouse @robin_sciencehouse_counter 2",
+    "1700": "mountain @robin_south_bluff 2",
+    "1930": "sciencehouse @robin_bedroom_bookcase 0",
+    "2100": "sciencehouse @robin_friday_bed 2 robin_sleep"
   },
 
-  "summer": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1700": "saloon @robin_saloon_seat 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+  "summer_18": {
+    "700": "sciencehouse @robin_sciencehouse_counter 2",
+    "800": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.robin.summer_18.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.robin.summer_18.001",
+    "1600": "sciencehouse @robin_bedroom_bookcase 0",
+    "2100": "sciencehouse @robin_friday_bed 2 robin_sleep"
   },
 
-  "fall": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1700": "saloon @robin_saloon_seat 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+  "winter_16": {
+    "800": "sciencehouse @robin_sciencehouse_counter 2",
+    "1700": "beach @night_market_day2_robin 1 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.robin",
+    "2330": "sciencehouse @robin_friday_bed 2 robin_sleep"
   },
 
-  "winter": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1700": "saloon @robin_saloon_seat 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+  "monday": {
+    "_condition": "EVENT_SEEN 191393",
+    "800": "sciencehouse @robin_sciencehouse_counter 2",
+    "1700": "communitycenter_restored @robin_center_wood 2",
+    "1940": "sciencehouse @robin_bedroom_bookcase 0",
+    "2200": "sciencehouse @robin_friday_bed 2 robin_sleep"
+  },
+
+  "friday": {
+    "800": "sciencehouse @robin_sciencehouse_counter 2",
+    "1600": "saloon @saloon_dance_west 1",
+    "1920": "saloon @saloon_dance_center 1 robin_dance",
+    "2100": "sciencehouse @robin_friday_bed 2 robin_sleep"
   },
 
   "tuesday": {
-    "600": "sciencehouse @robin_sciencehouse_counter 2",
-    "1100": "town @robin_town_walk 2",
-    "1700": "saloon @robin_saloon_seat 0",
-    "2200": "sciencehouse @robin_sciencehouse_sleep 2"
+    "930": "seedshop @robin_seedshop_arrival 0",
+    "1300": "seedshop @robin_seedshop_exercise 2 robin_exercise",
+    "1600": "seedshop @robin_seedshop_chat 0 dialogue:stardewcraft.npc.schedule.robin.tue.000",
+    "1800": "sciencehouse @robin_bedroom_bookcase 0",
+    "2100": "sciencehouse @robin_friday_bed 2 robin_sleep"
   }
 }

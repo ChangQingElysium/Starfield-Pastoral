@@ -29,6 +29,7 @@ public final class BuildingRemovalJournal extends SavedData {
             if(!tag.getBoolean("Removed")){
                 for(long packed:tag.getLongArray("Positions"))level.getChunkAt(BlockPos.of(packed));
                 BuildingProtection.transfer(()->{for(long packed:tag.getLongArray("Positions")){var pos=BlockPos.of(packed);level.removeBlockEntity(pos);level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);}});
+                com.stardew.craft.horse.StableHorses.remove(level,record);
                 FishPondPrefabs.remove(level,record);
                 com.stardew.craft.pet.PetBowlBuildings.removeContents(level,record);
                 level.getChunkSource().save(true);BuildingWorldData.get(server).demolish(record.id());BuildingProtection.clearMasks();

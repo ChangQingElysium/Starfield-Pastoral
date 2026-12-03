@@ -1,0 +1,200 @@
+{
+ "textures": {
+  "wood": "stardewcraft:block/community_center/restored_entrance",
+  "particle": "minecraft:block/stripped_mangrove_log"
+ },
+ "elements": [
+  {
+   "from": [
+    11,
+    0,
+    -2
+   ],
+   "to": [
+    16,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "texture": "#wood",
+     "uv": [
+      1.5625,
+      0.5,
+      1.875,
+      1.5
+     ]
+    },
+    "north": {
+     "texture": "#wood",
+     "uv": [
+      0.0,
+      0.5,
+      0.3125,
+      1.5
+     ]
+    },
+    "east": {
+     "texture": "#wood",
+     "uv": [
+      0.375,
+      0.5,
+      1.5,
+      1.5
+     ]
+    },
+    "west": {
+     "texture": "#wood",
+     "uv": [
+      1.9375,
+      0.5,
+      3.0625,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8,
+    0,
+    1
+   ],
+   "to": [
+    11,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "texture": "#wood",
+     "uv": [
+      9.0,
+      0.0625,
+      9.1875,
+      1.0625
+     ]
+    },
+    "north": {
+     "texture": "#wood",
+     "uv": [
+      7.75,
+      0.0625,
+      7.9375,
+      1.0625
+     ]
+    },
+    "east": {
+     "texture": "#wood",
+     "uv": [
+      8.0,
+      0.0625,
+      8.9375,
+      1.0625
+     ]
+    },
+    "west": {
+     "texture": "#wood",
+     "uv": [
+      9.25,
+      0.0625,
+      10.1875,
+      1.0625
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    14,
+    -3
+   ],
+   "to": [
+    16,
+    16,
+    -2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood",
+     "uv": [
+      12.25,
+      4.0625,
+      12.625,
+      4.1875
+     ]
+    },
+    "east": {
+     "texture": "#wood",
+     "uv": [
+      12.6875,
+      4.0625,
+      12.75,
+      4.1875
+     ]
+    },
+    "west": {
+     "texture": "#wood",
+     "uv": [
+      12.8125,
+      4.0625,
+      12.875,
+      4.1875
+     ]
+    },
+    "down": {
+     "texture": "#wood",
+     "uv": [
+      13.375,
+      4.0,
+      13.75,
+      4.0625
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0,
+    0,
+    3
+   ],
+   "to": [
+    8,
+    16,
+    16
+   ],
+   "faces": {
+    "south": {
+     "texture": "#wood",
+     "uv": [
+      2.4375,
+      5.125,
+      2.9375,
+      6.125
+     ]
+    },
+    "north": {
+     "texture": "#wood",
+     "uv": [
+      0.0,
+      5.125,
+      0.5,
+      6.125
+     ]
+    },
+    "east": {
+     "texture": "#wood",
+     "uv": [
+      1.0625,
+      5.125,
+      1.875,
+      6.125
+     ]
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

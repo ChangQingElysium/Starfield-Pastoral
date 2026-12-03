@@ -1,0 +1,150 @@
+{
+  "id": "penny_forest_field_trip",
+  "legacy_ids": [
+    "181928"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "forest",
+    "on_entry": true,
+    "area_min": [
+      -194,
+      50,
+      -12
+    ],
+    "area_max": [
+      -47,
+      74,
+      138
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "penny_forest_field_trip"
+    },
+    {
+      "type": "friendship",
+      "npc": "penny",
+      "min": 2000
+    },
+    {
+      "type": "time",
+      "min": 900,
+      "max": 1600
+    },
+    {
+      "type": "weather",
+      "weather": "sunny"
+    },
+    {
+      "type": "not_passive_festival_day",
+      "id": "TroutDerby",
+      "server_only": true
+    },
+    {
+      "type": "not_season_days",
+      "season": "summer",
+      "days": [
+        17,
+        18,
+        19
+      ]
+    }
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "scene_location", "x": -105.5, "y": 64, "z": 50.5, "visible_blocks": [[-106, 63, 50], [-107, 63, 54], [-98, 63, 54]]},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/penny/field_trip_cloth", "x": -105.87, "y": 64.012, "z": 51.07, "scale": 2, "yaw": 0},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/festival/table_settings/cup_0", "x": -107.91, "y": 64.08, "z": 50.18, "scale": 1.55, "yaw": 20},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/festival/table_settings/cup_0", "x": -107.26, "y": 64.08, "z": 50.94, "scale": 1.45, "yaw": -20},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/cooking/pancakes", "x": -108.07, "y": 64.08, "z": 51.15, "scale": 0.83, "yaw": -10},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:block/cooking/bread", "x": -103.96, "y": 64.08, "z": 50.89, "scale": 0.74, "yaw": 18},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:event/penny/field_trip_tray", "x": -103.98, "y": 64.08, "z": 52.04, "scale": 1.08, "yaw": 0},
+    {"cmd": "scene_model_prop", "model": "stardewcraft:decor/common/scattered_papers", "x": -106.98, "y": 64.08, "z": 50.0, "scale": 0.85, "yaw": -17},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "facing": 0, "x": -101.5, "y": 64, "z": 45.5},
+    {"cmd": "spawn_actor", "actor": "penny", "npc_id": "penny", "facing": 0, "x": -105.5, "y": 64, "z": 50.5},
+    {"cmd": "spawn_actor", "actor": "jas", "npc_id": "jas", "facing": 90, "x": -105.5, "y": 64, "z": 54.5},
+    {"cmd": "spawn_actor", "actor": "vincent", "npc_id": "vincent", "facing": -90, "x": -106.5, "y": 64, "z": 54.5},
+    {"cmd": "animate", "actor": "jas", "anim": "park_skip", "loop": true, "cycle_seconds": 0.36},
+    {"cmd": "camera", "x": -99.5, "y": 65.88, "z": 56.5, "yaw": 136.11, "pitch": 19.36},
+    {"cmd": "music", "track": "MUSIC_50S"},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "navigate_actor", "actor": "farmer", "speed": 0.106, "x": -101.5, "y": 64, "z": 50.5},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 90},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "camera", "x": -103.4, "y": 64.88, "z": 54.5, "yaw": 176.33, "pitch": 18.53},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.arrive"},
+    {"cmd": "emote", "actor": "farmer", "emote": "question"},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.field_trip"},
+    {"cmd": "question", "text": "event.penny.field_trip.invitation", "choices": [{"text": "event.penny.field_trip.invitation_1", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": 10}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_yes"}]}, {"text": "event.penny.field_trip.invitation_2", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_yes"}]}, {"text": "event.penny.field_trip.invitation_3", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": -1500}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_no"}, {"cmd": "face_actor", "actor": "penny", "yaw": 90}, {"cmd": "emote", "actor": "penny", "emote": "angry"}, {"cmd": "pause", "ticks": 16}, {"cmd": "queue_npc_dialogue", "npc": "penny", "text": "event.penny.field_trip.refused", "apply_on_skip": false}, {"cmd": "end"}]}], "skip_default_branch": false, "npc_id": "penny"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "face_actor", "actor": "farmer", "yaw": 0}]},
+    {"cmd": "camera", "x": -102.4, "y": 64.93, "z": 56.6, "yaw": 141.34, "pitch": 15.9},
+    {"cmd": "animate", "actor": "penny", "anim": "field_call"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "shake_actor", "actor": "penny", "ticks": 10, "amplitude": 0.026},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.call_children"},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "animate", "actor": "jas", "anim": "idle"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "jas", "yaw": 180}, {"cmd": "face_actor", "actor": "vincent", "yaw": 180}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "jump", "actor": "vincent", "visual_height": 0.26, "sound": false}, {"cmd": "jump", "actor": "jas", "visual_height": 0.26, "sound": false}]},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "vincent", "speed": 0.14, "x": -106.5, "y": 64, "z": 51.5}, {"cmd": "navigate_actor", "actor": "jas", "speed": 0.14, "x": -105.5, "y": 64, "z": 51.5}]},
+    {"cmd": "animate", "actor": "penny", "anim": "idle"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "face_actor", "actor": "farmer", "yaw": 90}]},
+    {"cmd": "camera", "x": -108.9, "y": 64.73, "z": 54.0, "yaw": -126.45, "pitch": 14.06},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.introduce"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.resource_question"},
+    {"cmd": "camera", "x": -108.25, "y": 63.94, "z": 49.42, "yaw": -46.61, "pitch": 12.3},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "jas", "anim": "field_hand_up"}, {"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}]},
+    {"cmd": "play_sound", "sound": "stardewcraft:dwop"},
+    {"cmd": "pause", "ticks": 24},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.call_jas"},
+    {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "animate", "actor": "jas", "anim": "idle"}]},
+    {"cmd": "speak", "npc_id": "jas", "text": "event.penny.field_trip.definition"},
+    {"cmd": "face_actor", "actor": "vincent", "face_actor": "jas"},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.praise"},
+    {"cmd": "speak", "npc_id": "jas", "text": "event.penny.field_trip.cheer"},
+    {"cmd": "face_actor", "actor": "vincent", "yaw": 180},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.listen"},
+    {"cmd": "navigate_actor", "actor": "penny", "speed": 0.106, "x": -106.5, "y": 64, "z": 50.5},
+    {"cmd": "face_actor", "actor": "penny", "yaw": -90},
+    {"cmd": "navigate_actor", "actor": "farmer", "speed": 0.106, "x": -105.5, "y": 64, "z": 50.5},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": 0},
+    {"cmd": "camera", "x": -108.7, "y": 64.43, "z": 53.5, "yaw": -132.8, "pitch": 15.2},
+    {"cmd": "question", "text": "", "choices": [{"text": "event.penny.field_trip.topic_1", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "question", "text": "", "choices": [{"text": "event.penny.field_trip.farm_topic_1", "commands": [{"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}, {"cmd": "play_sound", "sound": "stardewcraft:dwop"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "camera", "x": -103.8, "y": 63.93, "z": 50.73, "yaw": 71.71, "pitch": 13.3}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.choseFarming_call_vincent"}, {"cmd": "speak", "npc_id": "vincent", "text": "event.penny.field_trip.vegetables"}, {"cmd": "simultaneous", "commands": [{"cmd": "animate", "actor": "penny", "anim": "field_surprise"}, {"cmd": "jump", "actor": "penny", "visual_height": 0.26, "sound": false}]}, {"cmd": "pause", "ticks": 16}, {"cmd": "animate", "actor": "penny", "anim": "idle"}, {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"}, {"cmd": "emote", "actor": "penny", "emote": "angry"}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.gossip"}]}, {"text": "event.penny.field_trip.farm_topic_2", "commands": [{"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}, {"cmd": "play_sound", "sound": "stardewcraft:dwop"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "camera", "x": -103.8, "y": 63.93, "z": 50.73, "yaw": 71.71, "pitch": 13.3}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.choseAnimals_call_vincent"}, {"cmd": "speak", "npc_id": "vincent", "text": "event.penny.field_trip.cowboy"}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.playground"}]}], "skip_default_branch": false}]}, {"text": "event.penny.field_trip.topic_2", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "question", "text": "", "choices": [{"text": "event.penny.field_trip.wild_topic_1", "commands": [{"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}, {"cmd": "play_sound", "sound": "stardewcraft:dwop"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "camera", "x": -103.8, "y": 63.93, "z": 50.73, "yaw": 71.71, "pitch": 13.3}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.choseMinerals_call_vincent"}, {"cmd": "speak", "npc_id": "vincent", "text": "event.penny.field_trip.goblins"}, {"cmd": "jump", "actor": "jas", "visual_height": 0.26, "sound": false}, {"cmd": "pause", "ticks": 16}, {"cmd": "face_actor", "actor": "jas", "face_actor": "vincent"}, {"cmd": "emote", "actor": "jas", "emote": "sad"}, {"cmd": "animate", "actor": "farmer", "anim": "grin", "loop": true, "cycle_seconds": 0.2}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.monsters"}, {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"}, {"cmd": "face_actor", "actor": "jas", "yaw": 180}, {"cmd": "emote", "actor": "penny", "emote": "angry"}, {"cmd": "pause", "ticks": 8}, {"cmd": "animate", "actor": "farmer", "anim": "idle"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"}, {"cmd": "emote", "actor": "farmer", "emote": "pause"}, {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "face_actor", "actor": "farmer", "yaw": 0}]}]}, {"text": "event.penny.field_trip.wild_topic_2", "commands": [{"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}, {"cmd": "play_sound", "sound": "stardewcraft:dwop"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "camera", "x": -103.8, "y": 63.93, "z": 50.73, "yaw": 71.71, "pitch": 13.3}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.call_vincent"}, {"cmd": "speak", "npc_id": "vincent", "text": "event.penny.field_trip.personal_question"}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.discipline"}, {"cmd": "emote", "actor": "vincent", "emote": "sad"}]}, {"text": "event.penny.field_trip.wild_topic_3", "commands": [{"cmd": "animate", "actor": "vincent", "anim": "field_hand_up"}, {"cmd": "play_sound", "sound": "stardewcraft:dwop"}, {"cmd": "pause", "ticks": 6}, {"cmd": "face_actor", "actor": "penny", "yaw": 0}, {"cmd": "pause", "ticks": 10}, {"cmd": "animate", "actor": "vincent", "anim": "idle"}, {"cmd": "camera", "x": -103.8, "y": 63.93, "z": 50.73, "yaw": 71.71, "pitch": 13.3}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.call_vincent"}, {"cmd": "speak", "npc_id": "vincent", "text": "event.penny.field_trip.personal_question"}, {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.discipline"}, {"cmd": "emote", "actor": "vincent", "emote": "sad"}]}], "skip_default_branch": false}]}], "skip_default_branch": false},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "camera", "x": -108.7, "y": 64.43, "z": 53.5, "yaw": -132.8, "pitch": 15.2},
+    {"cmd": "emote", "actor": "penny", "emote": "pause"},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.dismiss"},
+    {"cmd": "navigate_actor", "actor": "jas", "speed": 0.14, "x": -105.5, "y": 64, "z": 54.5},
+    {"cmd": "navigate_actor", "actor": "jas", "speed": 0.14, "background": true, "x": -96.5, "y": 64, "z": 54.5},
+    {"cmd": "face_actor", "actor": "vincent", "yaw": 0},
+    {"cmd": "jump", "actor": "vincent", "visual_height": 0.26, "sound": false},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "navigate_actor", "actor": "vincent", "speed": 0.14, "x": -106.5, "y": 64, "z": 54.5},
+    {"cmd": "camera", "x": -102.5, "y": 64.98, "z": 56.0, "yaw": 163.5, "pitch": 30.82},
+    {"cmd": "navigate_actor", "actor": "vincent", "speed": 0.14, "x": -97.5, "y": 64, "z": 54.5},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "jas", "yaw": 0}, {"cmd": "face_actor", "actor": "vincent", "yaw": 0}, {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"}, {"cmd": "face_actor", "actor": "farmer", "face_actor": "penny"}]},
+    {"cmd": "camera", "x": -104.0, "y": 64.34, "z": 53.5, "yaw": 146.05, "pitch": 11.87},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.teach"},
+    {"cmd": "face_actor", "actor": "penny", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "penny", "face_actor": "farmer"},
+    {"cmd": "question", "text": "event.penny.field_trip.family", "choices": [{"text": "event.penny.field_trip.family_1", "commands": [{"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids1"}]}, {"text": "event.penny.field_trip.family_2", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": 20}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids2"}]}, {"text": "event.penny.field_trip.family_3", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": 20}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids3"}]}, {"text": "event.penny.field_trip.family_4", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": 10}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids4"}]}, {"text": "event.penny.field_trip.family_5", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": -10}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids5"}]}, {"text": "event.penny.field_trip.family_6", "commands": [{"cmd": "add_friendship", "npc": "penny", "points": -10}, {"cmd": "speak", "npc_id": "penny", "text": "stardewcraft.npc.penny.event_speaker_kids6"}]}], "skip_default_branch": false, "npc_id": "penny"},
+    {"cmd": "camera", "x": -102.4, "y": 64.53, "z": 54.0, "yaw": 138.41, "pitch": 14.28, "ticks": 200, "background": true},
+    {"cmd": "pause", "ticks": 140},
+    {"cmd": "stop_music"},
+    {"cmd": "fade", "mode": "out", "ticks": 14},
+    {"cmd": "speak", "npc_id": "penny", "text": "event.penny.field_trip.goodbye"},
+    {"cmd": "queue_npc_dialogue", "npc": "penny", "text": "event.penny.field_trip.thanks", "apply_on_skip": false},
+    {"cmd": "end"}
+  ]
+}

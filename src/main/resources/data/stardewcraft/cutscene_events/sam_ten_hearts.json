@@ -1,0 +1,1464 @@
+{
+  "id": "sam_ten_hearts",
+  "legacy_ids": [
+    "233104"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "sam_ten_hearts"
+    },
+    {
+      "type": "friendship",
+      "npc": "sam",
+      "min": 2500
+    },
+    {
+      "type": "time",
+      "min": 2000,
+      "max": 2400
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    },
+    {
+      "type": "mail",
+      "id": "samMessage"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "scene_location",
+      "x": -26.5,
+      "y": 64,
+      "z": 41.5,
+      "visible_blocks": [
+        [
+          -29,
+          65,
+          39
+        ],
+        [
+          -24,
+          67,
+          37
+        ]
+      ]
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "music",
+      "track": "music_night_time"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "sam",
+      "npc_id": "sam",
+      "x": -23.64,
+      "y": 64,
+      "z": 40.65,
+      "facing": 0
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": -32.2,
+      "y": 64,
+      "z": 41.7,
+      "facing": -90
+    },
+    {
+      "cmd": "camera",
+      "x": -26.4,
+      "y": 65.43,
+      "z": 46.85,
+      "yaw": 178.41,
+      "pitch": 13.28,
+      "relative": false
+    },
+    {
+      "cmd": "skippable"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -24.98,
+      "y": 64,
+      "z": 41.7,
+      "relative": false,
+      "ticks": 42
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": -24.98,
+      "y": 64,
+      "z": 40.76,
+      "relative": false,
+      "ticks": 7
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "face_actor": "farmer"
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "face_actor": "sam"
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": -25.78,
+      "y": 64.18,
+      "z": 43.55,
+      "yaw": -152.87,
+      "pitch": 12.07,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_0"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "face_actor": "farmer"
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "shake_actor",
+        "actor": "sam",
+        "ticks": 20,
+        "amplitude": 0.035
+      }
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "x": -26.35,
+      "y": 64.93,
+      "z": 44.45,
+      "yaw": -173.61,
+      "pitch": 8.09,
+      "relative": false
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "move_actor",
+          "actor": "sam",
+          "x": -23.52,
+          "y": 65,
+          "z": 39.5,
+          "relative": false,
+          "ticks": 10
+        },
+        {
+          "cmd": "move_actor",
+          "actor": "farmer",
+          "x": -24.54,
+          "y": 65,
+          "z": 39.5,
+          "relative": false,
+          "ticks": 10
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 180
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "actor_transfer",
+          "actor": "sam",
+          "x": -23.53,
+          "y": 66.55,
+          "z": 38.52,
+          "ticks": 11,
+          "lift": 0.18
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "actor_transfer",
+              "actor": "farmer",
+              "x": -24.43,
+              "y": 66.3,
+              "z": 38.66,
+              "ticks": 8,
+              "lift": 0.17
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "camera",
+      "x": -11.52,
+      "y": 39.23,
+      "z": 28.45,
+      "yaw": -30.39,
+      "pitch": 10.39,
+      "relative": false
+    },
+    {
+      "cmd": "scene_location",
+      "x": -10.5,
+      "y": 39,
+      "z": 30.5,
+      "visible_blocks": [
+        [
+          -9,
+          39,
+          26
+        ],
+        [
+          -19,
+          39,
+          32
+        ],
+        [
+          -10,
+          40,
+          33
+        ]
+      ]
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "sam_window_light",
+      "block": "minecraft:air",
+      "x": -10,
+      "y": 40,
+      "z": 32,
+      "replaces": "stardewcraft:light_1"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "sam_window_reveal_-10",
+      "block": "minecraft:blue_terracotta",
+      "x": -10,
+      "y": 40,
+      "z": 33,
+      "replaces": "stardewcraft:wallpaper_19"
+    },
+    {
+      "cmd": "scene_block_prop",
+      "id": "sam_window_-10",
+      "block": "stardewcraft:shop_window_1[part=main,facing=north]",
+      "x": -10,
+      "y": 39.88,
+      "z": 31.98
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "sam_window_reveal_-9",
+      "block": "minecraft:blue_terracotta",
+      "x": -9,
+      "y": 40,
+      "z": 33,
+      "replaces": "stardewcraft:wallpaper_19"
+    },
+    {
+      "cmd": "scene_block_prop",
+      "id": "sam_window_-9",
+      "block": "stardewcraft:shop_window_1[part=main,facing=north]",
+      "x": -9,
+      "y": 39.88,
+      "z": 31.98
+    },
+    {
+      "cmd": "door",
+      "x": -19,
+      "y": 39,
+      "z": 32,
+      "open": false
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:thud_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:ship"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:ship"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "sam",
+      "npc_id": "sam",
+      "x": -10.28,
+      "y": 39,
+      "z": 31.6,
+      "facing": 180
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": -9.5,
+      "y": 39.92,
+      "z": 32.62,
+      "facing": 180
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "jodi",
+      "npc_id": "jodi",
+      "x": -22.55,
+      "y": 38.5,
+      "z": 34.55,
+      "facing": -90
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "move_actor",
+          "actor": "sam",
+          "x": -11.12,
+          "y": 39,
+          "z": 28.9,
+          "relative": false,
+          "ticks": 19
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "actor_transfer",
+              "actor": "farmer",
+              "x": -9.48,
+              "y": 39,
+              "z": 31.56,
+              "ticks": 8,
+              "lift": 0.08
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "farmer",
+              "x": -9.68,
+              "y": 39,
+              "z": 28.95,
+              "relative": false,
+              "ticks": 18
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": -10.3,
+      "y": 39.11,
+      "z": 31.3,
+      "yaw": 179.19,
+      "pitch": 12.98,
+      "relative": false
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "face_actor": "farmer"
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "face_actor": "sam"
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 180
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "face_actor": "farmer"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_2"
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "jodi",
+        "x": -20.7,
+        "y": 39,
+        "z": 34.55,
+        "relative": false,
+        "ticks": 16
+      }
+    },
+    {
+      "cmd": "emote",
+      "actor": "sam",
+      "emote": "pause"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "camera",
+      "x": -8.93,
+      "y": 39.09,
+      "z": 30.72,
+      "yaw": 146.31,
+      "pitch": 11.7,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_3"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -18.5,
+      "y": 39,
+      "z": 33.58,
+      "relative": false,
+      "ticks": 17
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "jodi",
+      "yaw": 180
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "face_actor": "jodi"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_step"
+    },
+    {
+      "cmd": "camera",
+      "x": -10.3,
+      "y": 39.11,
+      "z": 31.3,
+      "yaw": 179.19,
+      "pitch": 12.98,
+      "relative": false
+    },
+    {
+      "cmd": "animate",
+      "actor": "sam",
+      "anim": "animation.sam.street_startled"
+    },
+    {
+      "cmd": "jump",
+      "actor": "sam",
+      "strength": 0.32
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "camera",
+      "x": -19.55,
+      "y": 39.06,
+      "z": 28.54,
+      "yaw": -14.83,
+      "pitch": 7.92,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.ten_hearts.town_4"
+    },
+    {
+      "cmd": "camera",
+      "x": -10.3,
+      "y": 39.11,
+      "z": 31.3,
+      "yaw": 179.19,
+      "pitch": 12.98,
+      "relative": false
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "face_actor": "farmer"
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "face_actor": "sam"
+        }
+      ]
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_5"
+    },
+    {
+      "cmd": "camera",
+      "x": -9.15,
+      "y": 39.18,
+      "z": 29.94,
+      "yaw": 169.4,
+      "pitch": 15.42,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "actor_transfer",
+      "actor": "farmer",
+      "x": -9.55,
+      "y": 39.52,
+      "z": 27.52,
+      "ticks": 10,
+      "lift": 0.13
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "farmer",
+      "anim": "under_quilt"
+    },
+    {
+      "cmd": "actor_transfer",
+      "actor": "farmer",
+      "x": -9.55,
+      "y": 39.6,
+      "z": 26.54,
+      "ticks": 13,
+      "lift": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "face_actor": "sam"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "face_actor": "jodi"
+    },
+    {
+      "cmd": "camera",
+      "x": -19.55,
+      "y": 39.06,
+      "z": 28.54,
+      "yaw": -14.83,
+      "pitch": 7.92,
+      "relative": false
+    },
+    {
+      "cmd": "door",
+      "x": -19,
+      "y": 39,
+      "z": 32,
+      "open": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -18.53,
+      "y": 39,
+      "z": 28.46,
+      "relative": false,
+      "ticks": 29
+    },
+    {
+      "cmd": "camera",
+      "x": -12.78,
+      "y": 39.13,
+      "z": 31.08,
+      "yaw": -175.14,
+      "pitch": 14.04,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -13.85,
+      "y": 39,
+      "z": 28.46,
+      "relative": false,
+      "ticks": 26
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "jodi",
+          "face_actor": "sam"
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "face_actor": "jodi"
+        }
+      ]
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.ten_hearts.town_6"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_7"
+    },
+    {
+      "cmd": "emote",
+      "actor": "jodi",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "jodi",
+      "text": "event.sam.ten_hearts.town_8"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_9"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -18.53,
+      "y": 39,
+      "z": 28.46,
+      "relative": false,
+      "ticks": 26
+    },
+    {
+      "cmd": "camera",
+      "x": -19.55,
+      "y": 39.06,
+      "z": 28.54,
+      "yaw": -14.83,
+      "pitch": 7.92,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "jodi",
+      "x": -18.5,
+      "y": 39,
+      "z": 33.7,
+      "relative": false,
+      "ticks": 30
+    },
+    {
+      "cmd": "door",
+      "x": -19,
+      "y": 39,
+      "z": 32,
+      "open": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "jodi",
+        "x": -21.9,
+        "y": 39,
+        "z": 33.7,
+        "relative": false,
+        "ticks": 22
+      }
+    },
+    {
+      "cmd": "camera",
+      "x": -9.91,
+      "y": 39.35,
+      "z": 30.74,
+      "yaw": 175.8,
+      "pitch": 18.33,
+      "relative": false
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "face_actor": "farmer"
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "face_actor": "sam"
+        }
+      ]
+    },
+    {
+      "cmd": "emote",
+      "actor": "sam",
+      "emote": "sad"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_10"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.ten_hearts.town_11"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "question",
+      "text": "",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.sam.ten_hearts.choice_0_0",
+          "commands": [
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "animate",
+              "actor": "farmer",
+              "anim": "leave_bed"
+            },
+            {
+              "cmd": "actor_transfer",
+              "actor": "farmer",
+              "x": -9.55,
+              "y": 39.52,
+              "z": 27.47,
+              "ticks": 13,
+              "lift": 0
+            },
+            {
+              "cmd": "actor_transfer",
+              "actor": "farmer",
+              "x": -9.64,
+              "y": 39,
+              "z": 28.94,
+              "ticks": 11,
+              "lift": 0.09
+            },
+            {
+              "cmd": "camera",
+              "x": -10.3,
+              "y": 39.11,
+              "z": 31.3,
+              "yaw": 179.19,
+              "pitch": 12.98,
+              "relative": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 12
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "sam",
+              "yaw": 0
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "face_actor",
+                  "actor": "sam",
+                  "face_actor": "farmer"
+                },
+                {
+                  "cmd": "face_actor",
+                  "actor": "farmer",
+                  "face_actor": "sam"
+                }
+              ]
+            },
+            {
+              "cmd": "camera",
+              "x": -8.93,
+              "y": 39.09,
+              "z": 30.72,
+              "yaw": 146.31,
+              "pitch": 11.7,
+              "relative": false
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.ten_hearts.town_12"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 18
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.ten_hearts.town_13"
+            },
+            {
+              "cmd": "emote",
+              "actor": "sam",
+              "emote": "pause"
+            },
+            {
+              "cmd": "question",
+              "text": "",
+              "skip_default_branch": false,
+              "choices": [
+                {
+                  "text": "event.sam.ten_hearts.choice_1_0",
+                  "commands": [
+                    {
+                      "cmd": "music",
+                      "track": "music_box_song"
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": -10.51,
+                      "y": 39.16,
+                      "z": 30.83,
+                      "yaw": 172.39,
+                      "pitch": 14.27,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 40
+                    },
+                    {
+                      "cmd": "move_actor",
+                      "actor": "farmer",
+                      "x": -10.36,
+                      "y": 39,
+                      "z": 28.98,
+                      "relative": false,
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {
+                          "cmd": "face_actor",
+                          "actor": "sam",
+                          "face_actor": "farmer"
+                        },
+                        {
+                          "cmd": "face_actor",
+                          "actor": "farmer",
+                          "face_actor": "sam"
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {
+                          "cmd": "animate",
+                          "actor": "sam",
+                          "anim": "animation.sam.night_approach"
+                        },
+                        {
+                          "cmd": "animate",
+                          "actor": "farmer",
+                          "anim": "lean_in"
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 20
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "sam",
+                      "anim": "animation.sam.night_close"
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {
+                          "cmd": "actor_transfer",
+                          "actor": "sam",
+                          "x": -11.08,
+                          "y": 39,
+                          "z": 28.9,
+                          "ticks": 4,
+                          "lift": 0
+                        },
+                        {
+                          "cmd": "actor_transfer",
+                          "actor": "farmer",
+                          "x": -10.48,
+                          "y": 39,
+                          "z": 28.96,
+                          "ticks": 4,
+                          "lift": 0
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 60
+                    },
+                    {
+                      "cmd": "simultaneous",
+                      "commands": [
+                        {
+                          "cmd": "actor_transfer",
+                          "actor": "farmer",
+                          "x": -10.33,
+                          "y": 39,
+                          "z": 28.98,
+                          "ticks": 6,
+                          "lift": 0
+                        },
+                        {
+                          "cmd": "animate",
+                          "actor": "sam",
+                          "anim": "animation.sam.night_approach"
+                        },
+                        {
+                          "cmd": "animate",
+                          "actor": "farmer",
+                          "anim": "settle_back"
+                        }
+                      ]
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "sam",
+                      "text": "event.sam.ten_hearts.town_14"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 20
+                    },
+                    {
+                      "cmd": "fade",
+                      "mode": "out",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 120
+                    },
+                    {
+                      "cmd": "queue_npc_dialogue",
+                      "npc": "sam",
+                      "text": "event.sam.ten_hearts.town_after"
+                    }
+                  ]
+                },
+                {
+                  "text": "event.sam.ten_hearts.choice_1_1",
+                  "commands": [
+                    {
+                      "cmd": "pause",
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": -11.52,
+                      "y": 39.23,
+                      "z": 28.45,
+                      "yaw": -30.39,
+                      "pitch": 10.39,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "move_actor",
+                      "actor": "farmer",
+                      "x": -9.5,
+                      "y": 39,
+                      "z": 30.85,
+                      "relative": false,
+                      "ticks": 18
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "farmer",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "sam",
+                      "face_actor": "farmer"
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": -10.3,
+                      "y": 39.11,
+                      "z": 31.3,
+                      "yaw": 179.19,
+                      "pitch": 12.98,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "sam",
+                      "anim": "animation.sam.night_rebuff"
+                    },
+                    {
+                      "cmd": "emote",
+                      "actor": "sam",
+                      "emote": "sad"
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "sam",
+                      "text": "event.sam.ten_hearts.leave_0"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "sam",
+                      "yaw": 180
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "sam",
+                      "text": "event.sam.ten_hearts.leave_1"
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": -11.52,
+                      "y": 39.23,
+                      "z": 28.45,
+                      "yaw": -30.39,
+                      "pitch": 10.39,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "move_actor",
+                      "actor": "farmer",
+                      "x": -9.5,
+                      "y": 39,
+                      "z": 32.18,
+                      "relative": false,
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "actor_transfer",
+                      "actor": "farmer",
+                      "x": -9.5,
+                      "y": 39.92,
+                      "z": 32.62,
+                      "ticks": 8,
+                      "lift": 0.15
+                    },
+                    {
+                      "cmd": "fade",
+                      "mode": "out",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "remove_actor",
+                      "actor": "farmer"
+                    },
+                    {
+                      "cmd": "play_sound",
+                      "sound": "stardewcraft:woody_step"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 20
+                    },
+                    {
+                      "cmd": "queue_npc_dialogue",
+                      "npc": "sam",
+                      "text": "event.sam.ten_hearts.leave_after"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "event.sam.ten_hearts.choice_0_1",
+          "commands": [
+            {
+              "cmd": "music",
+              "track": "music_box_song"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 36
+            },
+            {
+              "cmd": "camera",
+              "x": -12.66,
+              "y": 38.98,
+              "z": 27.28,
+              "yaw": -87.86,
+              "pitch": 13.42,
+              "relative": false
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "sam",
+              "x": -10.66,
+              "y": 39,
+              "z": 28.5,
+              "relative": false,
+              "ticks": 9
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "sam",
+              "face_actor": "farmer"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 24
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "sam",
+              "x": -10.4,
+              "y": 39,
+              "z": 27.91,
+              "relative": false,
+              "ticks": 8
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "face_actor",
+                  "actor": "sam",
+                  "face_actor": "farmer"
+                },
+                {
+                  "cmd": "face_actor",
+                  "actor": "farmer",
+                  "face_actor": "sam"
+                }
+              ]
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "animate",
+                  "actor": "sam",
+                  "anim": "animation.sam.night_bedside"
+                },
+                {
+                  "cmd": "actor_transfer",
+                  "actor": "farmer",
+                  "x": -9.72,
+                  "y": 39.6,
+                  "z": 26.67,
+                  "ticks": 5,
+                  "lift": 0
+                }
+              ]
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.ten_hearts.stay_0"
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 10
+            },
+            {
+              "cmd": "pause",
+              "ticks": 140
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "sam",
+              "text": "event.sam.ten_hearts.stay_1"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "queue_npc_dialogue",
+              "npc": "sam",
+              "text": "event.sam.ten_hearts.stay_after"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "jodi"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam_window_-10"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "sam_window_-9"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "sam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "jodi"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "vincent"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

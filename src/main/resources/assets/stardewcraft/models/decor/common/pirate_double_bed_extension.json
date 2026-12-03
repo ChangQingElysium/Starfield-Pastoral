@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/extensions/bed_2_extension_empty",
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/pirate_double_bed_particle"
+  }
+}

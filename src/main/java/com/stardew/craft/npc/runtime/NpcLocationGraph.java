@@ -28,7 +28,7 @@ import java.util.Queue;
 public final class NpcLocationGraph {
 
     /** One directed edge in the graph. */
-    record Edge(String from, String to, String viaOutdoor, String viaIndoor, String mode, boolean reversed) {
+    record Edge(String from, String to, String viaOutdoor, String viaIndoor, String mode, boolean reversed, List<String> viaPoints) {
     }
 
     /** BFS result: ordered list of edges from source to destination. */
@@ -66,10 +66,13 @@ public final class NpcLocationGraph {
             String mode = str(obj, "mode");
             if (mode.isEmpty()) mode = "walk";
 
-            Edge forward = new Edge(from, to, viaOutdoor, viaIndoor, mode, false);
+            List<String> viaPoints = new ArrayList<>();
+            if (obj.get("via_points") instanceof JsonArray points)
+                for (var point : points) viaPoints.add(point.getAsString());
+            Edge forward = new Edge(from, to, viaOutdoor, viaIndoor, mode, false, viaPoints);
             Edge reverse = reverseViaOutdoor.isEmpty() && reverseViaIndoor.isEmpty()
-                ? new Edge(to, from, viaOutdoor, viaIndoor, mode, true)
-                : new Edge(to, from, reverseViaOutdoor, reverseViaIndoor, mode, false);
+                ? new Edge(to, from, viaOutdoor, viaIndoor, mode, true, viaPoints.reversed())
+                : new Edge(to, from, reverseViaOutdoor, reverseViaIndoor, mode, false, viaPoints.reversed());
 
             adj.computeIfAbsent(from, k -> new ArrayList<>()).add(forward);
             adj.computeIfAbsent(to, k -> new ArrayList<>()).add(reverse);
@@ -145,7 +148,14 @@ public final class NpcLocationGraph {
             boolean fromIndoor = fromAnchor != null && fromAnchor.indoor();
             boolean toIndoor = toAnchor != null && toAnchor.indoor();
 
-            if (!fromIndoor && toIndoor) {
+            if (!edge.viaPoints.isEmpty()) {
+                // A continuous interior shares its entrance, stairs and landing in both directions.
+                for (String id : edge.viaPoints) {
+                    Vec3 pos = NpcRoutePlanner.pointFromConfig(level, id, null);
+                    if (pos == null) return Collections.emptyList();
+                    steps.add(NpcRoutePlanner.NpcRouteStep.via(id, pos));
+                }
+            } else if (!fromIndoor && toIndoor) {
                 Vec3 outdoor = !edge.viaOutdoor.isEmpty()
                     ? NpcRoutePlanner.pointFromConfig(level,edge.viaOutdoor, null)
                     : NpcRoutePlanner.outdoorDoorForLocation(level,edge.to);

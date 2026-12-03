@@ -188,6 +188,7 @@ public final class DamagePipeline {
 
     private static float apply(DamageAdjustment adjustment, float current, float baseDamage) {
         float result = switch (adjustment.operation()) {
+            case AT_LEAST -> Math.max(current, adjustment.value());
             case ADD -> current + adjustment.value();
             case MULTIPLY -> current * adjustment.value();
             case REPLACE_WITH_BASE_MULTIPLIER -> baseDamage * adjustment.value();
@@ -206,6 +207,7 @@ public final class DamagePipeline {
             float after
     ) {
         String note = switch (adjustment.operation()) {
+            case AT_LEAST -> "min=" + adjustment.value();
             case ADD -> String.format(Locale.ROOT, "%+.3f", adjustment.value());
             case MULTIPLY, REPLACE_WITH_BASE_MULTIPLIER -> formatMultiplier(adjustment.value());
         };

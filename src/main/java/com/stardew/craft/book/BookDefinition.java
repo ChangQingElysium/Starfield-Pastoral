@@ -30,6 +30,8 @@ public record BookDefinition(
             skill("SkillBook_4", "skill_book_4", 500, 94, SkillType.COMBAT),
             purple("PurpleBook", "purple_book", 2500, 89),
             animalCatalogue("Book_AnimalCatalogue", "book_animal_catalogue", 2000, 118),
+            new BookDefinition("Book_PriceCatalogue", "book_price_catalogue", CATEGORY_POWER_BOOK, 1000, 114,
+                    BookKind.POWER, true, null, null, false),
             powerAll("Book_Artifact", "book_artifact", 500, 140),
             powerSkill("Book_Bombs", "book_bombs", 1000, 104, SkillType.MINING),
             powerSkill("Book_Crabbing", "book_crabbing", 1000, 103, SkillType.FISHING),
@@ -88,7 +90,7 @@ public record BookDefinition(
 
     private static BookDefinition animalCatalogue(String stardewId, String registryName, int price, int spriteIndex) {
         return new BookDefinition(stardewId, registryName, CATEGORY_POWER_BOOK, price, spriteIndex,
-                BookKind.ANIMAL_CATALOGUE, false, null, null, false);
+                BookKind.ANIMAL_CATALOGUE, true, null, null, false);
     }
 
     private static BookDefinition queen(String stardewId, String registryName, int price, int spriteIndex) {

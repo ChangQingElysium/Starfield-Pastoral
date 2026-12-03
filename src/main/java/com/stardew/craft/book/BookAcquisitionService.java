@@ -64,6 +64,8 @@ public final class BookAcquisitionService {
     public static void recordMonsterKilledAndMaybeAddVoidBook(ServerPlayer player, Collection<ItemEntity> drops,
                                                               LivingEntity entity, RandomSource random, boolean allowDrop) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        if (com.stardew.craft.combat.MonsterStats.fromEntity(entity).isDangerous())
+            data.incrementStat(com.stardew.craft.gingerisland.IslandTraderBlock.KILLS, 1);
         int monstersKilled = data.incrementStat("MonstersKilled", 1);
         if (!allowDrop || monstersKilled <= 10) {
             PlayerDataEventHandler.syncPlayerData(player, data);

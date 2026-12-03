@@ -160,6 +160,11 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
             return false;
         }
 
+        if ((player != null || level != null && level.getBlockEntity(worldPosition) == this) && !inCellar()) {
+            if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.cask.cellar_only"), true);
+            return false;
+        }
+
         ItemStack output = stack.copy();
         output.setCount(1);
         QualityHelper.setQuality(output, quality);
@@ -203,9 +208,14 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         return ready ? product : ItemStack.EMPTY;
     }
 
+    private boolean inCellar() {
+        return level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.farm.FarmhouseInterior.isCellar(server,worldPosition);
+    }
+
     @Override
     public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
-        if (stack.isEmpty() || !product.isEmpty()) {
+        if (stack.isEmpty() || !product.isEmpty() || !inCellar()) {
             return stack;
         }
         Float rate = resolveAgingRate(

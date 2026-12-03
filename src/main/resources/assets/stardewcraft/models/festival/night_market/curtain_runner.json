@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "stardewcraft:block/festival/night_market/mermaid_brocade",
+    "particle": "minecraft:block/weathered_copper"
+  },
+  "elements": [
+    {
+      "from": [
+        -0.125,
+        18.5,
+        -0.125
+      ],
+      "to": [
+        0.125,
+        19.0,
+        0.125
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            3.6875,
+            0.15625,
+            3.71875,
+            0.21875
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            3.75,
+            0.15625,
+            3.78125,
+            0.21875
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            3.8125,
+            0.15625,
+            3.84375,
+            0.21875
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            3.875,
+            0.15625,
+            3.90625,
+            0.21875
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            3.9375,
+            0.15625,
+            3.96875,
+            0.1875
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4.0,
+            0.15625,
+            4.03125,
+            0.1875
+          ]
+        }
+      }
+    }
+  ]
+}

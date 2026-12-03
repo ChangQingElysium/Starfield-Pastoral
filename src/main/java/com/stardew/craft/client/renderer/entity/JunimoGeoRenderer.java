@@ -20,6 +20,12 @@ public class JunimoGeoRenderer extends BlockbenchEntityRenderer<JunimoEntity> {
 
     }
 
+    @Override
+    protected int getBlockLightLevel(JunimoEntity entity, net.minecraft.core.BlockPos pos) {
+        int ambient = super.getBlockLightLevel(entity, pos);
+        return entity.getTags().contains("mountain_boulder_helper") ? Math.max(12, ambient) : ambient;
+    }
+
     /**
      * SDV parity: apply entity alpha (fadeIn/fadeOut) to the render color.
      */

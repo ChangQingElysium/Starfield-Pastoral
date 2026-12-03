@@ -26,6 +26,14 @@ public final class NpcQuestionAuthority {
             if (!event.getKey().equals("npc_questions") && !event.getKey().endsWith(":npc_questions")) continue;
             var questions=event.getValue().getAsJsonObject("questions");
             if (questions==null) throw new IllegalArgumentException("Missing NPC questions");
+            var parts = event.getValue().getAsJsonObject("question_parts");
+            if (parts != null) for (var entry : parts.entrySet()) {
+                var part = entry.getValue().getAsJsonObject();
+                var cursor = com.stardew.craft.npc.data.NpcDialoguePart.parse(entry.getKey());
+                if (cursor == null || !questions.has(cursor.translationKey())
+                        || !part.get("skip_if_answered").getAsString().matches("[A-Za-z0-9_-]{1,64}(?:/[A-Za-z0-9_-]{1,64})*"))
+                    throw new IllegalArgumentException("Invalid NPC question part: " + entry.getKey());
+            }
             for (var question:questions.entrySet()) for (var element:question.getValue().getAsJsonArray()) {
                 var option=element.getAsJsonObject();
                 if (!option.get("id").getAsString().matches("[A-Za-z0-9_-]{1,64}")
@@ -48,8 +56,15 @@ public final class NpcQuestionAuthority {
         for (var event:NpcDataRegistry.events().entrySet()) {
             if (!event.getKey().equals("npc_questions") && !event.getKey().endsWith(":npc_questions")) continue;
             JsonObject questions=event.getValue().getAsJsonObject("questions");
-            if (questions==null || !questions.has(text)) continue;
-            for (var option:questions.getAsJsonArray(text)) {
+            String questionKey = text;
+            var parts = event.getValue().getAsJsonObject("question_parts");
+            if (parts != null && parts.get(text) instanceof JsonObject part) {
+                var answered = NpcDialogueEventData.get(player.getServer()).answeredDialogueIds(player.getUUID());
+                if (Arrays.stream(part.get("skip_if_answered").getAsString().split("/")).anyMatch(answered::contains)) continue;
+                questionKey = com.stardew.craft.npc.data.NpcDialoguePart.parse(text).translationKey();
+            }
+            if (questions==null || !questions.has(questionKey)) continue;
+            for (var option:questions.getAsJsonArray(questionKey)) {
                 var value=option.getAsJsonObject();
                 choices.add(new Answer(value.get("id").getAsString(),value.get("points").getAsInt(),value.get("next").getAsString()));
             }

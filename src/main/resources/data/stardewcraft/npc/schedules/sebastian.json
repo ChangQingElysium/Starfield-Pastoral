@@ -1,4 +1,23 @@
 {
+  "DesertFestival_1": {
+    "730": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "830": "desert @desert_festival_visit_sebastian 1 sebastian_smoking dialogue:source:Strings/1_6_Strings:DesertFestival_Sebastian",
+    "2500": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
+  },
+  "marriage_DesertFestival_1": {
+    "830": "desert @desert_festival_visit_sebastian_married 3 dialogue:conversation:0/2:stardewcraft.npc.schedule.sebastian.desertfestival_sebastian_marriage",
+    "2520": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "mountain @sebastian_lake_evening 1 dialogue:stardewcraft.npc.schedule.sebastian.marriage_mon.000",
+    "1300": "sciencehouse @sebastian_sciencehouse_hall 0 dialogue:stardewcraft.npc.schedule.sebastian.marriage_mon.001",
+    "1700": "farmhouse 0 0 0"
+  },
+  "marriage_Fri": {
+    "830": "beach @sebastian_rain_pier 2 dialogue:stardewcraft.npc.schedule.sebastian.marriage_fri.000",
+    "1500": "saloon @sebastian_saloon_pool 3 dialogue:stardewcraft.npc.schedule.sebastian.marriage_fri.001",
+    "2110": "farmhouse 0 0 0"
+  },
   "npc_id": "sebastian",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
@@ -9,70 +28,103 @@
   },
 
   "rain": {
-    "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "saloon @sebastian_saloon_pool 0",
-    "2110": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
+    "1030": "beach @sebastian_rain_pier 2 dialogue:stardewcraft.npc.sebastian.pier_rain",
+    "1700": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
+  },
+
+  "rain2": {
+    "1030": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "1500": "saloon @sebastian_saloon_pool_rain 3",
+    "2110": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
   },
 
   "Fri": {
-    "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "saloon @sebastian_saloon_pool 0",
-    "2110": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
+    "1030": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "1500": "saloon @sebastian_saloon_pool 3 dialogue:stardewcraft.npc.schedule.sebastian.fri.000",
+    "2110": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
   },
 
   "Sat": {
-    "900": "town @sebastian_town_walk 3",
-    "1230": "samhouse @sebastian_samhouse_keyboard 2 sebastian_keyboard",
-    "1500": "samhouse @sebastian_samhouse_hangout 2",
-    "1800": "town @sebastian_town_smoke 2 sebastian_smoking",
-    "1930": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
+    "900": "town @sebastian_town_walk 0",
+    "1230": "samhouse @sebastian_samhouse_keyboard 2 sebastian_keyboard_up",
+    "1500": "samhouse @sebastian_samhouse_hangout 0",
+    "1800": "town @sebastian_town_smoke 1 sebastian_smoking",
+    "1930": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
   },
+
+  "summer_4": {
+    "900": "sebastianroom @sebastian_clinic_morning 1 dialogue:stardewcraft.npc.schedule.sebastian.summer_4.000",
+    "1000": "hospital @sebastian_clinic_wait 3 sebastian_cardsLeft",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.sebastian.summer_4.001",
+    "1600": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
+  },
+
+  "11_6": {"_goto": "spring"},
+  "25_6": {"_goto": "spring"},
+  "11": {
+    "1000": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
+    "1200": "sebastianroom @sebastian_room_west 3",
+    "1710": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "1800": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
+    "2130": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
+  },
+  "15": {"_goto": "11"},
 
   "Thu": {
     "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1400": "mountain @sebastian_mountain_smoke 2 sebastian_smoking",
-    "1800": "mountain @sebastian_mountain_walk 1",
-    "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
+    "1400": "railroad @sebastian_railroad_smoke 1 sebastian_smoking",
+    "1800": "railroad @sebastian_railroad_east 3",
+    "1930": "railroad @sebastian_railroad_west 1",
+    "2130": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
   },
 
   "spring": {
     "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "sciencehouse @sebastian_sciencehouse_hall 2",
+    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
     "1530": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1830": "mountain @sebastian_mountain_smoke 2 sebastian_smoking",
+    "1830": "mountain @sebastian_lake_evening 1 sebastian_smoking",
     "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
   },
 
   "fall": {
-    "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
+    "1030": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
     "1200": "mountain @sebastian_mountain_walk 1",
     "1400": "mountain @sebastian_mountain_cliff 2",
-    "1500": "mountain @sebastian_mountain_smoke 2 sebastian_smoking",
-    "1600": "sciencehouse @sebastian_sciencehouse_hall 2",
-    "1730": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
+    "1500": "mountain @sebastian_mountain_smoke 1 sebastian_smoking",
+    "1600": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "1730": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "2130": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
+  },
+
+  "winter_16": {
+    "1030": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
+    "1530": "sebastianroom @sebastian_room_computer 3 sebastian_computer",
+    "1650": "beach @night_market_day2_sebastian 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_16.sebastian",
+    "2340": "sebastianroom @sebastian_room_bed 1 sebastian_sleep"
   },
 
   "winter": {
     "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "sciencehouse @sebastian_sciencehouse_hall 2",
+    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
     "1530": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
+    "1830": "mountain @sebastian_lake_evening 1 sebastian_smoking",
     "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
   },
 
   "summer": {
     "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "sciencehouse @sebastian_sciencehouse_hall 2",
+    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
     "1530": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1830": "mountain @sebastian_mountain_smoke 2 sebastian_smoking",
+    "1830": "mountain @sebastian_lake_evening 1 sebastian_smoking",
     "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
   },
 
   "default": {
     "1030": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1500": "sciencehouse @sebastian_sciencehouse_hall 2",
+    "1500": "sciencehouse @demetrius_sciencehouse_kitchen 0",
     "1530": "sebastianroom @sebastian_room_computer 0 sebastian_computer",
-    "1830": "mountain @sebastian_mountain_smoke 2 sebastian_smoking",
+    "1830": "mountain @sebastian_lake_evening 1 sebastian_smoking",
     "2130": "sebastianroom @sebastian_room_bed 0 sebastian_sleep"
   }
 }

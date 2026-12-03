@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "parent": "stardewcraft:block/decor/penny/small_crystal",
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/gem_pedestal_amethyst_particle"
+  },
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/small_crystal"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/small_crystal"
+      }
+    }
+  }
+}

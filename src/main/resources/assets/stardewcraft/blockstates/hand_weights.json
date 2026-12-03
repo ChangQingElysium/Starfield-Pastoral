@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "part=extension": {
+      "model": "stardewcraft:block/farmhouse/empty_hand_weights"
+    },
+    "part=main,facing=north": {
+      "model": "stardewcraft:block/farmhouse/hand_weights"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:block/farmhouse/hand_weights",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:block/farmhouse/hand_weights",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:block/farmhouse/hand_weights",
+      "y": 270
+    }
+  }
+}

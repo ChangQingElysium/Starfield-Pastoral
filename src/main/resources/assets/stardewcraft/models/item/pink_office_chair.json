@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:item/office_chair_2",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:item/office_chair_2"
+  },
+  "perspectives": {
+    "gui": {
+      "loader": "neoforge:item_layers",
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/untinted_underlay",
+        "layer1": "stardewcraft:item/furniture/pink_office_chair",
+        "particle": "stardewcraft:block/decor/common/office_chair_2_base"
+      }
+    }
+  }
+}

@@ -122,6 +122,7 @@ public final class CommonGuiTextures {
     private static final SdvTexture SKILLS_SKULL_ICON_1_6 = SdvTexture.full(common("skills_skull_icon_1_6"), 8, 9);
     private static final SdvTexture SKILLS_STARDROP_ICON_1_6 = SdvTexture.full(common("skills_stardrop_icon_1_6"), 12, 14);
     private static final SdvTexture SKILLS_STARDROP_EMPTY_1_6 = SdvTexture.full(common("skills_stardrop_empty_1_6"), 12, 14);
+    private static final SdvTexture GREEN_RAIN_DOODLE = SdvTexture.full(common("skills_doodle_green_rain"), 33, 23);
     private static final SdvTexture[] SKILLS_DOODLES_1_6 = new SdvTexture[] {
         SdvTexture.full(common("skills_doodle_spring_1_6"), 33, 23),
         SdvTexture.full(common("skills_doodle_summer_1_6"), 33, 23),
@@ -157,7 +158,8 @@ public final class CommonGuiTextures {
         SdvTexture.full(power("magic_ink"), 16, 16),
         SdvTexture.full(power("bear_paw"), 16, 16),
         SdvTexture.full(power("spring_onion_mastery"), 16, 16),
-        SdvTexture.full(power("key_to_the_town"), 16, 16)
+        SdvTexture.full(power("key_to_the_town"), 16, 16),
+        SdvTexture.full(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/item/book/book_price_catalogue.png"), 16, 16)
     };
 
     private CommonGuiTextures() {
@@ -601,7 +603,10 @@ public final class CommonGuiTextures {
     }
 
     public static void drawSkillsDoodle16(GuiGraphics graphics, int x, int y, int seasonIndex, float scale, float alpha) {
-        SKILLS_DOODLES_1_6[clampFrame(seasonIndex, SKILLS_DOODLES_1_6.length)].drawPixelZoomTint(graphics, x, y, scale, 1.0f, 1.0f, 1.0f, alpha);
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        boolean greenRain = mc.player != null && com.stardew.craft.weather.GreenRainView.isActive(mc.level, mc.player.blockPosition());
+        var doodle = greenRain ? GREEN_RAIN_DOODLE : SKILLS_DOODLES_1_6[clampFrame(seasonIndex, SKILLS_DOODLES_1_6.length)];
+        doodle.drawPixelZoomTint(graphics, x, y, scale, 1.0f, 1.0f, 1.0f, alpha);
     }
 
     public static void drawGameMenuTab(GuiGraphics graphics, int x, int y, int tabIndex, float scale) {

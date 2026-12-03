@@ -92,6 +92,11 @@ public final class DamageCalculator {
             );
         }
 
+        if (attacker.hasEffect(com.stardew.craft.effect.ModMobEffects.BURNT))
+            addPreDefenseIfNonZero(request, "burnt_attack", -9.0f);
+        if (attacker.hasEffect(com.stardew.craft.effect.ModMobEffects.SQUID_WEAKNESS))
+            addPreDefenseIfNonZero(request, "squid_weakness_attack", -20.0f * 3);
+
         // Dragon Tooth Attack: Stardew's Attack buff adds 3 per level after the crit roll.
         addPreDefenseIfNonZero(
                 request,

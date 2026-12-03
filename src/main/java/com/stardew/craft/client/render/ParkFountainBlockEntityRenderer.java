@@ -25,11 +25,10 @@ public final class ParkFountainBlockEntityRenderer implements LargeDecorBlockEnt
                        int light, int overlay) {
         var level = entity.getLevel();
         if (level == null || ParkFountainModels.parts().isEmpty()) return;
-        if (!com.stardew.craft.block.decor.ParkFountainSeasons.flows(
-                com.stardew.craft.client.model.terrain.TerrainSeasonTextures.currentTextureSet())) return;
+        int season = com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(entity);
+        if (!com.stardew.craft.block.decor.ParkFountainSeasons.flows(season)) return;
         double seconds = (level.getGameTime() % 72000 + partialTick) / 20.0;
-        ParkFountainWaterTexture.update(seconds);
-        var consumer = buffer.getBuffer(WaterType.INSTANCE);
+        var consumer = buffer.getBuffer(WaterType.BY_TEXTURE.apply(ParkFountainWaterTexture.frame(season, seconds)));
         pose.pushPose();
         pose.translate(.5, 0, .5);
         int angle = switch (entity.getBlockState().getValue(ParkFountainBlock.FACING)) {
@@ -58,13 +57,13 @@ public final class ParkFountainBlockEntityRenderer implements LargeDecorBlockEnt
     private static final class WaterType extends RenderType {
         private WaterType() { super("fountain_water", DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS,
                 16384, false, true, () -> {}, () -> {}); }
-        private static final RenderType INSTANCE = create("fountain_water", DefaultVertexFormat.NEW_ENTITY,
+        private static final java.util.function.Function<net.minecraft.resources.ResourceLocation, RenderType> BY_TEXTURE = net.minecraft.Util.memoize(id -> create("fountain_water", DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS, 16384, false, true, CompositeState.builder()
                         .setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
-                        .setTextureState(new TextureStateShard(ParkFountainWaterTexture.ID, false, false))
+                        .setTextureState(new TextureStateShard(id, false, false))
                         .setTransparencyState(TRANSLUCENT_TRANSPARENCY).setCullState(CULL)
                         .setLightmapState(LIGHTMAP).setOverlayState(OVERLAY)
                         .setWriteMaskState(COLOR_WRITE).setOutputState(ITEM_ENTITY_TARGET)
-                        .createCompositeState(false));
+                        .createCompositeState(false)));
     }
 }

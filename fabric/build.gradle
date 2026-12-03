@@ -111,6 +111,7 @@ sourceSets {
         resources.srcDir('src/main/resources')
         resources.include('stardewcraft.fabric.mixins.json')
         compileClasspath += sourceSets.platform.output + sourceSets.platform.compileClasspath
+        compileClasspath += sourceSets.main.output
         runtimeClasspath += sourceSets.platform.output + sourceSets.platform.runtimeClasspath
     }
     main {

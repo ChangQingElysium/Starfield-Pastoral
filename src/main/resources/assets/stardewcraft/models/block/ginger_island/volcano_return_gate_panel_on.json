@@ -1,0 +1,136 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "metal": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_gate_atlas",
+    "particle": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick_particle",
+    "north": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick",
+    "east": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick_side_b",
+    "south": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick",
+    "west": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick_side_b",
+    "up": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick",
+    "down": "stardewcraft:block/ginger_island/dwarf_gate/dwarf_brick",
+    "panel": "stardewcraft:block/ginger_island/dwarf_gate/panel/panel_1of1_1"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#north",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#east",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#south",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#west",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#up",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#down",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        -0.125
+      ],
+      "to": [
+        15,
+        14,
+        0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        16
+      ],
+      "to": [
+        15,
+        14,
+        16.125
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        }
+      }
+    }
+  ]
+}

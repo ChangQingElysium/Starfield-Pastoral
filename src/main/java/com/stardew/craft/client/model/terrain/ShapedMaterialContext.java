@@ -28,7 +28,7 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.model.data.ModelProperty;
 
 /** Immutable nearby surfaces. Connections use actual contact points, including half-height tops and stair corners. */
-public record ShapedMaterialContext(BlockPos origin,List<Cell> cells) {
+public record ShapedMaterialContext(BlockPos origin, int season, List<Cell> cells) {
     public static final ModelProperty<ShapedMaterialContext> PROPERTY=new ModelProperty<>();
     private record Surface(BakedQuad quad,BlockState material) {}
     public record Cell(BlockPos offset,BlockState state,List<AABB> collision,List<Surface> surfaces) {}
@@ -52,7 +52,13 @@ public record ShapedMaterialContext(BlockPos origin,List<Cell> cells) {
             }
             cells.add(new Cell(offset,actual,List.copyOf(actual.getCollisionShape(level,at).toAabbs()),List.copyOf(surfaces)));
         }
-        return new ShapedMaterialContext(pos.immutable(),List.copyOf(cells));
+        return new ShapedMaterialContext(pos.immutable(), TerrainSeasonTextures.at(level, pos), List.copyOf(cells));
+    }
+
+    public net.minecraft.client.renderer.texture.TextureAtlasSprite particle(BakedModel model, BlockState material) {
+        // Isolate the material so sampling a stair cannot recursively capture its neighbouring stairs.
+        var view = new View(material, Direction.UP, Vec3.ZERO, true);
+        return model.getParticleIcon(model.getModelData(view, origin, material, ModelData.EMPTY));
     }
 
     public static List<BakedQuad> all(BakedModel model,BlockState state,ModelData data,@Nullable RenderType type){
@@ -76,7 +82,8 @@ public record ShapedMaterialContext(BlockPos origin,List<Cell> cells) {
     public List<BakedQuad> sources(BakedModel model,BlockState material,ShapedMaterialQuads.Patch patch,
             Direction face,@Nullable RenderType type){
         Vec3 point=ShapedMaterialQuads.point(patch.quad(),patch.u(),patch.v());
-        ModelData data=occluded(point,face)?ModelData.EMPTY:model.getModelData(new View(material,face,point),origin,material,ModelData.EMPTY);
+        ModelData data=model.getModelData(new View(material,face,point,occluded(point,face)),origin,material,ModelData.EMPTY);
+        data=data.derive().with(TerrainTextureRotation.POSITION, origin).build();
         RandomSource r=RandomSource.create(42);List<BakedQuad> out=model.getQuads(material,face,r,data,type);
         if(!out.isEmpty())return out;
         return model.getQuads(material,null,r,data,type).stream().filter(q->q.getDirection()==face).toList();
@@ -92,9 +99,11 @@ public record ShapedMaterialContext(BlockPos origin,List<Cell> cells) {
 
     private final class View implements BlockAndTintGetter {
         private final BlockState material;private final Direction face;private final Vec3 point;
-        View(BlockState material,Direction face,Vec3 point){this.material=material;this.face=face;this.point=point;}
+        private final boolean isolated;
+        View(BlockState material,Direction face,Vec3 point,boolean isolated){this.isolated=isolated;this.material=material;this.face=face;this.point=point;}
         @Override public BlockState getBlockState(BlockPos at){
             BlockPos offset=at.subtract(origin);if(offset.equals(BlockPos.ZERO))return material;
+            if (isolated) return Blocks.AIR.defaultBlockState();
             Cell cell=cell(offset);if(cell==null)return Blocks.AIR.defaultBlockState();
             int[] steps={offset.getX(),offset.getY(),offset.getZ()};int axis=face.getAxis()==Direction.Axis.X?0:face.getAxis()==Direction.Axis.Y?1:2;
             int tangents=0;Direction folded=null;double[] probe={point.x,point.y,point.z};

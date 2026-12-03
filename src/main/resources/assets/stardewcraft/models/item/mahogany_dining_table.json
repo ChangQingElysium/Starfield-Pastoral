@@ -1,0 +1,25 @@
+{
+  "parent": "stardewcraft:block/dining_tables/mahogany/held",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        140,
+        0
+      ],
+      "scale": [
+        1.04,
+        1.04,
+        1.04
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/mahogany_dining_table_dyed"
+    }
+  ]
+}

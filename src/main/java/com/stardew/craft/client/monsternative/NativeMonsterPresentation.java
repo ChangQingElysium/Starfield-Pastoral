@@ -49,7 +49,7 @@ public final class NativeMonsterPresentation {
     }
     public static boolean slimePartVisible(String part, int antenna) {
         if (part.startsWith("antenna_")) return antenna != 0;
-        if (part.startsWith("male_")) return antenna == 1;
+        if (part.startsWith("male_") || part.startsWith("flower_")) return antenna == 1;
         if (part.startsWith("special_")) return antenna == 2;
         return true;
     }

@@ -111,12 +111,16 @@ public class MailService {
      * 安排邮件于次日投递。如果已收过或已安排，则忽略。
      */
     public static void addMailForTomorrow(ServerPlayer player, String mailId) {
+        addMailForTomorrow(player, mailId, null);
+    }
+
+    public static void addMailForTomorrow(ServerPlayer player, String mailId, @javax.annotation.Nullable Integer queuedDay) {
         if (!canQueueReadableMail(player, mailId, "mailForTomorrow")) return;
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (data.hasMailFlag(mailId)) return;
         StardewProgressSnapshot before = currentMailSnapshot(player, mailId);
         int beforeSize = data.getMailForTomorrow().size();
-        data.addMailForTomorrow(mailId);
+        data.addMailForTomorrow(mailId, queuedDay);
         if (data.getMailForTomorrow().size() != beforeSize) {
             dispatchMail(
                     StardewProgressEventType.SCHEDULED,
@@ -150,10 +154,14 @@ public class MailService {
      * 检查玩家是否已经收过、正在信箱中、或已安排明天投递此邮件。
      */
     public static boolean hasOrWillReceiveMail(ServerPlayer player, String mailId) {
-        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        return hasOrWillReceiveMail(PlayerDataManager.getPlayerData(player), mailId);
+    }
+
+    public static boolean hasOrWillReceiveMail(PlayerStardewData data, String mailId) {
         return data.hasMailFlag(mailId)
                 || data.getMailbox().contains(mailId)
-                || data.getMailForTomorrow().contains(mailId);
+                || data.getMailForTomorrow().contains(mailId)
+                || data.hasMailFlagForTomorrow(mailId);
     }
 
     /**
@@ -162,6 +170,7 @@ public class MailService {
      */
     public static void openNextMail(ServerPlayer player) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        data.getQuestManager().finishOpenQuestLetter(player);
         if (!data.hasMailInMailbox()) {
             player.sendSystemMessage(Component.translatable("stardewcraft.mailbox.empty"));
             return;
@@ -190,6 +199,7 @@ public class MailService {
                 StardewProgressRegistry.mailSnapshot(
                         mailId, StardewProgressPhase.AVAILABLE);
         data.addMailFlag(mailId);
+        com.stardew.craft.npc.runtime.ElliottReadingTour.openedLetter(player, mailId);
         if ("winter_18".equals(mailId)) {
             // Vanilla LetterViewerMenu records this only when the actual letter is opened.
             data.addMailFlag("sawSecretSanta" + com.stardew.craft.time.StardewTimeManager.get().getCurrentYear());
@@ -204,7 +214,7 @@ public class MailService {
 
         String text = entry.getText();
         String secretFriendId = isSecretSantaLetter(mailId)
-            ? com.stardew.craft.festival.WinterStarFestivalService.getSecretFriendId(player)
+            ? com.stardew.craft.festival.WinterStarFestivalService.getReminderRecipientId(player)
             : "";
         String secretSantaNameKey = secretFriendId.isBlank()
             ? ""
@@ -221,7 +231,7 @@ public class MailService {
                 if (!player.getInventory().add(recovered)) player.drop(recovered, false);
             }
         }
-        for (MailEntry.AttachedItem ai : entry.getAttachedItems()) {
+        for (MailEntry.AttachedItem ai : entry.rollAttachedItems(player.getRandom())) {
             items.add(new OpenMailPayload.ItemAttachment(ai.id(), ai.count()));
             // 服务端直接给玩家物品
             net.minecraft.resources.ResourceLocation itemRL = net.minecraft.resources.ResourceLocation.parse(ai.id());
@@ -259,6 +269,10 @@ public class MailService {
 
         // 配方学习
         String learnedRecipe = entry.getLearnedRecipe() != null ? entry.getLearnedRecipe() : "";
+        if (entry.isRecipeIsCooking() && !learnedRecipe.isEmpty()) {
+            learnedRecipe = com.stardew.craft.npc.runtime.NpcFriendshipRecipeMailService
+                    .recipeOnOpening(mailId, learnedRecipe, data::isRecipeUnlocked);
+        }
         String cookingOrCrafting = "";
         if (!learnedRecipe.isEmpty()) {
             cookingOrCrafting = entry.isRecipeIsCooking() ? "cooking" : "crafting";
@@ -271,7 +285,8 @@ public class MailService {
         if (entry.getQuestId() != null && !entry.getQuestId().isEmpty()) {
             com.stardew.craft.quest.QuestManager qm = com.stardew.craft.quest.QuestManager.of(player);
             if (qm != null) {
-                qm.acceptQuest(entry.getQuestId(), player);
+                if (entry.definition().offerQuest()) qm.offerQuestLetter(mailId, entry.getQuestId(), player);
+                else qm.acceptQuest(entry.getQuestId(), player);
             }
         }
 
@@ -291,7 +306,7 @@ public class MailService {
                 mailId, text, secretSantaNameKey, entry.getBackground(),
                 entry.getTextColor() != null ? entry.getTextColor() : "",
                 items, money, learnedRecipe, cookingOrCrafting,
-                hasQuest, remaining
+                hasQuest, remaining, entry.definition().offerQuest() && entry.getQuestId() != null
         );
 
         PacketDistributor.sendToPlayer(player, payload);
@@ -304,12 +319,11 @@ public class MailService {
         MailEntry entry = MailRegistry.get(mailId);
         if (entry == null) return;
 
-        String secretFriendId = isSecretSantaLetter(mailId)
-                ? com.stardew.craft.festival.WinterStarFestivalService.getSecretFriendId(player)
-                : "";
-        String secretSantaNameKey = secretFriendId.isBlank()
-                ? ""
-                : "entity.stardewcraft.npc." + secretFriendId;
+        var time = com.stardew.craft.time.StardewTimeManager.get();
+        boolean reveal = time.getCurrentSeason() == 3 && time.getCurrentDay() >= 18 && time.getCurrentDay() <= 25;
+        String secretSantaNameKey = isSecretSantaLetter(mailId) && reveal
+            ? "entity.stardewcraft.npc." + com.stardew.craft.festival.WinterStarFestivalService.getReminderRecipientId(player)
+            : "";
         PacketDistributor.sendToPlayer(player, new OpenMailPayload(
                 mailId,
                 entry.getText(),
@@ -360,22 +374,24 @@ public class MailService {
      *
      * <p>额外：对刚 flush 的 {@code ccXxx} flag（由 Joja CD form 次日生效）
      * 触发 {@link com.stardew.craft.communitycenter.reward.AreaCompletionService}，
-     * 让温室、鱼塘淘金、公告板奖励等和 CC 路径一样生效。
+     * 让温室、鱼塘淘金等工程和 CC 路径一样生效。
      */
     public static void deliverAllTomorrowMail(net.minecraft.server.MinecraftServer server) {
         int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         PlayerDataManager manager = PlayerDataManager.get();
         net.minecraft.server.level.ServerLevel stardewLevel =
             server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        com.stardew.craft.gingerisland.WillyInvitation.recoverOldCompletionsAtDawn(server, today);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             PlayerStardewData data = manager.getOrCreateData(player.getUUID());
+            com.stardew.craft.communitycenter.reward.BulletinReward.recoverLetter(player, today);
             int beforeMailbox = data.getMailbox().size();
             int beforeTomorrow = data.getMailForTomorrow().size();
             java.util.List<String> readableTomorrow =
                     java.util.List.copyOf(data.getMailForTomorrow());
             java.util.Set<String> mailboxBefore =
                     java.util.Set.copyOf(data.getMailbox());
-            java.util.List<String> flushed = data.deliverTomorrowMail(today);
+            java.util.List<String> flushed = deliverDayFlags(data, today);
             dispatchDeliveredTomorrowMail(player, data, readableTomorrow, mailboxBefore);
             if (data.getMailbox().size() != beforeMailbox
                     || data.getMailForTomorrow().size() != beforeTomorrow
@@ -383,7 +399,18 @@ public class MailService {
                 syncPlayerData(player, data);
             }
             dispatchFlushedFlags(player, stardewLevel, flushed);
+            com.stardew.craft.gingerisland.WillyInvitation.deliverIfDue(player, today);
+            com.stardew.craft.gingerisland.WillyDockService.deliverHoursLetter(player);
+            com.stardew.craft.gingerisland.PerfectionTracker.deliverIntroduction(player, today);
         }
+    }
+
+    private static java.util.List<String> deliverDayFlags(PlayerStardewData data, int today) {
+        var flushed = data.deliverTomorrowMail(today);
+        // Caldera.DayUpdate schedules a personal silent flag on the first dawn after visiting.
+        if (data.hasMailFlag("reachedCaldera") && !data.hasMailFlag("volcanoShortcutUnlocked"))
+            data.addMailFlagForTomorrow("volcanoShortcutUnlocked", today);
+        return flushed;
     }
 
     /**
@@ -391,21 +418,27 @@ public class MailService {
      * 如果没到期就什么也不做。
      */
     public static void flushOnLogin(ServerPlayer player) {
+        com.stardew.craft.weather.GreenRainMorning.onLogin(player);
+        com.stardew.craft.npc.runtime.ElliottReadingTour.deliverMorningLetter(player);
         int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
+        com.stardew.craft.communitycenter.reward.BulletinReward.recoverLetter(player, today);
         int beforeMailbox = data.getMailbox().size();
         int beforeTomorrow = data.getMailForTomorrow().size();
         java.util.List<String> readableTomorrow =
                 java.util.List.copyOf(data.getMailForTomorrow());
         java.util.Set<String> mailboxBefore =
                 java.util.Set.copyOf(data.getMailbox());
-        java.util.List<String> flushed = data.deliverTomorrowMail(today);
+        java.util.List<String> flushed = deliverDayFlags(data, today);
         dispatchDeliveredTomorrowMail(player, data, readableTomorrow, mailboxBefore);
         if (data.getMailbox().size() != beforeMailbox
                 || data.getMailForTomorrow().size() != beforeTomorrow
                 || !flushed.isEmpty()) {
             syncPlayerData(player, data);
         }
+        com.stardew.craft.gingerisland.WillyInvitation.deliverIfDue(player, today);
+        com.stardew.craft.gingerisland.WillyDockService.deliverHoursLetter(player);
+        com.stardew.craft.gingerisland.PerfectionTracker.deliverIntroduction(player, today);
         if (flushed.isEmpty()) return;
         net.minecraft.server.level.ServerLevel stardewLevel =
             player.getServer() == null ? null
@@ -422,7 +455,7 @@ public class MailService {
             if (mail != null) {
                 executeActions(player, mail, MailPhase.DELIVERY);
             }
-            int areaId = ccFlagToAreaId(flag);
+            int areaId = jojaProjectAreaId(flag);
             if (areaId >= 0 && stardewLevel != null) {
                 com.stardew.craft.communitycenter.reward.AreaCompletionService.onAreaComplete(
                     player, areaId, stardewLevel, /*jojaPath=*/true);
@@ -509,7 +542,7 @@ public class MailService {
         }
     }
 
-    private static int ccFlagToAreaId(String flag) {
+    private static int jojaProjectAreaId(String flag) {
         if (flag == null) return -1;
         return switch (flag) {
             case "ccPantry"     -> 0;
@@ -517,7 +550,6 @@ public class MailService {
             case "ccFishTank"   -> 2;
             case "ccBoilerRoom" -> 3;
             case "ccVault"      -> 4;
-            case "ccBulletin"   -> 5;
             default -> -1;
         };
     }

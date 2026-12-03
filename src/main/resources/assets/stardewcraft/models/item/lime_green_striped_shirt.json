@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {"layer0": "stardewcraft:item/lime_green_striped_shirt"}
+}

@@ -15,6 +15,7 @@ public final class GhostSteering {
         x+=ax*accel+r.nextInt(-10,10)/100.;y+=ay*accel+r.nextInt(-10,10)/100.;
         if(Math.abs(x)>Math.abs(ax*5))x-=ax*accel;if(Math.abs(y)>Math.abs(ay*5))y-=ay*accel;
     }
+    public void halt() { x = 0; y = 0; }
     public void decay(){x*=.875;y*=.875;if(Math.abs(x)<=.05)x=0;if(Math.abs(y)<=.05)y=0;}
     public void knockback(double vx,double vy){if(Math.abs(vx)>Math.abs(x))x=vx;if(Math.abs(vy)>Math.abs(y))y=vy;}
     public CompoundTag save(){var t=new CompoundTag();t.putDouble("X",x);t.putDouble("Y",y);t.putDouble("Rotation",rotation);t.putBoolean("Right",right);return t;}

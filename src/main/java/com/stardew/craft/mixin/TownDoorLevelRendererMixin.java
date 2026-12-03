@@ -44,8 +44,8 @@ public abstract class TownDoorLevelRendererMixin {
         } else {
             original.call(renderer, layer, x, y, z, view, projection);
         }
-        if (layer == RenderType.translucent() && TownDoorRenderContext.usesIsolatedTarget()) {
-            TownDoorRenderContext.renderForegroundTranslucents();
+        if ((layer == RenderType.solid() || layer == RenderType.translucent()) && TownDoorRenderContext.usesIsolatedTarget()) {
+            TownDoorRenderContext.renderForeground(layer);
         }
     }
 
@@ -99,6 +99,16 @@ public abstract class TownDoorLevelRendererMixin {
         if (TownDoorRenderContext.isRendering()) cir.setReturnValue(false);
     }
 
+    @Inject(method = "addRecentlyCompiledSection", at = @At("HEAD"), cancellable = true)
+    private void stardewcraft$keepCabinSectionsOutOfMainGraph(SectionRenderDispatcher.RenderSection section, CallbackInfo ci) {
+        if (com.stardew.craft.client.interior.CabinChunkRenderHooks.isolated(section)) ci.cancel();
+    }
+
+    @Inject(method = "setSectionDirty(IIIZ)V", at = @At("HEAD"))
+    private void stardewcraft$dirtyCabinTerrain(int x, int y, int z, boolean important, CallbackInfo ci) {
+        com.stardew.craft.client.interior.CabinChunkRenderHooks.dirty(x,y,z,important);
+    }
+
     /**
      * Vanilla's asynchronous visibility graph belongs to the outer camera. Reusing it for a
      * vertically distant interior causes both views to invalidate and overwrite each other every
@@ -111,7 +121,7 @@ public abstract class TownDoorLevelRendererMixin {
         if (!TownDoorRenderContext.shouldOverrideVanillaTerrainSetup()
                 || level == null || viewArea == null || sectionRenderDispatcher == null) return;
         sectionRenderDispatcher.setCamera(camera.getPosition());
-        TownDoorVanillaVisibility.discover(level, viewArea, camera, frustum, visibleSections);
+        TownDoorVanillaVisibility.discover(level,viewArea,(LevelRenderer)(Object)this,camera,frustum,visibleSections);
         ci.cancel();
     }
 }

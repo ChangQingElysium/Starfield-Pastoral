@@ -20,11 +20,34 @@ import java.util.Set;
 public class SprinklerManager extends SavedData {
     private static final String DATA_NAME = "stardew_sprinkler_manager";
 
-    private final Set<GlobalPos> sprinklerPositions = new HashSet<>();
+    private final Set<GlobalPos> sprinklerPositions = new java.util.LinkedHashSet<>();
 
     /** 返回所有已注册洒水器位置的不可变快照。 */
     public java.util.List<GlobalPos> getAllSprinklerPositions() {
         return new java.util.ArrayList<>(sprinklerPositions);
+    }
+
+    public void fertilizeNewSeed(ServerLevel level, net.minecraft.server.level.ServerPlayer player, BlockPos soil) {
+        // Original location object order decides which loaded hopper supplies an overlap.
+        for (GlobalPos entry : sprinklerPositions) {
+            BlockPos pos = entry.pos();
+            if (entry.dimension() != level.dimension() || pos.getY() != soil.getY() + 1
+                    || Math.abs(pos.getX() - soil.getX()) > 2 || Math.abs(pos.getZ() - soil.getZ()) > 2
+                    || !level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof SprinklerBlock sprinkler) || !state.getValue(SprinklerBlock.ENRICHER)
+                    || !SprinklerBlock.getWateredPositions(pos, sprinkler.getTier()).contains(soil)
+                    || !(level.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.EnricherBlockEntity hopper)
+                    || hopper.inUse()) continue;
+            var type = com.stardew.craft.blockentity.EnricherBlockEntity.fertilizer(hopper.contents());
+            if (type == null) continue;
+            if (com.stardew.craft.farming.FertilizerApplicationService.apply(level, player, soil, type).applied()) {
+                hopper.consumeOne();
+                level.playSound(null, soil, com.stardew.craft.sound.ModSounds.DIRTY_HIT.get(),
+                        net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1F);
+            }
+            return;
+        }
     }
 
     private boolean isProcessing = false;

@@ -1,0 +1,137 @@
+{
+  "id": "harvey_clinic_exam",
+  "legacy_ids": ["57"],
+  "trigger": {
+    "type": "enter_area",
+    "location": "hospital",
+    "on_entry": true,
+    "area_min": [-3, 42, -28],
+    "area_max": [16, 46, -9]
+  },
+  "preconditions": [
+    {"type": "not_saw_event", "id": "harvey_clinic_exam"},
+    {"type": "friendship", "npc": "harvey", "min": 1000},
+    {
+      "type": "npc_present",
+      "npc": "harvey",
+      "area_min": [-3, 42, -28],
+      "area_max": [16, 46, -9]
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "x": 9.5, "y": 43, "z": -10.62, "relative": false, "facing": 180},
+    {"cmd": "spawn_actor", "actor": "harvey", "npc_id": "harvey", "x": 6.52, "y": 43, "z": -15.55, "relative": false, "facing": 90},
+    {"cmd": "door", "x": 9, "y": 43, "z": -17, "open": true},
+    {"cmd": "camera", "x": 13.57, "y": 43.68, "z": -11.19, "yaw": 122.7, "pitch": 9.78, "ticks": 0, "relative": false},
+    {"cmd": "music", "track": "MUSIC_SWEET"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 9.51, "y": 43, "z": -12.8, "relative": false, "speed": 0.105},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.letter"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "harvey"},
+    {"cmd": "emote", "actor": "fake_player", "emote": "question"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.annual"},
+    {"cmd": "emote", "actor": "fake_player", "emote": "sad"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.follow"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 9.5, "y": 43, "z": -15.64, "relative": false, "speed": 0.105},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "harvey", "x": 9.5, "y": 43, "z": -18.84, "relative": false, "speed": 0.105}, {"cmd": "navigate_actor", "actor": "fake_player", "x": 9.5, "y": 43, "z": -16.04, "relative": false, "speed": 0.105}, {"cmd": "camera", "x": 11.32, "y": 43.48, "z": -14.74, "yaw": 137.54, "pitch": 19.5, "ticks": 26, "relative": false}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "harvey", "x": 4.51, "y": 43, "z": -19.42, "relative": false, "speed": 0.105}, {"cmd": "navigate_actor", "actor": "fake_player", "x": 9.5, "y": 43, "z": -18.64, "relative": false, "speed": 0.105}, {"cmd": "camera", "x": 10.22, "y": 43.52, "z": -18.12, "yaw": 104.72, "pitch": 13.86, "ticks": 0, "relative": false}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "fake_player", "x": 5.5, "y": 43, "z": -19.4, "relative": false, "speed": 0.105}, {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"}]},
+    {"cmd": "face_actor", "actor": "harvey", "yaw": 180},
+    {"cmd": "door", "x": 4, "y": 43, "z": -21, "open": true},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 4.5, "y": 43, "z": -23.64, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "harvey", "yaw": 0},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 4.5, "y": 43, "z": -19.42, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 4.5, "y": 43, "z": -21.62, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 4.39, "y": 43, "z": -22.76, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
+    {"cmd": "camera", "x": 1.21, "y": 43.47, "z": -22.32, "yaw": -114.03, "pitch": 14.44, "ticks": 0, "relative": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.hold"},
+    {"cmd": "pause", "ticks": 40},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.ah"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.stop"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 3.42, "y": 43, "z": -23.64, "relative": false, "speed": 0.105},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 3.42, "y": 43, "z": -24.42, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "harvey", "yaw": 180},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "set_actor_outfit", "actor": "harvey", "outfit": "exam"},
+    {"cmd": "animate", "actor": "harvey", "anim": "exam_draw", "loop": false},
+    {"cmd": "play_sound", "sound": "stardewcraft:openbox"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "animate", "actor": "harvey", "anim": "exam_carry", "loop": false},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 3.26, "y": 43, "z": -22.76, "relative": false, "speed": 0.105},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "fake_player", "face_actor": "harvey"}]},
+    {"cmd": "camera", "x": 3.65, "y": 43.1, "z": -25.05, "yaw": -7.22, "pitch": 8.86, "ticks": 0, "relative": false},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.vitals"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 3.44, "y": 43, "z": -22.76, "relative": false, "speed": 0.048},
+    {"cmd": "animate", "actor": "harvey", "anim": "exam_listen", "loop": false},
+    {"cmd": "pause", "ticks": 3},
+    {"cmd": "pause", "ticks": 30},
+    {
+      "cmd": "question",
+      "npc_id": "harvey",
+      "text": "event.harvey_clinic_exam.pulse",
+      "choices": [
+        {
+          "text": "event.harvey_clinic_exam.nervous",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "86"},
+            {"cmd": "add_friendship", "npc": "harvey", "points": 20},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_heart1"}
+          ]
+        },
+        {
+          "text": "event.harvey_clinic_exam.farm",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "86"},
+            {"cmd": "add_friendship", "npc": "harvey", "points": 20},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_heart2"}
+          ]
+        },
+        {
+          "text": "event.harvey_clinic_exam.doubt",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "86"},
+            {"cmd": "add_friendship", "npc": "harvey", "points": -50},
+            {"cmd": "speak", "npc_id": "harvey", "text": "stardewcraft.npc.harvey.event_heart3"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "animate", "actor": "harvey", "anim": "exam_lower", "loop": false},
+    {"cmd": "pause", "ticks": 3},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "animate", "actor": "harvey", "anim": "", "loop": false},
+    {"cmd": "set_actor_outfit", "actor": "harvey", "outfit": ""},
+    {"cmd": "navigate_actor", "actor": "harvey", "x": 3.24, "y": 43, "z": -22.76, "relative": false, "speed": 0.055},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "pause", "ticks": 26},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.healthy"},
+    {"cmd": "emote", "actor": "fake_player", "emote": "happy"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "simultaneous", "commands": [{"cmd": "navigate_actor", "actor": "fake_player", "x": 4.42, "y": 43, "z": -22.1, "relative": false, "speed": 0.105}, {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"}]},
+    {"cmd": "navigate_actor", "actor": "fake_player", "x": 4.46, "y": 43, "z": -21.43, "relative": false, "speed": 0.105},
+    {"cmd": "face_actor", "actor": "harvey", "face_actor": "fake_player"},
+    {"cmd": "speak", "npc_id": "harvey", "text": "event.harvey_clinic_exam.farewell"},
+    {"cmd": "face_actor", "actor": "fake_player", "face_actor": "harvey"},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "door", "x": 4, "y": 43, "z": -21, "open": false},
+    {"cmd": "door", "x": 9, "y": 43, "z": -17, "open": false},
+    {"cmd": "stop_music"},
+    {"cmd": "show_npc", "npc_id": "*"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

@@ -20,23 +20,42 @@ public final class NativeActorAnimationChecks {
                         gson.fromJson(Files.readString(file), NativeNpcModel.class));
             }
         }
+        for (var entry : models.entrySet()) if (entry.getKey().startsWith("derby_angler_"))
+            fishingContact(entry.getKey(), entry.getValue());
+        System.out.println("PASS: trout derby two-hand rod contact at 120 Hz");
         int commands = 0;
         // Check actual cutscene aliases, including Willy fishing -> idle and Pam idle.
         try (var files = Files.list(Path.of(args[1]))) {
             for (var file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
                 var root = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
                 var actors = new HashMap<String, String>();
+                var outfits = new HashMap<String, String>();
                 for (var value : root.getAsJsonArray("commands")) {
                     var command = value.getAsJsonObject();
                     String type = command.get("cmd").getAsString();
-                    if (type.equals("spawn_actor"))
-                        actors.put(command.get("actor").getAsString(), command.get("npc_id").getAsString());
+                    if (type.equals("spawn_actor")) {
+                        String tag = command.get("actor").getAsString();
+                        actors.put(tag, command.get("npc_id").getAsString());
+                        outfits.remove(tag);
+                    }
+                    if (type.equals("set_actor_outfit")) {
+                        String tag = command.get("actor").getAsString();
+                        String outfit = command.get("outfit").getAsString();
+                        if (outfit.isEmpty()) outfits.remove(tag);
+                        else outfits.put(tag, actors.get(tag) + "_" + outfit);
+                    }
                     if (!type.equals("animate")) continue;
-                    String id = actors.get(command.get("actor").getAsString());
-                    var model = models.get(id);
+                    String tag = command.get("actor").getAsString();
+                    String id = actors.get(tag);
+                    var model = models.get(outfits.getOrDefault(tag, id));
+                    if (model == null && outfits.containsKey(tag))
+                        throw new AssertionError("Missing cutscene outfit: " + outfits.get(tag));
                     if (model == null) continue; // Player actors and characters not yet migrated.
                     String request = command.get("anim").getAsString();
-                    String clip = NativeActorAnimation.resolve(model, id, request);
+                    var activity = "sam".equals(id) ? SamActivity.fromAnimation(request) : null;
+                    if (activity != null) model = models.get(activity.asset());
+                    String clip = NativeActorAnimation.resolve(model, id,
+                            activity != null ? activity.scriptClip(request) : request);
                     if (clip == null) {
                         if (!(id.equals("willy") && request.equals("fishing")))
                             throw new AssertionError("Unresolved cutscene clip: " + id + "/" + request);
@@ -46,7 +65,7 @@ public final class NativeActorAnimationChecks {
                         clip = NativeActorAnimation.resolve(model, id, "idle");
                     }
                     var pose = new NativeNpcPose(model);
-                    NativeActorAnimation.apply(pose, model, clip, .37, command.get("loop").getAsBoolean());
+                    NativeActorAnimation.apply(pose, model, clip, .37, command.has("loop") && command.get("loop").getAsBoolean());
                     finite(pose);
                     commands++;
                 }
@@ -72,11 +91,85 @@ public final class NativeActorAnimationChecks {
                 finite(pose);
             }
         }
+        streetSkateContacts(models.get("sam_skateboard"));
         timing(models.get("willy"));
         if (commands == 0 || clips == 0) throw new AssertionError("No shipped actor animations checked");
         System.out.println("PASS: " + commands + " shipped NPC animate commands; " + clips
                 + " native clip names/aliases; Sam activities, script loop overrides, finite joint surfaces.");
         System.out.println("Known content gap: Willy fishing is not authored; current native idle is retained.");
+    }
+
+    /** Both shoes stay attached through the bank and half turn, including between authored keys. */
+    private static void streetSkateContacts(NativeNpcModel model) {
+        var names = model.bones().stream().map(NativeNpcModel.Bone::name).toList();
+        int board = names.indexOf("skateboard");
+        var feet = List.of(names.indexOf("foot_left"), names.indexOf("foot_right"));
+        var pose = new NativeNpcPose(model);
+        var baseline = new org.joml.Vector3f[feet.size()];
+        String clip = "animation.sam.skateboard_street";
+        float worst = 0;
+        for (int sample = 0; sample <= Math.ceil(model.clips().get(clip).length() * 120); sample++) {
+            pose.reset();
+            NativeActorAnimation.apply(pose, model, clip, sample / 120.0, false);
+            var skeleton = pose.matrices();
+            var intoBoard = new org.joml.Matrix4f(skeleton[board]).invert();
+            for (int i = 0; i < feet.size(); i++) {
+                int index = feet.get(i);
+                var foot = new org.joml.Vector3f(model.bones().get(index).origin());
+                foot.y -= 3.12F;
+                foot.z -= .5F;
+                skeleton[index].transformPosition(foot);
+                intoBoard.transformPosition(foot);
+                if (sample == 0) baseline[i] = foot;
+                else worst = Math.max(worst, baseline[i].distance(foot));
+            }
+        }
+        if (!(worst < .07F)) throw new AssertionError("Street trick shoe drift in deck coordinates: " + worst);
+        System.out.println("PASS: street trick two-shoe contact at 120 Hz; maximum drift in model units " + worst);
+    }
+
+    /** A rod rotating from +179 to -179 in one frame passes a key-only check but leaves the support hand. */
+    private static void fishingContact(String id, NativeNpcModel model) {
+        var pose = new NativeNpcPose(model);
+        var origins = new HashMap<String, org.joml.Vector3f>();
+        for (var bone : model.bones()) origins.put(bone.name(), new org.joml.Vector3f(bone.origin()));
+        // Compare the real hand corners with the outermost layer of the jacket, in torso space.
+        // A correct socket alone cannot detect a fist disappearing into the chest.
+        var hands = model.quads().stream().filter(q -> q.sourcePart().startsWith("hand_")).toList();
+        float chestFront = model.quads().stream().filter(q -> List.of("coat_body","storm_flap","collar","welt_pocket").contains(q.sourcePart()))
+                .flatMap(q -> java.util.Arrays.stream(q.vertices())).map(v -> v[2]).min(Float::compare).orElseThrow();
+        if (hands.isEmpty()) throw new AssertionError(id + " has no hand geometry");
+        float stature = origins.get("arm_right").x / 5.5F;
+        float minClearance = Float.POSITIVE_INFINITY;
+        for (var action : List.of("idle", "reel")) {
+            var name = "animation." + id + "." + action;
+            int samples = (int)Math.ceil(model.clips().get(name).length() * 120);
+            for (int frame = 0; frame <= samples; frame++) {
+                pose.reset();
+                pose.apply(name, frame / 120.0);
+                var matrices = pose.matrices();
+                var intoChest = new org.joml.Matrix4f(pose.boneMatrix("body")).invert();
+                for (var hand : hands) for (var v : hand.vertices()) {
+                    var point = new org.joml.Vector3f(v[0],v[1],v[2]);
+                    matrices[hand.bone()].transformPosition(point);
+                    intoChest.transformPosition(point);
+                    minClearance = Math.min(minClearance,chestFront-point.z);
+                }
+                for (var side : List.of("right","left")) {
+                    boolean right=side.equals("right");
+                    var socket=new org.joml.Vector3f(origins.get(right ? "grip" : "support"));
+                    pose.boneMatrix("rod").transformPosition(socket);
+                    new org.joml.Matrix4f(pose.boneMatrix("forearm_"+side)).invert().transformPosition(socket);
+                    var palm=origins.get("forearm_"+side);
+                    // The centre line of the 1.02-unit cork sits half its width outside the palm.
+                    if (Math.abs(socket.x-palm.x-(right?-2.01F:2.01F)*stature) > .08F
+                            || Math.abs(socket.y-palm.y+5*stature) > .10F || Math.abs(socket.z-palm.z) > .10F)
+                        throw new AssertionError(id+" lost palm contact during "+action+" at "+frame+"/120s");
+                }
+            }
+        }
+        if (minClearance < .5F) throw new AssertionError(id+" hand-to-jacket clearance "+minClearance);
+        System.out.printf("%s minimum hand-to-jacket clearance %.3f model units%n",id,minClearance);
     }
 
     private static void timing(NativeNpcModel source) {

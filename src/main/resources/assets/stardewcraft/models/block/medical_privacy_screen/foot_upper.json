@@ -1,0 +1,187 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "surface": "stardewcraft:block/medical_privacy_screen/foot",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        7.52,
+        0,
+        0.52
+      ],
+      "to": [
+        8.48,
+        7.850000000000001,
+        1.48
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            1.941239
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.0,
+            0.75,
+            1.941239
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            0.0,
+            1.25,
+            1.941239
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            0.0,
+            1.75,
+            1.941239
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "from": [
+        7.46,
+        7.850000000000001,
+        0.45999999999999996
+      ],
+      "to": [
+        8.54,
+        8.52,
+        1.54
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            0.0,
+            2.25,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            0.0,
+            2.75,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            0.0,
+            3.25,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            3.5,
+            0.0,
+            3.75,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.0,
+            4.25,
+            0.25
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "from": [
+        7.4,
+        4.59,
+        0.37
+      ],
+      "to": [
+        8.6,
+        5.449999999999999,
+        1.63
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            4.75,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            5.25,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            0.0,
+            5.75,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.0,
+            6.25,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            0.0,
+            6.75,
+            0.25
+          ],
+          "texture": "#surface"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            0.0,
+            7.25,
+            0.25
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

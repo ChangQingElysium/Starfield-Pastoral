@@ -58,6 +58,31 @@ public final class SamScheduleChecks {
         }
         System.out.println("PASS: chair sleeve/jacket/leg volume contacts, "+count+" samples");
     }
+    static void chairApproach(NativeNpcModel model) {
+        var pose = new NativeNpcPose(model);
+        var reference = new NativeNpcPose(model);
+        var action = SamActivity.SIT;
+        var event = new CompoundTag();
+        event.putLong("start",1000);
+        event.putDouble("approachX",-15);
+        event.putDouble("approachZ",-2);
+        event.putFloat("yaw",270);
+        event.putFloat("endYaw",360);
+        NativeSamSchedulePose.apply(pose,reference,model,action,event,1000,1);
+        var standing = new Matrix4f(pose.boneMatrix("root"));
+        require(Math.abs(standing.m30()+15)<.001 && Math.abs(standing.m32()+2)<.001
+                && Math.abs(standing.m02()-1)<.001,"side approach position and direction");
+        NativeSamSchedulePose.apply(pose,reference,model,action,event,1040,1);
+        var seated = snapshot(pose);
+        var ordinary = new CompoundTag();
+        ordinary.putLong("start",1000);
+        NativeSamSchedulePose.apply(pose,reference,model,action,ordinary,1040,1);
+        require(distance(seated,snapshot(pose))<.001,"side approach preserves the seated pose");
+        event.putLong("exit",1040);
+        NativeSamSchedulePose.apply(pose,reference,model,action,event,1040+action.exitTicks(),1);
+        require(distance(new Matrix4f[]{standing},new Matrix4f[]{pose.boneMatrix("root")})<.001,
+                "side approach restores standing at the same point");
+    }
     public static void main(String[] args) throws Exception {
         require(SamActivity.fromAnimation("sam_work")==SamActivity.SWEEP,"work alias");
         require(SamActivity.fromAnimation("sam_skateboarding")==SamActivity.SKATEBOARD,"skate alias");
@@ -79,7 +104,10 @@ public final class SamScheduleChecks {
             require(model.clips().containsKey("animation.sam.idle"),action+" exit idle");
             require(model.clips().containsKey(action.playClip()) && model.clips().containsKey(action.holdClip()),action+" clips");
             var pose=new NativeNpcPose(model);var reference=new NativeNpcPose(model);
-            if(action==SamActivity.SIT)chairContacts(model);
+            if(action==SamActivity.SIT) {
+                chairContacts(model);
+                chairApproach(model);
+            }
             if(action.supported()) {
                 require(Math.abs(model.clips().get(action.enterClip()).length()*20-action.enterTicks())<.001,"enter duration");
                 require(Math.abs(model.clips().get(action.exitClip()).length()*20-action.exitTicks())<.001,"exit duration");

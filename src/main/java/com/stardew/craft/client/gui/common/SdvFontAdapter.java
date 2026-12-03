@@ -37,6 +37,14 @@ public final class SdvFontAdapter {
                 StardewFonts.lineHeight(role) * 3.0F / Math.max(1.0F, guiScale)));
     }
 
+    /**
+     * Line advance of the authored font at its native size (pose scale 1). Integer-scale screens use this
+     * together with a text scale of 1 instead of the fractional source-size {@link #scale}.
+     */
+    public static int nativeLineStep(Style style) {
+        return StardewFonts.lineHeight(font(style));
+    }
+
     public static int width(Font font, Component text, float scale) {
         return Math.round(font.width(text) * scale);
     }

@@ -8,8 +8,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,10 +28,6 @@ import java.util.List;
 @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 public class WateringCanOverlayRenderer {
 
-    private static final String TAG_ACTION = "StardewAction";
-    private static final int ACTION_REFILL = 2;
-
-    // 贴图位置：需要用户提供 textures/gui/range_overlay.png
     private static final ResourceLocation RANGE_TEXTURE = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/range_overlay.png");
     
     // 自定义渲染类型
@@ -56,11 +50,6 @@ public class WateringCanOverlayRenderer {
                     }))
                     .setWriteMaskState(new RenderType.WriteMaskStateShard(true, false)) // 只写颜色，不写深度
                     .setCullState(new RenderType.CullStateShard(false))
-                    .setDepthTestState(new RenderType.DepthTestStateShard("always", 519)) // 总是通过深度测试 (显示在最上层) ? 不，我们要在方块上，但不要被前面的方块挡住？
-                    // 最好还是用 LEQUAL，但是我们抬高了Y。
-                    // 用 EQUAL 可能会闪烁。
-                    // 试试由于我们是 overlay，我们可以用 NO_DEPTH_TEST 配合 Layer? 但那样会透视墙壁。
-                    // 保持默认 LEQUAL 即可，因为我们增加了Y。
                     .createCompositeState(false)
     );
 
@@ -82,11 +71,7 @@ public class WateringCanOverlayRenderer {
         if (!(stack.getItem() instanceof WateringCanItem wateringCan)) return;
 
         // 汲水蓄力时不显示“洒水范围”预览
-        @SuppressWarnings("null")
-        int action = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
-            .copyTag()
-            .getInt(TAG_ACTION);
-        if (action == ACTION_REFILL) return;
+        if (WateringCanItem.isRefilling(stack)) return;
 
         // getUseDuration返回最大值 (72000)。
         // player.getUseItemRemainingTicks() 返回剩余倒计时。
@@ -98,10 +83,8 @@ public class WateringCanOverlayRenderer {
         if (chargeLevel == 0) return;
 
         // 获取作用范围
-        HitResult hitResult = mc.hitResult;
-        if (hitResult == null || hitResult.getType() != HitResult.Type.BLOCK) return;
-        
-        BlockHitResult blockHit = (BlockHitResult) hitResult;
+        BlockHitResult blockHit = WateringCanItem.wateringHit(mc.level, player);
+        if (blockHit.getType() != HitResult.Type.BLOCK) return;
         List<BlockPos> positions = wateringCan.getAffectedBlocks(mc.level, blockHit.getBlockPos(), player, chargeLevel);
 
         PoseStack poseStack = event.getPoseStack();
@@ -135,7 +118,10 @@ public class WateringCanOverlayRenderer {
         float inset = gardenPot ? 1.5F / 16.0F : 0.0F;
         float size = gardenPot ? 13.0F / 16.0F : 1.0F;
         float x = pos.getX() + inset;
-        float y = pos.getY() + (gardenPot ? 11.0F / 16.0F + 0.01F : 1.05F);
+        var fluid = level.getFluidState(pos);
+        float surface = fluid.is(net.minecraft.tags.FluidTags.LAVA) ? fluid.getHeight(level, pos)
+                : gardenPot ? 11.0F / 16.0F : 1.0F;
+        float y = pos.getY() + surface + 0.01F;
         float z = pos.getZ() + inset;
         
         // 简单的平铺贴图

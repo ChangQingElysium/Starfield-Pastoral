@@ -1,0 +1,300 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "machine": "stardewcraft:block/emily_sewing",
+    "particle": "minecraft:block/polished_blackstone"
+  },
+  "elements": [
+    {
+      "name": "drive pillar",
+      "from": [
+        9.5,
+        0,
+        6
+      ],
+      "to": [
+        13.5,
+        5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.875,
+            4.25,
+            7.375,
+            4.875
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            4.25,
+            8.0,
+            4.875
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            8.125,
+            4.25,
+            8.75,
+            4.875
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            8.875,
+            4.25,
+            9.5,
+            4.875
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "arm shoulder",
+      "from": [
+        9,
+        4,
+        5.5
+      ],
+      "to": [
+        15,
+        7,
+        11.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.625,
+            4.25,
+            10.375,
+            4.625
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            4.25,
+            11.25,
+            4.625
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            11.375,
+            4.25,
+            12.125,
+            4.625
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            12.25,
+            4.25,
+            13.0,
+            4.625
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            13.125,
+            4.25,
+            13.875,
+            5.0
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            14.0,
+            4.25,
+            14.75,
+            5.0
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "overarm",
+      "from": [
+        15,
+        4.5,
+        7
+      ],
+      "to": [
+        16,
+        6.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.625,
+            4.25,
+            15.75,
+            4.5
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            5.875,
+            0.125,
+            6.125
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            1.0,
+            5.875,
+            1.125,
+            6.25
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            5.875,
+            2.125,
+            6.25
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "wheel axle",
+      "from": [
+        6,
+        4,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.125,
+            5.875,
+            9.5,
+            6.125
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            9.625,
+            5.875,
+            10.0,
+            6.125
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            10.125,
+            5.875,
+            10.5,
+            6.125
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            10.625,
+            5.875,
+            11.0,
+            6.125
+          ],
+          "texture": "#machine"
+        }
+      }
+    },
+    {
+      "name": "handwheel",
+      "from": [
+        4,
+        1,
+        4
+      ],
+      "to": [
+        6,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.125,
+            5.875,
+            11.375,
+            6.75
+          ],
+          "texture": "#machine"
+        },
+        "south": {
+          "uv": [
+            11.5,
+            5.875,
+            11.75,
+            6.75
+          ],
+          "texture": "#machine"
+        },
+        "east": {
+          "uv": [
+            11.875,
+            5.875,
+            12.875,
+            6.75
+          ],
+          "texture": "#machine"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            5.875,
+            14.0,
+            6.75
+          ],
+          "texture": "#machine"
+        },
+        "up": {
+          "uv": [
+            14.125,
+            5.875,
+            14.375,
+            6.875
+          ],
+          "texture": "#machine"
+        },
+        "down": {
+          "uv": [
+            14.5,
+            5.875,
+            14.75,
+            6.875
+          ],
+          "texture": "#machine"
+        }
+      }
+    }
+  ]
+}

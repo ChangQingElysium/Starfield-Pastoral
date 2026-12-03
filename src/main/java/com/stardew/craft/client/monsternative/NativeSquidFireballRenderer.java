@@ -36,9 +36,22 @@ public final class NativeSquidFireballRenderer extends EntityRenderer<SquidFireb
         for(var q:m.quads())for(var v:q.vertices())c.addVertex(stack.last().pose(),v[0],v[1],v[2]).setColor(255,255,255,(int)(255*alpha)).setUv(v[3],v[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(stack.last(),q.normal()[0],q.normal()[1],q.normal()[2]);
     }
     @Override public void render(SquidFireballEntity e,float yaw,float p,PoseStack stack,MultiBufferSource buffers,int light){
-        record Dot(Vec3 pos,float alpha){}var dots=new java.util.ArrayList<Dot>();dots.add(new Dot(e.position(),1));int index=0;for(var at:e.tail())dots.add(new Dot(at,Math.max(.1F,.65F-index++*.15F)));
+        record Dot(Vec3 pos,float alpha){}
+        var dots = new java.util.ArrayList<Dot>();
+        float opacity = e.opacity(p);
+        dots.add(new Dot(e.position(), opacity));
+        var tail = e.tail();
+        for (int i = 0; i < tail.size(); i++) {
+            float alpha = e.lavaShot() ? opacity - (float)i/tail.size() : Math.max(.1F,.65F-i*.15F);
+            if (alpha > 0) dots.add(new Dot(tail.get(i), alpha));
+        }
         var camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();dots.sort(java.util.Comparator.comparingDouble((Dot d)->-d.pos.distanceToSqr(camera)));
-        for(var d:dots){var offset=d.pos.subtract(e.position());stack.pushPose();stack.translate(offset.x,offset.y+e.getBbHeight()/2,offset.z);stack.scale(1F/16,1F/16,1F/16);draw(stack,buffers,d.alpha);stack.popPose();}
+        for(var d:dots){var offset=d.pos.subtract(e.position());stack.pushPose();stack.translate(offset.x,offset.y+e.getBbHeight()/2,offset.z);if (e.lavaShot() && e.getDeltaMovement().lengthSqr() > 0) {
+                var direction = e.getDeltaMovement().normalize();
+                stack.mulPose(new org.joml.Quaternionf().rotationAxis((float)((e.sourceFrames()+p*3)*Math.PI/16),
+                        (float)direction.x,(float)direction.y,(float)direction.z));
+            }
+            stack.scale(1F/16,1F/16,1F/16);draw(stack,buffers,d.alpha);stack.popPose();}
         super.render(e,yaw,p,stack,buffers,light);
     }
 }

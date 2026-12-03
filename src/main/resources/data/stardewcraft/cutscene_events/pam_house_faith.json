@@ -1,0 +1,541 @@
+{
+  "id": "pam_house_faith",
+  "legacy_ids": [
+    "503180"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "pam_house",
+    "area_min": [
+      85,
+      23,
+      -6
+    ],
+    "area_max": [
+      87,
+      24,
+      -3
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "pam_house_faith"
+    },
+    {
+      "type": "pam_house_installed"
+    },
+    {
+      "type": "friendship",
+      "npc": "pam",
+      "min": 2250
+    },
+    {
+      "type": "not_active_dialogue_event",
+      "id": "pamHouseUpgrade"
+    },
+    {
+      "type": "not_active_dialogue_event",
+      "id": "pamHouseUpgradeAnonymous"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 85.6,
+      "y": 23,
+      "z": -4.8125,
+      "facing": 180
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "pam",
+      "npc_id": "pam",
+      "x": 92.35,
+      "y": 23,
+      "z": -6.942500000000001,
+      "facing": -90
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "faith_pray",
+      "loop": false
+    },
+    {
+      "cmd": "camera",
+      "x": 90.3,
+      "y": 23.55,
+      "z": -4.35,
+      "yaw": -137,
+      "pitch": 14,
+      "ticks": 0
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_SHANE_THEME"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 18
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 85.6,
+      "y": 23,
+      "z": -6.1475,
+      "ticks": 21,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 88.2,
+      "y": 23,
+      "z": -6.1475,
+      "ticks": 72,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 88.2,
+      "y": 23,
+      "z": -6.620000000000001,
+      "ticks": 13,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.10"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.13"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 88.2,
+      "y": 23,
+      "z": -6.2,
+      "ticks": 11,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 90.4,
+      "y": 23,
+      "z": -6.2,
+      "ticks": 38,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 91.25,
+      "y": 23,
+      "z": -6.2,
+      "ticks": 24,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 91.25,
+      "y": 23,
+      "z": -6.424999999999999,
+      "ticks": 8,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -98
+    },
+    {
+      "cmd": "camera",
+      "x": 93.45,
+      "y": 23.1,
+      "z": -4.7,
+      "yaw": 140,
+      "pitch": 17,
+      "ticks": 17
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.18"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.27"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "dedication_hold",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "dedication_lift_hands",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "dedication_cry",
+      "loop": true
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "pam",
+      "text": "event.pam_house_faith.opening.37",
+      "ticks": 24
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "dedication_compose",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 19
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.41"
+    },
+    {
+      "cmd": "animate",
+      "actor": "pam",
+      "anim": "idle",
+      "loop": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pam",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.44"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "sad"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pam",
+      "text": "event.pam_house_faith.opening.48"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "question",
+      "text": "event.pam_house_faith.opening.50",
+      "choices": [
+        {
+          "text": "event.pam_house_faith.opening.50.0",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 2
+            },
+            {
+              "cmd": "emote",
+              "actor": "farmer",
+              "emote": "note"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "faith_relief",
+              "loop": false
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_faith.positive.3"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "pam",
+              "x": 92.35,
+              "y": 23,
+              "z": -6.215,
+              "ticks": 14,
+              "relative": false
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "pam",
+              "x": 93.1,
+              "y": 23,
+              "z": -6.215,
+              "ticks": 25,
+              "relative": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 180
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "camera",
+              "x": 89.9,
+              "y": 23.34,
+              "z": -4.25,
+              "yaw": -143,
+              "pitch": 13,
+              "ticks": 26
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "pam",
+              "text": "event.pam_house_faith.positive.9",
+              "ticks": 70
+            },
+            {
+              "cmd": "pause",
+              "ticks": 30
+            }
+          ]
+        },
+        {
+          "text": "event.pam_house_faith.opening.50.1",
+          "commands": [
+            {
+              "cmd": "add_friendship",
+              "npc": "pam",
+              "points": -1000
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_faith.opening.54"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "faith_distress",
+              "loop": false
+            },
+            {
+              "cmd": "emote",
+              "actor": "pam",
+              "emote": "angry"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 26
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_faith.opening.59"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "farmer",
+              "x": 91.3,
+              "y": 23,
+              "z": -6.1325,
+              "ticks": 12,
+              "relative": false
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "farmer",
+              "x": 87.3,
+              "y": 23,
+              "z": -6.1325,
+              "ticks": 72,
+              "relative": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 14
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

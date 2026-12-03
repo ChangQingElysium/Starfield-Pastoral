@@ -1,6 +1,7 @@
 package com.stardew.craft.wardrobe;
 
 import com.stardew.craft.core.ModTags;
+import com.stardew.craft.item.tool.PanItem;
 import com.stardew.craft.item.cosmetic.StardewCosmeticItem;
 import com.stardew.craft.item.cosmetic.StardewCosmeticSlot;
 import com.stardew.craft.item.equipment.CombinedRingItem;
@@ -37,6 +38,7 @@ public enum WardrobeCategory {
             return null;
         }
         Item item = stack.getItem();
+        if (item instanceof PanItem pan && pan.hat() != null) return HATS;
         if (item instanceof StardewCosmeticItem cosmetic) {
             StardewCosmeticSlot slot = cosmetic.getCosmeticSlot();
             return switch (slot) {

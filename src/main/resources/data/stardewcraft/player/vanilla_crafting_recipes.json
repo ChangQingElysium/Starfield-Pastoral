@@ -1,6 +1,99 @@
 {
   "recipes": [
     {
+      "id": "iron_fence",
+      "unlockCondition": "s Farming 4",
+      "output": {"item": "stardewcraft:iron_fence", "count": 10},
+      "ingredients": [{"item": "stardewcraft:iron_bar", "count": 1}]
+    },
+    {
+      "id": "gate",
+      "unlockCondition": "default",
+      "output": {"item": "stardewcraft:farm_gate", "count": 1},
+      "ingredients": [{"item": "stardewcraft:wood_normal", "count": 10}]
+    },
+    {
+      "id": "stone_fence",
+      "unlockCondition": "s Farming 2",
+      "output": {
+        "item": "stardewcraft:stone_fence",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:stone",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "cookout_kit",
+      "unlockCondition": "s Foraging 3",
+      "output": {
+        "item": "stardewcraft:cookout_kit",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:wood_normal",
+          "count": 15
+        },
+        {
+          "item": "stardewcraft:fiber",
+          "count": 10
+        },
+        {
+          "item": "stardewcraft:coal",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "tent_kit",
+      "unlockCondition": "s Foraging 8",
+      "output": {
+        "item": "stardewcraft:tent_kit",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:wood_hard",
+          "count": 10
+        },
+        {
+          "item": "stardewcraft:fiber",
+          "count": 25
+        },
+        {
+          "item": "stardewcraft:cloth",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ostrich_incubator",
+      "bigCraftable": true,
+      "unlockCondition": "null",
+      "output": {
+        "item": "stardewcraft:ginger_ostrich_incubator_empty",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:bone_fragment",
+          "count": 50
+        },
+        {
+          "item": "stardewcraft:wood_hard",
+          "count": 50
+        },
+        {
+          "item": "stardewcraft:cinder_shard",
+          "count": 20
+        }
+      ]
+    },
+    {
       "id": "field_snack",
       "unlockCondition": "s Foraging 1",
       "output": {
@@ -409,6 +502,24 @@
         {
           "item": "stardewcraft:iron_bar",
           "count": 3
+        }
+      ]
+    },
+    {
+      "id": "wedding_ring",
+      "unlockCondition": "null",
+      "output": {
+        "item": "stardewcraft:wedding_ring",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:iridium_bar",
+          "count": 5
+        },
+        {
+          "item": "stardewcraft:prismatic_shard",
+          "count": 1
         }
       ]
     },
@@ -1332,6 +1443,28 @@
       ]
     },
     {
+      "id": "warp_totem_island",
+      "unlockCondition": "null",
+      "output": {
+        "item": "stardewcraft:warp_totem_island",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:wood_hard",
+          "count": 5
+        },
+        {
+          "item": "stardewcraft:dragon_tooth",
+          "count": 1
+        },
+        {
+          "item": "stardewcraft:ginger",
+          "count": 1
+        }
+      ]
+    },
+    {
       "id": "warp_totem_desert",
       "unlockCondition": "null",
       "output": {
@@ -2102,6 +2235,37 @@
         }
       ],
       "unlockCondition": "default"
+    },
+    {
+      "id": "flower_cluster",
+      "bigCraftable": true,
+      "unlockCondition": "null",
+      "output": {
+        "item": "stardewcraft:flower_cluster",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:wood_normal",
+          "count": 15
+        },
+        {
+          "item": "stardewcraft:tulip_seeds",
+          "count": 1
+        },
+        {
+          "item": "stardewcraft:blue_jazz_seeds",
+          "count": 1
+        },
+        {
+          "item": "stardewcraft:poppy_seeds",
+          "count": 1
+        },
+        {
+          "item": "stardewcraft:summer_spangle_seeds",
+          "count": 1
+        }
+      ]
     }
   ]
 }

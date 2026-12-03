@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/colorful_set",
+    "particle": "stardewcraft:item/colorful_set"
+  }
+}

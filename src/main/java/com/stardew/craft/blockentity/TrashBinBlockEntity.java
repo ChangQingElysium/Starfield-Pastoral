@@ -5,7 +5,7 @@ import com.stardew.craft.model.ModelAnimation;
 import com.stardew.craft.block.utility.GarbageCanLootTable;
 import com.stardew.craft.block.utility.TrashBinBlock;
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.desert.DesertConstants;
+import com.stardew.craft.festival.desert.DesertFestivalMap;
 import com.stardew.craft.festival.desert.DesertFestivalService;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.npc.runtime.TrashCanNpcReactionService;
@@ -121,7 +121,8 @@ public class TrashBinBlockEntity extends net.minecraft.world.level.block.entity.
     }
 
     private boolean desertFestivalGarbageResult() {
-        return DesertFestivalService.isFestivalOpen() && DesertConstants.isInDesertRegion(worldPosition);
+        return level != null && level.dimension() == ModDimensions.STARDEW_VALLEY
+                && DesertFestivalService.isFestivalOpen() && worldPosition.equals(DesertFestivalMap.tile(33, 8));
     }
 
     // ==================== Tick ====================

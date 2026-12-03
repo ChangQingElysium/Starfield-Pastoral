@@ -1,0 +1,786 @@
+{
+  "id": "alex_saloon_dinner",
+  "legacy_ids": [
+    "911526"
+  ],
+  "trigger": {
+    "type": "enter_area",
+    "location": "saloon",
+    "area_min": [
+      15,
+      35,
+      -2
+    ],
+    "area_max": [
+      58,
+      40,
+      19
+    ],
+    "on_entry": true
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "alex_saloon_dinner"
+    },
+    {
+      "type": "friendship",
+      "npc": "alex",
+      "min": 2500
+    },
+    {
+      "type": "time",
+      "min": 1900,
+      "max": 2200
+    },
+    {
+      "type": "mail",
+      "id": "joshMessage"
+    }
+  ],
+  "skippable": true,
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_37_0",
+      "x": 21,
+      "y": 37,
+      "z": 0,
+      "block": "minecraft:air",
+      "replaces": "stardewcraft:bonsai_bush"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_37_-4",
+      "x": 21,
+      "y": 37,
+      "z": -4,
+      "block": "minecraft:glass",
+      "replaces": "stardewcraft:wallpaper_morewalls_17"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_37_-5",
+      "x": 21,
+      "y": 37,
+      "z": -5,
+      "block": "minecraft:air",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_37_-6",
+      "x": 21,
+      "y": 37,
+      "z": -6,
+      "block": "minecraft:blue_terracotta",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_38_-4",
+      "x": 21,
+      "y": 38,
+      "z": -4,
+      "block": "minecraft:glass",
+      "replaces": "stardewcraft:wallpaper_morewalls_17"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_38_-5",
+      "x": 21,
+      "y": 38,
+      "z": -5,
+      "block": "minecraft:air",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_38_-6",
+      "x": 21,
+      "y": 38,
+      "z": -6,
+      "block": "minecraft:blue_terracotta",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/21_36_-4",
+      "x": 21,
+      "y": 36,
+      "z": -4,
+      "block": "minecraft:stripped_spruce_wood",
+      "replaces": "stardewcraft:wallpaper_11"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_37_-4",
+      "x": 22,
+      "y": 37,
+      "z": -4,
+      "block": "minecraft:glass",
+      "replaces": "stardewcraft:wallpaper_morewalls_17"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_37_-5",
+      "x": 22,
+      "y": 37,
+      "z": -5,
+      "block": "minecraft:air",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_37_-6",
+      "x": 22,
+      "y": 37,
+      "z": -6,
+      "block": "minecraft:blue_terracotta",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_38_-4",
+      "x": 22,
+      "y": 38,
+      "z": -4,
+      "block": "minecraft:glass",
+      "replaces": "stardewcraft:wallpaper_morewalls_17"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_38_-5",
+      "x": 22,
+      "y": 38,
+      "z": -5,
+      "block": "minecraft:air",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_38_-6",
+      "x": 22,
+      "y": 38,
+      "z": -6,
+      "block": "minecraft:blue_terracotta",
+      "replaces": "stardewcraft:dirt"
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "alex_dinner/22_36_-4",
+      "x": 22,
+      "y": 36,
+      "z": -4,
+      "block": "minecraft:stripped_spruce_wood",
+      "replaces": "stardewcraft:wallpaper_11"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 20.46,
+      "y": 36,
+      "z": 0.5,
+      "relative": false,
+      "facing": -90
+    },
+    {
+      "cmd": "animate",
+      "actor": "farmer",
+      "anim": "sit_in_chair",
+      "loop": true
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "alex",
+      "npc_id": "alex",
+      "x": 23.54,
+      "y": 36,
+      "z": 0.5,
+      "relative": false,
+      "facing": 90
+    },
+    {
+      "cmd": "animate",
+      "actor": "alex",
+      "anim": "dinner_sit",
+      "loop": true
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "gus",
+      "npc_id": "gus",
+      "x": 24.69,
+      "y": 36,
+      "z": 1.1,
+      "relative": false,
+      "facing": 0
+    },
+    {
+      "cmd": "set_actor_outfit",
+      "actor": "gus",
+      "outfit": "violin"
+    },
+    {
+      "cmd": "animate",
+      "actor": "gus",
+      "anim": "violin_play",
+      "loop": true
+    },
+    {
+      "cmd": "camera",
+      "x": 21.74,
+      "y": 36.62,
+      "z": 2.88,
+      "yaw": -169.73,
+      "pitch": 23.16,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_GUS_VIOLIN",
+      "loop": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "pause",
+      "ticks": 105
+    },
+    {
+      "cmd": "camera",
+      "x": 24.4,
+      "y": 36.19,
+      "z": 2.89,
+      "yaw": -172.65,
+      "pitch": 15.78,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 225
+    },
+    {
+      "cmd": "camera",
+      "x": 21.74,
+      "y": 36.62,
+      "z": 2.88,
+      "yaw": -169.73,
+      "pitch": 23.16,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 120
+    },
+    {
+      "cmd": "animate",
+      "actor": "gus",
+      "anim": "violin_rest",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "gus",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.thanks_gus"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "gus",
+      "x": 24.69,
+      "y": 36,
+      "z": 1.78,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "gus",
+      "x": 24.5,
+      "y": 36,
+      "z": 2.5,
+      "relative": false
+    },
+    {
+      "cmd": "door",
+      "x": 24,
+      "y": 36,
+      "z": 3,
+      "open": true
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "gus",
+      "x": 24.5,
+      "y": 36,
+      "z": 5.5,
+      "relative": false
+    },
+    {
+      "cmd": "set_actor_outfit",
+      "actor": "gus",
+      "outfit": ""
+    },
+    {
+      "cmd": "animate",
+      "actor": "gus",
+      "anim": "idle",
+      "loop": true
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "gus",
+        "x": 36.5,
+        "y": 36,
+        "z": 5.5,
+        "relative": false
+      }
+    },
+    {
+      "cmd": "camera",
+      "x": 22.05,
+      "y": 36.07,
+      "z": 2.84,
+      "yaw": 178.43,
+      "pitch": 12.6,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.nice"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "pause"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.private_room"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "emily",
+      "npc_id": "emily",
+      "x": 24.5,
+      "y": 36,
+      "z": 5.5,
+      "relative": false,
+      "facing": 180
+    },
+    {
+      "cmd": "alex_dinner",
+      "phase": "carry"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_step"
+    },
+    {
+      "cmd": "camera",
+      "x": 19.78,
+      "y": 36.35,
+      "z": -1.99,
+      "yaw": -42.56,
+      "pitch": 12.8,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 24.5,
+      "y": 36,
+      "z": 1.74,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 21.95,
+      "y": 36,
+      "z": 1.74,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 21.95,
+      "y": 36,
+      "z": 1.43,
+      "relative": false
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "emily",
+      "yaw": 180
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "emily",
+      "text": "event.alex_dinner.order"
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:woody_hit"
+    },
+    {
+      "cmd": "alex_dinner",
+      "phase": "serve"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.thanks"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 21.95,
+      "y": 36,
+      "z": 1.76,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 24.5,
+      "y": 36,
+      "z": 1.76,
+      "relative": false
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "emily",
+      "x": 24.5,
+      "y": 36,
+      "z": 5.5,
+      "relative": false
+    },
+    {
+      "cmd": "door",
+      "x": 24,
+      "y": 36,
+      "z": 3,
+      "open": false
+    },
+    {
+      "cmd": "actor_async",
+      "motion": {
+        "cmd": "move_actor",
+        "actor": "emily",
+        "x": 36.5,
+        "y": 36,
+        "z": 5.5,
+        "relative": false
+      }
+    },
+    {
+      "cmd": "camera",
+      "x": 22.05,
+      "y": 36.07,
+      "z": 2.84,
+      "yaw": 178.43,
+      "pitch": 12.6,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.confession"
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_BOX_SONG"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.gulp"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "camera",
+      "x": 21.58,
+      "y": 36.05,
+      "z": 2.34,
+      "yaw": -136.25,
+      "pitch": 9.6,
+      "ticks": 0,
+      "relative": false
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.first_met"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "alex",
+      "text": "event.alex_dinner.heart"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "emote",
+      "actor": "alex",
+      "emote": "pause"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "question",
+      "choices": [
+        {
+          "text": "event.alex_dinner.yes",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 8
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dinner.accept"
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "happy"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dinner_eat",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:eat"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:eat"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:eat"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 16
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:gulp"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 8
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dinner_sit",
+              "loop": true
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dinner.steak"
+            },
+            {
+              "cmd": "close_player_eyes",
+              "actor": "farmer",
+              "ticks": 80
+            },
+            {
+              "cmd": "animate",
+              "actor": "alex",
+              "anim": "dinner_eat",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "alex_dinner",
+              "phase": "dog"
+            },
+            {
+              "cmd": "camera",
+              "x": 22.22,
+              "y": 36.17,
+              "z": -1.04,
+              "yaw": 176.72,
+              "pitch": 2.78,
+              "ticks": 0,
+              "relative": false
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:dog_whining"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 14
+            },
+            {
+              "cmd": "pause",
+              "ticks": 120
+            }
+          ]
+        },
+        {
+          "text": "event.alex_dinner.no",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 8
+            },
+            {
+              "cmd": "pause",
+              "ticks": 2
+            },
+            {
+              "cmd": "stop_music"
+            },
+            {
+              "cmd": "shake_actor",
+              "actor": "alex",
+              "ticks": 40,
+              "amplitude": 0.031,
+              "background": true
+            },
+            {
+              "cmd": "emote",
+              "actor": "alex",
+              "emote": "sad"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dinner.sorry"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 40
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "alex",
+              "text": "event.alex_dinner.appetite"
+            },
+            {
+              "cmd": "camera",
+              "x": 20.05,
+              "y": 36.6,
+              "z": 2.63,
+              "yaw": -129.91,
+              "pitch": 18.79,
+              "ticks": 100,
+              "relative": false
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 14
+            },
+            {
+              "cmd": "pause",
+              "ticks": 80
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "queue_npc_dialogue",
+      "npc": "alex",
+      "text": "event.alex_dinner.after"
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "unlock_player"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

@@ -1,0 +1,224 @@
+{
+  "textures": {
+    "can": "stardewcraft:block/event/shane/pier_can",
+    "particle": "stardewcraft:block/event/shane/pier_can"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        6.5
+      ],
+      "to": [
+        9.5,
+        9.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#can",
+          "uv": [
+            12.5,
+            0.0,
+            14.0,
+            1.5
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#can",
+          "uv": [
+            10.0,
+            0.0,
+            11.5,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#can",
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#can",
+          "uv": [
+            5.0,
+            0.0,
+            6.5,
+            1.5
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#can",
+          "uv": [
+            2.5,
+            0.0,
+            4.0,
+            1.5
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#can",
+          "uv": [
+            7.5,
+            0.0,
+            9.0,
+            1.5
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        6.45,
+        6.449999999999999,
+        9.5
+      ],
+      "to": [
+        9.55,
+        9.55,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#can",
+          "uv": [
+            12.5,
+            2.5,
+            14.0,
+            4.0
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#can",
+          "uv": [
+            10.0,
+            2.5,
+            11.5,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#can",
+          "uv": [
+            0.0,
+            2.5,
+            1.5,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#can",
+          "uv": [
+            5.0,
+            2.5,
+            6.5,
+            3.0
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#can",
+          "uv": [
+            2.5,
+            2.5,
+            4.0,
+            3.0
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#can",
+          "uv": [
+            7.5,
+            2.5,
+            9.0,
+            3.0
+          ],
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        6.45,
+        6.449999999999999,
+        6
+      ],
+      "to": [
+        9.55,
+        9.55,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#can",
+          "uv": [
+            12.5,
+            5.0,
+            14.0,
+            6.5
+          ],
+          "rotation": 180
+        },
+        "south": {
+          "texture": "#can",
+          "uv": [
+            10.0,
+            5.0,
+            11.5,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#can",
+          "uv": [
+            0.0,
+            5.0,
+            1.5,
+            5.5
+          ]
+        },
+        "down": {
+          "texture": "#can",
+          "uv": [
+            5.0,
+            5.0,
+            6.5,
+            5.5
+          ],
+          "rotation": 180
+        },
+        "east": {
+          "texture": "#can",
+          "uv": [
+            2.5,
+            5.0,
+            4.0,
+            5.5
+          ],
+          "rotation": 90
+        },
+        "west": {
+          "texture": "#can",
+          "uv": [
+            7.5,
+            5.0,
+            9.0,
+            5.5
+          ],
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}

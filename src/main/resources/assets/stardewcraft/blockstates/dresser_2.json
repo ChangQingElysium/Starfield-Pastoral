@@ -1,31 +1,124 @@
 {
   "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:decor/common/birch_dresser"
+    "part=main,facing=north,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch"
     },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "part=extension,facing=north,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch_empty"
     },
-    "part=main,facing=east": {
-      "model": "stardewcraft:decor/common/birch_dresser",
+    "part=main,facing=east,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch",
       "y": 90
     },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "part=extension,facing=east,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch_empty",
+      "y": 90
     },
-    "part=main,facing=south": {
-      "model": "stardewcraft:decor/common/birch_dresser",
+    "part=main,facing=south,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch",
       "y": 180
     },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "part=extension,facing=south,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch_empty",
+      "y": 180
     },
-    "part=main,facing=west": {
-      "model": "stardewcraft:decor/common/birch_dresser",
+    "part=main,facing=west,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch",
       "y": 270
     },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "part=extension,facing=west,variant=0": {
+      "model": "stardewcraft:block/wood_dressers/birch/birch_empty",
+      "y": 270
+    },
+    "part=main,facing=north,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood"
+    },
+    "part=extension,facing=north,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood_empty"
+    },
+    "part=main,facing=east,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood",
+      "y": 90
+    },
+    "part=extension,facing=east,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood_empty",
+      "y": 90
+    },
+    "part=main,facing=south,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood",
+      "y": 180
+    },
+    "part=extension,facing=south,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood_empty",
+      "y": 180
+    },
+    "part=main,facing=west,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood",
+      "y": 270
+    },
+    "part=extension,facing=west,variant=1": {
+      "model": "stardewcraft:block/wood_dressers/birch/redwood_empty",
+      "y": 270
+    },
+    "part=main,facing=north,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak"
+    },
+    "part=extension,facing=north,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak_empty"
+    },
+    "part=main,facing=east,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak",
+      "y": 90
+    },
+    "part=extension,facing=east,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak_empty",
+      "y": 90
+    },
+    "part=main,facing=south,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak",
+      "y": 180
+    },
+    "part=extension,facing=south,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak_empty",
+      "y": 180
+    },
+    "part=main,facing=west,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak",
+      "y": 270
+    },
+    "part=extension,facing=west,variant=2": {
+      "model": "stardewcraft:block/wood_dressers/birch/oak_empty",
+      "y": 270
+    },
+    "part=main,facing=north,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut"
+    },
+    "part=extension,facing=north,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut_empty"
+    },
+    "part=main,facing=east,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut",
+      "y": 90
+    },
+    "part=extension,facing=east,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut_empty",
+      "y": 90
+    },
+    "part=main,facing=south,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut",
+      "y": 180
+    },
+    "part=extension,facing=south,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut_empty",
+      "y": 180
+    },
+    "part=main,facing=west,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut",
+      "y": 270
+    },
+    "part=extension,facing=west,variant=3": {
+      "model": "stardewcraft:block/wood_dressers/birch/walnut_empty",
+      "y": 270
     }
   }
 }

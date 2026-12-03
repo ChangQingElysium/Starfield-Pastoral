@@ -1,5 +1,6 @@
 package com.stardew.craft.block.crop;
 
+import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.quality.QualityHelper;
@@ -259,6 +260,7 @@ public class FiberCropBlock extends StardewCropBlock {
     }
 
     private static int localSeason(ServerLevel level, BlockPos pos) {
+        if (IslandClimate.contains(level.dimension(), pos)) return IslandClimate.SUMMER;
         // The original Island and Desert location contexts stay in summer.
         for (var location : com.stardew.craft.api.v1.world.StardewLocations.hierarchy(level.dimension().location(), pos)) {
             String override = location.properties().get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft", "season_override"));

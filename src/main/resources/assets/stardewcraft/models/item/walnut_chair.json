@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:decor/common/walnut_chair",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/common/walnut_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/walnut_chair"
+      }
+    }
+  },
+  "gui_light": "front"
+}

@@ -1,5 +1,7 @@
 package com.stardew.craft.client;
 
+import com.stardew.craft.npc.runtime.SocialRelationship;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -9,7 +11,7 @@ import java.util.Locale;
  * Client-side cache for NPC friendship overview shown in the V menu social tab.
  */
 public final class NpcFriendshipClientCache {
-    public record Entry(String npcId, boolean met, boolean canReceiveGifts, int points, int hearts, int giftsThisWeek, boolean giftedToday, boolean talkedToday, int metOrder) {
+    public record Entry(String npcId, boolean met, boolean canReceiveGifts, int points, int hearts, int giftsThisWeek, boolean giftedToday, boolean talkedToday, int metOrder, boolean dating, int weddingDay, boolean married, SocialRelationship relationship) {
     }
 
     private static List<Entry> entries = List.of();
@@ -38,7 +40,7 @@ public final class NpcFriendshipClientCache {
             int clampedHearts = Math.max(0, Math.min(14, entry.hearts()));
             int clampedGifts = Math.max(0, Math.min(2, entry.giftsThisWeek()));
             int clampedMetOrder = Math.max(0, entry.metOrder());
-            copy.add(new Entry(entry.npcId().trim().toLowerCase(), entry.met(), entry.canReceiveGifts(), clampedPoints, clampedHearts, clampedGifts, entry.giftedToday(), entry.talkedToday(), clampedMetOrder));
+            copy.add(new Entry(entry.npcId().trim().toLowerCase(), entry.met(), entry.canReceiveGifts(), clampedPoints, clampedHearts, clampedGifts, entry.giftedToday(), entry.talkedToday(), clampedMetOrder, entry.dating(), entry.weddingDay(), entry.married(), entry.relationship()));
         }
 
         copy.sort(Comparator
@@ -52,6 +54,10 @@ public final class NpcFriendshipClientCache {
 
     public static List<Entry> entries() {
         return entries;
+    }
+
+    public static Entry fiance() {
+        return entries.stream().filter(entry -> entry.weddingDay() > 0 && !entry.married()).findFirst().orElse(null);
     }
 
     public static long lastSyncMs() {
@@ -71,7 +77,7 @@ public final class NpcFriendshipClientCache {
         return null;
     }
 
-    public static void updateNpcState(String npcId, int points, int hearts, int giftsThisWeek, boolean giftedToday, boolean talkedToday) {
+    public static void updateNpcState(String npcId, int points, int hearts, int giftsThisWeek, boolean giftedToday, boolean talkedToday, boolean dating, int weddingDay, boolean married, SocialRelationship relationship) {
         if (npcId == null || npcId.isBlank()) {
             return;
         }
@@ -89,7 +95,7 @@ public final class NpcFriendshipClientCache {
                     Math.max(0, Math.min(2, giftsThisWeek)),
                     giftedToday,
                     talkedToday,
-                    entry.metOrder()
+                    entry.metOrder(), dating, weddingDay, married, relationship
                 ));
                 mutable.sort(Comparator
                     .comparingInt(Entry::points).reversed()
@@ -110,7 +116,7 @@ public final class NpcFriendshipClientCache {
             Math.max(0, Math.min(2, giftsThisWeek)),
             giftedToday,
             talkedToday,
-            Integer.MAX_VALUE
+            Integer.MAX_VALUE, dating, weddingDay, married, relationship
         ));
         mutable.sort(Comparator
             .comparingInt(Entry::points).reversed()
@@ -122,6 +128,8 @@ public final class NpcFriendshipClientCache {
     }
 
     public static void reset() {
+        com.stardew.craft.npc.runtime.FarmerSocialOverview.clear();
+        com.stardew.craft.npc.runtime.ChildSocialOverview.clear();
         entries = List.of();
         lastSyncMs = 0L;
         syncedFromServer = false;

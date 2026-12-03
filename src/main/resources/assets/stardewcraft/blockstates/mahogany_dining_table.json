@@ -1,0 +1,884 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/0_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/1_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/2_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/3_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/4_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/5_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/6_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/7_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/8_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "9",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/dining_tables/mahogany/9_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

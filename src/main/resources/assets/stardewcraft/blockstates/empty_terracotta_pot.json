@@ -1,31 +1,97 @@
 {
-  "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:decor/common/empty_terracotta_pot"
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/common/empty_terracotta_pot"
+      }
     },
-    "part=main,facing=east": {
-      "model": "stardewcraft:decor/common/empty_terracotta_pot",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/common/empty_terracotta_pot",
+        "y": 90
+      }
     },
-    "part=main,facing=south": {
-      "model": "stardewcraft:decor/common/empty_terracotta_pot",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/common/empty_terracotta_pot",
+        "y": 180
+      }
     },
-    "part=main,facing=west": {
-      "model": "stardewcraft:decor/common/empty_terracotta_pot",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/common/empty_terracotta_pot",
+        "y": 270
+      }
     },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+    {
+      "when": {
+        "part": "extension",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+      }
     },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+    {
+      "when": {
+        "part": "extension",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+      }
     },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+    {
+      "when": {
+        "part": "extension",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+      }
     },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+    {
+      "when": {
+        "part": "extension",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/empty_terracotta_pot_extension_empty"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "specimen": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/field_specimen_flowers"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "specimen": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/field_specimen_leaves"
+      }
     }
-  }
+  ]
 }

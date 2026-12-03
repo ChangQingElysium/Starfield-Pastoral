@@ -6,6 +6,7 @@ Inputs are stable authoring files, never tmp. Does not touch any Minecraft save.
 import hashlib
 import json
 import shutil
+import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,6 +17,21 @@ FILES = {'palm_log': '棕榈树原木side.png', 'palm_log_top': '棕榈树原木
          'palm_leaves': '棕榈树树叶.png', 'palm_planks': '棕榈树木板.png',
          'palm_trapdoor': '棕榈树活板门.png', 'palm_coconut_block': '椰子.png'}
 BLOCKS = ['palm_log', 'palm_leaves', 'palm_planks', 'palm_planks_stairs', 'palm_planks_slab', 'palm_trapdoor', 'palm_coconut_block']
+EXTENSIONS = ['palm_wood', 'palm_planks_fence', 'palm_planks_fence_gate']
+EXTENSION_NAMES = {
+    'en_us': ['Palm Wood', 'Palm Fence', 'Palm Fence Gate'],
+    'zh_cn': ['棕榈木', '棕榈木栅栏', '棕榈木栅栏门'],
+    'de_de': ['Palmenholz', 'Palmenholzzaun', 'Palmenholzzauntor'],
+    'es_es': ['Madera de palmera', 'Valla de palmera', 'Puerta de valla de palmera'],
+    'fr_fr': ['Bois de palmier', 'Barrière en palmier', 'Portillon en palmier'],
+    'it_it': ['Legno di palma', 'Staccionata di palma', 'Cancelletto di palma'],
+    'hu_hu': ['Pálmafa', 'Pálmafa kerítés', 'Pálmafa kerítéskapu'],
+    'ja_jp': ['ヤシの木', 'ヤシのフェンス', 'ヤシのフェンスゲート'],
+    'ko_kr': ['야자나무', '야자나무 울타리', '야자나무 울타리 문'],
+    'pt_br': ['Madeira de palmeira', 'Cerca de palmeira', 'Portão de palmeira'],
+    'ru_ru': ['Пальмовая древесина', 'Пальмовый забор', 'Пальмовая калитка'],
+    'tr_tr': ['Palmiye Odunu', 'Palmiye Çit', 'Palmiye Çit Kapısı'],
+}
 NAMES = {
 'en_us': ['Palm Log', 'Palm Leaves', 'Palm Planks', 'Palm Stairs', 'Palm Slab', 'Palm Trapdoor', 'Decorative Coconut Block'],
 'zh_cn': ['棕榈原木', '棕榈树叶', '棕榈木板', '棕榈木楼梯', '棕榈木半砖', '棕榈木活板门', '装饰椰子方块'],
@@ -47,6 +63,59 @@ def tag(kind, name, ids, namespace='minecraft'):
 
 def model(name, parent, textures, **kwargs):
     write(ART / f'models/block/wood/{name}.json', {'parent': parent, 'textures': textures, **kwargs})
+
+
+def import_building_extensions():
+    """Add the requested native wood family without rewriting textures or retired trees."""
+    tex = lambda n: 'stardewcraft:block/wood/' + n
+    model('palm_wood', 'minecraft:block/cube_column',
+          {'side': tex('palm_log'), 'end': tex('palm_log'), 'particle': tex('palm_log')})
+    write(ART / 'blockstates/palm_wood.json', {'variants': {
+        'axis=y': {'model': tex('palm_wood')},
+        'axis=x': {'model': tex('palm_wood'), 'x': 90, 'y': 90},
+        'axis=z': {'model': tex('palm_wood'), 'x': 90}}})
+    for suffix in ('fence_post', 'fence_side', 'fence_inventory', 'fence_gate',
+                   'fence_gate_open', 'fence_gate_wall', 'fence_gate_wall_open'):
+        source = ART / f'models/block/wood/maple_planks_{suffix}.json'
+        data = json.loads(source.read_text().replace('maple_planks', 'palm_planks'))
+        data['textures']['particle'] = tex('palm_planks')
+        write(ART / f'models/block/wood/palm_planks_{suffix}.json', data)
+    for suffix in ('fence', 'fence_gate'):
+        for folder in ('assets/stardewcraft/blockstates', 'data/stardewcraft/recipe'):
+            source = RES / folder / f'maple_planks_{suffix}.json'
+            write(RES / folder / f'palm_planks_{suffix}.json',
+                  json.loads(source.read_text().replace('maple_planks', 'palm_planks')))
+    for name in EXTENSIONS:
+        write(ART / f'models/item/{name}.json', {
+            'parent': tex(name + '_inventory' if name == 'palm_planks_fence' else name)})
+        write(RES / f'data/stardewcraft/loot_table/blocks/{name}.json', {
+            'type': 'minecraft:block', 'pools': [{'rolls': 1,
+            'conditions': [{'condition': 'minecraft:survives_explosion'}],
+            'entries': [{'type': 'minecraft:item', 'name': 'stardewcraft:' + name}]}]})
+    write(RES / 'data/stardewcraft/recipe/palm_wood.json', {
+        'type': 'minecraft:crafting_shaped', 'category': 'building', 'group': 'bark',
+        'pattern': ['##', '##'], 'key': {'#': {'item': 'stardewcraft:palm_log'}},
+        'result': {'id': 'stardewcraft:palm_wood', 'count': 3}})
+    write(RES / 'data/stardewcraft/recipe/palm_planks_from_wood.json', {
+        'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'planks',
+        'ingredients': [{'item': 'stardewcraft:palm_wood'}],
+        'result': {'id': 'stardewcraft:palm_planks', 'count': 4}})
+    for kind in ('block', 'item'):
+        for name, ids in [('logs', ['palm_wood']), ('logs_that_burn', ['palm_wood']),
+                          ('wooden_fences', ['palm_planks_fence']),
+                          ('fences', ['palm_planks_fence']),
+                          ('fence_gates', ['palm_planks_fence_gate'])]:
+            tag(kind, name, ids)
+    tag('block', 'mineable/axe', EXTENSIONS)
+    for language, names in EXTENSION_NAMES.items():
+        path = ART / f'lang/{language}.json'
+        data = json.loads(path.read_text())
+        data.update({'block.stardewcraft.' + n: label for n, label in zip(EXTENSIONS, names)})
+        write(path, data)
+    path = SOURCE / 'sources.json'
+    data = json.loads(path.read_text())
+    data['blocks'] = BLOCKS + EXTENSIONS
+    write(path, data)
 
 
 def legacy_definition():
@@ -149,6 +218,17 @@ def main():
     write(SOURCE / 'sources.json', {'origin':'User supplied tmp/棕榈树, 2026-10-23', 'textures':records,
            'blocks':BLOCKS, 'note':'Building kit only; no prefab or automatic tree generation. Existing edible coconut unchanged.'})
     write_legacy_bindings()
-    print('Imported six unchanged textures, seven building blocks, and retired-palm compatibility bindings.')
+    import_building_extensions()
+    from import_stripped_palm import apply as import_stripped
+    import_stripped()
+    print('Imported six unchanged textures, ten building blocks, and retired-palm compatibility bindings.')
 
-if __name__=='__main__': main()
+if __name__=='__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--only-building-extensions', action='store_true')
+    args = parser.parse_args()
+    if args.only_building_extensions:
+        import_building_extensions()
+        print('Imported palm wood, fence and gate; textures and retired-tree bindings untouched.')
+    else:
+        main()

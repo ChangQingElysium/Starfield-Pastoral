@@ -1,5 +1,6 @@
 package com.stardew.craft.item.tool;
 
+import com.stardew.craft.gingerisland.SandDuggy;
 import com.stardew.craft.item.IStardewItem;
 import com.stardew.craft.api.v1.agriculture.StardewCropRuntime;
 import com.stardew.craft.api.v1.agriculture.StardewCropState;
@@ -10,11 +11,12 @@ import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
 import com.stardew.craft.core.ModDimensions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
@@ -47,6 +49,8 @@ public class WateringCanItem extends Item implements IStardewItem {
     private static final int WATERING_COOLDOWN_TICKS = 7;
     private static final int REFILL_TICKS = 20;
     private static final String TAG_ACTION = "StardewAction";
+    private static final String PAUSED_AT = "WateringChargePausedAt";
+    private static final String PAUSED_TICKS = "WateringChargePausedTicks";
     private static final int ACTION_WATER = 1;
     private static final int ACTION_REFILL = 2;
 
@@ -99,7 +103,7 @@ public class WateringCanItem extends Item implements IStardewItem {
             BlockHitResult povHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
             if (povHit.getType() == HitResult.Type.BLOCK) {
                 @Nonnull BlockPos pos = povHit.getBlockPos();
-                if (isWaterSource(level, pos) || level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+                if (canRefillFrom(level, pos)) {
                     if (getWater(stack) < tier.capacity) {
                         setAction(stack, ACTION_REFILL);
                         player.startUsingItem(hand);
@@ -111,7 +115,7 @@ public class WateringCanItem extends Item implements IStardewItem {
 
             // 兼容：如果确实点到了水炼药锅方块本体（射线没命中到它），也允许汲水
             @Nonnull BlockPos clickedPos = context.getClickedPos();
-            if (level.getBlockState(clickedPos).is(Blocks.WATER_CAULDRON)) {
+            if (level.getBlockState(clickedPos).is(Blocks.WATER_CAULDRON) && canRefillFrom(level, clickedPos)) {
                 if (getWater(stack) < tier.capacity) {
                     setAction(stack, ACTION_REFILL);
                     player.startUsingItem(hand);
@@ -165,7 +169,7 @@ public class WateringCanItem extends Item implements IStardewItem {
 
     @Override
     public UseAnim getUseAnimation(@Nonnull ItemStack stack) {
-        return UseAnim.BOW; // 使用弓的动作（举起手）
+        return UseAnim.NONE;
     }
 
     @Override
@@ -181,7 +185,7 @@ public class WateringCanItem extends Item implements IStardewItem {
         BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             BlockPos pos = hitResult.getBlockPos();
-            if (isWaterSource(level, pos) || level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+            if (canRefillFrom(level, pos)) {
                 if (getWater(stack) < tier.capacity) {
                     setAction(stack, ACTION_REFILL);
                     player.startUsingItem(hand);
@@ -223,15 +227,7 @@ public class WateringCanItem extends Item implements IStardewItem {
         int chargeLevel = getChargeLevel(stack, useDuration);
 
         // 获取作用范围
-        BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
-        // Lava is non-solid: use the fluid ray only for an eligible volcano surface.
-        BlockHitResult fluidHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
-        if (fluidHit.getType() == HitResult.Type.BLOCK
-                && com.stardew.craft.gingerisland.VolcanoCooling.canCool(level, fluidHit.getBlockPos())
-                && (hitResult.getType() != HitResult.Type.BLOCK
-                    || fluidHit.getLocation().distanceToSqr(player.getEyePosition()) <= hitResult.getLocation().distanceToSqr(player.getEyePosition()))) {
-            hitResult = fluidHit;
-        }
+        BlockHitResult hitResult = wateringHit(level, player);
         if (hitResult.getType() == HitResult.Type.BLOCK) {
             @Nonnull BlockPos hitPos = hitResult.getBlockPos();
             hitPos = resolveWateringTarget(level, hitPos);
@@ -246,6 +242,9 @@ public class WateringCanItem extends Item implements IStardewItem {
                 int before = targetPositions.size();
                 targetPositions = new java.util.ArrayList<>(targetPositions);
                 targetPositions.removeIf(pos -> {
+                    // At the summit a pour produces only fire and steam. No terrain edit is authorized here.
+                    if (com.stardew.craft.gingerisland.VolcanoCooling.isSummitLavaSurface(level, pos)) return false;
+                    if (SandDuggy.isWateringSurface(level, pos)) return !SandDuggy.canUse(sp);
                     if (!com.stardew.craft.gingerisland.IslandContext.canModifyAt(sp, pos)) return true;
                     if (level.dimension() != ModDimensions.STARDEW_VALLEY) return false;
                     if (level instanceof net.minecraft.server.level.ServerLevel sl
@@ -257,7 +256,7 @@ public class WateringCanItem extends Item implements IStardewItem {
                         var record = com.stardew.craft.pet.PetBowlBuildings.ensure(sp.serverLevel(), bowlPos);
                         return record == null || !com.stardew.craft.building.runtime.BuildingService.canManage(sp, record);
                     }
-                    if (com.stardew.craft.gingerisland.VolcanoCooling.canCool(level, pos)) {
+                    if (com.stardew.craft.gingerisland.VolcanoCooling.acceptsWater(level, pos)) {
                         return com.stardew.craft.event.FarmAreaProtectionEvents.isOnProtectedFarm(sp, pos);
                     }
                     return !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, pos);
@@ -287,7 +286,14 @@ public class WateringCanItem extends Item implements IStardewItem {
                     break;
                 }
 
-                if (waterTile(level, pos)) {
+                boolean beachPour = SandDuggy.isWateringSurface(level, pos);
+                if (beachPour && player instanceof ServerPlayer sp && SandDuggy.canUse(sp)) {
+                    SandDuggy.hit(sp, pos);
+                    var serverLevel = sp.serverLevel();
+                    serverLevel.sendParticles(ParticleTypes.SPLASH, pos.getX()+.5, pos.getY()+1.12, pos.getZ()+.5,
+                            5, .15, .07, .15, .04);
+                }
+                if (beachPour || waterTile(level, pos)) {
                     wateredAny = true;
 
                     // 粒子效果
@@ -335,10 +341,10 @@ public class WateringCanItem extends Item implements IStardewItem {
                 BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
                 if (hit.getType() == HitResult.Type.BLOCK) {
                     @Nonnull BlockPos pos = hit.getBlockPos();
-                    if (isWaterSource(level, pos) || level.getBlockState(pos).is(Blocks.WATER_CAULDRON)) {
+                    if (canRefillFrom(level, pos)) {
                         if (getWater(stack) < tier.capacity) {
                             setWater(stack, tier.capacity);
-                            @Nonnull SoundEvent fillSound = SoundEvents.BUCKET_FILL;
+                            @Nonnull SoundEvent fillSound = com.stardew.craft.sound.ModSounds.GLUG.get();
                             level.playSound(null, player.getX(), player.getY(), player.getZ(), fillSound, SoundSource.PLAYERS, 1.0F, 1.0F);
                         }
                     }
@@ -350,39 +356,48 @@ public class WateringCanItem extends Item implements IStardewItem {
             return;
         }
         
-        // 每 20 ticks (1秒) 提升一级
-        // 星露谷原版大约是 600ms - 800ms，原版每级 600ms = 12 ticks，Swift ×0.66 约 8 ticks
-        int ticksPerLevel = StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
-        
-        if (usedTicks > 0 && usedTicks % ticksPerLevel == 0) {
-            int currentLevel = usedTicks / ticksPerLevel;
-            
-            // 只有在未达到最高等级时才播放音效，或者每级都播？
-            // 星露谷里每升一级都有音效，直到最高级
-            int maxChargeLevel = getEffectiveMaxChargeLevel(stack);
-            if (currentLevel <= maxChargeLevel) {
-                 // 使用音符盒声音模拟 'Ding'
-                 // 音调随等级升高
-                 float pitch = 0.8f + (currentLevel * 0.2f);
-                 @Nonnull SoundEvent chargeSound = SoundEvents.NOTE_BLOCK_CHIME.value();
-                 level.playSound(null, player.getX(), player.getY(), player.getZ(), 
-                     chargeSound, SoundSource.PLAYERS, 0.5f, pitch);
-            }
+        if (player instanceof ServerPlayer serverPlayer) {
+            updateChargePause(stack, usedTicks, PlayerStardewDataAPI.getEnergy(serverPlayer) < 1 && !player.isCreative());
+        }
+        int charge = getChargeLevel(stack, usedTicks);
+        if (!level.isClientSide && charge > getChargeLevel(stack, Math.max(0, usedTicks - 1))) {
+            // Farmer.toolPowerIncrease seeds one base note from the day and position, then rises a semitone per tier.
+            var rng = com.stardew.craft.util.StardewDeterministicRandom.createFromDoubles(
+                    com.stardew.craft.time.StardewTimeManager.get().getCurrentDay(),
+                    player.getX() * 64000, player.getZ() * 64, 0, 0);
+            float pitch = (float) Math.pow(2, (rng.nextInt(4) + charge) / 12.0);
+            level.playSound(null, player.blockPosition(), com.stardew.craft.sound.ModSounds.TOOL_CHARGE.get(),
+                    SoundSource.PLAYERS, 1, pitch);
         }
     }
 
-    /**
-     * 计算当前的蓄力等级 (0 - Max)
-     * 根据按住的时间长短
-     */
+    /** First visible solid or waterable lava surface, shared by aiming and release. */
+    public static BlockHitResult wateringHit(Level level, Player player) {
+        BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
+        // Lava is non-solid: use the fluid ray only for an eligible volcano surface.
+        BlockHitResult fluidHit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.ANY);
+        if (fluidHit.getType() == HitResult.Type.BLOCK
+                && com.stardew.craft.gingerisland.VolcanoCooling.acceptsWater(level, fluidHit.getBlockPos())
+                && (hitResult.getType() != HitResult.Type.BLOCK
+                    || fluidHit.getLocation().distanceToSqr(player.getEyePosition()) <= hitResult.getLocation().distanceToSqr(player.getEyePosition()))) {
+            hitResult = fluidHit;
+        }
+        return hitResult;
+    }
+
     public int getChargeLevel(int ticksUsed) {
         return getChargeLevel(ItemStack.EMPTY, ticksUsed);
     }
 
     public int getChargeLevel(ItemStack stack, int ticksUsed) {
-        // 与 onUseTick 保持一致
         int ticksPerLevel = StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
-        int level = ticksUsed / ticksPerLevel; 
+        var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        if (data.contains(PAUSED_AT) || data.contains(PAUSED_TICKS)) {
+            var tag = data.copyTag();
+            if (tag.contains(PAUSED_AT)) ticksUsed = Math.min(ticksUsed, tag.getInt(PAUSED_AT));
+            ticksUsed = Math.max(0, ticksUsed - tag.getInt(PAUSED_TICKS));
+        }
+        int level = ticksUsed / ticksPerLevel;
         int maxChargeLevel = getEffectiveMaxChargeLevel(stack);
         if (level > maxChargeLevel) {
             level = maxChargeLevel;
@@ -403,8 +418,8 @@ public class WateringCanItem extends Item implements IStardewItem {
             return false;
         }
         for (BlockPos pos : positions) {
-            if (level.getBlockState(pos).getBlock() instanceof FarmBlock || com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos) != null
-                    || com.stardew.craft.gingerisland.VolcanoCooling.canCool(level, pos)) {
+            if (SandDuggy.isWateringSurface(level, pos) || level.getBlockState(pos).getBlock() instanceof FarmBlock || com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos) != null
+                    || com.stardew.craft.gingerisland.VolcanoCooling.acceptsWater(level, pos)) {
                 return true;
             }
         }
@@ -418,7 +433,8 @@ public class WateringCanItem extends Item implements IStardewItem {
             boolean ignored
     ) {
         if (player.isCreative()
-                || player.level().dimension() != ModDimensions.STARDEW_VALLEY
+                || (player.level().dimension() != ModDimensions.STARDEW_VALLEY && player.level().dimension() != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION
+                        && !ModDimensions.isCaldera(player.level().dimension()))
                 || StardewEnchantments.has(stack, StardewEnchantments.EFFICIENT)) {
             return true;
         }
@@ -435,7 +451,7 @@ public class WateringCanItem extends Item implements IStardewItem {
     private boolean waterTile(@Nonnull Level level, @Nonnull BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (com.stardew.craft.pet.PetBowlBlock.water(level, pos)) return true;
-        if (com.stardew.craft.gingerisland.VolcanoCooling.cool(level, pos)) return true;
+        if (com.stardew.craft.gingerisland.VolcanoCooling.water(level, pos)) return true;
         
         // 1. 耕地
         if (state.getBlock() instanceof FarmBlock) {
@@ -463,6 +479,12 @@ public class WateringCanItem extends Item implements IStardewItem {
     public List<BlockPos> getAffectedBlocks(@Nonnull Level level, @Nonnull BlockPos startPos,
                                             @Nonnull Player player, int chargeLevel) {
         startPos = resolveWateringTarget(level, startPos);
+        // Aiming along the beach selects the lane. Charge determines how far the water travels.
+        if (SandDuggy.isWateringSurface(level, startPos) && !SandDuggy.withinToolReach(player, startPos)
+                && Math.abs(player.getY() - (startPos.getY() + 1)) <= 1.5) {
+            startPos = new BlockPos(player.getBlockX() + Integer.signum(startPos.getX() - player.getBlockX()),
+                    startPos.getY(), player.getBlockZ() + Integer.signum(startPos.getZ() - player.getBlockZ()));
+        }
 
         List<BlockPos> list = new ArrayList<>();
         Direction facing = player.getDirection();
@@ -525,6 +547,9 @@ public class WateringCanItem extends Item implements IStardewItem {
         
         list.replaceAll(pos -> resolveWateringTarget(level, pos));
         list = new ArrayList<>(new java.util.LinkedHashSet<>(list));
+
+        if (!SandDuggy.withinToolReach(player, startPos))
+            list.removeIf(pos -> SandDuggy.isHole(level, pos));
 
         // 过滤被阻挡的方块
         // 规则：如果耕地上方有方块且有碰撞体积（如石头、栅栏），则不能浇水
@@ -641,32 +666,53 @@ public class WateringCanItem extends Item implements IStardewItem {
     }
 
     @SuppressWarnings("null")
-    private static boolean isWaterSource(@Nonnull Level level, @Nonnull BlockPos pos) {
-        // 允许从任意水(含流动水)汲水，符合星露谷手感
-        var fluidState = level.getFluidState(pos);
-        if (fluidState.is(FluidTags.WATER)) return true;
-        // 蓄水池方块也视为水源
-        return level.getBlockState(pos).getBlock() instanceof com.stardew.craft.block.decor.ReservoirBlock;
+    private static boolean canRefillFrom(@Nonnull Level level, @Nonnull BlockPos pos) {
+        var block = level.getBlockState(pos);
+        boolean water = block.getFluidState().is(FluidTags.WATER) || block.is(Blocks.WATER_CAULDRON)
+                || block.getBlock() instanceof com.stardew.craft.block.decor.ReservoirBlock;
+        return water && com.stardew.craft.gingerisland.VolcanoPassages.allowsWaterRefill(level, pos);
     }
 
     @SuppressWarnings("null")
+    public static boolean isRefilling(ItemStack stack) {
+        return getAction(stack) == ACTION_REFILL;
+    }
+
+    /** Only the transitions change the stack, so a long exhausted hold sends no repeated inventory updates. */
+    private static void updateChargePause(ItemStack stack, int usedTicks, boolean pause) {
+        var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        if (data.contains(PAUSED_AT) == pause) return;
+        var tag = data.copyTag();
+        int elapsed = Math.max(0, usedTicks - 1);
+        if (pause) tag.putInt(PAUSED_AT, elapsed);
+        else {
+            tag.putInt(PAUSED_TICKS, tag.getInt(PAUSED_TICKS) + elapsed - tag.getInt(PAUSED_AT));
+            tag.remove(PAUSED_AT);
+        }
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+    }
+
     private static int getAction(@Nonnull ItemStack stack) {
-        return stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY)
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                 .copyTag()
                 .getInt(TAG_ACTION);
     }
 
     @SuppressWarnings("null")
     private static void setAction(@Nonnull ItemStack stack, int action) {
-        var current = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        var current = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        current.remove(PAUSED_AT);
+        current.remove(PAUSED_TICKS);
         current.putInt(TAG_ACTION, action);
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(current));
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(current));
     }
 
     @SuppressWarnings("null")
     private static void clearAction(@Nonnull ItemStack stack) {
-        var current = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        var current = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         current.remove(TAG_ACTION);
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(current));
+        current.remove(PAUSED_AT);
+        current.remove(PAUSED_TICKS);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(current));
     }
 }

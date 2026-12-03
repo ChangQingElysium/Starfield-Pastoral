@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.decor.FurnitureStyle;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,10 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -19,11 +24,33 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
+import java.util.List;
 
 @SuppressWarnings("null")
 public class KitchenCounterBlock extends MapDecorStaticBlock implements EntityBlock {
     public KitchenCounterBlock(Properties properties) {
         super(properties, "stardewcraft:decor/common/kitchen_counter");
+        registerDefaultState(defaultBlockState().setValue(FurnitureStyle.STYLE, 0));
+    }
+
+    /** Style 0 = cupboard doors, 1 = drawers; both share the same one-cell body. */
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FurnitureStyle.STYLE);
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        if (state.getValue(PART) == Part.EXTENSION) {
+            return List.of();
+        }
+        return List.of(FurnitureStyle.stack(this, state.getValue(FurnitureStyle.STYLE)));
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return FurnitureStyle.stack(this, state.getValue(FurnitureStyle.STYLE));
     }
 
     @Override

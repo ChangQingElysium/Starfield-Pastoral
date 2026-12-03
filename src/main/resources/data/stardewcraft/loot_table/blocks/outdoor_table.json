@@ -6,7 +6,14 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "stardewcraft:outdoor_table"
+          "name": "stardewcraft:outdoor_table",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "stardewcraft:outdoor_table",
+              "properties": ["variant"]
+            }
+          ]
         }
       ],
       "conditions": [

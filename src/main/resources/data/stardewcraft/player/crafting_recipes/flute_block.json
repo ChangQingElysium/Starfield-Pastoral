@@ -1,0 +1,9 @@
+{
+  "output": "stardewcraft:ginger_island_flute_block",
+  "ingredients": [
+    {"item": "stardewcraft:wood_normal", "count": 10},
+    {"item": "stardewcraft:copper_ore", "count": 2},
+    {"item": "stardewcraft:fiber", "count": 20}
+  ],
+  "legacy_unlock_condition": "null"
+}

@@ -21,42 +21,25 @@ class DevRuntimeSnapshot {
         result
     }
 
-    static File freeze(def run, File root) {
-        root.mkdirs()
-        def destination = java.nio.file.Files.createTempDirectory(root.toPath(), run.name + '-').toFile()
+    // Wire the JVM inputs before Gradle finalizes them, but read compiler output only after its tasks finish.
+    static Closure<File> prepare(def run, File root) {
+        def destination = new File(root, run.name + '-' + UUID.randomUUID())
         def folderProviders = run.jvmArgumentProviders.findAll { provider ->
             provider.asArguments().any { it.startsWith('-Dfml.modFolders=') }
         }
         if (folderProviders.size() != 1) throw new GradleException('Expected one ModDev mod-folder argument provider')
         def argument = folderProviders.first().asArguments().find { it.startsWith('-Dfml.modFolders=') }
         def folders = argument.substring('-Dfml.modFolders='.length()).split(java.util.regex.Pattern.quote(File.pathSeparator))
-        def initial = folders.collectEntries { entry ->
-            int split = entry.indexOf('%%')
-            if (split < 1) throw new GradleException("Invalid mod-folder entry: ${entry}")
-            String source = entry.substring(split + 2)
-            [(source): stamp(new File(source).toPath())]
-        }
         def remap = new LinkedHashMap<String, String>()
         def frozenFolders = folders.collect { entry ->
             int split = entry.indexOf('%%')
             if (split < 1) throw new GradleException("Invalid mod-folder entry: ${entry}")
             String source = entry.substring(split + 2)
             if (!remap.containsKey(source)) {
-                def from = new File(source).toPath()
-                def to = new File(destination, "output-${remap.size()}").toPath()
-                if (!java.nio.file.Files.isDirectory(from)) throw new GradleException("Missing mod output: ${source}")
-                def before = initial[source]
-                copyTree(from, to)
-                if (before != stamp(from) || before != stamp(to))
-                    throw new GradleException('Compiler output changed while preparing client snapshot; launch again after compilation finishes')
-                remap[source] = to.toFile().absolutePath
+                remap[source] = new File(destination, "output-${remap.size()}").absolutePath
             }
             entry.substring(0, split + 2) + remap[source]
         }.join(File.pathSeparator)
-        initial.each { source, before ->
-            if (before != stamp(new File(source).toPath()))
-                throw new GradleException('Compiler output changed across snapshot roots; launch again after compilation finishes')
-        }
         def mapFiles = { collection -> collection.files.collect { file -> new File(remap.getOrDefault(file.absolutePath, file.absolutePath)) } }
         def providerFiles = mapFiles(run.classpathProvider)
         def extraFiles = mapFiles(run.classpath)
@@ -65,18 +48,61 @@ class DevRuntimeSnapshot {
         run.jvmArgumentProviders.removeAll(folderProviders)
         run.systemProperty('fml.modFolders', frozenFolders)
         run.environmentProperty.put('MOD_CLASSES', frozenFolders)
-        new File(destination, 'mod-folders.txt').text = frozenFolders + '\n'
-        run.logger.lifecycle("Development runtime snapshot: ${destination}")
-        destination
+        return {
+            try {
+                def initial = remap.keySet().collectEntries { source ->
+                    def dir = new File(source)
+                    // Java-only probe source sets have a resource output path but no processResources output.
+                    def emptyResources = run.project.sourceSets.any { it.output.resourcesDir == dir && it.resources.isEmpty() }
+                    [(source): !dir.exists() && emptyResources ? null : stamp(dir.toPath())]
+                }
+                remap.each { source, target ->
+                    def to = new File(target).toPath()
+                    if (initial[source] == null) java.nio.file.Files.createDirectories(to)
+                    else {
+                        copyTree(new File(source).toPath(), to)
+                        if (initial[source] != stamp(to)) throw new GradleException("Unstable snapshot: ${source}")
+                    }
+                }
+                initial.each { source, before ->
+                    def dir = new File(source)
+                    if (before != (dir.exists() ? stamp(dir.toPath()) : null))
+                        throw new GradleException("Compiler output changed while preparing the game: ${source}")
+                }
+                new File(destination, 'mod-folders.txt').text = frozenFolders + '\n'
+                run.logger.lifecycle("Development runtime snapshot: ${destination}")
+                destination
+            } catch (Exception failure) {
+                run.project.delete(destination)
+                throw failure
+            }
+        }
+
     }
 }
 
 def clientSnapshots = layout.projectDirectory.dir('.gradle/dev-runtimes').asFile
-tasks.withType(JavaExec).configureEach {
-    if (!hasProperty('classpathProvider') || !hasProperty('environmentProperty')) return
-    notCompatibleWithConfigurationCache('A unique immutable runtime is captured immediately before each game launch')
-    doFirst { run -> run.extensions.extraProperties.set('clientRuntimeSnapshotDir', DevRuntimeSnapshot.freeze(run, clientSnapshots)) }
-    doLast { run -> run.project.delete(run.extensions.extraProperties.get('clientRuntimeSnapshotDir')) }
+// Each build owns only the snapshots it captured. Finalizers also run after a failed launch.
+def snapshotsToRelease = Collections.synchronizedList([])
+def releaseSnapshots = tasks.register('releaseDevRuntimeSnapshots') {
+    notCompatibleWithConfigurationCache('Releases snapshots captured by this build')
+    doLast { snapshotsToRelease.each { project.delete(it) } }
+}
+tasks.withType(JavaExec).configureEach { launch ->
+    if (!launch.hasProperty('classpathProvider') || !launch.hasProperty('environmentProperty')) return
+    launch.notCompatibleWithConfigurationCache('A unique immutable runtime is captured immediately before each game launch')
+    launch.finalizedBy(releaseSnapshots)
+    launch.extensions.extraProperties.set('usesDevRuntimeSnapshot', true)
+}
+gradle.taskGraph.whenReady { graph ->
+    graph.allTasks.findAll { it.project == project && it.extensions.extraProperties.has('usesDevRuntimeSnapshot') }.each { launch ->
+        def capture = DevRuntimeSnapshot.prepare(launch, clientSnapshots)
+        launch.doFirst { run ->
+            def snapshot = capture.call()
+            snapshotsToRelease.add(snapshot)
+            run.extensions.extraProperties.set('clientRuntimeSnapshotDir', snapshot)
+        }
+    }
 }
 
 tasks.register('checkDevRuntimeSnapshot') {
@@ -86,7 +112,8 @@ tasks.register('checkDevRuntimeSnapshot') {
     notCompatibleWithConfigurationCache('Inspects the prepared client launch task without executing it')
     doLast {
         def run = tasks.named('runClient').get()
-        def snapshot = DevRuntimeSnapshot.freeze(run, clientSnapshots)
+        assert run.extensions.extraProperties.has('usesDevRuntimeSnapshot')
+        def snapshot = DevRuntimeSnapshot.prepare(run, clientSnapshots).call()
         assert run.systemProperties['fml.modFolders'].contains(snapshot.absolutePath)
         assert !run.jvmArgumentProviders.any { p -> p.asArguments().any { it.startsWith('-Dfml.modFolders=') } }
         assert !run.classpathProvider.files.any { sourceSets.main.output.files.contains(it) }

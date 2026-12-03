@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "pulse": "0|1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "pulse": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block_struck",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "pulse": "0|1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "pulse": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block_struck",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "pulse": "0|1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "pulse": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block_struck",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "pulse": "0|1|2|3|4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "pulse": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/drum_block_struck",
+        "y": 270
+      }
+    }
+  ]
+}

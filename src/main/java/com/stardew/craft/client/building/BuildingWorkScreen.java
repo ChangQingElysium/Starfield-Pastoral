@@ -1,7 +1,9 @@
 package com.stardew.craft.client.building;
 
 import com.stardew.craft.building.runtime.BuildingRecord;
-import com.stardew.craft.client.gui.FarmFolioScreen;
+import com.stardew.craft.client.gui.SdvCarpenterFrame;
+import com.stardew.craft.client.gui.SdvCarpenterScreen;
+import com.stardew.craft.client.gui.SdvFarmArt;
 import com.stardew.craft.network.payload.BuildingWorkRequestPayload;
 
 import net.minecraft.client.gui.GuiGraphics;
@@ -10,9 +12,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-public final class BuildingWorkScreen extends FarmFolioScreen {
+/**
+ * Prefab works list on the CarpenterMenu frame: one building at a time with the back / forward
+ * arrows, its state in the description box, and the move (257,284) / upgrade preview (402,328)
+ * actions. Request ids and revisions are unchanged.
+ */
+public final class BuildingWorkScreen extends SdvCarpenterScreen {
     private CompoundTag data;
-    private int selected, page;
+    private int selected;
     private java.util.UUID pendingRequest;
 
     public BuildingWorkScreen(CompoundTag data) {
@@ -20,86 +27,48 @@ public final class BuildingWorkScreen extends FarmFolioScreen {
         this.data = data;
     }
 
+    private void step(int delta) {
+        var entries = data.getList("Entries", 10);
+        if (entries.size() < 2 || pendingRequest != null) return;
+        selected = Math.floorMod(selected + delta, entries.size());
+        relayout();
+    }
+
     @Override
     protected void layout() {
         var entries = data.getList("Entries", 10);
-        int count = Math.min(3, Math.max(1, (h - 112) / 48));
-        int side = Math.min(140, w / 3);
-        page = Math.clamp(page, 0, Math.max(0, (entries.size() - 1) / count));
-        selected = entries.isEmpty() ? -1 : Math.clamp(selected, page * count, Math.min(entries.size(), (page + 1) * count) - 1);
-        for (int i = page * count; i < Math.min(entries.size(), (page + 1) * count); i++) {
-            int index = i;
-            var record = BuildingRecord.load(entries.getCompound(i));
-            button(
-                    record.title(),
-                    x + 12,
-                    y + 42 + (i - page * count) * 48,
-                    side,
-                    40,
-                    selected == i ? "packet_selected" : "tab",
-                    "home",
-                    () -> {
-                        selected = index;
-                        init();
-                    }).active = pendingRequest == null;
+        selected = entries.isEmpty() ? 0 : Math.clamp(selected, 0, entries.size() - 1);
+        int ox = ox(), oy = oy();
+        boolean idle = pendingRequest == null;
+        arrow(false, ox + SdvCarpenterFrame.BACK_X, oy + SdvCarpenterFrame.ROW_Y, idle && entries.size() > 1, () -> step(-1));
+        arrow(true, ox + SdvCarpenterFrame.FORWARD_X, oy + SdvCarpenterFrame.ROW_Y, idle && entries.size() > 1, () -> step(1));
+        rowButton(Component.translatable("gui.back"), 0, SdvFarmArt.CANCEL, this::onClose);
+        if (entries.isEmpty()) return;
+        var row = entries.getCompound(selected);
+        var record = BuildingRecord.load(row);
+        rowButton(Component.translatable("building.stardewcraft.move_building"), 1, SdvFarmArt.MOVE_BUILDING,
+                () -> send("move", row)).active = idle && record.phase() == BuildingRecord.Phase.READY;
+        var preview = iconButton(Component.translatable("building.stardewcraft.preview_upgrade"),
+                SdvCarpenterFrame.rowButtonX(ox, 2) + 3, oy + SdvCarpenterFrame.ROW_Y + 1, SdvFarmArt.UPGRADE,
+                () -> send("preview", row));
+        preview.active = idle && row.getBoolean("CanUpgrade");
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (dy != 0) {
+            step(dy < 0 ? 1 : -1);
+            return true;
         }
-        arrow(
-                false,
-                x + 16,
-                y + h - 70,
-                pendingRequest == null && page > 0,
-                () -> {
-                    page--;
-                    init();
-                });
-        arrow(
-                true,
-                x + side - 16,
-                y + h - 70,
-                pendingRequest == null && (page + 1) * count < entries.size(),
-                () -> {
-                    page++;
-                    init();
-                });
-        button(Component.translatable("gui.back"), x + 16, y + h - 34, 90, 24, this::onClose);
-        if (!entries.isEmpty()) {
-            var row = entries.getCompound(selected);
-            var record = BuildingRecord.load(row);
-            button(
-                                    Component.translatable("building.stardewcraft.preview_upgrade"),
-                                    x + side + 24,
-                                    y + h - 70,
-                                    w - side - 40,
-                                    26,
-                                    () -> send("preview", row))
-                            .active =
-                    pendingRequest == null && row.getBoolean("CanUpgrade");
-            button(
-                                    Component.translatable("building.stardewcraft.move_building"),
-                                    x + w - 188,
-                                    y + h - 34,
-                                    172,
-                                    24,
-                                    "button",
-                                    "move",
-                                    () -> send("move", row))
-                            .active =
-                    pendingRequest == null && record.phase() == BuildingRecord.Phase.READY;
-        }
+        return super.mouseScrolled(mx, my, dx, dy);
     }
 
     private void send(String action, CompoundTag row) {
         if (pendingRequest != null) return;
         pendingRequest = java.util.UUID.randomUUID();
-        init();
-        PacketDistributor.sendToServer(
-                new BuildingWorkRequestPayload(
-                        ResourceLocation.parse(data.getString("Family")),
-                        data.getLong("Catalog"),
-                        row.getUUID("Id"),
-                        row.getLong("Revision"),
-                        action,
-                        pendingRequest));
+        relayout();
+        PacketDistributor.sendToServer(new BuildingWorkRequestPayload(ResourceLocation.parse(data.getString("Family")),
+                data.getLong("Catalog"), row.getUUID("Id"), row.getLong("Revision"), action, pendingRequest));
     }
 
     public boolean acceptsReply(java.util.UUID request) {
@@ -113,57 +82,35 @@ public final class BuildingWorkScreen extends FarmFolioScreen {
             return;
         }
         var oldRows = data.getList("Entries", 10);
-        var selectedId = selected >= 0 && selected < oldRows.size()
-                ? oldRows.getCompound(selected).getUUID("Id") : null;
+        var selectedId = selected >= 0 && selected < oldRows.size() ? oldRows.getCompound(selected).getUUID("Id") : null;
         data = reply.copy();
         var rows = data.getList("Entries", 10);
-        for (int i = 0; i < rows.size(); i++) {
+        for (int i = 0; i < rows.size(); i++)
             if (rows.getCompound(i).getUUID("Id").equals(selectedId)) {
                 selected = i;
-                page = i / Math.min(3, Math.max(1, (h - 112) / 48));
                 break;
             }
-        }
-        init();
+        relayout();
     }
 
     @Override
     protected void paint(GuiGraphics g) {
-        int side = Math.min(140, w / 3), px = x + side + 24, pw = w - side - 40;
-        paper(g, px, y + 36, pw, h - 116);
+        int ox = ox(), oy = oy(), tx = SdvCarpenterFrame.descTextX(ox), tw = SdvCarpenterFrame.descTextWidth();
         var entries = data.getList("Entries", 10);
         if (entries.isEmpty()) {
-            paragraph(
-                    g,
-                    Component.translatable("building.stardewcraft.no_prefabs"),
-                    px + 12,
-                    y + 50,
-                    pw - 24,
-                    y + h - 90,
-                    MUTED);
+            SdvCarpenterFrame.paintViewer(g, ox, oy, null);
+            SdvCarpenterFrame.paintDescription(g, ox, oy, title);
+            paragraph(g, Component.translatable("building.stardewcraft.no_prefabs"), tx, oy + 26, tw, oy + 136, TEXT);
             return;
         }
-        var row = entries.getCompound(selected);
-        var r = BuildingRecord.load(row);
-        label(g, r.title(), px + 14, y + 50, pw - 28, INK);
-        RobinCatalogArt.draw(
-                g,
-                r.family().toString() + (r.tier() > 1 ? "_upgrade_" + r.tier() : ""),
-                px + 14,
-                y + 76,
-                pw - 28,
-                Math.max(34, h - 192));
-        label(
-                g,
-                Component.translatable(
-                        "building.stardewcraft.ledger_state",
-                        r.tier(),
-                        Component.translatable(
-                                "building.stardewcraft.phase."
-                                        + r.phase().name().toLowerCase(java.util.Locale.ROOT))),
-                px + 14,
-                y + h - 108,
-                pw - 28,
-                MUTED);
+        var r = BuildingRecord.load(entries.getCompound(selected));
+        SdvCarpenterFrame.paintViewer(g, ox, oy, SdvFarmArt.buildingArtId(r.family(), r.tier()));
+        SdvCarpenterFrame.paintDescription(g, ox, oy, r.title());
+        int ty = oy + SdvCarpenterFrame.DESC_Y + 6;
+        label(g, title, tx, ty, tw, MUTED);
+        paragraph(g, Component.translatable("building.stardewcraft.ledger_state", r.tier(),
+                Component.translatable("building.stardewcraft.phase." + r.phase().name().toLowerCase(java.util.Locale.ROOT))),
+                tx, ty + lineHeight() + 4, tw, oy + 136, TEXT);
+        SdvCarpenterFrame.paintPage(g, ox, oy, selected, entries.size());
     }
 }

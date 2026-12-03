@@ -1,5 +1,6 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.block.utility.SodaMachineBlock;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
@@ -34,32 +35,36 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements UtilityAutoma
         if (level.isClientSide) {
             return;
         }
-        be.tickServer();
+        be.refreshForToday();
     }
 
-    private void tickServer() {
-        long currentDayIndex = getCurrentDayIndex();
+    public void refreshForToday() {
+        long currentDayIndex = StardewTimeManager.get().getAbsoluteDay();
         if (lastDayIndex < 0) {
             lastDayIndex = currentDayIndex;
             setChanged();
             return;
         }
 
-        if (currentDayIndex == lastDayIndex) {
+        if (currentDayIndex == lastDayIndex || isSodaMachine() && currentDayIndex < lastDayIndex) {
             return;
         }
 
         lastDayIndex = currentDayIndex;
-        if (product.isEmpty()) {
-            product = new ItemStack(ModItems.COFFEE.get());
+        setChanged();
+        if (product.isEmpty() || !ready) {
+            if (product.isEmpty()) product = dailyDrink();
             ready = true;
-            setChanged();
-            syncToClient();
-        } else if (!ready) {
-            ready = true;
-            setChanged();
             syncToClient();
         }
+    }
+
+    private boolean isSodaMachine() {
+        return getBlockState().getBlock() instanceof SodaMachineBlock;
+    }
+
+    private ItemStack dailyDrink() {
+        return isSodaMachine() ? ModItems.JOJA_COLA.toStack() : ModItems.COFFEE.toStack();
     }
 
     public boolean isReady() {
@@ -75,6 +80,7 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements UtilityAutoma
     }
 
     public ItemStack harvestOne() {
+        if (isSodaMachine() && level != null && !level.isClientSide) refreshForToday();
         if (!ready || product.isEmpty()) {
             return ItemStack.EMPTY;
         }
@@ -100,17 +106,17 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements UtilityAutoma
             return;
         }
         if (product.isEmpty()) {
-            product = new ItemStack(ModItems.COFFEE.get());
+            product = dailyDrink();
         }
         ready = true;
-        lastDayIndex = getCurrentDayIndex();
+        lastDayIndex = StardewTimeManager.get().getAbsoluteDay();
         setChanged();
         syncToClient();
     }
 
     @Override
     public String getUtilityTooltipKey() {
-        return "coffee_maker";
+        return isSodaMachine() ? "daily_statue" : "coffee_maker";
     }
 
     @Override
@@ -135,7 +141,7 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements UtilityAutoma
 
     @Override
     public String getIdleTooltipKey() {
-        return "stardewcraft.tooltip.coffee_maker.waiting";
+        return "stardewcraft.tooltip." + getUtilityTooltipKey() + ".waiting";
     }
 
     @Override
@@ -177,14 +183,6 @@ public class CoffeeMakerBlockEntity extends BlockEntity implements UtilityAutoma
             return;
         }
         currentLevel.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
-    }
-
-    private static long getCurrentDayIndex() {
-        StardewTimeManager tm = StardewTimeManager.get();
-        int year = tm.getCurrentYear();
-        int season = tm.getCurrentSeason();
-        int day = tm.getCurrentDay();
-        return (long) (year - 1) * 112L + (long) season * 28L + (long) day;
     }
 
     @Nullable

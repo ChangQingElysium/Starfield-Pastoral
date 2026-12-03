@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "tile=0": {
+      "model": "stardewcraft:block/festival/entrance_banner/-1_0_0"
+    },
+    "tile=1": {
+      "model": "stardewcraft:block/festival/entrance_banner/-1_1_0"
+    },
+    "tile=2": {
+      "model": "stardewcraft:block/festival/entrance_banner/0_0_0"
+    },
+    "tile=3": {
+      "model": "stardewcraft:block/festival/entrance_banner/0_1_0"
+    },
+    "tile=4": {
+      "model": "stardewcraft:block/festival/entrance_banner/2_1_0"
+    },
+    "tile=5": {
+      "model": "stardewcraft:block/festival/entrance_banner/5_1_0"
+    },
+    "tile=6": {
+      "model": "stardewcraft:block/festival/entrance_banner/7_0_0"
+    },
+    "tile=7": {
+      "model": "stardewcraft:block/festival/entrance_banner/7_1_0"
+    },
+    "tile=8": {
+      "model": "stardewcraft:block/festival/entrance_banner/8_0_0"
+    },
+    "tile=9": {
+      "model": "stardewcraft:block/festival/entrance_banner/8_1_0"
+    }
+  }
+}

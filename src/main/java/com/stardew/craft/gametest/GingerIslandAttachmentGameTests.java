@@ -33,13 +33,13 @@ public final class GingerIslandAttachmentGameTests {
         BlockPos bottom = h.absolutePos(new BlockPos(40, 4, 40));
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         level.setBlock(bottom.below(), Blocks.STONE.defaultBlockState(), 2);
-        for (String name : List.of("mermaid_performance_rock", "volcano_bone_spike", "volcano_dragon_skull",
-                "volcano_rib_arch", "caldera_monument", "professor_boulder", "field_office_radio")) {
+        for (String name : List.of("volcano_bone_spike", "volcano_dragon_skull",
+                "caldera_monument", "professor_boulder", "field_office_radio")) {
             var block = (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_" + name);
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 player.setPos(Vec3.atBottomCenterOf(bottom.relative(facing, 20)));
                 player.setYRot(facing.getOpposite().toYRot());
-                var hand = new ItemStack(block, 2);
+                var hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 var hit = new BlockHitResult(Vec3.atCenterOf(bottom.below()).add(0, .5, 0),
                         Direction.UP, bottom.below(), false);
@@ -74,7 +74,7 @@ public final class GingerIslandAttachmentGameTests {
                 List<BlockPos> wall = supportingWall(h, support, face);
                 player.setPos(Vec3.atBottomCenterOf(bottom.relative(face, 5)));
                 player.setYRot(face.getClockWise().toYRot()); // Deliberately disagree with the clicked wall.
-                var hand = new ItemStack(block, 2);
+                var hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                 var hit = new BlockHitResult(Vec3.atCenterOf(support).add(Vec3.atLowerCornerOf(face.getNormal()).scale(.5)),
                         face, support, false);

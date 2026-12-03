@@ -9,6 +9,7 @@ import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.festival.FairFestivalService;
 import com.stardew.craft.mining.MiningDataManager;
+import com.stardew.craft.npc.runtime.NpcInteractionService;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.sewer.SewerStoryFlags;
@@ -34,6 +35,10 @@ public final class ShopEntryAvailabilityService {
             String shopId,
             ShopItemEntry entry
     ) {
+        return evaluate(player, shopId, entry, "SeedShop".equals(shopId) && PierreStocklist.returned(player));
+    }
+
+    static StardewRequirementReport evaluate(ServerPlayer player, String shopId, ShopItemEntry entry, boolean ignoreSeason) {
         StardewTimeManager time = StardewTimeManager.get();
         PlayerStardewData data =
                 PlayerDataManager.getPlayerData(player);
@@ -46,7 +51,7 @@ public final class ShopEntryAvailabilityService {
                     entry.isAvailableOnDate(
                             time.getCurrentSeason(),
                             time.getCurrentYear(),
-                            time.getCurrentDay()),
+                            time.getCurrentDay(), ignoreSeason),
                     Component.translatable(
                             "stardewcraft.requirement.shop.date",
                             time.getCurrentYear(),
@@ -82,6 +87,17 @@ public final class ShopEntryAvailabilityService {
                             entry.mailFlag())));
         }
 
+        if ("SeedShop".equals(shopId) && "stardewcraft:bouquet".equals(entry.itemId())) {
+            requirements.add(requirement(StardewRequirementTypes.SHOP_STORY_ELIGIBLE,
+                    NpcInteractionService.canBuyBouquet(player),
+                    Component.translatable("stardewcraft.requirement.shop.story", entry.itemId())));
+        }
+
+        if ("QiGemShop".equals(shopId) && PierreStocklist.ITEM.equals(entry.itemId())) {
+            requirements.add(requirement(StardewRequirementTypes.SHOP_PRODUCT_UNOWNED, PierreStocklist.canPurchase(player),
+                    Component.translatable("stardewcraft.requirement.shop.product_unowned", entry.itemId())));
+        }
+
         if (entry.itemId().startsWith("recipe:")) {
             String recipeId =
                     SaloonService.extractRecipeId(entry.itemId());
@@ -105,7 +121,8 @@ public final class ShopEntryAvailabilityService {
 
         if (shopId.startsWith(
                 "Festival_NightMarket_MagicBoat_")
-                && ("stardewcraft:scarecrow_7".equals(
+                && ("stardewcraft:crystal_chair".equals(entry.itemId())
+                    || "stardewcraft:scarecrow_7".equals(
                             entry.itemId())
                     || "stardewcraft:scarecrow_8".equals(
                             entry.itemId()))) {
@@ -119,12 +136,32 @@ public final class ShopEntryAvailabilityService {
                             entry.itemId())));
         }
 
+        if ("DesertFestival_Alex".equals(shopId) && "stardewcraft:magic_hair_dye".equals(entry.itemId())) {
+            requirements.add(requirement(StardewRequirementTypes.SHOP_STORY_ELIGIBLE,
+                    data.hasClaimedMasteryReward(com.stardew.craft.player.SkillType.COMBAT),
+                    Component.translatable("stardewcraft.requirement.shop.story", entry.itemId())));
+        }
+        if (com.stardew.craft.gingerisland.IslandTraderBlock.isShop(shopId)
+                && "stardewcraft:galaxy_soul".equals(entry.itemId())) {
+            requirements.add(requirement(StardewRequirementTypes.SHOP_STORY_ELIGIBLE,
+                    time.getCurrentDay()==28 && data.getStat(com.stardew.craft.gingerisland.IslandTraderBlock.KILLS)>=51,
+                    Component.translatable("stardewcraft.requirement.shop.story",entry.itemId())));
+        }
+        if (com.stardew.craft.gingerisland.IslandTraderBlock.isShop(shopId)
+                && "stardewcraft:golden_coconut".equals(entry.itemId())) {
+            var host = com.stardew.craft.gingerisland.IslandWeather.host(player.serverLevel(), player.blockPosition());
+            boolean available = host.isPresent()
+                    && com.stardew.craft.mining.GoldenWalnutData.firstCoconutOpened(player.server, host);
+            requirements.add(requirement(StardewRequirementTypes.SHOP_STORY_ELIGIBLE, available,
+                    Component.translatable("stardewcraft.requirement.shop.story", entry.itemId())));
+        }
+
         if ("JojaMart".equals(shopId)
                 && "stardewcraft:auto_petter".equals(
                         entry.itemId())) {
-            boolean eligible = CCStoryFlags.isJojaMember(player)
-                    && CCStoryFlags.hasFlag(
-                            player, CCStoryFlags.CC_IS_COMPLETE);
+            // SDV Data/Shops Joja (BC)272: PLAYER_HAS_SEEN_EVENT Host 502261（Joja 路线结局庆典）
+            boolean eligible = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel()).hasSeen(
+                    com.stardew.craft.communitycenter.state.CommunityCenterOwnership.key(player.getUUID()), "502261");
             requirements.add(requirement(
                     StardewRequirementTypes
                             .SHOP_STORY_ELIGIBLE,

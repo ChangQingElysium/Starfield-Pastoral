@@ -2,6 +2,7 @@ package com.stardew.craft.item.cooking;
 
 import com.stardew.craft.client.TooltipConstants;
 import com.stardew.craft.item.IStardewItem;
+import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +49,6 @@ public class CookingDishItem extends Item implements IStardewItem {
     private final int sellPrice;
     private final int edibility;
     private final int energy;
-    private final int health;
     private final List<DishBuff> buffs;
     private final boolean drinkAnimation;
 
@@ -74,7 +74,6 @@ public class CookingDishItem extends Item implements IStardewItem {
         this.sellPrice = sellPrice;
         this.edibility = edibility;
         this.energy = computeEnergy(edibility);
-        this.health = computeHealth(this.energy);
         this.buffs = List.copyOf(buffs);
         this.drinkAnimation = drinkAnimation;
     }
@@ -99,7 +98,24 @@ public class CookingDishItem extends Item implements IStardewItem {
     }
 
     @Override
+    public @Nonnull Component getName(@Nonnull ItemStack stack) {
+        Component name = super.getName(stack);
+        return com.stardew.craft.specialorder.QiChallengeCooking.isFresh(stack)
+                ? Component.translatable("ginger.qi.cooking.fresh", name) : name;
+    }
+
+    @Override
     public int getSellPrice(ItemStack stack) {
+        return (int) (sellPrice * QualityHelper.getPriceMultiplier(QualityHelper.getQuality(stack)));
+    }
+
+    @Override
+    public int getEdibility(ItemStack stack) {
+        return edibility;
+    }
+
+    @Override
+    public int getBaseSellPrice(ItemStack stack) {
         return sellPrice;
     }
 
@@ -110,12 +126,23 @@ public class CookingDishItem extends Item implements IStardewItem {
 
     @Override
     public int getEnergy(ItemStack stack) {
-        return energy;
+        int quality = QualityHelper.getQuality(stack);
+        int originalQuality = quality == QualityHelper.IRIDIUM ? 4 : quality;
+        return isFood() ? energy + originalQuality * edibility : energy;
     }
 
     @Override
     public int getHealth(ItemStack stack) {
-        return health;
+        return computeHealth(getEnergy(stack));
+    }
+
+    public List<DishBuff> getBuffs(ItemStack stack) {
+        if (QualityHelper.getQuality(stack) == QualityHelper.NORMAL) return buffs;
+        return buffs.stream().map(buff -> {
+            boolean boost = DEFAULT_TYPE_KEY.equals(typeKey) && buff.amount() != 0
+                    && buff.type() != BuffType.SPEED && buff.type() != BuffType.AVOID_MONSTERS;
+            return new DishBuff(buff.type(), buff.amount() + (boost ? 1 : 0), buff.durationTicks() * 3 / 2);
+        }).toList();
     }
 
     public List<DishBuff> getBuffs() {
@@ -146,7 +173,7 @@ public class CookingDishItem extends Item implements IStardewItem {
         }
 
         List<Component> lines = new ArrayList<>();
-        for (DishBuff buff : buffs) {
+        for (DishBuff buff : getBuffs(stack)) {
             String icon = iconFor(buff.type());
             String effectKey = effectTranslationKeyFor(buff.type());
             String valueKey = valueTranslationKeyFor(buff.type());
@@ -170,6 +197,14 @@ public class CookingDishItem extends Item implements IStardewItem {
     @SuppressWarnings("null")
     @Override
     public @Nonnull ItemStack finishUsingItem(@Nonnull ItemStack stack, @Nonnull Level level, @Nonnull LivingEntity livingEntity) {
+        // A one-serving stack loses its components when vanilla consumes the last item.
+        int health = getHealth(stack);
+        int energy = getEnergy(stack);
+        if ("stardewcraft.type.festival_food".equals(typeKey) && livingEntity instanceof ServerPlayer player) {
+            energy = computeEnergy(PlayerStardewDataAPI.getMaxHealth(player));
+            health = computeHealth(energy);
+        }
+        List<DishBuff> effects = getBuffs(stack);
         ItemStack result = super.finishUsingItem(stack, level, livingEntity);
         if (!level.isClientSide && livingEntity instanceof ServerPlayer serverPlayer) {
             if (health != 0) {
@@ -188,7 +223,7 @@ public class CookingDishItem extends Item implements IStardewItem {
             if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(this).toString().equals("stardewcraft:squid_ink_ravioli"))
                 serverPlayer.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         com.stardew.craft.effect.ModMobEffects.SQUID_INK_RAVIOLI, 3600, 0));
-            for (DishBuff buff : buffs) {
+            for (DishBuff buff : effects) {
                 applyBuff(serverPlayer, buff);
             }
         }

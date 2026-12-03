@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.api.distmarker.Dist;
@@ -45,29 +46,56 @@ public final class PreconditionEvaluator {
     private static boolean evaluateSingle(EventPrecondition p) {
         return switch (p.type()) {
             case "friendship" -> checkFriendship(p);
+            case "spouse", "not_spouse" -> {
+                var partner = NpcFriendshipClientCache.findByNpcId(p.getString("npc"));
+                boolean committed = partner != null && partner.weddingDay() > 0;
+                yield p.type().equals("spouse") == committed;
+            }
+            case "not_has_item" -> !checkHasItem(p);
+            case "wedding_due" -> NpcFriendshipClientCache.fiance() != null;
+            case "dating", "not_dating" -> {
+                var relationship = NpcFriendshipClientCache.findByNpcId(p.getString("npc"));
+                boolean dating = relationship != null && relationship.dating();
+                yield p.type().equals("dating") ? dating : !dating;
+            }
+            case "arrival_tile" -> p.isArrivalTile(Minecraft.getInstance().player);
             case "npc_present" -> checkNpcPresent(p);
             case "saw_event" -> ClientEventSeenCache.hasSeen(p.getString("id"));
             case "not_saw_event" -> !ClientEventSeenCache.hasSeen(p.getString("id"));
             case "time" -> checkTime(p);
             case "season" -> checkSeason(p);
+            case "not_season" -> p.getString("season") != null && !checkSeason(p);
             case "weather" -> checkWeather(p);
+            case "not_festival_day" -> !com.stardew.craft.festival.FestivalService.isFestivalDay(
+                    StardewTimeHud.getClientTimeCache().getCurrentDay(), StardewTimeHud.getClientTimeCache().getCurrentSeason());
             case "day_of_week" -> checkDayOfWeek(p);
+            case "not_season_days" -> !p.includesSeasonDay(StardewTimeHud.getClientTimeCache());
             case "day_of_month" -> checkDayOfMonth(p);
+            // ServerCutsceneTracker evaluates the farm owner's completion for visiting farmhands.
+            case "finished_joja_route" -> com.stardew.craft.communitycenter.state.CCStoryFlags.finishedJojaRoute(ClientPlayerDataCache::hasMailFlag);
+            case "farm_community_center_or_warehouse_done", "farm_community_center_or_warehouse_incomplete", "mountain_stream_open" -> true;
             case "days_played" -> checkDaysPlayed(p);
             case "year" -> checkYear(p);
             case "player_farm_age_days" -> checkPlayerFarmAgeDays(p);
-            case "has_item" -> checkHasItem(p);
+            case "has_item" -> checkHasItem(p)
+                    || (p.getString("delivered_flag") != null
+                        && ClientPlayerDataCache.hasMailFlag(p.getString("delivered_flag")));
             case "has_secret_note" -> ClientPlayerDataCache.hasSeenSecretNote(p.getString("id"));
-            case "has_museum_donation" -> checkHasMuseumDonation();
+            case "has_museum_donation" -> !firstMuseumDonation().isEmpty();
             case "museum_empty" -> com.stardew.craft.client.ClientMuseumDonationCache.isEmpty();
+            case "earned_money" -> ClientPlayerDataCache.getTotalMoneyEarned() >= p.getInt("min", 0);
             case "money" -> ClientPlayerDataCache.getMoney() >= p.getInt("min", 0);
             case "skill" -> checkSkill(p);
             case "mail" -> ClientPlayerDataCache.hasMailFlag(p.getString("id"));
+            // Farmhands defer the owner half of *n to the server.
+            case "farm_owner_or_local_mail" -> ClientPlayerDataCache.hasMailFlag(p.getString("id"))
+                    || !ClientPlayerDataCache.isStoryHost();
             case "not_mail" -> !ClientPlayerDataCache.hasMailFlag(p.getString("id"));
             case "flag" -> ClientPlayerDataCache.hasMailFlag(p.getString("id"));
             case "not_flag" -> !ClientPlayerDataCache.hasMailFlag(p.getString("id"));
             case "is_host" -> ClientPlayerDataCache.isStoryHost();
-            // Future: dating, married, community_center_done
+            case "pam_house_installed" -> com.stardew.craft.client.interior.TownDoorClient.isPamHouseInstalled();
+            // Future: married, community_center_done
             default -> true; // unknown conditions pass by default
         };
     }
@@ -81,11 +109,13 @@ public final class PreconditionEvaluator {
     }
 
     private static boolean checkNpcPresent(EventPrecondition p) {
+        // Outdoor event entry can be beyond entity tracking distance. The server tests the full area.
+        if (p.raw().has("server_only") && p.raw().get("server_only").getAsBoolean()) return true;
         String npcId = p.getString("npc");
         Minecraft mc = Minecraft.getInstance();
         if (npcId == null || mc.level == null) return false;
         for (var entity : mc.level.entitiesForRendering()) {
-            if (entity instanceof StardewNpcEntity npc
+            if (entity instanceof StardewNpcEntity npc && npc.isAlive() && !npc.isInvisible()
                     && npcId.equalsIgnoreCase(npc.getNpcId())
                     && insideOptionalArea(npc.getX(), npc.getY(), npc.getZ(), p)) {
                 return true;
@@ -135,8 +165,7 @@ public final class PreconditionEvaluator {
         if (mc.level == null) return false;
         ResourceKey<Level> dim = mc.level.dimension();
         String current = ClientWeatherCache.getCurrentWeather(dim);
-        return WeatherTypeNormalizer.normalize(expected)
-                .equalsIgnoreCase(WeatherTypeNormalizer.normalize(current));
+        return WeatherTypeNormalizer.matchesEventWeather(expected, current);
     }
 
     private static boolean checkDayOfWeek(EventPrecondition p) {
@@ -202,7 +231,8 @@ public final class PreconditionEvaluator {
         if (skillName == null) return true;
         try {
             SkillType skill = SkillType.valueOf(skillName.toUpperCase(Locale.ROOT));
-            return ClientPlayerDataCache.getSkillLevel(skill) >= minLevel;
+            int level = ClientPlayerDataCache.getRawSkillLevel(skill);
+            return level >= minLevel && level <= p.getInt("max", Integer.MAX_VALUE);
         } catch (IllegalArgumentException e) {
             return true;
         }
@@ -222,15 +252,15 @@ public final class PreconditionEvaluator {
         }
     }
 
-    private static boolean checkHasMuseumDonation() {
+    public static ItemStack firstMuseumDonation() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return false;
+        if (mc.player == null) return ItemStack.EMPTY;
         for (int slot = 0; slot < mc.player.getInventory().getContainerSize(); slot++) {
             var stack = mc.player.getInventory().getItem(slot);
             if (!com.stardew.craft.museum.MuseumDonationItems.isDonatable(stack)) continue;
             String itemId = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
-            if (!com.stardew.craft.client.ClientMuseumDonationCache.isDonated(itemId)) return true;
+            if (!com.stardew.craft.client.ClientMuseumDonationCache.isDonated(itemId)) return stack;
         }
-        return false;
+        return ItemStack.EMPTY;
     }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/bed_2_tinted",
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/strawberry_double_bed_particle",
+    "fabric_tint": "stardewcraft:block/decor/common/strawberry_double_bed_tint"
+  }
+}

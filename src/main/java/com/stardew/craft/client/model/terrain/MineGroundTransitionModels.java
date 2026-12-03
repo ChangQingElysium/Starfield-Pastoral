@@ -48,9 +48,11 @@ public final class MineGroundTransitionModels {
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
-        for (MineGroundMaterial theme : MineGroundMaterial.values())
+        for (MineGroundMaterial theme : MineGroundMaterial.values()) {
+            if (theme.nativeTopEdges()) continue;
             for (int material = 1; material <= 2; material++)
                 for (int mask = 1; mask < 256; mask++) event.register(overlay(theme, material, mask));
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -63,10 +65,12 @@ public final class MineGroundTransitionModels {
                     sources.put(state, Objects.requireNonNull(models.get(BlockModelShaper.stateToModelLocation(state))));
         TerrainFaceQuads painter = new TerrainFaceQuads();
         for (MineGroundMaterial theme : MineGroundMaterial.values()) {
-            BakedModel[][] edges = new BakedModel[3][256];
-            for (int material = 1; material <= 2; material++) for (int mask = 1; mask < 256; mask++)
-                edges[material][mask] = Objects.requireNonNull(models.get(overlay(theme, material, mask)));
-            for (Block block : List.of(theme.soil(), theme.wall())) {
+            // Palettes with native top edges sample the actual neighbor on all six faces.
+            BakedModel[][] edges = theme.nativeTopEdges() ? null : new BakedModel[3][256];
+            if (edges != null)
+                for (int material = 1; material <= 2; material++) for (int mask = 1; mask < 256; mask++)
+                    edges[material][mask] = Objects.requireNonNull(models.get(overlay(theme, material, mask)));
+            for (Block block : List.of(theme.soil(), theme.looseSoil(), theme.wall())) {
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                     ModelResourceLocation id = BlockModelShaper.stateToModelLocation(state);
                     models.put(id, new ConnectedSoil(Objects.requireNonNull(models.get(id)), edges, sources, painter));
@@ -76,10 +80,10 @@ public final class MineGroundTransitionModels {
     }
 
     private static final class ConnectedSoil extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
-        private final BakedModel[][] edges;
+        private final @Nullable BakedModel[][] edges;
         private final Map<BlockState, BakedModel> sources;
         private final TerrainFaceQuads painter;
-        ConnectedSoil(BakedModel original, BakedModel[][] edges, Map<BlockState, BakedModel> sources, TerrainFaceQuads painter) {
+        ConnectedSoil(BakedModel original, @Nullable BakedModel[][] edges, Map<BlockState, BakedModel> sources, TerrainFaceQuads painter) {
             super(original); this.edges = edges; this.sources = sources; this.painter = painter;
         }
 
@@ -87,8 +91,9 @@ public final class MineGroundTransitionModels {
             List<List<TerrainFaceConnections.Connection>> faces = new ArrayList<>(6);
             for (Direction face : Direction.values()) faces.add(MineGroundConnections.faceConnections(level, pos, state, face));
             return originalModel.getModelData(level, pos, state, data).derive()
+                    .with(TerrainTextureRotation.POSITION, pos.immutable())
                     .with(FACES, List.copyOf(faces))
-                    .with(EDGES, MineGroundConnections.mask(level, pos, state, 1)
+                    .with(EDGES, edges == null ? 0 : MineGroundConnections.mask(level, pos, state, 1)
                             | (MineGroundConnections.mask(level, pos, state, 2) << 8)).build();
         }
 
@@ -105,14 +110,20 @@ public final class MineGroundTransitionModels {
                 ModelData data, @Nullable RenderType renderType) {
             boolean baseLayer = renderType == null || state == null || originalModel.getRenderTypes(state, random, data).contains(renderType);
             List<BakedQuad> base = baseLayer ? originalModel.getQuads(state, side, random, data, renderType) : List.of();
+            BlockPos pos = data.get(TerrainTextureRotation.POSITION);
+            base = TerrainTextureRotation.apply(state, pos, base);
             var faces = data.get(FACES);
             if (baseLayer && side != null && faces != null && !faces.get(side.ordinal()).isEmpty() && !base.isEmpty()) {
                 List<TerrainFaceQuads.Paint> paints = new ArrayList<>();
                 for (var connection : faces.get(side.ordinal())) {
                     BakedModel source = sources.get(connection.state());
+                    BlockPos donorPos = pos == null ? null : pos.offset(connection.offset());
+                    ModelData donor = edges == null ? DesertWallModels.donorData(donorPos) : ModelData.EMPTY;
+                    long seed = donorPos == null ? 0 : connection.state().getSeed(donorPos);
                     for (Direction cull : new Direction[]{connection.face(), null}) {
-                        for (BakedQuad quad : source.getQuads(connection.state(), cull, RandomSource.create(0), ModelData.EMPTY, null))
-                            if (quad.getDirection() == connection.face()) paints.add(new TerrainFaceQuads.Paint(connection, quad));
+                        for (BakedQuad quad : source.getQuads(connection.state(), cull, RandomSource.create(seed), donor, null))
+                            if (quad.getDirection() == connection.face()) paints.add(new TerrainFaceQuads.Paint(connection, donorPos == null ? quad :
+                                    TerrainTextureRotation.apply(connection.state(), donorPos, quad)));
                     }
                 }
                 List<BakedQuad> painted = new ArrayList<>();
@@ -123,7 +134,7 @@ public final class MineGroundTransitionModels {
                 base = List.copyOf(painted);
             }
             int mask = mask(data);
-            if (side != Direction.UP || mask == 0 || (renderType != null && renderType != RenderType.cutout())) return base;
+            if (edges == null || side != Direction.UP || mask == 0 || (renderType != null && renderType != RenderType.cutout())) return base;
             List<BakedQuad> result = new ArrayList<>(base);
             for (int material = 1; material <= 2; material++) {
                 int part = (mask >> ((material - 1) * 8)) & 255;

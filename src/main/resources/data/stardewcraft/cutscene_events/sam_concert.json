@@ -1,0 +1,2260 @@
+{
+  "id": "sam_concert",
+  "legacy_ids": [
+    "4081148"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "busstop",
+    "on_entry": true,
+    "area_min": [
+      -105,
+      63,
+      -71
+    ],
+    "area_max": [
+      -46,
+      69,
+      -47
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "4081148"
+    },
+    {
+      "type": "saw_event",
+      "id": "47"
+    },
+    {
+      "type": "time",
+      "min": 1600,
+      "max": 1900
+    }
+  ],
+  "commands": [
+    {"cmd": "stop_music"},
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "scene_location",
+      "x": -65.5,
+      "y": 64,
+      "z": -55.5
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "hide_npc",
+          "npc_id": "sam"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "sebastian"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "emily"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "maru"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "shane"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "elliott"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "leah"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "abigail"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "penny"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "harvey"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "linus"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "jodi"
+        },
+        {
+          "cmd": "hide_npc",
+          "npc_id": "vincent"
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "farmer",
+          "npc_id": "player",
+          "x": -65.5,
+          "y": 64,
+          "z": -45.5,
+          "facing": 180
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "sam",
+          "npc_id": "sam",
+          "x": -64.5,
+          "y": 64,
+          "z": -57.5,
+          "facing": 0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "sebastian",
+          "npc_id": "sebastian",
+          "x": -63.5,
+          "y": 64,
+          "z": -56.5,
+          "facing": 90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "emily",
+          "npc_id": "emily",
+          "x": -68.5,
+          "y": 64,
+          "z": -56.5,
+          "facing": 90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "maru",
+          "npc_id": "maru",
+          "x": -69.5,
+          "y": 64,
+          "z": -57.5,
+          "facing": 0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "shane",
+          "npc_id": "shane",
+          "x": -66.625,
+          "y": 64,
+          "z": -64.625,
+          "facing": 180
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "elliott",
+          "npc_id": "elliott",
+          "x": -61.5,
+          "y": 64,
+          "z": -53.5,
+          "facing": -90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "leah",
+          "npc_id": "leah",
+          "x": -60.5,
+          "y": 64,
+          "z": -53.5,
+          "facing": 90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "abigail",
+          "npc_id": "abigail",
+          "x": -65.5,
+          "y": 64,
+          "z": -56.5,
+          "facing": -90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "penny",
+          "npc_id": "penny",
+          "x": -60.5,
+          "y": 64,
+          "z": -57.5,
+          "facing": 90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "harvey",
+          "npc_id": "harvey",
+          "x": -70.5,
+          "y": 64,
+          "z": -56.5,
+          "facing": -90
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "linus",
+          "npc_id": "linus",
+          "x": -56.5,
+          "y": 64,
+          "z": -67.5,
+          "facing": 0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "jodi",
+          "npc_id": "jodi",
+          "x": -70.5,
+          "y": 64,
+          "z": -52.5,
+          "facing": 0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "vincent",
+          "npc_id": "vincent",
+          "x": -70.5,
+          "y": 64,
+          "z": -51.5,
+          "facing": 180
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": -61,
+      "y": 66.88,
+      "z": -46.8,
+      "yaw": 155.01,
+      "pitch": 16.43,
+      "ticks": 0
+    },
+    {
+      "cmd": "skippable"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 10
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "move_actor",
+          "actor": "farmer",
+          "x": 0,
+          "z": -10,
+          "ticks": 107
+        },
+        {
+          "cmd": "concert_bus_doors",
+          "open": true
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "move_actor",
+              "actor": "shane",
+              "x": 0,
+              "z": -2,
+              "ticks": 21
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "shane",
+              "x": 4,
+              "z": 0,
+              "ticks": 43
+            },
+            {
+              "cmd": "enter_concert_bus",
+              "actor": "shane",
+              "slot": 12
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 1,
+      "z": 0,
+      "ticks": 11
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.greet"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 90
+        },
+        {
+          "cmd": "pause",
+          "ticks": 10
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -90
+        },
+        {
+          "cmd": "pause",
+          "ticks": 10
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "cmd": "pause",
+          "ticks": 10
+        }
+      ]
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.gear"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "cmd": "pause",
+          "ticks": 16
+        }
+      ]
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.board"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "move_actor",
+              "actor": "abigail",
+              "x": -1,
+              "z": 0,
+              "ticks": 11
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "abigail",
+              "yaw": 180
+            }
+          ]
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "move_actor",
+              "actor": "emily",
+              "x": 1,
+              "z": 0,
+              "ticks": 11
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "emily",
+              "yaw": -90
+            }
+          ]
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "maru",
+          "yaw": -90
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "move_actor",
+              "actor": "abigail",
+              "x": 0,
+              "z": -2,
+              "ticks": 21
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "abigail",
+              "yaw": 0
+            }
+          ]
+        },
+        {
+          "cmd": "move_actor",
+          "actor": "sebastian",
+          "x": -3,
+          "z": 0,
+          "ticks": 32
+        },
+        {
+          "cmd": "actor_async",
+          "motion": {
+            "cmd": "move_actor",
+            "actor": "elliott",
+            "x": -5,
+            "z": 0,
+            "ticks": 53
+          }
+        },
+        {
+          "cmd": "actor_async",
+          "motion": {
+            "cmd": "move_actor",
+            "actor": "leah",
+            "x": -5,
+            "z": 0,
+            "ticks": 53
+          }
+        },
+        {
+          "cmd": "fade",
+          "mode": "out",
+          "ticks": 48
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "remove_actor",
+          "actor": "farmer"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "sam"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "sebastian"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "emily"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "maru"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "shane"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "elliott"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "leah"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "abigail"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "penny"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "harvey"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "linus"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "jodi"
+        },
+        {
+          "cmd": "remove_actor",
+          "actor": "vincent"
+        },
+        {
+          "cmd": "pause",
+          "ticks": 60
+        },
+        {
+          "cmd": "concert_bus_doors",
+          "open": false
+        }
+      ]
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.nervous"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:bus_door_open"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 80
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.arrival"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "scene_sam_show"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "spawn_actor",
+          "actor": "farmer",
+          "npc_id": "player",
+          "x": 18.5,
+          "y": 64,
+          "z": 21.5,
+          "facing": 180
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_green_spikes",
+          "npc_id": "concert_green_spikes",
+          "x": 24.5,
+          "y": 64.0,
+          "z": 19.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_magenta_sweep",
+          "npc_id": "concert_magenta_sweep",
+          "x": 16.5,
+          "y": 64.0,
+          "z": 19.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_rose_hair",
+          "npc_id": "concert_rose_hair",
+          "x": 15.5,
+          "y": 64.0,
+          "z": 19.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_honey_waves",
+          "npc_id": "concert_honey_waves",
+          "x": 16.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_sage_cap",
+          "npc_id": "concert_sage_cap",
+          "x": 20.5,
+          "y": 64.0,
+          "z": 18.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_violet_trousers",
+          "npc_id": "concert_violet_trousers",
+          "x": 14.5,
+          "y": 64.0,
+          "z": 20.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_gold_jacket",
+          "npc_id": "concert_gold_jacket",
+          "x": 21.5,
+          "y": 64.0,
+          "z": 19.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_red_headband",
+          "npc_id": "concert_red_headband",
+          "x": 23.5,
+          "y": 64.0,
+          "z": 21.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_mohawk",
+          "npc_id": "concert_mohawk",
+          "x": 22.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_copper_bun",
+          "npc_id": "concert_copper_bun",
+          "x": 23.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": 90.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "concert_gate",
+          "npc_id": "concert_gate",
+          "x": 19.52,
+          "y": 64.0,
+          "z": 24.72,
+          "facing": 0.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "maru",
+          "npc_id": "maru",
+          "x": 13.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": -90.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "harvey",
+          "npc_id": "harvey",
+          "x": 14.5,
+          "y": 64.0,
+          "z": 18.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "emily",
+          "npc_id": "emily",
+          "x": 21.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "elliott",
+          "npc_id": "elliott",
+          "x": 20.5,
+          "y": 64.0,
+          "z": 20.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "leah",
+          "npc_id": "leah",
+          "x": 21.5,
+          "y": 64.0,
+          "z": 20.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "shane",
+          "npc_id": "shane",
+          "x": 16.5,
+          "y": 64.0,
+          "z": 21.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "linus",
+          "npc_id": "linus",
+          "x": 31.5,
+          "y": 64.0,
+          "z": 15.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "penny",
+          "npc_id": "penny",
+          "x": 17.5,
+          "y": 64.0,
+          "z": 17.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "jodi",
+          "npc_id": "jodi",
+          "x": 11.5,
+          "y": 64.0,
+          "z": 20.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "vincent",
+          "npc_id": "vincent",
+          "x": 12.5,
+          "y": 64.0,
+          "z": 20.5,
+          "facing": 180.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "sam",
+          "npc_id": "sam",
+          "x": 18.55,
+          "y": 65.0,
+          "z": 14.4,
+          "facing": 180
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "sebastian",
+          "npc_id": "sebastian",
+          "x": 21.98,
+          "y": 65.0,
+          "z": 12.94,
+          "facing": 0.0
+        },
+        {
+          "cmd": "spawn_actor",
+          "actor": "abigail",
+          "npc_id": "concert_abigail_drums",
+          "x": 16.25,
+          "y": 65.0,
+          "z": 12.45,
+          "facing": 0.0
+        }
+      ]
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "animate",
+          "actor": "concert_green_spikes",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_magenta_sweep",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_rose_hair",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_honey_waves",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_sage_cap",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_violet_trousers",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_gold_jacket",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_red_headband",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_mohawk",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_copper_bun",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "concert_gate",
+          "anim": "concert_rest",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": 34,
+      "y": 82.38,
+      "z": 43,
+      "yaw": 160.82,
+      "pitch": 18.19,
+      "ticks": 0
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "fade",
+          "mode": "in",
+          "ticks": 15
+        },
+        {
+          "cmd": "move_actor",
+          "actor": "farmer",
+          "x": 0,
+          "z": -4
+        },
+        {
+          "cmd": "camera",
+          "x": 22,
+          "y": 66.88,
+          "z": 23.6,
+          "yaw": 164.2,
+          "pitch": 11.54,
+          "ticks": 55
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 16
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "cmd": "pause",
+          "ticks": 20
+        }
+      ]
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.introduce.poppy",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.introduce.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.introduce.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.introduce.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.song",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.song.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.song.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.song.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "concert_performance",
+      "concert_band": "poppy",
+      "duration_ms": 62590,
+      "cues": [
+        {
+          "at_ms": 0,
+          "cmd": "music",
+          "track": "samBand",
+          "loop": false
+        },
+        {
+          "at_ms": 0,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_drum_poppy",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 0,
+          "cmd": "camera",
+          "x": 21.6,
+          "y": 65.68,
+          "z": 19.5,
+          "yaw": 158.79,
+          "pitch": 7.92,
+          "ticks": 0
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.72
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "concert_keys",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.944
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 90
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "face_actor",
+          "actor": "elliott",
+          "yaw": -90
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "face_actor",
+          "actor": "maru",
+          "yaw": 180
+        },
+        {
+          "at_ms": 1890,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.472
+        },
+        {
+          "at_ms": 13769,
+          "cmd": "camera",
+          "x": 14.3,
+          "y": 65.08,
+          "z": 19,
+          "yaw": -150.78,
+          "pitch": 2.54,
+          "ticks": 58
+        },
+        {
+          "at_ms": 30043,
+          "cmd": "camera",
+          "x": 21.7,
+          "y": 64.78,
+          "z": 17.6,
+          "yaw": 42.95,
+          "pitch": 14.16,
+          "ticks": 0
+        },
+        {
+          "at_ms": 32890,
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "at_ms": 33290,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -75
+        },
+        {
+          "at_ms": 33290,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.72
+        },
+        {
+          "at_ms": 37554,
+          "cmd": "camera",
+          "x": 18.3,
+          "y": 65.58,
+          "z": 19.4,
+          "yaw": -173.76,
+          "pitch": 5.77,
+          "ticks": 0
+        },
+        {
+          "at_ms": 52575,
+          "cmd": "camera",
+          "x": 23.2,
+          "y": 67.38,
+          "z": 23.8,
+          "yaw": 161.26,
+          "pitch": 11.94,
+          "ticks": 72
+        },
+        {
+          "at_ms": 61790,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 61790,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "at_ms": 61790,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        },
+        {
+          "at_ms": 62590,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 62590,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 62590,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 62590,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 62590,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "idle",
+          "loop": false
+        }
+      ]
+    },
+    {
+      "cmd": "concert_performance",
+      "concert_band": "heavy",
+      "duration_ms": 61000,
+      "cues": [
+        {
+          "at_ms": 0,
+          "cmd": "music",
+          "track": "samBand",
+          "loop": false
+        },
+        {
+          "at_ms": 0,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_drum_heavy",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 0,
+          "cmd": "camera",
+          "x": 21.6,
+          "y": 65.68,
+          "z": 19.5,
+          "yaw": 158.79,
+          "pitch": 7.92,
+          "ticks": 0
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 5.0
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "concert_keys",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 1.0
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 90
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "face_actor",
+          "actor": "elliott",
+          "yaw": -90
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "face_actor",
+          "actor": "maru",
+          "yaw": 180
+        },
+        {
+          "at_ms": 2500,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.5
+        },
+        {
+          "at_ms": 13420,
+          "cmd": "camera",
+          "x": 14.3,
+          "y": 65.08,
+          "z": 19,
+          "yaw": -150.78,
+          "pitch": 2.54,
+          "ticks": 58
+        },
+        {
+          "at_ms": 29280,
+          "cmd": "camera",
+          "x": 21.7,
+          "y": 64.78,
+          "z": 17.6,
+          "yaw": 42.95,
+          "pitch": 14.16,
+          "ticks": 0
+        },
+        {
+          "at_ms": 34000,
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "at_ms": 34500,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -75
+        },
+        {
+          "at_ms": 34500,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.72
+        },
+        {
+          "at_ms": 36600,
+          "cmd": "camera",
+          "x": 18.3,
+          "y": 65.58,
+          "z": 19.4,
+          "yaw": -173.76,
+          "pitch": 5.77,
+          "ticks": 0
+        },
+        {
+          "at_ms": 49500,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 49500,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "at_ms": 49500,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        },
+        {
+          "at_ms": 50200,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_drum_heavy",
+          "loop": true,
+          "cycle_seconds": 1.0
+        },
+        {
+          "at_ms": 50200,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 50200,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 10.0
+        },
+        {
+          "at_ms": 50200,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "concert_keys",
+          "loop": true,
+          "cycle_seconds": 1.0
+        },
+        {
+          "at_ms": 51240,
+          "cmd": "camera",
+          "x": 23.2,
+          "y": 67.38,
+          "z": 23.8,
+          "yaw": 161.26,
+          "pitch": 11.94,
+          "ticks": 72
+        },
+        {
+          "at_ms": 60200,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 60200,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "at_ms": 60200,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        },
+        {
+          "at_ms": 61000,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61000,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61000,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61000,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61000,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "idle",
+          "loop": false
+        }
+      ]
+    },
+    {
+      "cmd": "concert_performance",
+      "concert_band": "techno",
+      "duration_ms": 61600,
+      "cues": [
+        {
+          "at_ms": 0,
+          "cmd": "music",
+          "track": "samBand",
+          "loop": false
+        },
+        {
+          "at_ms": 0,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -90
+        },
+        {
+          "at_ms": 0,
+          "cmd": "camera",
+          "x": 21.6,
+          "y": 65.68,
+          "z": 19.5,
+          "yaw": 158.79,
+          "pitch": 7.92,
+          "ticks": 0
+        },
+        {
+          "at_ms": 1200,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "concert_keys",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 11300,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 11300,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 1.264
+        },
+        {
+          "at_ms": 11300,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 90
+        },
+        {
+          "at_ms": 11300,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_drum_techno",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 13552,
+          "cmd": "camera",
+          "x": 14.3,
+          "y": 65.08,
+          "z": 19,
+          "yaw": -150.78,
+          "pitch": 2.54,
+          "ticks": 58
+        },
+        {
+          "at_ms": 20400,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 20400,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 6.32
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 90
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "face_actor",
+          "actor": "elliott",
+          "yaw": -90
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "face_actor",
+          "actor": "maru",
+          "yaw": 180
+        },
+        {
+          "at_ms": 21400,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.632
+        },
+        {
+          "at_ms": 29568,
+          "cmd": "camera",
+          "x": 21.7,
+          "y": 64.78,
+          "z": 17.6,
+          "yaw": 42.95,
+          "pitch": 14.16,
+          "ticks": 0
+        },
+        {
+          "at_ms": 36960,
+          "cmd": "camera",
+          "x": 18.3,
+          "y": 65.58,
+          "z": 19.4,
+          "yaw": -173.76,
+          "pitch": 5.77,
+          "ticks": 0
+        },
+        {
+          "at_ms": 41400,
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "at_ms": 41800,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -75
+        },
+        {
+          "at_ms": 41800,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 6.32
+        },
+        {
+          "at_ms": 51744,
+          "cmd": "camera",
+          "x": 23.2,
+          "y": 67.38,
+          "z": 23.8,
+          "yaw": 161.26,
+          "pitch": 11.94,
+          "ticks": 72
+        },
+        {
+          "at_ms": 60800,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 60800,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "at_ms": 60800,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        },
+        {
+          "at_ms": 61600,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61600,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61600,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61600,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61600,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "idle",
+          "loop": false
+        }
+      ]
+    },
+    {
+      "cmd": "concert_performance",
+      "concert_band": "honkytonk",
+      "duration_ms": 61732,
+      "cues": [
+        {
+          "at_ms": 0,
+          "cmd": "music",
+          "track": "samBand",
+          "loop": false
+        },
+        {
+          "at_ms": 0,
+          "cmd": "camera",
+          "x": 21.6,
+          "y": 65.68,
+          "z": 19.5,
+          "yaw": 158.79,
+          "pitch": 7.92,
+          "ticks": 0
+        },
+        {
+          "at_ms": 2866,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "concert_keys",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.16
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.832
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 90
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "face_actor",
+          "actor": "elliott",
+          "yaw": -90
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "face_actor",
+          "actor": "maru",
+          "yaw": 180
+        },
+        {
+          "at_ms": 4532,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "concert_audience",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 13581,
+          "cmd": "camera",
+          "x": 14.3,
+          "y": 65.08,
+          "z": 19,
+          "yaw": -150.78,
+          "pitch": 2.54,
+          "ticks": 58
+        },
+        {
+          "at_ms": 29631,
+          "cmd": "camera",
+          "x": 21.7,
+          "y": 64.78,
+          "z": 17.6,
+          "yaw": 42.95,
+          "pitch": 14.16,
+          "ticks": 0
+        },
+        {
+          "at_ms": 30532,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": -75
+        },
+        {
+          "at_ms": 30532,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.16
+        },
+        {
+          "at_ms": 37039,
+          "cmd": "camera",
+          "x": 18.3,
+          "y": 65.58,
+          "z": 19.4,
+          "yaw": -173.76,
+          "pitch": 5.77,
+          "ticks": 0
+        },
+        {
+          "at_ms": 43032,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_drum_honkytonk",
+          "loop": true,
+          "cycle_seconds": 0.416
+        },
+        {
+          "at_ms": 43032,
+          "cmd": "jump",
+          "actor": "sam"
+        },
+        {
+          "at_ms": 43432,
+          "cmd": "face_actor",
+          "actor": "sam",
+          "yaw": 0
+        },
+        {
+          "at_ms": 43432,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_play",
+          "loop": true,
+          "cycle_seconds": 4.16
+        },
+        {
+          "at_ms": 51854,
+          "cmd": "camera",
+          "x": 23.2,
+          "y": 67.38,
+          "z": 23.8,
+          "yaw": 161.26,
+          "pitch": 11.94,
+          "ticks": 72
+        },
+        {
+          "at_ms": 60932,
+          "cmd": "animate",
+          "actor": "sam",
+          "anim": "animation.sam.guitar_hold",
+          "loop": true
+        },
+        {
+          "at_ms": 60932,
+          "cmd": "animate",
+          "actor": "sebastian",
+          "anim": "keyboard_rehearsal_release",
+          "loop": false
+        },
+        {
+          "at_ms": 60932,
+          "cmd": "animate",
+          "actor": "abigail",
+          "anim": "concert_ready",
+          "loop": true
+        },
+        {
+          "at_ms": 61732,
+          "cmd": "animate",
+          "actor": "vincent",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61732,
+          "cmd": "animate",
+          "actor": "elliott",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61732,
+          "cmd": "animate",
+          "actor": "leah",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61732,
+          "cmd": "animate",
+          "actor": "maru",
+          "anim": "idle",
+          "loop": false
+        },
+        {
+          "at_ms": 61732,
+          "cmd": "animate",
+          "actor": "emily",
+          "anim": "idle",
+          "loop": false
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": 16.75,
+      "y": 65.68,
+      "z": 15.6,
+      "yaw": -29.12,
+      "pitch": 27.1,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "emily",
+      "text": "event.sam.concert.emily",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "emily",
+      "text": "event.sam.concert.emily.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "emily",
+      "text": "event.sam.concert.emily.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "emily",
+      "text": "event.sam.concert.emily.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "leah",
+      "text": "event.sam.concert.leah",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "leah",
+      "text": "event.sam.concert.leah.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "leah",
+      "text": "event.sam.concert.leah.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "leah",
+      "text": "event.sam.concert.leah.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.sam.concert.shane",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.sam.concert.shane.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.sam.concert.shane.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "shane",
+      "text": "event.sam.concert.shane.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "sam",
+      "x": 1,
+      "z": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "camera",
+      "x": 22.3,
+      "y": 65.98,
+      "z": 19.8,
+      "yaw": 153.01,
+      "pitch": 9.74,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.thanks"
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 90
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "penny",
+          "yaw": -90
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "yaw": 90
+        }
+      ]
+    },
+    {
+      "cmd": "camera",
+      "x": 19.5,
+      "y": 64.68,
+      "z": 15.6,
+      "yaw": 38.29,
+      "pitch": 23.45,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "penny",
+      "text": "event.sam.concert.penny"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "face_actor",
+          "actor": "penny",
+          "yaw": 180
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "leah",
+          "yaw": 180
+        },
+        {
+          "cmd": "face_actor",
+          "actor": "farmer",
+          "yaw": 180
+        }
+      ]
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "sam",
+      "x": -1,
+      "z": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "sam",
+      "yaw": 0
+    },
+    {
+      "cmd": "camera",
+      "x": 21.8,
+      "y": 65.38,
+      "z": 19.1,
+      "yaw": 145.34,
+      "pitch": 4.0,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.demo",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.demo.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.demo.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.demo.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "add_mail_for_tomorrow",
+      "id": "afterSamShow",
+      "apply_on_skip": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 16
+    },
+    {
+      "cmd": "pause",
+      "ticks": 80
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.farewell",
+      "concert_band": "poppy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.farewell.heavy",
+      "concert_band": "heavy"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.farewell.techno",
+      "concert_band": "techno"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "sam",
+      "text": "event.sam.concert.farewell.honkytonk",
+      "concert_band": "honkytonk"
+    },
+    {
+      "cmd": "queue_npc_dialogue",
+      "npc": "sam",
+      "text": "event.sam.concert.after_show",
+      "apply_on_skip": false
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

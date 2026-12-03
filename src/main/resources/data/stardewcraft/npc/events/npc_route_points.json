@@ -1,6 +1,46 @@
 {
   "event_id": "npc_route_points",
   "points": {
+    "abigail_green_rain_family": {"x": 41, "y": 36, "z": -25, "dimension": "stardewcraft:stardew_valley", "note": "SeedShop (23,14). Face Caroline across the cushion.", "indoor": true},
+    "elliott_saloon_green_rain": {"x": 33, "y": 36, "z": 12, "dimension": "stardewcraft:stardew_valley", "note": "Saloon (20,19). Immediately east of the bar corner, looking west toward Gus.", "indoor": true},
+    "willy_saloon_green_rain": {"x": 21, "y": 36, "z": 17, "dimension": "stardewcraft:stardew_valley", "note": "Saloon (9,22). East of Penny and northeast of Pam.", "indoor": true},
+    "shane_green_rain_family": {"x": -74, "y": 34, "z": 21, "dimension": "stardewcraft:stardew_valley", "note": "AnimalShop (24,15), shared kitchen stop. Face north on ordinary mornings and west towards the family during green rain.", "indoor": true},
+    "maru_green_rain_basement": {"x": 36, "y": 46, "z": -108, "dimension": "stardewcraft:stardew_valley", "note": "SebastianRoom (3,5). Northwest of Sebastian.", "indoor": true},
+    "robin_green_rain_basement": {"x": 41, "y": 46, "z": -105, "dimension": "stardewcraft:stardew_valley", "square_area": {"min": [41, 46, -107], "max": [43, 46, -105]}, "note": "SebastianRoom (7,8). Pace on the clear floor east of the stool and north of the bed foot.", "indoor": true},
+    "leah_green_rain_door": {"x": -81, "y": 64, "z": 53, "dimension": "stardewcraft:stardew_valley", "note": "Forest (105,33). One step east of the return from the cottage.", "indoor": false},
+    "leah_green_rain_cottage": {"x": -86, "y": 38, "z": 47, "dimension": "stardewcraft:stardew_valley", "note": "LeahHouse (5,4). Inside by the easel.", "indoor": true},
+    "leo_tree_window": {"x": 34, "y": 71, "z": -165, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (2,2)", "indoor": true},
+    "leo_tree_perch": {"x": 34, "y": 71, "z": -162, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (2,5)", "indoor": true},
+    "leo_tree_east": {"x": 36, "y": 71, "z": -165, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (4,2)", "indoor": true},
+    "leo_tree_bed": {"x": 37, "y": 71.125625, "z": -164, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (5,4). Grass bedding top is 2.01/16 above the floor.", "indoor": true},
+    "leo_tree_path": {"x": 36, "y": 85, "z": -154, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (18,7)", "indoor": false},
+    "leo_cliff": {"x": 54, "y": 89, "z": -131, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (35,15)", "indoor": false},
+    "leo_lake_north": {"x": 85, "y": 81, "z": -117, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (48,24)", "indoor": false},
+    "leo_lake_west": {"x": 73, "y": 81, "z": -117, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (43,17)", "indoor": false},
+    "leo_night_market": {"x": 45, "y": 60, "z": 94, "dimension": "stardewcraft:stardew_valley", "note": "Beach (21,4)", "indoor": false},
+    "leo_library": {"x": 121, "y": 38, "z": 38, "dimension": "stardewcraft:stardew_valley", "note": "ArchaeologyHouse (12,9)", "indoor": true},
+    "leo_school": {"arrival": "exact_work", "x": 127, "y": 38.1875, "z": 41, "dimension": "stardewcraft:stardew_valley", "note": "ArchaeologyHouse (18,12)", "indoor": true},
+    "leo_south_tree": {"x": -5, "y": 64, "z": 45, "dimension": "stardewcraft:stardew_valley", "note": "Town (34,90)", "indoor": false},
+    "leo_river": {"x": 70, "y": 64, "z": -21, "dimension": "stardewcraft:stardew_valley", "note": "Town (65,48)", "indoor": false},
+    "leo_south_bank": {"x": 94, "y": 64, "z": 54, "dimension": "stardewcraft:stardew_valley", "note": "Town (91,104)", "indoor": false},
+    "leo_desert": {"x": -197, "y": 61, "z": -140, "dimension": "stardewcraft:stardew_valley", "note": "原版 Desert-Festival (34, 62)", "indoor": false},
+    "leo_playground": {"x": -14, "y": 66, "z": -64, "dimension": "stardewcraft:stardew_valley", "note": "Town (19,14)", "indoor": false, "square_area": {"min": [-20, 66, -65], "max": [-14, 66, -64]}},
+    "leo_lake_east": {"x": 87, "y": 81, "z": -117, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (49,31)", "indoor": false, "square_area": {"min": [86, 81, -119], "max": [87, 81, -116]}},
+    "leo_tree_inside": {"x": 35, "y": 71, "z": -160, "indoor": true},
+    "leo_mountain_arrival": {"x": 35, "y": 85, "z": -155, "dimension": "stardewcraft:stardew_valley", "note": "Mountain (16,8), west of Linus (17,8)", "indoor": false},
+    "leo_island_home": {"x": 228, "y": 48.0625, "z": 1823, "dimension": "stardewcraft:stardew_valley", "indoor": true},
+    "leo_island_perch": {"x": 229, "y": 48, "z": 1823, "dimension": "stardewcraft:stardew_valley", "indoor": true},
+    "leo_island_mats": {"x": 229, "y": 48.0625, "z": 1825, "dimension": "stardewcraft:stardew_valley", "indoor": true, "square_area": {"min": [228, 48, 1824], "max": [230, 48, 1826]}},
+    "leo_island_pot": {"x": 227, "y": 48, "z": 1822, "dimension": "stardewcraft:stardew_valley", "indoor": true},
+    "leo_island_west_wall": {"x": 226, "y": 48, "z": 1823, "dimension": "stardewcraft:stardew_valley", "indoor": true},
+    "leo_island_nest": {"x": 233, "y": 48.125, "z": 1825, "dimension": "stardewcraft:stardew_valley", "indoor": true},
+    "leo_island_landing": {"x": 226, "y": 75, "z": 1828, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_east_beach": {"x": 195, "y": 60, "z": 1907, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_ferns": {"x": 213, "y": 63, "z": 1863, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_north_clearing": {"x": 175, "y": 62, "z": 1863, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_shrine": {"x": 244, "y": 63, "z": 1850, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_south_path": {"x": 162, "y": 60, "z": 1879, "dimension": "stardewcraft:stardew_valley", "indoor": false},
+    "leo_island_volcano_bank": {"x": 144, "y": 62, "z": 1798, "dimension": "stardewcraft:stardew_valley", "indoor": false},
     "_comment_outdoor_generic": "=== 通用室外门点 ===",
     "towngarden": {
       "x": 27,
@@ -8,6 +48,25 @@
       "z": 27,
       "note": "镇中心花园纯室外目标",
       "indoor": false
+    },
+    "forest_ranch_south_road": {"x": -92, "y": 64, "z": 39, "dimension": "stardewcraft:stardew_valley"},
+    "forest_willow_lane_road": {"x": -55, "y": 64, "z": 41, "dimension": "stardewcraft:stardew_valley"},
+    "town_willow_lane_junction": {"x": -16, "y": 64, "z": 36, "dimension": "stardewcraft:stardew_valley"},
+    "town_west_road_corner": {"x": -18, "y": 64, "z": -8, "dimension": "stardewcraft:stardew_valley"},
+    "town_busstop_east_turn": {"x": -40, "y": 64, "z": -10, "dimension": "stardewcraft:stardew_valley"},
+    "town_busstop_east_path": {
+      "x": -40,
+      "y": 64,
+      "z": -35,
+      "indoor": false,
+      "note": "East foot of the bus-stop valley, between Willow Lane and the bus."
+    },
+    "town_busstop_south_gate": {
+      "x": -61,
+      "y": 64,
+      "z": -46,
+      "indoor": false,
+      "note": "North side of the opening in the bus-stop fence."
     },
     "desert_bus_town_depart": {
       "x": -66,
@@ -30,13 +89,7 @@
       "note": "公交到达沙漠的点",
       "indoor": false
     },
-    "desert_bus_return_depart": {
-      "x": -225,
-      "y": 65,
-      "z": -179,
-      "note": "沙漠返程公交传送点",
-      "indoor": false
-    },
+    "desert_bus_return_depart": {"x": -225, "y": 64, "z": -177, "note": "原版 Desert-Festival (18, 27)", "indoor": false},
     "_comment_night_market_visitors": "=== Night Market confirmed NPC positions ===",
     "night_market_day1_linus": {
       "x": 43,
@@ -46,14 +99,15 @@
       "note": "Night Market day 1 Linus, south"
     },
     "night_market_day1_jas": {
-      "x": 43,
+      "arrival": "exact_work",
+      "x": 47,
       "y": 60,
       "z": 134,
       "indoor": false,
       "note": "Night Market day 1 Jas, south"
     },
     "night_market_day1_shane": {
-      "x": 45,
+      "x": 49,
       "y": 60,
       "z": 134,
       "indoor": false,
@@ -92,7 +146,7 @@
       "y": 60,
       "z": 142,
       "indoor": false,
-      "note": "Night Market day 1 Harvey, east"
+      "note": "Beach (37,31). Night Market day 1, facing north."
     },
     "night_market_day1_leah": {
       "x": 82,
@@ -102,9 +156,9 @@
       "note": "Night Market day 1 Leah, north"
     },
     "night_market_day2_vincent": {
-      "x": 46,
+      "x": 47,
       "y": 60,
-      "z": 133,
+      "z": 134,
       "indoor": false,
       "note": "Night Market day 2 Vincent, south"
     },
@@ -139,9 +193,9 @@
     "night_market_day2_caroline": {
       "x": 54,
       "y": 60,
-      "z": 147,
+      "z": 148,
       "indoor": false,
-      "note": "Night Market day 2 Caroline, west"
+      "note": "Beach-NightMarket (24,32). West edge of the pier, opposite the decoration boat merchant (47,60,148)."
     },
     "night_market_day2_haley": {
       "x": 59,
@@ -165,9 +219,9 @@
       "note": "Night Market day 2 Marnie, north"
     },
     "night_market_day3_jodi": {
-      "x": 46,
+      "x": 49,
       "y": 60,
-      "z": 133,
+      "z": 134,
       "indoor": false,
       "note": "Night Market day 3 Jodi, south"
     },
@@ -179,9 +233,9 @@
       "note": "Night Market day 3 Alex, east"
     },
     "night_market_day3_sam": {
-      "x": 34,
+      "x": 34.8,
       "y": 60,
-      "z": 155,
+      "z": 155.15,
       "indoor": false,
       "note": "Night Market day 3 Sam, west"
     },
@@ -199,252 +253,48 @@
       "indoor": false,
       "note": "Night Market day 3 Elliott, south"
     },
-    "desert_festival_stall_a": {
-      "x": -215,
-      "y": 64,
-      "z": -164,
-      "note": "沙漠节日替摊位 A NPC 站位",
-      "indoor": false
-    },
-    "desert_festival_stall_b": {
-      "x": -238,
-      "y": 64,
-      "z": -163,
-      "note": "沙漠节日替摊位 B NPC 站位",
-      "indoor": false
-    },
-    "desert_festival_marlon": {
-      "x": -229,
-      "y": 64,
-      "z": -210,
-      "note": "沙漠节马龙全天站位，朝南",
-      "indoor": false
-    },
+    "desert_festival_visit_abigail_married": {"x": -247, "y": 64, "z": -210, "note": "原版 Desert-Festival (8, 10)", "indoor": false},
+    "desert_festival_visit_elliott_married": {"x": -240, "y": 64, "z": -164, "note": "原版 Desert-Festival (10, 39)", "indoor": false},
+    "desert_festival_visit_leah_married": {"x": -234, "y": 64, "z": -192, "note": "原版 Desert-Festival (3, 17)", "indoor": false},
+    "desert_festival_visit_sebastian_married": {"x": -196, "y": 61, "z": -141, "note": "原版 Desert-Festival (38, 59)", "indoor": false},
+    "desert_festival_stall_a": {"x": -235, "y": 64, "z": -163, "note": "原版 Desert-Festival (15, 40)", "indoor": false},
+    "desert_festival_stall_b": {"x": -224, "y": 64, "z": -163, "note": "原版 Desert-Festival (26, 40)", "indoor": false},
+    "desert_festival_marlon": {"x": -233, "y": 64, "z": -211, "note": "原版柜台 (19, 7)，马龙站在柜后 (19, 6)", "indoor": false},
     "_comment_desert_festival_visitors": "=== Desert Festival NPC visitor positions ===",
-    "desert_festival_visit_robin": {
-      "x": -230,
-      "y": 64,
-      "z": -207,
-      "note": "沙漠节 Robin 站位，朝北",
-      "indoor": false
-    },
-    "desert_festival_visit_linus": {
-      "x": -203,
-      "y": 64,
-      "z": -205,
-      "note": "沙漠节 Linus 站位，朝东",
-      "indoor": false
-    },
-    "desert_festival_visit_harvey": {
-      "x": -222,
-      "y": 64,
-      "z": -197,
-      "note": "沙漠节 Harvey 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_willy": {
-      "x": -233,
-      "y": 64,
-      "z": -194,
-      "note": "沙漠节 Willy 站位，朝西",
-      "indoor": false
-    },
-    "desert_festival_visit_demetrius": {
-      "x": -238,
-      "y": 64,
-      "z": -182,
-      "note": "沙漠节 Demetrius 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_alex": {
-      "x": -238,
-      "y": 64,
-      "z": -182,
-      "note": "沙漠节 Alex 站位，同 Demetrius，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_shane": {
-      "x": -238,
-      "y": 64,
-      "z": -182,
-      "note": "沙漠节 Shane 站位，同 Alex，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_maru": {
-      "x": -191,
-      "y": 64,
-      "z": -158,
-      "note": "沙漠节 Maru 站位，朝东",
-      "indoor": false
-    },
-    "desert_festival_visit_emily": {
-      "x": -211,
-      "y": 64,
-      "z": -142,
-      "note": "沙漠节 Emily 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_sandy": {
-      "x": -215,
-      "y": 64,
-      "z": -142,
-      "note": "沙漠节 Sandy 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_lewis_day1": {
-      "x": -232,
-      "y": 64,
-      "z": -164,
-      "note": "沙漠节 Lewis 第一天站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_lewis_day2": {
-      "x": -222,
-      "y": 64,
-      "z": -170,
-      "note": "沙漠节 Lewis 第二天站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_pam": {
-      "x": -236,
-      "y": 64,
-      "z": -160,
-      "note": "沙漠节 Pam 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_penny": {
-      "x": -197,
-      "y": 64,
-      "z": -156,
-      "note": "沙漠节 Penny 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_clint": {
-      "x": -243,
-      "y": 64,
-      "z": -145,
-      "note": "沙漠节 Clint 站位，朝东",
-      "indoor": false
-    },
-    "desert_festival_visit_haley": {
-      "x": -232,
-      "y": 64,
-      "z": -140,
-      "note": "沙漠节 Haley 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_caroline": {
-      "x": -212,
-      "y": 64,
-      "z": -160,
-      "note": "沙漠节 Caroline 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_leah": {
-      "x": -182,
-      "y": 64,
-      "z": -150,
-      "note": "沙漠节 Leah 站位，朝东",
-      "indoor": false
-    },
-    "desert_festival_visit_elliott": {
-      "x": -190,
-      "y": 64,
-      "z": -141,
-      "note": "沙漠节 Elliott 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_sebastian": {
-      "x": -221,
-      "y": 64,
-      "z": -151,
-      "note": "沙漠节 Sebastian 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_abigail": {
-      "x": -238,
-      "y": 64,
-      "z": -139,
-      "note": "沙漠节 Abigail 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_sam": {
-      "x": -233,
-      "y": 64,
-      "z": -142,
-      "note": "沙漠节 Sam 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_gus": {
-      "x": -234,
-      "y": 64,
-      "z": -200,
-      "note": "沙漠节 Gus 站位，朝西",
-      "indoor": false
-    },
-    "desert_festival_visit_marnie": {
-      "x": -207,
-      "y": 64,
-      "z": -186,
-      "note": "沙漠节 Marnie 站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_lewis_day3": {
-      "x": -212,
-      "y": 64,
-      "z": -185,
-      "note": "沙漠节 Lewis 第三天站位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_evelyn": {
-      "x": -216,
-      "y": 64,
-      "z": -173,
-      "note": "沙漠节 Evelyn 站位，朝北",
-      "indoor": false
-    },
-    "desert_festival_visit_george": {
-      "x": -214,
-      "y": 64,
-      "z": -173,
-      "note": "沙漠节 George 站位，朝北",
-      "indoor": false
-    },
-    "desert_festival_visit_pierre": {
-      "x": -199,
-      "y": 64,
-      "z": -145,
-      "note": "沙漠节 Pierre 站位，用户未指定，避开第一天重叠补位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_jas": {
-      "x": -200,
-      "y": 64,
-      "z": -184,
-      "note": "沙漠节 Jas 站位，用户未指定，避开第三天重叠补位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_jodi": {
-      "x": -220,
-      "y": 64,
-      "z": -187,
-      "note": "沙漠节 Jodi 站位，用户未指定，避开第三天重叠补位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_kent": {
-      "x": -223,
-      "y": 64,
-      "z": -184,
-      "note": "沙漠节 Kent 站位，用户未指定，避开第三天重叠补位，朝南",
-      "indoor": false
-    },
-    "desert_festival_visit_vincent": {
-      "x": -201,
-      "y": 64,
-      "z": -188,
-      "note": "沙漠节 Vincent 站位，用户未指定，避开第三天重叠补位，朝东",
-      "indoor": false
-    },
+    "desert_festival_visit_robin": {"x": -234, "y": 64, "z": -208, "note": "原版 Desert-Festival (18, 8)", "indoor": false},
+    "desert_festival_visit_linus": {"x": -203, "y": 64, "z": -205, "note": "原版 Desert-Festival (32, 8)", "indoor": false},
+    "desert_festival_visit_harvey": {"x": -218, "y": 64, "z": -201, "note": "原版 Desert-Festival (26, 13)", "indoor": false},
+    "desert_festival_visit_willy": {"x": -233, "y": 64, "z": -196, "note": "原版 Desert-Festival (14, 15)", "indoor": false},
+    "desert_festival_visit_demetrius": {"x": -224, "y": 64, "z": -186, "note": "原版 Desert-Festival (13, 23)", "indoor": false},
+    "desert_festival_visit_alex": {"x": -224, "y": 64, "z": -186, "note": "原版 Desert-Festival (13, 23)", "indoor": false},
+    "desert_festival_visit_shane": {"x": -224, "y": 64, "z": -186, "note": "原版 Desert-Festival (13, 23)", "indoor": false},
+    "desert_festival_visit_maru": {"x": -192, "y": 64, "z": -162, "note": "原版 Desert-Festival (40, 41)", "indoor": false},
+    "desert_festival_visit_emily": {"x": -218, "y": 64, "z": -152, "note": "原版 Desert-Festival (25, 52)", "indoor": false},
+    "desert_festival_visit_sandy": {"x": -221, "y": 64, "z": -152, "note": "原版 Desert-Festival (22, 52)", "indoor": false},
+    "desert_festival_visit_lewis_day1": {"x": -226, "y": 64, "z": -172, "note": "原版 Desert-Festival (22, 32)", "indoor": false},
+    "desert_festival_visit_lewis_day2": {"x": -231, "y": 64, "z": -163, "note": "原版 Desert-Festival (19, 40)", "indoor": false},
+    "desert_festival_visit_pam": {"x": -234, "y": 64, "z": -161, "note": "原版 Desert-Festival (16, 42)", "indoor": false},
+    "desert_festival_visit_penny": {"x": -193, "y": 64, "z": -160, "note": "原版 Desert-Festival (38, 42)", "indoor": false},
+    "desert_festival_visit_clint": {"x": -241, "y": 64, "z": -143, "note": "原版 Desert-Festival (11, 51)", "indoor": false},
+    "desert_festival_visit_haley": {"x": -230, "y": 64, "z": -138, "note": "原版 Desert-Festival (13, 62)", "indoor": false},
+    "desert_festival_market_gate": {"x": -227, "y": 64, "z": -172, "indoor": false, "note": "原版 Desert-Festival (20, 32)"},
+    "desert_festival_market_aisle": {"x": -230, "y": 64, "z": -160, "indoor": false, "note": "原版 Desert-Festival (20, 43)"},
+    "desert_festival_visit_caroline": {"arrival": "exact_work", "x": -220, "y": 64, "z": -160, "note": "原版 Desert-Festival (30, 43)", "indoor": false},
+    "desert_festival_visit_leah": {"x": -191, "y": 64, "z": -149, "note": "原版 Desert-Festival (43, 50)", "indoor": false},
+    "desert_festival_visit_elliott": {"x": -193, "y": 64, "z": -144, "note": "原版 Desert-Festival (40, 55)", "indoor": false},
+    "desert_festival_visit_sebastian": {"x": -204, "y": 61, "z": -140, "note": "原版 Desert-Festival (26, 61)", "indoor": false},
+    "desert_festival_visit_abigail": {"x": -206, "y": 61, "z": -138, "note": "原版 Desert-Festival (23, 64)", "indoor": false},
+    "desert_festival_visit_sam": {"x": -208, "y": 64, "z": -140, "note": "原版 Desert-Festival (21, 59)", "indoor": false},
+    "desert_festival_visit_gus": {"x": -234, "y": 64, "z": -199, "note": "原版 Desert-Festival (13, 12)", "indoor": false},
+    "desert_festival_visit_marnie": {"x": -207, "y": 64, "z": -185, "note": "原版 Desert-Festival (30, 23)", "indoor": false},
+    "desert_festival_visit_lewis_day3": {"x": -214, "y": 64, "z": -185, "note": "原版 Desert-Festival (27, 23)", "indoor": false},
+    "desert_festival_visit_evelyn": {"x": -221, "y": 64, "z": -172, "note": "原版 Desert-Festival (27, 31)", "indoor": false},
+    "desert_festival_visit_george": {"x": -220, "y": 64, "z": -172, "note": "原版 Desert-Festival (28, 31)", "indoor": false},
+    "desert_festival_visit_pierre": {"x": -255, "y": 64, "z": -139, "note": "原版 Desert-Festival (3, 54)", "indoor": false},
+    "desert_festival_visit_jas": {"arrival": "exact_work", "x": -231, "y": 64, "z": -156, "note": "原版 Desert-Festival (19, 47)", "indoor": false},
+    "desert_festival_visit_jodi": {"x": -228, "y": 64, "z": -164, "note": "原版 Desert-Festival (22, 39)", "indoor": false},
+    "desert_festival_visit_kent": {"arrival": "exact_work", "x": -225, "y": 64, "z": -161, "note": "原版 Desert-Festival (25, 42)", "indoor": false},
+    "desert_festival_visit_vincent": {"x": -228, "y": 64, "z": -162, "note": "原版 Desert-Festival (22, 41)", "indoor": false, "square_area": {"min": [-228, 64, -163], "max": [-228, 64, -161]}},
     "_comment_seedshop": "=== Pierre's House / SeedShop ===",
     "seedshop_counter": {
       "arrival": "exact_work",
@@ -476,11 +326,11 @@
       "note": "Abigail 游戏机位置（玩家实测）"
     },
     "abigail_seedshop_sleep": {
-      "x": 20,
-      "y": 37,
-      "z": -33,
-      "indoor": true,
-      "note": "Abigail 睡觉位置（玩家实测）"
+      "x": 21, "y": 37, "z": -33, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [1, 0, 0], "approach_yaw_offset": 90,
+      "note": "预制室内的单人床。枕头在北，保留西侧原有床边通路。"
     },
     "abigail_museum_indoor_stay": {
       "x": 123,
@@ -546,6 +396,26 @@
       "indoor": false
     },
     "_comment_alex": "=== Alex 专属停留点 ===",
+    "spa_front_approach": {"x": -23, "y": 85, "z": -173, "indoor": false},
+    "spa_east_lobby": {"x": -19, "y": 85, "z": -178, "indoor": true},
+    "spa_east_landing": {"x": -19, "y": 80, "z": -185, "indoor": true},
+    "spa_gym_door": {"x": -16, "y": 80, "z": -185, "indoor": true},
+    "spa_gym_aisle": {"x": -16, "y": 80, "z": -181, "indoor": true},
+    "alex_spa_weights": {"x": -13, "y": 80, "z": -181, "indoor": true, "arrival": "exact_work", "note": "BathHouse_MensLocker (3,5), facing south with a clear three-block lifting space west of the bench."},
+    "alex_green_rain_kitchen": {"x": 43, "y": 22, "z": -2, "indoor": true, "note": "JoshHouse (6,18), two places east of Evelyn on the same row in front of the kitchen."},
+    "alex_clinic_wait": {"x": 15, "y": 43, "z": -13, "indoor": true, "furniture": "chair", "origin_offset": [0, 0, 0], "approach_offset": [0, 0, -0.875], "note": "Hospital (15,15). West-facing chair against the east wall of reception."},
+    "alex_bedroom_dresser": {"x": 55, "y": 22, "z": -18, "indoor": true, "note": "JoshHouse (17,5). In front of the north-wall dresser, clear of the bed and the weight rack."},
+    "alex_bedroom_after_exam": {"x": 53, "y": 22, "z": -18, "indoor": true, "note": "JoshHouse (15,4). Between the bookcase and dresser, facing into the room."},
+    "alex_ice_stand": {"x": 100, "y": 64, "z": 46, "indoor": false, "arrival": "exact_work", "note": "Town (88,91). Standing space inside the ice cream booth, across the counter from customers."},
+    "farmhouse_alex_double_bed": {"indoor": true, "furniture": "bed", "note": "Resolved from the spouse household and current double bed."},
+    "alex_bed": {
+      "x": 58, "y": 22, "z": -18, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [-1, 0, 0],
+      "approach_yaw_offset": -90,
+      "note": "JoshHouse (21,4). South-facing single bed, approach from its clear east side. Pillow to the north."
+    },
     "alex_joshhouse_bedroom": {
       "x": 59,
       "y": 22,
@@ -568,10 +438,13 @@
       "note": "Alex JoshHouse 举重区（玩家实测）"
     },
     "alex_haleyhouse_visit": {
-      "x": -5,
+      "x": -4,
       "y": 24,
       "z": 38,
       "indoor": true,
+      "furniture": "chair",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [0, 0, -0.875],
       "note": "Alex HaleyHouse 拜访停留点（玩家实测）"
     },
     "alex_town_football": {
@@ -592,7 +465,8 @@
       "x": 42,
       "y": 60,
       "z": 121,
-      "note": "Alex 海滩游泳点（玩家实测）",
+      "square_area": {"min": [39, 60, 118], "max": [45, 60, 124]},
+      "note": "Beach (30,13). Summer seven-by-seven wander centred on the surveyed shore point. The movement service skips water and obstructed cells.",
       "indoor": false
     },
     "alex_saloon_seat": {
@@ -612,18 +486,20 @@
       "note": "Clint 铁匠铺工作台（日常工作）"
     },
     "clint_blacksmith_hammer": {
-      "x": 112,
+      "arrival": "exact_work",
+      "x": 114,
       "y": 46,
-      "z": 21,
+      "z": 22.1,
+      "activity_target": {"x": 115, "y": 46, "z": 22, "block": "minecraft:anvil", "surface_y": 1.0},
       "indoor": true,
       "note": "Clint 铁匠铺锤子区（傍晚打铁）"
     },
     "clint_blacksmith_sleep": {
-      "x": 111,
-      "y": 46,
-      "z": 11,
-      "indoor": true,
-      "note": "Clint 铁匠铺睡觉位"
+      "x": 110, "y": 46, "z": 12, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [1, 0, 0], "approach_yaw_offset": 90,
+      "note": "Blacksmith (10,4). West bedside beside the bedroom passage; pillow at the north end."
     },
     "clint_saloon_seat": {
       "x": 15,
@@ -631,6 +507,22 @@
       "z": 17,
       "indoor": true,
       "note": "Clint Saloon 座位"
+    },
+    "clint_saloon_green_rain": {
+      "x": 37, "y": 36, "z": 15, "indoor": true,
+      "square_area": {"min": [36, 36, 14], "max": [38, 36, 16]},
+      "note": "Saloon (23,21). Open floor south of the hearth rug, between the eastern seats and the bar. Year-one green rain."
+    },
+    "clint_saloon_evening": {
+      "x": 30, "y": 36, "z": 18,
+      "arrival": "exact_work",
+      "indoor": true,
+      "note": "Saloon (19,23)，入口东侧带灯圆桌的东边，面朝西。"
+    },
+    "clint_boiler_front": {
+      "x": 8, "y": 1, "z": 5, "relative_to": "community_center", "indoor": true,
+      "square_area": {"min": [8, 1, 4], "max": [8, 1, 6]},
+      "note": "CommunityCenter (62,14). Three tiles along the boiler front. The restored MC boiler faces east, so Clint pauses facing west."
     },
     "clint_town_cc": {
       "x": 44,
@@ -666,7 +558,7 @@
       "y": 37,
       "z": -41,
       "indoor": true,
-      "note": "Caroline 03 / SeedShop (21,5) / reading / north"
+      "note": "Caroline 03 / SeedShop (21,5) / reading beside the north bookcase"
     },
     "caroline_schedule_04": {
       "square_area": {"min": [39, 36, -26], "max": [44, 36, -17]},
@@ -674,49 +566,54 @@
       "y": 36,
       "z": -18,
       "indoor": true,
-      "note": "Caroline 04 / SeedShop (25,18) / evening / north"
+      "note": "SeedShop (25,18). Face south before roaming the shop floor."
     },
     "caroline_schedule_05": {
-      "x": 44,
-      "y": 37,
-      "z": -41,
-      "indoor": true,
-      "note": "Caroline 05 / SeedShop (25,4) / bed / south"
+      "x": 43, "y": 37, "z": -41, "indoor": true,
+      "furniture": "bed", "preserve_bed_side": true,
+      "origin_offset": [0.09375, 0, 0.125],
+      "approach_offset": [-1, 0, 0], "approach_yaw_offset": 90,
+      "note": "SeedShop (25,4). East pillow and bedside of the shop double bed."
+    },
+    "caroline_center_bookshelf": {
+      "arrival": "exact_work",
+      "x": 5, "y": 3, "z": 44, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (26,9). Stand facing the east-fronted bookcase next to Jodi's sofa in the restored lounge."
     },
     "caroline_schedule_06": {
       "x": 39,
       "y": 36,
       "z": -25,
       "indoor": true,
-      "note": "Caroline 06 / SeedShop (22,14) / Green Rain or Tuesday / north"
+      "note": "SeedShop (22,14). Green Rain faces east; Tuesday faces north."
     },
     "caroline_schedule_07": {
       "x": 46,
       "y": 37,
       "z": -39,
       "indoor": true,
-      "note": "Caroline 07 / SeedShop (27,7) / kitchen or mirror / east"
+      "note": "SeedShop (27,7). Face west before the autumn checkup; east on Sunday evening."
     },
     "caroline_schedule_08": {
       "x": 42,
       "y": 36,
       "z": -20,
       "indoor": true,
-      "note": "Caroline 08 / SeedShop (24,17) / exercise approach / north"
+      "note": "Caroline 08 / SeedShop (24,17) / exercise approach / west"
     },
     "caroline_schedule_09": {
       "x": 42,
       "y": 36,
       "z": -23,
       "indoor": true,
-      "note": "Caroline 09 / SeedShop (24,21) / exercise / awaiting recapture"
+      "note": "Caroline 09 / SeedShop (24,21) / exercise facing north"
     },
     "caroline_schedule_10": {
-      "x": 40,
+      "x": 42,
       "y": 36,
-      "z": -23,
+      "z": -21,
       "indoor": true,
-      "note": "Caroline 10 / SeedShop (23,15) / Tuesday / north"
+      "note": "Caroline 10 / SeedShop (23,15) / Tuesday chat southwest of Jodi / east"
     },
     "caroline_schedule_11": {
       "x": 53,
@@ -730,21 +627,21 @@
       "y": 37,
       "z": -41,
       "indoor": true,
-      "note": "Caroline 12 / SeedShop (22,5) / Sunday morning / north"
+      "note": "Caroline 12 / SeedShop (22,5) / Sunday morning / south"
     },
     "caroline_schedule_13": {
       "x": 12,
       "y": 43,
       "z": -16,
       "indoor": true,
-      "note": "Caroline 13 / Hospital (13,14) / fall 25 waiting / north"
+      "note": "Hospital (13,14). Stand north of the waiting chairs, facing the eye chart on the north wall."
     },
     "caroline_schedule_14": {
       "x": 2,
       "y": 43,
       "z": -24,
       "indoor": true,
-      "note": "Caroline 14 / Hospital (4,6) / fall 25 exam / north"
+      "note": "Hospital (4,6). Face east beside the examination couch, one block west of Harvey at (5,6)."
     },
     "caroline_schedule_15": {
       "x": 51,
@@ -756,95 +653,57 @@
     "caroline_schedule_16": {
       "x": 123,
       "y": 38,
-      "z": 30,
+      "z": 31,
       "indoor": true,
-      "note": "Caroline 16 / ArchaeologyHouse (14,4) / Friday reading / north"
+      "note": "Caroline 16 / ArchaeologyHouse (14,4) / Friday reading / south, clear of the north window"
     },
     "caroline_schedule_17": {
       "x": -7,
       "y": 66,
       "z": -46,
-      "note": "Caroline 17 / Town (23,27) / Wednesday / east",
+      "note": "Town (23,27). West of the park fountain rim, facing east toward the water.",
       "indoor": false
     },
     "caroline_schedule_18": {
       "x": 38,
       "y": 66,
       "z": -34,
-      "note": "Caroline 18 / Town (48,33) / Sunday / north",
+      "note": "Town (48,33). Open grass under the blossom canopy, south of the trunk, facing the footpath.",
       "indoor": false
     },
     "caroline_schedule_19": {
-      "x": -2,
+      "x": -5,
       "y": 64,
-      "z": 16,
-      "note": "Caroline 19 / Town (23,71) / seasonal / north",
+      "z": 11,
+      "note": "Town (23,71), one tile northeast of Jodi (22,72), facing south.",
       "indoor": false
     },
     "caroline_schedule_20": {
       "x": 54,
       "y": 60,
-      "z": 150,
-      "note": "Caroline 20 / Beach (24,32) / Night Market / west",
+      "z": 148,
+      "note": "Legacy Caroline winter 16 stop. Same merchant-facing pier tile as night_market_day2_caroline.",
       "indoor": false
     },
     "_comment_lewis": "=== Lewis 专属停留点 ===",
+    "lewis_kitchen_walk": {"x": 55, "y": 50, "z": 21, "indoor": true, "square_area": {"min": [53,50,21], "max": [57,50,21]}, "note": "ManorHouse (7,5). Five clear work tiles along the kitchen, facing north at each stop."},
     "lewis_manorhouse_living": {
       "x": 56,
       "y": 50,
       "z": 21,
       "indoor": true,
-      "note": "Lewis 市长家客厅/日常（朝西）"
+      "note": "ManorHouse (8,5). Morning home position facing north at the kitchen sink."
     },
-    "lewis_manorhouse_evening": {
-      "x": 66,
-      "y": 53,
-      "z": 22,
-      "indoor": true,
-      "note": "Lewis 市长家晚间活动区"
-    },
-    "lewis_manorhouse_bedroom": {
-      "x": 71,
-      "y": 53,
-      "z": 20,
-      "indoor": true,
-      "note": "Lewis 市长家卧室/睡觉"
-    },
-    "lewis_saloon_seat": {
-      "x": 18,
-      "y": 36,
-      "z": 13,
-      "indoor": true,
-      "note": "Lewis Saloon 喝酒座位（朝东）"
-    },
-    "lewis_seedshop_visit": {
-      "x": 22,
-      "y": 36,
-      "z": -23,
-      "indoor": true,
-      "note": "Lewis 拜访 Pierre 柜台"
-    },
-    "lewis_blacksmith_visit": {
-      "x": 103,
-      "y": 46,
-      "z": 24,
-      "indoor": true,
-      "note": "Lewis 视察铁匠铺"
-    },
-    "lewis_museum_visit": {
-      "x": 111,
-      "y": 38,
-      "z": 41,
-      "indoor": true,
-      "note": "Lewis 博物馆视察"
-    },
-    "lewis_sciencehouse_visit": {
-      "x": 31,
-      "y": 51,
-      "z": -120,
-      "indoor": true,
-      "note": "Lewis 木匠铺拜访 Robin"
-    },
+    "lewis_manorhouse_evening": {"x": 50, "y": 51, "z": 22, "indoor": true, "arrival": "exact_work", "note": "ManorHouse (3,6). Open floor in the west study facing north at the cabinet. Return through the east stairs."},
+    "lewis_manorhouse_bedroom": {"x": 70, "y": 53, "z": 21, "indoor": true, "furniture": "bed", "origin_offset": [0, 0, 0], "approach_offset": [1, 0, 0], "approach_yaw_offset": -90, "note": "ManorHouse (22,4). Approach the single bed from its west aisle facing east; the pillow is north."},
+    "lewis_saloon_drink": {"x": 27, "y": 36, "z": 18, "indoor": true, "arrival": "exact_work", "note": "Saloon (9,22). Stand east of Marnie's (8,22) spot facing west."},
+    "lewis_ranch_bedside": {"x": -87, "y": 34, "z": 10, "indoor": true, "arrival": "exact_work", "note": "AnimalShop (13,5). Stand facing Marnie's bed from its east edge."},
+    "lewis_saloon_seat": {"x": 24, "y": 36, "z": 13, "indoor": true, "arrival": "exact_work", "note": "Saloon (12,20). Open standing space at the counter, just west of the first stool."},
+    "lewis_seedshop_visit": {"x": 21, "y": 36, "z": -21, "indoor": true, "arrival": "exact_work", "note": "SeedShop (6,19). One tile east of Kent's (5,19) counter stop, facing north."},
+    "lewis_blacksmith_visit": {"x": 103, "y": 46, "z": 24, "indoor": true, "arrival": "exact_work", "note": "Blacksmith (4,15). West portion of Clint's counter, beside the stool."},
+    "lewis_museum_east_shelf": {"x": 131, "y": 38, "z": 38, "indoor": true, "arrival": "exact_work", "note": "ArchaeologyHouse (22,9). East aisle facing west toward the bookcases."},
+    "lewis_museum_visit": {"x": 111, "y": 38, "z": 41, "indoor": true, "arrival": "exact_work", "note": "ArchaeologyHouse (2,10). North-facing visitor at the reception counter."},
+    "lewis_sciencehouse_visit": {"x": 31, "y": 51.0625, "z": -120, "indoor": true, "arrival": "exact_work", "note": "ScienceHouse (7,20). Customer side of Robin's counter, standing on the carpet."},
     "lewis_clinic_visit": {
       "x": 4,
       "y": 43,
@@ -852,75 +711,88 @@
       "indoor": true,
       "note": "Lewis 诊所拜访"
     },
-    "lewis_towngarden": {
-      "x": 55,
-      "y": 64,
-      "z": 37,
-      "note": "Lewis 花园/浇花（朝东）",
-      "indoor": false
-    },
-    "lewis_town_bench": {
-      "x": 28,
-      "y": 64,
-      "z": 24,
-      "note": "Lewis 镇上长椅（朝北）",
-      "indoor": false
-    },
-    "lewis_town_plaza": {
-      "x": 3,
-      "y": 64,
-      "z": 2,
-      "note": "Lewis 广场巡视",
-      "indoor": false
-    },
-    "lewis_town_statue": {
-      "x": 55,
-      "y": 64,
-      "z": 19,
-      "note": "Lewis 镇上雕像区（周五）",
-      "indoor": false
-    },
-    "lewis_communitycenter_stay": {
-      "x": 54,
-      "y": 66,
-      "z": -44,
-      "note": "Lewis 社区中心外巡视",
-      "indoor": false
-    },
-    "lewis_fishshop_visit": {
-      "x": 74,
-      "y": 60,
-      "z": 152,
-      "note": "Lewis 鱼店外（朝北）",
-      "indoor": false
-    },
+    "lewis_town_bench": {"x": 28, "y": 64, "z": 24, "note": "Lewis 镇上长椅（朝北）", "indoor": false},
+    "lewis_town_plaza": {"x": 3, "y": 64, "z": 2, "note": "Lewis 广场巡视", "indoor": false},
+    "lewis_town_statue": {"x": 55, "y": 64, "z": 19, "note": "Lewis 镇上雕像区（周五）", "indoor": false},
+    "lewis_communitycenter_stay": {"x": 54, "y": 66, "z": -44, "note": "Lewis 社区中心外巡视", "indoor": false},
+    "lewis_garden_approach": {"x": 57, "y": 64, "z": 39, "indoor": false, "arrival": "exact_work", "note": "Town (62,88). Look north toward the manor flower beds."},
+    "lewis_towngarden": {"x": 60.17, "y": 64, "z": 37, "indoor": false, "arrival": "exact_work", "note": "Town (65,86). Kneel west over the cornflower next to the planters."},
+    "lewis_clinic_tree": {"x": 3, "y": 64, "z": -7, "indoor": false, "arrival": "exact_work", "note": "Town (30,56). South edge of the lawn under the tree west of the clinic."},
+    "lewis_pierre_front": {"x": 24, "y": 64, "z": -6, "indoor": false, "arrival": "exact_work", "note": "Town (41,57). On the pavement left of the general store entrance."},
+    "lewis_fountain_east": {"x": 1, "y": 66, "z": -46, "indoor": false, "arrival": "exact_work", "note": "Town (29,27). At the eastern rim, looking west toward the water."},
+    "lewis_center_safe": {"x": 3, "y": 3, "z": 15, "relative_to": "community_center", "indoor": true, "arrival": "exact_work", "note": "CommunityCenter (55,6). Face west toward the safe on its carpet."},
+    "lewis_center_desk_front": {"x": 5, "y": 3, "z": 22, "relative_to": "community_center", "indoor": true, "arrival": "exact_work", "note": "CommunityCenter (47,5). Look across the front corner of the office desk."},
+    "lewis_center_desk_back": {"x": 2, "y": 3, "z": 20, "relative_to": "community_center", "indoor": true, "arrival": "exact_work", "note": "CommunityCenter (51,4). Behind the office desk, facing east."},
+    "lewis_center_bulletin": {"x": 9, "y": 3, "z": 27, "relative_to": "community_center", "indoor": true, "arrival": "exact_work", "note": "CommunityCenter (47,13). One tile along the restored noticeboard from Penny's (46,13)."},
+    "lewis_center_hearth": {"x": 6, "y": 3, "z": 38, "relative_to": "community_center", "indoor": true, "arrival": "exact_work", "note": "CommunityCenter (33,9). Look west toward the refurbished hall fireplace."},
+    "lewis_fishshop_visit": {"x": 64, "y": 31, "z": 145, "indoor": true, "arrival": "exact_work", "note": "FishShop (4,6). Look west at the middle tray in the left seafood display."},
     "lewis_animalshop_visit": {
-      "x": -87,
-      "y": 64,
-      "z": 30,
-      "note": "Lewis 牧场外（朝南）",
-      "indoor": false
+      "x": -88,
+      "y": 34,
+      "z": 23,
+      "note": "AnimalShop (11,16). South of the ranch counter, facing north.",
+      "indoor": true,
+      "arrival": "exact_work"
     },
-    "lewis_beach_stay": {
-      "x": 55,
-      "y": 60,
-      "z": 107,
-      "note": "Lewis 夏季海边（朝北）",
-      "indoor": false
+    "lewis_beach_stay": {"x": 47, "y": 60, "z": 134, "indoor": false, "arrival": "exact_work", "note": "Beach (19,24). Southern edge of the cross-pier between its two branches."},
+    "lewis_forest_stay": {"x": -102, "y": 64, "z": 65, "indoor": false, "arrival": "exact_work", "note": "Forest (84,40). North bank seven tiles west of Willy's usual river stop, facing south."},
+    "saloon_dance_west": {
+      "x": 36,
+      "y": 36,
+      "z": 16,
+      "indoor": true,
+      "arrival": "exact_work",
+      "note": "Saloon (22,22)，周五壁炉南侧舞池。"
     },
-    "lewis_forest_stay": {
-      "x": -110,
-      "y": 64,
-      "z": 83,
-      "note": "Lewis 秋季森林",
-      "indoor": false
+    "saloon_dance_center": {
+      "x": 37,
+      "y": 36,
+      "z": 16,
+      "indoor": true,
+      "arrival": "exact_work",
+      "note": "Saloon (23,22)，周五壁炉南侧舞池。"
+    },
+    "saloon_dance_east": {
+      "x": 38,
+      "y": 36,
+      "z": 16,
+      "indoor": true,
+      "arrival": "exact_work",
+      "note": "Saloon (24,22)，周五壁炉南侧舞池。"
+    },
+    "robin_friday_bed": {
+      "x": 47,
+      "y": 58,
+      "z": -125,
+      "indoor": true,
+      "furniture": "bed",
+      "preserve_bed_side": true,
+      "origin_offset": [
+        0.09375,
+        0,
+        0.125
+      ],
+      "approach_offset": [
+        -1,
+        0,
+        0
+      ],
+      "approach_yaw_offset": 90,
+      "note": "ScienceHouse (21,4)，木匠家东枕。"
+    },
+    "demetrius_lab_newspaper": {
+      "x": 39,
+      "y": 51,
+      "z": -120,
+      "indoor": true,
+      "note": "实验室西侧入口旁；德米特里厄斯朝南展开报纸（原格 16,19）"
     },
     "demetrius_sciencehouse_lab": {
       "x": 45,
       "y": 51,
       "z": -119,
       "indoor": true,
-      "note": "Demetrius 实验台前工作（朝南）"
+      "note": "实验室东墙显微镜前，德米特里厄斯朝东记录观察（原格 22,20）"
     },
     "demetrius_sciencehouse_notes": {
       "x": 39,
@@ -929,26 +801,28 @@
       "indoor": true,
       "note": "Demetrius 写笔记/读书（朝东）"
     },
+    "demetrius_shop_counter": {
+      "x": 29, "y": 51, "z": -122, "indoor": true,
+      "note": "ScienceHouse (7,18)。从西侧朝东站在店内柜台旁。"
+    },
     "demetrius_sciencehouse_kitchen": {
-      "x": 53,
-      "y": 58,
-      "z": -116,
-      "indoor": true,
-      "note": "Demetrius 厨房区域（朝北）"
+      "x": 54, "y": 58, "z": -121, "indoor": true,
+      "note": "ScienceHouse (27,9)。楼上厨房面北，冰箱前。"
+    },
+    "demetrius_kitchen_stove": {
+      "x": 55, "y": 58, "z": -121, "indoor": true,
+      "note": "ScienceHouse (28,9)。从冰箱向东一步，面北对灶台。"
     },
     "demetrius_sciencehouse_bedroom": {
-      "x": 42,
-      "y": 58,
-      "z": -125,
-      "indoor": true,
-      "note": "Demetrius 卧室站立（朝西）"
+      "x": 42, "y": 58, "z": -125, "indoor": true,
+      "note": "ScienceHouse (15,4)。主卧北墙书柜前，面朝北。"
     },
     "demetrius_sciencehouse_sleep": {
-      "x": 45,
-      "y": 58,
-      "z": -126,
-      "indoor": true,
-      "note": "Demetrius 睡觉位（朝西）"
+      "x": 46, "y": 58, "z": -125, "indoor": true,
+      "furniture": "bed", "preserve_bed_side": true,
+      "origin_offset": [0.09375, 0, 0.125],
+      "approach_offset": [1, 0, 0], "approach_yaw_offset": -90,
+      "note": "ScienceHouse (19,4)。从双人床西侧坐下，头朝北落在西枕。"
     },
     "demetrius_saloon_seat": {
       "x": 19,
@@ -957,6 +831,26 @@
       "indoor": true,
       "note": "Demetrius 酒馆座位"
     },
+    "demetrius_carpenter_planter": {
+      "x": 34, "y": 81, "z": -113, "indoor": false,
+      "note": "Mountain (15,26)。木匠家门外，盆栽西侧面对它站定。"
+    },
+    "demetrius_green_rain_meadow": {
+      "x": 44, "y": 81, "z": -104, "indoor": false, "arrival": "exact_work",
+      "note": "Mountain (24,31)。山间横路以南、南崖以北的草地，调查时朝南。"
+    },
+    "robin_south_bluff": {
+      "x": 49, "y": 81, "z": -97, "indoor": false,
+      "note": "Mountain (29,36)。南崖草地上德米特里厄斯西侧一格，面南。"
+    },
+    "demetrius_south_bluff": {
+      "x": 50, "y": 81, "z": -97, "indoor": false,
+      "note": "Mountain (30,36)。南侧木栅西端以西的上层草地，朝南望向崖下。"
+    },
+    "demetrius_lake_bridge_west": {
+      "x": 72, "y": 81, "z": -142, "indoor": false,
+      "note": "Mountain (45,8)。横桥西端向南一格的岸边，原版观察与书写帧侧身朝东对水。"
+    },
     "demetrius_mountain_research": {
       "x": 97,
       "y": 81,
@@ -964,12 +858,31 @@
       "note": "Demetrius 山区室外研究（朝南）",
       "indoor": false
     },
+    "demetrius_fountain_lawn": {
+      "x": 3, "y": 66, "z": -51, "indoor": false,
+      "square_area": {"min": [2, 66, -55], "max": [4, 66, -47]},
+      "note": "Town (31,23)。喷泉东北侧草坪，抵达后在中心两侧各一格、南北各四格的区域散步。"
+    },
     "demetrius_town_square": {
       "x": 30,
       "y": 66,
       "z": -46,
       "note": "Demetrius 镇上闲逛",
       "indoor": false
+    },
+    "elliott_house_window": {
+      "x": 78,
+      "y": 45,
+      "z": 96,
+      "indoor": true,
+      "note": "原版 ElliottHouse (6,4)，琴左窗下，面北。"
+    },
+    "elliott_house_table": {
+      "x": 79,
+      "y": 45,
+      "z": 101,
+      "indoor": true,
+      "note": "原版 ElliottHouse (7,7)，矮桌北侧，面南。"
     },
     "elliott_house_piano": {
       "x": 79,
@@ -983,7 +896,7 @@
       "y": 45,
       "z": 97,
       "indoor": true,
-      "note": "Elliott 写作桌（朝东）"
+      "note": "ElliottHouse (1,5). Home and writing desk, facing north."
     },
     "elliott_house_read": {
       "x": 85,
@@ -993,11 +906,11 @@
       "note": "Elliott 壁炉旁读书（朝东）"
     },
     "elliott_house_sleep": {
-      "x": 83,
-      "y": 45,
-      "z": 96,
-      "indoor": true,
-      "note": "Elliott 睡觉位（朝西）"
+      "x": 84, "y": 45, "z": 97, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [1, 0, 0], "approach_yaw_offset": 90,
+      "note": "ElliottHouse (13,4). West bedside, pillow to the north."
     },
     "elliott_saloon_seat": {
       "x": 23,
@@ -1006,11 +919,16 @@
       "indoor": true,
       "note": "Elliott 酒馆座位"
     },
+    "elliott_pier_walk": {
+      "x": 54, "y": 60, "z": 148, "indoor": false,
+      "square_area": {"min": [54, 60, 146], "max": [54, 60, 150]},
+      "note": "Beach (24,32). Walk the five planks along the western edge of the fish shop pier and pause facing the water."
+    },
     "elliott_beach_walk": {
-      "x": 80,
+      "x": 81,
       "y": 60,
-      "z": 117,
-      "note": "Elliott 海滩散步（朝北）",
+      "z": 118,
+      "note": "Beach (49,19). North of the fire ring and one block east of its centre, facing south.",
       "indoor": false
     },
     "elliott_museum_read": {
@@ -1021,24 +939,21 @@
       "note": "Elliott 博物馆阅读（朝东）"
     },
     "elliott_seedshop_visit": {
-      "x": 31,
-      "y": 36,
-      "z": -14,
-      "indoor": true,
-      "note": "Elliott 种子店购物（朝南）"
+      "x": 28, "y": 36, "z": -22, "indoor": true,
+      "note": "SeedShop (10,20). In the aisle between the two horizontal shelves, facing the westmost goods on the northern shelf."
     },
     "elliott_town_walk": {
-      "x": 43,
+      "x": 46,
       "y": 64,
-      "z": 53,
-      "note": "Elliott 镇上闲逛（朝西）",
+      "z": 58,
+      "note": "Town (55,104). On the east side of the stone bridge, facing east across the rail.",
       "indoor": false
     },
     "elliott_forest_walk": {
-      "x": -115,
+      "x": -93,
       "y": 64,
-      "z": 117,
-      "note": "Elliott 森林散步",
+      "z": 62,
+      "note": "Forest (96,39). South-facing riverbank southwest of Leah’s cottage.",
       "indoor": false
     },
     "evelyn_schedule_01": {
@@ -1066,6 +981,11 @@
       "z": 2,
       "indoor": true,
       "note": "Evelyn 原版日程 02：客厅沙发"
+    },
+    "evelyn_center_seat": {
+      "x": 18, "y": 1, "z": 51, "relative_to": "community_center", "indoor": true,
+      "furniture": "chair", "seat_span": [1, 0, 0],
+      "note": "CommunityCenter (18,25). Crafts room sofa facing the worktable. The room is rotated in the MC interior."
     },
     "evelyn_home_seat": {
       "x": 61,
@@ -1159,11 +1079,11 @@
       "note": "Evelyn 原版日程 12：春 23 日诊室"
     },
     "evelyn_schedule_13": {
-      "x": 120,
+      "x": 37,
       "y": 60,
-      "z": 160,
+      "z": 156,
       "indoor": false,
-      "note": "Evelyn 原版日程 13：冬日夜市"
+      "note": "Beach (12,39). Winter 17, south end of the western pier, beside George."
     },
     "evelyn_schedule_15": {
       "x": 10,
@@ -1187,11 +1107,12 @@
     },
     "_comment_emily": "=== Emily (HaleyHouse / Saloon / SeedShop / Town / Beach) ===",
     "emily_haleyhouse_room": {
-      "x": 6,
-      "y": 24,
-      "z": 25,
-      "indoor": true,
-      "note": "Emily 卧室起居（朝西）"
+      "x": 6, "y": 24, "z": 22, "indoor": true,
+      "note": "HaleyHouse (16,5). North side of the bedroom table, facing south."
+    },
+    "emily_living_bookshelf": {
+      "x": -9, "y": 24, "z": 31, "indoor": true,
+      "note": "HaleyHouse (3,16). Face the tall bookcase in the living room."
     },
     "emily_haleyhouse_sewing": {
       "x": 6,
@@ -1208,18 +1129,41 @@
       "note": "Emily 厨房（朝南）"
     },
     "emily_haleyhouse_sleep": {
-      "x": 8,
-      "y": 24,
-      "z": 21,
-      "indoor": true,
-      "note": "Emily 睡觉位（朝西）"
+      "x": 9, "y": 24, "z": 22, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0.09375, 0, 0.125],
+      "approach_offset": [0.975, 0, -0.0625],
+      "approach_yaw_offset": 180,
+      "note": "HaleyHouse (21,4). West pillow of the south-facing double bed; approach from its open west side."
     },
     "emily_saloon_work": {
-      "x": 30,
-      "y": 36,
-      "z": 11,
-      "indoor": true,
-      "note": "Emily 酒吧工作位（朝西）"
+      "x": 28, "y": 36, "z": 10, "indoor": true,
+      "square_area": {"min": [26, 36, 10], "max": [30, 36, 10]},
+      "note": "Saloon (15,17). Five clear cells behind the counter, facing the bottle cabinets between walks."
+    },
+    "emily_saloon_green_rain": {
+      "x": 39, "y": 36, "z": 12, "indoor": true,
+      "note": "Saloon (25,18). Shelter just east of the hearth."
+    },
+    "robin_seedshop_arrival": {
+      "x": 46, "y": 36, "z": -18, "indoor": true,
+      "note": "SeedShop (27,18). Tuesday aerobics."
+    },
+    "robin_seedshop_exercise": {
+      "x": 46, "y": 36, "z": -14, "indoor": true,
+      "note": "SeedShop (27,22). Tuesday aerobics."
+    },
+    "robin_seedshop_chat": {
+      "x": 43, "y": 36, "z": -20, "indoor": true,
+      "note": "SeedShop (24,16). Tuesday aerobics."
+    },
+    "robin_center_wood": {
+      "x": 12, "y": 1, "z": 60, "relative_to": "community_center", "indoor": true, "arrival": "exact_work",
+      "note": "CommunityCenter (9,19). Face the two bundles from the open aisle. Their inside corner is enclosed by cushions in the MC layout. Source west is local south."
+    },
+    "emily_center_loom": {
+      "x": 19, "y": 1, "z": 59, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (10,25). Face the west side of the restored loom, beside its stool."
     },
     "emily_saloon_exercise": {
       "x": 49,
@@ -1229,18 +1173,12 @@
       "note": "Emily 酒吧健身区（朝西）"
     },
     "emily_seedshop_browse": {
-      "x": 32,
-      "y": 36,
-      "z": -10,
-      "indoor": true,
-      "note": "Emily 杂货店闲逛（朝南）"
+      "x": 46, "y": 36, "z": -20, "indoor": true,
+      "note": "SeedShop (27,16). East side of the exercise room, facing south."
     },
     "emily_seedshop_exercise": {
-      "x": 39,
-      "y": 36,
-      "z": -19,
-      "indoor": true,
-      "note": "Emily 杂货店运动区（朝南）"
+      "x": 45, "y": 36, "z": -17, "indoor": true,
+      "note": "SeedShop (26,19). South of Marnie's spot, facing south."
     },
     "emily_communitycenter_visit": {
       "x": 58,
@@ -1283,35 +1221,35 @@
       "y": 22,
       "z": -18,
       "indoor": true,
-      "note": "George schedule 3: JoshHouse bed, south"
+      "note": "JoshHouse (3,5). George remains in his wheelchair on the floor west of the bed. Frame 16 faces the viewer."
     },
     "george_schedule_04": {
       "x": 40,
       "y": 22,
       "z": -2,
       "indoor": true,
-      "note": "George schedule 4: JoshHouse Green Rain, north"
+      "note": "JoshHouse (3,18). George faces east toward Evelyn during the first green rain."
     },
     "george_schedule_05": {
       "x": 9,
       "y": 43,
       "z": -15,
       "indoor": true,
-      "note": "George schedule 5: Hospital waiting room, south"
+      "note": "Hospital (10,15). Wheelchair faces north; Evelyn waits one tile behind."
     },
     "george_schedule_06": {
       "x": 2,
       "y": 43,
-      "z": -23,
+      "z": -24,
       "indoor": true,
-      "note": "George schedule 6: Hospital exam room, south"
+      "note": "Hospital (4,6). Wheelchair faces east towards Harvey; Evelyn stands one tile south."
     },
     "george_schedule_07": {
-      "x": 120,
+      "x": 36,
       "y": 60,
-      "z": 159,
+      "z": 156,
       "indoor": false,
-      "note": "George schedule 7: Night Market, south"
+      "note": "Beach (11,39). Winter 17, one place west of Evelyn on the same pier."
     },
     "george_schedule_08": {
       "x": 40,
@@ -1330,11 +1268,80 @@
     "george_schedule_10": {
       "x": 51,
       "y": 36,
-      "z": 2,
+      "z": 0,
       "indoor": true,
       "note": "George schedule 10: Saloon sports room, north"
     },
     "_comment_gus": "=== Gus schedule (Saloon / SeedShop / Hospital) ===",
+    "ginger_resort_women_west": {"x": 181, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_women_east": {"x": 183, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_men_west": {"x": 185, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_men_east": {"x": 187, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_women_west_back": {"x": 181, "y": 60, "z": 1888, "indoor": false},
+    "ginger_resort_women_east_back": {"x": 183, "y": 60, "z": 1888, "indoor": false},
+    "ginger_resort_women_side_north": {"x": 180, "y": 60, "z": 1889, "indoor": false},
+    "ginger_resort_women_side_south": {"x": 180, "y": 60, "z": 1891, "indoor": false},
+    "ginger_resort_men_west_back": {"x": 185, "y": 60, "z": 1888, "indoor": false},
+    "ginger_resort_men_east_back": {"x": 187, "y": 60, "z": 1888, "indoor": false},
+    "ginger_resort_men_side_north": {"x": 188, "y": 60, "z": 1889, "indoor": false},
+    "ginger_resort_men_side_south": {"x": 188, "y": 60, "z": 1891, "indoor": false},
+    "ginger_resort_14_27": {"x": 171, "y": 60.0625, "z": 1899, "indoor": false, "activity_target": {
+      "x": 171, "y": 60, "z": 1899, "block": "stardewcraft:ginger_resort_towel_green", "surface_y": 0.0625
+    }},
+    "ginger_resort_17_28": {"x": 175, "y": 60.0625, "z": 1900, "indoor": false, "activity_target": {
+      "x": 175, "y": 60, "z": 1900, "block": "stardewcraft:ginger_resort_towel_green", "surface_y": 0.0625
+    }},
+    "ginger_resort_20_27": {"x": 180, "y": 60.0625, "z": 1899, "indoor": false, "activity_target": {
+      "x": 180, "y": 60, "z": 1899, "block": "stardewcraft:ginger_resort_towel_green", "surface_y": 0.0625
+    }},
+    "ginger_resort_23_28": {"x": 184, "y": 60.0625, "z": 1900, "indoor": false, "activity_target": {
+      "x": 184, "y": 60, "z": 1900, "block": "stardewcraft:ginger_resort_towel_green", "surface_y": 0.0625
+    }},
+    "ginger_resort_26_26": {"x": 186, "y": 60, "z": 1899, "indoor": false, "activity_target": {
+      "x": 187, "y": 61, "z": 1899, "block": "stardewcraft:ginger_resort_umbrella_coral", "surface_y": 0
+    }},
+    "ginger_resort_28_29": {"x": 192, "y": 60, "z": 1901.4, "indoor": false, "activity_target": {
+      "x": 192, "y": 61, "z": 1902, "block": "stardewcraft:ginger_resort_umbrella_coral", "surface_y": 0
+    }},
+    "ginger_resort_10_27": {"x": 166, "y": 60, "z": 1898, "indoor": false, "activity_target": {
+      "x": 167, "y": 61, "z": 1898, "block": "stardewcraft:ginger_resort_umbrella_coral", "surface_y": 0
+    }},
+    "ginger_resort_women": {"x": 182, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_men": {"x": 186, "y": 60, "z": 1890, "indoor": false},
+    "ginger_resort_9_33": {"x": 165, "y": 60, "z": 1903, "indoor": false},
+    "ginger_resort_13_33": {"x": 169, "y": 60, "z": 1904, "indoor": false},
+    "ginger_resort_17_33": {"x": 173, "y": 60, "z": 1905, "indoor": false},
+    "ginger_resort_24_33": {"x": 180, "y": 60, "z": 1905, "indoor": false},
+    "ginger_resort_28_32": {"x": 184, "y": 60, "z": 1904, "indoor": false},
+    "ginger_resort_32_31": {"x": 188, "y": 60, "z": 1903, "indoor": false},
+    "ginger_resort_20_24": {"x": 169, "y": 60, "z": 1897, "indoor": false},
+    "ginger_resort_30_29": {"x": 193, "y": 60, "z": 1901, "indoor": false},
+    "ginger_resort_12_23": {"x": 168, "y": 60, "z": 1894, "indoor": false},
+    "ginger_resort_15_23": {"x": 171, "y": 60, "z": 1894, "indoor": false},
+    "ginger_resort_15_28": {"x": 173, "y": 60, "z": 1898, "indoor": false},
+    "ginger_resort_18_29": {"x": 177, "y": 60, "z": 1900, "indoor": false},
+    "ginger_resort_21_28": {"x": 182, "y": 60, "z": 1899, "indoor": false},
+    "ginger_resort_24_29": {"x": 186, "y": 60, "z": 1901, "indoor": false},
+    "ginger_resort_7_16": {"x": 166, "y": 60, "z": 1894, "indoor": false, "square_area": {"min": [165, 60, 1893], "max": [167, 60, 1895]}},
+    "ginger_resort_31_24": {"x": 190, "y": 60, "z": 1896, "indoor": false, "square_area": {"min": [189, 60, 1895], "max": [191, 60, 1897]}},
+    "ginger_resort_18_13": {"x": 177, "y": 60, "z": 1893, "indoor": false, "square_area": {"min": [176, 60, 1892], "max": [178, 60, 1894]}},
+    "ginger_resort_bar": {
+      "arrival": "exact_work",
+      "x": 170,
+      "y": 60,
+      "z": 1891,
+      "indoor": false,
+      "note": "IslandSouth (14,21), facing the existing resort counter from the north"
+    },
+    "gus_saloon_room": {
+      "x": 33, "y": 36, "z": -1, "indoor": true,
+      "note": "Saloon (18,6). Bedroom floor southeast of the black sofa, the festival merchant's starting position."
+    },
+    "gus_center_kitchen": {
+      "x": 2, "y": 3, "z": 63, "relative_to": "community_center", "indoor": true,
+      "square_area": {"min": [2, 3, 61], "max": [2, 3, 65]},
+      "note": "CommunityCenter (5,5). Work along the five floor tiles facing the restored kitchen's west counter."
+    },
     "gus_schedule_01": {
       "x": 31,
       "y": 36,
@@ -1342,7 +1349,7 @@
       "indoor": true,
       "furniture": "chair",
       "seat_span": [1, 0, 0],
-      "approach_offset": [0, 0, -1],
+      "approach_offset": [0.5, 0, -1],
       "note": "Gus schedule 1: user-confirmed midpoint of black sofas (31,36,-3) and (32,36,-3); facing from furniture"
     },
     "gus_schedule_02": {
@@ -1397,11 +1404,11 @@
       "note": "Gus schedule 8: SeedShop Monday visit, north"
     },
     "gus_schedule_09": {
-      "x": 11,
+      "x": 10,
       "y": 43,
-      "z": -16,
+      "z": -15,
       "indoor": true,
-      "note": "Gus schedule 9: Hospital waiting room, north"
+      "note": "Hospital (12,14). Face north on the reception floor, as on the other appointments using this tile."
     },
     "gus_schedule_10": {
       "x": 2,
@@ -1416,6 +1423,108 @@
     "_comment_haley": {
       "note": "=== Haley 专属点位 ==="
     },
+    "haley_bed_edge": {
+      "x": -9,
+      "y": 24,
+      "z": 22,
+      "indoor": true,
+      "note": "Bedside waking point; east of the pillow, looking south."
+    },
+    "haley_room_dresser": {
+      "x": -5,
+      "y": 24,
+      "z": 22,
+      "indoor": true,
+      "note": "North wall dresser, in front of its left drawer."
+    },
+    "haley_desk": {
+      "x": -5,
+      "y": 24,
+      "z": 25,
+      "indoor": true,
+      "note": "Facing the bedroom desk from the clear side of the chair."
+    },
+    "haley_plant": {
+      "x": -10,
+      "y": 24,
+      "z": 25,
+      "indoor": true,
+      "note": "West side of the bedroom just past the foot of the bed."
+    },
+    "haley_bedroom_walk": {
+      "x": -7,
+      "y": 24,
+      "z": 25,
+      "indoor": true,
+      "note": "Bedroom pacing space between the foot of the bed and the desk.",
+      "square_area": {
+        "min": [
+          -8,
+          24,
+          23
+        ],
+        "max": [
+          -5,
+          24,
+          26
+        ]
+      }
+    },
+    "haley_living_cabinet": {
+      "x": -4,
+      "y": 24,
+      "z": 31,
+      "indoor": true,
+      "note": "In front of the living-room dresser."
+    },
+    "haley_coffee_table": {
+      "x": -7,
+      "y": 24,
+      "z": 36,
+      "indoor": true,
+      "note": "Between the sofa and the coffee table."
+    },
+    "haley_stove": {
+      "x": 10,
+      "y": 24,
+      "z": 31,
+      "indoor": true,
+      "note": "Kitchen work aisle beneath the cooking pot and sink.",
+      "square_area": {
+        "min": [
+          8,
+          24,
+          31
+        ],
+        "max": [
+          12,
+          24,
+          31
+        ]
+      }
+    },
+    "haley_park_fountain": {
+      "x": -5,
+      "y": 66,
+      "z": -50,
+      "indoor": false,
+      "note": "Northwest of the actual park fountain, between its rim and the north bench."
+    },
+    "haley_ice_stand": {
+      "x": 102,
+      "y": 64,
+      "z": 46,
+      "indoor": false,
+      "note": "East side of the ice cream booth, looking west toward the vendor."
+    },
+    "haley_saloon_hearth": {
+      "x": 36,
+      "y": 36,
+      "z": 12,
+      "indoor": true,
+      "note": "South of the hearth, three places west of Emily’s green-rain stop."
+    },
+    "haley_desert_walk": {"x": -226, "y": 64, "z": -151, "indoor": false, "note": "原版 Desert-Festival (17, 53)", "square_area": {"min": [-228, 64, -152], "max": [-224, 64, -150]}},
     "haley_haleyhouse_mirror": {
       "x": -4,
       "y": 24,
@@ -1445,11 +1554,12 @@
       "note": "Haley 厨房（朝北）"
     },
     "haley_haleyhouse_sleep": {
-      "x": -9,
-      "y": 24,
-      "z": 22,
-      "indoor": true,
-      "note": "Haley 床铺（朝西）"
+      "x": -10, "y": 24, "z": 23, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0.125],
+      "approach_offset": [-1, 0, -0.125],
+      "approach_yaw_offset": 0,
+      "note": "HaleyHouse (1,5). South-facing single bed, approach from the east."
     },
     "haley_town_square": {
       "x": -10,
@@ -1462,7 +1572,7 @@
       "x": 59,
       "y": 60,
       "z": 102,
-      "note": "Haley 沙滩晒太阳（朝北）",
+      "note": "Beach (19,7). South-facing summer beach stop before the ice cream stand.",
       "indoor": false
     },
     "haley_forest_photo": {
@@ -1505,11 +1615,104 @@
       "note": "Harvey 房间主区域（Clinic二楼）"
     },
     "harvey_room_sleep": {
-      "x": 15,
+      "x": 16,
       "y": 47,
-      "z": -37,
+      "z": -36,
       "indoor": true,
-      "note": "Harvey 床铺（朝西，Clinic二楼）"
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [1, 0, 0.25],
+      "approach_yaw_offset": 90,
+      "note": "哈维从西侧上床，北侧枕头承托头部。"
+    },
+    "harvey_spring_meadow": {
+      "x": -26, "y": 64, "z": 1, "indoor": false,
+      "square_area": {"min": [-27,64,0], "max": [-23,64,4]},
+      "note": "Town (10,64). On the grass east of the tree, inside the western meadow fence."
+    },
+    "harvey_fountain_lawn": {
+      "x": -6, "y": 66, "z": -36, "indoor": false,
+      "square_area": {"min": [-8,66,-38], "max": [-2,66,-34]},
+      "note": "Town (23,36). Lawn south of the fountain, east of its diagonal approach."
+    },
+    "harvey_autumn_river": {
+      "x": 37, "y": 64, "z": 55, "indoor": false,
+      "note": "Town (46,102). North lip of the river just west of the bridge, looking south."
+    },
+    "harvey_saloon_rain": {
+      "x": 20, "y": 36, "z": 11, "indoor": true,
+      "note": "Saloon (6,17). West of the opening behind the bar, facing the tables."
+    },
+    "harvey_saloon_bar": {
+      "x": 30, "y": 36, "z": 13, "indoor": true,
+      "note": "Saloon (18,20). Stand at the customer side of the bar between stools."
+    },
+    "harvey_exam_counter": {
+      "x": 0, "y": 43, "z": -25, "indoor": true,
+      "note": "Hospital (1,5). Stand north of the examination counter."
+    },
+    "harvey_front_passage": {
+      "x": 9, "y": 43, "z": -16, "indoor": true,
+      "note": "Hospital (10,14). South face of the reception corridor door."
+    },
+    "harvey_exam_supply": {
+      "x": 3, "y": 43, "z": -25, "indoor": true,
+      "note": "Hospital (5,5). Next to the examination-room basin; the flower pot occupies the eastern adjoining cell."
+    },
+    "harvey_listen_left": {
+      "x": 3, "y": 43, "z": -24, "indoor": true,
+      "note": "Hospital (5,6). Doctor faces the patient to his west."
+    },
+    "harvey_exam_worktop": {
+      "x": 2, "y": 43, "z": -25, "indoor": true,
+      "note": "Hospital (4,5). One step west along the examination worktop."
+    },
+    "harvey_reception_inside": {
+      "x": 2, "y": 43, "z": -15, "indoor": true,
+      "note": "Hospital (3,15). Behind the reception counter."
+    },
+    "harvey_reception_service": {
+      "x": 5, "y": 43, "z": -15, "indoor": true,
+      "note": "Hospital (6,15). Receptionist side of the counter, facing south."
+    },
+    "harvey_reception_aisle": {
+      "x": 8, "y": 43, "z": -15, "indoor": true,
+      "note": "Hospital (9,15). Public aisle on the east side of the counter, facing west."
+    },
+    "harvey_kitchen_fridge": {
+      "x": 25, "y": 47, "z": -33, "indoor": true,
+      "note": "HarveyRoom (21,7). The refrigerator in this room opens west; stand on its west side facing east."
+    },
+    "harvey_kitchen_counter": {
+      "x": 23, "y": 47, "z": -34, "indoor": true,
+      "note": "HarveyRoom (19,7). Face the kitchen counter from its south side."
+    },
+    "harvey_window_side": {
+      "x": 6, "y": 47, "z": -36, "indoor": true,
+      "note": "HarveyRoom (3,4). In front of the window to the left of the radio."
+    },
+    "harvey_room_cabinet": {
+      "x": 11, "y": 47, "z": -35, "indoor": true,
+      "note": "HarveyRoom (8,5). Between the radio and the bed."
+    },
+    "harvey_room_collection": {
+      "x": 12, "y": 47, "z": -35, "indoor": true,
+      "note": "HarveyRoom (9,5). Face the collection at the north wall."
+    },
+    "harvey_receiver_right": {
+      "x": 9, "y": 47, "z": -36, "indoor": true,
+      "note": "HarveyRoom (6,4). To the right of the receiver, facing the aircraft collection."
+    },
+    "harvey_receiver_stool": {
+      "x": 7,
+      "y": 47,
+      "z": -36,
+      "indoor": true,
+      "furniture": "chair",
+      "seat_yaw": -160,
+      "origin_offset": [-0.063, 0, -0.232],
+      "approach_offset": [0.875, 0, 0],
+      "note": "HarveyRoom (4,5). Sit on the round stool facing the fixed receiver."
     },
     "harvey_room_radio": {
       "x": 8,
@@ -1519,25 +1722,25 @@
       "note": "Harvey 听广播位置（朝西，Clinic二楼）"
     },
     "harvey_room_read": {
-      "x": 8,
+      "x": 14,
       "y": 47,
-      "z": -34,
+      "z": -35,
       "indoor": true,
-      "note": "Harvey 阅读位置（朝东，Clinic二楼）"
+      "note": "哈维卧室，书架与床之间朝西站立读书"
     },
     "harvey_seedshop_browse": {
-      "x": 30,
+      "x": 17,
       "y": 36,
-      "z": -19,
+      "z": -16,
       "indoor": true,
-      "note": "Harvey 种子店内逛（朝西）"
+      "note": "SeedShop (2,23). Stand east of the produce crate along the west wall and face west."
     },
     "harvey_museum_browse": {
-      "x": 127,
+      "x": 125,
       "y": 38,
-      "z": 32,
+      "z": 38,
       "indoor": true,
-      "note": "Harvey 博物馆内逛（朝东）"
+      "note": "ArchaeologyHouse (16,9). Face north toward the bookcase, directly north of the west cushion at the reading table."
     },
     "harvey_saloon_seat": {
       "x": 28,
@@ -1584,26 +1787,146 @@
       "indoor": true,
       "note": "Jas 牧场阅读角（朝北）"
     },
-    "jas_animalshop_bedroom": {
-      "x": -100,
+    "jas_ranch_bedside": {
+      "arrival": "exact_work",
+      "x": -97,
       "y": 34,
       "z": 12,
       "indoor": true,
-      "note": "Jas 卧室（朝西）"
+      "note": "AnimalShop (4,6), Jas's default tile facing south, one tile north of (4,7)."
+    },
+    "jas_animalshop_bedroom": {
+      "arrival": "exact_work",
+      "x": -97,
+      "y": 34,
+      "z": 13,
+      "indoor": true,
+      "note": "AnimalShop (4,7)."
     },
     "jas_animalshop_sleep": {
-      "x": -100,
+      "arrival": "exact_work",
+      "x": -99,
       "y": 34,
-      "z": 11,
+      "z": 12,
       "indoor": true,
-      "note": "Jas 床铺（朝西）"
+      "note": "AnimalShop (1,7).",
+      "furniture": "bed",
+      "origin_offset": [
+        0,
+        0,
+        0.25
+      ],
+      "approach_offset": [
+        -0.9,
+        0,
+        -0.6
+      ],
+      "approach_yaw_offset": 90
+    },
+    "jas_class_river": {
+      "x": 93,
+      "y": 64,
+      "z": 57,
+      "indoor": false,
+      "note": "Town (85,103)."
+    },
+    "jas_class_pavement": {
+      "x": -24,
+      "y": 64,
+      "z": 43,
+      "indoor": false,
+      "note": "Town (16,91)."
+    },
+    "jas_ranch_green_rain": {
+      "x": -75,
+      "y": 34,
+      "z": 20,
+      "indoor": true,
+      "note": "AnimalShop (23,14)."
+    },
+    "jas_childrens_room_north": {
+      "x": -93,
+      "y": 34,
+      "z": 10,
+      "indoor": true,
+      "note": "AnimalShop (7,5)."
+    },
+    "jas_ranch_counter_walk": {
+      "x": -84,
+      "y": 34,
+      "z": 24,
+      "indoor": true,
+      "note": "AnimalShop (16,16).",
+      "square_area": {
+        "min": [
+          -85,
+          34,
+          23
+        ],
+        "max": [
+          -83,
+          34,
+          25
+        ]
+      }
+    },
+    "jas_ranch_hearth_read": {
+      "x": -97,
+      "y": 34,
+      "z": 20,
+      "indoor": true,
+      "note": "AnimalShop (8,17)."
+    },
+    "jas_ranch_counter_read": {
+      "x": -84,
+      "y": 34,
+      "z": 21,
+      "indoor": true,
+      "note": "AnimalShop (17,15)."
+    },
+    "jas_ranch_bedroom_read": {
+      "arrival": "exact_work",
+      "x": -82,
+      "y": 34,
+      "z": 9,
+      "indoor": true,
+      "note": "AnimalShop (17,5)."
+    },
+    "jas_southern_oasis": {"arrival": "exact_work", "x": -207, "y": 64, "z": -146, "indoor": false, "note": "原版 Desert-Festival (30, 55)"},
+    "jas_forest_pasture": {
+      "x": -85,
+      "y": 64,
+      "z": 26,
+      "indoor": false,
+      "note": "Forest (92,20)."
+    },
+    "jas_town_tree_lawn": {
+      "x": 8,
+      "y": 64,
+      "z": 40,
+      "indoor": false,
+      "note": "Town (31,89)."
+    },
+    "jas_town_street_turn": {
+      "x": 3,
+      "y": 64,
+      "z": 41,
+      "indoor": false,
+      "note": "Town (28,90)."
     },
     "jas_museum_read": {
-      "x": 126,
+      "x": 128,
       "y": 38,
-      "z": 41,
+      "z": 39,
       "indoor": true,
-      "note": "Jas 博物馆阅读（朝东）"
+      "furniture": "cushion",
+      "seat_yaw": 90,
+      "approach_offset": [
+        1,
+        0,
+        0
+      ],
+      "note": "ArchaeologyHouse (19,10)，桌边坐垫，朝向对面的同学。"
     },
     "jas_town_playground": {
       "x": -10,
@@ -1620,25 +1943,47 @@
       "indoor": false
     },
     "jas_town_jumprope": {
-      "x": -2,
-      "y": 64,
-      "z": 54,
-      "note": "Jas 镇上跳绳（朝东）",
-      "indoor": false
+      "arrival": "exact_work",
+      "x": -7,
+      "y": 66,
+      "z": -64,
+      "indoor": false,
+      "note": "Town (24,12).",
+      "activity_target": {
+        "x": -7,
+        "y": 65,
+        "z": -64,
+        "surface_y": 1,
+        "block": "stardewcraft:playground_sand"
+      }
     },
     "jas_forest_jumprope": {
       "x": -148,
       "y": 64,
       "z": 19,
-      "note": "Jas 森林跳绳（朝北）",
-      "indoor": false
+      "indoor": false,
+      "note": "Forest (38,10).",
+      "activity_target": {
+        "x": -148,
+        "y": 63,
+        "z": 19,
+        "surface_y": 1,
+        "block": "stardewcraft:grass_block"
+      }
     },
     "jas_beach_play": {
-      "x": 30,
+      "x": 68,
       "y": 60,
-      "z": 112,
-      "note": "Jas 沙滩玩耍（朝北）",
-      "indoor": false
+      "z": 125,
+      "indoor": false,
+      "note": "Beach (40,23).",
+      "activity_target": {
+        "x": 68,
+        "y": 59,
+        "z": 125,
+        "surface_y": 1,
+        "block": "stardewcraft:sand"
+      }
     },
     "_comment_samhouse": "=== Sam's House ===",
     "_comment_leahhouse": {
@@ -1646,6 +1991,243 @@
     },
     "_comment_jodi": {
       "note": "=== Jodi 专属停留点 ==="
+    },
+    "kent_bedside": {"x": -13, "y": 39, "z": 20, "indoor": true, "note": "Kent, beside the shared bedroom bed"},
+    "kent_town_bank": {"x": 29, "y": 64, "z": 55, "indoor": false, "note": "Town (42,102). Dry bank west of the south bridge."},
+    "kent_west_meadow": {"x": -34, "y": 64, "z": 13, "indoor": false, "note": "Town (6,72). Grass by the raised west edge of the meadow behind Willow Lane."},
+    "kent_outside_home": {"x": -37, "y": 64, "z": 41, "indoor": false, "note": "Town (6,89). West end of the path in front of Willow Lane."},
+    "kent_living_room": {"x": -26, "y": 38, "z": 33, "indoor": true, "note": "SamHouse (8,12). East of the living room sofa, at the opening to the corridor."},
+    "kent_entry_niche": {"x": -31, "y": 38, "z": 42, "indoor": true, "note": "SamHouse (2,21). East of the entrance alcove table."},
+    "kent_kitchen_passage": {"x": -25, "y": 39, "z": 22, "indoor": true, "note": "SamHouse (8,5). Kitchen passage beside the east doorway."},
+    "kent_saloon_front": {"x": 21, "y": 36, "z": 18, "indoor": true, "note": "Saloon (3,23). Left end of the front table area."},
+    "alex_saloon_sports": {"x": 47, "y": 36, "z": 0, "indoor": true, "note": "Sunday Saloon (32,7), one row forward and three places west of Kent."},
+    "shane_saloon_sports": {"x": 48, "y": 36, "z": 1, "indoor": true, "note": "Sunday Saloon (33,8), west of Gus."},
+    "kent_saloon_sports": {"x": 50, "y": 36, "z": 1, "indoor": true, "note": "Saloon (35,8). Between Gus and George in the sports room."},
+    "kent_seedshop_shrine": {"x": 53, "y": 36, "z": -18, "indoor": true, "note": "SeedShop (36,20). In front of the left shrine bench."},
+    "kent_seedshop_counter": {"x": 20, "y": 36, "z": -21, "indoor": true, "note": "SeedShop (5,19). By the shop counter."},
+    "kent_vendor_bedside": {"x": -15, "y": 39, "z": 19, "indoor": true, "note": "Standing beside the west half of the double bed. Merchant schedule starts at home, facing north."},
+    "kent_bed": {"x": -14, "y": 39, "z": 19, "indoor": true, "note": "SamHouse (21,5). Kent uses the west half of the double bed.", "furniture": "bed", "approach_offset": [0.875, 0, 0.625], "approach_yaw_offset": 90},
+    "jodi_vincent_bedside": {
+      "x": -19,
+      "y": 39,
+      "z": 38,
+      "indoor": true,
+      "note": "SamHouse (10,22)."
+    },
+    "jodi_vincent_room_east": {
+      "x": -17,
+      "y": 39,
+      "z": 38,
+      "indoor": true,
+      "note": "SamHouse (12,22)."
+    },
+    "jodi_green_rain_lounge": {
+      "x": -29,
+      "y": 38,
+      "z": 35,
+      "indoor": true,
+      "note": "SamHouse (3,14)."
+    },
+    "jodi_living_hall": {
+      "x": -26,
+      "y": 38,
+      "z": 34,
+      "indoor": true,
+      "note": "SamHouse (8,13)."
+    },
+    "jodi_entry_table": {
+      "x": -31,
+      "y": 38,
+      "z": 38,
+      "indoor": true,
+      "note": "SamHouse (2,17)."
+    },
+    "jodi_kitchen_west": {
+      "x": -31,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (3,5)."
+    },
+    "jodi_kitchen_table": {
+      "x": -28,
+      "y": 39,
+      "z": 24,
+      "indoor": true,
+      "note": "SamHouse (5,7)."
+    },
+    "jodi_yoba_shrine": {
+      "x": 55,
+      "y": 36,
+      "z": -18,
+      "indoor": true,
+      "note": "SeedShop (38,20)."
+    },
+    "jodi_sunday_shop": {
+      "x": 17,
+      "y": 36,
+      "z": -20,
+      "indoor": true,
+      "note": "SeedShop (2,20)."
+    },
+    "jodi_joja_south": {
+      "x": 109,
+      "y": 45,
+      "z": -25,
+      "indoor": true,
+      "note": "JojaMart (14,21)."
+    },
+    "jodi_joja_west_aisle": {
+      "x": 104,
+      "y": 45,
+      "z": -31,
+      "indoor": true,
+      "note": "JojaMart (9,14)."
+    },
+    "jodi_joja_produce": {
+      "x": 100,
+      "y": 45,
+      "z": -38,
+      "indoor": true,
+      "note": "JojaMart (5,7)."
+    },
+    "jodi_joja_freezer": {
+      "x": 115,
+      "y": 45,
+      "z": -41,
+      "indoor": true,
+      "note": "JojaMart (20,5)."
+    },
+    "jodi_joja_east_aisle": {
+      "x": 122,
+      "y": 45,
+      "z": -32,
+      "indoor": true,
+      "note": "JojaMart (27,13)."
+    },
+    "jodi_joja_checkout": {
+      "x": 106,
+      "y": 45,
+      "z": -21,
+      "indoor": true,
+      "note": "JojaMart (11,25)."
+    },
+    "jodi_clinic_beside_vincent": {
+      "x": 11,
+      "y": 43,
+      "z": -15,
+      "indoor": true,
+      "note": "Hospital (13,14)."
+    },
+    "jodi_clinic_wait": {
+      "x": 10,
+      "y": 43,
+      "z": -15,
+      "indoor": true,
+      "note": "Hospital (12,14)."
+    },
+    "jodi_clinic_consult": {
+      "x": 0,
+      "y": 43,
+      "z": -23,
+      "indoor": true,
+      "note": "Hospital (2,7)."
+    },
+    "jodi_wash_dishes": {
+      "x": -27,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (6,5). Face the existing sink from the south.",
+      "activity_target": {
+        "x": -27,
+        "y": 39,
+        "z": 20,
+        "surface_y": 0.75,
+        "block": "stardewcraft:sink_4"
+      }
+    },
+    "jodi_home_kitchen": {
+      "x": -29,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (4,5), Jodi's default tile facing the counter."
+    },
+    "jodi_counter_w": {
+      "x": -28,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (5,5). Counter west of the sink."
+    },
+    "jodi_counter_e": {
+      "x": -26,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (7,5). East kitchen counter."
+    },
+    "jodi_counter_far": {
+      "x": -29,
+      "y": 39,
+      "z": 21,
+      "indoor": true,
+      "note": "SamHouse (4,5). West kitchen counter."
+    },
+    "restored_center_entry": {
+      "x": 16, "y": 1, "z": 37, "relative_to": "community_center", "indoor": true
+    },
+    "restored_center_exit": {
+      "x": 17, "y": 1, "z": 37, "relative_to": "community_center", "indoor": true
+    },
+    "jodi_center_sofa": {
+      "x": 4, "y": 3, "z": 45, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (24,8). Repaired lounge sofa next to the bookcase and hearth.",
+      "furniture": "chair", "seat_span": [0, 0, 1], "approach_offset": [0.25, 0, -1.9]
+    },
+    "jodi_living_chair": {
+      "x": -30,
+      "y": 38,
+      "z": 33,
+      "indoor": true,
+      "note": "SamHouse (4,12). Centre of the south-facing living-room sofa.",
+      "furniture": "chair",
+      "seat_span": [1, 0, 0],
+      "approach_offset": [0, 0, -1]
+    },
+    "jodi_bed": {
+      "x": -14,
+      "y": 39,
+      "z": 19,
+      "indoor": true,
+      "note": "SamHouse (22,5). Jodi and Kent bedroom bed.",
+      "furniture": "bed",
+      "second_bed_lane": true,
+      "origin_offset": [0, 0, 0.25],
+      "approach_offset": [0, 0, -1.25],
+      "approach_yaw_offset": 180
+    },
+    "jodi_exercise_wait": {
+      "x": 41,
+      "y": 36,
+      "z": -19,
+      "indoor": true,
+      "note": "SeedShop (22,17). Tuesday exercise class."
+    },
+    "jodi_exercise_mat": {
+      "x": 40,
+      "y": 36,
+      "z": -19,
+      "indoor": true,
+      "note": "SeedShop (21,17). West of the waiting spot, beside the other participants."
+    },
+    "jodi_exercise_chat": {
+      "x": 43,
+      "y": 36,
+      "z": -22,
+      "indoor": true,
+      "note": "SeedShop (24,14). After the exercise class."
     },
     "jodi_samhouse_kitchen": {
       "x": -28,
@@ -1683,15 +2265,27 @@
       "note": "Jodi SeedShop 采购（朝北）"
     },
     "jodi_town_walk": {
-      "x": 67,
+      "x": -6,
       "y": 64,
-      "z": 45,
-      "note": "Jodi 镇上散步（朝东）",
+      "z": 12,
+      "note": "Town (22,72). West edge of the paved square, southwest of the red brick ring.",
       "indoor": false
     },
     "_comment_leah": {
       "note": "=== Leah 专属停留点 ==="
     },
+    "leah_shop_shelf": {"x": 29, "y": 36, "z": -19, "indoor": true, "note": "SeedShop (11,23). North-facing aisle along the southern grocery shelf.", "square_area": {"min": [28, 36, -19], "max": [30, 36, -19]}},
+    "leah_river_walk": {"x": 94, "y": 64, "z": 10, "indoor": false, "note": "Town (86,66). Walk north and south along the east bank, west of the fenced trees; face the river on each pause.", "square_area": {"min": [94, 64, 8], "max": [94, 64, 12]}},
+    "leah_south_river": {"x": -120, "y": 64, "z": 76, "indoor": false, "note": "Forest (68,50). North lip of the river, facing the water to the south."},
+    "leah_pond_pier": {"x": -152, "y": 64, "z": 39, "indoor": false, "note": "Forest (33,25). West side of the last plank on the pond pier, facing south."},
+    "leah_pond_west": {"x": -165, "y": 64, "z": 49, "indoor": false, "note": "Forest (21,29). Western dirt shore, facing the pond to the east."},
+    "leah_beach_shore": {"x": 66, "y": 60, "z": 127, "indoor": false, "note": "Beach (38,24). Open sand at the water south of the campfire, before the tidal creek crossing."},
+    "leah_tidal_pool": {"x": 118, "y": 60, "z": 110, "indoor": false, "note": "Beach (72,18). Inside the cobbled tidal pools east of the repaired log bridge."},
+    "leah_cottage_shelf": {"x": -83, "y": 38, "z": 47, "indoor": true, "note": "LeahHouse (8,5). North-facing position to the left of the bookcase."},
+    "leah_cottage_table": {"x": -76, "y": 38, "z": 51, "indoor": true, "note": "LeahHouse (13,10). Look south into the cottage dining area from the north side."},
+    "leah_cottage_books": {"x": -82, "y": 38, "z": 47, "indoor": true, "note": "LeahHouse (9,5). Face the bookcase between the easel and the logs."},
+    "leah_saloon_round_table": {"x": 16, "y": 36, "z": 14, "indoor": true, "note": "Saloon (2,20). Stand west of the southwest round table facing east; leave the northern and southern seats free."},
+    "leah_cottage_sculpt": {"x": -84.77, "y": 38, "z": 50.64, "indoor": true, "note": "LeahHouse (3,7), facing west at the wood sculpture."},
     "leah_house_easel": {
       "x": -85,
       "y": 38,
@@ -1707,11 +2301,10 @@
       "note": "Leah 厨房（朝西）"
     },
     "leah_house_sleep": {
-      "x": -88,
-      "y": 38,
-      "z": 46,
-      "indoor": true,
-      "note": "Leah 睡觉位（朝西）"
+      "x": -89, "y": 38, "z": 47, "indoor": true,
+      "furniture": "bed", "origin_offset": [0, 0, 0],
+      "approach_offset": [-1, 0, 0], "approach_yaw_offset": 90,
+      "note": "LeahHouse (2,4). Approach the single bed from the east aisle, facing west. The pillow is north."
     },
     "leah_forest_forage": {
       "x": -112,
@@ -1746,9 +2339,9 @@
     },
     "linus_schedule_01": {
       "x": 45,
-      "y": 92,
-      "z": -160,
-      "note": "Linus 原版 Mountain (25,5)",
+      "y": 88,
+      "z": -155,
+      "note": "Linus 原版 Mountain (25,5)，帐篷西侧，站在浆果丛西边面朝灌木",
       "indoor": false
     },
     "linus_schedule_02": {
@@ -1790,15 +2383,17 @@
       "x": 70,
       "y": 81,
       "z": -107,
-      "note": "Linus 原版 Mountain (44,27)",
-      "indoor": false
+      "note": "Linus 原版 Mountain (44,27)，湖西平地，3×3",
+      "indoor": false,
+      "square_area": {"min": [69, 81, -108], "max": [71, 81, -106]}
     },
     "linus_schedule_08": {
       "x": 79,
       "y": 81,
       "z": -102,
-      "note": "Linus 原版 Mountain (48,35)",
-      "indoor": false
+      "note": "Linus 原版 Mountain (48,35)，湖岸干地，3×3",
+      "indoor": false,
+      "square_area": {"min": [78, 81, -103], "max": [80, 81, -101]}
     },
     "linus_schedule_09": {
       "x": 75,
@@ -1838,16 +2433,22 @@
     "linus_schedule_14": {
       "x": 53,
       "y": 89,
-      "z": -153,
-      "note": "Linus 原版 Tent (4,4) / bed",
-      "indoor": false
+      "z": -151,
+      "note": "Linus 原版 Tent (4,4)，绿毯睡垫，脚在南端，从西侧入卧。",
+      "indoor": false,
+      "furniture": "bed",
+      "mat_block": "minecraft:green_carpet",
+      "seat_yaw": 0,
+      "origin_offset": [0, 0, 0.48],
+      "approach_offset": [1, -0.0625, 0]
     },
     "linus_schedule_15": {
-      "x": -6,
+      "x": 0,
       "y": 85,
-      "z": -173,
-      "note": "Linus 原版 Railroad (20,57)",
-      "indoor": false
+      "z": -171,
+      "note": "Linus 原版 Railroad (20,57)，浴场外东侧平地，5×5",
+      "indoor": false,
+      "square_area": {"min": [-2, 85, -173], "max": [2, 85, -169]}
     },
     "linus_schedule_16": {
       "x": -19,
@@ -1873,20 +2474,86 @@
     "_comment_marnie": {
       "note": "=== Marnie 专属停留点 ==="
     },
+    "marnie_ranch_dresser": {
+      "x": -83,
+      "y": 34,
+      "z": 9,
+      "indoor": true,
+      "note": "AnimalShop (17,5)."
+    },
+    "marnie_ranch_green_rain": {
+      "x": -76,
+      "y": 34,
+      "z": 20,
+      "indoor": true,
+      "note": "AnimalShop (22,14)."
+    },
+    "marnie_ranch_bedroom_turn": {
+      "x": -83,
+      "y": 34,
+      "z": 12,
+      "indoor": true,
+      "note": "AnimalShop (17,8)."
+    },
+    "marnie_class_wait": {
+      "x": 42,
+      "y": 36,
+      "z": -20,
+      "indoor": true,
+      "note": "SeedShop (23,16)."
+    },
+    "marnie_class_rope": {
+      "x": 45,
+      "y": 36,
+      "z": -19,
+      "indoor": true,
+      "note": "SeedShop (28,17).",
+      "arrival": "exact_work"
+    },
+    "marnie_class_chat": {
+      "x": 44,
+      "y": 36,
+      "z": -21,
+      "indoor": true,
+      "note": "SeedShop (25,15)."
+    },
+    "marnie_grocery_shelf": {
+      "x": 29,
+      "y": 36,
+      "z": -19,
+      "indoor": true,
+      "note": "SeedShop (11,20)."
+    },
+    "marnie_saloon_friday": {
+      "x": 26,
+      "y": 36,
+      "z": 18,
+      "indoor": true,
+      "note": "Saloon (8,22).",
+      "arrival": "exact_work"
+    },
+    "marnie_saloon_saturday": {
+      "x": 27,
+      "y": 36,
+      "z": 18,
+      "indoor": true,
+      "note": "Saloon (9,22).",
+      "arrival": "exact_work"
+    },
     "marnie_animalshop_counter": {
-      "arrival": "exact_work",
       "x": -87,
       "y": 34,
       "z": 21,
       "indoor": true,
-      "note": "Marnie 牧场柜台/工作位（朝西）"
+      "note": "AnimalShop (12,14).",
+      "arrival": "exact_work"
     },
     "marnie_animalshop_kitchen": {
-      "x": -72,
+      "x": -73,
       "y": 34,
       "z": 20,
       "indoor": true,
-      "note": "Marnie 牧场厨房（朝东）"
+      "note": "AnimalShop (24,15)."
     },
     "marnie_animalshop_living": {
       "x": -97,
@@ -1896,11 +2563,23 @@
       "note": "Marnie 牧场客厅（朝西）"
     },
     "marnie_animalshop_sleep": {
-      "x": -87,
+      "x": -88,
       "y": 34,
-      "z": 9,
+      "z": 10,
       "indoor": true,
-      "note": "Marnie 牧场卧室/睡觉位（朝西）"
+      "note": "AnimalShop (12,5).",
+      "furniture": "bed",
+      "origin_offset": [
+        0,
+        0,
+        0.25
+      ],
+      "approach_offset": [
+        -0.9,
+        0,
+        -0.6
+      ],
+      "approach_yaw_offset": -90
     },
     "marnie_saloon_seat": {
       "x": 36,
@@ -1937,10 +2616,26 @@
       "indoor": true,
       "note": "Marnie 木匠店拜访（朝西）"
     },
+    "_comment_pam_upgraded": {"note": "=== Upgraded Pam and Penny house ==="},
+    "trailer_outdoor_door_upgraded": {"x": 72, "y": 64, "z": 10, "indoor": false, "note": "Level street approach to the green doors."},
+    "trailer_indoor_entry_upgraded": {"x": 77.98, "y": 23, "z": 2.5, "note": "Upgraded house. Town entrance to lower foyer.", "indoor": true},
+    "trailer_indoor_exit_upgraded": {"x": 77.98, "y": 23, "z": 3.15, "note": "Upgraded house. Inside approach to the town door.", "indoor": true},
+    "pam_trailer_couch_upgraded": {"x": 81, "y": 28, "z": -18, "indoor": true, "furniture": "chair", "origin_offset": [-0.15625, 0.5625, 0], "approach_offset": [0, -0.5625, -0.875], "note": "v1.4.3 authored interior, pam trailer couch."},
+    "pam_trailer_sleep_upgraded": {"x": 81, "y": 28, "z": -18, "indoor": true, "furniture": "chair", "origin_offset": [-0.15625, 0.5625, 0], "approach_offset": [0, -0.5625, -0.875], "note": "v1.4.3 authored interior, pam trailer sleep."},
+    "pam_trailer_kitchen_upgraded": {"x": 77, "y": 28, "z": -15.34, "note": "v1.4.3 authored interior, pam trailer kitchen.", "indoor": true},
+    "penny_trailer_sleep_upgraded": {"x": 69, "y": 26, "z": -14, "indoor": true, "furniture": "bed", "note": "v1.4.3 authored interior, penny trailer sleep."},
+    "penny_trailer_kitchen_upgraded": {"x": 77, "y": 28, "z": -15.34, "note": "v1.4.3 authored interior, penny trailer kitchen.", "indoor": true, "activity_target": {"x": 77, "y": 28, "z": -17, "surface_y": 0.75, "block": "stardewcraft:sink_4", "splash_period_ticks": 24}},
+    "penny_trailer_reading_upgraded": {"x": 70, "y": 26, "z": -20, "note": "v1.4.3 authored interior, penny trailer reading.", "indoor": true},
+    "penny_trailer_bedroom_passage_upgraded": {"x": 69, "y": 26, "z": -11, "indoor": true, "note": "v1.4.3 authored interior, penny trailer bedroom passage."},
+    "penny_trailer_kitchen_passage_upgraded": {"x": 78, "y": 28, "z": -14, "indoor": true, "note": "v1.4.3 authored interior, penny trailer kitchen passage."},
+    "penny_trailer_sofa_upgraded": {"x": 80, "y": 28, "z": -18, "indoor": true, "furniture": "chair", "origin_offset": [0, 0.5625, 0], "approach_offset": [0, -0.5625, -0.875], "note": "v1.4.3 authored interior, penny trailer sofa."},
+    "penny_trailer_bedside_upgraded": {"x": 68, "y": 26, "z": -14, "indoor": true, "note": "v1.4.3 authored interior, penny trailer bedside."},
+    "penny_trailer_school_passage_upgraded": {"x": 70, "y": 26, "z": -11, "indoor": true, "note": "v1.4.3 authored interior, penny trailer school passage."},
     "_comment_trailer": {
       "note": "=== Trailer (Pam's Home) 建筑点 ==="
     },
     "trailer_outdoor_door": {
+      "pam_house_point": "trailer_outdoor_door_upgraded",
       "x": 72,
       "y": 64,
       "z": 9,
@@ -1948,6 +2643,7 @@
       "indoor": false
     },
     "trailer_indoor_entry": {
+      "pam_house_point": "trailer_indoor_entry_upgraded",
       "x": 72,
       "y": 35,
       "z": 4,
@@ -1955,6 +2651,7 @@
       "indoor": true
     },
     "trailer_indoor_exit": {
+      "pam_house_point": "trailer_indoor_exit_upgraded",
       "x": 71,
       "y": 35,
       "z": 5,
@@ -1964,12 +2661,51 @@
     "_comment_maru": {
       "note": "=== Maru 专属停留点 ==="
     },
+    "maru_lake_south_bridge": {
+      "x": 86, "y": 81, "z": -108, "indoor": false,
+      "note": "Mountain (55,31). On the north tip of the southern peninsula, one cell west of the bridge foot."
+    },
+    "maru_outdoor_telescope": {
+      "x": 20, "y": 81, "z": -123, "indoor": false,
+      "note": "Mountain (8,23). East side of the existing telescope on the stone terrace."
+    },
+    "maru_center_crafts_table": {
+      "x": 19, "y": 1, "z": 56, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (15,27). Open floor south of the crafts table, facing north beside its chair."
+    },
+    "maru_square_bench": {
+      "x": 25, "y": 64, "z": 23, "indoor": false, "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0], "approach_offset": [0, -0.5625, -0.875],
+      "note": "Town (43,77). West seat, one cell west of Penny on the same south-facing park bench."
+    },
+    "maru_center_bench_path": {
+      "x": 81, "y": 66, "z": -56, "indoor": false,
+      "note": "Town (64,16). On the path southeast of Penny's summer seat, facing west."
+    },
+    "maru_bedroom_stool_side": {
+      "x": 29, "y": 58, "z": -124, "indoor": true,
+      "note": "ScienceHouse (7,6). Southwest of Penny's stool on summer Sundays, facing east."
+    },
+    "maru_bedroom_north": {
+      "x": 28, "y": 58, "z": -126, "indoor": true, "note": "ScienceHouse (6,4), north bedroom wall."
+    },
+    "maru_shop_table": {
+      "x": 26, "y": 51, "z": -118, "indoor": true, "note": "ScienceHouse (2,21), downstairs table."
+    },
+    "maru_bedroom_repair": {
+      "x": 27.5, "y": 58, "z": -123.21, "indoor": true, "arrival": "exact_work",
+      "activity_target": {"x": 28, "y": 58, "z": -124, "block": "stardewcraft:maru_device", "surface_y": 0.4375},
+      "note": "ScienceHouse (5,6), facing east beside the device."
+    },
+    "maru_bedside_evening": {
+      "x": 24, "y": 58, "z": -124, "indoor": true, "note": "ScienceHouse (2,6), south of the bed."
+    },
     "maru_sciencehouse_tinker": {
       "x": 42,
       "y": 51,
       "z": -121,
       "indoor": true,
-      "note": "Maru ScienceHouse 修理/发明工作台（朝西）"
+      "note": "ScienceHouse (19,18), downstairs laboratory counter."
     },
     "maru_sciencehouse_telescope": {
       "x": 32,
@@ -1979,11 +2715,21 @@
       "note": "Maru ScienceHouse 望远镜（朝北）"
     },
     "maru_sciencehouse_sleep": {
-      "x": 25,
-      "y": 58,
-      "z": -125,
-      "indoor": true,
-      "note": "Maru ScienceHouse 卧室/睡觉位（朝西）"
+      "x": 24, "y": 58, "z": -125, "indoor": true, "furniture": "bed",
+      "origin_offset": [0, 0, 0], "approach_offset": [-1, 0, 0], "approach_yaw_offset": 90,
+      "note": "ScienceHouse (2,4). Enter from the east aisle facing west. The single bed's pillow is to the north."
+    },
+    "maru_clinic_lobby": {
+      "x": 7, "y": 43, "z": -13, "indoor": true,
+      "note": "Hospital (8,17). Public side of the counter, facing the waiting room."
+    },
+    "maru_dining_table": {
+      "x": 53, "y": 58, "z": -117, "indoor": true,
+      "note": "ScienceHouse (26,13). West side of the upstairs dining table, facing east."
+    },
+    "maru_bedroom_dresser": {
+      "x": 31, "y": 58, "z": -124, "indoor": true,
+      "note": "ScienceHouse (9,6). Southeast of the work stool, facing the bedroom dresser."
     },
     "maru_clinic_work": {
       "arrival": "exact_work",
@@ -2011,13 +2757,18 @@
       "note": "=== Pam 专属停留点 ==="
     },
     "pam_trailer_couch": {
+      "pam_house_point": "pam_trailer_couch_upgraded",
       "x": 75,
       "y": 35,
-      "z": 0,
-      "note": "Pam 日程点 1：拖车沙发/睡觉位（原版朝南）",
-      "indoor": true
+      "z": -1,
+      "indoor": true,
+      "furniture": "chair",
+      "origin_offset": [-0.15625, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Trailer (15,4). East center seat, offset to clear Penny's arm when both sit."
     },
     "pam_trailer_kitchen": {
+      "pam_house_point": "pam_trailer_kitchen_upgraded",
       "x": 76,
       "y": 35,
       "z": 3,
@@ -2025,11 +2776,15 @@
       "indoor": true
     },
     "pam_trailer_sleep": {
+      "pam_house_point": "pam_trailer_sleep_upgraded",
       "x": 75,
       "y": 35,
-      "z": 0,
-      "note": "Pam 日程点 1：拖车睡觉位（与沙发共用原版格，朝南）",
-      "indoor": true
+      "z": -1,
+      "indoor": true,
+      "furniture": "chair",
+      "origin_offset": [-0.15625, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Trailer (15,4). Pam sleeps sitting in the same east center seat."
     },
     "pam_beach_squidfest": {
       "x": 44,
@@ -2053,11 +2808,14 @@
       "note": "Pam 日程点 4：酒吧常驻座位（原版朝东）"
     },
     "pam_hospital_waiting": {
-      "x": 4,
+      "x": 3,
       "y": 43,
       "z": -13,
       "indoor": true,
-      "note": "Pam 日程点 5：春 25 日诊所候诊位（原版朝南）"
+      "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Hospital (4,17). Occupy the existing south-facing stool by reception."
     },
     "pam_hospital_exam": {
       "x": 2,
@@ -2080,11 +2838,18 @@
       "note": "Pam 日程点 8：Joja 超市停留点（原版朝东）",
       "indoor": true
     },
-    "pam_seedshop_replacement": {
+    "jodi_joja_replacement": {
       "x": 17,
       "y": 36,
       "z": -15,
-      "note": "Pam 日程点 9：Joja 关闭后的皮埃尔商店替代点（原版朝西）",
+      "note": "SeedShop (2,22). Jodi's Joja replacement, facing west.",
+      "indoor": true
+    },
+    "pam_seedshop_replacement": {
+      "x": 19,
+      "y": 36,
+      "z": -13,
+      "note": "SeedShop (2,24), facing west across the produce aisle. Offset east of the existing basket for clearance.",
       "indoor": true
     },
     "pam_town_walk": {
@@ -2098,32 +2863,64 @@
       "note": "=== Penny 专属停留点 ==="
     },
     "penny_trailer_sleep": {
-      "x": 61,
+      "pam_house_point": "penny_trailer_sleep_upgraded",
+      "x": 62,
       "y": 35,
-      "z": 4,
-      "note": "Penny 拖车睡觉位（朝北）- 暂按你提供的临时点",
-      "indoor": true
+      "z": 3,
+      "indoor": true,
+      "furniture": "bed",
+      "note": "Trailer (4,9). North-facing bed, reached from its west side."
     },
     "penny_trailer_kitchen": {
-      "x": 76,
+      "pam_house_point": "penny_trailer_kitchen_upgraded",
+      "x": 72,
       "y": 35,
-      "z": 1,
-      "note": "Penny 拖车厨房（朝北）- 暂按你提供的临时点",
-      "indoor": true
+      "z": 2.66,
+      "note": "Trailer (12,6). Face the south edge of the existing basin.",
+      "indoor": true,
+      "activity_target": {"x": 72, "y": 35, "z": 1, "surface_y": 0.75, "block": "stardewcraft:sink_4", "splash_period_ticks": 24}
     },
     "penny_trailer_reading": {
+      "pam_house_point": "penny_trailer_reading_upgraded",
       "x": 65,
       "y": 35,
       "z": -2,
-      "note": "Penny 拖车阅读位（朝北）- 暂按你提供的临时点",
+      "note": "Trailer (4,4). Read at the west end of the bedroom bookcase.",
       "indoor": true
+    },
+    "penny_trailer_bedroom_passage": { "pam_house_point": "penny_trailer_bedroom_passage_upgraded","x": 65, "y": 35, "z": -1, "indoor": true, "note": "Trailer (5,5). Open bedroom floor."},
+    "penny_trailer_kitchen_passage": { "pam_house_point": "penny_trailer_kitchen_passage_upgraded","x": 69, "y": 35, "z": 3, "indoor": true, "note": "Trailer (9,7). Walkway beside the entrance to the kitchen."},
+    "penny_trailer_sofa": {
+      "pam_house_point": "penny_trailer_sofa_upgraded",
+      "x": 74,
+      "y": 35,
+      "z": -1,
+      "indoor": true,
+      "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Trailer (14,4). West center seat of the south-facing sofa, beside Pam's own stop."
+    },
+    "penny_museum_rain_wait": {"x": 121, "y": 64, "z": 43, "indoor": false, "note": "Town (104,89). West edge of the museum forecourt."},
+    "penny_museum_rain_browse": {"x": 126, "y": 38, "z": 37, "indoor": true, "note": "ArchaeologyHouse (20,5). Face the north shelf from the clear aisle."},
+    "penny_saloon_green_rain": {
+      "x": 17,
+      "y": 36,
+      "z": 16,
+      "indoor": true,
+      "note": "Saloon (5,21). Small clear area by the southwest tables.",
+      "square_area": {"min": [17, 36, 16], "max": [18, 36, 18]}
     },
     "penny_museum_tutor": {
       "x": 127,
       "y": 38,
       "z": 38,
       "indoor": true,
-      "note": "Penny 博物馆授课位（朝西）"
+      "furniture": "chair",
+      "origin_offset": [0, 0.375, 0],
+      "approach_offset": [0, -0.375, 1.0625],
+      "approach_yaw_offset": 180,
+      "note": "ArchaeologyHouse (17,9). Teacher’s stool at the north end of the table."
     },
     "penny_town_walk": {
       "x": 70,
@@ -2133,12 +2930,80 @@
       "indoor": false
     },
     "penny_town_bench": {
-      "x": 28,
+      "x": 26,
       "y": 64,
-      "z": 22,
-      "note": "Penny 镇上长椅",
-      "indoor": false
+      "z": 23,
+      "indoor": false,
+      "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Town (44,77). Middle of the south-facing park bench in the square."
     },
+    "penny_town_lawn_read": {"x": 11, "y": 64, "z": 40, "indoor": false, "note": "Town (35,89). Clear lawn east of the children's stops."},
+    "penny_town_north_river": {"x": 101, "y": 64, "z": -69, "indoor": false, "note": "Town (96,18). East bank beside the pedestrian bridge, facing the stream."},
+    "penny_town_center_bench": {
+      "x": 80,
+      "y": 66,
+      "z": -57,
+      "indoor": false,
+      "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "Town (63,15). Existing garden bench beside the Community Center path."
+    },
+    "penny_robin_stool": {
+      "x": 30,
+      "y": 58,
+      "z": -125,
+      "indoor": true,
+      "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0],
+      "approach_offset": [0, -0.5625, -0.875],
+      "note": "ScienceHouse (8,5). Low stool in Maru's room beside the upstairs work area."
+    },
+    "penny_town_lawn_weekend": {"x": 9, "y": 64, "z": 39, "indoor": false, "note": "Town (32,89). Northwest edge of the tree lawn."},
+    "penny_town_playground_weekend": {"x": -24, "y": 66, "z": -66, "indoor": false, "note": "Town (12,13). Grass beside the games at the west side of the playground."},
+    "penny_town_lane_weekend": {"x": 5, "y": 64, "z": 42, "indoor": false, "note": "Town (29,91). East edge of the Willow Lane paving."},
+    "penny_trailer_bedside": { "pam_house_point": "penny_trailer_bedside_upgraded","x": 60, "y": 35, "z": 2, "indoor": true, "note": "Trailer (1,8). West side of Penny's bed."},
+    "penny_center_reading": {
+      "x": 7, "y": 3, "z": 44, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (23,17). Open floor beside the lounge shelves."
+    },
+    "penny_center_bulletin": {
+      "x": 9, "y": 3, "z": 28, "relative_to": "community_center", "indoor": true,
+      "note": "CommunityCenter (46,13). Hall in front of the bulletin board."
+    },
+    "penny_clinic_waiting": {
+      "x": 12, "y": 43, "z": -14, "indoor": true, "furniture": "chair",
+      "origin_offset": [0, 0.5625, 0], "approach_offset": [0, -0.5625, -0.875],
+      "note": "Hospital (4,17). Birch waiting chair facing the reception aisle."
+    },
+    "penny_clinic_consult": {
+      "x": 2, "y": 43, "z": -22, "indoor": true,
+      "note": "Hospital (4,6). Examination room standing point."
+    },
+    "penny_town_clinic_bridge_seat": {
+      "x": 81, "y": 64, "z": -18, "indoor": false, "furniture": "ledge",
+      "ledge_block": "minecraft:stone_brick_slab", "seat_yaw": 0,
+      "origin_offset": [0, 0, -0.15], "approach_offset": [0, -1, -0.875],
+      "note": "Town (75,52). North rail of the central crossing, facing its deck."
+    },
+    "penny_town_bridge_seat": {
+      "x": 84,
+      "y": 64,
+      "z": 47,
+      "indoor": false,
+      "furniture": "ledge",
+      "ledge_block": "minecraft:stone_brick_slab",
+      "seat_yaw": 0,
+      "origin_offset": [0, 0, -0.15],
+      "approach_offset": [0, -1, -0.875],
+      "note": "Town (78,93). North stone rail of the east river crossing, facing the walkable deck."
+    },
+    "penny_trailer_school_passage": { "pam_house_point": "penny_trailer_school_passage_upgraded","x": 66, "y": 35, "z": 0, "indoor": true, "note": "Trailer (6,5). Bedroom passage between the shelf and kitchen."},
+    "penny_school_riverbank": {"x": 95, "y": 64, "z": 55, "indoor": false, "note": "Town (88,100). Downstream side of the children’s stops."},
+    "penny_willow_lane_farewell": {"x": -23, "y": 64, "z": 42, "indoor": false, "note": "Town (17,90). Penny faces west toward Vincent’s home pavement."},
+    "penny_pasture_farewell": {"x": -85, "y": 64, "z": 26, "indoor": false, "note": "Forest (92,20). Outside the ranch pasture."},
     "_comment_pierre": {
       "note": "=== Pierre 专属停留点 ==="
     },
@@ -2147,6 +3012,7 @@
       "y": 36,
       "z": -20,
       "indoor": true,
+      "square_area": {"min": [38, 36, -20], "max": [46, 36, -20]},
       "note": "Pierre 绿雨日程：SeedShop (25,18)，朝南"
     },
     "pierre_schedule_02": {
@@ -2186,11 +3052,11 @@
       "note": "Pierre 深夜起居位：SeedShop (20,5)，朝北"
     },
     "pierre_schedule_07": {
-      "x": 41,
-      "y": 37,
-      "z": -41,
-      "indoor": true,
-      "note": "Pierre 睡眠位：SeedShop (24,4)，朝东"
+      "x": 42, "y": 37, "z": -41, "indoor": true,
+      "furniture": "bed", "preserve_bed_side": true,
+      "origin_offset": [0.09375, 0, 0.125],
+      "approach_offset": [1, 0, 0], "approach_yaw_offset": -90,
+      "note": "SeedShop (24,4). West pillow and bedside of the shop double bed."
     },
     "pierre_schedule_08": {
       "x": 28,
@@ -2252,6 +3118,14 @@
       "z": -125,
       "indoor": true,
       "note": "Robin 木匠店睡觉位（朝西）"
+    },
+    "sciencehouse_kitchen_sink": {
+      "x": 56, "y": 58, "z": -121, "indoor": true,
+      "note": "ScienceHouse (29,9)。厨房水池前朝北，与 (27,9) 冰箱、(28,9) 灶台各占一格。"
+    },
+    "robin_bedroom_bookcase": {
+      "x": 43, "y": 58, "z": -124, "indoor": true,
+      "note": "ScienceHouse (16,5)。双人卧室书柜东南侧，朝北。"
     },
     "robin_sciencehouse_living": {
       "x": 55,
@@ -2339,81 +3213,103 @@
       "indoor": false
     },
     "_comment_sebastian": "=== Sebastian's Room / Destinations ===",
+    "sebastian_rain_pier": {
+      "x": 37, "y": 60, "z": 156, "indoor": false,
+      "note": "Beach (12,39). On the western pier facing the water, shared with event 29."
+    },
     "sebastian_room_computer": {
-      "x": 43,
-      "y": 46,
-      "z": -109,
-      "indoor": true,
-      "note": "Sebastian 房间电脑前（朝北）"
+      "x": 42, "y": 46, "z": -109, "indoor": true,
+      "furniture": "chair", "seat_yaw": 180,
+      "origin_offset": [-0.01, 0, -0.12], "approach_offset": [0.93, 0, 0.12],
+      "activity_target": {"x": 42, "y": 47, "z": -110, "block": "stardewcraft:computer", "surface_y": 0.0625},
+      "note": "SebastianRoom (9,4). North-facing keyboard at the oak desk, with access from the east side of the stool."
     },
     "sebastian_room_desk": {
       "x": 39,
       "y": 46,
       "z": -107,
       "indoor": true,
-      "note": "Sebastian 房间书桌（朝北）"
+      "note": "SebastianRoom (6,6)。首年绿雨，站在地下室桌子北侧的空格，面向南。"
+    },
+    "sebastian_clinic_morning": {
+      "x": 43, "y": 46, "z": -106, "indoor": true,
+      "note": "SebastianRoom (10,7), east of the games table."
+    },
+    "sebastian_clinic_wait": {
+      "x": 15, "y": 43, "z": -12, "indoor": true, "furniture": "chair",
+      "origin_offset": [0, 0, 0], "approach_offset": [0, 0, -0.875],
+      "note": "Hospital (15,16). Southern chair against the east wall of reception, facing west."
+    },
+    "sebastian_room_west": {
+      "x": 39, "y": 46, "z": -108, "indoor": true,
+      "note": "SebastianRoom (6,5). Three steps west of the computer and one south, facing west."
     },
     "sebastian_room_bed": {
-      "x": 44,
-      "y": 46,
-      "z": -105,
-      "indoor": true,
-      "note": "Sebastian 房间床（朝北）"
+      "x": 45, "y": 46, "z": -104, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0.125],
+      "approach_offset": [1, 0, 0],
+      "approach_yaw_offset": -90,
+      "note": "SebastianRoom (11,9). Approach from the west aisle, facing east. Pillow at the north end."
+    },
+    "sebastian_railroad_smoke": {
+      "x": 10, "y": 85, "z": -191, "indoor": false,
+      "note": "Railroad (32,47). On dirt east of the station approach and south of the rails, facing east."
+    },
+    "sebastian_railroad_east": {
+      "x": 61, "y": 85, "z": -194, "indoor": false,
+      "note": "Railroad (64,45). South of the east tunnel mouth, facing west."
+    },
+    "sebastian_railroad_west": {
+      "x": -34, "y": 85, "z": -194, "indoor": false,
+      "note": "Railroad (5,45). South of the west tunnel mouth, facing east."
+    },
+    "abigail_shop_counter_east": {
+      "x": 26, "y": 36, "z": -24, "indoor": true,
+      "note": "SeedShop (9,17). Face west toward the east end of the shop counter."
+    },
+    "saloon_arcade_front": {"x": 54, "y": 36, "z": 10, "indoor": true, "arrival": "exact_work", "note": "Saloon (33,18). Face north toward the arcade at (54,36,9)."},
+    "abigail_saloon_sofa": {
+      "x": 58, "y": 36, "z": 9, "indoor": true, "furniture": "chair",
+      "seat_span": [1,0,0], "origin_offset": [0,0,-0.18], "approach_offset": [0.5,0,-0.84],
+      "note": "Saloon (42,17). Center of the south-facing blue sofa north of the pool table."
+    },
+    "sebastian_saloon_pool_rain": {
+      "x": 59.75, "y": 36, "z": 13.6, "indoor": true,
+      "note": "Saloon (43,20). Rain alternative, one tile east and north of the Friday stop."
     },
     "sebastian_saloon_pool": {
-      "x": 55,
-      "y": 36,
-      "z": 15,
-      "indoor": true,
-      "note": "Sebastian 酒吧台球桌（朝北）"
+      "x": 58.75, "y": 36, "z": 14.6, "indoor": true,
+      "note": "Saloon (42,21). Just outside the southeast pocket, watching Sam to the west."
     },
-    "sebastian_town_walk": {
-      "x": 75,
-      "y": 66,
-      "z": -47,
-      "note": "Sebastian 镇上散步（朝北）",
+    "sebastian_town_walk": {"x": -13, "y": 64, "z": 49, "indoor": false, "note": "Town (18,95). South of Sam and his handheld game."},
+    "sebastian_town_smoke": {"x": -32, "y": 64, "z": 46, "indoor": false, "note": "Town (10,94). Two tiles west of Sam; the friends face each other."},
+    "sebastian_samhouse_keyboard": {"x": -11.001, "y": 39, "z": 29.66, "indoor": true, "activity_target": {"x": -12, "y": 39, "z": 30, "block": "stardewcraft:electric_piano", "properties": {"part": "main", "facing": "north"}, "surface_y": 0.9375}, "note": "SamHouse (19,18). The installed piano faces north; the musician stands on its north side facing the keys."},
+    "sebastian_samhouse_hangout": {"x": -13, "y": 39, "z": 29, "indoor": true, "note": "SamHouse (17,14). Open bedroom floor southwest of Sam, one row closer to the piano."},
+    "sebastian_lake_evening": {
+      "x": 88, "y": 81, "z": -103,
+      "note": "Mountain (58,35). East-facing shore at the south end of the island footbridge.",
       "indoor": false
-    },
-    "sebastian_town_smoke": {
-      "x": 88,
-      "y": 81,
-      "z": -101,
-      "note": "Sebastian 镇上抽烟（朝北）",
-      "indoor": false
-    },
-    "sebastian_samhouse_keyboard": {
-      "x": -12,
-      "y": 39,
-      "z": 29,
-      "indoor": true,
-      "note": "Sebastian 在Sam家弹键盘（朝西）"
-    },
-    "sebastian_samhouse_hangout": {
-      "x": -31,
-      "y": 38,
-      "z": 37,
-      "indoor": true,
-      "note": "Sebastian 在Sam家闲逛（朝东）"
     },
     "sebastian_mountain_smoke": {
-      "x": 51,
+      "x": 65,
       "y": 81,
-      "z": -109,
-      "note": "Sebastian 山上抽烟（朝南）",
+      "z": -133,
+      "note": "Mountain (42,13)。山湖西北岸土路，面东吸烟。",
       "indoor": false
     },
     "sebastian_mountain_walk": {
-      "x": 87,
+      "x": 88,
       "y": 81,
-      "z": -111,
-      "note": "Sebastian 山上散步（朝南）",
+      "z": -106,
+      "note": "Mountain (57,33)。湖中岛南桥的南岸，面东临水。",
       "indoor": false
     },
     "sebastian_mountain_cliff": {
-      "x": 88,
+      "x": 94,
       "y": 81,
-      "z": -101,
-      "note": "Sebastian 山上悬崖边（朝北）",
+      "z": -135,
+      "note": "Mountain (64,14)。山湖东北岸土路，朝南看湖。",
       "indoor": false
     },
     "sebastian_sciencehouse_hall": {
@@ -2432,11 +3328,11 @@
       "note": "Shane 房间（Marnie家）"
     },
     "shane_animalshop_sleep": {
-      "x": -68,
-      "y": 34,
-      "z": 8,
-      "indoor": true,
-      "note": "Shane 睡觉位置"
+      "x": -67, "y": 34, "z": 9, "indoor": true,
+      "furniture": "bed",
+      "origin_offset": [0, 0, 0],
+      "approach_offset": [1, 0, 1], "approach_yaw_offset": 90,
+      "note": "预制室内的单人床。枕头在北，保留西侧原有床边通路。"
     },
     "shane_animalshop_outside": {
       "x": -81,
@@ -2474,12 +3370,92 @@
       "note": "Shane 杂货店逛逛"
     },
     "_comment_vincent": "=== Vincent 路线点 ===",
-    "vincent_samhouse_play": {
-      "x": -17,
+    "vincent_breakfast": {
+      "x": -29,
       "y": 39,
-      "z": 39,
+      "z": 25,
       "indoor": true,
-      "note": "Vincent Sam家玩耍"
+      "note": "SamHouse (4,8)."
+    },
+    "vincent_lounge_play": {
+      "x": -30,
+      "y": 38,
+      "z": 36,
+      "indoor": true,
+      "note": "SamHouse (2,15)."
+    },
+    "vincent_lounge_walk": {
+      "x": -28,
+      "y": 38,
+      "z": 35,
+      "indoor": true,
+      "note": "SamHouse (4,14).",
+      "square_area": {
+        "min": [
+          -31,
+          38,
+          34
+        ],
+        "max": [
+          -28,
+          38,
+          37
+        ]
+      }
+    },
+    "vincent_riverbank": {
+      "x": 91,
+      "y": 64,
+      "z": 54,
+      "indoor": false,
+      "note": "Town (83,100)."
+    },
+    "vincent_home_pavement": {
+      "x": -25,
+      "y": 64,
+      "z": 42,
+      "indoor": false,
+      "note": "Town (15,90)."
+    },
+    "vincent_tree_lawn": {
+      "x": 8,
+      "y": 64,
+      "z": 41,
+      "indoor": false,
+      "note": "Town (31,90)."
+    },
+    "vincent_willow_lane_turn": {
+      "x": 3,
+      "y": 64,
+      "z": 42,
+      "indoor": false,
+      "note": "Town (28,91)."
+    },
+    "vincent_town_meadow": {
+      "x": -20,
+      "y": 64,
+      "z": 12,
+      "indoor": false,
+      "note": "Town (12,72).",
+      "square_area": {
+        "min": [
+          -22,
+          64,
+          11
+        ],
+        "max": [
+          -18,
+          64,
+          13
+        ]
+      }
+    },
+    "vincent_samhouse_play": {
+      "x": -18,
+      "y": 39,
+      "z": 38,
+      "indoor": true,
+      "note": "SamHouse (11,22)."
     },
     "vincent_samhouse_kitchen": {
       "x": -29,
@@ -2489,18 +3465,42 @@
       "note": "Vincent Sam家厨房"
     },
     "vincent_samhouse_sleep": {
-      "x": -21,
+      "x": -22,
       "y": 39,
       "z": 38,
       "indoor": true,
-      "note": "Vincent Sam家睡觉"
+      "note": "SamHouse (8,22).",
+      "furniture": "bed",
+      "origin_offset": [
+        0,
+        0,
+        0.25
+      ],
+      "approach_offset": [
+        -0.9,
+        0,
+        -0.6
+      ],
+      "approach_yaw_offset": 90
     },
     "vincent_town_playground": {
-      "x": -18,
+      "x": -17,
       "y": 66,
-      "z": -66,
-      "note": "Vincent 镇上游乐场",
-      "indoor": false
+      "z": -65,
+      "indoor": false,
+      "note": "Town (16,11).",
+      "square_area": {
+        "min": [
+          -20,
+          66,
+          -67
+        ],
+        "max": [
+          -16,
+          66,
+          -65
+        ]
+      }
     },
     "vincent_town_walk": {
       "x": -9,
@@ -2510,18 +3510,26 @@
       "indoor": false
     },
     "vincent_beach_play": {
-      "x": 39,
+      "x": 71,
       "y": 60,
-      "z": 97,
-      "note": "Vincent 海滩玩耍",
-      "indoor": false
+      "z": 126,
+      "indoor": false,
+      "note": "Beach (43,24). Sandy shoreline west of Sam.",
+      "activity_target": {"x":71,"y":59,"z":126,"surface_y":1,"block":"stardewcraft:sand"}
     },
     "vincent_museum_read": {
-      "x": 128,
+      "x": 125,
       "y": 38,
-      "z": 41,
+      "z": 39,
       "indoor": true,
-      "note": "Vincent 博物馆看书"
+      "furniture": "cushion",
+      "seat_yaw": -90,
+      "approach_offset": [
+        -1,
+        0,
+        0
+      ],
+      "note": "ArchaeologyHouse (16,10)，桌边坐垫，朝向对面的同学。"
     },
     "_comment_willy": "=== Willy 路线点 ===",
     "fishshop_outdoor_door": {
@@ -2561,53 +3569,46 @@
       "note": "Willy 鱼店睡觉（暂同柜台）"
     },
     "willy_beach_fishing": {
+      "arrival": "exact_work",
       "x": 71,
       "y": 60,
       "z": 155,
-      "note": "Willy 海滩钓鱼位",
+      "note": "Beach (38,36)，鱼店长栈桥东端钓位",
+      "indoor": false
+    },
+    "willy_beach_desert_fishing": {
+      "arrival": "exact_work",
+      "x": 62,
+      "y": 60,
+      "z": 155,
+      "note": "Beach (29,36)，沙漠节清晨，鱼店长栈桥朝南的钓位。",
       "indoor": false
     },
     "willy_beach_evening": {
-      "x": 48,
+      "arrival": "exact_work",
+      "x": 58,
       "y": 60,
-      "z": 133,
-      "note": "Willy 海滩傍晚位",
+      "z": 155,
+      "note": "Beach (25,36)，鱼店长栈桥西端钓位",
       "indoor": false
     },
+    "willy_forest_fishing": {
+      "arrival": "exact_work",
+      "x": -95, "y": 64, "z": 62, "indoor": false,
+      "note": "Forest (91,40)，莉亚小屋西南、牧场小径尽头的北岸。"
+    },
+    "willy_town_fishing": {
+      "arrival": "exact_work",
+      "x": 52, "y": 64, "z": 53, "indoor": false,
+      "note": "Town (59,100)，小镇南桥东侧北岸，朝南下竿。"
+    },
     "willy_saloon_seat": {
-      "x": 35,
+      "arrival": "exact_work",
+      "x": 29,
       "y": 36,
       "z": 17,
       "indoor": true,
-      "note": "Willy 酒吧座位"
-    },
-    "willy_forest_walk": {
-      "x": -110,
-      "y": 64,
-      "z": 116,
-      "note": "Willy 森林散步",
-      "indoor": false
-    },
-    "trout_derby_willy": {
-      "x": -141,
-      "y": 64,
-      "z": 86,
-      "note": "鳟鱼大赛 Willy 功能交互站位，朝南",
-      "indoor": false
-    },
-    "squid_fest_willy": {
-      "x": 32,
-      "y": 60,
-      "z": 99,
-      "note": "鱿鱼节 Willy 功能交互站位，朝南",
-      "indoor": false
-    },
-    "willy_town_bench": {
-      "x": -2,
-      "y": 66,
-      "z": -53,
-      "note": "Willy 镇上长椅",
-      "indoor": false
+      "note": "Saloon (17,22)，正门东侧圆桌北边，朝南面对桌灯。"
     },
     "_comment_gunther": {
       "note": "=== Gunther 专属停留点 ==="
@@ -2644,6 +3645,22 @@
     "_comment_sandy": {
       "note": "=== Sandy 专属停留点 ==="
     },
+    "emily_sandy_birthday_greeting": {"x": -252, "y": 30, "z": -150, "indoor": true, "note": "SandyHouse (4,5), Emily."},
+    "emily_sandy_birthday_storefront": {"x": -261, "y": 64, "z": -141, "indoor": false, "note": "Desert (1,51), Emily."},
+    "emily_sandy_birthday_lake": {"x": -242, "y": 64, "z": -187, "indoor": false, "note": "Desert (10,18), Emily."},
+    "emily_sandy_birthday_bones": {"x": -255, "y": 64, "z": -171, "indoor": false, "note": "Desert (5,33), Emily."},
+    "emily_sandy_birthday_road": {"x": -222, "y": 64, "z": -169, "indoor": false, "note": "Desert (25,32), Emily."},
+    "emily_sandy_birthday_camel": {"x": -200, "y": 64, "z": -183, "indoor": false, "note": "Desert (35,25), Emily."},
+    "emily_sandy_birthday_evening": {"x": -252, "y": 64, "z": -136, "indoor": false, "note": "Desert (6,55), Emily."},
+    "emily_sandy_birthday_farewell": {"x": -224, "y": 64, "z": -183, "indoor": false, "note": "Desert (28,24), Emily."},
+    "sandy_sandy_birthday_greeting": {"x": -253, "y": 30, "z": -150, "indoor": true, "note": "SandyHouse (3,5), Sandy."},
+    "sandy_sandy_birthday_storefront": {"x": -260, "y": 64, "z": -141, "indoor": false, "note": "Desert (2,51), Sandy."},
+    "sandy_sandy_birthday_lake": {"x": -241, "y": 64, "z": -187, "indoor": false, "note": "Desert (11,18), Sandy."},
+    "sandy_sandy_birthday_bones": {"x": -253, "y": 64, "z": -171, "indoor": false, "note": "Desert (7,33), Sandy."},
+    "sandy_sandy_birthday_road": {"x": -222, "y": 64, "z": -171, "indoor": false, "note": "Desert (25,30), Sandy."},
+    "sandy_sandy_birthday_camel": {"x": -198, "y": 64, "z": -183, "indoor": false, "note": "Desert (37,25), Sandy."},
+    "sandy_sandy_birthday_evening": {"x": -251, "y": 64, "z": -136, "indoor": false, "note": "Desert (7,55), Sandy."},
+    "sandy_sandy_birthday_farewell": {"x": -223, "y": 64, "z": -183, "indoor": false, "note": "Desert (29,24), Sandy."},
     "sandy_oasis_counter": {
       "arrival": "exact_work",
       "x": -254,
@@ -2687,6 +3704,10 @@
       "z": 34,
       "indoor": false
     },
+    "saloon_steps_foot": {
+      "x": 29, "y": 64, "z": 17, "indoor": false,
+      "note": "Street-level approach aligned with both mud-brick steps at the saloon entrance."
+    },
     "saloon_outdoor_door": {
       "x": 29.5,
       "y": 66.5,
@@ -2722,6 +3743,20 @@
       "y": 81.5,
       "z": -114,
       "indoor": false
+    },
+    "town_south_bridge_landing": {
+      "x": 45,
+      "y": 64,
+      "z": 64,
+      "indoor": false,
+      "note": "Town stone bridge, centre of the path at the south end."
+    },
+    "town_south_bridge_approach_north": {
+      "x": 45,
+      "y": 64,
+      "z": 52,
+      "indoor": false,
+      "note": "Town stone bridge, north landing on the way to Willow Lane."
     },
     "samhouse_outdoor_door": {
       "x": -28.5,
@@ -3046,14 +4081,17 @@
       "y": 39,
       "z": 30,
       "indoor": true,
-      "furniture": "wooden_dining_chair"
+      "furniture": "wooden_dining_chair",
+      "approach_offset": [-0.9375, 0, -0.125],
+      "approach_yaw_offset": 90
     },
     "sam_schedule_06": {
       "x": -9,
       "y": 39,
       "z": 26,
       "indoor": true,
-      "furniture": "bed"
+      "furniture": "bed",
+      "preserve_bed_side": true
     },
     "sam_schedule_07": {
       "x": -28,
@@ -3116,10 +4154,9 @@
       "indoor": false
     },
     "sam_schedule_20": {
-      "x": 54,
-      "y": 36,
-      "z": 12,
-      "indoor": true
+      "x": 54.35, "y": 36, "z": 14.6, "indoor": true,
+      "activity_target": {"x": 56, "y": 36, "z": 13, "block": "stardewcraft:pool_table", "properties": {"part": "main", "facing": "south"}, "surface_y": 1.0625},
+      "note": "Saloon (36,21). West of the table. Sam's route animation uses right-facing frames 4, 34 and 38."
     },
     "sam_schedule_21": {
       "x": 55,
@@ -3154,8 +4191,9 @@
     "sam_schedule_27": {
       "x": 2,
       "y": 43,
-      "z": -23,
-      "indoor": true
+      "z": -24,
+      "indoor": true,
+      "note": "Hospital (4,6). Patient stands directly west of Harvey at (5,6)."
     },
     "sam_schedule_28": {
       "x": 112,

@@ -114,7 +114,10 @@ public class WildTreeSaplingBlock extends Block {
 	@SuppressWarnings("null")
 	@Override
 	public boolean canSurvive(@SuppressWarnings("null") BlockState state, @SuppressWarnings("null") LevelReader level, @SuppressWarnings("null") BlockPos pos) {
-		return isValidGround(level.getBlockState(pos.below()));
+		return isValidGround(level.getBlockState(pos.below())) || def == WildTrees.MAHOGANY
+                && level instanceof Level world && world.dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && com.stardew.craft.gingerisland.NorthExcavation.ground(pos)
+                && level.getBlockState(pos.below()).is(com.stardew.craft.block.ModBlocks.SAND.get());
 	}
 
 	// 任意邻居更新（尤其是脚下方块被破坏 / 替换）时，若已不能生存则破坏并掉落。

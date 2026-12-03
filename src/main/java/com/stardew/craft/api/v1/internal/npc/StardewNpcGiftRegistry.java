@@ -2,6 +2,7 @@ package com.stardew.craft.api.v1.internal.npc;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.npc.StardewNpcGifts;
+import com.stardew.craft.item.ModItems;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
@@ -94,6 +95,12 @@ public final class StardewNpcGiftRegistry {
                         "NPC gift confirmation policy {} failed for {}",
                         registered.id(), context.npcId(), exception);
             }
+        }
+        // NPC.tryToReceiveActiveObject answers relationship offers on interaction.
+        var gift = context.gift();
+        if (gift.is(ModItems.BOUQUET.get()) || gift.is(ModItems.WILTED_BOUQUET.get())
+                || gift.is(ModItems.MERMAIDS_PENDANT.get())) {
+            return StardewNpcGifts.Confirmation.GIVE_IMMEDIATELY;
         }
         return StardewNpcGifts.Confirmation.REQUIRE_CONFIRMATION;
     }

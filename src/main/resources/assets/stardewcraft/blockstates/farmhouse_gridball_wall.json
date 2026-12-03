@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "finish=0": {
+      "model": "stardewcraft:block/farmhouse/gridball_paper_a"
+    },
+    "finish=1": {
+      "model": "stardewcraft:block/farmhouse/gridball_paper_b"
+    },
+    "finish=2": {
+      "model": "stardewcraft:block/farmhouse/gridball_rail_a"
+    },
+    "finish=3": {
+      "model": "stardewcraft:block/farmhouse/gridball_rail_b"
+    },
+    "finish=4": {
+      "model": "stardewcraft:block/farmhouse/gridball_panel"
+    },
+    "finish=5": {
+      "model": "stardewcraft:block/farmhouse/gridball_paper_left"
+    },
+    "finish=6": {
+      "model": "stardewcraft:block/farmhouse/gridball_rail_left"
+    },
+    "finish=7": {
+      "model": "stardewcraft:block/farmhouse/gridball_panel_left"
+    },
+    "finish=8": {
+      "model": "stardewcraft:block/farmhouse/gridball_paper_right"
+    },
+    "finish=9": {
+      "model": "stardewcraft:block/farmhouse/gridball_rail_right"
+    },
+    "finish=10": {
+      "model": "stardewcraft:block/farmhouse/gridball_panel_right"
+    }
+  }
+}

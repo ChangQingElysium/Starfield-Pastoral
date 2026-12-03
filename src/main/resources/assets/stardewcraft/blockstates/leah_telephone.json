@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,off_hook=false": {
+      "model": "stardewcraft:block/leah/telephone",
+      "y": 180
+    },
+    "facing=north,off_hook=true": {
+      "model": "stardewcraft:block/leah/telephone_off_hook",
+      "y": 180
+    },
+    "facing=east,off_hook=false": {
+      "model": "stardewcraft:block/leah/telephone",
+      "y": 270
+    },
+    "facing=east,off_hook=true": {
+      "model": "stardewcraft:block/leah/telephone_off_hook",
+      "y": 270
+    },
+    "facing=south,off_hook=false": {
+      "model": "stardewcraft:block/leah/telephone",
+      "y": 0
+    },
+    "facing=south,off_hook=true": {
+      "model": "stardewcraft:block/leah/telephone_off_hook",
+      "y": 0
+    },
+    "facing=west,off_hook=false": {
+      "model": "stardewcraft:block/leah/telephone",
+      "y": 90
+    },
+    "facing=west,off_hook=true": {
+      "model": "stardewcraft:block/leah/telephone_off_hook",
+      "y": 90
+    }
+  }
+}

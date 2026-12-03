@@ -2,7 +2,10 @@ package com.stardew.craft.mining;
 
 import com.stardew.craft.api.v1.world.StardewLocation;
 import com.stardew.craft.api.v1.world.StardewLocations;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.IslandWestShore;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.gingerisland.WalnutDebris;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -14,7 +17,7 @@ import java.util.Set;
 /** Location rewards are separate from the appearance: placing a mussel stone in a mine does not make it an island. */
 public final class IslandStoneRewards {
     private static final ResourceLocation ISLAND_TAG = ResourceLocation.fromNamespaceAndPath("stardewcraft", "ginger_island");
-    private static final Set<String> ISLAND_LOCATIONS = Set.of("islandwest", "islandnorth", "islandsouth",
+    private static final Set<String> ISLAND_LOCATIONS = Set.of("islandwest", "islandnorth", "islandsouth", "islandeast",
             "islandsoutheast", "islandsoutheastcave", "islandfarmcave", "islandsecret", "islandforestlocation",
             "islandhut", "islandwestcave1", "islandfieldoffice", "volcanodungeon", "caldera");
     private static final ResourceLocation VOLCANO_TAG = ResourceLocation.fromNamespaceAndPath("stardewcraft", "volcano_dungeon");
@@ -22,6 +25,14 @@ public final class IslandStoneRewards {
 
     public static boolean isWest(StardewLocation location) {
         return nameMatches(location, Set.of("islandwest"));
+    }
+
+    public static boolean isWest(ServerLevel level, BlockPos pos) {
+        var locations = StardewLocations.hierarchy(level.dimension().location(), pos);
+        if (!locations.isEmpty() && locations.getFirst().indoor()) return false;
+        return "IslandWest".equals(IslandClimate.authoredCoast(level, pos))
+                || IslandWestShore.isMusselBeach(level, pos)
+                || locations.stream().anyMatch(IslandStoneRewards::isWest);
     }
 
     public static boolean isIsland(StardewLocation location) {
@@ -48,24 +59,25 @@ public final class IslandStoneRewards {
 
     /** IslandWest.breakStone runs this before GameLocation.breakStone, for every stone appearance. */
     public static void beforeNodeDrop(ServerLevel level, BlockPos pos, String source, boolean hasPlayer, RandomSource random) {
-        if (StardewLocations.hierarchy(level.dimension().location(), pos).stream().anyMatch(IslandStoneRewards::isWest)
-                && random.nextDouble() < (source.equals("25") ? 0.025 : 0.01)) {
+        if (isWest(level, pos) && random.nextDouble() < (source.equals("25") ? 0.025 : 0.01)) {
             Block.popResource(level, pos, new ItemStack(ModItems.SNAKE_VERTEBRAE.get()));
         }
         // VolcanoDungeon.breakStone runs before the common node reward, and requires a credited player.
-        if (hasPlayer && StardewLocations.hierarchy(level.dimension().location(), pos).stream().anyMatch(IslandStoneRewards::isVolcano)) {
+        if (hasPlayer && (com.stardew.craft.gingerisland.VolcanoPassages.room(level,pos)
+                || StardewLocations.hierarchy(level.dimension().location(), pos).stream().anyMatch(IslandStoneRewards::isVolcano))) {
             if (rollVolcanoBat(source, level.getRandom())) Block.popResource(level, pos, new ItemStack(ModItems.MUMMIFIED_BAT.get()));
-            if (random.nextDouble() < 0.03 && GoldenWalnutData.at(level, pos).reserveVolcanoDrop()) {
-                com.stardew.craft.gingerisland.WalnutDebris.drop(level, pos, 1);
+            if (random.nextDouble() < 0.03) {
+                WalnutDebris.limitedStoneDrop(level, pos, "VolcanoMining");
             }
         }
     }
 
     public static void afterNodeDrop(ServerLevel level, BlockPos pos, String source, RandomSource random) {
         if (source.equals("25")
-                && StardewLocations.hierarchy(level.dimension().location(), pos).stream().anyMatch(IslandStoneRewards::isIsland)
-                && random.nextDouble() < 0.1 && GoldenWalnutData.at(level, pos).reserveMusselDrop()) {
-            com.stardew.craft.gingerisland.WalnutDebris.drop(level, pos, 1);
+                && (!IslandClimate.authoredCoast(level,pos).isEmpty() || IslandWestShore.isMusselBeach(level, pos)
+                    || StardewLocations.hierarchy(level.dimension().location(), pos).stream().anyMatch(IslandStoneRewards::isIsland))
+                && random.nextDouble() < 0.1) {
+            WalnutDebris.limitedStoneDrop(level, pos, "MusselStone");
         }
     }
 }

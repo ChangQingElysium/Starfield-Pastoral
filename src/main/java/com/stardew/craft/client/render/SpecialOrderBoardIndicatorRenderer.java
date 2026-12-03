@@ -78,12 +78,20 @@ public final class SpecialOrderBoardIndicatorRenderer {
         Vec3 camera = event.getCamera().getPosition();
         double bob = Math.sin((level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) / 5.0) * 0.08;
         pose.pushPose();
-        pose.translate(pos.getX() + .5 - camera.x, pos.getY() + 1.85 + bob - camera.y, pos.getZ() + .5 - camera.z);
+        pose.translate(pos.getX() + .5 - camera.x, pos.getY() + 1.6 + bob - camera.y, pos.getZ() + .5 - camera.z);
         pose.mulPose(event.getCamera().rotation());
-        pose.scale(.45F, .45F, .45F);
-        mc.getItemRenderer().renderStatic(new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.PRIZE_TICKET.get()),
-                net.minecraft.world.item.ItemDisplayContext.FIXED, 0xF000F0,
-                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, pose, mc.renderBuffers().bufferSource(), level, 0);
+        var buffers = mc.renderBuffers().bufferSource();
+        var vertices = buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/gui/bubble.png")));
+        int overlay = net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
+        vertices.addVertex(pose.last().pose(), -.3125F, .75F, 0).setColor(-1).setUv(0, 0).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1);
+        vertices.addVertex(pose.last().pose(), .3125F, .75F, 0).setColor(-1).setUv(1, 0).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1);
+        vertices.addVertex(pose.last().pose(), .3125F, 0, 0).setColor(-1).setUv(1, 1).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1);
+        vertices.addVertex(pose.last().pose(), -.3125F, 0, 0).setColor(-1).setUv(0, 1).setOverlay(overlay).setLight(0xF000F0).setNormal(0, 0, 1);
+        pose.translate(0, .4375, .001);
+        pose.scale(.4375F, .4375F, .001F);
+        BubbleItemRenderer.render(new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.PRIZE_TICKET.get()),
+                0xF000F0, pose, buffers, level);
         pose.popPose();
         mc.renderBuffers().bufferSource().endBatch();
     }

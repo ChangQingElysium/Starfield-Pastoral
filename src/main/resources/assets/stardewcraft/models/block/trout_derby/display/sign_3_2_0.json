@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:festival_signs/trout_derby",
+  "particle": "minecraft:block/stripped_oak_log"
+ },
+ "elements": [
+  {
+   "name": "cleat_26",
+   "from": [
+    -5,
+    0,
+    2
+   ],
+   "to": [
+    11,
+    3,
+    4
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.3125,
+      5.75,
+      13.3125,
+      5.9375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      13.375,
+      5.75,
+      13.5,
+      5.9375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.5625,
+      5.75,
+      14.5625,
+      5.9375
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      14.625,
+      5.75,
+      15.625,
+      5.875
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      6.0,
+      1.0,
+      6.125
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

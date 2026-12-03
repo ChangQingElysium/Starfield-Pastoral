@@ -20,7 +20,7 @@ public record LivestockShopPayload(CompoundTag data) implements CustomPacketPayl
             else if (mc.screen instanceof com.stardew.craft.client.animal.LivestockShopScreen screen) screen.result(payload.data);
         } else if(payload.data.getString("Kind").equals("query")) {
             net.minecraft.client.gui.screens.Screen current=mc.screen;
-            while(current instanceof com.stardew.craft.client.gui.FarmFolioScreen folio && !(current instanceof com.stardew.craft.client.gui.AnimalQueryScreen)) current=folio.parentScreen();
+            while(current!=null && !(current instanceof com.stardew.craft.client.gui.AnimalQueryScreen)) current=com.stardew.craft.client.gui.SdvFarmMenuScreen.parentOf(current);
             if(current instanceof com.stardew.craft.client.gui.AnimalQueryScreen query && query.getMenu().containerId==payload.data.getInt("Container"))query.metadata(payload.data);
         } else if (payload.data.getString("Kind").equals("birth")) mc.setScreen(new com.stardew.craft.client.animal.LivestockNamingScreen(payload.data));
         else if (payload.data.getString("Kind").equals("manage")) {
@@ -32,7 +32,7 @@ public record LivestockShopPayload(CompoundTag data) implements CustomPacketPayl
                 parent=ledger;
             } else if(payload.data.hasUUID("ReplyNonce")) {
                 net.minecraft.client.gui.screens.Screen current=mc.screen;
-                while(current instanceof com.stardew.craft.client.gui.FarmFolioScreen folio && !(current instanceof com.stardew.craft.client.animal.LivestockManagementScreen))current=folio.parentScreen();
+                while(current!=null && !(current instanceof com.stardew.craft.client.animal.LivestockManagementScreen))current=com.stardew.craft.client.gui.SdvFarmMenuScreen.parentOf(current);
                 if(!(current instanceof com.stardew.craft.client.animal.LivestockManagementScreen management) || !management.acceptsReply(payload.data.getUUID("ReplyNonce")))return;
                 previous=management;parent=management.parentScreen();
             }
@@ -40,7 +40,14 @@ public record LivestockShopPayload(CompoundTag data) implements CustomPacketPayl
             if(previous!=null)next.preserveNavigation(previous);
             mc.setScreen(next);
         }
-        else if (payload.data.getString("Kind").equals("incubator")) mc.setScreen(new com.stardew.craft.client.animal.LivestockNamingScreen(payload.data));
+        else if (payload.data.getString("Kind").equals("incubator")) {
+            var naming = new com.stardew.craft.client.animal.LivestockNamingScreen(payload.data);
+            if (payload.data.getBoolean("OstrichHatch")) {
+                var message = net.minecraft.network.chat.Component.translatable("stardewcraft.ostrich_incubator.hatch");
+                mc.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(java.util.List.of(message))
+                        .withAfterClose(() -> mc.setScreen(naming)));
+            } else mc.setScreen(naming);
+        }
         else mc.setScreen(new com.stardew.craft.client.animal.LivestockShopScreen(payload.data));
     }
 }

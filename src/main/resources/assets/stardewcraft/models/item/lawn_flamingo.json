@@ -1,6 +1,7 @@
 {
-  "parent": "stardewcraft:decor/festival/lawn_flamingo",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/festival/lawn_flamingo"
+    "layer0": "stardewcraft:item/lawn_flamingo",
+    "particle": "stardewcraft:item/lawn_flamingo"
   }
 }

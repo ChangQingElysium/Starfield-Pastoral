@@ -84,9 +84,15 @@ public final class DailyStatueBlock extends Block implements EntityBlock {
     @Override
     protected List<ItemStack> getDrops(BlockState state,
                                       net.minecraft.world.level.storage.loot.LootParams.Builder params) {
-        return List.of(new ItemStack(kind == DailyStatueBlockEntity.Kind.PERFECTION
+        var drop = new ItemStack(kind == DailyStatueBlockEntity.Kind.PERFECTION
                 ? ModBlocks.STATUE_OF_PERFECTION.get()
-                : ModBlocks.STATUE_OF_ENDLESS_FORTUNE.get()));
+                : ModBlocks.STATUE_OF_ENDLESS_FORTUNE.get());
+        var entity = params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY);
+        if (entity != null && kind == DailyStatueBlockEntity.Kind.PERFECTION) {
+            var custom = entity.components().get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (custom != null) drop.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA, custom);
+        }
+        return List.of(drop);
     }
 
     @Nullable

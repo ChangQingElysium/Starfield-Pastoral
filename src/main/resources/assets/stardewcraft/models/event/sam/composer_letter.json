@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "letter": "stardewcraft:event/sam/composer_letter",
+    "particle": "stardewcraft:event/sam/composer_letter"
+  },
+  "elements": [
+    {
+      "from": [
+        4.5,
+        2,
+        7.91
+      ],
+      "to": [
+        11.5,
+        10,
+        8.09
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            8
+          ],
+          "texture": "#letter"
+        },
+        "south": {
+          "uv": [
+            8,
+            0,
+            14,
+            8
+          ],
+          "texture": "#letter"
+        },
+        "east": {
+          "uv": [
+            8,
+            0,
+            8.2,
+            8
+          ],
+          "texture": "#letter"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            8.2,
+            8
+          ],
+          "texture": "#letter"
+        },
+        "up": {
+          "uv": [
+            8,
+            0,
+            14,
+            0.2
+          ],
+          "texture": "#letter"
+        },
+        "down": {
+          "uv": [
+            8,
+            7.8,
+            14,
+            8
+          ],
+          "texture": "#letter"
+        }
+      }
+    }
+  ]
+}

@@ -1,3 +1,7 @@
 {
-  "parent": "stardewcraft:decor/festival/luau_torch"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/luau_torch",
+    "particle": "stardewcraft:item/luau_torch"
+  }
 }

@@ -1,8 +1,6 @@
 package com.stardew.craft.gametest;
 
 import com.mojang.authlib.GameProfile;
-import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.building.runtime.*;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.greenhouse.GreenhouseBuildings;
@@ -34,7 +32,7 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class RepairRegressionGameTests {
     @GameTest(templateNamespace = "stardewcraft_repair_regressions", template = "empty", timeoutTicks = 200)
-    public static void greenhousePortalIsWrittenInsideProtectedClaimAndRecovers(GameTestHelper h) {
+    public static void greenhouseRecoversAuthoredDoorInsideProtectedClaim(GameTestHelper h) {
         var level = h.getLevel();
         var data = BuildingWorldData.get(level.getServer());
         var family = PrefabDefinitions.get(GreenhouseBuildings.FAMILY);
@@ -69,18 +67,16 @@ public final class RepairRegressionGameTests {
                         "Could not register ready greenhouse");
                 h.assertTrue(BuildingProtection.protects(level, portal), "Test did not exercise protected entrance air");
                 h.assertTrue(!level.setBlock(portal, Blocks.STONE.defaultBlockState(), 18), "Normal writes bypass greenhouse protection");
+                InteriorSubspaceManager.spawnGreenhouseOutdoorPortalAt(level, portal);
                 GreenhouseBuildings.ensurePortal(level, record);
-                assertPortal(h, portal);
+                h.assertTrue(level.getBlockState(portal).isAir() && level.getBlockState(portal.above()).isAir(),
+                        "The retired entrance marker obstructs the greenhouse door");
                 h.assertTrue(level.getBlockState(door).is(Blocks.OAK_DOOR), "Entrance replaced the door");
-                h.assertTrue(!level.setBlock(portal, Blocks.AIR.defaultBlockState(), 18), "Portal is no longer protected");
-                // Existing READY saves must recover a missing portal without rebuilding the greenhouse.
-                BuildingProtection.internal(() -> level.setBlock(portal, Blocks.AIR.defaultBlockState(), 18));
-                GreenhouseBuildings.ensurePortal(level, record);
-                assertPortal(h, portal);
                 // Legacy portals placed on the door must be removed despite the same protection.
                 InteriorSubspaceManager.spawnGreenhouseOutdoorPortalAt(level, door);
                 GreenhouseBuildings.ensurePortal(level, record);
-                assertPortal(h, portal);
+                h.assertTrue(level.getBlockState(portal).isAir() && level.getBlockState(portal.above()).isAir(),
+                        "Door migration recreated the retired entrance marker");
                 h.assertTrue(level.getBlockState(door).is(Blocks.OAK_DOOR)
                         && level.getBlockState(door.above()).is(Blocks.OAK_DOOR), "Legacy entrance did not restore both door halves");
             } finally {
@@ -91,14 +87,6 @@ public final class RepairRegressionGameTests {
             }
         }
         h.succeed();
-    }
-
-    private static void assertPortal(GameTestHelper h, BlockPos portal) {
-        for (int y = 0; y < 2; y++) {
-            h.assertTrue(h.getLevel().getBlockState(portal.above(y)).is(ModBlocks.PORTAL_TRIGGER.get()), "Missing entrance block " + y);
-            h.assertTrue(h.getLevel().getBlockEntity(portal.above(y)) instanceof PortalTriggerBlockEntity be
-                    && "greenhouse_enter".equals(be.getTargetId()), "Missing greenhouse target " + y);
-        }
     }
 
     @GameTest(templateNamespace = "stardewcraft_repair_regressions", template = "empty", timeoutTicks = 200)

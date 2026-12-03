@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/decor/tropical_beds/double",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/tropical_bed",
+    "quilt": "stardewcraft:block/ginger_island/tropical_bed_quilt",
+    "particle": "stardewcraft:block/ginger_island/tropical_bed_particle"
+  }
+}

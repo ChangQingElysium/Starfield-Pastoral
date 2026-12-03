@@ -7,6 +7,8 @@ import com.stardew.craft.network.payload.HoldUpItemPayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
+import com.stardew.craft.npc.data.NpcDialoguePart;
+import com.stardew.craft.npc.runtime.NpcDialogueEventData;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -98,16 +100,19 @@ public final class CasinoContentService {
 
     public static InteractionResult interactMrQi(ServerPlayer player, StardewNpcEntity npc) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (!CasinoAccessService.hasBouncerMovedAside(data)
-                || data.hasMailFlag(MR_QI_CASINO_DIALOGUE_SEEN_FLAG)) {
-            return InteractionResult.PASS;
+        if (!CasinoAccessService.hasBouncerMovedAside(data)) return InteractionResult.PASS;
+        var topics = NpcDialogueEventData.get(player.server);
+        if (!data.hasMailFlag(MR_QI_CASINO_DIALOGUE_SEEN_FLAG)) {
+            var first = new NpcDialoguePart("stardewcraft.npc.mister_qi.casino_member", 0, 5);
+            topics.queueDialogue(player.getUUID(), MR_QI_NPC_ID, first.reference());
+            data.addMailFlag(MR_QI_CASINO_DIALOGUE_SEEN_FLAG);
+            saveAndSync(player, data);
         }
-
-        data.addMailFlag(MR_QI_CASINO_DIALOGUE_SEEN_FLAG);
-        saveAndSync(player, data);
+        String line = topics.takeQueuedDialogue(player.getUUID(), MR_QI_NPC_ID);
+        if (line.isBlank()) return InteractionResult.PASS;
         npc.facePlayerTemporarily(player, 60, null);
         com.stardew.craft.npc.runtime.NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(
-                MR_QI_NPC_ID, "stardewcraft.npc.mister_qi.casino_member", 0));
+                MR_QI_NPC_ID, line, 0));
         return InteractionResult.SUCCESS;
     }
 

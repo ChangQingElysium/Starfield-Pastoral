@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -25,12 +26,14 @@ public final class MineMasonryBlock extends Block {
     public static final MapCodec<MineMasonryBlock> CODEC = simpleCodec(MineMasonryBlock::new);
     public static final IntegerProperty CONNECTIONS = IntegerProperty.create("connections", 0, 255);
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 1);
+    public static final BooleanProperty SLATE = BooleanProperty.create("slate");
     private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 1, 16);
     private static final int[][] NEIGHBORS = {{0,-1},{1,0},{0,1},{-1,0},{1,-1},{1,1},{-1,1},{-1,-1}};
 
     public MineMasonryBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(CONNECTIONS, 0).setValue(VARIANT, 0).setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH));
+        registerDefaultState(defaultBlockState().setValue(CONNECTIONS, 0).setValue(VARIANT, 0)
+                .setValue(MineBuildingTheme.PROPERTY, MineBuildingTheme.EARTH).setValue(SLATE, false));
     }
 
     @Override
@@ -38,7 +41,7 @@ public final class MineMasonryBlock extends Block {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(CONNECTIONS, VARIANT, MineBuildingTheme.PROPERTY);
+        builder.add(CONNECTIONS, VARIANT, MineBuildingTheme.PROPERTY, SLATE);
     }
 
     /** Diagonal corners matter only when both bordering cardinal neighbors exist. */
@@ -53,32 +56,42 @@ public final class MineMasonryBlock extends Block {
 
     public int connections(BlockGetter level, BlockPos pos) {
         BlockState here = level.getBlockState(pos);
-        return connections(level, pos, here.is(this) ? here.getValue(MineBuildingTheme.PROPERTY) : MineBuildingTheme.EARTH);
+        return connections(level, pos, here.is(this) ? here : defaultBlockState());
     }
 
-    private int connections(BlockGetter level, BlockPos pos, MineBuildingTheme theme) {
+    private int connections(BlockGetter level, BlockPos pos, BlockState state) {
         int mask = 0;
         for (int i = 0; i < NEIGHBORS.length; i++) {
             BlockState neighbor = level.getBlockState(pos.offset(NEIGHBORS[i][0], 0, NEIGHBORS[i][1]));
-            if (neighbor.is(this) && neighbor.getValue(MineBuildingTheme.PROPERTY) == theme) mask |= 1 << i;
+            if (neighbor.is(this) && sameMaterial(state, neighbor)) mask |= 1 << i;
         }
         return canonicalMask(mask);
     }
 
+    private static boolean sameMaterial(BlockState state, BlockState other) {
+        var theme = state.getValue(MineBuildingTheme.PROPERTY);
+        return other.getValue(MineBuildingTheme.PROPERTY) == theme
+                && (theme != MineBuildingTheme.EARTH_DARK || state.getValue(SLATE).equals(other.getValue(SLATE)));
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        Integer fixed = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE,
-                BlockItemStateProperties.EMPTY).get(VARIANT);
+        var properties = context.getItemInHand().getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
+        Integer fixed = properties.get(VARIANT);
         int variant = fixed != null ? fixed : (!context.getLevel().isClientSide && context.getLevel().getRandom().nextInt(4) == 0 ? 1 : 0);
-        var theme = MineBuildingTheme.forPlacement(context);
-        return defaultBlockState().setValue(VARIANT, variant).setValue(MineBuildingTheme.PROPERTY, theme)
-                .setValue(CONNECTIONS, connections(context.getLevel(), context.getClickedPos(), theme));
+        var floor = context.getLevel().getBlockState(context.getClickedPos().below());
+        boolean slate = Boolean.TRUE.equals(properties.get(SLATE)) || (properties.get(SLATE) == null
+                && properties.get(MineBuildingTheme.PROPERTY) == null && MineGroundMaterial.DANGEROUS_SHALE.rank(floor) >= 1);
+        var theme = slate ? MineBuildingTheme.EARTH_DARK : MineBuildingTheme.forPlacement(context);
+        var state = defaultBlockState().setValue(VARIANT, variant).setValue(MineBuildingTheme.PROPERTY, theme).setValue(SLATE, slate);
+        return state.setValue(CONNECTIONS, connections(context.getLevel(), context.getClickedPos(), state));
     }
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);
-        stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(VARIANT, state).with(MineBuildingTheme.PROPERTY, state));
+        var properties = BlockItemStateProperties.EMPTY.with(VARIANT, state).with(MineBuildingTheme.PROPERTY, state);
+        stack.set(DataComponents.BLOCK_STATE, state.getValue(SLATE) ? properties.with(SLATE, state) : properties);
         return stack;
     }
 
@@ -108,7 +121,7 @@ public final class MineMasonryBlock extends Block {
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
         super.onPlace(state, level, pos, oldState, moving);
-        if (!oldState.is(this) || oldState.getValue(MineBuildingTheme.PROPERTY) != state.getValue(MineBuildingTheme.PROPERTY)) refreshAround(level, pos);
+        if (!oldState.is(this) || !sameMaterial(state, oldState)) refreshAround(level, pos);
     }
 
     @Override

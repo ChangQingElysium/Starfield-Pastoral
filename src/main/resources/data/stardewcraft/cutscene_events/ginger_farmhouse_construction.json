@@ -1,0 +1,47 @@
+{
+  "id": "ginger_farmhouse_construction",
+  "skippable": false,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 26
+    },
+    {
+      "cmd": "camera",
+      "x": 140.5,
+      "y": 64.3,
+      "z": 1889.4,
+      "yaw": 145,
+      "pitch": 16,
+      "ticks": 28
+    },
+    {
+      "cmd": "wait_for_parrot_crew",
+      "site": "HOUSE"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 7
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 7
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

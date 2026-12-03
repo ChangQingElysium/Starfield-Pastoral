@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "facing=north,part=main,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    "facing=north,part=main,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1"
+    },
+    "facing=north,part=main,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small"
+    },
+    "facing=north,part=main,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small_pulse1"
+    },
+    "facing=north,part=main,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    "facing=north,part=main,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1"
+    },
+    "facing=north,part=main,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    "facing=north,part=main,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1"
+    },
+    "facing=north,part=main,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    "facing=north,part=main,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1"
+    },
+    "facing=north,part=main,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe"
+    },
+    "facing=north,part=main,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1"
+    },
+    "facing=north,part=extension,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=north,part=extension,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord"
+    },
+    "facing=east,part=main,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 90
+    },
+    "facing=east,part=main,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 90
+    },
+    "facing=east,part=main,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small",
+      "y": 90
+    },
+    "facing=east,part=main,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small_pulse1",
+      "y": 90
+    },
+    "facing=east,part=main,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 90
+    },
+    "facing=east,part=main,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 90
+    },
+    "facing=east,part=main,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 90
+    },
+    "facing=east,part=main,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 90
+    },
+    "facing=east,part=main,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 90
+    },
+    "facing=east,part=main,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 90
+    },
+    "facing=east,part=main,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 90
+    },
+    "facing=east,part=main,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=east,part=extension,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 90
+    },
+    "facing=south,part=main,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 180
+    },
+    "facing=south,part=main,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 180
+    },
+    "facing=south,part=main,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small",
+      "y": 180
+    },
+    "facing=south,part=main,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small_pulse1",
+      "y": 180
+    },
+    "facing=south,part=main,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 180
+    },
+    "facing=south,part=main,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 180
+    },
+    "facing=south,part=main,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 180
+    },
+    "facing=south,part=main,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 180
+    },
+    "facing=south,part=main,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 180
+    },
+    "facing=south,part=main,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 180
+    },
+    "facing=south,part=main,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 180
+    },
+    "facing=south,part=main,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=south,part=extension,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 180
+    },
+    "facing=west,part=main,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 270
+    },
+    "facing=west,part=main,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 270
+    },
+    "facing=west,part=main,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small",
+      "y": 270
+    },
+    "facing=west,part=main,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_small_pulse1",
+      "y": 270
+    },
+    "facing=west,part=main,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 270
+    },
+    "facing=west,part=main,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 270
+    },
+    "facing=west,part=main,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 270
+    },
+    "facing=west,part=main,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 270
+    },
+    "facing=west,part=main,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 270
+    },
+    "facing=west,part=main,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 270
+    },
+    "facing=west,part=main,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe",
+      "y": 270
+    },
+    "facing=west,part=main,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_globe_pulse1",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=0,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=0,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=1,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=1,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=2,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=2,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=3,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=3,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=4,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=4,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=5,pulse=0": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    },
+    "facing=west,part=extension,variant=5,pulse=1": {
+      "model": "stardewcraft:block/ginger_island/gourmand_hanging_cord",
+      "y": 270
+    }
+  }
+}

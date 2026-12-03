@@ -23,14 +23,18 @@ public final class BooksellerDecorBlockEntityRenderer implements LargeDecorBlock
             case EAST -> -90; case SOUTH -> -180; case WEST -> -270; default -> 0;
         };
         pose.mulPose(Axis.YP.rotationDegrees(yaw)); pose.translate(-.5, 0, -.5);
+        drawParts(((BooksellerDecorBlock) state.getBlock()).assetId(), pose, buffer, light, overlay);
+        pose.popPose();
+    }
+
+    public static void drawParts(String asset, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
         // Back-face culling is necessary for both the inverted hulls and double-sided cloth panels.
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
-        for (var part : BooksellerDecorModels.parts(((BooksellerDecorBlock) state.getBlock()).assetId())) {
+        for (var part : BooksellerDecorModels.parts(asset)) {
             pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
             for (var quad : part.quads()) consumer.putBulkData(pose.last(), quad, 1, 1, 1, 1,
                     part.emissive() ? LightTexture.FULL_BRIGHT : light, overlay);
             pose.popPose();
         }
-        pose.popPose();
     }
 }

@@ -17,12 +17,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /** Boats can be aimed directly at source water, without a temporary support block. */
-public final class GingerIslandBoatItem extends GingerIslandDecorBlockItem {
+public class GingerIslandBoatItem extends GingerIslandDecorBlockItem {
     public GingerIslandBoatItem(Block block, String itemTypeKey, int sellPrice, Properties properties) {
         super(block, itemTypeKey, sellPrice, properties);
     }
 
+    protected boolean usesBoatPlacement(ItemStack stack) { return true; }
+
     @Override public BlockPlaceContext updatePlacementContext(BlockPlaceContext context) {
+        if (!usesBoatPlacement(context.getItemInHand())) return super.updatePlacementContext(context);
         var level = context.getLevel();
         BlockPos clicked = context.getClickedPos();
         BlockPos water = level.getFluidState(clicked).is(FluidTags.WATER) ? clicked
@@ -34,7 +37,7 @@ public final class GingerIslandBoatItem extends GingerIslandDecorBlockItem {
             while (!level.isOutsideBuildHeight(water.above())
                     && level.getFluidState(water.above()).is(FluidTags.WATER)) water = water.above();
             if (!level.getFluidState(water).isSource()) return null;
-            var decor = (com.stardew.craft.block.decor.MapDecorStaticBlock) getBlock();
+            var decor = (com.stardew.craft.block.decor.MapDecorStaticBlock) placementBlock(context);
             var anchor = water.above().relative(context.getHorizontalDirection(), decor.waterPlacementForwardOffset());
             var adjusted = BlockPlaceContext.at(context, anchor, context.getClickedFace());
             return adjusted.getClickedPos().equals(anchor) && adjusted.canPlace() ? adjusted : null;
@@ -44,7 +47,7 @@ public final class GingerIslandBoatItem extends GingerIslandDecorBlockItem {
     }
 
     @Override public InteractionResult useOn(UseOnContext context) {
-        if (context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER))
+        if (usesBoatPlacement(context.getItemInHand()) && context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER))
             return super.useOn(new UseOnContext(context.getLevel(), context.getPlayer(), context.getHand(),
                     context.getItemInHand(), new BlockHitResult(context.getClickLocation(),
                             net.minecraft.core.Direction.UP, context.getClickedPos().above(), false)));
@@ -53,6 +56,7 @@ public final class GingerIslandBoatItem extends GingerIslandDecorBlockItem {
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!usesBoatPlacement(stack)) return super.use(level, player, hand);
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);
         if (hit.getType() != HitResult.Type.BLOCK || !level.getFluidState(hit.getBlockPos()).is(Fluids.WATER))
             return InteractionResultHolder.pass(stack);

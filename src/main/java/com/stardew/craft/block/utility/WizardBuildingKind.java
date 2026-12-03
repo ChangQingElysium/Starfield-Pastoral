@@ -34,6 +34,16 @@ public enum WizardBuildingKind {
         return texture;
     }
 
+    /** 祝尼魔小屋（2026-11-30 重做，四季）：春夏秋共用一份几何，冬季门洞里多一扇木板门；季节 0..3 = 春夏秋冬。 */
+    public static ResourceLocation junimoHutModel(int season) {
+        return resource("geo/block/utility/junimo_hut" + (season == 3 ? "_winter" : "") + ".geo.json");
+    }
+
+    public static ResourceLocation junimoHutTexture(int season) {
+        return resource("textures/block/utility/junimo_hut_" + switch (Math.floorMod(season, 4)) {
+            case 1 -> "summer"; case 2 -> "fall"; case 3 -> "winter"; default -> "spring"; } + ".png");
+    }
+
     public boolean isJunimoHut() {
         return this == JUNIMO_HUT;
     }

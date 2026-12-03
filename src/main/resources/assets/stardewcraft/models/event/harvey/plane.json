@@ -1,0 +1,962 @@
+{
+  "textures": {
+    "plane": "stardewcraft:event/harvey/plane",
+    "particle": "stardewcraft:event/harvey/radio_case"
+  },
+  "elements": [
+    {
+      "name": "cowling",
+      "from": [
+        0,
+        6.5,
+        6.25
+      ],
+      "to": [
+        4,
+        9.5,
+        9.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.125,
+            0.125,
+            0.625,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            0.75,
+            0.125,
+            1.25,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            1.375,
+            0.125,
+            1.875,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            2.0,
+            0.125,
+            2.5,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            2.625,
+            0.125,
+            3.125,
+            0.625
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            3.25,
+            0.125,
+            3.75,
+            0.625
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "cabin",
+      "from": [
+        4,
+        6,
+        6
+      ],
+      "to": [
+        12,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.875,
+            0.125,
+            4.875,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            5.0,
+            0.125,
+            5.5,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            5.625,
+            0.125,
+            6.625,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6.75,
+            0.125,
+            7.25,
+            0.5
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            7.375,
+            0.125,
+            8.375,
+            0.625
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            8.5,
+            0.125,
+            9.5,
+            0.625
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "windscreen",
+      "from": [
+        4.5,
+        9,
+        6.15
+      ],
+      "to": [
+        7,
+        11.6,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.625,
+            0.125,
+            9.875,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "east": {
+          "uv": [
+            10.0,
+            0.125,
+            10.5,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "south": {
+          "uv": [
+            10.625,
+            0.125,
+            10.875,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "west": {
+          "uv": [
+            11.0,
+            0.125,
+            11.5,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "up": {
+          "uv": [
+            11.625,
+            0.125,
+            11.875,
+            0.625
+          ],
+          "texture": "#plane"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            0.125,
+            12.25,
+            0.625
+          ],
+          "texture": "#plane"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          7,
+          9,
+          8
+        ]
+      }
+    },
+    {
+      "name": "glazing",
+      "from": [
+        7,
+        9,
+        6.15
+      ],
+      "to": [
+        10.4,
+        11.7,
+        9.85
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.375,
+            0.125,
+            12.75,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "east": {
+          "uv": [
+            12.875,
+            0.125,
+            13.375,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            0.125,
+            13.875,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            0.125,
+            14.5,
+            0.5
+          ],
+          "texture": "#plane"
+        },
+        "up": {
+          "uv": [
+            14.625,
+            0.125,
+            15.0,
+            0.625
+          ],
+          "texture": "#plane"
+        },
+        "down": {
+          "uv": [
+            15.125,
+            0.125,
+            15.5,
+            0.625
+          ],
+          "texture": "#plane"
+        }
+      }
+    },
+    {
+      "name": "rear_deck",
+      "from": [
+        10.4,
+        8.9,
+        6.2
+      ],
+      "to": [
+        12.2,
+        10.3,
+        9.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.625,
+            0.125,
+            15.875,
+            0.25
+          ],
+          "texture": "#plane"
+        },
+        "east": {
+          "uv": [
+            0.125,
+            0.75,
+            0.625,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.75,
+            1.0,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "west": {
+          "uv": [
+            1.125,
+            0.75,
+            1.625,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            0.75,
+            2.0,
+            1.25
+          ],
+          "texture": "#plane"
+        },
+        "down": {
+          "uv": [
+            2.125,
+            0.75,
+            2.375,
+            1.25
+          ],
+          "texture": "#plane"
+        }
+      }
+    },
+    {
+      "name": "tail_boom",
+      "from": [
+        12,
+        7,
+        6.8
+      ],
+      "to": [
+        18.8,
+        9,
+        9.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            0.75,
+            3.375,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            3.5,
+            0.75,
+            3.75,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            3.875,
+            0.75,
+            4.75,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            4.875,
+            0.75,
+            5.125,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            5.25,
+            0.75,
+            6.125,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            6.25,
+            0.75,
+            7.125,
+            1.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "fin",
+      "from": [
+        16.7,
+        8.8,
+        7.45
+      ],
+      "to": [
+        19,
+        11.75,
+        8.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            0.75,
+            7.5,
+            1.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            7.625,
+            0.75,
+            7.75,
+            1.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            7.875,
+            0.75,
+            8.125,
+            1.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            8.25,
+            0.75,
+            8.375,
+            1.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            8.5,
+            0.75,
+            8.75,
+            0.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            8.875,
+            0.75,
+            9.125,
+            0.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "tailplane",
+      "from": [
+        15.9,
+        8.4,
+        4
+      ],
+      "to": [
+        18.95,
+        9.1,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.25,
+            0.75,
+            9.625,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "east": {
+          "uv": [
+            9.75,
+            0.75,
+            10.75,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "south": {
+          "uv": [
+            10.875,
+            0.75,
+            11.25,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "west": {
+          "uv": [
+            11.375,
+            0.75,
+            12.375,
+            0.875
+          ],
+          "texture": "#plane"
+        },
+        "up": {
+          "uv": [
+            12.5,
+            0.75,
+            12.875,
+            1.75
+          ],
+          "texture": "#plane"
+        },
+        "down": {
+          "uv": [
+            13.0,
+            0.75,
+            13.375,
+            1.75
+          ],
+          "texture": "#plane"
+        }
+      }
+    },
+    {
+      "name": "wing_port",
+      "from": [
+        5.8,
+        6.35,
+        9.8
+      ],
+      "to": [
+        11.4,
+        7.48,
+        17.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.5,
+            0.75,
+            14.25,
+            0.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            14.375,
+            0.75,
+            15.375,
+            0.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            0.125,
+            1.875,
+            0.875,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            1.0,
+            1.875,
+            2.0,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            2.125,
+            1.875,
+            2.875,
+            2.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            3.0,
+            1.875,
+            3.75,
+            2.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "wing_starboard",
+      "from": [
+        5.8,
+        6.35,
+        -1.5
+      ],
+      "to": [
+        11.4,
+        7.48,
+        6.2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.875,
+            1.875,
+            4.625,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            4.75,
+            1.875,
+            5.75,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            5.875,
+            1.875,
+            6.625,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            6.75,
+            1.875,
+            7.75,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            7.875,
+            1.875,
+            8.625,
+            2.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            8.75,
+            1.875,
+            9.5,
+            2.875
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "port_tip",
+      "from": [
+        6.3,
+        6.6,
+        17.5
+      ],
+      "to": [
+        10.6,
+        7.43,
+        19
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.625,
+            1.875,
+            10.125,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            10.25,
+            1.875,
+            10.5,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            10.625,
+            1.875,
+            11.125,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            11.25,
+            1.875,
+            11.5,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            11.625,
+            1.875,
+            12.125,
+            2.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            12.25,
+            1.875,
+            12.75,
+            2.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "starboard_tip",
+      "from": [
+        6.3,
+        6.6,
+        -3
+      ],
+      "to": [
+        10.6,
+        7.43,
+        -1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.875,
+            1.875,
+            13.375,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "east": {
+          "uv": [
+            13.5,
+            1.875,
+            13.75,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "south": {
+          "uv": [
+            13.875,
+            1.875,
+            14.375,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "west": {
+          "uv": [
+            14.5,
+            1.875,
+            14.75,
+            2.0
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "up": {
+          "uv": [
+            14.875,
+            1.875,
+            15.375,
+            2.125
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        },
+        "down": {
+          "uv": [
+            0.125,
+            3.0,
+            0.625,
+            3.25
+          ],
+          "texture": "#plane",
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "spinner",
+      "from": [
+        -1.0,
+        7.15,
+        7.12
+      ],
+      "to": [
+        0.25,
+        8.85,
+        8.88
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            3.0,
+            0.875,
+            3.25
+          ],
+          "texture": "#plane"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            3.0,
+            1.25,
+            3.25
+          ],
+          "texture": "#plane"
+        },
+        "south": {
+          "uv": [
+            1.375,
+            3.0,
+            1.5,
+            3.25
+          ],
+          "texture": "#plane"
+        },
+        "west": {
+          "uv": [
+            1.625,
+            3.0,
+            1.875,
+            3.25
+          ],
+          "texture": "#plane"
+        },
+        "up": {
+          "uv": [
+            2.0,
+            3.0,
+            2.125,
+            3.25
+          ],
+          "texture": "#plane"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            3.0,
+            2.375,
+            3.25
+          ],
+          "texture": "#plane"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/utility/sewing_machine"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/utility/sewing_machine",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/utility/sewing_machine",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/utility/sewing_machine",
+      "y": 270
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/utility/sewing_machine_extension"
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/utility/sewing_machine_extension",
+      "y": 90
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/utility/sewing_machine_extension",
+      "y": 180
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/utility/sewing_machine_extension",
+      "y": 270
+    }
+  }
+}

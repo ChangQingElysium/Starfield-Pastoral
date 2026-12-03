@@ -1,0 +1,14 @@
+{
+  "intervalMin": 3,
+  "intervalMax": 6,
+  "durationMin": 0.1,
+  "durationMax": 0.799,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "animation.night_market_coffee_giver.idle",
+    "animation.night_market_coffee_giver.blink",
+    "animation.night_market_coffee_giver.pour"
+  ]
+}

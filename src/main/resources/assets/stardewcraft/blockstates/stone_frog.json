@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:decor/festival/stone_frog"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:decor/festival/stone_frog_extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:decor/festival/stone_frog",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:decor/festival/stone_frog_extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:decor/festival/stone_frog",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:decor/festival/stone_frog_extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:decor/festival/stone_frog",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:decor/festival/stone_frog_extension"
+    }
+  }
+}

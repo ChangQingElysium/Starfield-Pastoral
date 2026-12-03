@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/decor/mahogany_bench/1",
+ "textures": {
+  "panel": "stardewcraft:block/decor/mahogany_bench_neutral"
+ }
+}

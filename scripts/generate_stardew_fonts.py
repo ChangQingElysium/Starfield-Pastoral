@@ -71,7 +71,38 @@ def texture_location(role: str, variant: str, page: int) -> str:
     return f"{NAMESPACE}:textures/font/stardew/{role}/{variant}_{page}.png"
 
 
+# The Chinese atlases author U+0020 with only 3-6 source px of advance (one GUI unit in SmallFont), a third
+# of the Latin fonts. The original rarely puts spaces in Chinese text, but our UIs mix in Latin names
+# ("Pierre's Spring Auction", "12 G"), which then run together. Widen only the Chinese space to the Latin
+# advance of the same role (en_us SmallFont 3 units, SpriteFont1 13/3 units; SpriteText half the 8-unit
+# Latin cell); every other glyph and every other language keeps its source metrics.
+CJK_SPACE_TARGETS = {
+    ("small", "zh_cn"): 3.0, ("small", "zh_cn_round"): 3.0,
+    ("dialogue", "zh_cn"): 13.0 / 3.0, ("dialogue", "zh_cn_round"): 13.0 / 3.0,
+    ("sprite_text", "zh_cn"): 4.0, ("sprite_text", "zh_cn_round"): 4.0,
+}
+
+
+def widen_cjk_space(role: str, variant: str, data: dict) -> dict:
+    target = CJK_SPACE_TARGETS.get((role, variant))
+    if target is None:
+        return data
+    source_target = target / data["scale"]
+    for glyph in data["glyphs"]:
+        if glyph["cp"] != 32:
+            continue
+        if data["type"] == "sprite_font":
+            current = max(glyph["left"], 0.0) + glyph["width"] + glyph["right"] + data["spacing"]
+            if current < source_target:
+                glyph["right"] = round(source_target - max(glyph["left"], 0.0) - glyph["width"]
+                                       - data["spacing"], 4)
+        elif data["type"] == "sprite_text_bm":
+            glyph["advance"] = max(glyph["advance"], round(source_target, 4))
+    return data
+
+
 def write_metric(output: Path, role: str, variant: str, data: dict) -> None:
+    data = widen_cjk_space(role, variant, data)
     path = metric_path(output, role, variant)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=True, separators=(",", ":")) + "\n", encoding="utf-8")

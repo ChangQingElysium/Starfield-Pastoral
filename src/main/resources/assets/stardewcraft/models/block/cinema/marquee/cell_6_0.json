@@ -1,0 +1,91 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "elements": [
+    {
+      "name": "Sloping bell 10",
+      "from": [
+        4,
+        9,
+        5
+      ],
+      "to": [
+        18,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.1875,
+            1.8125,
+            9.625,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            9.65625,
+            1.8125,
+            9.9375,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9.96875,
+            1.8125,
+            10.40625,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.4375,
+            1.8125,
+            10.71875,
+            1.875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            1.8125,
+            11.1875,
+            2.09375
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.21875,
+            1.8125,
+            11.65625,
+            2.09375
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          4,
+          10,
+          9
+        ]
+      }
+    }
+  ]
+}

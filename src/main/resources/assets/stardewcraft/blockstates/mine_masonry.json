@@ -6144,1541 +6144,3077 @@
     "connections=255,variant=1,theme=desert": {
       "model": "stardewcraft:block/mine_masonry_themes/desert/255_1"
     },
-    "connections=0,variant=0,theme=earth_dark": {
+    "connections=0,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=0,variant=1,theme=earth_dark": {
+    "connections=0,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=0,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=1,variant=0,theme=earth_dark": {
+    "connections=0,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=1,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=1,variant=1,theme=earth_dark": {
+    "connections=1,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=1,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=2,variant=0,theme=earth_dark": {
+    "connections=1,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=2,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=2,variant=1,theme=earth_dark": {
+    "connections=2,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=2,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=3,variant=0,theme=earth_dark": {
+    "connections=2,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=3,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=3,variant=1,theme=earth_dark": {
+    "connections=3,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=3,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=4,variant=0,theme=earth_dark": {
+    "connections=3,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=4,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=4,variant=1,theme=earth_dark": {
+    "connections=4,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=4,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=5,variant=0,theme=earth_dark": {
+    "connections=4,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=5,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=5,variant=1,theme=earth_dark": {
+    "connections=5,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=5,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=6,variant=0,theme=earth_dark": {
+    "connections=5,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=6,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=6,variant=1,theme=earth_dark": {
+    "connections=6,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=6,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=7,variant=0,theme=earth_dark": {
+    "connections=6,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=7,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_0"
     },
-    "connections=7,variant=1,theme=earth_dark": {
+    "connections=7,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=7,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_1"
     },
-    "connections=8,variant=0,theme=earth_dark": {
+    "connections=7,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=8,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=8,variant=1,theme=earth_dark": {
+    "connections=8,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=8,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=9,variant=0,theme=earth_dark": {
+    "connections=8,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=9,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=9,variant=1,theme=earth_dark": {
+    "connections=9,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=9,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=10,variant=0,theme=earth_dark": {
+    "connections=9,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=10,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=10,variant=1,theme=earth_dark": {
+    "connections=10,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=10,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=11,variant=0,theme=earth_dark": {
+    "connections=10,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=11,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_0"
     },
-    "connections=11,variant=1,theme=earth_dark": {
+    "connections=11,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11"
+    },
+    "connections=11,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_1"
     },
-    "connections=12,variant=0,theme=earth_dark": {
+    "connections=11,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11_worn"
+    },
+    "connections=12,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=12,variant=1,theme=earth_dark": {
+    "connections=12,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=12,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=13,variant=0,theme=earth_dark": {
+    "connections=12,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=13,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_0"
     },
-    "connections=13,variant=1,theme=earth_dark": {
+    "connections=13,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=13,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_1"
     },
-    "connections=14,variant=0,theme=earth_dark": {
+    "connections=13,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=14,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_0"
     },
-    "connections=14,variant=1,theme=earth_dark": {
+    "connections=14,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=14,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_1"
     },
-    "connections=15,variant=0,theme=earth_dark": {
+    "connections=14,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=15,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/15_0"
     },
-    "connections=15,variant=1,theme=earth_dark": {
+    "connections=15,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15"
+    },
+    "connections=15,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/15_1"
     },
-    "connections=16,variant=0,theme=earth_dark": {
+    "connections=15,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15_worn"
+    },
+    "connections=16,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=16,variant=1,theme=earth_dark": {
+    "connections=16,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=16,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=17,variant=0,theme=earth_dark": {
+    "connections=16,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=17,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=17,variant=1,theme=earth_dark": {
+    "connections=17,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=17,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=18,variant=0,theme=earth_dark": {
+    "connections=17,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=18,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=18,variant=1,theme=earth_dark": {
+    "connections=18,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=18,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=19,variant=0,theme=earth_dark": {
+    "connections=18,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=19,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=19,variant=1,theme=earth_dark": {
+    "connections=19,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=19,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=20,variant=0,theme=earth_dark": {
+    "connections=19,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=20,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=20,variant=1,theme=earth_dark": {
+    "connections=20,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=20,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=21,variant=0,theme=earth_dark": {
+    "connections=20,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=21,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=21,variant=1,theme=earth_dark": {
+    "connections=21,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=21,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=22,variant=0,theme=earth_dark": {
+    "connections=21,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=22,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=22,variant=1,theme=earth_dark": {
+    "connections=22,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=22,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=23,variant=0,theme=earth_dark": {
+    "connections=22,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=23,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_0"
     },
-    "connections=23,variant=1,theme=earth_dark": {
+    "connections=23,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=23,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_1"
     },
-    "connections=24,variant=0,theme=earth_dark": {
+    "connections=23,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=24,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=24,variant=1,theme=earth_dark": {
+    "connections=24,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=24,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=25,variant=0,theme=earth_dark": {
+    "connections=24,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=25,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=25,variant=1,theme=earth_dark": {
+    "connections=25,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=25,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=26,variant=0,theme=earth_dark": {
+    "connections=25,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=26,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=26,variant=1,theme=earth_dark": {
+    "connections=26,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=26,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=27,variant=0,theme=earth_dark": {
+    "connections=26,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=27,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_0"
     },
-    "connections=27,variant=1,theme=earth_dark": {
+    "connections=27,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27"
+    },
+    "connections=27,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_1"
     },
-    "connections=28,variant=0,theme=earth_dark": {
+    "connections=27,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27_worn"
+    },
+    "connections=28,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=28,variant=1,theme=earth_dark": {
+    "connections=28,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=28,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=29,variant=0,theme=earth_dark": {
+    "connections=28,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=29,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_0"
     },
-    "connections=29,variant=1,theme=earth_dark": {
+    "connections=29,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=29,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_1"
     },
-    "connections=30,variant=0,theme=earth_dark": {
+    "connections=29,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=30,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_0"
     },
-    "connections=30,variant=1,theme=earth_dark": {
+    "connections=30,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=30,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_1"
     },
-    "connections=31,variant=0,theme=earth_dark": {
+    "connections=30,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=31,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/31_0"
     },
-    "connections=31,variant=1,theme=earth_dark": {
+    "connections=31,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31"
+    },
+    "connections=31,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/31_1"
     },
-    "connections=32,variant=0,theme=earth_dark": {
+    "connections=31,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31_worn"
+    },
+    "connections=32,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=32,variant=1,theme=earth_dark": {
+    "connections=32,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=32,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=33,variant=0,theme=earth_dark": {
+    "connections=32,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=33,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=33,variant=1,theme=earth_dark": {
+    "connections=33,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=33,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=34,variant=0,theme=earth_dark": {
+    "connections=33,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=34,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=34,variant=1,theme=earth_dark": {
+    "connections=34,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=34,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=35,variant=0,theme=earth_dark": {
+    "connections=34,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=35,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=35,variant=1,theme=earth_dark": {
+    "connections=35,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=35,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=36,variant=0,theme=earth_dark": {
+    "connections=35,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=36,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=36,variant=1,theme=earth_dark": {
+    "connections=36,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=36,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=37,variant=0,theme=earth_dark": {
+    "connections=36,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=37,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=37,variant=1,theme=earth_dark": {
+    "connections=37,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=37,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=38,variant=0,theme=earth_dark": {
+    "connections=37,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=38,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=38,variant=1,theme=earth_dark": {
+    "connections=38,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=38,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=39,variant=0,theme=earth_dark": {
+    "connections=38,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=39,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_0"
     },
-    "connections=39,variant=1,theme=earth_dark": {
+    "connections=39,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=39,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_1"
     },
-    "connections=40,variant=0,theme=earth_dark": {
+    "connections=39,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=40,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=40,variant=1,theme=earth_dark": {
+    "connections=40,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=40,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=41,variant=0,theme=earth_dark": {
+    "connections=40,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=41,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=41,variant=1,theme=earth_dark": {
+    "connections=41,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=41,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=42,variant=0,theme=earth_dark": {
+    "connections=41,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=42,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=42,variant=1,theme=earth_dark": {
+    "connections=42,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=42,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=43,variant=0,theme=earth_dark": {
+    "connections=42,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=43,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_0"
     },
-    "connections=43,variant=1,theme=earth_dark": {
+    "connections=43,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11"
+    },
+    "connections=43,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_1"
     },
-    "connections=44,variant=0,theme=earth_dark": {
+    "connections=43,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11_worn"
+    },
+    "connections=44,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=44,variant=1,theme=earth_dark": {
+    "connections=44,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=44,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=45,variant=0,theme=earth_dark": {
+    "connections=44,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=45,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_0"
     },
-    "connections=45,variant=1,theme=earth_dark": {
+    "connections=45,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=45,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_1"
     },
-    "connections=46,variant=0,theme=earth_dark": {
+    "connections=45,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=46,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_0"
     },
-    "connections=46,variant=1,theme=earth_dark": {
+    "connections=46,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=46,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_1"
     },
-    "connections=47,variant=0,theme=earth_dark": {
+    "connections=46,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=47,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/47_0"
     },
-    "connections=47,variant=1,theme=earth_dark": {
+    "connections=47,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15"
+    },
+    "connections=47,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/47_1"
     },
-    "connections=48,variant=0,theme=earth_dark": {
+    "connections=47,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15_worn"
+    },
+    "connections=48,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=48,variant=1,theme=earth_dark": {
+    "connections=48,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=48,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=49,variant=0,theme=earth_dark": {
+    "connections=48,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=49,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=49,variant=1,theme=earth_dark": {
+    "connections=49,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=49,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=50,variant=0,theme=earth_dark": {
+    "connections=49,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=50,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=50,variant=1,theme=earth_dark": {
+    "connections=50,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=50,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=51,variant=0,theme=earth_dark": {
+    "connections=50,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=51,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=51,variant=1,theme=earth_dark": {
+    "connections=51,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=51,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=52,variant=0,theme=earth_dark": {
+    "connections=51,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=52,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=52,variant=1,theme=earth_dark": {
+    "connections=52,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=52,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=53,variant=0,theme=earth_dark": {
+    "connections=52,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=53,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=53,variant=1,theme=earth_dark": {
+    "connections=53,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=53,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=54,variant=0,theme=earth_dark": {
+    "connections=53,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=54,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=54,variant=1,theme=earth_dark": {
+    "connections=54,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=54,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=55,variant=0,theme=earth_dark": {
+    "connections=54,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=55,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_0"
     },
-    "connections=55,variant=1,theme=earth_dark": {
+    "connections=55,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=55,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_1"
     },
-    "connections=56,variant=0,theme=earth_dark": {
+    "connections=55,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=56,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=56,variant=1,theme=earth_dark": {
+    "connections=56,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=56,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=57,variant=0,theme=earth_dark": {
+    "connections=56,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=57,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=57,variant=1,theme=earth_dark": {
+    "connections=57,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=57,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=58,variant=0,theme=earth_dark": {
+    "connections=57,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=58,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=58,variant=1,theme=earth_dark": {
+    "connections=58,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=58,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=59,variant=0,theme=earth_dark": {
+    "connections=58,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=59,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_0"
     },
-    "connections=59,variant=1,theme=earth_dark": {
+    "connections=59,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27"
+    },
+    "connections=59,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_1"
     },
-    "connections=60,variant=0,theme=earth_dark": {
+    "connections=59,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27_worn"
+    },
+    "connections=60,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=60,variant=1,theme=earth_dark": {
+    "connections=60,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=60,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=61,variant=0,theme=earth_dark": {
+    "connections=60,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=61,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_0"
     },
-    "connections=61,variant=1,theme=earth_dark": {
+    "connections=61,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=61,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/13_1"
     },
-    "connections=62,variant=0,theme=earth_dark": {
+    "connections=61,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=62,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_0"
     },
-    "connections=62,variant=1,theme=earth_dark": {
+    "connections=62,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=62,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_1"
     },
-    "connections=63,variant=0,theme=earth_dark": {
+    "connections=62,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=63,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/63_0"
     },
-    "connections=63,variant=1,theme=earth_dark": {
+    "connections=63,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31"
+    },
+    "connections=63,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/63_1"
     },
-    "connections=64,variant=0,theme=earth_dark": {
+    "connections=63,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31_worn"
+    },
+    "connections=64,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=64,variant=1,theme=earth_dark": {
+    "connections=64,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=64,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=65,variant=0,theme=earth_dark": {
+    "connections=64,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=65,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=65,variant=1,theme=earth_dark": {
+    "connections=65,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=65,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=66,variant=0,theme=earth_dark": {
+    "connections=65,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=66,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=66,variant=1,theme=earth_dark": {
+    "connections=66,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=66,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=67,variant=0,theme=earth_dark": {
+    "connections=66,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=67,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=67,variant=1,theme=earth_dark": {
+    "connections=67,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=67,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=68,variant=0,theme=earth_dark": {
+    "connections=67,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=68,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=68,variant=1,theme=earth_dark": {
+    "connections=68,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=68,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=69,variant=0,theme=earth_dark": {
+    "connections=68,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=69,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=69,variant=1,theme=earth_dark": {
+    "connections=69,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=69,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=70,variant=0,theme=earth_dark": {
+    "connections=69,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=70,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=70,variant=1,theme=earth_dark": {
+    "connections=70,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=70,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=71,variant=0,theme=earth_dark": {
+    "connections=70,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=71,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_0"
     },
-    "connections=71,variant=1,theme=earth_dark": {
+    "connections=71,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=71,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_1"
     },
-    "connections=72,variant=0,theme=earth_dark": {
+    "connections=71,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=72,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=72,variant=1,theme=earth_dark": {
+    "connections=72,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=72,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=73,variant=0,theme=earth_dark": {
+    "connections=72,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=73,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=73,variant=1,theme=earth_dark": {
+    "connections=73,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=73,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=74,variant=0,theme=earth_dark": {
+    "connections=73,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=74,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=74,variant=1,theme=earth_dark": {
+    "connections=74,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=74,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=75,variant=0,theme=earth_dark": {
+    "connections=74,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=75,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_0"
     },
-    "connections=75,variant=1,theme=earth_dark": {
+    "connections=75,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11"
+    },
+    "connections=75,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_1"
     },
-    "connections=76,variant=0,theme=earth_dark": {
+    "connections=75,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11_worn"
+    },
+    "connections=76,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=76,variant=1,theme=earth_dark": {
+    "connections=76,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=76,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=77,variant=0,theme=earth_dark": {
+    "connections=76,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=77,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_0"
     },
-    "connections=77,variant=1,theme=earth_dark": {
+    "connections=77,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=77,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_1"
     },
-    "connections=78,variant=0,theme=earth_dark": {
+    "connections=77,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=78,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_0"
     },
-    "connections=78,variant=1,theme=earth_dark": {
+    "connections=78,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=78,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_1"
     },
-    "connections=79,variant=0,theme=earth_dark": {
+    "connections=78,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=79,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/79_0"
     },
-    "connections=79,variant=1,theme=earth_dark": {
+    "connections=79,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15"
+    },
+    "connections=79,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/79_1"
     },
-    "connections=80,variant=0,theme=earth_dark": {
+    "connections=79,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15_worn"
+    },
+    "connections=80,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=80,variant=1,theme=earth_dark": {
+    "connections=80,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=80,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=81,variant=0,theme=earth_dark": {
+    "connections=80,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=81,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=81,variant=1,theme=earth_dark": {
+    "connections=81,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=81,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=82,variant=0,theme=earth_dark": {
+    "connections=81,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=82,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=82,variant=1,theme=earth_dark": {
+    "connections=82,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=82,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=83,variant=0,theme=earth_dark": {
+    "connections=82,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=83,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=83,variant=1,theme=earth_dark": {
+    "connections=83,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=83,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=84,variant=0,theme=earth_dark": {
+    "connections=83,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=84,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=84,variant=1,theme=earth_dark": {
+    "connections=84,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=84,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=85,variant=0,theme=earth_dark": {
+    "connections=84,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=85,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=85,variant=1,theme=earth_dark": {
+    "connections=85,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=85,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=86,variant=0,theme=earth_dark": {
+    "connections=85,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=86,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=86,variant=1,theme=earth_dark": {
+    "connections=86,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=86,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=87,variant=0,theme=earth_dark": {
+    "connections=86,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=87,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_0"
     },
-    "connections=87,variant=1,theme=earth_dark": {
+    "connections=87,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=87,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_1"
     },
-    "connections=88,variant=0,theme=earth_dark": {
+    "connections=87,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=88,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=88,variant=1,theme=earth_dark": {
+    "connections=88,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=88,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=89,variant=0,theme=earth_dark": {
+    "connections=88,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=89,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=89,variant=1,theme=earth_dark": {
+    "connections=89,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=89,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=90,variant=0,theme=earth_dark": {
+    "connections=89,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=90,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=90,variant=1,theme=earth_dark": {
+    "connections=90,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=90,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=91,variant=0,theme=earth_dark": {
+    "connections=90,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=91,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_0"
     },
-    "connections=91,variant=1,theme=earth_dark": {
+    "connections=91,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27"
+    },
+    "connections=91,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_1"
     },
-    "connections=92,variant=0,theme=earth_dark": {
+    "connections=91,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27_worn"
+    },
+    "connections=92,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=92,variant=1,theme=earth_dark": {
+    "connections=92,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=92,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=93,variant=0,theme=earth_dark": {
+    "connections=92,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=93,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_0"
     },
-    "connections=93,variant=1,theme=earth_dark": {
+    "connections=93,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=93,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_1"
     },
-    "connections=94,variant=0,theme=earth_dark": {
+    "connections=93,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=94,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_0"
     },
-    "connections=94,variant=1,theme=earth_dark": {
+    "connections=94,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=94,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_1"
     },
-    "connections=95,variant=0,theme=earth_dark": {
+    "connections=94,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=95,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/95_0"
     },
-    "connections=95,variant=1,theme=earth_dark": {
+    "connections=95,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31"
+    },
+    "connections=95,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/95_1"
     },
-    "connections=96,variant=0,theme=earth_dark": {
+    "connections=95,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31_worn"
+    },
+    "connections=96,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=96,variant=1,theme=earth_dark": {
+    "connections=96,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=96,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=97,variant=0,theme=earth_dark": {
+    "connections=96,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=97,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=97,variant=1,theme=earth_dark": {
+    "connections=97,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=97,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=98,variant=0,theme=earth_dark": {
+    "connections=97,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=98,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=98,variant=1,theme=earth_dark": {
+    "connections=98,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=98,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=99,variant=0,theme=earth_dark": {
+    "connections=98,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=99,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=99,variant=1,theme=earth_dark": {
+    "connections=99,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=99,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=100,variant=0,theme=earth_dark": {
+    "connections=99,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=100,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=100,variant=1,theme=earth_dark": {
+    "connections=100,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=100,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=101,variant=0,theme=earth_dark": {
+    "connections=100,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=101,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=101,variant=1,theme=earth_dark": {
+    "connections=101,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=101,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=102,variant=0,theme=earth_dark": {
+    "connections=101,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=102,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=102,variant=1,theme=earth_dark": {
+    "connections=102,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=102,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=103,variant=0,theme=earth_dark": {
+    "connections=102,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=103,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_0"
     },
-    "connections=103,variant=1,theme=earth_dark": {
+    "connections=103,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=103,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_1"
     },
-    "connections=104,variant=0,theme=earth_dark": {
+    "connections=103,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=104,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=104,variant=1,theme=earth_dark": {
+    "connections=104,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=104,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=105,variant=0,theme=earth_dark": {
+    "connections=104,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=105,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=105,variant=1,theme=earth_dark": {
+    "connections=105,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=105,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=106,variant=0,theme=earth_dark": {
+    "connections=105,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=106,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=106,variant=1,theme=earth_dark": {
+    "connections=106,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=106,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=107,variant=0,theme=earth_dark": {
+    "connections=106,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=107,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_0"
     },
-    "connections=107,variant=1,theme=earth_dark": {
+    "connections=107,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11"
+    },
+    "connections=107,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/11_1"
     },
-    "connections=108,variant=0,theme=earth_dark": {
+    "connections=107,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/11_worn"
+    },
+    "connections=108,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=108,variant=1,theme=earth_dark": {
+    "connections=108,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=108,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=109,variant=0,theme=earth_dark": {
+    "connections=108,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=109,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_0"
     },
-    "connections=109,variant=1,theme=earth_dark": {
+    "connections=109,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=109,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_1"
     },
-    "connections=110,variant=0,theme=earth_dark": {
+    "connections=109,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=110,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_0"
     },
-    "connections=110,variant=1,theme=earth_dark": {
+    "connections=110,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=110,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_1"
     },
-    "connections=111,variant=0,theme=earth_dark": {
+    "connections=110,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=111,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/111_0"
     },
-    "connections=111,variant=1,theme=earth_dark": {
+    "connections=111,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15"
+    },
+    "connections=111,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/111_1"
     },
-    "connections=112,variant=0,theme=earth_dark": {
+    "connections=111,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/15_worn"
+    },
+    "connections=112,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=112,variant=1,theme=earth_dark": {
+    "connections=112,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=112,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=113,variant=0,theme=earth_dark": {
+    "connections=112,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=113,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=113,variant=1,theme=earth_dark": {
+    "connections=113,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=113,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=114,variant=0,theme=earth_dark": {
+    "connections=113,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=114,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=114,variant=1,theme=earth_dark": {
+    "connections=114,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=114,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=115,variant=0,theme=earth_dark": {
+    "connections=114,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=115,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=115,variant=1,theme=earth_dark": {
+    "connections=115,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=115,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=116,variant=0,theme=earth_dark": {
+    "connections=115,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=116,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=116,variant=1,theme=earth_dark": {
+    "connections=116,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=116,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=117,variant=0,theme=earth_dark": {
+    "connections=116,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=117,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=117,variant=1,theme=earth_dark": {
+    "connections=117,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=117,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=118,variant=0,theme=earth_dark": {
+    "connections=117,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=118,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=118,variant=1,theme=earth_dark": {
+    "connections=118,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=118,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=119,variant=0,theme=earth_dark": {
+    "connections=118,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=119,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_0"
     },
-    "connections=119,variant=1,theme=earth_dark": {
+    "connections=119,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=119,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_1"
     },
-    "connections=120,variant=0,theme=earth_dark": {
+    "connections=119,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=120,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=120,variant=1,theme=earth_dark": {
+    "connections=120,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=120,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=121,variant=0,theme=earth_dark": {
+    "connections=120,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=121,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_0"
     },
-    "connections=121,variant=1,theme=earth_dark": {
+    "connections=121,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9"
+    },
+    "connections=121,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/9_1"
     },
-    "connections=122,variant=0,theme=earth_dark": {
+    "connections=121,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/9_worn"
+    },
+    "connections=122,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=122,variant=1,theme=earth_dark": {
+    "connections=122,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=122,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=123,variant=0,theme=earth_dark": {
+    "connections=122,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=123,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_0"
     },
-    "connections=123,variant=1,theme=earth_dark": {
+    "connections=123,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27"
+    },
+    "connections=123,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/27_1"
     },
-    "connections=124,variant=0,theme=earth_dark": {
+    "connections=123,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/27_worn"
+    },
+    "connections=124,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=124,variant=1,theme=earth_dark": {
+    "connections=124,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=124,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=125,variant=0,theme=earth_dark": {
+    "connections=124,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=125,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_0"
     },
-    "connections=125,variant=1,theme=earth_dark": {
+    "connections=125,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13"
+    },
+    "connections=125,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/77_1"
     },
-    "connections=126,variant=0,theme=earth_dark": {
+    "connections=125,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/13_worn"
+    },
+    "connections=126,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_0"
     },
-    "connections=126,variant=1,theme=earth_dark": {
+    "connections=126,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=126,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_1"
     },
-    "connections=127,variant=0,theme=earth_dark": {
+    "connections=126,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=127,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/127_0"
     },
-    "connections=127,variant=1,theme=earth_dark": {
+    "connections=127,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31"
+    },
+    "connections=127,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/127_1"
     },
-    "connections=128,variant=0,theme=earth_dark": {
+    "connections=127,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/31_worn"
+    },
+    "connections=128,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=128,variant=1,theme=earth_dark": {
+    "connections=128,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=128,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=129,variant=0,theme=earth_dark": {
+    "connections=128,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=129,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=129,variant=1,theme=earth_dark": {
+    "connections=129,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=129,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=130,variant=0,theme=earth_dark": {
+    "connections=129,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=130,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=130,variant=1,theme=earth_dark": {
+    "connections=130,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=130,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=131,variant=0,theme=earth_dark": {
+    "connections=130,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=131,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=131,variant=1,theme=earth_dark": {
+    "connections=131,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=131,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=132,variant=0,theme=earth_dark": {
+    "connections=131,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=132,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=132,variant=1,theme=earth_dark": {
+    "connections=132,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=132,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=133,variant=0,theme=earth_dark": {
+    "connections=132,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=133,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=133,variant=1,theme=earth_dark": {
+    "connections=133,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=133,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=134,variant=0,theme=earth_dark": {
+    "connections=133,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=134,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=134,variant=1,theme=earth_dark": {
+    "connections=134,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=134,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=135,variant=0,theme=earth_dark": {
+    "connections=134,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=135,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_0"
     },
-    "connections=135,variant=1,theme=earth_dark": {
+    "connections=135,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=135,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_1"
     },
-    "connections=136,variant=0,theme=earth_dark": {
+    "connections=135,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=136,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=136,variant=1,theme=earth_dark": {
+    "connections=136,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=136,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=137,variant=0,theme=earth_dark": {
+    "connections=136,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=137,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=137,variant=1,theme=earth_dark": {
+    "connections=137,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=137,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=138,variant=0,theme=earth_dark": {
+    "connections=137,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=138,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=138,variant=1,theme=earth_dark": {
+    "connections=138,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=138,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=139,variant=0,theme=earth_dark": {
+    "connections=138,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=139,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_0"
     },
-    "connections=139,variant=1,theme=earth_dark": {
+    "connections=139,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139"
+    },
+    "connections=139,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_1"
     },
-    "connections=140,variant=0,theme=earth_dark": {
+    "connections=139,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139_worn"
+    },
+    "connections=140,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=140,variant=1,theme=earth_dark": {
+    "connections=140,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=140,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=141,variant=0,theme=earth_dark": {
+    "connections=140,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=141,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_0"
     },
-    "connections=141,variant=1,theme=earth_dark": {
+    "connections=141,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=141,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_1"
     },
-    "connections=142,variant=0,theme=earth_dark": {
+    "connections=141,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=142,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_0"
     },
-    "connections=142,variant=1,theme=earth_dark": {
+    "connections=142,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=142,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_1"
     },
-    "connections=143,variant=0,theme=earth_dark": {
+    "connections=142,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=143,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/143_0"
     },
-    "connections=143,variant=1,theme=earth_dark": {
+    "connections=143,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143"
+    },
+    "connections=143,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/143_1"
     },
-    "connections=144,variant=0,theme=earth_dark": {
+    "connections=143,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143_worn"
+    },
+    "connections=144,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=144,variant=1,theme=earth_dark": {
+    "connections=144,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=144,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=145,variant=0,theme=earth_dark": {
+    "connections=144,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=145,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=145,variant=1,theme=earth_dark": {
+    "connections=145,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=145,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=146,variant=0,theme=earth_dark": {
+    "connections=145,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=146,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=146,variant=1,theme=earth_dark": {
+    "connections=146,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=146,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=147,variant=0,theme=earth_dark": {
+    "connections=146,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=147,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=147,variant=1,theme=earth_dark": {
+    "connections=147,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=147,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=148,variant=0,theme=earth_dark": {
+    "connections=147,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=148,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=148,variant=1,theme=earth_dark": {
+    "connections=148,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=148,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=149,variant=0,theme=earth_dark": {
+    "connections=148,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=149,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=149,variant=1,theme=earth_dark": {
+    "connections=149,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=149,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=150,variant=0,theme=earth_dark": {
+    "connections=149,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=150,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=150,variant=1,theme=earth_dark": {
+    "connections=150,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=150,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=151,variant=0,theme=earth_dark": {
+    "connections=150,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=151,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_0"
     },
-    "connections=151,variant=1,theme=earth_dark": {
+    "connections=151,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=151,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_1"
     },
-    "connections=152,variant=0,theme=earth_dark": {
+    "connections=151,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=152,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=152,variant=1,theme=earth_dark": {
+    "connections=152,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=152,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=153,variant=0,theme=earth_dark": {
+    "connections=152,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=153,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=153,variant=1,theme=earth_dark": {
+    "connections=153,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=153,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=154,variant=0,theme=earth_dark": {
+    "connections=153,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=154,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=154,variant=1,theme=earth_dark": {
+    "connections=154,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=154,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=155,variant=0,theme=earth_dark": {
+    "connections=154,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=155,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_0"
     },
-    "connections=155,variant=1,theme=earth_dark": {
+    "connections=155,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155"
+    },
+    "connections=155,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_1"
     },
-    "connections=156,variant=0,theme=earth_dark": {
+    "connections=155,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155_worn"
+    },
+    "connections=156,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=156,variant=1,theme=earth_dark": {
+    "connections=156,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=156,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=157,variant=0,theme=earth_dark": {
+    "connections=156,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=157,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_0"
     },
-    "connections=157,variant=1,theme=earth_dark": {
+    "connections=157,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=157,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_1"
     },
-    "connections=158,variant=0,theme=earth_dark": {
+    "connections=157,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=158,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_0"
     },
-    "connections=158,variant=1,theme=earth_dark": {
+    "connections=158,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=158,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/14_1"
     },
-    "connections=159,variant=0,theme=earth_dark": {
+    "connections=158,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=159,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/159_0"
     },
-    "connections=159,variant=1,theme=earth_dark": {
+    "connections=159,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159"
+    },
+    "connections=159,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/159_1"
     },
-    "connections=160,variant=0,theme=earth_dark": {
+    "connections=159,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159_worn"
+    },
+    "connections=160,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=160,variant=1,theme=earth_dark": {
+    "connections=160,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=160,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=161,variant=0,theme=earth_dark": {
+    "connections=160,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=161,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=161,variant=1,theme=earth_dark": {
+    "connections=161,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=161,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=162,variant=0,theme=earth_dark": {
+    "connections=161,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=162,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=162,variant=1,theme=earth_dark": {
+    "connections=162,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=162,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=163,variant=0,theme=earth_dark": {
+    "connections=162,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=163,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=163,variant=1,theme=earth_dark": {
+    "connections=163,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=163,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=164,variant=0,theme=earth_dark": {
+    "connections=163,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=164,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=164,variant=1,theme=earth_dark": {
+    "connections=164,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=164,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=165,variant=0,theme=earth_dark": {
+    "connections=164,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=165,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=165,variant=1,theme=earth_dark": {
+    "connections=165,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=165,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=166,variant=0,theme=earth_dark": {
+    "connections=165,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=166,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=166,variant=1,theme=earth_dark": {
+    "connections=166,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=166,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=167,variant=0,theme=earth_dark": {
+    "connections=166,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=167,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_0"
     },
-    "connections=167,variant=1,theme=earth_dark": {
+    "connections=167,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=167,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_1"
     },
-    "connections=168,variant=0,theme=earth_dark": {
+    "connections=167,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=168,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=168,variant=1,theme=earth_dark": {
+    "connections=168,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=168,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=169,variant=0,theme=earth_dark": {
+    "connections=168,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=169,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=169,variant=1,theme=earth_dark": {
+    "connections=169,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=169,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=170,variant=0,theme=earth_dark": {
+    "connections=169,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=170,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=170,variant=1,theme=earth_dark": {
+    "connections=170,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=170,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=171,variant=0,theme=earth_dark": {
+    "connections=170,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=171,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_0"
     },
-    "connections=171,variant=1,theme=earth_dark": {
+    "connections=171,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139"
+    },
+    "connections=171,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_1"
     },
-    "connections=172,variant=0,theme=earth_dark": {
+    "connections=171,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139_worn"
+    },
+    "connections=172,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=172,variant=1,theme=earth_dark": {
+    "connections=172,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=172,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=173,variant=0,theme=earth_dark": {
+    "connections=172,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=173,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_0"
     },
-    "connections=173,variant=1,theme=earth_dark": {
+    "connections=173,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=173,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_1"
     },
-    "connections=174,variant=0,theme=earth_dark": {
+    "connections=173,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=174,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_0"
     },
-    "connections=174,variant=1,theme=earth_dark": {
+    "connections=174,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=174,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_1"
     },
-    "connections=175,variant=0,theme=earth_dark": {
+    "connections=174,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=175,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/175_0"
     },
-    "connections=175,variant=1,theme=earth_dark": {
+    "connections=175,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143"
+    },
+    "connections=175,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/175_1"
     },
-    "connections=176,variant=0,theme=earth_dark": {
+    "connections=175,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143_worn"
+    },
+    "connections=176,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=176,variant=1,theme=earth_dark": {
+    "connections=176,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=176,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=177,variant=0,theme=earth_dark": {
+    "connections=176,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=177,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=177,variant=1,theme=earth_dark": {
+    "connections=177,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=177,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=178,variant=0,theme=earth_dark": {
+    "connections=177,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=178,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=178,variant=1,theme=earth_dark": {
+    "connections=178,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=178,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=179,variant=0,theme=earth_dark": {
+    "connections=178,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=179,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=179,variant=1,theme=earth_dark": {
+    "connections=179,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=179,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=180,variant=0,theme=earth_dark": {
+    "connections=179,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=180,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=180,variant=1,theme=earth_dark": {
+    "connections=180,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=180,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=181,variant=0,theme=earth_dark": {
+    "connections=180,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=181,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=181,variant=1,theme=earth_dark": {
+    "connections=181,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=181,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=182,variant=0,theme=earth_dark": {
+    "connections=181,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=182,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=182,variant=1,theme=earth_dark": {
+    "connections=182,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=182,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=183,variant=0,theme=earth_dark": {
+    "connections=182,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=183,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_0"
     },
-    "connections=183,variant=1,theme=earth_dark": {
+    "connections=183,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=183,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_1"
     },
-    "connections=184,variant=0,theme=earth_dark": {
+    "connections=183,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=184,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=184,variant=1,theme=earth_dark": {
+    "connections=184,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=184,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=185,variant=0,theme=earth_dark": {
+    "connections=184,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=185,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=185,variant=1,theme=earth_dark": {
+    "connections=185,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=185,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=186,variant=0,theme=earth_dark": {
+    "connections=185,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=186,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=186,variant=1,theme=earth_dark": {
+    "connections=186,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=186,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=187,variant=0,theme=earth_dark": {
+    "connections=186,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=187,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_0"
     },
-    "connections=187,variant=1,theme=earth_dark": {
+    "connections=187,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155"
+    },
+    "connections=187,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_1"
     },
-    "connections=188,variant=0,theme=earth_dark": {
+    "connections=187,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155_worn"
+    },
+    "connections=188,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_0"
     },
-    "connections=188,variant=1,theme=earth_dark": {
+    "connections=188,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=188,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/12_1"
     },
-    "connections=189,variant=0,theme=earth_dark": {
+    "connections=188,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=189,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_0"
     },
-    "connections=189,variant=1,theme=earth_dark": {
+    "connections=189,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=189,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/141_1"
     },
-    "connections=190,variant=0,theme=earth_dark": {
+    "connections=189,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=190,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_0"
     },
-    "connections=190,variant=1,theme=earth_dark": {
+    "connections=190,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=190,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/46_1"
     },
-    "connections=191,variant=0,theme=earth_dark": {
+    "connections=190,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=191,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/191_0"
     },
-    "connections=191,variant=1,theme=earth_dark": {
+    "connections=191,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159"
+    },
+    "connections=191,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/191_1"
     },
-    "connections=192,variant=0,theme=earth_dark": {
+    "connections=191,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159_worn"
+    },
+    "connections=192,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=192,variant=1,theme=earth_dark": {
+    "connections=192,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=192,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=193,variant=0,theme=earth_dark": {
+    "connections=192,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=193,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=193,variant=1,theme=earth_dark": {
+    "connections=193,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=193,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=194,variant=0,theme=earth_dark": {
+    "connections=193,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=194,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=194,variant=1,theme=earth_dark": {
+    "connections=194,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=194,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=195,variant=0,theme=earth_dark": {
+    "connections=194,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=195,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=195,variant=1,theme=earth_dark": {
+    "connections=195,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=195,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=196,variant=0,theme=earth_dark": {
+    "connections=195,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=196,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=196,variant=1,theme=earth_dark": {
+    "connections=196,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=196,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=197,variant=0,theme=earth_dark": {
+    "connections=196,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=197,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=197,variant=1,theme=earth_dark": {
+    "connections=197,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=197,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=198,variant=0,theme=earth_dark": {
+    "connections=197,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=198,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=198,variant=1,theme=earth_dark": {
+    "connections=198,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=198,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=199,variant=0,theme=earth_dark": {
+    "connections=198,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=199,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_0"
     },
-    "connections=199,variant=1,theme=earth_dark": {
+    "connections=199,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=199,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/7_1"
     },
-    "connections=200,variant=0,theme=earth_dark": {
+    "connections=199,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=200,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=200,variant=1,theme=earth_dark": {
+    "connections=200,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=200,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=201,variant=0,theme=earth_dark": {
+    "connections=200,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=201,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=201,variant=1,theme=earth_dark": {
+    "connections=201,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=201,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=202,variant=0,theme=earth_dark": {
+    "connections=201,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=202,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=202,variant=1,theme=earth_dark": {
+    "connections=202,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=202,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=203,variant=0,theme=earth_dark": {
+    "connections=202,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=203,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_0"
     },
-    "connections=203,variant=1,theme=earth_dark": {
+    "connections=203,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139"
+    },
+    "connections=203,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_1"
     },
-    "connections=204,variant=0,theme=earth_dark": {
+    "connections=203,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139_worn"
+    },
+    "connections=204,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=204,variant=1,theme=earth_dark": {
+    "connections=204,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=204,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=205,variant=0,theme=earth_dark": {
+    "connections=204,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=205,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_0"
     },
-    "connections=205,variant=1,theme=earth_dark": {
+    "connections=205,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=205,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_1"
     },
-    "connections=206,variant=0,theme=earth_dark": {
+    "connections=205,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=206,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_0"
     },
-    "connections=206,variant=1,theme=earth_dark": {
+    "connections=206,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=206,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_1"
     },
-    "connections=207,variant=0,theme=earth_dark": {
+    "connections=206,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=207,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/207_0"
     },
-    "connections=207,variant=1,theme=earth_dark": {
+    "connections=207,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143"
+    },
+    "connections=207,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/207_1"
     },
-    "connections=208,variant=0,theme=earth_dark": {
+    "connections=207,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143_worn"
+    },
+    "connections=208,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=208,variant=1,theme=earth_dark": {
+    "connections=208,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=208,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=209,variant=0,theme=earth_dark": {
+    "connections=208,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=209,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=209,variant=1,theme=earth_dark": {
+    "connections=209,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=209,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=210,variant=0,theme=earth_dark": {
+    "connections=209,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=210,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=210,variant=1,theme=earth_dark": {
+    "connections=210,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=210,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=211,variant=0,theme=earth_dark": {
+    "connections=210,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=211,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=211,variant=1,theme=earth_dark": {
+    "connections=211,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=211,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=212,variant=0,theme=earth_dark": {
+    "connections=211,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=212,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=212,variant=1,theme=earth_dark": {
+    "connections=212,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=212,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=213,variant=0,theme=earth_dark": {
+    "connections=212,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=213,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=213,variant=1,theme=earth_dark": {
+    "connections=213,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=213,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=214,variant=0,theme=earth_dark": {
+    "connections=213,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=214,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_0"
     },
-    "connections=214,variant=1,theme=earth_dark": {
+    "connections=214,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=214,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/6_1"
     },
-    "connections=215,variant=0,theme=earth_dark": {
+    "connections=214,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=215,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_0"
     },
-    "connections=215,variant=1,theme=earth_dark": {
+    "connections=215,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=215,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/23_1"
     },
-    "connections=216,variant=0,theme=earth_dark": {
+    "connections=215,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=216,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=216,variant=1,theme=earth_dark": {
+    "connections=216,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=216,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=217,variant=0,theme=earth_dark": {
+    "connections=216,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=217,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=217,variant=1,theme=earth_dark": {
+    "connections=217,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=217,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=218,variant=0,theme=earth_dark": {
+    "connections=217,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=218,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=218,variant=1,theme=earth_dark": {
+    "connections=218,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=218,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=219,variant=0,theme=earth_dark": {
+    "connections=218,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=219,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_0"
     },
-    "connections=219,variant=1,theme=earth_dark": {
+    "connections=219,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155"
+    },
+    "connections=219,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_1"
     },
-    "connections=220,variant=0,theme=earth_dark": {
+    "connections=219,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155_worn"
+    },
+    "connections=220,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=220,variant=1,theme=earth_dark": {
+    "connections=220,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=220,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=221,variant=0,theme=earth_dark": {
+    "connections=220,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=221,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_0"
     },
-    "connections=221,variant=1,theme=earth_dark": {
+    "connections=221,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=221,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_1"
     },
-    "connections=222,variant=0,theme=earth_dark": {
+    "connections=221,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=222,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_0"
     },
-    "connections=222,variant=1,theme=earth_dark": {
+    "connections=222,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=222,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/78_1"
     },
-    "connections=223,variant=0,theme=earth_dark": {
+    "connections=222,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=223,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/223_0"
     },
-    "connections=223,variant=1,theme=earth_dark": {
+    "connections=223,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159"
+    },
+    "connections=223,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/223_1"
     },
-    "connections=224,variant=0,theme=earth_dark": {
+    "connections=223,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159_worn"
+    },
+    "connections=224,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=224,variant=1,theme=earth_dark": {
+    "connections=224,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=224,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=225,variant=0,theme=earth_dark": {
+    "connections=224,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=225,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=225,variant=1,theme=earth_dark": {
+    "connections=225,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=225,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=226,variant=0,theme=earth_dark": {
+    "connections=225,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=226,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=226,variant=1,theme=earth_dark": {
+    "connections=226,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=226,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=227,variant=0,theme=earth_dark": {
+    "connections=226,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=227,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_0"
     },
-    "connections=227,variant=1,theme=earth_dark": {
+    "connections=227,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3"
+    },
+    "connections=227,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/3_1"
     },
-    "connections=228,variant=0,theme=earth_dark": {
+    "connections=227,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/3_worn"
+    },
+    "connections=228,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=228,variant=1,theme=earth_dark": {
+    "connections=228,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=228,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=229,variant=0,theme=earth_dark": {
+    "connections=228,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=229,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=229,variant=1,theme=earth_dark": {
+    "connections=229,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=229,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=230,variant=0,theme=earth_dark": {
+    "connections=229,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=230,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=230,variant=1,theme=earth_dark": {
+    "connections=230,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=230,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=231,variant=0,theme=earth_dark": {
+    "connections=230,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=231,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_0"
     },
-    "connections=231,variant=1,theme=earth_dark": {
+    "connections=231,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7"
+    },
+    "connections=231,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/39_1"
     },
-    "connections=232,variant=0,theme=earth_dark": {
+    "connections=231,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/7_worn"
+    },
+    "connections=232,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=232,variant=1,theme=earth_dark": {
+    "connections=232,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=232,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=233,variant=0,theme=earth_dark": {
+    "connections=232,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=233,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=233,variant=1,theme=earth_dark": {
+    "connections=233,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=233,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=234,variant=0,theme=earth_dark": {
+    "connections=233,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=234,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=234,variant=1,theme=earth_dark": {
+    "connections=234,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=234,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=235,variant=0,theme=earth_dark": {
+    "connections=234,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=235,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_0"
     },
-    "connections=235,variant=1,theme=earth_dark": {
+    "connections=235,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139"
+    },
+    "connections=235,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/139_1"
     },
-    "connections=236,variant=0,theme=earth_dark": {
+    "connections=235,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/139_worn"
+    },
+    "connections=236,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=236,variant=1,theme=earth_dark": {
+    "connections=236,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=236,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=237,variant=0,theme=earth_dark": {
+    "connections=236,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=237,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_0"
     },
-    "connections=237,variant=1,theme=earth_dark": {
+    "connections=237,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=237,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_1"
     },
-    "connections=238,variant=0,theme=earth_dark": {
+    "connections=237,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=238,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_0"
     },
-    "connections=238,variant=1,theme=earth_dark": {
+    "connections=238,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=238,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_1"
     },
-    "connections=239,variant=0,theme=earth_dark": {
+    "connections=238,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=239,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/239_0"
     },
-    "connections=239,variant=1,theme=earth_dark": {
+    "connections=239,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143"
+    },
+    "connections=239,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/239_1"
     },
-    "connections=240,variant=0,theme=earth_dark": {
+    "connections=239,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/143_worn"
+    },
+    "connections=240,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_0"
     },
-    "connections=240,variant=1,theme=earth_dark": {
+    "connections=240,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0"
+    },
+    "connections=240,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/0_1"
     },
-    "connections=241,variant=0,theme=earth_dark": {
+    "connections=240,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/0_worn"
+    },
+    "connections=241,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_0"
     },
-    "connections=241,variant=1,theme=earth_dark": {
+    "connections=241,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1"
+    },
+    "connections=241,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/1_1"
     },
-    "connections=242,variant=0,theme=earth_dark": {
+    "connections=241,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/1_worn"
+    },
+    "connections=242,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_0"
     },
-    "connections=242,variant=1,theme=earth_dark": {
+    "connections=242,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2"
+    },
+    "connections=242,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/2_1"
     },
-    "connections=243,variant=0,theme=earth_dark": {
+    "connections=242,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/2_worn"
+    },
+    "connections=243,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_0"
     },
-    "connections=243,variant=1,theme=earth_dark": {
+    "connections=243,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19"
+    },
+    "connections=243,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/19_1"
     },
-    "connections=244,variant=0,theme=earth_dark": {
+    "connections=243,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/19_worn"
+    },
+    "connections=244,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_0"
     },
-    "connections=244,variant=1,theme=earth_dark": {
+    "connections=244,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4"
+    },
+    "connections=244,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/4_1"
     },
-    "connections=245,variant=0,theme=earth_dark": {
+    "connections=244,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/4_worn"
+    },
+    "connections=245,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_0"
     },
-    "connections=245,variant=1,theme=earth_dark": {
+    "connections=245,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5"
+    },
+    "connections=245,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/5_1"
     },
-    "connections=246,variant=0,theme=earth_dark": {
+    "connections=245,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/5_worn"
+    },
+    "connections=246,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_0"
     },
-    "connections=246,variant=1,theme=earth_dark": {
+    "connections=246,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6"
+    },
+    "connections=246,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/38_1"
     },
-    "connections=247,variant=0,theme=earth_dark": {
+    "connections=246,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/6_worn"
+    },
+    "connections=247,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_0"
     },
-    "connections=247,variant=1,theme=earth_dark": {
+    "connections=247,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23"
+    },
+    "connections=247,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/55_1"
     },
-    "connections=248,variant=0,theme=earth_dark": {
+    "connections=247,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/23_worn"
+    },
+    "connections=248,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_0"
     },
-    "connections=248,variant=1,theme=earth_dark": {
+    "connections=248,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8"
+    },
+    "connections=248,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/8_1"
     },
-    "connections=249,variant=0,theme=earth_dark": {
+    "connections=248,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/8_worn"
+    },
+    "connections=249,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_0"
     },
-    "connections=249,variant=1,theme=earth_dark": {
+    "connections=249,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137"
+    },
+    "connections=249,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/137_1"
     },
-    "connections=250,variant=0,theme=earth_dark": {
+    "connections=249,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/137_worn"
+    },
+    "connections=250,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_0"
     },
-    "connections=250,variant=1,theme=earth_dark": {
+    "connections=250,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10"
+    },
+    "connections=250,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/10_1"
     },
-    "connections=251,variant=0,theme=earth_dark": {
+    "connections=250,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/10_worn"
+    },
+    "connections=251,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_0"
     },
-    "connections=251,variant=1,theme=earth_dark": {
+    "connections=251,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155"
+    },
+    "connections=251,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/155_1"
     },
-    "connections=252,variant=0,theme=earth_dark": {
+    "connections=251,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/155_worn"
+    },
+    "connections=252,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_0"
     },
-    "connections=252,variant=1,theme=earth_dark": {
+    "connections=252,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12"
+    },
+    "connections=252,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/76_1"
     },
-    "connections=253,variant=0,theme=earth_dark": {
+    "connections=252,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/12_worn"
+    },
+    "connections=253,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_0"
     },
-    "connections=253,variant=1,theme=earth_dark": {
+    "connections=253,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141"
+    },
+    "connections=253,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/205_1"
     },
-    "connections=254,variant=0,theme=earth_dark": {
+    "connections=253,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/141_worn"
+    },
+    "connections=254,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_0"
     },
-    "connections=254,variant=1,theme=earth_dark": {
+    "connections=254,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14"
+    },
+    "connections=254,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/110_1"
     },
-    "connections=255,variant=0,theme=earth_dark": {
+    "connections=254,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/14_worn"
+    },
+    "connections=255,variant=0,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/255_0"
     },
-    "connections=255,variant=1,theme=earth_dark": {
+    "connections=255,variant=0,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159"
+    },
+    "connections=255,variant=1,theme=earth_dark,slate=false": {
       "model": "stardewcraft:block/mine_masonry_themes/earth_dark/255_1"
+    },
+    "connections=255,variant=1,theme=earth_dark,slate=true": {
+      "model": "stardewcraft:block/mine_masonry_themes/danger_shale/159_worn"
     },
     "connections=0,variant=0,theme=frost_dark": {
       "model": "stardewcraft:block/mine_masonry_themes/frost_dark/0_0"

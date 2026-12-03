@@ -8,16 +8,25 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Map-only surface decal used by MagicWarp touch triggers. */
 public final class MagicWarpCircleBlock extends Block {
     public static final MapCodec<MagicWarpCircleBlock> CODEC = simpleCodec(MagicWarpCircleBlock::new);
+    public static final BooleanProperty RED = BooleanProperty.create("red");
     private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 0.0016D, 16.0D);
 
     public MagicWarpCircleBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(RED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(RED);
     }
 
     @Override

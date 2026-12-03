@@ -1,4 +1,80 @@
 {
+  "kill_animal": {"sounds": ["stardewcraft:event/kill_animal"]},
+  "music_overcast": {"sounds": [{"name": "stardewcraft:music/overcast", "stream": true}]},
+  "flame_spell_hit": {"sounds": ["stardewcraft:event/flame_spell_hit"]},
+  "flame_spell": {"sounds": ["stardewcraft:event/flame_spell"]},
+  "music_big_drums": {"sounds": [{"name": "stardewcraft:music/big_drums", "stream": true}]},
+  "dwoop": {"sounds": ["stardewcraft:dwoop"]},
+  "instant_message": {"sounds": ["stardewcraft:instant_message"]},
+  "mouse_click": {"sounds": ["stardewcraft:mouse_click"]},
+  "keyboard_typing": {"sounds": ["stardewcraft:keyboard_typing"]},
+  "robot_startup": { "sounds": ["stardewcraft:event/robot_startup"] },
+  "robot_blastoff": { "sounds": ["stardewcraft:event/robot_blastoff"] },
+  "stadium_bus_drive_off": { "sounds": ["stardewcraft:event/stadium_bus_drive_off"] },
+  "stadium_ambient": { "sounds": [{"name": "stardewcraft:event/stadium_ambient", "stream": true}] },
+  "stadium_cheer": { "sounds": ["stardewcraft:event/stadium_cheer"] },
+  "milking": { "sounds": ["stardewcraft:event/milking"] },
+  "seagulls": {"sounds": ["stardewcraft:event/seagulls_1", "stardewcraft:event/seagulls_2", "stardewcraft:event/seagulls_3"]},
+  "quick_slosh": {"sounds": ["stardewcraft:event/slosh_3", "stardewcraft:event/slosh_2"]},
+  "slosh": {"sounds": ["stardewcraft:event/slosh_1", "stardewcraft:event/slosh_2", "stardewcraft:event/slosh_3"]},
+  "parry": {"sounds": ["stardewcraft:clank_000000ad"]},
+  "junimo_meep1": {"sounds": ["stardewcraft:event/junimo_meep1"]},
+  "get_new_special_item": {"sounds": ["stardewcraft:get_new_special_item"]},
+  "music_frost_ambient": {
+    "sounds": [{"name":"stardewcraft:music/frost_ambient","stream":true}]
+  },
+  "music_frog_cave": {
+    "sounds": [{"name":"stardewcraft:music/frog_cave","stream":true}]
+  },
+  "music_field_office": {
+    "sounds": [{"name":"stardewcraft:music/field_office","stream":true}]
+  },
+  "music_pirate": {
+    "sounds": [{"name":"stardewcraft:music/pirate","stream":true}]
+  },
+  "music_pirate_muffled": {
+    "sounds": [{"name":"stardewcraft:music/pirate_muffled","stream":true}]
+  },
+  "music_caldera": {
+    "sounds": [{"name":"stardewcraft:music/caldera","stream":true}]
+  },
+  "music_volcano_ambient": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/volcano_ambient",
+        "stream": true
+      }
+    ]
+  },
+  "music_volcano_mines": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/volcano_mines_1",
+        "stream": true
+      },
+      {
+        "name": "stardewcraft:music/volcano_mines_2",
+        "stream": true
+      }
+    ]
+  },
+  "music_island": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/island_music",
+        "stream": true
+      }
+    ]
+  },
+  "music_desolate": {"sounds": [{"name":"stardewcraft:music/desolate", "stream":true}]},
+  "music_tropical_island_day": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/tropical_island_day_ambient",
+        "stream": true
+      }
+    ]
+  },
   "monster_crab_death": {
     "sounds": [
       {
@@ -200,6 +276,12 @@
       }
     ]
   },
+  "camel": {
+    "sounds": ["stardewcraft:event/camel"]
+  },
+  "cowboy_gopher": {
+    "sounds": ["stardewcraft:ginger_island/cowboy_gopher"]
+  },
   "tiny_whip": {
     "sounds": [
       {
@@ -248,6 +330,7 @@
       }
     ]
   },
+  "dog_whining": {"sounds": ["stardewcraft:event/alex/dog_whining"]},
   "dwop": {
     "sounds": [
       {
@@ -316,6 +399,11 @@
       }
     ]
   },
+  "moss_cut": { "sounds": ["stardewcraft:moss_cut"] },
+  "woody_hit": { "sounds": ["stardewcraft:woody_hit"] },
+  "camera_noise": { "sounds": ["stardewcraft:event/camera_noise"] },
+  "sandy_step": { "sounds": ["stardewcraft:sandy_step"] },
+  "clubhit": {"sounds": ["stardewcraft:clubhit"]},
   "woody_step": {
     "sounds": [
       {
@@ -412,6 +500,11 @@
       }
     ]
   },
+  "caldera_monkey": {"sounds": ["stardewcraft:ginger_island/caldera_monkey"]},
+  "parrot_call": {"sounds": ["stardewcraft:ginger_island/parrot_call"]},
+  "parrot_squawk": {"sounds": ["stardewcraft:ginger_island/parrot_squawk"]},
+  "parrot_flap": {"sounds": ["stardewcraft:ginger_island/parrot_flap"]},
+  "parrot_work_complete": {"sounds": ["stardewcraft:boulderbreak"]},
   "boulder_crack": {
     "sounds": [
       {
@@ -454,10 +547,6 @@
   },
   "clank": {
     "sounds": [
-      {
-        "name": "stardewcraft:clank_000000ad",
-        "stream": false
-      },
       {
         "name": "stardewcraft:clank_000000cb",
         "stream": false
@@ -552,6 +641,9 @@
       }
     ]
   },
+  "tool_charge": {
+    "sounds": ["stardewcraft:toolcharge"]
+  },
   "glug": {
     "sounds": [
       {
@@ -619,7 +711,7 @@
   "harvest": {
     "sounds": [
       {
-        "name": "stardewcraft:utility/select",
+        "name": "stardewcraft:harvest",
         "stream": false
       }
     ]
@@ -627,7 +719,7 @@
   "leafrustle": {
     "sounds": [
       {
-        "name": "stardewcraft:woody_step",
+        "name": "stardewcraft:leafrustle",
         "stream": false
       }
     ]
@@ -643,15 +735,19 @@
   "hammer": {
     "sounds": [
       {
-        "name": "stardewcraft:thud_step",
+        "name": "stardewcraft:hammer",
         "stream": false
       }
     ]
   },
+  "sewing_loop": {
+    "sounds": ["stardewcraft:ui/sewing_loop"]
+  },
+  "pickupitem": {"sounds": ["stardewcraft:pickupitem"]},
   "coin": {
     "sounds": [
       {
-        "name": "stardewcraft:ui/money",
+        "name": "stardewcraft:coin",
         "stream": false
       }
     ]
@@ -755,6 +851,9 @@
       }
     ]
   },
+  "terraria_warp": {"sounds": ["stardewcraft:event/forest_pylon/terraria_warp"]},
+  "terraria_meowmere": {"sounds": ["stardewcraft:event/forest_pylon/terraria_meowmere_1", "stardewcraft:event/forest_pylon/terraria_meowmere_2"]},
+  "terraria_bone_serpent": {"sounds": ["stardewcraft:event/forest_pylon/terraria_bone_serpent"]},
   "yoba": {
     "sounds": [
       {
@@ -1019,6 +1118,7 @@
       }
     ]
   },
+  "gridball_throw": {"sounds": ["stardewcraft:event/alex/throw"]},
   "throw_down_item": {
     "sounds": [
       {
@@ -1179,6 +1279,12 @@
       }
     ]
   },
+  "qi_shop_open": {
+    "sounds": ["stardewcraft:ui/qi_shop_open"]
+  },
+  "qi_shop_purchase": {
+    "sounds": ["stardewcraft:ui/qi_shop_purchase"]
+  },
   "purchase_click": {
     "sounds": [
       {
@@ -1246,6 +1352,9 @@
         "stream": false
       }
     ]
+  },
+  "thunder_small": {
+    "sounds": ["stardewcraft:ginger_island/thunder_small_1", "stardewcraft:ginger_island/thunder_small_2"]
   },
   "thunder": {
     "sounds": [
@@ -1375,10 +1484,45 @@
       }
     ]
   },
+  "music_cloud_country": {"sounds": [{"name": "stardewcraft:music/cloud_country", "stream": true}]},
+  "music_sad_kid": {"sounds": [{"name": "stardewcraft:music/sad_kid", "stream": true}]},
+  "music_shane_theme": {"sounds": [{"name": "stardewcraft:music/shane_theme", "stream": true}]},
+  "music_box_song": {"sounds": [{"name": "stardewcraft:music/box_song", "stream": true}]},
+  "music_space_music": {"sounds": [{"name": "stardewcraft:music/space_music", "stream": true}]},
+  "music_tiny_music_box": {"sounds": [{"name": "stardewcraft:music/tiny_music_box", "stream": true}]},
+  "music_gus_violin": {"sounds": [{"name": "stardewcraft:music/gus_violin", "stream": true}]},
+  "music_jungle_ambience": {"sounds": [{"name": "stardewcraft:music/jungle_ambience", "stream": true}]},
+  "music_harveys_theme_jazz": {"sounds": [{"name": "stardewcraft:music/harveys_theme_jazz", "stream": true}]},
+  "music_kindadumbautumn": {"sounds": [{"name": "stardewcraft:music/kindadumbautumn", "stream": true}]},
+  "music_aerobics": {"sounds": [{"name": "stardewcraft:music/aerobics", "stream": true}]},
+  "music_emily_dance": {"sounds": [{"name": "stardewcraft:music/emily_dance", "stream": true}]},
+  "music_emily_theme": {"sounds": [{"name": "stardewcraft:music/emily_theme", "stream": true}]},
+  "drumkit1": {"sounds": [{"name": "stardewcraft:drumkit1"}]},
+  "drumkit2": {"sounds": [{"name": "stardewcraft:drumkit2"}]},
+  "drumkit3": {"sounds": [{"name": "stardewcraft:drumkit3"}]},
+  "drumkit0": {"sounds": [{"name": "stardewcraft:drumkit0"}]},
+  "drumkit5": {"sounds": [{"name": "stardewcraft:drumkit5"}]},
+  "music_emily_dream": {
+    "sounds": [{"name": "stardewcraft:music/emily_dream", "stream": true}]
+  },
   "music_echos": {
     "sounds": [
       {
         "name": "stardewcraft:music/echos",
+        "stream": true
+      }
+    ]
+  },
+  "music_sam_acoustic1": {
+    "sounds": [{"name":"stardewcraft:music/sam_acoustic1","stream":true}]
+  },
+  "music_sam_acoustic2": {
+    "sounds": [{"name":"stardewcraft:music/sam_acoustic2","stream":true}]
+  },
+  "music_sam_practice": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/sam_practice",
         "stream": true
       }
     ]
@@ -1746,6 +1890,14 @@
       }
     ]
   },
+  "music_wedding": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/wedding",
+        "stream": true
+      }
+    ]
+  },
   "music_playful": {
     "sounds": [
       {
@@ -1778,6 +1930,7 @@
       }
     ]
   },
+  "submarine_landing": {"sounds": ["stardewcraft:event/submarine_landing"]},
   "music_submarine": {
     "sounds": [
       {
@@ -1860,6 +2013,10 @@
     ],
     "subtitle": "subtitles.stardewcraft.duggy"
   },
+  "axe": {"sounds": ["stardewcraft:axe"]},
+  "ow": {"sounds": ["stardewcraft:event/ow"]},
+  "scissors": {"sounds": ["stardewcraft:event/scissors"]},
+  "trashbear": {"sounds": ["stardewcraft:event/trashbear"]},
   "dust_meep": {
     "subtitle": "subtitles.stardewcraft.dust_meep",
     "sounds": [
@@ -1897,6 +2054,9 @@
     "sounds": [
       "stardewcraft:monster/shadow_peep"
     ]
+  },
+  "heal_sound": {
+    "sounds": ["stardewcraft:healsound"]
   },
   "monster_heal": {
     "sounds": [
@@ -1983,6 +2143,12 @@
       }
     ]
   },
+  "magma_sprite_hit": {
+    "sounds": ["stardewcraft:monster/magma_sprite_hit"]
+  },
+  "magma_sprite_die": {
+    "sounds": ["stardewcraft:monster/magma_sprite_die"]
+  },
   "magma_sprite_spot": {
     "sounds": [
       {
@@ -2005,6 +2171,132 @@
         "name": "stardewcraft:clubsmash",
         "stream": false
       }
+    ]
+  },
+  "island_flute": {"sounds": ["stardewcraft:ginger_island/island_flute"]},
+  "telephone_dial_tone": {"sounds": ["stardewcraft:utility/telephone_dial_tone"]},
+  "telephone_button": {"sounds": ["stardewcraft:ginger_island/flute_phone"]},
+  "telephone_ringback": {"sounds": ["stardewcraft:utility/telephone_ringback"]},
+  "telephone_ring": {"sounds": ["stardewcraft:utility/telephone_ring"]},
+  "flute_phone": {"sounds": ["stardewcraft:ginger_island/flute_phone"]},
+  "flute_harp": {"sounds": ["stardewcraft:ginger_island/flute_harp"]},
+  "flute_piano": {"sounds": ["stardewcraft:ginger_island/flute_piano"]},
+  "golden_walnut": {"sounds": ["stardewcraft:ginger_island/golden_walnut"]},
+  "gorilla_intro": {"sounds": ["stardewcraft:ginger_island/gorilla_intro"]},
+  "gorilla_grunt": {"sounds": ["stardewcraft:ginger_island/gorilla_grunt"]},
+  "crackling_fire": {"sounds": ["stardewcraft:event/crackling_fire"]},
+  "music_breezy": {
+    "sounds": [
+      {"name": "stardewcraft:music/breezy", "stream": true}
+    ]
+  },
+  "music_sam_heavy": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/sam_heavy",
+        "stream": true
+      }
+    ]
+  },
+  "music_sam_honkytonk": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/sam_honkytonk",
+        "stream": true
+      }
+    ]
+  },
+  "music_sam_poppy": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/sam_poppy",
+        "stream": true
+      }
+    ]
+  },
+  "music_sam_techno": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/sam_techno",
+        "stream": true
+      }
+    ]
+  },
+  "bus_door_open": {
+    "sounds": [
+      "stardewcraft:event/bus_door_open"
+    ]
+  },
+  "horse_flute": {
+    "sounds": [
+      "stardewcraft:ginger_island/horse_flute_1",
+      "stardewcraft:ginger_island/horse_flute_2",
+      "stardewcraft:ginger_island/horse_flute_3"
+    ]
+  },
+  "cowboy_monsterdie": {
+    "sounds": [
+      "stardewcraft:arcade/cowboy_monsterdie_264",
+      "stardewcraft:arcade/cowboy_monsterdie_265"
+    ]
+  },
+  "cowboy_dead": {
+    "sounds": [
+      "stardewcraft:arcade/cowboy_dead"
+    ]
+  },
+  "cowboy_powerup": {
+    "sounds": [
+      "stardewcraft:arcade/cowboy_powerup"
+    ]
+  },
+  "cowboy_explosion": {
+    "sounds": [
+      "stardewcraft:arcade/cowboy_explosion"
+    ]
+  },
+  "cowboy_overworld": {
+    "sounds": [
+      {
+        "name": "stardewcraft:arcade/cowboy_overworld",
+        "stream": true
+      }
+    ]
+  },
+  "cowboy_undead": {
+    "sounds": [
+      {
+        "name": "stardewcraft:arcade/cowboy_undead",
+        "stream": true
+      }
+    ]
+  },
+  "cowboy_coin": {"sounds": ["stardewcraft:arcade/cowboy_coin"]},
+  "music_abigail_flute": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/abigail_flute",
+        "stream": true
+      }
+    ]
+  },
+  "music_abigail_flute_duet": {
+    "sounds": [
+      {
+        "name": "stardewcraft:music/abigail_flute_duet",
+        "stream": true
+      }
+    ]
+  },
+  "swordswipe": {
+    "sounds": [
+      "stardewcraft:swordswipe1",
+      "stardewcraft:swordswipe2"
+    ]
+  },
+  "seeds": {
+    "sounds": [
+      "stardewcraft:seeds"
     ]
   }
 }

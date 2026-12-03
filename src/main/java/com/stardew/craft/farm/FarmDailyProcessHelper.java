@@ -111,40 +111,31 @@ public final class FarmDailyProcessHelper {
 
     /** Crops use zero; larger daily objects retain their own neighborhood radius. */
     public static boolean shouldProcessPosition(ServerLevel level, BlockPos pos, int radius) {
-        // 不在农场实例区域 → 公共区域，始终处理
+        if (!isSettlingPosition(level, pos)) return false;
+        if (FarmInstanceAllocator.isInFarmInstanceRegion(pos)
+                || com.stardew.craft.gingerisland.IslandFarmField.soil(level, pos.below()))
+            ensurePositionNeighborhoodLoaded(level, pos, radius);
+        return true;
+    }
+
+    /** Query ownership and the active settlement without acquiring a chunk ticket. */
+    public static boolean isSettlingPosition(ServerLevel level, BlockPos pos) {
+        if (com.stardew.craft.gingerisland.IslandFarmField.soil(level, pos.below())) {
+            return com.stardew.craft.gingerisland.IslandWeather.host(level, pos)
+                    .map(id -> FarmInstanceRegistry.get(level.getServer()).getFarmByInstanceId(id))
+                    .map(farm -> shouldProcessFarmForPlayer(level, farm.getOwnerUUID())).orElse(false);
+        }
         if (!FarmInstanceAllocator.isInFarmInstanceRegion(pos)) return true;
-
         UUID owner = FarmAreaResolver.getOwnerAt(pos);
-        if (owner == null) return false; // 在实例区域但无人拥有
-
-        // 检查农场是否进入本次活跃结算集合
-        FarmInstance farm = FarmInstanceRegistry.get().getFarm(owner);
-        if (farm == null) return false;
-        if (cachedActiveFarmOwners != null) {
-            if (cachedActiveFarmOwners.contains(owner)) {
-                ensurePositionNeighborhoodLoaded(level, pos, radius);
-                return true;
-            }
-            return false;
-        }
-        if (cachedOnlinePlayers != null) {
-            for (UUID farmer : farm.getAllFarmers()) {
-                if (cachedOnlinePlayers.contains(farmer)) {
-                    ensurePositionNeighborhoodLoaded(level, pos, radius);
-                    return true;
-                }
-            }
-            return false;
-        }
-        for (UUID farmer : farm.getAllFarmers()) {
-            if (level.getServer().getPlayerList().getPlayer(farmer) != null) return true;
-        }
-        return false;
+        return owner != null && shouldProcessFarmForPlayer(level, owner);
     }
 
     /** 判断某个农场成员所属农场是否应参与本次日结算。 */
     public static boolean shouldProcessFarmForPlayer(ServerLevel level, UUID playerId) {
-        FarmInstance farm = FarmInstanceRegistry.get().getFarmForPlayer(playerId);
+        return shouldProcessFarm(level, FarmInstanceRegistry.get().getFarmForPlayer(playerId));
+    }
+
+    public static boolean shouldProcessFarm(ServerLevel level, FarmInstance farm) {
         if (farm == null) return false;
         if (cachedActiveFarmOwners != null) {
             return cachedActiveFarmOwners.contains(farm.getOwnerUUID());

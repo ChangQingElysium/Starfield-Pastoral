@@ -1,47 +1,42 @@
 {
   "id": "leah_sculpture_wake_up",
+  "legacy_ids": ["992253"],
   "skippable": false,
-  "trigger": { "type": "wake_up" },
+  "trigger": {"type": "stardewcraft:farm_arrival"},
   "preconditions": [
-    { "type": "not_saw_event", "id": "leah_sculpture_wake_up" },
-    { "type": "friendship", "npc": "leah", "min": 1500 },
-    { "type": "weather", "weather": "sunny" }
+    {"type": "not_saw_event", "id": "leah_sculpture_wake_up"},
+    {"type": "friendship", "npc": "leah", "min": 1500},
+    {"type": "weather", "weather": "sunny"},
+    {"type": "time", "min": 600, "max": 1130}
   ],
   "commands": [
-    { "cmd": "comment", "text": "=== SDV Farm Event 992253: Leah gives sculpture ===" },
-
-    { "cmd": "lock_player" },
-    { "cmd": "fade", "mode": "out", "ticks": 10 },
-
-    { "cmd": "warp", "actor": "player", "x": 0, "y": 0, "z": 0, "anchor": "farm_spawn" },
-    { "cmd": "face_actor", "actor": "player", "yaw": 90 },
-
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 0, "y": 0, "z": 0, "facing": 90, "anchor": "farm_spawn" },
-
-    { "cmd": "spawn_actor", "actor": "leah", "npc_id": "leah",
-      "x": -2, "y": 0, "z": 0, "facing": -90, "anchor": "farm_spawn" },
-
-    { "cmd": "camera", "x": -2.432, "y": 0.378, "z": 2.928,
-      "yaw": -141.4, "pitch": 13.5, "anchor": "farm_spawn" },
-
-    { "cmd": "fade", "mode": "in", "ticks": 20 },
-    { "cmd": "pause", "ticks": 30 },
-
-    { "cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.greeting" },
-    { "cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.gift" },
-
-    { "cmd": "hold_item", "actor": "leah", "item": "stardewcraft:leah_sculpture", "ticks": 40 },
-    { "cmd": "play_sound", "sound": "stardewcraft:reward", "volume": 1.0, "pitch": 1.0 },
-    { "cmd": "add_item", "item": "stardewcraft:leah_sculpture", "count": 1 },
-    { "cmd": "message", "text": "event.leah_sculpture.received" },
-    { "cmd": "pause", "ticks": 40 },
-
-    { "cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.goodbye" },
-
-    { "cmd": "remove_actor", "actor": "leah" },
-    { "cmd": "remove_actor", "actor": "fake_player" },
-    { "cmd": "unlock_player" },
-    { "cmd": "end" }
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "scene_farm_spawn"},
+    {"cmd": "hide_npc", "npc_id": "leah"},
+    {"cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
+    {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},
+    {"cmd": "camera", "anchor": "farm_door_camera", "target_anchor": "farm_door_focus"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 30},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.greeting"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.gift"},
+    {"cmd": "pause", "ticks": 26},
+    {"cmd": "simultaneous", "commands": [
+      {"cmd": "hold_item", "actor": "fake_player", "item": "stardewcraft:leah_sculpture", "ticks": 66, "offset_y": -0.92, "inventory_model": true},
+      {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item", "delay": 15}
+    ]},
+    {"cmd": "message", "text": "event.leah_sculpture.received"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "add_item", "item": "stardewcraft:leah_sculpture", "count": 1},
+    {"cmd": "pause", "ticks": 17},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah_sculpture.goodbye"},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "remove_actor", "actor": "leah"},
+    {"cmd": "remove_actor", "actor": "fake_player"},
+    {"cmd": "show_npc", "npc_id": "leah"},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
   ]
 }

@@ -1,6 +1,62 @@
 {
-    "parent":  "stardewcraft:block/utility/sofa_item",
-    "textures":  {
-                     "particle":  "stardewcraft:block/decor/common/sofa"
-                 }
+  "parent": "stardewcraft:block/utility/sofa_item",
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:armchair_icon": 1
+      },
+      "model": "stardewcraft:item/blue_armchair"
+    },
+    {
+      "predicate": {
+        "stardewcraft:armchair_icon": 2
+      },
+      "model": "stardewcraft:item/red_armchair"
+    },
+    {
+      "predicate": {
+        "stardewcraft:armchair_icon": 3
+      },
+      "model": "stardewcraft:item/green_armchair"
+    },
+    {
+      "predicate": {
+        "stardewcraft:armchair_icon": 4
+      },
+      "model": "stardewcraft:item/yellow_armchair"
+    },
+    {
+      "predicate": {
+        "stardewcraft:armchair_icon": 5
+      },
+      "model": "stardewcraft:item/brown_armchair"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 432
+      },
+      "model": "stardewcraft:item/green_couch"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 440
+      },
+      "model": "stardewcraft:item/yellow_couch"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 512
+      },
+      "model": "stardewcraft:item/brown_couch"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 520
+      },
+      "model": "stardewcraft:item/dark_couch"
+    }
+  ]
 }

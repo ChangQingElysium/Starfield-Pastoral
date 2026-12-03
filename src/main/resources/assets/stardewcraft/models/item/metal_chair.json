@@ -1,0 +1,28 @@
+{
+  "parent": "stardewcraft:block/decor/metal_chair",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/metal_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/metal_chair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/metal_chair_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/metal_chair_dyed"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "priority": -100,
+  "inputs": [
+    "stardewcraft:golden_coconut"
+  ],
+  "crusher_allowed": false,
+  "animation": "geode",
+  "entries": [
+    {
+      "query": {
+        "type": "stardewcraft:first_success",
+        "data": {
+          "queries": [
+            {
+              "type": "stardewcraft:conditional",
+              "data": {
+                "query": {
+                  "type": "stardewcraft:with_actions",
+                  "data": {
+                    "query": {
+                      "type": "stardewcraft:item",
+                      "data": {
+                        "item": "stardewcraft:golden_helmet",
+                        "count": 1
+                      }
+                    },
+                    "actions": [
+                      {
+                        "type": "stardewcraft:set_flag",
+                        "data": {
+                          "id": "goldenCoconutHat"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "chance": 0.05,
+                "maximum": {
+                  "flag:goldenCoconutHat": 0
+                }
+              }
+            },
+            {
+              "type": "stardewcraft:one_of_queries",
+              "data": {
+                "queries": [
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:banana_sapling",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:mango_sapling",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:pineapple_seeds",
+                      "count": 5
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:taro_tuber",
+                      "count": 5
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:fossilized_skull",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:mahogany_seed",
+                      "count": 1
+                    }
+                  },
+                  {
+                    "type": "stardewcraft:item",
+                    "data": {
+                      "item": "stardewcraft:iridium_ore",
+                      "count": 5
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "weight": 1
+    }
+  ]
+}

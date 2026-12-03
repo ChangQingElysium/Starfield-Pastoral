@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": true,
+  "textures": {
+    "0": "stardewcraft:block/decor/joja/mousepad",
+    "particle": "stardewcraft:block/decor/joja/mousepad_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0.0625,
+        12
+      ],
+      "to": [
+        9,
+        0.0625,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            1,
+            9,
+            5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            1,
+            7,
+            9,
+            11
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

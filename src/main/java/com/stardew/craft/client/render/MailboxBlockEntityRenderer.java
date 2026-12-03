@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import com.stardew.craft.block.utility.MailboxBlock;
+import com.stardew.craft.client.ClientPlayerDataCache;
 
 /**
  * 信箱气泡渲染 — 有邮件时在信箱上方显示星露谷原版气泡和信封。
@@ -27,7 +29,16 @@ public class MailboxBlockEntityRenderer implements BlockEntityRenderer<MailboxBl
     @Override
     public void render(MailboxBlockEntity be, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        if (!be.hasMail() || be.getLevel() == null) return;
+        if (be.getLevel() == null) return;
+        var state = be.getBlockState();
+        boolean hasMail = be.hasMail();
+        if (state.getValue(MailboxBlock.SHARED_ISLAND)) {
+            hasMail = ClientPlayerDataCache.hasMailAtFarm(be.getOwnerUUID());
+            var personal = state.setValue(MailboxBlock.SHARED_ISLAND, false)
+                    .setValue(MailboxBlock.HAS_MAIL, hasMail);
+            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(personal, poseStack, buffer, packedLight, packedOverlay);
+        }
+        if (!hasMail) return;
 
         float bubbleY = BubbleYHelper.get(be.getBlockState(), be.getLevel(), be.getBlockPos()) + BUBBLE_RAISE;
 

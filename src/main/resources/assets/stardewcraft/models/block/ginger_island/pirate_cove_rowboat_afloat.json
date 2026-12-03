@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/pirate_cove_rowboat_particle"
+  },
+  "children": {
+    "hull": {
+      "parent": "stardewcraft:block/ginger_island/pirate_cove_rowboat",
+      "transform": {
+        "translation": [
+          0,
+          -0.1875,
+          0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0.5147,
+          0,
+          2.0
+        ],
+        "to": [
+          31.4853,
+          10.0,
+          78.0
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
+}

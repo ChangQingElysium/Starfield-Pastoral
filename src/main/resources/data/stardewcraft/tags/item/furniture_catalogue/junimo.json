@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "stardewcraft:junimo_bookcase",
+    "stardewcraft:junimo_dresser",
+    "stardewcraft:junimo_end_table",
+    "stardewcraft:junimo_table",
+    "stardewcraft:junimo_chair",
+    "stardewcraft:junimo_stool",
+    "stardewcraft:junimo_couch"
+  ]
+}

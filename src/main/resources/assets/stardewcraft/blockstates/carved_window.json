@@ -1,0 +1,180 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0_dark",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/0_dark",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1_dark",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1_dark",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1_dark",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "daylight": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "daylight": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/carved_window/1_dark",
+        "y": 270
+      }
+    }
+  ]
+}

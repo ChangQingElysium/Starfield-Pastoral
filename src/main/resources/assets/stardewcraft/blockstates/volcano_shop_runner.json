@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=main,facing=north": { "model": "stardewcraft:block/ginger_island/volcano_shop_runner" },
+    "part=main,facing=east": { "model": "stardewcraft:block/ginger_island/volcano_shop_runner", "y": 90 },
+    "part=main,facing=south": { "model": "stardewcraft:block/ginger_island/volcano_shop_runner", "y": 180 },
+    "part=main,facing=west": { "model": "stardewcraft:block/ginger_island/volcano_shop_runner", "y": 270 },
+    "part=extension,facing=north": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
+    "part=extension,facing=east": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
+    "part=extension,facing=south": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
+    "part=extension,facing=west": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" }
+  }
+}
+

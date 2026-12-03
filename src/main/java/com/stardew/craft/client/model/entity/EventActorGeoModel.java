@@ -17,24 +17,31 @@ public class EventActorGeoModel extends BlockbenchModel<EventActorEntity> {
     public ResourceLocation getModelResource(EventActorEntity entity) {
         String id = resolveNpcId(entity);
         return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
-                "geo/entity/npc/" + id + ".geo.json");
+                "geo/entity/" + id + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(EventActorEntity entity) {
-        String id = resolveNpcId(entity);
+        String id = sharedArtwork(entity);
         return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
-                "textures/entity/npc/" + id + ".png");
+                "textures/entity/" + id + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(EventActorEntity entity) {
-        String id = resolveNpcId(entity);
+        String id = sharedArtwork(entity);
         return ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
-                "animations/entity/npc/" + id + ".animation.json");
+                "animations/entity/" + id + ".animation.json");
+    }
+
+    private static String sharedArtwork(EventActorEntity entity) {
+        return com.stardew.craft.festival.IceFestivalMerchant.ownsModel(entity.getNpcId())
+                ? "festival/desert_festival_traveling_cart" : resolveNpcId(entity);
     }
 
     private static String resolveNpcId(EventActorEntity entity) {
-        return com.stardew.craft.client.npcnative.NativeNpcAssets.legacyId(entity.getNpcId());
+        String id = entity.getNpcId();
+        return id.startsWith("desert_festival_") || com.stardew.craft.festival.IceFestivalMerchant.ownsModel(id) ? "festival/" + id
+                : "npc/" + com.stardew.craft.client.npcnative.NativeNpcAssets.legacyId(id);
     }
 }

@@ -1,0 +1,91 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "foliage": "stardewcraft:block/decor/festival/seasonal_plant_a/spring",
+    "particle": "stardewcraft:block/decor/festival/seasonal_plant_a/spring_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2.4,
+        7.500000000000001,
+        0.82
+      ],
+      "to": [
+        7.4,
+        10.8,
+        0.82
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            7.625,
+            1.125,
+            8.625,
+            1.75
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            8.75,
+            1.125,
+            9.75,
+            1.75
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.9,
+          10.8,
+          0.82
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9.0,
+        7.45,
+        0.81
+      ],
+      "to": [
+        13.3,
+        10.65,
+        0.81
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage",
+          "uv": [
+            4.625,
+            1.375,
+            5.25,
+            2.125
+          ]
+        },
+        "south": {
+          "texture": "#foliage",
+          "uv": [
+            5.375,
+            1.375,
+            6.0,
+            2.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.15,
+          10.65,
+          0.81
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    }
+  ]
+}

@@ -2,7 +2,9 @@ package com.stardew.craft.client.gui.auction;
 
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
-import com.stardew.craft.client.gui.menu.MenuPageArt;
+import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
+import com.stardew.craft.client.gui.SdvFarmArt;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -17,7 +19,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** Shared viewport, native-size controls and final-pass tooltips for auction screens. */
+/**
+ * Shared viewport, native-size controls and final-pass tooltips for auction screens, drawn only with
+ * original Stardew parts: dialogue box frame, SpriteText scroll title, small partitions, OptionsButton
+ * buttons, LooseSprites/textBox fields, inventory slots and the OptionsPage scroll bar (outside the frame).
+ */
 @SuppressWarnings("null")
 abstract class AuctionScreen extends Screen {
     protected int left, top, panelW, panelH, bodyTop, bodyBottom, contentW, line, controlH;
@@ -47,7 +53,9 @@ abstract class AuctionScreen extends Screen {
         line = StardewFonts.lineHeight(font);
         controlH = line + 14;
         footerH = controlH + 8;
-        var viewport = AuctionLayout.viewport(width, height, preferredWidth(), preferredHeight(), line, footerH);
+        // Keep room right of the frame for the OptionsPage scroll column.
+        var viewport = AuctionLayout.viewport(width, height, Math.min(preferredWidth(), width - 40),
+                preferredHeight(), line, footerH);
         panelW = viewport.width(); panelH = viewport.height();
         left = viewport.x(); top = viewport.y(); contentW = viewport.contentWidth();
         bodyTop = viewport.bodyTop(); bodyBottom = viewport.bodyBottom();
@@ -77,7 +85,7 @@ abstract class AuctionScreen extends Screen {
         return body(new Button(left + 14 + x, bodyTop + y, w, h, label, b -> action.run(), supplier -> supplier.get()) {
             @Override public void renderWidget(GuiGraphics g, int mx, int my, float tick) {
                 painter.accept(g, this);
-                if (isFocused()) g.renderOutline(getX(), getY(), getWidth(), getHeight(), AuctionUi.GOLD);
+                if (isFocused() && !isHovered()) AuctionUi.highlight(g, getX(), getY(), getWidth(), getHeight());
             }
             @Override public void playDownSound(net.minecraft.client.sounds.SoundManager manager) {
                 manager.play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(), 1f, 0.3f));
@@ -85,10 +93,12 @@ abstract class AuctionScreen extends Screen {
         }, y);
     }
     protected void tooltip(Component text) { hoverText = text; }
-    protected void number(GuiGraphics g, String text, int x, int y, int scale, int color) {
-        g.pose().pushPose(); g.pose().translate(x, y, 0); g.pose().scale(scale, scale, 1);
-        g.drawString(font, text, 0, 0, color, false); g.pose().popPose();
+    /** Large figures use the original dialogue font at its own size instead of a scaled small font. */
+    protected void number(GuiGraphics g, String text, int x, int y, int color) {
+        SdvMenuParts.text(g, SdvUi.dialogue(), net.minecraft.network.chat.Component.literal(text), x, y, color);
     }
+    protected int numberWidth(String text) { return SdvUi.dialogue().width(text); }
+    protected int numberHeight() { return SdvUi.line(SdvUi.dialogue()); }
     protected Button inventoryButton(int slot, int x, int y, Runnable action) {
         Button b = new Button(left + 14 + x, bodyTop + y, 20, 20, inventory(slot).getHoverName(),
                 pressed -> { if (!inventory(slot).isEmpty()) action.run(); }, supplier -> supplier.get()) {
@@ -97,7 +107,7 @@ abstract class AuctionScreen extends Screen {
                 active = !stack.isEmpty();
                 setMessage(stack.isEmpty() ? tr("create.item_empty") : stack.getHoverName());
                 CommonGuiTextures.drawItemSlot18(g, getX() + 1, getY() + 1, 1f);
-                if (isHoveredOrFocused()) g.renderOutline(getX(), getY(), 20, 20, AuctionUi.GOLD);
+                if (isHoveredOrFocused()) AuctionUi.highlight(g, getX(), getY(), 20, 20);
                 g.renderItem(stack, getX() + 2, getY() + 2);
                 g.renderItemDecorations(minecraft.font, stack, getX() + 2, getY() + 2);
                 if (isHovered() && !stack.isEmpty()) hoverItem = stack;
@@ -135,7 +145,7 @@ abstract class AuctionScreen extends Screen {
     }
     protected int paragraph(GuiGraphics g, Component text, int x, int y, int w, int color) {
         for (var entry : font.split(text, Math.max(1, w))) {
-            g.drawString(font, entry, x, y, color, false); y += line + 3;
+            SdvMenuParts.text(g, font, entry, x, y, color); y += line + 3;
         }
         return y;
     }
@@ -143,7 +153,7 @@ abstract class AuctionScreen extends Screen {
         String raw = text.getString();
         boolean clipped = font.width(raw) > w;
         String shown = clipped ? font.plainSubstrByWidth(raw, Math.max(0, w - font.width("…"))) + "…" : raw;
-        g.drawString(font, shown, x, y, color, false);
+        SdvMenuParts.text(g, font, net.minecraft.network.chat.Component.literal(shown), x, y, color);
         if (clipped && hit(x, y, w, line + 2)) hoverText = text;
     }
     protected void item(GuiGraphics g, ItemStack stack, int x, int y, int scale) {
@@ -167,14 +177,13 @@ abstract class AuctionScreen extends Screen {
     @Override public final void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         updateState();
         if (minecraft.screen != this) return;
-        renderTransparentBackground(g);
+        g.fill(0, 0, width, height, 0xBF000000);
         AuctionUi.frame(g, left, top, panelW, panelH);
-        AuctionUi.sprite(g, "paddle", left + 13, top + 8, 24, 28);
         Component head = heading();
-        String name = head.getString();
-        int hw = panelW - 64;
-        String shown = font.width(name) > hw ? font.plainSubstrByWidth(name, hw - font.width("…")) + "…" : name;
-        g.drawString(font, shown, left + 44, top + 14, AuctionUi.INK, false);
+        int hw = panelW - 40;
+        boolean headClipped = SdvFarmArt.ellipsize(head, Math.max(8, hw - 24)) != head;
+        int headY = top + Math.max(6, (bodyTop - 5 - top - SdvUi.SCROLL_HEIGHT) / 2);
+        SdvFarmArt.scrollTitleCentered(g, head, left + panelW / 2, headY, hw);
         AuctionUi.rule(g, left + 14, bodyTop - 5, contentW);
         hoverText = null; hoverItem = ItemStack.EMPTY;
         boolean inBody = mouseY >= bodyTop && mouseY < bodyBottom;
@@ -187,38 +196,41 @@ abstract class AuctionScreen extends Screen {
         for (BodyWidget entry : bodyWidgets) {
             AbstractWidget widget = entry.widget;
             if (widget.getY() + widget.getHeight() <= bodyTop || widget.getY() >= bodyBottom) continue;
-            if (widget instanceof EditBox field) {
-                AuctionUi.box(g, "field", field.getX() - 7, field.getY() - 7, field.getWidth() + 14, line + 14);
-                if (field.isFocused()) g.renderOutline(field.getX() - 7, field.getY() - 7,
-                        field.getWidth() + 14, line + 14, AuctionUi.GOLD);
-            }
+            if (widget instanceof EditBox field)
+                AuctionUi.field(g, field.getX() - 7, field.getY() - 7, field.getWidth() + 14, line + 14);
             widget.render(g, inBody ? mouseX : -10000, inBody ? mouseY : -10000, partialTick);
         }
         g.disableScissor();
         AuctionUi.rule(g, left + 14, bodyBottom + 3, contentW);
         for (AbstractWidget widget : footerWidgets) widget.render(g, mouseX, mouseY, partialTick);
-        if (maxScroll() > 0) {
-            var bar = AuctionLayout.scrollbar(bodyTop, bodyBottom - bodyTop, contentHeight, scroll);
-            g.fill(left + panelW - 15, bodyTop, left + panelW - 12, bodyBottom, 0xFFC6AD88);
-            AuctionUi.box(g, "secondary", left + panelW - 17, bar.thumbY(), 7, bar.thumbHeight());
-        }
-        if (!name.equals(shown) && mouseX >= left + 44 && mouseX < left + panelW - 14
-                && mouseY >= top + 10 && mouseY < bodyTop - 5) hoverText = head;
+        if (maxScroll() > 0) scrollBar().draw(g, scroll, maxScroll());
+        if (headClipped && mouseX >= left + 20 && mouseX < left + panelW - 20
+                && mouseY >= headY && mouseY < headY + SdvUi.SCROLL_HEIGHT) hoverText = head;
         if (!hoverItem.isEmpty()) g.renderTooltip(minecraft.font, hoverItem, mouseX, mouseY);
-        else if (hoverText != null) MenuPageArt.tooltip(g, font, hoverText, mouseX, mouseY);
+        else if (hoverText != null) SdvMenuParts.hoverText(g, font, hoverText, mouseX, mouseY, width, height);
     }
     private int maxScroll() { return Math.max(0, contentHeight - (bodyBottom - bodyTop)); }
+    /** OptionsPage scroll column just right of the frame, spanning the scrolling body. */
+    private SdvMenuParts.ScrollBar scrollBar() {
+        return new SdvMenuParts.ScrollBar(left + panelW + 4, bodyTop, Math.max(bodyTop + 36, bodyBottom));
+    }
     protected void setScroll(int value) {
         scroll = Math.max(0, Math.min(value, maxScroll()));
         for (BodyWidget entry : bodyWidgets) entry.widget.setY(bodyTop + entry.y - scroll);
     }
     private void scrollFromMouse(double y) {
-        setScroll(AuctionLayout.scrollbar(bodyTop, bodyBottom - bodyTop, contentHeight, scroll).scrollAt(y));
+        setScroll(scrollBar().indexAt(y, maxScroll()));
     }
     @Override public boolean mouseClicked(double x, double y, int button) {
         if (button != 0) return false;
-        if (maxScroll() > 0 && x >= left + panelW - 20 && x < left + panelW - 8 && y >= bodyTop && y < bodyBottom) {
-            draggingScroll = true; scrollFromMouse(y); return true;
+        if (maxScroll() > 0) {
+            var bar = scrollBar();
+            if (bar.onUp(x, y) || bar.onDown(x, y)) {
+                setScroll(scroll + (bar.onUp(x, y) ? -1 : 1) * (line + 12));
+                SdvUi.play(ModSounds.SHWIP.get());
+                return true;
+            }
+            if (bar.onRunner(x, y)) { draggingScroll = true; scrollFromMouse(y); return true; }
         }
         List<AbstractWidget> targets = new ArrayList<>(footerWidgets);
         if (y >= bodyTop && y < bodyBottom) for (BodyWidget entry : bodyWidgets) targets.add(entry.widget);
@@ -273,18 +285,14 @@ abstract class AuctionScreen extends Screen {
             this.primary = primary;
         }
         @Override public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            boolean hot = isHoveredOrFocused();
-            AuctionUi.box(g, !active ? "button_disabled" : primary
-                    ? hot ? "button_hover" : "button" : hot ? "secondary_hover" : "secondary",
-                    getX(), getY(), getWidth(), getHeight());
+            AuctionUi.button(g, getX(), getY(), getWidth(), getHeight(), active, isHoveredOrFocused());
             var lines = font.split(getMessage(), Math.max(1, getWidth() - 16));
             int y = getY() + (getHeight() - lines.size() * (line + 2) + 2) / 2;
             for (var text : lines) {
-                g.drawString(font, text, getX() + (getWidth() - font.width(text)) / 2, y,
-                        !active ? AuctionUi.BODY : primary ? AuctionUi.CREAM : AuctionUi.INK, false);
+                SdvMenuParts.text(g, font, text, getX() + (getWidth() - font.width(text)) / 2, y,
+                        active ? AuctionUi.INK : AuctionUi.MUTED);
                 y += line + 2;
             }
-            if (isFocused()) g.renderOutline(getX() + 2, getY() + 2, getWidth() - 4, getHeight() - 4, AuctionUi.GOLD);
         }
         @Override public void playDownSound(net.minecraft.client.sounds.SoundManager manager) {
             manager.play(SimpleSoundInstance.forUI(ModSounds.SMALL_SELECT.get(), 1f, 0.3f));

@@ -1,0 +1,49 @@
+{
+  "textures": {
+    "tile": "stardewcraft:block/joja/ruins/tile_13",
+    "particle": "stardewcraft:block/joja/ruins/tile_13"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#tile",
+          "cullface": "south"
+        },
+        "north": {
+          "texture": "#tile",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#tile",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#tile",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#tile",
+          "cullface": "up",
+          "neoforge_data": {
+            "sky_light": 13
+          }
+        },
+        "down": {
+          "texture": "#tile",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

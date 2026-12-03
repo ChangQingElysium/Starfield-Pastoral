@@ -1,16 +1,22 @@
 package com.stardew.craft.block.decor;
 
-import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.shop.ShopItemEntry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import com.stardew.craft.core.ModTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -22,16 +28,57 @@ import java.util.Set;
 
 /**
  * Furniture Catalogue — SDV parity (ID 1226).
- * When placed and right-clicked, opens a free shop listing ALL furniture-type
- * items plus wallpaper and flooring blocks.
+ * Opens the free furniture shop, using catalogue membership and purchase exclusions.
  */
 @SuppressWarnings("null")
 public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
 
     public static final String SHOP_ID = "FurnitureCatalogue";
+    private record OpenCatalogue(GlobalPos location, FurnitureCatalogueBlock block) {}
+    private static final java.util.Map<ServerPlayer,OpenCatalogue> OPENED = new java.util.WeakHashMap<>();
+    private final TagKey<Item> contents;
+
+    private static FurnitureCatalogueBlock openedBy(ServerPlayer player) {
+        var opened = OPENED.get(player);
+        if (opened == null || !player.isAlive() || player.isSpectator()) return null;
+        var at = opened.location();
+        if (player.level().dimension() != at.dimension() || !player.canInteractWithBlock(at.pos(), 2)) return null;
+        return player.level().getBlockState(at.pos()).is(opened.block()) ? opened.block() : null;
+    }
+
+    public static boolean canClaim(ServerPlayer player) { return openedBy(player) != null; }
+
+    public static List<ShopItemEntry> openedItems(ServerPlayer player) {
+        var catalogue = openedBy(player);
+        return catalogue == null ? List.of() : buildCatalogueItems(catalogue.contents);
+    }
+
+    /** The same server selection used by the catalogue screen, including data-pack exceptions. */
+    public static int take(ServerPlayer player, Item item, int requested) {
+        var stack = new ItemStack(item);
+        var catalogue = openedBy(player);
+        if (requested <= 0 || catalogue == null || !isListed(stack, catalogue.contents)) return 0;
+        int units = com.stardew.craft.item.UpholsteredSeatItem.unitsPerPurchase(item);
+        int count = Math.min(requested, stack.getMaxStackSize() / units) * units;
+        stack.setCount(count);
+        player.getInventory().add(stack);
+        if (!stack.isEmpty()) player.drop(stack, false);
+        return count;
+    }
 
     public FurnitureCatalogueBlock(Properties properties) {
-        super(properties, "stardewcraft:decor/common/furniture_catalogue");
+        this(properties, "stardewcraft:decor/common/furniture_catalogue", ModTags.Items.FURNITURE_CATALOGUE_INCLUDED);
+    }
+
+    public FurnitureCatalogueBlock(Properties properties, String model, TagKey<Item> contents) {
+        super(properties, model);
+        this.contents = contents;
+    }
+
+    @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        if (contents != ModTags.Items.FURNITURE_CATALOGUE_INCLUDED && !Block.canSupportCenter(level, pos.below(), Direction.UP))
+            return false;
+        return super.canSurvive(state, level, pos);
     }
 
     @Override
@@ -41,13 +88,14 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
         if (mainPos == null) return InteractionResult.PASS;
 
         if (!level.isClientSide && player instanceof ServerPlayer sp) {
+            OPENED.put(sp, new OpenCatalogue(GlobalPos.of(level.dimension(), mainPos.immutable()), this));
             openFurnitureCatalogue(sp);
         }
         return InteractionResult.SUCCESS;
     }
 
-    private static void openFurnitureCatalogue(ServerPlayer player) {
-        List<ShopItemEntry> items = buildCatalogueItems();
+    private void openFurnitureCatalogue(ServerPlayer player) {
+        List<ShopItemEntry> items = buildCatalogueItems(contents);
         int money = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);
         OpenShopScreenPayload payload = new OpenShopScreenPayload(
                 SHOP_ID, money, items,
@@ -58,38 +106,29 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
         PacketDistributor.sendToPlayer(player, payload);
     }
 
-    /**
-     * Dynamically enumerates all items with typeKey "stardewcraft.type.furniture"
-     * plus wallpaper_block and flooring_block.  All items are free (price 0)
-     * with unlimited stock.
-     */
     public static List<ShopItemEntry> buildCatalogueItems() {
+        return buildCatalogueItems(ModTags.Items.FURNITURE_CATALOGUE_INCLUDED);
+    }
+
+    private static List<ShopItemEntry> buildCatalogueItems(TagKey<Item> contents) {
         List<ShopItemEntry> items = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
-            String typeKey = StardewItemDataApi.getTypeKey(new net.minecraft.world.item.ItemStack(item));
-            if ("stardewcraft.type.furniture".equals(typeKey)) {
+            if (isListed(new ItemStack(item), contents)) {
                 ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
                 items.add(new ShopItemEntry(
                         id.toString(), "", "", 0, Integer.MAX_VALUE,
-                        null, 0, Set.of(), 1, 0, null, -1, 0, 1));
+                        null, 0, Set.of(), 1, 0, null, -1, 0, com.stardew.craft.item.UpholsteredSeatItem.unitsPerPurchase(item)));
             }
         }
-        // Add wallpaper and flooring blocks (type "utility" but belong in catalogue)
-        addIfExists(items, "stardewcraft:wallpaper_block");
-        addIfExists(items, "stardewcraft:flooring_block");
         return items;
     }
 
-    private static void addIfExists(List<ShopItemEntry> items, String itemId) {
-        try {
-            ResourceLocation rl = ResourceLocation.parse(itemId);
-            Item item = BuiltInRegistries.ITEM.get(rl);
-            if (item != null && item != net.minecraft.world.item.Items.AIR) {
-                items.add(new ShopItemEntry(
-                        itemId, "", "", 0, Integer.MAX_VALUE,
-                        null, 0, Set.of(), 1, 0, null, -1, 0, 1));
-            }
-        } catch (Exception ignored) {
-        }
+    public static boolean isListed(ItemStack stack) {
+        return isListed(stack, ModTags.Items.FURNITURE_CATALOGUE_INCLUDED);
+    }
+
+    private static boolean isListed(ItemStack stack, TagKey<Item> contents) {
+        return !stack.isEmpty() && stack.is(contents)
+                && !stack.is(ModTags.Items.FURNITURE_CATALOGUE_EXCLUDED);
     }
 }

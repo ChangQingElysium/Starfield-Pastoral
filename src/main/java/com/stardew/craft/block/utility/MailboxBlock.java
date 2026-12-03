@@ -24,6 +24,8 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 import java.util.List;
+import com.stardew.craft.farm.FarmInstanceRegistry;
+import net.minecraft.world.level.block.RenderShape;
 
 /**
  * 信箱方块 — SDV 邮件系统的物理入口。
@@ -32,17 +34,24 @@ import java.util.List;
  */
 @SuppressWarnings("null")
 public class MailboxBlock extends MapUtilityStaticBlock implements EntityBlock {
+    public static final BooleanProperty SHARED_ISLAND = BooleanProperty.create("shared_island");
     public static final BooleanProperty HAS_MAIL = BooleanProperty.create("has_mail");
 
     public MailboxBlock(Properties properties) {
         super(properties, "stardewcraft:block/utility/mailbox", true);
-        registerDefaultState(defaultBlockState().setValue(HAS_MAIL, false));
+        registerDefaultState(defaultBlockState().setValue(HAS_MAIL, false).setValue(SHARED_ISLAND, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(HAS_MAIL);
+        builder.add(HAS_MAIL, SHARED_ISLAND);
+    }
+
+    @Override
+    protected RenderShape getRenderShape(BlockState state) {
+        return state.getValue(SHARED_ISLAND) && state.getValue(PART) == Part.MAIN
+                ? RenderShape.ENTITYBLOCK_ANIMATED : super.getRenderShape(state);
     }
 
     @SuppressWarnings("null")
@@ -109,7 +118,7 @@ public class MailboxBlock extends MapUtilityStaticBlock implements EntityBlock {
             if (be instanceof MailboxBlockEntity mailbox) {
                 if (mailbox.hasOwner() && !mailbox.isOwner(sp)) {
                     // 共用农场成员也可使用邮箱
-                    var registry = com.stardew.craft.farm.FarmInstanceRegistry.get();
+                    var registry = FarmInstanceRegistry.get();
                     if (mailbox.getOwnerUUID() == null
                             || !registry.areFarmmates(sp.getUUID(), mailbox.getOwnerUUID())) {
                         sp.sendSystemMessage(Component.translatable("stardewcraft.mailbox.not_yours"));

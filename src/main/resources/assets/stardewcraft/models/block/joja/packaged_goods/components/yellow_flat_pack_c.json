@@ -1,0 +1,77 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "0": "stardewcraft:block/joja/packaged_goods/packaged_goods_reused",
+    "particle": "stardewcraft:block/joja/packaged_goods/particles/yellow_flat_pack_c"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        0,
+        6.5
+      ],
+      "to": [
+        9.0,
+        2,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5625,
+            8.8125,
+            4.6875,
+            8.9375
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.4375,
+            7.25,
+            8.625,
+            7.375
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.8125,
+            4.8125,
+            8.9375,
+            4.9375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.3125,
+            8.4375,
+            7.5,
+            8.5625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            8.5625,
+            8.0625,
+            8.4375,
+            7.875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            0.125,
+            8.5,
+            0.0,
+            8.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

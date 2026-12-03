@@ -1,6 +1,9 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.world.mapping.SourceTileMappings;
+import net.minecraft.server.packs.resources.ResourceProvider;
+import com.stardew.craft.floor.SurfaceFloorData.Cover;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,19 +27,29 @@ import java.util.Map;
 final class SchematicSnapshot {
     private final BlockState[] blocks;
     private final Map<Integer, CompoundTag> blockEntities;
+    private final Map<Integer, Cover> floors;
     private final int width;
     private final int height;
     private final int length;
 
-    private SchematicSnapshot(BlockState[] blocks, Map<Integer, CompoundTag> blockEntities, int width, int height, int length) {
+    private SchematicSnapshot(BlockState[] blocks, Map<Integer, CompoundTag> blockEntities, Map<Integer, Cover> floors, int width, int height, int length) {
         this.blocks = blocks;
         this.blockEntities = blockEntities;
+        this.floors = floors;
         this.width = width;
         this.height = height;
         this.length = length;
     }
 
     static SchematicSnapshot load(String path) {
+        return load(path, null, 0, null);
+    }
+
+    static SchematicSnapshot loadFestival(FestivalMapOverlayDefinition definition, int year, ResourceProvider resources) {
+        return load(definition.festivalSchematicPath(year), definition.overlayId(), year, resources);
+    }
+
+    private static SchematicSnapshot load(String path, String overlay, int year, ResourceProvider resources) {
         if (path == null || path.isBlank()) {
             return empty();
         }
@@ -77,7 +90,8 @@ final class SchematicSnapshot {
                 return empty();
             }
 
-            BlockState[] paletteStates = paletteStates(paletteTag, schematic);
+            SourceTileMappings mappings = overlay == null ? null : SourceTileMappings.load(resources);
+            BlockState[] paletteStates = paletteStates(paletteTag, schematic, mappings);
             int expected = width * height * length;
             int[] blockIndices = decodeVarIntArray(blockDataRaw, expected);
             BlockState[] blocks = new BlockState[expected];
@@ -89,7 +103,20 @@ final class SchematicSnapshot {
             }
 
             Map<Integer, CompoundTag> blockEntities = blockEntities(root, schematic, width, height, length);
-            return new SchematicSnapshot(blocks, blockEntities, width, height, length);
+            var floors = readFloors(schematic.getCompound("Metadata"), width, height, length);
+            var snapshot = new SchematicSnapshot(blocks, blockEntities, floors, width, height, length);
+            if (mappings != null) {
+                for (var site : mappings.sites(overlay, path, year)) {
+                    var pos = site.offset();
+                    if (pos.getX() < 0 || pos.getX() >= width || pos.getY() < 0 || pos.getY() >= height
+                            || pos.getZ() < 0 || pos.getZ() >= length) {
+                        throw new IllegalArgumentException("Mapped site outside " + path + ": " + pos);
+                    }
+                    int index = snapshot.index(pos.getX(), pos.getY(), pos.getZ());
+                    if (blocks[index].equals(site.require()) && !blockEntities.containsKey(index)) blocks[index] = site.state();
+                }
+            }
+            return snapshot;
         } catch (Exception ex) {
             StardewCraft.LOGGER.error("[FESTIVAL_OVERLAY] Failed to load schematic {}: {}", path, ex.getMessage(), ex);
             return empty();
@@ -126,12 +153,34 @@ final class SchematicSnapshot {
         return tag == null ? null : tag.copy();
     }
 
+    Cover floor(int x, int y, int z) {
+        return floors.get(index(x, y, z));
+    }
+
+    private static Map<Integer, Cover> readFloors(CompoundTag metadata, int width, int height, int length) {
+        if (!metadata.contains("StardewSurfaceFloors")) return Map.of();
+        if (!(metadata.get("StardewSurfaceFloors") instanceof ListTag list)
+                || (!list.isEmpty() && list.getElementType() != Tag.TAG_COMPOUND)) {
+            throw new IllegalArgumentException("Invalid schematic surface floor list");
+        }
+        Map<Integer, Cover> result = new HashMap<>();
+        for (Tag entry : list) {
+            var tag = (CompoundTag) entry;
+            int[] pos = tag.getIntArray("Pos");
+            if (pos.length != 3 || pos[0] < 0 || pos[0] >= width || pos[1] < 0 || pos[1] >= height
+                    || pos[2] < 0 || pos[2] >= length) throw new IllegalArgumentException("Surface outside schematic");
+            int index = (pos[1] * length + pos[2]) * width + pos[0];
+            if (result.put(index, Cover.readRequired(tag)) != null) throw new IllegalArgumentException("Duplicate surface floor");
+        }
+        return result;
+    }
+
     private int index(int localX, int localY, int localZ) {
         return localY * length * width + localZ * width + localX;
     }
 
     private static SchematicSnapshot empty() {
-        return new SchematicSnapshot(new BlockState[0], Map.of(), 0, 0, 0);
+        return new SchematicSnapshot(new BlockState[0], Map.of(), Map.of(), 0, 0, 0);
     }
 
     private static int readDimension(CompoundTag tag, String name) {
@@ -151,13 +200,23 @@ final class SchematicSnapshot {
         return 0;
     }
 
-    private static BlockState[] paletteStates(CompoundTag paletteTag, CompoundTag schematic) {
+    private static BlockState[] paletteStates(CompoundTag paletteTag, CompoundTag schematic, SourceTileMappings mappings) {
+        CompoundTag sources = schematic.getCompound("Metadata").getCompound("StardewSourceBlocks");
+        CompoundTag exact = schematic.getCompound("Metadata").getCompound("StardewSourceStates");
         int paletteMax = Math.max(1, schematic.getInt("PaletteMax"));
         BlockState[] paletteStates = new BlockState[Math.max(paletteMax, paletteTag.size()) + 1];
         for (String stateString : paletteTag.getAllKeys()) {
             int paletteId = paletteTag.getInt(stateString);
             if (paletteId >= 0 && paletteId < paletteStates.length) {
-                paletteStates[paletteId] = parseBlockState(stateString);
+                int suffix = stateString.indexOf('[');
+                String name = suffix < 0 ? stateString : stateString.substring(0, suffix);
+                if (mappings != null && exact.contains(stateString)) {
+                    paletteStates[paletteId] = mappings.resolve(exact.getString(stateString), "");
+                    continue;
+                }
+                paletteStates[paletteId] = mappings != null && sources.contains(name)
+                        ? mappings.resolve(sources.getString(name), suffix < 0 ? "" : stateString.substring(suffix))
+                        : parseBlockState(stateString);
             }
         }
         return paletteStates;

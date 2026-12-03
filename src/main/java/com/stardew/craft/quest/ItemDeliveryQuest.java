@@ -56,13 +56,17 @@ public class ItemDeliveryQuest extends StardewQuest {
     public void questComplete(ServerPlayer player) {
         if (completed) return;
         super.questComplete(player);
+        if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.QUEST_ID.equals(getId())) {
+            com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.awardFestivalEggs(player);
+        }
         // SDV: dailyQuest gives +150, story quest gives +255
         if (!targetNpc.isEmpty() && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
             NpcFriendshipDataManager friendshipMgr = NpcFriendshipDataManager.get(serverLevel);
             NpcFriendshipDataManager.FriendshipState fs = friendshipMgr.getOrCreate(player.getUUID(), targetNpc);
             int friendshipBonus = dailyQuest ? 150 : 255;
+            if ("102".equals(getId())) friendshipBonus = 250;
             friendshipBonus = BookPowerEffects.applyFriendshipGain(PlayerDataManager.getPlayerData(player), friendshipBonus);
-            fs.addPoints(friendshipBonus, NpcInteractionService.getMaxFriendshipPointsFor(targetNpc));
+            fs.addPoints(friendshipBonus, NpcInteractionService.getMaxFriendshipPointsFor(targetNpc, fs));
             friendshipMgr.setDirty();
         }
     }

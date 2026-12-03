@@ -1,0 +1,90 @@
+{
+  "intervalMin": 3.9,
+  "intervalMax": 7.4,
+  "durationMin": 0.94,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": -0.0,
+  "walkStride": 0.877505625,
+  "attentionRig": {
+    "hipHeight": 12.0,
+    "soleY": 0.0,
+    "toeDepth": 2.0,
+    "halfStance": 2.18,
+    "rightZ": 0.18,
+    "leftZ": -0.18,
+    "rightYaw": -4,
+    "leftYaw": 4,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "gait": {
+    "id": "alex",
+    "revision": "character-articulated-3",
+    "rootMean": 0.42400000000000004,
+    "groundOffset": -0.0,
+    "sides": {
+      "right": {
+        "hip": [
+          -2.0,
+          12.0,
+          0.0
+        ],
+        "knee": 6.0,
+        "ankle": 1.5,
+        "sole": 0.0,
+        "heel": 2.0,
+        "toe": -2.0
+      },
+      "left": {
+        "hip": [
+          2.0,
+          12.0,
+          0.0
+        ],
+        "knee": 6.0,
+        "ankle": 1.5,
+        "sole": 0.0,
+        "heel": 2.0,
+        "toe": -2.0
+      }
+    },
+    "bodyPitch": -1.7,
+    "headPitch": 1.15,
+    "halfStance": 2.18,
+    "stride": 14.04009,
+    "reachMargin": 0.043194,
+    "legLengthStride": 21.0,
+    "approvedBaseStride": 21.0,
+    "stance": 0.54,
+    "bob": 0.2848,
+    "sway": 0.48,
+    "rootYaw": 2.3,
+    "bodyYaw": 5.4,
+    "armSwing": 20.5,
+    "armPhase": 0.02,
+    "footLift": 0.322,
+    "swingPeak": 0.45,
+    "elbowBase": 8,
+    "bodyRoll": 0.95,
+    "strideScale": 1.03,
+    "intent": "\u6210\u5e74\u7537\u6027\uff0c\u8fd0\u52a8\u4f53\u578b\u3001\u5916\u5411\uff1b\u6b65\u5b50\u6709\u529b\u3001\u6446\u81c2\u660e\u786e\uff0c\u8eaf\u5e72\u7a33\u4f4f\u65b9\u5411\uff0c\u533a\u522b\u4e8e Abigail \u7684\u8f7b\u5feb\u3002",
+    "bodyLag": 0.05,
+    "headLag": 0.085,
+    "headYawLag": 0.035,
+    "headNod": 0.45,
+    "heelPitch": 5.6,
+    "toePitch": 9.799999999999999,
+    "previewSpeed": 0.754008,
+    "levelWalk": true
+  },
+  "requiredClips": [
+    "animation.alex.idle",
+    "animation.alex.blink",
+    "animation.alex.walk",
+    "animation.alex.beach_towel_enter",
+    "animation.alex.beach_towel_play",
+    "animation.alex.beach_towel_exit"
+  ]
+}

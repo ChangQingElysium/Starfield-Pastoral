@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:decor/community_center/cc_pipe_thin_tee"
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:decor/community_center/cc_pipe_thin_tee",
+      "y": 90
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:decor/community_center/cc_pipe_thin_tee",
+      "y": 180
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:decor/community_center/cc_pipe_thin_tee",
+      "y": 270
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    }
+  }
+}

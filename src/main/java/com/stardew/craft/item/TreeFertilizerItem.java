@@ -56,7 +56,7 @@ public class TreeFertilizerItem extends SimpleStardewItem {
 			}
 		}
 
-		if (!(state.getBlock() instanceof WildTreeSaplingBlock)) {
+		if (!(state.getBlock() instanceof WildTreeSaplingBlock || state.getBlock() instanceof com.stardew.craft.block.tree.MushroomTreeSaplingBlock)) {
 			if (!level.isClientSide && WildTrees.findByAnyPart(state) != null && context.getPlayer() != null) {
 				context.getPlayer().displayClientMessage(Component.translatable("stardewcraft.tree_fertilizer.mature"), true);
 				return InteractionResult.CONSUME;

@@ -26,8 +26,21 @@ public class MineFloorData {
     }
     private BlockPos ladderPos;
     private int enemyCount;
-    private boolean isMonsterArea;
+    private MineFloorEncounter encounter=MineFloorEncounter.STANDARD;
     private int generationVersion;
+    private int difficulty;
+    public int difficulty() { return difficulty; }
+    public boolean usesLightHoeDirt(int floor) {
+        return floor > 120 && floor != 77377 && encounter != MineFloorEncounter.PREHISTORIC;
+    }
+
+    public boolean usesColdHoeDirt(int floor) {
+        if (encounter == MineFloorEncounter.SLIMES) return false;
+        if (difficulty > 0) return floor < 40 || (floor >= 70 && floor < 80);
+        return floor >= 40 && floor < 80;
+    }
+
+    void setDifficulty(int value) { difficulty = value; }
     private java.util.UUID generationId = java.util.UUID.randomUUID();
     public java.util.UUID generationId() { return generationId; }
     private boolean treasureRoom;
@@ -38,7 +51,21 @@ public class MineFloorData {
     public void setTreasureRoom(boolean value) { treasureRoom=value; }
     private String layoutName="";
     private java.util.BitSet architecture = new java.util.BitSet();
+    static final int PREHISTORIC_VINES_REVISION = 2;
+    static final int PREHISTORIC_CANOPY_REVISION = 3;
+    private int prehistoricAppearanceRevision;
+    int prehistoricAppearanceRevision() { return prehistoricAppearanceRevision; }
+    void markPrehistoricAppearanceUpdated() { prehistoricAppearanceRevision = PREHISTORIC_CANOPY_REVISION; }
+    private boolean dangerousAppearanceUpdated;
+    boolean dangerousAppearanceUpdated() { return dangerousAppearanceUpdated; }
+    void markDangerousAppearanceUpdated() { dangerousAppearanceUpdated = true; }
+    Iterable<Long> generatedStonePositions() { return java.util.Collections.unmodifiableSet(generatedStones); }
+
+    private boolean shaleArchitectureChecked;
+    boolean shaleArchitectureChecked() { return shaleArchitectureChecked; }
+    void markShaleArchitectureChecked() { shaleArchitectureChecked = true; }
     public void markArchitecture(int index) { architecture.set(index); }
+    void clearArchitecture(int index) { architecture.clear(index); }
     public boolean isArchitecture(int index) { return index>=0 && architecture.get(index); }
     public String getLayoutName() { return layoutName; }
     public void setLayoutName(String name) { layoutName=name; }
@@ -63,7 +90,6 @@ public class MineFloorData {
         this.ladderFound = false;
     this.ladderPos = null;
         this.enemyCount = 0;
-        this.isMonsterArea = false;
         this.generationVersion = 0;
     }
     
@@ -87,7 +113,7 @@ public class MineFloorData {
     }
     
     public boolean isMonsterArea() {
-        return isMonsterArea;
+        return encounter!=MineFloorEncounter.STANDARD;
     }
 
     public int getGenerationVersion() {
@@ -113,8 +139,11 @@ public class MineFloorData {
     }
     
     public void setMonsterArea(boolean isMonsterArea) {
-        this.isMonsterArea = isMonsterArea;
+        encounter=isMonsterArea?MineFloorEncounter.MONSTERS:MineFloorEncounter.STANDARD;
     }
+
+    MineFloorEncounter encounter() { return encounter; }
+    void setEncounter(MineFloorEncounter encounter) { this.encounter=encounter; }
 
     public void setGenerationVersion(int generationVersion) {
         this.generationVersion = generationVersion;
@@ -125,8 +154,14 @@ public class MineFloorData {
     /**
      * 序列化到NBT
      */
+    private java.util.UUID festivalFarmId;
+
+    public java.util.UUID festivalFarmId() { return festivalFarmId; }
+    void setFestivalFarmId(java.util.UUID id) { festivalFarmId = id; }
+
     public CompoundTag toNBT() {
         CompoundTag tag = new CompoundTag();
+        if (festivalFarmId != null) tag.putUUID("festivalFarm", festivalFarmId);
         tag.putInt("stonesLeft", stonesLeft);
         tag.putBoolean("ladderFound", ladderFound);
         tag.putBoolean("stoneLadderSpawned",stoneLadderSpawned);
@@ -135,9 +170,13 @@ public class MineFloorData {
             tag.putLong("ladderPos", ladderPos.asLong());
         }
         tag.putInt("enemyCount", enemyCount);
-        tag.putBoolean("isMonsterArea", isMonsterArea);
+        tag.putBoolean("isMonsterArea", isMonsterArea());
+        if (isMonsterArea()) tag.putString("encounter",encounter.name());
         tag.putInt("generationVersion", generationVersion);
+        if (difficulty > 0) tag.putInt("difficulty", difficulty);
         tag.putUUID("generationId", generationId);
+        tag.putInt("prehistoricAppearanceRevision", prehistoricAppearanceRevision);
+        tag.putBoolean("dangerousAppearanceUpdated", dangerousAppearanceUpdated);
         tag.putBoolean("treasureRoom",treasureRoom);
         tag.putIntArray("treasureKeys",treasureKeys.stream().mapToInt(Integer::intValue).toArray());
         tag.putString("layoutName",layoutName);
@@ -151,6 +190,7 @@ public class MineFloorData {
      */
     public static MineFloorData fromNBT(CompoundTag tag) {
         MineFloorData data = new MineFloorData();
+        if (tag.hasUUID("festivalFarm")) data.festivalFarmId=tag.getUUID("festivalFarm");
         data.stonesLeft = tag.getInt("stonesLeft");
         data.ladderFound = tag.getBoolean("ladderFound");
         data.stoneLadderSpawned=tag.getBoolean("stoneLadderSpawned");
@@ -159,8 +199,12 @@ public class MineFloorData {
             data.ladderPos = BlockPos.of(tag.getLong("ladderPos"));
         }
         data.enemyCount = tag.getInt("enemyCount");
-        data.isMonsterArea = tag.getBoolean("isMonsterArea");
+        data.encounter=MineFloorEncounter.load(tag.getString("encounter"),tag.getBoolean("isMonsterArea"));
         data.generationVersion = tag.getInt("generationVersion");
+        data.difficulty = tag.getInt("difficulty");
+        data.prehistoricAppearanceRevision = tag.contains("prehistoricAppearanceRevision") ? tag.getInt("prehistoricAppearanceRevision")
+                : tag.getBoolean("prehistoricGroundUpdated") ? 1 : 0;
+        data.dangerousAppearanceUpdated = tag.getBoolean("dangerousAppearanceUpdated");
         if (tag.hasUUID("generationId")) data.generationId = tag.getUUID("generationId");
         data.treasureRoom=tag.getBoolean("treasureRoom");
         for(int key:tag.getIntArray("treasureKeys"))data.treasureKeys.add(key);

@@ -1,7 +1,10 @@
 package com.stardew.craft.communitycenter.junimo;
 
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
+import com.stardew.craft.communitycenter.cutscene.CutscenePayload;
+import com.stardew.craft.time.StardewSimulationTaskScheduler;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.stardew.craft.communitycenter.block.StarPlaqueBlockEntity;
 import com.stardew.craft.communitycenter.network.StarPlacedPayload;
 import com.stardew.craft.communitycenter.restore.CCAreaRegistry;
@@ -13,11 +16,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import java.util.UUID;
 
 /**
  * SDV parity: T3.1 — Star placement animation.
  * <p>
- * After an area completes, a Junimo spawns at the Junimo hut, carries a star,
+ * After an area completes, a Junimo returns to the hut, fetches a star,
  * pathfinds to the Star Plaque, and places it (incrementing the star count).
  * The Junimo then fades out.
  */
@@ -26,78 +30,51 @@ public final class StarPlacementAnimator {
 
     private StarPlacementAnimator() {}
 
-    /** Junimo 寻路目标: 星盘下方地面位置 (18820, 72, 18851) */
-    private static final BlockPos STAR_PLAQUE_OFFSET = new BlockPos(4, 3, 35);
+    // The south-facing fireplace spans x=31..34; SDV Junimo.fetchStar walks to tile (32,9).
+    private static final BlockPos FIREPLACE = new BlockPos(34, 1, 8);
+    private static final BlockPos STAR_APPROACH = new BlockPos(32, 1, 9);
 
-    /**
-     * Spawn a star-carrying Junimo at the hut that walks to the star plaque.
-     * Called from AreaRestoreCutscene after the area restore is complete.
-     *
-     * @param level  server world
-     * @param areaId the completed area (determines Junimo color)
-     */
-    /** Per-player 版本，指定 CC 原点和该社区中心的所有者。 */
     public static void spawnStarCarrier(ServerLevel level, int areaId, BlockPos ccOrigin,
-                                        java.util.UUID ownerUUID) {
-        BlockPos baseOrigin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
-        BlockPos hutPos = baseOrigin.offset(CCAreaRegistry.JUNIMO_HUT_ENTRANCE_OFFSET);
-        BlockPos plaquePos = baseOrigin.offset(STAR_PLAQUE_OFFSET);
-
-        JunimoEntity junimo = new JunimoEntity(ModEntities.JUNIMO.get(), level);
+                                        UUID owner) {
+        BlockPos origin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
+        BlockPos hut = origin.offset(CCAreaRegistry.JUNIMO_HUT_ENTRANCE_OFFSET);
+        BlockPos start = CCAreaRegistry.getArea(areaId).noteWorldPos(origin);
+        var junimo = new JunimoEntity(ModEntities.JUNIMO.get(), level);
         junimo.setJunimoColor(JunimoSpawner.getColorForArea(areaId));
-        junimo.setHoldingType(JunimoEntity.HOLDING_STAR); // carrying a star
-        junimo.setPos(hutPos.getX() + 0.5, hutPos.getY(), hutPos.getZ() + 0.5);
-        junimo.setGlowingTag(true);
+        junimo.setPos(start.getX() + .5, start.getY(), start.getZ() + .5);
         level.addFreshEntity(junimo);
-
-        // Play spawn sound
-        level.playSound(null, hutPos, ModSounds.SMALL_SELECT.get(), SoundSource.NEUTRAL, 1.0f, 1.2f);
-
-        // 抑制 serverTick 自动同步, 给 Junimo 最多 30 秒走到星盘
-        StarPlaqueBlockEntity.suppressSyncUntil(level.getGameTime() + 600);
-
-        // Set target: walk to star plaque
-        junimo.setTarget(plaquePos, () -> {
-            // Arrived at plaque — only this Community Center's owner may see the star.
-            ServerPlayer owner = ownerUUID == null
-                    ? null
-                    : level.getServer().getPlayerList().getPlayer(ownerUUID);
-            if (owner != null) {
-                StarPlacedPayload.sendToPlayer(owner, areaId);
-            }
-
-            // 同时更新 BlockEntity 用于持久化
-            placeStar(level, plaquePos, areaId);
-
-            junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
-            junimo.startFadeOut();
-
-            // Play star placement sound
-            level.playSound(null, plaquePos, ModSounds.NEW_ARTIFACT.get(), SoundSource.NEUTRAL, 1.0f, 1.0f);
-        });
-    }
-
-    /**
-     * Find the Star Plaque BlockEntity near the given position and increment its star count.
-     */
-    private static void placeStar(ServerLevel level, BlockPos nearPos, int areaId) {
-        // Search in a small area around the expected position
-        BlockPos[] candidates = {
-            nearPos, nearPos.above(), nearPos.below(),
-            nearPos.north(), nearPos.south(), nearPos.east(), nearPos.west()
-        };
-
-        for (BlockPos pos : candidates) {
-            if (level.getBlockState(pos).is(ModBlocks.STAR_PLAQUE.get())) {
-                if (level.getBlockEntity(pos) instanceof StarPlaqueBlockEntity plaque) {
-                    plaque.setNumberOfStars(plaque.getNumberOfStars() + 1);
-                    StarPlaqueBlockEntity.clearSyncSuppression();
-
-                    return;
+        junimo.setTarget(hut, () -> {
+            junimo.setHoldingType(JunimoEntity.HOLDING_STAR);
+            level.playSound(null, hut, ModSounds.DWOP.get(), SoundSource.NEUTRAL, 1, 1.2F);
+            junimo.setTarget(origin.offset(STAR_APPROACH), () -> {
+                BlockPos fireplace = origin.offset(FIREPLACE);
+                junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
+                level.playSound(null, fireplace, ModSounds.TINY_WHIP.get(), SoundSource.NEUTRAL, 1, 1);
+                var spin = new CutscenePayload(
+                        CutscenePayload.TYPE_STAR_SPIN, (byte)0, areaId,
+                        origin.offset(STAR_APPROACH));
+                for (ServerPlayer viewer : level.players()) {
+                    if (viewer.blockPosition().closerThan(fireplace, 80))
+                        PacketDistributor.sendToPlayer(viewer, spin);
                 }
-            }
-        }
-
-        StardewCraft.LOGGER.warn("[CC-STAR] No Star Plaque found near {} for area {}", nearPos, areaId);
+                StardewSimulationTaskScheduler.schedule(level, 64, () -> {
+                    if (level.getBlockEntity(fireplace) instanceof StarPlaqueBlockEntity plaque) {
+                        plaque.setNumberOfStars(plaque.getNumberOfStars() + 1);
+                    } else {
+                        StardewCraft.LOGGER.warn("[CC-STAR] Missing community fireplace at {}", fireplace);
+                    }
+                    for (ServerPlayer viewer : level.players()) {
+                        if (viewer.blockPosition().closerThan(fireplace, 80))
+                            PacketDistributor.sendToPlayer(viewer, new CutscenePayload(
+                                    CutscenePayload.TYPE_STAR_FLASH, (byte)0, areaId, fireplace));
+                        if (CommunityCenterOwnership.shares(viewer.getUUID(), owner))
+                            StarPlacedPayload.sendToPlayer(viewer, areaId);
+                    }
+                    StarPlaqueBlockEntity.clearSyncSuppression(level, owner);
+                    junimo.startFadeOut();
+                    level.playSound(null, fireplace, ModSounds.YOBA.get(), SoundSource.NEUTRAL, 1, 1);
+                });
+            });
+        });
     }
 }

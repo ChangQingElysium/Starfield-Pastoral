@@ -1,0 +1,60 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "section": "teal"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/pirate_palm_planter_teal"
+      }
+    },
+    {
+      "when": {
+        "section": "wine"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/pirate_palm_planter_wine"
+      }
+    },
+    {
+      "when": {
+        "section": "crown|hut_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/pirate_palm_crown"
+      }
+    },
+    {
+      "when": {
+        "section": "teal|wine|trunk"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/pirate_palm_stem"
+      }
+    },
+    {
+      "when": {
+        "section": "crown|hut_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/pirate_palm_bud"
+      }
+    },
+    {
+      "when": {
+        "section": "hut_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/hut_palm_fronds"
+      }
+    },
+    {
+      "when": {
+        "section": "hut_trunk"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/hut_palm_trunk"
+      }
+    }
+  ]
+}

@@ -1,50 +1,9 @@
 {
   "npc_id": "lewis",
-  "loved": [
-    "stardewcraft:autumn_s_bounty",
-    "stardewcraft:vegetable_medley",
-    "stardewcraft:glazed_yams",
-    "stardewcraft:green_tea",
-    "stardewcraft:hot_pepper"
-  ],
-  "liked": [
-    "stardewcraft:parsnip",
-    "stardewcraft:coconut",
-    "stardewcraft:cactus_fruit",
-    "stardewcraft:potato",
-    "stardewcraft:blueberry",
-    "stardewcraft:radish",
-    "stardewcraft:eggplant",
-    "stardewcraft:artichoke",
-    "stardewcraft:bok_choy",
-    "stardewcraft:sweet_pea",
-    "stardewcraft:crocus",
-    "stardewcraft:sunflower",
-    "stardewcraft:tulip",
-    "stardewcraft:summer_spangle",
-    "stardewcraft:fairy_rose",
-    "stardewcraft:blue_jazz",
-    "stardewcraft:poppy"
-  ],
-  "neutral": [],
-  "disliked": [
-    "stardewcraft:wild_horseradish",
-    "stardewcraft:clay",
-    "stardewcraft:milk",
-    "stardewcraft:large_milk",
-    "stardewcraft:goat_milk",
-    "stardewcraft:large_goat_milk"
-  ],
-  "hated": [
-    "stardewcraft:quartz"
-  ],
+  "use_vanilla_tastes": true,
   "loved_msg": "Wow, this is my favorite! Thank you!",
   "liked_msg": "Thanks, this is great!",
-  "neutral_msg": "That's very nice of you. Thanks.",
   "disliked_msg": "Well, I guess it's the thought that counts...",
   "hated_msg": "This makes me sick. What a horrendous gift.",
-  "loved_categories": [],
-  "liked_categories": [],
-  "disliked_categories": [],
-  "hated_categories": []
+  "neutral_msg": "That's very nice of you. Thanks."
 }

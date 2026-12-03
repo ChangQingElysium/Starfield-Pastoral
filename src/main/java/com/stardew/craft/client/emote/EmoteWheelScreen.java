@@ -1,6 +1,7 @@
 package com.stardew.craft.client.emote;
 
-import com.stardew.craft.client.font.StardewFonts;
+import com.stardew.craft.client.gui.common.StardewGuiContentSize;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
 
 import java.util.List;
 
@@ -8,6 +9,7 @@ import com.stardew.craft.emote.EmoteCatalog;
 import com.stardew.craft.emote.EmoteType;
 import com.stardew.craft.network.payload.EmoteUsePayload;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,28 +19,44 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 
+/**
+ * Original EmoteMenu on the design canvas (1 unit = 1 source pixel): 16-unit square icons from
+ * LooseSprites/EmoteMenu (i % 4 * 16, i / 4 * 16) on a ring whose radius grows to 24 units over 200 ms while
+ * the icons fade in, starting at the right and running counter-clockwise; the hovered emote gets the
+ * EmoteSelector red frame (83, 0, 18, 18) and its name on the SpriteText scroll below the ring.
+ * Our selection by sector (no need to land on the icon) and release-to-confirm stay.
+ */
 @SuppressWarnings("null")
-public final class EmoteWheelScreen extends Screen implements com.stardew.craft.client.gui.StardewRealtimeScreen {
+public final class EmoteWheelScreen extends Screen implements com.stardew.craft.client.gui.StardewRealtimeScreen,
+		StardewGuiContentSize {
 
-	private static final ResourceLocation EMOTES_TEXTURE = ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/gui/emotes.png");
-	private static final int EMOTES_TEX_W = 64;
-	private static final int EMOTES_TEX_H = 256;
-	private static final int ICON_SIZE = 24;
-	private static final int RADIUS = 100;
-	private static final int COLLAPSED_RADIUS = 30;
+	private static final ResourceLocation EMOTE_MENU = ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/gui/emote_menu.png");
+	private static final int TEX_W = 144;
+	private static final int TEX_H = 96;
+	private static final int ICON_SIZE = 16;
+	/** _expandedButtonRadius = 24, applied as (int)(cos * r) * 4 px = r units. */
+	private static final int RADIUS = 24;
+	/** EmoteMenu.width / height = 256 px. */
+	private static final int MENU_SIZE = 64;
 	private static final int OPEN_ANIM_MS = 200;
-	private static final double COLLAPSE_ANGLE = -Math.PI / 2D;
 
 	private int selectedIndex = -1;
 	private long openedAtMs;
 	private boolean scanCodeHeld = true;
-	private final float[] hoverProgress = new float[32]; // For smooth scaling animations
 
 	public EmoteWheelScreen() {
 		super(Component.empty());
+	}
+
+	@Override
+	public int minimumCanvasWidth() {
+		return 2 * (ringRadius(EmoteCatalog.WHEEL_ITEMS.size()) + ICON_SIZE) + 32;
+	}
+
+	@Override
+	public int minimumCanvasHeight() {
+		return 2 * (ringRadius(EmoteCatalog.WHEEL_ITEMS.size()) + ICON_SIZE + SdvUi.SCROLL_HEIGHT) + 16;
 	}
 
 	@Override
@@ -83,67 +101,61 @@ public final class EmoteWheelScreen extends Screen implements com.stardew.craft.
 
 	@Override
 	public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-		int screenW = guiGraphics.guiWidth();
-		int screenH = guiGraphics.guiHeight();
-		int centerX = screenW / 2;
-		int centerY = screenH / 2;
-		
-		float openProgress = getOpenProgress();
-		float eased = easeInOutSmoother(openProgress);
-		int currentRadius = Mth.floor(Mth.lerp(eased, COLLAPSED_RADIUS, RADIUS));
-
-		int fadeAlpha = Mth.floor(Mth.lerp(eased, 20.0F, 140.0F));
-		guiGraphics.fill(0, 0, screenW, screenH, (fadeAlpha << 24));
-
+		int centerX = width / 2;
+		int centerY = height / 2;
+		float progress = getOpenProgress();
 		List<EmoteType> wheelItems = EmoteCatalog.WHEEL_ITEMS;
 		int count = wheelItems.size();
 		if (count == 0) return;
-
+		int fullRadius = ringRadius(count);
+		int radius = (int) (progress * fullRadius);
 		selectedIndex = computeSelectedIndex(mouseX, mouseY, centerX, centerY, count);
 
-		if (selectedIndex >= 0 && selectedIndex < count && minecraft != null) {
+		for (int i = 0; i < count; i++) {
+			int x = buttonX(i, count, radius, centerX);
+			int y = buttonY(i, count, radius, centerY);
+			if (i == selectedIndex) {
+				sprite(guiGraphics, x - 1, y - 1, 83, 0, 18, 18, progress);
+			}
+			int index = Math.max(0, EmoteCatalog.ALL.indexOf(wheelItems.get(i))); // Farmer.EMOTES order
+			sprite(guiGraphics, x, y,
+					index % 4 * 16, index / 4 * 16, ICON_SIZE, ICON_SIZE, progress);
+		}
+
+		if (selectedIndex >= 0 && selectedIndex < count) {
 			EmoteType selected = wheelItems.get(selectedIndex);
 			Component label = Component.translatable("stardewcraft.emote." + selected.id());
-			int labelW = StardewFonts.dialogue().width(label);
-			guiGraphics.drawString(StardewFonts.dialogue(), label, centerX - labelW / 2, centerY - 8, 0xFFF4EED0, false);
+			// SpriteText.drawStringWithScrollCenteredAt(..., x + width / 2, y + height)
+			SdvUi.scrollTitle(guiGraphics, label, centerX, centerY + Math.max(MENU_SIZE / 2, fullRadius + ICON_SIZE / 2 + 2), width - 16);
 		}
+	}
 
-		for (int i = 0; i < count; i++) {
-			boolean isHovered = (i == selectedIndex);
-			hoverProgress[i] = Mth.clamp(hoverProgress[i] + (isHovered ? 0.15F : -0.1F), 0.0F, 1.0F);
+	private static void sprite(GuiGraphics g, int x, int y, int u, int v, int w, int h, float alpha) {
+		if (alpha <= 0) return;
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		g.setColor(1, 1, 1, alpha);
+		g.blit(EMOTE_MENU, x, y, u, v, w, h, TEX_W, TEX_H);
+		g.setColor(1, 1, 1, 1);
+	}
 
-			float hoverScale = Mth.lerp(hoverProgress[i], 1.0F, 1.5F);
-			double angle = getAnimatedSegmentCenterAngle(i, count, eased);
+	/**
+	 * The original ring is sized for the player's favourites; our wheel always shows all twelve emotes, so the
+	 * radius grows (in whole units) until neighbouring 16-unit icons no longer overlap.
+	 */
+	private static int ringRadius(int count) {
+		return Math.max(RADIUS, (int) Math.ceil(count * (ICON_SIZE + 1) / (Math.PI * 2D)));
+	}
 
-			int x = centerX + (int) Math.round(Math.cos(angle) * currentRadius);
-			int y = centerY + (int) Math.round(Math.sin(angle) * currentRadius);
+	/** Button centre on the ring: radians = i / count * 2pi, x = cos, y = -sin, then the 16-unit icon is centred. */
+	private static int buttonX(int i, int count, int radius, int centerX) {
+		double radians = Math.PI * 2D * i / count;
+		return centerX + (int) (Math.cos(radians) * radius) - ICON_SIZE / 2;
+	}
 
-			PoseStack poseStack = guiGraphics.pose();
-			poseStack.pushPose();
-			poseStack.translate(x, y, 0);
-			poseStack.scale(hoverScale, hoverScale, 1.0F);
-
-			RenderSystem.enableBlend();
-			
-			// 纯色精确轮廓描边
-			if (hoverProgress[i] > 0) {
-				float alpha = hoverProgress[i];
-				
-				// 设定纯金色（星露谷风格的 UI 高亮色）
-				RenderSystem.setShaderColor(1.0F, 0.9F, 0.2F, alpha);
-				
-				// 上下左右各偏移 1 像素，利用自身透明通道贴图生成完美纯色外框
-				drawEmoteIcon(guiGraphics, -ICON_SIZE / 2 - 1, -ICON_SIZE / 2,     ICON_SIZE, wheelItems.get(i));
-				drawEmoteIcon(guiGraphics, -ICON_SIZE / 2 + 1, -ICON_SIZE / 2,     ICON_SIZE, wheelItems.get(i));
-				drawEmoteIcon(guiGraphics, -ICON_SIZE / 2,     -ICON_SIZE / 2 - 1, ICON_SIZE, wheelItems.get(i));
-				drawEmoteIcon(guiGraphics, -ICON_SIZE / 2,     -ICON_SIZE / 2 + 1, ICON_SIZE, wheelItems.get(i));
-				
-				RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F); // 恢复正常的颜色绘制本体
-			}
-
-			drawEmoteIcon(guiGraphics, -ICON_SIZE / 2, -ICON_SIZE / 2, ICON_SIZE, wheelItems.get(i));
-			poseStack.popPose();
-		}
+	private static int buttonY(int i, int count, int radius, int centerY) {
+		double radians = Math.PI * 2D * i / count;
+		return centerY + (int) (-Math.sin(radians) * radius) - ICON_SIZE / 2;
 	}
 
 	public void confirmAndClose() {
@@ -165,31 +177,22 @@ public final class EmoteWheelScreen extends Screen implements com.stardew.craft.
 		}
 	}
 
+	/** Sector under the cursor; sectors are centred on the buttons, which start at 0 rad and run counter-clockwise. */
 	private static int computeSelectedIndex(int mouseX, int mouseY, int centerX, int centerY, int count) {
 		double dx = mouseX - centerX;
 		double dy = mouseY - centerY;
-		double length = Math.sqrt(dx * dx + dy * dy);
-		if (length < 24) {
+		if (dx * dx + dy * dy < 8 * 8) {
 			return -1;
 		}
-
 		double step = (Math.PI * 2D) / count;
-		double normalized = Math.atan2(dy, dx) - (-Math.PI / 2D) + (step * 0.5D);
+		double normalized = Math.atan2(-dy, dx) + step * 0.5D;
 		while (normalized < 0D) {
 			normalized += Math.PI * 2D;
 		}
 		while (normalized >= Math.PI * 2D) {
 			normalized -= Math.PI * 2D;
 		}
-
-		int sector = Mth.floor(normalized / step);
-		return Mth.clamp(sector, 0, count - 1);
-	}
-
-	private static double getAnimatedSegmentCenterAngle(int index, int count, float easedProgress) {
-		double step = (Math.PI * 2D) / count;
-		double target = (-Math.PI / 2D) + (step * index);
-		return Mth.lerp(easedProgress, COLLAPSE_ANGLE, target);
+		return Mth.clamp(Mth.floor(normalized / step), 0, count - 1);
 	}
 
 	private float getOpenProgress() {
@@ -198,17 +201,5 @@ public final class EmoteWheelScreen extends Screen implements com.stardew.craft.
 		}
 		long elapsed = Util.getMillis() - openedAtMs;
 		return Mth.clamp(elapsed / (float) OPEN_ANIM_MS, 0.0F, 1.0F);
-	}
-
-	private static float easeInOutSmoother(float t) {
-		float x = Mth.clamp(t, 0.0F, 1.0F);
-		return x * x * x * (x * (x * 6.0F - 15.0F) + 10.0F);
-	}
-
-	private static void drawEmoteIcon(GuiGraphics guiGraphics, int x, int y, int size, EmoteType emote) {
-		int frame = Math.max(0, Math.min(63, emote.iconIndex()));
-		int pixelX = (frame * 16) % EMOTES_TEX_W;
-		int pixelY = ((frame * 16) / EMOTES_TEX_W) * 16;
-		guiGraphics.blit(EMOTES_TEXTURE, x, y, size, size, pixelX, pixelY, 16, 16, EMOTES_TEX_W, EMOTES_TEX_H);
 	}
 }

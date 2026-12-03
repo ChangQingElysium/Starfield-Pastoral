@@ -22,6 +22,29 @@ public final class NativeGeorgePose {
         pose.addRotation("chest_breath",0,s.shoulderYaw()*weight,0);
         pose.addRotation("head",(s.headPitch()-worldPitch)*weight,(s.headYaw()+s.shoulderYaw())*weight,0);
     }
+    /** Seated reactions to the presents. The wheels and feet stay supported throughout. */
+    public static void gift(NativeNpcPose pose, String action, double ticks) {
+        double ease = NpcAttentionMotion.smooth(Math.clamp(ticks / 6, 0, 1));
+        switch (action) {
+            case "leek_look" -> {
+                double glance = Math.sin(ticks * Math.PI / 16);
+                pose.addRotation("head", -5 * ease, 6 * glance * ease, 0);
+            }
+            case "leek_startle" -> {
+                double recoil = Math.sin(Math.PI * Math.clamp(ticks / 10, 0, 1));
+                pose.addPosition("body", 0, .65 * recoil, 0);
+                pose.addRotation("head", 8 * recoil, 0, 0);
+            }
+            case "leek_hold", "leek_reflect" -> {
+                pose.addRotation("head", -10 * ease, 0, 0);
+                pose.apply("animation.george.blink", .10 * ease);
+                if ("leek_hold".equals(action)) {
+                    pose.addRotation("arm_right", -9 * ease, 0, -8 * ease);
+                    pose.addRotation("forearm_right", -14 * ease, 0, 0);
+                }
+            }
+        }
+    }
     public static void locomotion(NativeNpcPose pose,NativeWheelchairClock.Sample s) {
         pose.blend("animation.george.effort",s.left().phase(),s.weight());
         applyWheel(pose,"right",s.right(),s.casterRight(),s.casterSpinRight());

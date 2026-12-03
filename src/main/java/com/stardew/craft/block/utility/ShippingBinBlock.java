@@ -3,6 +3,7 @@ package com.stardew.craft.block.utility;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.ModBlockEntities;
 import com.stardew.craft.blockentity.ShippingBinBlockEntity;
+import com.stardew.craft.gingerisland.IslandShippingBin;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -134,7 +135,9 @@ public class ShippingBinBlock extends com.stardew.craft.block.decor.MapDecorStat
         }
 
         // 出货箱只能在农场区域使用
-        if (!com.stardew.craft.core.FarmAreaResolver.isInFarmArea(level, pos)) {
+        if (IslandShippingBin.at(level, pos)
+                ? !IslandShippingBin.canShip((net.minecraft.server.level.ServerLevel)level, player.getUUID())
+                : !com.stardew.craft.core.FarmAreaResolver.isInFarmArea(level, pos)) {
             player.displayClientMessage(
                     net.minecraft.network.chat.Component.translatable("stardewcraft.farm.shipping_bin_farm_only"), true);
             return InteractionResult.CONSUME;

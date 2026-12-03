@@ -41,6 +41,7 @@ public record OpenFlowerDancePlayerInvitePayload(UUID inviteId, String senderNam
             return;
         }
         Component question = Component.translatable("message.stardewcraft.festival.flower_dance.player_invite", payload.senderName());
+        FlowerDanceProposalPayload.markShown(payload.inviteId());
         mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createQuestionDialog(
             com.stardew.craft.client.gui.common.StardewQuestionDialogSpec.of(
                 question,

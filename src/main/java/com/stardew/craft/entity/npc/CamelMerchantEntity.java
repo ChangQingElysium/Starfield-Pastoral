@@ -1,7 +1,9 @@
 package com.stardew.craft.entity.npc;
 
-import com.stardew.craft.model.AnimatedModel;
-import com.stardew.craft.model.ModelAnimation;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -10,16 +12,46 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 
-/**
- * 沙漠骆驼商人占位实体（Native model animation 渲染）。
- * <ul>
- *   <li>固定位置、无 AI、不可受伤、不可消失。逻辑全部由 {@code CamelMerchantEvents} 管理。</li>
- *   <li>右键交互拦截在 {@code CamelMerchantEvents}，直接打开 ShopRegistry "DesertTrade"。</li>
- *   <li>动画恒为 idle 循环。</li>
- * </ul>
- */
+/** Fixed merchant. The server chooses the original ten-minute greeting or closed-eye pose. */
 @SuppressWarnings("null")
-public class CamelMerchantEntity extends PathfinderMob implements AnimatedModel {
+public class CamelMerchantEntity extends PathfinderMob {
+    private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(CamelMerchantEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> GESTURE = SynchedEntityData.defineId(CamelMerchantEntity.class, EntityDataSerializers.INT);
+    private int lastTenMinutes = -1;
+
+    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(START, -1L);
+        builder.define(GESTURE, 0);
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (level().isClientSide) {
+            // Crown opening in the reviewed tent, relative to the front-window actor.
+            if (level().getGameTime() % 10 == 0) {
+                double roofZ = getZ() - 30.5 / 16;
+                var counter = blockPosition().south();
+                if (level().getBlockState(counter).is(com.stardew.craft.block.ModBlocks.DESERT_TRADER_CAMP.get()))
+                    level().addParticle(net.minecraft.core.particles.ParticleTypes.WHITE_SMOKE,
+                            getX(), getY() + 4.08, roofZ, .004, .025, 0);
+            }
+            return;
+        }
+        int period = StardewTimeManager.get().getCurrentTime() / 10;
+        if (period != lastTenMinutes && lastTenMinutes >= 0) {
+            entityData.set(GESTURE, random.nextFloat() < .33F ? -1 : 100 + random.nextInt(700));
+            entityData.set(START, level().getGameTime());
+        }
+        lastTenMinutes = period;
+    }
+
+    public boolean isGreeting() { return entityData.get(GESTURE) < 0; }
+    public double gestureDuration() { return isGreeting() ? 1.10 : entityData.get(GESTURE) / 1000.0; }
+    public double gestureAge(float partial) {
+        long start = entityData.get(START);
+        return start < 0 ? -1 : (level().getGameTime() - start + partial) / 20.0;
+    }
 
     public CamelMerchantEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -58,21 +90,20 @@ public class CamelMerchantEntity extends PathfinderMob implements AnimatedModel 
     public net.minecraft.world.InteractionResult mobInteract(
             net.minecraft.world.entity.player.Player player,
             net.minecraft.world.InteractionHand hand) {
-        return net.minecraft.world.InteractionResult.PASS;
+        if (!getTags().contains("stardewcraft_camel_merchant")) return net.minecraft.world.InteractionResult.PASS;
+        if (player instanceof net.minecraft.server.level.ServerPlayer visitor) {
+            if (com.stardew.craft.shop.CamelMerchantEvents.canTrade(visitor)) {
+                com.stardew.craft.shop.CamelMerchantEvents.openDesertTradeShop(visitor);
+            } else {
+                com.stardew.craft.network.ObjectDialogueService.show(visitor, "stardewcraft.desert.trader.greeting");
+            }
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level().isClientSide);
     }
 
     @Override
     public boolean canBeLeashed() {
         return false;
     }
-
-    // ── Native model animation ────────────────────────────────────────────
-
-    @Override
-    public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return ModelAnimation.loop("idle");
-    }
-
-    @Override public int modelTransitionTicks() { return 0; }
 
 }

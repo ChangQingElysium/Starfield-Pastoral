@@ -1,0 +1,98 @@
+{
+  "id": "ginger_gourmand_3",
+  "skippable": false,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "spawn_entity",
+      "entity_type": "gourmand_field",
+      "tag": "field_frog",
+      "anchor": "gourmand_frog",
+      "target_anchor": "gourmand_eye"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "field_farmer",
+      "npc_id": "player",
+      "anchor": "gourmand_farmer",
+      "target_anchor": "gourmand_crop"
+    },
+    {
+      "cmd": "camera",
+      "anchor": "gourmand_eye",
+      "target_anchor": "gourmand_crop"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 8
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:croak"
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "stardewcraft.gourmand.request_2_success"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "field_frog"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "field_farmer"
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 8
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:croak"
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "stardewcraft.gourmand.lastreward"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

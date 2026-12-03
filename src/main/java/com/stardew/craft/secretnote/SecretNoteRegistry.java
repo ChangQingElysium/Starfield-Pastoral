@@ -238,7 +238,8 @@ public final class SecretNoteRegistry {
                         "display_number " + number + " is already used by " + existing));
             }
         }
-        for (int expected = 1; expected <= definitions.size(); expected++) {
+        long ordinaryNotes = definitions.values().stream().filter(note -> !note.isJournalScrap()).count();
+        for (int expected = 1; expected <= ordinaryNotes; expected++) {
             if (!result.containsKey(expected)) {
                 diagnostics.add(DefinitionDiagnostic.error(null, null,
                         "display_number sequence is missing " + expected));

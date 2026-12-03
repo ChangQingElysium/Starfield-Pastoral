@@ -1,0 +1,73 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/community_ceremony/blue",
+  "particle": "minecraft:block/white_wool"
+ },
+ "elements": [
+  {
+   "name": "棉线",
+   "from": [
+    8,
+    0,
+    8
+   ],
+   "to": [
+    9,
+    15,
+    9
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.1875,
+      0.0,
+      2.25,
+      0.9375
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      2.3125,
+      0.0,
+      2.375,
+      0.9375
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      2.4375,
+      0.0,
+      2.5,
+      0.9375
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      2.5625,
+      0.0,
+      2.625,
+      0.9375
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      2.6875,
+      0.0,
+      2.75,
+      0.0625
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

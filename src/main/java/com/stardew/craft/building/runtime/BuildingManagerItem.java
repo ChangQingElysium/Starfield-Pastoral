@@ -18,7 +18,7 @@ public final class BuildingManagerItem extends StardewBlockItem {
             BuildingPlacementService.message(player,"greenhouse_not_built");
             return InteractionResult.FAIL;
         }
-        if (FishPondPrefabs.isPond(family)) { BuildingPlacementService.message(player,"prefab_only"); return InteractionResult.FAIL; }
+        if (UtilityBuildings.prefabOnly(family)) { BuildingPlacementService.message(player,"prefab_only"); return InteractionResult.FAIL; }
         var pos = context.getClickedPos();
         var facing = context.getHorizontalDirection().getOpposite();
         var probe = BuildingPlacementService.probe(player.serverLevel(), player, pos, facing, true, family);

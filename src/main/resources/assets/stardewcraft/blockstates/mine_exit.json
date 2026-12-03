@@ -240,64 +240,124 @@
       "model": "stardewcraft:block/mine_exit_ladder/desert/3",
       "y": 270
     },
-    "facing=south,tier=0,theme=earth_dark": {
+    "facing=south,tier=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/0"
     },
-    "facing=west,tier=0,theme=earth_dark": {
+    "facing=south,tier=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/0"
+    },
+    "facing=west,tier=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/0",
       "y": 90
     },
-    "facing=north,tier=0,theme=earth_dark": {
+    "facing=west,tier=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/0",
+      "y": 90
+    },
+    "facing=north,tier=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/0",
       "y": 180
     },
-    "facing=east,tier=0,theme=earth_dark": {
+    "facing=north,tier=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/0",
+      "y": 180
+    },
+    "facing=east,tier=0,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/0",
       "y": 270
     },
-    "facing=south,tier=1,theme=earth_dark": {
+    "facing=east,tier=0,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/0",
+      "y": 270
+    },
+    "facing=south,tier=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/1"
     },
-    "facing=west,tier=1,theme=earth_dark": {
+    "facing=south,tier=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/1"
+    },
+    "facing=west,tier=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/1",
       "y": 90
     },
-    "facing=north,tier=1,theme=earth_dark": {
+    "facing=west,tier=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/1",
+      "y": 90
+    },
+    "facing=north,tier=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/1",
       "y": 180
     },
-    "facing=east,tier=1,theme=earth_dark": {
+    "facing=north,tier=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/1",
+      "y": 180
+    },
+    "facing=east,tier=1,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/1",
       "y": 270
     },
-    "facing=south,tier=2,theme=earth_dark": {
+    "facing=east,tier=1,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/1",
+      "y": 270
+    },
+    "facing=south,tier=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/2"
     },
-    "facing=west,tier=2,theme=earth_dark": {
+    "facing=south,tier=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/2"
+    },
+    "facing=west,tier=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/2",
       "y": 90
     },
-    "facing=north,tier=2,theme=earth_dark": {
+    "facing=west,tier=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/2",
+      "y": 90
+    },
+    "facing=north,tier=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/2",
       "y": 180
     },
-    "facing=east,tier=2,theme=earth_dark": {
+    "facing=north,tier=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/2",
+      "y": 180
+    },
+    "facing=east,tier=2,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/2",
       "y": 270
     },
-    "facing=south,tier=3,theme=earth_dark": {
+    "facing=east,tier=2,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/2",
+      "y": 270
+    },
+    "facing=south,tier=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/3"
     },
-    "facing=west,tier=3,theme=earth_dark": {
+    "facing=south,tier=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/3"
+    },
+    "facing=west,tier=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/3",
       "y": 90
     },
-    "facing=north,tier=3,theme=earth_dark": {
+    "facing=west,tier=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/3",
+      "y": 90
+    },
+    "facing=north,tier=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/3",
       "y": 180
     },
-    "facing=east,tier=3,theme=earth_dark": {
+    "facing=north,tier=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/3",
+      "y": 180
+    },
+    "facing=east,tier=3,theme=earth_dark,shale=false": {
       "model": "stardewcraft:block/mine_exit_ladder/earth_dark/3",
+      "y": 270
+    },
+    "facing=east,tier=3,theme=earth_dark,shale=true": {
+      "model": "stardewcraft:block/mine_exit_ladder/danger_shale/3",
       "y": 270
     },
     "facing=south,tier=0,theme=frost_dark": {

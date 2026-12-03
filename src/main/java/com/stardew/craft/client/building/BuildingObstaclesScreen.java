@@ -1,7 +1,9 @@
 package com.stardew.craft.client.building;
 
 import com.stardew.craft.building.runtime.BuildingRecord;
-import com.stardew.craft.client.gui.FarmFolioScreen;
+import com.stardew.craft.client.gui.SdvFarmArt;
+import com.stardew.craft.client.gui.SdvFarmMenuScreen;
+import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -10,8 +12,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
-/** Server-observed obstructions, grouped by block with a concrete location. */
-public final class BuildingObstaclesScreen extends FarmFolioScreen {
+/**
+ * Server-observed obstructions, grouped by block with a concrete location: a dialogue box with the
+ * blocked building as a SpriteText scroll title, one LoadGameMenu slot per obstacle, CarpenterMenu
+ * page arrows and OptionsButton actions.
+ */
+public final class BuildingObstaclesScreen extends SdvFarmMenuScreen {
+    private static final int WIDTH = 360;
     private final CompoundTag data;
     private int page;
 
@@ -20,72 +27,87 @@ public final class BuildingObstaclesScreen extends FarmFolioScreen {
         this.data = data;
     }
 
+    private int rows() {
+        return lineHeight() > 12 ? 3 : 4;
+    }
+
+    private int rowH() {
+        return lineHeight() * 2 + 8;
+    }
+
+    private Component help() {
+        return ui("remove_obstacles");
+    }
+
+    private int helpH() {
+        return Math.min(3 * lineHeight(), wrappedHeight(help(), WIDTH - 32));
+    }
+
+    private int listY() {
+        return y + 14 + lineHeight() + 4 + helpH() + 6;
+    }
+
     @Override
     protected int preferredWidth() {
-        return 474;
+        return WIDTH;
     }
 
     @Override
     protected int preferredHeight() {
-        return 328;
+        return 14 + lineHeight() + 4 + helpH() + 6 + rows() * rowH() + 6 + 16 + 14;
+    }
+
+    @Override
+    protected int marginY() {
+        return 24;
     }
 
     @Override
     protected void layout() {
-        int count = Math.max(1, (h - 160) / 45);
-        int total = data.getList("Obstacles", 10).size();
-        arrow(
-                false,
-                x + 28,
-                y + h - 76,
-                page > 0,
-                () -> {
-                    page--;
-                    init();
-                });
-        arrow(
-                true,
-                x + 96,
-                y + h - 76,
-                (page + 1) * count < total,
-                () -> {
-                    page++;
-                    init();
-                });
-        button(Component.translatable("gui.back"), x + 16, y + h - 36, 104, 24, this::onClose);
-        button(
-                Component.translatable("building.stardewcraft.preview_upgrade"),
-                x + w - 196,
-                y + h - 36,
-                180,
-                24,
+        int total = data.getList("Obstacles", 10).size(), pages = Math.max(1, (total + rows() - 1) / rows());
+        page = Math.clamp(page, 0, pages - 1);
+        int by = y + h - 30;
+        if (pages > 1) {
+            arrow(false, x + 16, by + 2, page > 0, () -> {
+                page--;
+                relayout();
+            });
+            arrow(true, x + 76, by + 2, page + 1 < pages, () -> {
+                page++;
+                relayout();
+            });
+        }
+        Component preview = Component.translatable("building.stardewcraft.preview_upgrade");
+        int pw = Math.min(150, buttonWidth(preview)), back = 80;
+        textButton(Component.translatable("gui.back"), x + w - 14 - pw - 6 - back, by, back, 16, this::onClose);
+        textButton(preview, x + w - 14 - pw, by, pw, 16,
                 () -> BuildingPlacementPreview.showUpgrade(data.getCompound("Building")));
     }
 
     @Override
     protected void paint(GuiGraphics g) {
-        paper(g, x + 16, y + 36, w - 32, h - 84);
+        SdvFarmArt.dialogueBox(g, x, y, w, h);
+        SdvFarmArt.scrollTitleCentered(g, title, x + w / 2, y - 20, w);
         var building = BuildingRecord.load(data.getCompound("Building"));
-        label(g, building.title(), x + 30, y + 50, w - 60, INK);
-        paragraph(g, ui("remove_obstacles"), x + 30, y + 74, w - 60, y + 106, MUTED);
-        rule(g, x + 30, y + 104, w - 60);
+        label(g, building.title(), x + 16, y + 14, w - 32, TEXT);
+        paragraph(g, help(), x + 16, y + 14 + lineHeight() + 4, w - 32, listY() - 6, MUTED);
         var rows = data.getList("Obstacles", 10);
-        int count = Math.max(1, (h - 160) / 45);
-        for (int i = page * count; i < Math.min(rows.size(), (page + 1) * count); i++) {
+        int rx = x + 14, rw = w - 28;
+        for (int i = page * rows(); i < Math.min(rows.size(), (page + 1) * rows()); i++) {
             var row = rows.getCompound(i);
-            int yy = y + 118 + (i - page * count) * 45;
+            int ry = listY() + (i - page * rows()) * rowH(), rh = rowH() - 2;
+            SdvMenuParts.slot(g, rx, ry, rw, rh, inside(rx, ry, rw, rh));
             var block = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(row.getString("Block")));
-            item(g, new ItemStack(block), x + 30, yy + 3, 1);
-            label(g, block.getName(), x + 56, yy, w - 142, INK);
-            label(
-                    g,
-                    Component.literal(
-                            row.getInt("X") + ", " + row.getInt("Y") + ", " + row.getInt("Z")),
-                    x + 56,
-                    yy + 19,
-                    w - 142,
-                    MUTED);
-            label(g, Component.literal("× " + row.getInt("Count")), x + w - 74, yy + 5, 44, INK);
+            item(g, new ItemStack(block), rx + 6, ry + (rh - 16) / 2);
+            int ty = ry + (rh - lineHeight() * 2) / 2 + 1;
+            Component count = Component.literal("× " + row.getInt("Count"));
+            int cw = font.width(count);
+            label(g, block.getName(), rx + 28, ty, rw - 44 - cw, TEXT);
+            label(g, Component.literal(row.getInt("X") + ", " + row.getInt("Y") + ", " + row.getInt("Z")),
+                    rx + 28, ty + lineHeight(), rw - 44 - cw, MUTED);
+            SdvFarmArt.text(g, count, rx + rw - 8 - cw, ry + (rh - lineHeight()) / 2 + 1, TEXT);
         }
+        int pages = Math.max(1, (rows.size() + rows() - 1) / rows());
+        if (pages > 1) centered(g, Component.literal((page + 1) + " / " + pages), x + 16 + 36, y + h - 27, 44, TEXT);
     }
 }

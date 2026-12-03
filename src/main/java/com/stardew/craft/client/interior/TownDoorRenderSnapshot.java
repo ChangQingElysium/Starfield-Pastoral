@@ -38,6 +38,22 @@ final class TownDoorRenderSnapshot {
         return new TownDoorRenderSnapshot(owner, fields);
     }
 
+    static Field[] irisImmediateFields(Class<?> type) throws NoSuchFieldException {
+        Field[] required = fields(type, "isRenderingLevel", "usingTessellation",
+                "renderWithExtendedVertexFormat", "bypass");
+        // Iris 1.8.8 (Fabric 1.21.1) predates mergeRendering. Keep the shared fields
+        // mandatory, and preserve this additional state on versions that actually own it.
+        try {
+            Field merge = type.getDeclaredField("mergeRendering");
+            merge.setAccessible(true);
+            Field[] result = java.util.Arrays.copyOf(required, required.length + 1);
+            result[required.length] = merge;
+            return result;
+        } catch (NoSuchFieldException absentOnOlderIris) {
+            return required;
+        }
+    }
+
     void restore() throws IllegalAccessException {
         IllegalAccessException failure = null;
         for (int i = 0; i < fields.length; i++) {

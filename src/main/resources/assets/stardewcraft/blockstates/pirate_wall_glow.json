@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "section=0": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_0"
+    },
+    "section=1": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_1"
+    },
+    "section=2": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_2"
+    },
+    "section=3": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_3"
+    },
+    "section=4": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_4"
+    },
+    "section=5": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_5"
+    },
+    "section=6": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_6"
+    },
+    "section=7": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_7"
+    },
+    "section=8": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_8"
+    },
+    "section=9": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_9"
+    },
+    "section=10": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_10",
+      "y": 270
+    },
+    "section=11": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_11",
+      "y": 270
+    },
+    "section=12": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_12",
+      "y": 270
+    },
+    "section=13": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_13",
+      "y": 270
+    },
+    "section=14": {
+      "model": "stardewcraft:block/ginger_island/pirate_wall_glow/arc_14",
+      "y": 270
+    }
+  }
+}

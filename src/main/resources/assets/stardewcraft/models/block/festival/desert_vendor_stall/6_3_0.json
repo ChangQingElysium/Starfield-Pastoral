@@ -1,0 +1,94 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/festival/desert_vendor_stall/stall",
+    "particle": "stardewcraft:block/festival/desert_vendor_stall/wood_particle"
+  },
+  "elements": [
+    {
+      "name": "紫穗7",
+      "from": [
+        0.0,
+        15.0,
+        2.0
+      ],
+      "to": [
+        1.0,
+        16.0,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.75,
+            5.0,
+            0.78125,
+            5.03125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            1.1875,
+            5.0,
+            1.21875,
+            5.03125
+          ]
+        }
+      }
+    },
+    {
+      "name": "东前立柱",
+      "from": [
+        6.0,
+        0.0,
+        5.0
+      ],
+      "to": [
+        11.0,
+        16.0,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.125,
+            5.25,
+            13.28125,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.3125,
+            5.25,
+            13.46875,
+            5.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            5.25,
+            13.65625,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            13.6875,
+            5.25,
+            13.84375,
+            5.75
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -91,6 +91,7 @@
         "sam_pool"
       ],
       "asset": "sam_pool",
+      "dialogue": "stardewcraft.npc.activity.sam_pool",
       "clip_prefix": "animation.sam.pool",
       "enter_ticks": 16,
       "exit_ticks": 16,

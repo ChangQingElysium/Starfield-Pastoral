@@ -1,8 +1,23 @@
 {
+  "marriage_Mon": {
+    "800": "samhouse @kent_kitchen_passage 3 dialogue:stardewcraft.npc.schedule.sam.marriage_mon.000",
+    "1100": "samhouse @sam_samhouse_living 2 dialogue:stardewcraft.npc.schedule.sam.marriage_mon.001",
+    "1500": "farmhouse 0 0 0"
+  },
+  "marriage_Fri": {
+    "800": "samhouse @kent_kitchen_passage 3 dialogue:stardewcraft.npc.schedule.sam.marriage_fri.000",
+    "1100": "town @sam_town_skateboard 2 sam_skateboarding",
+    "1500": "saloon @sam_schedule_20 3 sam_pool dialogue:stardewcraft.npc.schedule.sam.marriage_fri.001",
+    "2100": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_1": {
+    "1020": "desert @desert_festival_visit_sam 2 dialogue:stardewcraft.npc.schedule.sam.desertfestival_sam_marriage",
+    "2500": "farmhouse 0 0 0"
+  },
   "npc_id": "sam",
   "override_vanilla": true,
   "_native_actions": true,
-  "_scope": "Unmarried; no island or festival schedules. Furniture points resolve from block state.",
+  "_scope": "Unmarried schedules. Resort activities and vendor shifts are assigned at runtime.",
   "rain": {
     "0": "samhouse @sam_schedule_06 0 sam_sleep",
     "1000": "samhouse @sam_schedule_01 0",
@@ -20,7 +35,7 @@
     "0": "samhouse @sam_schedule_06 0 sam_sleep",
     "1000": "samhouse @sam_schedule_01 0",
     "1100": "samhouse @sam_schedule_07 2",
-    "1400": "saloon @sam_schedule_21 0",
+    "1400": "saloon @sam_schedule_21 0 dialogue:stardewcraft.npc.schedule.sam.rain2.000",
     "1940": "samhouse @sam_schedule_06 0 sam_sleep"
   },
   "summer": {
@@ -49,19 +64,19 @@
   },
   "fall_11": {
     "0": "samhouse @sam_schedule_06 0 sam_sleep",
-    "1000": "samhouse @sam_schedule_01 0",
+    "1000": "samhouse @sam_schedule_01 0 dialogue:stardewcraft.npc.schedule.sam.fall_11.000",
     "1130": "hospital @sam_schedule_26 2 sam_gameboy",
-    "1330": "hospital @sam_schedule_27 0",
-    "1600": "town @sam_schedule_12 2",
+    "1330": "hospital @sam_schedule_27 1 dialogue:stardewcraft.npc.schedule.sam.fall_11.001",
+    "1600": "town @sam_schedule_12 2 dialogue:stardewcraft.npc.schedule.sam.fall_11.002",
     "2100": "samhouse @sam_schedule_06 0 sam_sleep"
   },
   "Sat": {
     "0": "samhouse @sam_schedule_06 0 sam_sleep",
     "800": "town @sam_schedule_16 2",
-    "1100": "town @sam_schedule_14 2 sam_gameboy",
-    "1230": "samhouse @sam_schedule_02 0 sam_guitar",
-    "1500": "samhouse @sam_schedule_10 0",
-    "1800": "town @sam_schedule_13 2",
+    "1100": "town @sam_schedule_14 3 sam_gameboy",
+    "1230": "samhouse @sam_schedule_02 2 sam_guitar",
+    "1500": "samhouse @sam_schedule_10 3",
+    "1800": "town @sam_schedule_13 3",
     "1940": "samhouse @sam_schedule_06 0 sam_sleep"
   },
   "9_6": {
@@ -184,5 +199,21 @@
       "facing": 2
     }
   ],
-  "_context": "any_player"
+  "_context": "any_player",
+  "winter_17": {
+    "0": "samhouse @sam_schedule_06 0 sam_sleep",
+    "1000": "samhouse @sam_schedule_01 0",
+    "1040": "samhouse @sam_schedule_02 0 sam_guitar",
+    "1700": "beach @night_market_day3_sam 3 dialogue:stardewcraft.festival.night_market.dialogue.winter_17.sam",
+    "2400": "samhouse @sam_schedule_06 0 sam_sleep"
+  },
+  "NightMarket_3": {
+    "_goto": "winter_17"
+  },
+  "DesertFestival_1": {
+    "0": "samhouse @sam_schedule_06 0 sam_sleep",
+    "700": "samhouse @sam_schedule_01 0",
+    "830": "desert @desert_festival_visit_sam 2 dialogue:stardewcraft.npc.schedule.sam.desertfestival_sam",
+    "2410": "samhouse @sam_schedule_06 0 sam_sleep"
+  }
 }

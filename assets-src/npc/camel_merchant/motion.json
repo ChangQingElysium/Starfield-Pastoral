@@ -1,0 +1,15 @@
+{
+  "intervalMin": 3,
+  "intervalMax": 6,
+  "durationMin": 0.1,
+  "durationMax": 0.799,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.5,
+  "requiredClips": [
+    "idle",
+    "blink",
+    "eyes_closed",
+    "greet"
+  ]
+}

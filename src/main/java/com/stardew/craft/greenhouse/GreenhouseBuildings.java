@@ -46,7 +46,7 @@ public final class GreenhouseBuildings {
     private static final BlockPos MANAGER = new BlockPos(12, 1, 11);
     /** Authored oak door lower half. The trigger must never replace this block. */
     private static final BlockPos DOOR = new BlockPos(7, 1, 11);
-    /** One block in front of the authored door, where the player enters. */
+    /** Legacy marker location and the outdoor return point. */
     private static final BlockPos PORTAL = new BlockPos(7, 1, 12);
     private static final BlockPos EXIT = PORTAL;
     private static final BlockPos BUILT_SIZE = new BlockPos(15, 11, 13);
@@ -64,7 +64,7 @@ public final class GreenhouseBuildings {
                 StardewFarmInitializationSteps.FailurePolicy.STOP,
                 context -> ensureCurrent(context.level(), context.farm().ownerUuid()));
         StardewFarmInitializationSteps.register(
-                PORTAL_RECOVERY, 3, 101,
+                PORTAL_RECOVERY, 4, 101,
                 StardewFarmInitializationSteps.FailurePolicy.CONTINUE,
                 context -> recoverPortal(context.level(), context.farm().ownerUuid()));
     }
@@ -74,9 +74,7 @@ public final class GreenhouseBuildings {
         FarmInstance farm = FarmInstanceRegistry.get(level.getServer()).getFarm(owner);
         if (farm == null) return;
         GreenhouseManager manager = GreenhouseManager.get(level);
-        boolean repaired = manager.isRepairedForPlayer(owner)
-                || com.stardew.craft.communitycenter.state.CommunityCenterSavedData
-                        .get(level).isAreaComplete(owner, 0);
+        boolean repaired = manager.isRepairedForPlayer(owner) || GreenhouseRepair.canInstall(level, owner);
         BuildingRecord existing = findForFarm(level, farm.getInstanceId());
         if (existing != null && existing.phase() == BuildingRecord.Phase.READY) {
             // A completed prefab is stronger evidence than the historical per-player
@@ -107,7 +105,7 @@ public final class GreenhouseBuildings {
         ensureCurrent(level, owner);
     }
 
-    /** Reassert only the outdoor trigger for repaired greenhouses in existing farms. */
+    /** Recover the authored door and retire the old marker in existing farms. */
     private static void recoverPortal(ServerLevel level, UUID owner) {
         FarmInstance farm = FarmInstanceRegistry.get(level.getServer()).getFarm(owner);
         if (farm == null) return;
@@ -119,9 +117,7 @@ public final class GreenhouseBuildings {
             return;
         }
         GreenhouseManager manager = GreenhouseManager.get(level);
-        boolean repaired = manager.isRepairedForPlayer(owner)
-                || com.stardew.craft.communitycenter.state.CommunityCenterSavedData
-                        .get(level).isAreaComplete(owner, 0);
+        boolean repaired = manager.isRepairedForPlayer(owner) || GreenhouseRepair.canInstall(level, owner);
         if (!repaired) return;
         ensureCurrent(level, owner);
     }
@@ -285,6 +281,12 @@ public final class GreenhouseBuildings {
         return record != null && isGreenhouse(record.family());
     }
 
+    public static BlockPos door(BuildingRecord record) {
+        var tier = PrefabDefinitions.get(FAMILY).tier(1);
+        return PrefabDefinitions.world(DOOR, tier.anchor(), record.anchor(),
+                PrefabDefinitions.rotation(record.facing()));
+    }
+
     public static BlockPos portal(BuildingRecord record) {
         var tier = PrefabDefinitions.get(FAMILY).tier(1);
         return PrefabDefinitions.world(PORTAL, tier.anchor(), record.anchor(),
@@ -298,10 +300,12 @@ public final class GreenhouseBuildings {
     }
 
     public static void ensurePortal(ServerLevel level, BuildingRecord record) {
-        if (record != null && record.phase() == BuildingRecord.Phase.READY) {
+        if (record != null && isGreenhouse(record.family())
+                && record.dimension().equals(level.dimension().location())
+                && record.phase() == BuildingRecord.Phase.READY) {
             migrateExteriorSoil(level, record);
             restoreDoorIfLegacyPortal(level, record);
-            InteriorSubspaceManager.spawnGreenhouseOutdoorPortalAt(level, portal(record));
+            InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(level, portal(record));
         }
     }
 
@@ -325,7 +329,7 @@ public final class GreenhouseBuildings {
 
     /**
      * The first prefab integration mistakenly put the trigger on the authored door. Restore
-     * that door when upgrading an existing save, then place the trigger in front of it.
+     * that door when upgrading an existing save.
      */
     private static void restoreDoorIfLegacyPortal(ServerLevel level, BuildingRecord record) {
         BlockPos door = PrefabDefinitions.world(

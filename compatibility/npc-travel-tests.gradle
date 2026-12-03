@@ -5,6 +5,7 @@ allprojects {
             sourceSets.test.java.setSrcDirs([file('compatibility/npc-travel')])
             sourceSets.test.resources.setSrcDirs([])
             tasks.named('test') {
+                maxHeapSize = '3g'
                 include 'com/stardew/craft/npc/runtime/NpcTravelPaceTest.class'
                 reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/npc-travel')
                 reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/npc-travel')

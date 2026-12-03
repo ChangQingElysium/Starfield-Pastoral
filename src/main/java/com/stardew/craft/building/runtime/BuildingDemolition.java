@@ -13,7 +13,19 @@ import java.util.List;
 
 public final class BuildingDemolition {
     private BuildingDemolition() {}
+    static boolean cabinAllowsDemolition(ServerPlayer player, BuildingRecord record) {
+        if (!UtilityBuildings.isCabin(record.family())) return true;
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmByInstanceId(record.farmId());
+        var resident = BuildingWorldData.get(player.server).cabinResident(record.id());
+        return farm != null && !BuildingWorldData.get(player.server).upgradingCabin(record.id()) && farm.getOwnerUUID().equals(player.getUUID())
+                && (resident == null || player.server.getPlayerList().getPlayer(resident) == null);
+    }
+
     public static boolean perform(ServerPlayer player, BuildingRecord record) {
+        if (!cabinAllowsDemolition(player, record)) {
+            BuildingPlacementService.message(player, "cabin_demolish_rule");
+            return false;
+        }
         if (com.stardew.craft.greenhouse.GreenhouseBuildings.isGreenhouse(record.family())) {
             BuildingPlacementService.message(player, "greenhouse_move_only");
             return false;
@@ -46,7 +58,17 @@ public final class BuildingDemolition {
                 if(nativeCells.containsKey(entity.getPos().relative(entity.getDirection().getOpposite()))) { BuildingPlacementService.message(player,"demolish_attachments"); return false; }
             }
             if(BuildingRemovalChecks.unsupportedAddition(level,nativeCells.keySet())!=null){BuildingPlacementService.message(player,"demolish_attachments");return false;}
-            BuildingRemovalJournal.get(player.server).prepare(player,record,nativeCells.keySet());
+            var removed = new java.util.ArrayList<>(nativeCells.keySet());
+            var room = data.cabinRoom(record.id());
+            if (room != null) {
+                var roomCells = room.demolitionCells(level);
+                if (roomCells == null) {
+                    BuildingPlacementService.message(player,"demolish_contents");
+                    return false;
+                }
+                removed.addAll(roomCells);
+            }
+            BuildingRemovalJournal.get(player.server).prepare(player,record,removed);
         }
         BuildingRemovalJournal.get(player.server).recover(player.server);
         BuildingPlacementService.message(player,"demolished");

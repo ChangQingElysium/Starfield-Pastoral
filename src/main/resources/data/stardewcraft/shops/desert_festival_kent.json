@@ -1,8 +1,13 @@
 {
   "legacy_id": "DesertFestival_Kent",
   "owner_npc": "kent",
-  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
+  "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.shop_kent",
   "entries": [
+    {
+      "item": "stardewcraft:wallpaper_morewalls_1",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 20
+    },
     {
       "item": "stardewcraft:fiddlehead_fern",
       "stock": 5,
@@ -10,16 +15,22 @@
       "trade_item_count": 10
     },
     {
-      "item": "stardewcraft:hazelnut",
-      "stock": 5,
+      "item": "stardewcraft:staircase",
+      "stock": 10,
       "trade_item": "stardewcraft:calico_egg",
-      "trade_item_count": 10
+      "trade_item_count": 30
     },
     {
       "item": "stardewcraft:wood_chipper",
       "stock": 1,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 25
+    },
+    {
+      "item": "stardewcraft:hazelnut",
+      "stock": 5,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 10
     }
   ],
   "accepted_sell_types": []

@@ -5,6 +5,7 @@ import com.stardew.craft.api.v1.economy.StardewCost;
 import com.stardew.craft.api.v1.economy.StardewCurrencies;
 import com.stardew.craft.api.v1.economy.StardewCurrencyCost;
 import com.stardew.craft.api.v1.economy.StardewItemCost;
+import com.stardew.craft.shop.ShopItemEntry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -21,17 +22,20 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Server snapshot used to render non-legacy standard-shop costs. */
 public record ShopCostSnapshotPayload(
         String shopId,
-        List<Row> rows
+        List<Row> rows,
+        Optional<List<ShopItemEntry>> stock
 ) implements CustomPacketPayload {
     private static final int MAX_ROWS = 2048;
     private static final int MAX_COMPONENTS = 32;
 
     public ShopCostSnapshotPayload {
         rows = List.copyOf(rows);
+        stock = stock.map(List::copyOf);
     }
 
     public record Row(
@@ -222,6 +226,13 @@ public record ShopCostSnapshotPayload(
                         .encode(buffer, cost.icon());
             }
         }
+        buffer.writeBoolean(payload.stock().isPresent());
+        if (payload.stock().isPresent()) {
+            var entries = payload.stock().orElseThrow();
+            int count = Math.min(entries.size(), MAX_ROWS);
+            buffer.writeVarInt(count);
+            for (int i = 0; i < count; i++) OpenShopScreenPayload.ITEM_CODEC.encode(buffer, entries.get(i));
+        }
     }
 
     private static ShopCostSnapshotPayload decode(
@@ -254,6 +265,14 @@ public record ShopCostSnapshotPayload(
             }
             rows.add(new Row(index, itemId, costs));
         }
-        return new ShopCostSnapshotPayload(shopId, rows);
+        Optional<List<ShopItemEntry>> stock = Optional.empty();
+        if (buffer.readBoolean()) {
+            int count = buffer.readVarInt();
+            if (count < 0 || count > MAX_ROWS) throw new io.netty.handler.codec.DecoderException("Invalid shop stock size");
+            var entries = new ArrayList<ShopItemEntry>(count);
+            for (int i = 0; i < count; i++) entries.add(OpenShopScreenPayload.ITEM_CODEC.decode(buffer));
+            stock = Optional.of(entries);
+        }
+        return new ShopCostSnapshotPayload(shopId, rows, stock);
     }
 }

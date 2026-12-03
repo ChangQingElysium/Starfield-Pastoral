@@ -1,0 +1,60 @@
+package com.stardew.craft.block.decor;
+
+import java.util.List;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.storage.loot.LootParams;
+
+/** A single-cell tabletop toy. Style order follows furniture IDs 1760 through 1763. */
+public final class SmallJunimoPlushBlock extends MapDecorStaticBlock {
+    public static final int STYLES = 4;
+    public static final IntegerProperty STYLE = IntegerProperty.create("style", 0, STYLES - 1);
+
+    public SmallJunimoPlushBlock() {
+        super(Properties.of().mapColor(MapColor.WOOL).sound(SoundType.WOOL).noOcclusion().strength(.3f, .5f),
+                "stardewcraft:block/cinema/small_junimo_plush/shape");
+        registerDefaultState(defaultBlockState().setValue(STYLE, 0));
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(STYLE);
+    }
+
+    public static int style(ItemStack stack) {
+        Integer style = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(STYLE);
+        return style == null ? 0 : style;
+    }
+
+    public ItemStack toy(int style) {
+        var stack = new ItemStack(this);
+        if (style != 0) {
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(STYLE, defaultBlockState().setValue(STYLE, style)));
+        }
+        return stack;
+    }
+
+    @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        var state = super.getStateForPlacement(context);
+        return state == null ? null : state.setValue(STYLE, style(context.getItemInHand()));
+    }
+
+    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return state.getValue(PART) == Part.MAIN ? List.of(toy(state.getValue(STYLE))) : List.of();
+    }
+
+    @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return toy(state.getValue(STYLE));
+    }
+}

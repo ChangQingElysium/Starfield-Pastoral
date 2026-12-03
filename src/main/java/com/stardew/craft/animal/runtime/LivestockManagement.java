@@ -31,7 +31,7 @@ public final class LivestockManagement {
             row.putString("Species", a.species().id()); row.putInt("SellPrice", a.species().sellPrice(a.care().friendship()));
             LivestockUiData.care(row,a); sessions.get(player.getUUID()).sellQuotes.put(a.id(),row.getInt("SellPrice"));
             var residence = BuildingWorldData.get(server).find(a.home());
-            if (residence == null || residence.phase() == BuildingRecord.Phase.MISSING)
+            if (residence == null || residence.phase() == BuildingRecord.Phase.MISSING || OstrichHousing.oldCoop(residence, a.species()))
                 row.putString("HomeIssue", "livestock.stardewcraft.awaiting_home");
             else if (residence.residence() != BuildingRecord.Residence.VALID)
                 row.putString("HomeIssue", "livestock.stardewcraft.home_needs_facilities");
@@ -40,7 +40,7 @@ public final class LivestockManagement {
         tag.put("Animals", rows); var homes = new ListTag(); var buildings = BuildingWorldData.get(server);
         for (var snapshot : buildings.all()) {
             if (!snapshot.farmId().equals(farm.getInstanceId()) || !PrefabDefinitions.available(snapshot)) continue;
-            if (buildings.transfer(snapshot.id()) != null) continue;
+            if (LivestockHomes.suspended(buildings, snapshot)) continue;
             var level = LivestockService.level(server, snapshot); if (level == null) continue;
             LivestockHomes.load(level, LivestockHomes.bounds(snapshot));
             if (snapshot.mode() == BuildingRecord.Mode.SELF_BUILT) BuildingResidence.refresh(level, snapshot);
@@ -69,7 +69,7 @@ public final class LivestockManagement {
         if (session == null || farm == null || !session.nonce.equals(request.nonce()) || session.expires < server.getTickCount() || !session.farm.equals(farm.getInstanceId())) return "expired";
         var data = LivestockWorldData.get(server); var animal = data.find(request.animal());
         if (animal == null || !animal.farm().equals(session.farm)) return "permission";
-        var buildings = BuildingWorldData.get(server); if (buildings.transfer(animal.home()) != null) return "unavailable";
+        var buildings = BuildingWorldData.get(server); if (buildings.transfer(animal.home()) != null || buildings.moveLift(animal.home()) != null) return "unavailable";
         switch (request.action()) {
             case "rename" -> {
                 String name = request.name().strip();
@@ -88,7 +88,7 @@ public final class LivestockManagement {
             }
             case "move" -> {
                 var home = buildings.find(request.home());
-                if (home == null || !PrefabDefinitions.available(home) || !home.farmId().equals(session.farm) || buildings.transfer(home.id()) != null || !BuildingService.canManage(player, home)) return "permission";
+                if (LivestockHomes.suspended(buildings, home) || !home.farmId().equals(session.farm) || !BuildingService.canManage(player, home)) return "permission";
                 var level = LivestockService.level(server, home); if (level == null) return "unavailable";
                 LivestockHomes.load(level, LivestockHomes.bounds(home));
                 if (home.mode() == BuildingRecord.Mode.SELF_BUILT) BuildingResidence.refresh(level, home);

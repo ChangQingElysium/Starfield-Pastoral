@@ -2,9 +2,10 @@
   "regions": [
     { "id": "pierre_house", "ledger_id": "music_region_pierre_house", "min": [16, 35, -44], "max": [60, 40, -7], "aliases": ["seedshop", "pierre_house", "pierreshop", "shop"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_springtown"} },
     { "id": "sunroom", "ledger_id": "music_region_sunroom", "min": [45, 36, -57], "max": [61, 44, -46], "aliases": ["sunroom"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_sunroom", "stardewcraft:music_ignored_in_rain": "true"} },
+    { "id": "leotreehouse", "min": [31,70,-168], "max": [39,75,-158], "aliases": ["leotreehouse"] },
     { "id": "museum", "ledger_id": "music_region_museum", "min": [108, 37, 29], "max": [178, 41, 56], "aliases": ["museum", "archaeologyhouse"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_library"} },
     { "id": "blacksmith", "ledger_id": "music_region_blacksmith", "min": [100, 45, 11], "max": [115, 50, 31], "aliases": ["blacksmith"] },
-    { "id": "saloon", "ledger_id": "music_region_saloon", "min": [15, 35, -3], "max": [58, 40, 19], "aliases": ["saloon"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_saloon", "stardewcraft:music_start_time": "1700"} },
+    { "id": "saloon", "ledger_id": "music_region_saloon", "min": [15, 35, -3], "max": [61, 40, 19], "aliases": ["saloon"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_saloon", "stardewcraft:music_start_time": "1700"} },
     { "id": "auction_hall", "ledger_id": "music_region_auction_hall", "min": [56, 48, -9], "max": [78, 54, 9], "aliases": ["auction_hall", "lewis_auction"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_jaunty"} },
     { "id": "mayor_house", "ledger_id": "music_region_mayor_house", "min": [48, 50, 20], "max": [74, 57, 32], "aliases": ["mayor_house", "manorhouse", "manor"] },
     { "id": "clinic", "ledger_id": "music_region_clinic", "min": [0, 43, -37], "max": [28, 51, -10], "aliases": ["clinic", "hospital"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_distant_banjo"} },
@@ -17,10 +18,14 @@
     { "id": "adventurer_guild", "ledger_id": "music_region_adventurer_guild", "min": [101, 60, -158], "max": [113, 64, -142], "aliases": ["adventurer_guild", "AdventureGuild"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_adventurer_guild"} },
     { "id": "fish_shop", "ledger_id": "music_region_fish_shop", "min": [52, 25, 122], "max": [76, 41, 150], "aliases": ["fish_shop", "fishshop", "willyshop"] },
     { "id": "elliott_cabin", "ledger_id": "music_region_elliott_cabin", "min": [73, 44, 96], "max": [86, 48, 103], "aliases": ["elliott_cabin", "elliotthouse"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_community_center"} },
+    { "id": "witch_hut", "min": [44, 39, -256], "max": [58, 43, -242], "aliases": ["witchhut"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_upper_ambient"} },
+    { "id": "wizard_tower_basement", "min": [-189, 26, 52], "max": [-170, 31, 56], "aliases": ["wizardhousebasement"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_upper_ambient"} },
     { "id": "wizard_tower", "ledger_id": "music_region_wizard_tower", "min": [-186, 33, 43], "max": [-172, 40, 65], "aliases": ["wizard_tower", "wizardhouse"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_wizard_tower"} },
     { "id": "oasis", "ledger_id": "music_region_oasis", "min": [-255, 29, -151], "max": [-237, 34, -146], "aliases": ["oasis", "sandyhouse", "oasisshop"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_oasis"} },
     { "id": "casino", "ledger_id": "music_region_casino", "min": [-250, 28, -171], "max": [-219, 40, -153], "aliases": ["casino", "club"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_clubloop"} },
     { "id": "joja_mart", "ledger_id": "music_region_joja_mart", "min": [96, 43, -42], "max": [123, 50, -17], "aliases": ["joja_mart", "jojamart"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_hospital_ambient"} },
-    { "id": "trailer", "ledger_id": "music_region_trailer", "min": [59, 34, -3], "max": [80, 40, 10], "aliases": ["trailer", "pamhouse", "pennyhouse"] }
+    { "id": "trailer", "ledger_id": "music_region_trailer", "min": [59, 34, -3], "max": [80, 40, 7], "priority": 1, "aliases": ["trailer", "pamhouse", "pennyhouse"] },
+    { "id": "pam_house", "min": [66, 23, -22], "max": [95, 32, 4], "aliases": ["trailer_big"] },
+    { "id": "qi_walnut_room", "ledger_id": "QiNutRoom", "min": [77, 52, 1862], "max": [89, 58, 1872], "aliases": ["QiNutRoom", "qi_room"], "properties": {"stardewcraft:music_profile": "stardewcraft:music_clubloop"} }
   ]
 }

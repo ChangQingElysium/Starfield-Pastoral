@@ -18,10 +18,14 @@ import javax.annotation.Nonnull;
 import java.util.*;
 
 /**
- * Per-player persistence for Community Center progress.
+ * 社区中心进度，按农场共享（{@link CommunityCenterOwnership}）。
  * <p>
- * 每位玩家拥有独立的 bundle 进度、奖励状态和区域完成标记。
- * 存储结构: UUID → { bundleSlots, bundleRewards, areasComplete }
+ * 对应原版 {@code NetWorldState.Bundles}（包内各条目）、{@code BundleRewards}（单包未领奖励）
+ * 与 {@code CommunityCenter.areasComplete}（区域修复）。三者分开保存，不合并为一个完成标记。
+ * 对外接口仍以玩家 UUID 调用，内部换算为农场键。
+ * 存储结构: 农场键 → { bundleSlots, bundleRewards, rewardRemainders, areasComplete }
+ * <p>
+ * v3 起按农场保存；读取 v1/v2 旧档后，第一次访问时把同农场各成员的旧进度合并到农场键下。
  */
 public class CommunityCenterSavedData extends SavedData {
 
@@ -38,8 +42,12 @@ public class CommunityCenterSavedData extends SavedData {
     private static final String TAG_VERSION = "Version";
     private static final String TAG_ADDON_DATA = "AddonData";
 
-    /** 当前存储版本 (2 = per-player) */
-    private static final int CURRENT_VERSION = 2;
+    // v2 used player UUIDs, v3 farm owners, v4 stable farm instance IDs.
+    private static final int CURRENT_VERSION = 4;
+    private int storedVersion = CURRENT_VERSION;
+    private boolean cinemaMailImported;
+    private boolean ruinsMailImported;
+    private static final String TAG_PENDING_AREAS = "PendingAreaCompletions";
 
     /** 单个玩家的 CC 进度数据 */
     private static class PlayerProgress {
@@ -47,9 +55,13 @@ public class CommunityCenterSavedData extends SavedData {
         final Map<Integer, Boolean> bundleRewards = new HashMap<>();
         final boolean[] areasComplete = new boolean[7];
         CompoundTag addonData = new CompoundTag();
+        CompoundTag rewardRemainders = new CompoundTag();
+        long rewardRevision; // In-memory change counter for currently open farm menus.
     }
 
     private final Map<UUID, PlayerProgress> playerData = new HashMap<>();
+    /** 合并后包已集齐、但区域尚未走完成流程的 "农场键/区域"，在成员登录时补走。 */
+    private final Set<String> pendingAreaCompletions = new LinkedHashSet<>();
 
     // ── Static accessor ──
 
@@ -57,24 +69,36 @@ public class CommunityCenterSavedData extends SavedData {
         var server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) throw new IllegalStateException("No server available");
 
-        ServerLevel overworld = server.overworld();
-        return overworld.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(CommunityCenterSavedData::new, CommunityCenterSavedData::load),
-                DATA_NAME
-        );
+        return get(server.overworld());
     }
 
     public static CommunityCenterSavedData get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
+        CommunityCenterSavedData data = level.getServer().overworld().getDataStorage().computeIfAbsent(
                 new SavedData.Factory<>(CommunityCenterSavedData::new, CommunityCenterSavedData::load),
                 DATA_NAME
         );
+        if (data.storedVersion < CURRENT_VERSION) {
+            data.migrateFarmKeys(com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer()));
+        }
+        if (!data.cinemaMailImported) {
+            data.importCinemaMail();
+        }
+        if (!data.ruinsMailImported) data.importRuinsMail();
+        return data;
     }
 
     // ── Internal helper ──
 
+    private UUID progressKey(UUID player) {
+        return storedVersion < CURRENT_VERSION ? CommunityCenterOwnership.key(player) : CommunityCenterOwnership.progressKey(player);
+    }
+
     private PlayerProgress getProgress(UUID player) {
-        return playerData.computeIfAbsent(player, k -> new PlayerProgress());
+        return playerData.computeIfAbsent(progressKey(player), k -> new PlayerProgress());
+    }
+
+    private PlayerProgress findProgress(UUID player) {
+        return playerData.get(progressKey(player));
     }
 
     // ── Load / Save ──
@@ -84,20 +108,26 @@ public class CommunityCenterSavedData extends SavedData {
 
         int version = tag.getInt(TAG_VERSION);
 
+        data.storedVersion = version;
+        data.cinemaMailImported = tag.getBoolean("CinemaMailImported");
+        data.ruinsMailImported = tag.getBoolean("RuinsMailImported");
+        for (Tag pending : tag.getList(TAG_PENDING_AREAS, Tag.TAG_STRING)) {
+            data.pendingAreaCompletions.add(pending.getAsString());
+        }
         if (version >= 2) {
-            // Per-player format
+            // v2 按玩家、v3 按农场，条目格式相同
             ListTag playersList = tag.getList(TAG_PLAYERS, Tag.TAG_COMPOUND);
             for (int p = 0; p < playersList.size(); p++) {
                 CompoundTag playerTag = playersList.getCompound(p);
                 UUID uuid = playerTag.getUUID(TAG_UUID);
-                PlayerProgress progress = data.getProgress(uuid);
+                PlayerProgress progress = data.playerData.computeIfAbsent(uuid, k -> new PlayerProgress()); // 存档键原样读入，合并另行处理
                 loadProgressFromTag(playerTag, progress);
             }
         } else {
             // Legacy V1 (global) format: 迁移到一个特殊的 "legacy" UUID
             // 第一个进入 CC 的玩家会继承此进度
             UUID legacyUUID = new UUID(0L, 0L);
-            PlayerProgress legacy = data.getProgress(legacyUUID);
+            PlayerProgress legacy = data.playerData.computeIfAbsent(legacyUUID, k -> new PlayerProgress());
             loadProgressFromTag(tag, legacy);
             StardewCraft.LOGGER.info("[COMMUNITY CENTER] Migrated legacy global data to per-player format (legacy UUID placeholder)");
         }
@@ -110,6 +140,7 @@ public class CommunityCenterSavedData extends SavedData {
     }
 
     private static void loadProgressFromTag(CompoundTag tag, PlayerProgress progress) {
+        progress.rewardRemainders = tag.getCompound("RewardRemainders").copy();
         ListTag bundlesList = tag.getList(TAG_BUNDLES, Tag.TAG_COMPOUND);
         for (int i = 0; i < bundlesList.size(); i++) {
             CompoundTag bundleTag = bundlesList.getCompound(i);
@@ -136,7 +167,9 @@ public class CommunityCenterSavedData extends SavedData {
 
     @Override
     public @Nonnull CompoundTag save(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider provider) {
-        tag.putInt(TAG_VERSION, CURRENT_VERSION);
+        tag.putInt(TAG_VERSION, storedVersion);
+        tag.putBoolean("CinemaMailImported", cinemaMailImported);
+        tag.putBoolean("RuinsMailImported", ruinsMailImported);
 
         ListTag playersList = new ListTag();
         for (Map.Entry<UUID, PlayerProgress> entry : playerData.entrySet()) {
@@ -146,11 +179,17 @@ public class CommunityCenterSavedData extends SavedData {
             playersList.add(playerTag);
         }
         tag.put(TAG_PLAYERS, playersList);
+        if (!pendingAreaCompletions.isEmpty()) {
+            ListTag pending = new ListTag();
+            for (String entry : pendingAreaCompletions) pending.add(net.minecraft.nbt.StringTag.valueOf(entry));
+            tag.put(TAG_PENDING_AREAS, pending);
+        }
 
         return tag;
     }
 
     private void saveProgressToTag(CompoundTag tag, PlayerProgress progress) {
+        tag.put("RewardRemainders", progress.rewardRemainders.copy());
         ListTag bundlesList = new ListTag();
         for (Map.Entry<Integer, boolean[]> entry : progress.bundleSlots.entrySet()) {
             CompoundTag bundleTag = new CompoundTag();
@@ -261,6 +300,30 @@ public class CommunityCenterSavedData extends SavedData {
 
     // ── Bundle Reward Operations ──
 
+    /** Snapshot the actual reward, including addon components, so partial claims survive closing/restart. */
+    public net.minecraft.world.item.ItemStack remainingReward(UUID player, int bundleId, HolderLookup.Provider provider) {
+        return net.minecraft.world.item.ItemStack.parseOptional(provider,
+                getProgress(player).rewardRemainders.getCompound(Integer.toString(bundleId)));
+    }
+
+    public long rewardRevision(UUID player) {
+        PlayerProgress progress = findProgress(player);
+        return progress == null ? 0 : progress.rewardRevision;
+    }
+
+    public boolean hasRewardSnapshot(UUID player, int bundleId) {
+        return getProgress(player).rewardRemainders.contains(Integer.toString(bundleId), Tag.TAG_COMPOUND);
+    }
+
+    public void storeRewardRemainder(UUID player, int bundleId, net.minecraft.world.item.ItemStack stack, HolderLookup.Provider provider) {
+        if (!isRewardAvailable(player, bundleId)) return;
+        if (stack.isEmpty()) { setRewardAvailable(player, bundleId, false); return; }
+        PlayerProgress progress = getProgress(player);
+        progress.rewardRemainders.put(Integer.toString(bundleId), stack.save(provider));
+        progress.rewardRevision++;
+        setDirty();
+    }
+
     public boolean isRewardAvailable(UUID player, int bundleId) {
         return getProgress(player).bundleRewards.getOrDefault(bundleId, false);
     }
@@ -275,7 +338,9 @@ public class CommunityCenterSavedData extends SavedData {
         StardewProgressSnapshot before = online == null
                 ? null : StardewProgressRegistry
                         .communityCenterBundleSnapshot(online, bundleId);
+        getProgress(player).rewardRevision++;
         getProgress(player).bundleRewards.put(bundleId, available);
+        getProgress(player).rewardRemainders.remove(Integer.toString(bundleId));
         setDirty();
         dispatchBundleChange(
                 online, bundleId, before,
@@ -287,7 +352,7 @@ public class CommunityCenterSavedData extends SavedData {
     // ── Area Operations ──
 
     public boolean isAreaComplete(UUID player, int areaId) {
-        PlayerProgress p = playerData.get(player);
+        PlayerProgress p = findProgress(player);
         if (p == null || areaId < 0 || areaId >= p.areasComplete.length) return false;
         return p.areasComplete[areaId];
     }
@@ -302,6 +367,7 @@ public class CommunityCenterSavedData extends SavedData {
                 ? null : StardewProgressRegistry
                         .communityCenterAreaSnapshot(online, areaId);
         p.areasComplete[areaId] = true;
+        p.rewardRevision++;
         setDirty();
         if (online != null && before != null) {
             StardewProgressSnapshot after = StardewProgressRegistry
@@ -319,7 +385,7 @@ public class CommunityCenterSavedData extends SavedData {
      * Check if all 6 main areas (0-5) are complete for a player.
      */
     public boolean areAllAreasComplete(UUID player) {
-        PlayerProgress p = playerData.get(player);
+        PlayerProgress p = findProgress(player);
         if (p == null) return false;
         for (int i = 0; i <= 5; i++) {
             if (!p.areasComplete[i]) return false;
@@ -329,7 +395,7 @@ public class CommunityCenterSavedData extends SavedData {
 
     /** Count total completed bundles across all areas for a player. */
     public int numberOfCompleteBundles(UUID player) {
-        PlayerProgress p = playerData.get(player);
+        PlayerProgress p = findProgress(player);
         if (p == null) return 0;
         int count = 0;
         for (int bundleId : p.bundleSlots.keySet()) {
@@ -343,8 +409,10 @@ public class CommunityCenterSavedData extends SavedData {
     /** Reset all progress for a player. */
     public void resetAll(UUID player) {
         PlayerProgress p = getProgress(player);
+        p.rewardRevision++;
         p.bundleSlots.clear();
         p.bundleRewards.clear();
+        p.rewardRemainders = new CompoundTag();
         Arrays.fill(p.areasComplete, false);
         setDirty();
     }
@@ -352,11 +420,13 @@ public class CommunityCenterSavedData extends SavedData {
     /** Complete everything for a player (debug). */
     public void completeAll(UUID player) {
         PlayerProgress p = getProgress(player);
+        p.rewardRevision++;
         for (BundleDefinition def
                 : StardewCommunityCenterVariantRegistry.all(player)) {
             boolean[] slots = getSlots(player, def.bundleId());
             Arrays.fill(slots, true);
             p.bundleRewards.put(def.bundleId(), false); // reward already claimed
+            p.rewardRemainders.remove(Integer.toString(def.bundleId()));
         }
         for (int i = 0; i <= 5; i++) {
             p.areasComplete[i] = true;
@@ -366,25 +436,32 @@ public class CommunityCenterSavedData extends SavedData {
 
     /** Get an unmodifiable view of all bundle slot data for a player (for syncing). */
     public Map<Integer, boolean[]> getBundleSlotsView(UUID player) {
-        PlayerProgress p = playerData.get(player);
+        PlayerProgress p = findProgress(player);
         if (p == null) return Collections.emptyMap();
         return Collections.unmodifiableMap(p.bundleSlots);
     }
 
-    /** Get all tracked player UUIDs. */
+    /** Farm owner and solo farmer keys for callers of the player-based API. */
     public Set<UUID> getAllPlayers() {
-        return Collections.unmodifiableSet(playerData.keySet());
+        var registry = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        Set<UUID> players = new HashSet<>(playerData.keySet());
+        if (storedVersion >= CURRENT_VERSION) {
+            for (var farm : registry.getAllFarms()) {
+                if (players.remove(farm.getInstanceId())) players.add(farm.getOwnerUUID());
+            }
+        }
+        return Collections.unmodifiableSet(players);
     }
 
     public CompoundTag getAddonData(UUID player) {
-        PlayerProgress progress = playerData.get(player);
+        PlayerProgress progress = findProgress(player);
         return progress == null
                 ? new CompoundTag()
                 : progress.addonData.copy();
     }
 
     public CompoundTag getAddonData(UUID player, String id) {
-        PlayerProgress progress = playerData.get(player);
+        PlayerProgress progress = findProgress(player);
         if (progress == null || !progress.addonData.contains(id, Tag.TAG_COMPOUND)) {
             return null;
         }
@@ -397,13 +474,150 @@ public class CommunityCenterSavedData extends SavedData {
     }
 
     public boolean removeAddonData(UUID player, String id) {
-        PlayerProgress progress = playerData.get(player);
+        PlayerProgress progress = findProgress(player);
         if (progress == null || !progress.addonData.contains(id)) {
             return false;
         }
         progress.addonData.remove(id);
         setDirty();
         return true;
+    }
+
+    // ── 旧档迁移 ──
+
+    private void importRuinsMail() {
+        int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+        for (var entry : com.stardew.craft.player.PlayerDataManager.get().getAllPlayerData().entrySet()) {
+            var mail = entry.getValue();
+            Integer queued = mail.queuedMailFlagDay(CCStoryFlags.ABANDONED_OPEN);
+            if (mail.hasMailFlag(CCStoryFlags.ABANDONED_OPEN)) {
+                CCStoryFlags.recordRuinsOpening(this, entry.getKey(), today);
+            } else if (queued != null) {
+                CCStoryFlags.recordRuinsOpening(this, entry.getKey(), queued + 1);
+            }
+        }
+        ruinsMailImported = true;
+        setDirty();
+    }
+
+    public void importCinemaMail() {
+        if (cinemaMailImported) return;
+        FarmCinema.importLegacy(this, playerData.keySet());
+        cinemaMailImported = true;
+        setDirty();
+    }
+
+    void importCinemaRecord(UUID storedKey, CompoundTag mail) {
+        PlayerProgress progress = playerData.get(storedKey);
+        CompoundTag record = progress == null ? new CompoundTag() : progress.addonData.getCompound(CCStoryFlags.CINEMA_RECORD);
+        if (record.getInt("BuildDay") < 1) {
+            if (!mail.contains("BuildDay")) return;
+            record.putInt("BuildDay", mail.getInt("BuildDay"));
+        }
+        if (!record.contains("Joja")) {
+            record.putBoolean("Joja", !record.hasUUID("Donor") && (!mail.contains("BuildDay") || mail.getBoolean("Joja")));
+        }
+        playerData.computeIfAbsent(storedKey, ignored -> new PlayerProgress()).addonData.put(CCStoryFlags.CINEMA_RECORD, record);
+    }
+
+    public void migrateFarmKeys(com.stardew.craft.farm.FarmInstanceRegistry registry) {
+        if (storedVersion >= CURRENT_VERSION) return;
+        boolean personalRecords = storedVersion < 3;
+        if (personalRecords) mergeFarmMembers(registry);
+        for (var farm : registry.getAllFarms()) {
+            moveProgress(registry.getRegistryKey(farm), farm.getInstanceId());
+        }
+        storedVersion = CURRENT_VERSION;
+        setDirty();
+        if (personalRecords) CommunityCenterMigration.migrateRouteFlags(this);
+    }
+
+    /** Also used when a solo farmer creates their first farm. */
+    public void moveProgress(UUID previous, UUID next) {
+        if (previous == null || previous.equals(next)) return;
+        PlayerProgress source = playerData.remove(previous);
+        if (source != null) {
+            PlayerProgress existing = playerData.putIfAbsent(next, source);
+            if (existing != null) mergeInto(existing, source);
+            setDirty();
+        }
+        for (int area = 0; area < 6; area++) {
+            if (pendingAreaCompletions.remove(previous + "/" + area)) {
+                pendingAreaCompletions.add(next + "/" + area);
+                setDirty();
+            }
+        }
+    }
+
+    /**
+     * 把同一农场各成员的旧个人进度并入农场键。条目取并集：任一成员捐过的条目算已捐，
+     * 任一成员未领的奖励保留可领。成员原条目保留不删，供其日后离开农场时回退。
+     */
+    public void mergeFarmMembers(com.stardew.craft.farm.FarmInstanceRegistry registry) {
+        int merged = 0;
+        for (var farm : registry.getAllFarms()) {
+            UUID key = registry.getRegistryKey(farm);
+            if (key == null) continue;
+            PlayerProgress target = null;
+            for (UUID farmer : farm.getAllFarmers()) {
+                if (farmer.equals(key)) continue;
+                PlayerProgress source = playerData.get(farmer);
+                if (source == null) continue;
+                if (target == null) target = playerData.computeIfAbsent(key, k -> new PlayerProgress());
+                mergeInto(target, source);
+                merged++;
+            }
+            if (target == null) continue;
+            for (int area = 0; area <= 5; area++) {
+                if (!target.areasComplete[area] && allBundlesComplete(key, area)) {
+                    pendingAreaCompletions.add(key + "/" + area);
+                }
+            }
+        }
+        setDirty();
+        StardewCraft.LOGGER.info("[COMMUNITY CENTER] Merged {} member progress entries into farm-shared progress", merged);
+    }
+
+    private static void mergeInto(PlayerProgress target, PlayerProgress source) {
+        source.bundleSlots.forEach((bundleId, slots) -> target.bundleSlots.merge(bundleId, slots.clone(), (a, b) -> {
+            boolean[] out = Arrays.copyOf(a, Math.max(a.length, b.length));
+            for (int i = 0; i < b.length; i++) out[i] |= b[i];
+            return out;
+        }));
+        source.bundleRewards.forEach((bundleId, available) -> {
+            if (!available) return;
+            target.bundleRewards.put(bundleId, true);
+            String id = Integer.toString(bundleId);
+            if (!target.rewardRemainders.contains(id) && source.rewardRemainders.contains(id)) {
+                target.rewardRemainders.put(id, source.rewardRemainders.getCompound(id).copy());
+            }
+        });
+        for (int i = 0; i < target.areasComplete.length; i++) target.areasComplete[i] |= source.areasComplete[i];
+        for (String id : source.addonData.getAllKeys()) {
+            if (!target.addonData.contains(id)) target.addonData.put(id, source.addonData.get(id).copy());
+        }
+    }
+
+    private boolean allBundlesComplete(UUID key, int area) {
+        var bundles = StardewCommunityCenterVariantRegistry.area(key, area);
+        if (bundles.isEmpty()) return false;
+        for (BundleDefinition def : bundles) if (!isBundleComplete(key, def.bundleId())) return false;
+        return true;
+    }
+
+    /** 取出并清除该农场待补走完成流程的区域。 */
+    public List<Integer> takePendingAreaCompletions(UUID player) {
+        String prefix = progressKey(player) + "/";
+        List<Integer> areas = new ArrayList<>();
+        for (var it = pendingAreaCompletions.iterator(); it.hasNext(); ) {
+            String entry = it.next();
+            if (entry.startsWith(prefix)) {
+                areas.add(Integer.parseInt(entry.substring(prefix.length())));
+                it.remove();
+            }
+        }
+        if (!areas.isEmpty()) setDirty();
+        return areas;
     }
 
     private static net.minecraft.server.level.ServerPlayer onlinePlayer(

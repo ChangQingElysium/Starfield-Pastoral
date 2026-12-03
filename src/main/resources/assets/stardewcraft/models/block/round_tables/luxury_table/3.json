@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/round_tables/pub_table/3",
+  "textures": {
+    "art": "stardewcraft:block/round_tables/luxury_table/wood",
+    "particle": "stardewcraft:block/round_tables/luxury_table/particle"
+  }
+}

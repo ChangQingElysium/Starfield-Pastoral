@@ -1,0 +1,218 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "paint": "stardewcraft:block/community_center/clock/bronze",
+    "particle": "minecraft:block/exposed_cut_copper"
+  },
+  "elements": [
+    {
+      "name": "Hour stem",
+      "from": [
+        7.0,
+        6,
+        7
+      ],
+      "to": [
+        9.0,
+        19,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.9375,
+            4.125,
+            6.0625,
+            4.9375
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            6.0625,
+            4.125,
+            6.1875,
+            4.9375
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            5.9375,
+            4.9375,
+            6.0,
+            5.75
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            4.9375,
+            6.0625,
+            5.75
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            6.1875,
+            4.125,
+            6.3125,
+            4.1875
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            6.1875,
+            4.1875,
+            6.3125,
+            4.25
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "name": "Hour spade",
+      "from": [
+        6.0,
+        15,
+        6.75
+      ],
+      "to": [
+        10.0,
+        18,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            4.375,
+            6.75,
+            4.5625
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            4.375,
+            7.0,
+            4.5625
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            4.5625,
+            6.515625,
+            4.75
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            6.515625,
+            4.5625,
+            6.53125,
+            4.75
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            4.375,
+            7.25,
+            4.390625
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            4.390625,
+            7.25,
+            4.40625
+          ],
+          "texture": "#paint"
+        }
+      }
+    },
+    {
+      "name": "Hour tip",
+      "from": [
+        7.0,
+        18,
+        6.75
+      ],
+      "to": [
+        9.0,
+        20,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.625,
+            4.0625,
+            7.75,
+            4.1875
+          ],
+          "texture": "#paint"
+        },
+        "south": {
+          "uv": [
+            7.75,
+            4.0625,
+            7.875,
+            4.1875
+          ],
+          "texture": "#paint"
+        },
+        "east": {
+          "uv": [
+            7.625,
+            4.1875,
+            7.640625,
+            4.3125
+          ],
+          "texture": "#paint"
+        },
+        "west": {
+          "uv": [
+            7.640625,
+            4.1875,
+            7.65625,
+            4.3125
+          ],
+          "texture": "#paint"
+        },
+        "up": {
+          "uv": [
+            7.875,
+            4.0625,
+            8.0,
+            4.078125
+          ],
+          "texture": "#paint"
+        },
+        "down": {
+          "uv": [
+            7.875,
+            4.078125,
+            8.0,
+            4.09375
+          ],
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}

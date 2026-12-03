@@ -9,6 +9,9 @@ import com.stardew.craft.api.v1.farm.StardewFarmLayoutRegistration;
 import com.stardew.craft.api.v1.farm.StardewFarmLayouts;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -31,6 +34,9 @@ public class FarmInstance {
 
     private final UUID ownerUUID;
     /** Identity of the farm, independent of its owner and recyclable slot. */
+    private boolean receivedGrandpaEvaluation;
+    private int grandpaCandles;
+    private boolean grandpaReevaluation;
     private UUID instanceId = UUID.randomUUID();
     private String ownerName;
     private String farmName;
@@ -55,12 +61,29 @@ public class FarmInstance {
     private int lastOnlineSeason;
     /** Last absolute day when any player visited this farm. */
     private int lastActiveDay;
+    private int spouseWateredCropsDay = -1;
+    private int spouseFedAnimalsDay = -1;
+    private BlockPos patioPots;
+    public BlockPos patioPots() { return patioPots; }
+    public void setPatioPots(BlockPos pos) { patioPots = pos; }
+    private BlockPos patioMotorcycle;
+    public BlockPos patioMotorcycle() { return patioMotorcycle; }
+    public void setPatioMotorcycle(BlockPos pos) { patioMotorcycle = pos; }
+
+    private FarmFences fences = new FarmFences();
+    public FarmFences fences() { return fences; }
+
+    public boolean spouseWateredCrops(int day) { return spouseWateredCropsDay == day; }
+    public boolean spouseFedAnimals(int day) { return spouseFedAnimalsDay == day; }
+    public void recordSpouseWatering(int day) { spouseWateredCropsDay = day; }
+    public void recordSpouseFeeding(int day) { spouseFedAnimalsDay = day; }
     /** 跨季宽限剩余天数。>0 时该农场的过季作物不会枯死。 */
     private int graceDaysLeft;
     /** 洞穴类型选择（对齐 SDV Farmer.caveChoice） */
     private FarmCaveChoice caveChoice = FarmCaveChoice.NONE;
     private boolean goldClockPresent;
     private boolean goldClockEnabled = true;
+    private Boolean nightMonstersOverride;
     /** 农场成员 UUID 列表（不含 owner）。容量由 gamerule stardewMaxFarmersPerFarm 控制。 */
     private final List<UUID> members = new ArrayList<>();
     /** 已成功执行的附属初始化步骤版本；未知 ID 必须跨读写保留。 */
@@ -142,6 +165,18 @@ public class FarmInstance {
 
     // ── Getters ──
 
+    public boolean receivedGrandpaEvaluation() { return receivedGrandpaEvaluation; }
+    public void finishGrandpaEvaluation() { receivedGrandpaEvaluation = true; }
+
+    public int grandpaCandles() { return grandpaCandles; }
+    public boolean grandpaReevaluation() { return grandpaReevaluation; }
+    public void lightGrandpaCandles(int count) { grandpaCandles = Math.clamp(count, 0, 4); }
+    public void requestGrandpaReevaluation() {
+        grandpaCandles = 0;
+        grandpaReevaluation = true;
+    }
+    public void finishGrandpaReevaluation() { grandpaReevaluation = false; }
+
     public UUID getOwnerUUID() { return ownerUUID; }
     public UUID getInstanceId() { return instanceId; }
     public String getOwnerName() { return ownerName; }
@@ -186,6 +221,15 @@ public class FarmInstance {
     public FarmCaveChoice getCaveChoice() { return caveChoice; }
     public boolean hasActiveGoldClock() { return goldClockPresent && goldClockEnabled; }
     public boolean hasGoldClock() { return goldClockPresent; }
+    public boolean spawnsMonstersAtNight() {
+        return nightMonstersOverride != null ? nightMonstersOverride
+                : farmLayoutId.equals(StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS));
+    }
+
+    public void setNightMonsters(boolean enabled) {
+        nightMonstersOverride = enabled;
+    }
+
     public boolean isGoldClockEnabled() { return goldClockEnabled; }
     public StardewFarmPersistentData persistentData() { return persistentData; }
     /** 获取成员列表（只读，不含 owner） */
@@ -273,6 +317,10 @@ public class FarmInstance {
     /** Copies state that belongs to the farm itself when ownership changes. */
     void copyTransferStateFrom(FarmInstance source) {
         instanceId = source.instanceId;
+        receivedGrandpaEvaluation = source.receivedGrandpaEvaluation;
+        grandpaCandles = source.grandpaCandles;
+        grandpaReevaluation = source.grandpaReevaluation;
+        mainHouse = source.mainHouse;
         if (source.initialized) {
             markInitialized();
         }
@@ -280,10 +328,16 @@ public class FarmInstance {
         lastOnlineDay = source.lastOnlineDay;
         lastOnlineSeason = source.lastOnlineSeason;
         lastActiveDay = source.lastActiveDay;
+        spouseWateredCropsDay = source.spouseWateredCropsDay;
+        spouseFedAnimalsDay = source.spouseFedAnimalsDay;
+        fences = source.fences;
+        patioPots = source.patioPots;
+        patioMotorcycle = source.patioMotorcycle;
         graceDaysLeft = source.graceDaysLeft;
         caveChoice = source.caveChoice;
         goldClockPresent = source.goldClockPresent;
         goldClockEnabled = source.goldClockEnabled;
+        nightMonstersOverride = source.nightMonstersOverride;
         farmLayoutVersion = source.farmLayoutVersion;
         farmLayoutConfiguration = new StardewFarmLayoutConfiguration(
                 source.farmLayoutConfiguration.values());
@@ -319,6 +373,70 @@ public class FarmInstance {
         }
         StardewFarmLayout layout = getFarmLayout();
         return layout != null ? origin.offset(layout.spawnOffset()) : origin;
+    }
+
+    private com.stardew.craft.building.runtime.MainFarmhouse mainHouse;
+    public com.stardew.craft.building.runtime.MainFarmhouse mainHouse() { return mainHouse; }
+
+    public void bindMainHouse(com.stardew.craft.building.runtime.MainFarmhouse house) {
+        if (!instanceId.equals(house.farmId())) throw new IllegalArgumentException("Main house belongs to another farm");
+        mainHouse = house;
+    }
+
+    public void identifyLegacyHouse(ServerLevel level) {
+        if (mainHouse != null || !initialized) return;
+        var door=LegacyFarmhouse.door(this);
+        if (door!=null && LegacyFarmhouse.intact(level,door))
+            bindMainHouse(new com.stardew.craft.building.runtime.MainFarmhouse(instanceId,door,
+                    new BlockPos(door.getX()+9,FarmhouseInterior.FLOOR,door.getZ()-9),true));
+    }
+
+    public boolean westFacingHouse() { return mainHouse!=null && mainHouse.westFacing(); }
+
+    /** Doorway of a built-in farmhouse using its authored entrance. Custom spawn bindings take precedence. */
+    @javax.annotation.Nullable
+    public BlockPos farmhouseFrontDoor() {
+        if (mainHouse != null) return mainHouse.frontDoor();
+        return initialized && FarmhousePlans.supported(this)
+                && getSpawnPoint().equals(origin.offset(getFarmType().getLayout().spawnOffset()))
+                ? FarmhousePlans.frontDoor(this) : null;
+    }
+
+    /** Built-in households share the farmhouse until they have individual cabin entrances. */
+    public BlockPos festivalReturnPoint(ServerLevel level, UUID resident) {
+        return homeReturnPoint(level, resident, false);
+    }
+
+    public BlockPos weddingReturnPoint(ServerLevel level, UUID resident) {
+        return homeReturnPoint(level, resident, true);
+    }
+
+    private BlockPos homeReturnPoint(ServerLevel level, UUID resident, boolean wedding) {
+        if (getMembers().contains(resident)) {
+            var buildings = com.stardew.craft.building.runtime.BuildingWorldData.get(level.getServer());
+            var cabin = buildings.cabinFor(instanceId, resident);
+            if (cabin != null && cabin.dimension().equals(level.dimension().location())) {
+                if (!CabinRoom.doorAvailable(buildings,cabin)) return getSpawnPoint();
+                // Cabin.getPorchStandingSpot uses the second tile of the porch. At a wedding,
+                // Event's exit places the farmer one tile beside their spouse, in front of the door.
+                var porch = wedding ? CabinRoom.outside(cabin).relative(cabin.facing()) : CabinRoom.porchStandingSpot(cabin);
+                return clearPorch(level, porch) ? porch : getSpawnPoint();
+            }
+        }
+        var fallback = getSpawnPoint();
+        var door = farmhouseFrontDoor();
+        if (door == null || !level.getBlockState(door).is(BlockTags.DOORS)) return fallback;
+        var entrance = westFacingHouse() ? door.west(2) : door.south(2);
+        if (!ownerUUID.equals(resident) && clearPorch(level, entrance.east(2))) return entrance.east(2);
+        return clearPorch(level, entrance) ? entrance : fallback;
+    }
+
+    private static boolean clearPorch(ServerLevel level, BlockPos pos) {
+        var floor = level.getBlockState(pos.below());
+        return (floor.isFaceSturdy(level, pos.below(), Direction.UP) || floor.is(BlockTags.STAIRS))
+                && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()
+                && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty();
     }
 
     /** 出生点朝向 */
@@ -453,6 +571,9 @@ public class FarmInstance {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("InstanceId", instanceId);
         tag.putUUID("OwnerUUID", ownerUUID);
+        if (grandpaCandles > 0) tag.putInt("GrandpaCandles", grandpaCandles);
+        if (grandpaReevaluation) tag.putBoolean("GrandpaReevaluation", true);
+        if (receivedGrandpaEvaluation) tag.putBoolean("GrandpaEvaluation", true);
         tag.putString("OwnerName", ownerName);
         tag.putString("FarmName", farmName);
         tag.putInt("SlotIndex", slotIndex);
@@ -497,10 +618,16 @@ public class FarmInstance {
         tag.putInt("LastOnlineDay", lastOnlineDay);
         tag.putInt("LastOnlineSeason", lastOnlineSeason);
         tag.putInt("LastActiveDay", lastActiveDay);
+        if (spouseWateredCropsDay >= 0) tag.putInt("SpouseWateredCropsDay", spouseWateredCropsDay);
+        tag.put("FarmFences",fences.save());
+        if (patioPots != null) tag.putLong("PatioPots", patioPots.asLong());
+        if (patioMotorcycle != null) tag.putLong("PatioMotorcycle", patioMotorcycle.asLong());
+        if (spouseFedAnimalsDay >= 0) tag.putInt("SpouseFedAnimalsDay", spouseFedAnimalsDay);
         tag.putInt("GraceDaysLeft", graceDaysLeft);
         tag.putString("CaveChoice", caveChoice.getName());
         tag.putBoolean("GoldClockPresent", goldClockPresent);
         tag.putBoolean("GoldClockEnabled", goldClockEnabled);
+        if (nightMonstersOverride != null) tag.putBoolean("SpawnMonstersAtNight", nightMonstersOverride);
         if (!initializationStepVersions.isEmpty()) {
             CompoundTag completedSteps = new CompoundTag();
             initializationStepVersions.forEach(
@@ -579,8 +706,16 @@ public class FarmInstance {
                 : UUID.nameUUIDFromBytes(("stardewcraft:farm:" + uuid + ":" + slotIndex + ":"
                         + tag.getLong("CreatedTimestamp")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         instance.initialized = tag.getBoolean("Initialized");
+        instance.grandpaCandles = Math.clamp(tag.getInt("GrandpaCandles"), 0, 4);
+        instance.grandpaReevaluation = tag.getBoolean("GrandpaReevaluation");
+        instance.receivedGrandpaEvaluation = tag.getBoolean("GrandpaEvaluation");
         instance.createdTimestamp = tag.getLong("CreatedTimestamp");
         instance.lastOnlineDay = tag.getInt("LastOnlineDay");
+        if (tag.contains("SpouseWateredCropsDay", Tag.TAG_INT)) instance.spouseWateredCropsDay = tag.getInt("SpouseWateredCropsDay");
+        instance.fences = FarmFences.load(tag.getCompound("FarmFences"));
+        if (tag.contains("PatioPots", Tag.TAG_LONG)) instance.patioPots = BlockPos.of(tag.getLong("PatioPots"));
+        if (tag.contains("PatioMotorcycle", Tag.TAG_LONG)) instance.patioMotorcycle = BlockPos.of(tag.getLong("PatioMotorcycle"));
+        if (tag.contains("SpouseFedAnimalsDay", Tag.TAG_INT)) instance.spouseFedAnimalsDay = tag.getInt("SpouseFedAnimalsDay");
         instance.lastOnlineSeason = tag.getInt("LastOnlineSeason");
         instance.lastActiveDay = tag.contains("LastActiveDay", Tag.TAG_INT)
                 ? tag.getInt("LastActiveDay")
@@ -593,6 +728,7 @@ public class FarmInstance {
             instance.caveChoice = FarmCaveChoice.NONE;
         }
         instance.goldClockPresent = tag.getBoolean("GoldClockPresent");
+        if (tag.contains("SpawnMonstersAtNight", Tag.TAG_BYTE)) instance.setNightMonsters(tag.getBoolean("SpawnMonstersAtNight"));
         instance.goldClockEnabled = !tag.contains("GoldClockEnabled") || tag.getBoolean("GoldClockEnabled");
         if (tag.contains("AddonInitializationSteps", Tag.TAG_COMPOUND)) {
             CompoundTag completedSteps = tag.getCompound("AddonInitializationSteps");

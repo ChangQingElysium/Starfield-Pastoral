@@ -35,7 +35,7 @@ public final class SecretNoteImageScreen extends Screen {
     private float scale;
 
     public SecretNoteImageScreen(int noteNumber, int imageIndex) {
-        super(Component.translatable("stardewcraft.secret_note.title", noteNumber));
+        super(com.stardew.craft.item.SecretNoteItem.pageTitle(noteNumber));
         this.noteNumber = noteNumber;
         this.imageIndex = imageIndex;
     }
@@ -69,7 +69,8 @@ public final class SecretNoteImageScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate(cx, cy, 0);
         graphics.pose().scale(paperScale, paperScale, 1.0F);
-        graphics.blit(LETTER_BG, -160, -90, 320, 0, 320, 180, 1280, 512);
+        int paperX = noteNumber >= com.stardew.craft.api.v1.secretnote.StardewSecretNoteDefinition.JOURNAL_INDEX ? 0 : 320;
+        graphics.blit(LETTER_BG, -160, -90, paperX, 0, 320, 180, 1280, 512);
         graphics.pose().popPose();
 
         if (scale >= 1.0F) {

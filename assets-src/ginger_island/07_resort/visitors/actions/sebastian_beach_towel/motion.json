@@ -1,0 +1,90 @@
+{
+  "intervalMin": 3.8,
+  "intervalMax": 7.2,
+  "durationMin": 0.95,
+  "durationMax": 1.15,
+  "doubleChance": 0.08,
+  "groundOffset": 0.35,
+  "walkStride": 0.8865751875,
+  "attentionRig": {
+    "hipHeight": 13,
+    "soleY": -0.35,
+    "toeDepth": 2.35,
+    "halfStance": 2.12,
+    "rightZ": 0.12,
+    "leftZ": -0.18,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.7,
+    "lean": 1.2,
+    "armSwing": 3
+  },
+  "gait": {
+    "id": "sebastian",
+    "revision": "character-articulated-3",
+    "rootMean": 0.40800000000000003,
+    "groundOffset": 0.35,
+    "sides": {
+      "right": {
+        "hip": [
+          -2.0,
+          13.0,
+          0.0
+        ],
+        "knee": 6.5,
+        "ankle": 1.5,
+        "sole": -0.35,
+        "heel": 2.35,
+        "toe": -2.35
+      },
+      "left": {
+        "hip": [
+          2.0,
+          13.0,
+          0.0
+        ],
+        "knee": 6.5,
+        "ankle": 1.5,
+        "sole": -0.35,
+        "heel": 2.35,
+        "toe": -2.35
+      }
+    },
+    "bodyPitch": -3.0999999999999996,
+    "headPitch": 2.0846181,
+    "halfStance": 2.4299999999999997,
+    "stride": 14.185203,
+    "reachMargin": 0.035465,
+    "legLengthStride": 22.75,
+    "approvedBaseStride": 22.297275,
+    "stance": 0.58,
+    "bob": 0.2656,
+    "sway": 0.43,
+    "rootYaw": 1.6,
+    "bodyYaw": 4.2,
+    "armSwing": 14.5,
+    "armPhase": 0.055,
+    "footLift": 0.266,
+    "swingPeak": 0.53,
+    "elbowBase": 12,
+    "bodyRoll": 0.7,
+    "strideScale": 0.99,
+    "intent": "\u5e74\u8f7b\u7537\u6027\u3001\u5185\u5411\uff1b\u4fdd\u7559\u7565\u524d\u503e\u59ff\u6001\uff0c\u6446\u81c2\u6536\u655b\u4e14\u7a0d\u540e\u8ddf\u968f\uff0c\u5934\u90e8\u770b\u8def\u7a33\u5b9a\u3002",
+    "bodyLag": 0.08499999999999999,
+    "headLag": 0.12,
+    "headYawLag": 0.07,
+    "headNod": 0.45,
+    "heelPitch": 5.6,
+    "toePitch": 9.799999999999999,
+    "previewSpeed": 0.754008,
+    "levelWalk": true
+  },
+  "requiredClips": [
+    "animation.sebastian.blink",
+    "animation.sebastian.idle",
+    "animation.sebastian.walk",
+    "animation.sebastian.beach_towel_enter",
+    "animation.sebastian.beach_towel_play",
+    "animation.sebastian.beach_towel_exit"
+  ]
+}

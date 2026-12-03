@@ -1,0 +1,15 @@
+{
+  "legacy_id": "QiChallenge7",
+  "requester": "qi",
+  "qi_challenge": true,
+  "duration": "week",
+  "repeatable": true,
+  "title": "ginger.qi.loved_gifts.title",
+  "text": "ginger.qi.loved_gifts.description",
+  "objectives": [
+    { "type": "gift", "required_count": 50, "text": "ginger.qi.loved_gifts.objective" }
+  ],
+  "rewards": [
+    { "type": "gems", "amount": 40 }
+  ]
+}

@@ -23,6 +23,7 @@ import com.stardew.craft.block.utility.OfficeStoolBlock;
 import com.stardew.craft.block.utility.OfficeStoolTopRenderBlock;
 import com.stardew.craft.block.utility.OakTableBlock;
 import com.stardew.craft.block.utility.SofaBlock;
+import com.stardew.craft.block.mine.MineObjectTint;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
 
@@ -103,6 +104,7 @@ public class StardewCraftClient {
                 ModBlocks.MANGO_SAPLING.get(),
                 ModBlocks.TEA_BUSH.get(),
                 ModBlocks.EGG_FESTIVAL_EGG.get(),
+                ModBlocks.EGG_FESTIVAL_STALL.get(),
                 ModBlocks.WATER_LANTERN.get(),
                 // Forage blocks (cross model, cutout render)
                 ModBlocks.FORAGE_WILD_HORSERADISH.get(),
@@ -234,6 +236,7 @@ public class StardewCraftClient {
                 ModBlocks.WALL_POSTER_GAME_CHARACTER.get(),
                 ModBlocks.WALL_OUTLET.get(),
                 ModBlocks.WALL_PHOTO_WHITE_HALL.get(),
+                ModBlocks.MOUNTED_TROUT.get(),
                 ModBlocks.SQUID_KID_PAINTING.get(),
                 ModBlocks.RED_EAGLE.get(),
                 ModBlocks.PORTRAIT_OF_A_MERMAID.get(),
@@ -321,6 +324,9 @@ public class StardewCraftClient {
                 ModBlocks.SHOPPING_BASKET.get(),
                 ModBlocks.SUPERMARKET_FREEZER.get(),
                 ModBlocks.HOSPITAL_COUNTER.get(),
+                ModBlocks.STRAWBERRY_DECAL.get(),
+                ModBlocks.NIGHT_SKY_DECAL_1.get(), ModBlocks.NIGHT_SKY_DECAL_2.get(), ModBlocks.NIGHT_SKY_DECAL_3.get(),
+                ModBlocks.PIRATE_FLAG.get(),
                 ModBlocks.HOSPITAL_POSTER_1.get(),
                 ModBlocks.HOSPITAL_POSTER_2.get(),
                 ModBlocks.HOSPITAL_POSTER_3.get(),
@@ -475,6 +481,14 @@ public class StardewCraftClient {
     @SuppressWarnings("null")
     @SubscribeEvent
     static void onRegisterBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tint) -> com.stardew.craft.block.decor.HarveyPlaneShelfBlock.paint(state),
+                ModBlocks.HARVEY_PLANE_SHELF.get());
+        var mineObjects = ModBlocks.BLOCKS.getEntries().stream().map(holder -> holder.get())
+                .filter(MineObjectTint.class::isInstance).toArray(net.minecraft.world.level.block.Block[]::new);
+        event.register((state, level, pos, index) -> pos == null ? 0xffffffff
+                : ((MineObjectTint) state.getBlock()).mineColor(state, pos), mineObjects);
+        event.register((state, level, pos, tint) -> state.getValue(com.stardew.craft.block.decor.DaylightWindow.NIGHT)
+                ? 0xFF536583 : 0xFFFFFFFF, ModBlocks.SHOP_WINDOW_1.get(), ModBlocks.SHOP_WINDOW_2.get());
         event.register((state, level, pos, tintIndex) -> {
             if (tintIndex != 1) return 0xFFFFFFFF;
             if (level != null && pos != null
@@ -557,6 +571,7 @@ public class StardewCraftClient {
                 && level != null
                 && pos != null
                 && level.getBlockEntity(pos) instanceof TableDisplayBlockEntity tableBe) {
+                if (tableBe.getFestivalSetting() != null) return com.stardew.craft.festival.FestivalTableSetting.MINT_CLOTH;
                 indexValue = tableBe.getClothColor();
                 tintMaterial = WoodenChestColorPalette.TintMaterial.TABLECLOTH;
             }

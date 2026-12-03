@@ -1,6 +1,5 @@
 package com.stardew.craft.entity.monster;
 import com.stardew.craft.monster.*;
-import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.effect.ModMobEffects;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -33,7 +32,7 @@ public final class MineShadowBruteEntity extends StardewMonsterEntity {
     public boolean moving(){return entityData.get(MOVING);}
     public double hitTime(float p){return (level().getGameTime()-entityData.get(HIT)+p)/20.;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||OrdinaryMineRuntime.floorAt(p.blockPosition())==monsterState().context().floor());}
+    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));var target=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);double x=getX(),z=getZ();
         for(int i=0;i<3;i++){

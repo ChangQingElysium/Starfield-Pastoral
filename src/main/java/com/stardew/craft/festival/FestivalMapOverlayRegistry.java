@@ -50,7 +50,9 @@ public final class FestivalMapOverlayRegistry {
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/egg_festival_town_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Town-Fair",
@@ -63,7 +65,9 @@ public final class FestivalMapOverlayRegistry {
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/stardew_valley_fair_town_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Town-Halloween",
@@ -72,37 +76,43 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/spirit_eve_town.schem",
             new BlockPos(-36, 63, -77),
-            new BlockPos(74, 71, 22),
+            new BlockPos(74, 85, 22),
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/spirit_eve_town_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Town-Christmas",
             "Town",
-            new BlockPos(-31, 64, -26),
+            new BlockPos(-45, 62, -34),
             "",
             "data/stardewcraft/structures/festivals/winter_star_town.schem",
-            new BlockPos(-31, 64, -26),
-            new BlockPos(41, 78, 25),
+            new BlockPos(-45, 62, -34),
+            new BlockPos(59, 81, 53),
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/winter_star_town_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Forest-FlowerFestival",
             "Forest",
             new BlockPos(-270, 59, 90),
             "",
-            "data/stardewcraft/structures/festivals/huawujie.schem",
+            "data/stardewcraft/structures/festivals/flower_dance_forest.schem",
             new BlockPos(-270, 59, 90),
             new BlockPos(-172, 74, 138),
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/flower_dance_forest_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Beach-Luau",
@@ -111,11 +121,13 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/luau_beach.schem",
             new BlockPos(30, 59, 88),
-            new BlockPos(90, 63, 130),
+            new BlockPos(97, 65, 130),
             List.of(),
             true,
             true,
-            true
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/luau_beach_even.schem"
         ));
         register(new FestivalMapOverlayDefinition(
             "Beach-Jellies",
@@ -124,24 +136,31 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/moonlight_jellies_beach.schem",
             new BlockPos(20, 59, 95),
-            new BlockPos(92, 63, 166),
+            new BlockPos(139, 64, 166),
+            List.of(),
+            true,
+            true,
+            true,
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/moonlight_jellies_beach_even.schem"
+        ));
+        register(new FestivalMapOverlayDefinition(
+            "DesertFestival",
+            "Desert",
+            new BlockPos(-261, 58, -222),
+            "",
+            "data/stardewcraft/structures/festivals/desert_festival.schem",
+            new BlockPos(-261, 58, -222),
+            new BlockPos(-182, 83, -131),
             List.of(),
             true,
             true,
             true
         ));
         register(new FestivalMapOverlayDefinition(
-            "DesertFestival",
-            "Desert",
-            new BlockPos(-273, 62, -228),
-            "",
-            "data/stardewcraft/structures/festivals/desert_festival.schem",
-            new BlockPos(-273, 62, -228),
-            new BlockPos(-181, 77, -135),
-            List.of(),
-            true,
-            true,
-            true
+            com.stardew.craft.festival.trout.TroutDerbyNotice.OVERLAY, "Forest", new BlockPos(-143, 64, 86), "",
+            "data/stardewcraft/structures/festivals/trout_derby_notice.schem",
+            new BlockPos(-143, 64, 86), new BlockPos(-142, 66, 86), List.of(), false, false, false
         ));
         register(new FestivalMapOverlayDefinition(
             "Forest-TroutDerby",
@@ -150,7 +169,7 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/trout_derby_forest.schem",
             new BlockPos(-149, 64, 82),
-            new BlockPos(-136, 67, 88),
+            new BlockPos(-136, 68, 88),
             List.of(),
             true,
             true,
@@ -163,7 +182,7 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/squid_fest_beach.schem",
             new BlockPos(26, 59, 96),
-            new BlockPos(43, 64, 101),
+            new BlockPos(48, 64, 124),
             List.of(),
             true,
             true,
@@ -189,12 +208,13 @@ public final class FestivalMapOverlayRegistry {
             "",
             "data/stardewcraft/structures/festivals/festival_of_ice_forest.schem",
             new BlockPos(-192, 63, -2),
-            new BlockPos(-32, 73, 83),
+            new BlockPos(-32, 96, 97),
             List.of(),
             true,
             true,
             true,
-            new FestivalMapOverlayDefinition.TreeClearance(8, 48, 0)
+            FestivalMapOverlayDefinition.TreeClearance.NONE,
+            "data/stardewcraft/structures/festivals/festival_of_ice_forest_even.schem"
         ));
     }
 

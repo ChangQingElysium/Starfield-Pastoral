@@ -91,6 +91,22 @@ public final class NativeNpcPose {
         }
     }
 
+    /** Apply authored tracks by bone name so the current outfit retains its mesh, skin and UVs. */
+    public void sampleCostumeClip(NativeNpcModel costume, NativeNpcModel.Clip clip, double phase, double weight) {
+        for (var track : clip.tracks()) {
+            Integer bone = boneIndices.get(costume.bones().get(track.bone()).name());
+            if (bone == null) continue;
+            var target = switch (track.channel()) {
+                case "rotation" -> rotations[bone];
+                case "scale" -> scales[bone];
+                case "position" -> positions[bone];
+                default -> throw new IllegalArgumentException(track.channel());
+            };
+            sample(track,phase*clip.length(),sampled);
+            for (int i=0; i<3; i++) target[i] += (sampled[i] - target[i]) * weight;
+        }
+    }
+
     /** Sample an explicitly managed clock without applying the authored loop flag again. */
     public void applyAt(String name, double time) {
         var clip = model.clips().get(name);
@@ -191,6 +207,11 @@ public final class NativeNpcPose {
         worldOverrides.put(boneIndices.get(bone),new Matrix4f(matrix));
     }
     public void setOpacity(String bone, float alpha) { opacity.put(boneIndices.get(bone),alpha); }
+    public float eyelidClosure(int bone) {
+        // Z is the authored visibility switch. Y scale lowers the lid from its upper edge.
+        return positions[bone][2] < 0 ? Math.clamp(scales[bone][1], 0F, 1F) : 0F;
+    }
+
     public float opacity(int bone) {
         float alpha = 1;
         for (int i=bone;i>=0;i=model.bones().get(i).parent()) alpha *= opacity.getOrDefault(i,1F);

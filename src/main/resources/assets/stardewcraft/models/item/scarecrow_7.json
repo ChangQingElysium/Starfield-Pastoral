@@ -1,3 +1,17 @@
 {
-  "parent": "stardewcraft:block/scarecrow/7"
+  "parent": "stardewcraft:block/scarecrow/7",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/scarecrow/7"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/scarecrow_7"
+      }
+    }
+  },
+  "gui_light": "front"
 }

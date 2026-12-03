@@ -1,0 +1,20 @@
+{
+ "parent": "stardewcraft:block/decor/mahogany_bench/held_dyed",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/decor/mahogany_bench/held_dyed"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/mahogany_bench_frame",
+    "layer1": "stardewcraft:item/mahogany_bench_panel"
+   }
+  }
+ },
+ "textures": {
+  "particle": "stardewcraft:block/decor/mahogany_bench_particle"
+ }
+}

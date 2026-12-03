@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/cinema/harvest_moon_pumpkin/whole",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/cinema/harvest_moon_pumpkin/whole"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/harvest_moon_pumpkin"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/cinema/autumn_wall_pumpkin_particle"
+  }
+}

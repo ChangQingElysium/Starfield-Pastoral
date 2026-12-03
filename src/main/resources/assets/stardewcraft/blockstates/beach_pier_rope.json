@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/beach_pier_rope"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/beach_pier_rope",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/beach_pier_rope",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/beach_pier_rope",
+      "y": 270
+    }
+  }
+}

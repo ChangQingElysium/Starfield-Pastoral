@@ -1,5 +1,16 @@
 {
   "npc_id": "willy",
+  "interactions": {
+    "fishCaught_775": {"count": 2},
+    "summer_19": {"count": 4},
+    "summer_20": {"count": 2},
+    "winter_11": {"count": 2},
+    "Tue6": {"count": 2},
+    "Thu2": {"count": 2},
+    "Sat8": {"count": 2},
+    "Sun": {"count": 2},
+    "Sun10": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.willy.introduction",
     "AcceptGift_(O)StardropTea": "stardewcraft.npc.willy.acceptgift_(o)stardroptea",

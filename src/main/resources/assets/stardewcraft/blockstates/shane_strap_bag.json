@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag",
+      "y": 0
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag_empty",
+      "y": 0
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag_empty",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag_empty",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/farmhouse/shane_strap_bag_empty",
+      "y": 270
+    }
+  }
+}

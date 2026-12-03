@@ -1,0 +1,1295 @@
+{
+  "id": "pam_house_dedication",
+  "legacy_ids": [
+    "611173"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "pam_house_dedication"
+    },
+    {
+      "type": "pam_house_installed"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 10
+    },
+    {
+      "cmd": "scene_location",
+      "x": 73.5,
+      "y": 64,
+      "z": 16.5,
+      "visible_blocks": [
+        [
+          72,
+          64,
+          8
+        ],
+        [
+          73,
+          63,
+          17
+        ]
+      ]
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "robin"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "penny"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "facing": 180,
+      "x": 69.5,
+      "y": 64,
+      "z": 20.5
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "robin",
+      "npc_id": "robin",
+      "facing": 0,
+      "x": 70.45,
+      "y": 64,
+      "z": 16.9
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "pam",
+      "npc_id": "pam",
+      "facing": 180,
+      "x": 74.25,
+      "y": 64,
+      "z": 12.4
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "penny",
+      "npc_id": "penny",
+      "facing": 180,
+      "x": 75.2,
+      "y": 64,
+      "z": 12.4
+    },
+    {
+      "cmd": "camera",
+      "x": 75.8,
+      "y": 66.8,
+      "z": 23.0,
+      "yaw": 147,
+      "pitch": 12,
+      "ticks": 0
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_50S"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 18
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "ticks": 52,
+      "relative": false,
+      "x": 69.5,
+      "y": 64,
+      "z": 16.9
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "robin",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "robin",
+      "text": "event.pam_house_dedication.opening.6"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "ticks": 13,
+      "relative": false,
+      "x": 69.5,
+      "y": 64,
+      "z": 16.0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "robin",
+      "yaw": 0
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "robin",
+      "text": "event.pam_house_dedication.opening.11"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "robin",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "robin",
+      "text": "event.pam_house_dedication.opening.14"
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "pause"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "robin",
+      "text": "event.pam_house_dedication.opening.16"
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "robin",
+      "ticks": 13,
+      "relative": false,
+      "x": 70.45,
+      "y": 64,
+      "z": 16.0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "robin",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "robin",
+      "text": "event.pam_house_dedication.opening.18"
+    },
+    {
+      "cmd": "question",
+      "text": "event.pam_house_dedication.opening.19",
+      "choices": [
+        {
+          "text": "event.pam_house_dedication.opening.19.0",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "add_conversation_topic",
+              "id": "pamHouseUpgrade"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.named.2"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "robin",
+              "ticks": 13,
+              "relative": false,
+              "x": 70.45,
+              "y": 64,
+              "z": 15.1
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": 0
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "move_actor",
+                  "actor": "farmer",
+                  "ticks": 39,
+                  "relative": false,
+                  "x": 69.5,
+                  "y": 64,
+                  "z": 13.3
+                },
+                {
+                  "cmd": "move_actor",
+                  "actor": "robin",
+                  "relative": false,
+                  "ticks": 39,
+                  "x": 70.45,
+                  "y": 64,
+                  "z": 12.4
+                }
+              ]
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "robin",
+              "ticks": 26,
+              "relative": false,
+              "x": 72.35,
+              "y": 64,
+              "z": 12.4
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "farmer",
+              "ticks": 39,
+              "relative": false,
+              "x": 72.35,
+              "y": 64,
+              "z": 13.3
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": -90
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "penny",
+              "ticks": 13,
+              "relative": false,
+              "x": 75.2,
+              "y": 64,
+              "z": 13.3
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "penny",
+              "ticks": 13,
+              "relative": false,
+              "x": 74.25,
+              "y": 64,
+              "z": 13.3
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "camera",
+              "x": 77.6,
+              "y": 66.25,
+              "z": 16.9,
+              "yaw": 133,
+              "pitch": 10,
+              "ticks": 25
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.named.12"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 5
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_BOX_SONG"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.named.15"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 0
+            },
+            {
+              "cmd": "camera",
+              "x": 77.15,
+              "y": 65.9,
+              "z": 16.05,
+              "yaw": 135,
+              "pitch": 8,
+              "ticks": 13
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_lift_hands",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_cry",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.pam_house_dedication.named.21"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.named.22"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 2
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_compose",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.pam_house_dedication.named.27"
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "animate",
+              "actor": "penny",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.named.33"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "question",
+              "text": "event.pam_house_dedication.named.35",
+              "choices": [
+                {
+                  "text": "event.pam_house_dedication.named.35.0",
+                  "commands": [
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "pam",
+                      "anim": "dedication_hold",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 5
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "penny",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.named.42"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.named.44"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "robin",
+                      "anim": "dedication_smile",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "penny",
+                      "text": "event.pam_house_dedication.named.48"
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 180
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "penny",
+                      "text": "event.pam_house_dedication.named.50"
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "robin",
+                      "anim": "idle",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "robin",
+                      "yaw": -90
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.named.53"
+                    },
+                    {
+                      "cmd": "emote",
+                      "actor": "penny",
+                      "emote": "heart"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 2
+                    },
+                    {
+                      "cmd": "move_actor",
+                      "actor": "penny",
+                      "x": 74.25,
+                      "y": 64,
+                      "z": 13.05,
+                      "ticks": 17,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "penny",
+                      "yaw": 180
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": 77.45,
+                      "y": 65.93,
+                      "z": 15.65,
+                      "yaw": 135,
+                      "pitch": 8,
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "penny",
+                      "anim": "dedication_hug",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "pam",
+                      "anim": "dedication_hug",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "play_sound",
+                      "sound": "stardewcraft:coin"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 60
+                    },
+                    {
+                      "cmd": "fade",
+                      "mode": "out",
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 8
+                    },
+                    {
+                      "cmd": "stop_music"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 20
+                    }
+                  ]
+                },
+                {
+                  "text": "event.pam_house_dedication.named.35.1",
+                  "commands": [
+                    {
+                      "cmd": "pause",
+                      "ticks": 4
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "pam",
+                      "anim": "dedication_hold",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 5
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "penny",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.gift.6"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.gift.8"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "penny",
+                      "text": "event.pam_house_dedication.gift.10"
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 180
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "penny",
+                      "text": "event.pam_house_dedication.gift.12"
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "robin",
+                      "yaw": -90
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 10
+                    },
+                    {
+                      "cmd": "speak",
+                      "npc_id": "pam",
+                      "text": "event.pam_house_dedication.gift.15"
+                    },
+                    {
+                      "cmd": "emote",
+                      "actor": "penny",
+                      "emote": "heart"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 2
+                    },
+                    {
+                      "cmd": "move_actor",
+                      "actor": "penny",
+                      "x": 74.25,
+                      "y": 64,
+                      "z": 13.05,
+                      "ticks": 17,
+                      "relative": false
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "penny",
+                      "yaw": 180
+                    },
+                    {
+                      "cmd": "face_actor",
+                      "actor": "pam",
+                      "yaw": 0
+                    },
+                    {
+                      "cmd": "camera",
+                      "x": 77.45,
+                      "y": 65.93,
+                      "z": 15.65,
+                      "yaw": 135,
+                      "pitch": 8,
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "penny",
+                      "anim": "dedication_hug",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "animate",
+                      "actor": "pam",
+                      "anim": "dedication_hug",
+                      "loop": false
+                    },
+                    {
+                      "cmd": "play_sound",
+                      "sound": "stardewcraft:coin"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 60
+                    },
+                    {
+                      "cmd": "fade",
+                      "mode": "out",
+                      "ticks": 16
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 8
+                    },
+                    {
+                      "cmd": "stop_music"
+                    },
+                    {
+                      "cmd": "pause",
+                      "ticks": 20
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "text": "event.pam_house_dedication.opening.19.1",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 4
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.opening.22"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "robin",
+              "ticks": 13,
+              "relative": false,
+              "x": 70.45,
+              "y": 64,
+              "z": 15.1
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": 0
+            },
+            {
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "move_actor",
+                  "actor": "farmer",
+                  "ticks": 26,
+                  "relative": false,
+                  "x": 71.4,
+                  "y": 64,
+                  "z": 16.0
+                },
+                {
+                  "cmd": "move_actor",
+                  "actor": "robin",
+                  "relative": false,
+                  "ticks": 39,
+                  "x": 70.45,
+                  "y": 64,
+                  "z": 12.4
+                }
+              ]
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "farmer",
+              "yaw": 0
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "robin",
+              "ticks": 26,
+              "relative": false,
+              "x": 72.35,
+              "y": 64,
+              "z": 12.4
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "penny",
+              "ticks": 13,
+              "relative": false,
+              "x": 75.2,
+              "y": 64,
+              "z": 13.3
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "penny",
+              "ticks": 13,
+              "relative": false,
+              "x": 74.25,
+              "y": 64,
+              "z": 13.3
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "camera",
+              "x": 77.6,
+              "y": 66.25,
+              "z": 16.9,
+              "yaw": 133,
+              "pitch": 10,
+              "ticks": 25
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.opening.31"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 1
+            },
+            {
+              "cmd": "music",
+              "track": "MUSIC_BOX_SONG"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.opening.34"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 0
+            },
+            {
+              "cmd": "camera",
+              "x": 77.15,
+              "y": 65.9,
+              "z": 16.05,
+              "yaw": 135,
+              "pitch": 8,
+              "ticks": 13
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_lift_hands",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_cry",
+              "loop": true
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.pam_house_dedication.opening.40"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.opening.41"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 2
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_compose",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 0
+            },
+            {
+              "cmd": "animate",
+              "actor": "penny",
+              "anim": "dedication_lower_eyes",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "penny",
+              "text": "event.pam_house_dedication.opening.48"
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "animate",
+              "actor": "penny",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.opening.55"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 0
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 180
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 90
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 90
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.opening.63"
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.opening.65"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 6
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "robin",
+              "text": "event.pam_house_dedication.opening.67"
+            },
+            {
+              "cmd": "jump",
+              "actor": "farmer",
+              "strength": 0.32
+            },
+            {
+              "cmd": "animate",
+              "actor": "farmer",
+              "anim": "startled",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 10
+            },
+            {
+              "cmd": "animate",
+              "actor": "robin",
+              "anim": "dedication_laugh",
+              "loop": false
+            },
+            {
+              "cmd": "pause",
+              "ticks": 40
+            },
+            {
+              "cmd": "animate",
+              "actor": "robin",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "animate",
+              "actor": "robin",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "animate",
+              "actor": "farmer",
+              "anim": "idle",
+              "loop": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "robin",
+              "yaw": -90
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 180
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 0
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "pam",
+              "text": "event.pam_house_dedication.opening.79"
+            },
+            {
+              "cmd": "emote",
+              "actor": "penny",
+              "emote": "heart"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 2
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "penny",
+              "x": 74.25,
+              "y": 64,
+              "z": 13.05,
+              "ticks": 17,
+              "relative": false
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "penny",
+              "yaw": 180
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "pam",
+              "yaw": 0
+            },
+            {
+              "cmd": "camera",
+              "x": 77.45,
+              "y": 65.93,
+              "z": 15.65,
+              "yaw": 135,
+              "pitch": 8,
+              "ticks": 16
+            },
+            {
+              "cmd": "animate",
+              "actor": "penny",
+              "anim": "dedication_hug",
+              "loop": false
+            },
+            {
+              "cmd": "animate",
+              "actor": "pam",
+              "anim": "dedication_hug",
+              "loop": false
+            },
+            {
+              "cmd": "play_sound",
+              "sound": "stardewcraft:coin"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 60
+            },
+            {
+              "cmd": "fade",
+              "mode": "out",
+              "ticks": 16
+            },
+            {
+              "cmd": "pause",
+              "ticks": 8
+            },
+            {
+              "cmd": "stop_music"
+            },
+            {
+              "cmd": "add_conversation_topic",
+              "id": "pamHouseUpgradeAnonymous"
+            },
+            {
+              "cmd": "pause",
+              "ticks": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "robin"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "pam"
+    },
+    {
+      "cmd": "show_npc",
+      "npc_id": "penny"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

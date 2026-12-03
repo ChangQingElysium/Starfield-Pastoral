@@ -1,4 +1,4 @@
-// Upstream-SHA256: 65cf3a2daca88051f2cb6f1dde5491012149dd2501b633466128f91a387ed1fb
+// Upstream-SHA256: 6dc1c5dee814362162cf33e1e0ca84814f6bf432422f80a5d137d0ec7c5060ae
 package com.stardew.craft;
 
 import org.slf4j.Logger;
@@ -103,6 +103,7 @@ public class StardewCraft {
         ModFluids.FLUIDS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 		ModEntities.ENTITY_TYPES.register(modEventBus);
+        com.stardew.craft.gingerisland.CalderaTerrain.GENERATORS.register(modEventBus);
         com.stardew.craft.interior.TownDoorSystem.register(modEventBus);
 		ModSounds.SOUND_EVENTS.register(modEventBus);
 
@@ -137,6 +138,7 @@ public class StardewCraft {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(com.stardew.craft.block.ModBlocks::registerPalmBuildingFlammability);
         event.enqueueWork(com.stardew.craft.event.MineMonsterSpawnHandler::ensureProfilesRegistered);
         // Some common setup code
         LOGGER.info("HELLO FROM COMMON SETUP");

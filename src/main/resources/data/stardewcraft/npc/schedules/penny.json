@@ -1,64 +1,145 @@
 {
+  "marriage_DesertFestival_2": {
+    "_spouse_arrival_walk_ticks": {"1000": 865},
+    "1000": "desert @desert_festival_visit_penny 2 dialogue:stardewcraft.npc.schedule.penny.desertfestival_penny_marriage",
+    "2440": "farmhouse 0 0 0"
+  },
+  "marriageJob": {
+    "830": "archaeologyhouse @penny_museum_tutor 2 penny_read dialogue:stardewcraft.npc.schedule.penny.marriagejob.000",
+    "1400": "town @penny_school_riverbank 2",
+    "1620": "town @penny_willow_lane_farewell 3 penny_wave_left",
+    "1750": "forest @penny_pasture_farewell 3 penny_wave_left",
+    "1830": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "seedshop @harvey_seedshop_browse 2 dialogue:stardewcraft.npc.schedule.penny.marriage_mon.000",
+    "1100": "seedshop @kent_seedshop_counter 0 dialogue:stardewcraft.npc.schedule.penny.marriage_mon.001",
+    "1130": "town @penny_town_lawn_read 2 penny_read",
+    "1600": "town @penny_town_bench 2 penny_sit_down dialogue:stardewcraft.npc.schedule.penny.marriage_mon.002",
+    "1810": "farmhouse 0 0 0"
+  },
   "npc_id": "penny",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\"",
+  "_context": "any_player",
+  "_selection_rules": [
+    {"year": 1, "weather_contains": ["greenrain"], "key": "GreenRain"},
+    {"days": [9, 23], "any_hearts_min": {"penny": 6, "sam": 6}, "key": "spring"}
+  ],
 
   "GreenRain": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "800": "trailer @penny_trailer_kitchen 2",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "0": "saloon @penny_saloon_green_rain 1 square_1_3"
   },
 
   "rain": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "900": "trailer @penny_trailer_bedroom_passage 0",
+    "1100": "trailer @penny_trailer_kitchen_passage 0",
+    "1300": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "1500": "trailer @penny_trailer_sofa 2 penny_sit_down",
+    "1800": "trailer @penny_trailer_reading 2 penny_read",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+
+  "rain2": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "810": "town @penny_museum_rain_wait 2 dialogue:source:Strings/schedules/Penny:rain2.000",
+    "1200": "archaeologyhouse @penny_museum_rain_browse 0",
+    "1600": "trailer @penny_trailer_sofa 2 penny_sit_down",
+    "1900": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
 
   "spring": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1600": "town @penny_town_walk 0",
-    "1900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "800": "town @penny_town_lawn_read 2 penny_read",
+    "1230": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "1600": "town @penny_town_bench 2 penny_sit_down",
+    "1840": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
 
   "summer": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1600": "town @penny_town_walk 0",
-    "1900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "810": "town @penny_town_north_river 3",
+    "1300": "town @penny_town_center_bench 2 penny_sit_down",
+    "1800": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
 
-  "fall": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1600": "town @penny_town_walk 0",
-    "1900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+  "summer_sunday": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "800": "town @penny_town_north_river 3",
+    "1200": "sciencehouse @penny_robin_stool 2 penny_stool",
+    "1800": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
+
+  "saturday": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "1000": "town @penny_town_lawn_weekend 2",
+    "1200": "town @penny_town_playground_weekend 1",
+    "1700": "town @penny_town_lane_weekend 3",
+    "2000": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+
+  "9": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "900": "trailer @penny_trailer_bedside 0",
+    "1100": "town @penny_town_bridge_seat 2 penny_ledge",
+    "1600": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "1840": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+  "23": {"_goto": "9"},
+
+  "fall": {"_goto": "spring"},
 
   "winter": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1600": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "_condition": "MAIL ccIsComplete",
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "900": "trailer @penny_trailer_bedside 0",
+    "1030": "communitycenter_restored @penny_center_reading 2 penny_read",
+    "1500": "communitycenter_restored @penny_center_bulletin 0",
+    "1800": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+
+  "winter_4": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "900": "trailer @penny_trailer_bedside 0 dialogue:source:Strings/schedules/Penny:winter_4.000",
+    "1130": "hospital @penny_clinic_waiting 2 penny_stool",
+    "1330": "hospital @penny_clinic_consult 1 dialogue:source:Strings/schedules/Penny:winter_4.001",
+    "1600": "town @penny_town_clinic_bridge_seat 2 penny_ledge",
+    "1900": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "2100": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+
+  "winter_15": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "900": "trailer @penny_trailer_bedroom_passage 0",
+    "1100": "trailer @penny_trailer_kitchen_passage 0",
+    "1300": "trailer @penny_trailer_kitchen 0 penny_dishes",
+    "1500": "trailer @penny_trailer_sofa 2 penny_sit_down",
+    "1600": "beach @night_market_day1_penny 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.penny",
+    "2350": "trailer @penny_trailer_sleep 1 penny_sleep"
+  },
+
+  "DesertFestival_2": {
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "700": "trailer @penny_trailer_bedroom_passage 0",
+    "1000": "desert @desert_festival_visit_penny 2 dialogue:source:Strings/1_6_Strings:DesertFestival_Penny",
+    "2440": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
 
   "tuesday": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1500": "town @penny_town_walk 0",
-    "1900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
+    "0": "trailer @penny_trailer_sleep 1 penny_sleep",
+    "830": "trailer @penny_trailer_school_passage 0",
+    "900": "archaeologyhouse @penny_museum_tutor 2 penny_school_read",
+    "1400": "town @penny_school_riverbank 2",
+    "1620": "town @penny_willow_lane_farewell 3 penny_wave_left",
+    "1750": "forest @penny_pasture_farewell 3 penny_wave_left",
+    "1830": "trailer @penny_trailer_sleep 1 penny_sleep"
   },
 
-  "wednesday": {
-    "600": "trailer @penny_trailer_sleep 0",
-    "900": "museum @penny_museum_tutor 2",
-    "1500": "town @penny_town_bench 2",
-    "1900": "trailer @penny_trailer_reading 0",
-    "2200": "trailer @penny_trailer_sleep 0"
-  }
+  "wednesday": {"_goto": "tuesday"},
+  "friday": {"_goto": "tuesday"}
 }

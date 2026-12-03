@@ -8,13 +8,15 @@
     "id": "winter_2_1",
     "text": "stardewcraft.mail.winter_2_1",
     "background": 0,
-    "questId": "109"
+    "questId": "109",
+    "offer_quest": true
   },
   {
     "id": "winter_6_1",
     "text": "stardewcraft.mail.winter_6_1",
     "background": 0,
-    "questId": "110"
+    "questId": "110",
+    "offer_quest": true
   },
   {
     "id": "winter_7",
@@ -38,15 +40,21 @@
     "background": 0
   },
   {
+    "id": "winter_14",
+    "text": "stardewcraft.mail.winter_14",
+    "background": 0
+  },
+  {
     "id": "winter_17",
-    "text": "stardewcraft.mail.winter_17",
+    "text": "stardewcraft.mail.winter_14",
     "background": 0
   },
   {
     "id": "winter_17_1",
     "text": "stardewcraft.mail.winter_17_1",
     "background": 0,
-    "questId": "112"
+    "questId": "112",
+    "offer_quest": true
   },
   {
     "id": "winter_18",
@@ -57,7 +65,8 @@
     "id": "winter_21_1",
     "text": "stardewcraft.mail.winter_21_1",
     "background": 0,
-    "questId": "113"
+    "questId": "113",
+    "offer_quest": true
   },
   {
     "id": "winter_24",
@@ -68,7 +77,8 @@
     "id": "winter_26_1",
     "text": "stardewcraft.mail.winter_26_1",
     "background": 0,
-    "questId": "114"
+    "questId": "114",
+    "offer_quest": true
   },
   {
     "id": "winter_27_1",
@@ -85,12 +95,14 @@
     "id": "winter_13_2",
     "text": "stardewcraft.mail.winter_13_2",
     "background": 0,
-    "questId": "124"
+    "questId": "124",
+    "offer_quest": true
   },
   {
     "id": "winter_19_2",
     "text": "stardewcraft.mail.winter_19_2",
     "background": 0,
-    "questId": "125"
+    "questId": "125",
+    "offer_quest": true
   }
 ]

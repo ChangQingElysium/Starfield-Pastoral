@@ -13,6 +13,9 @@ import com.stardew.craft.network.payload.RequestClaimMasteryRewardPayload;
 import com.stardew.craft.player.SkillType;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
+import com.stardew.craft.client.gui.common.GuiText;
+import com.stardew.craft.client.gui.common.sdv.SdvUi;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
@@ -131,7 +134,7 @@ public final class MasteryTrackerMenuScreen extends Screen {
                 Component label = Component.translatable(entry.descKey());
                 int textHeight = wrappedHeight(label, maxTextWidth);
                 if (!Component.translatable(entry.nameKey()).getString().isEmpty()) {
-                    textHeight += ui(48);
+                    textHeight += nameAdvance();
                 }
                 int rowHeight = Math.max(ui(80), textHeight + ui(12));
                 rowHeights.add(rowHeight);
@@ -268,8 +271,10 @@ public final class MasteryTrackerMenuScreen extends Screen {
         }
 
         if (levelsAchieved < MasteryProgress.MAX_LEVEL) {
+            // SDV MasteryTrackerMenu.cs:510: Game1.smallFont, Color.White * 0.75.
             String text = curIntoLevel + "/" + levelSpan;
-            graphics.drawString(this.font, text, panelX + ui(112) + ui(288) - this.font.width(text) / 2, panelY + ui(146), 0xBFFFFFFF, false);
+            Font smallFont = StardewFonts.small();
+            graphics.drawString(smallFont, text, panelX + ui(112) + ui(288) - smallFont.width(text) / 2, panelY + ui(146), 0xBFFFFFFF, false);
         }
     }
 
@@ -306,14 +311,17 @@ public final class MasteryTrackerMenuScreen extends Screen {
         Component name = Component.translatable(entry.nameKey());
         String nameText = name.getString();
         int descY = rowY;
+        // SDV MasteryTrackerMenu.cs:555-557: name in dialogueFont, label in smallFont, both
+        // drawTextWithColoredShadow(Color.Black, Color.Black * 0.2).
         if (!nameText.isEmpty()) {
-            graphics.drawString(this.font, name, textX, rowY, 0x000000, false);
-            descY += ui(48);
+            drawColoredShadow(graphics, StardewFonts.dialogue(), name.getVisualOrderText(), textX, rowY);
+            descY += nameAdvance();
         }
         int y = descY;
-        for (FormattedCharSequence line : this.font.split(Component.translatable(entry.descKey()), maxTextWidth)) {
-            graphics.drawString(this.font, line, textX, y, 0x000000, false);
-            y += StardewFonts.lineHeight(this.font) + 2;
+        Font smallFont = StardewFonts.small();
+        for (FormattedCharSequence line : smallFont.split(Component.translatable(entry.descKey()), maxTextWidth)) {
+            drawColoredShadow(graphics, smallFont, line, textX, y);
+            y += StardewFonts.lineHeight(smallFont);
         }
     }
 
@@ -340,10 +348,19 @@ public final class MasteryTrackerMenuScreen extends Screen {
         float alpha = enabled ? 1f : 0.5f;
         drawSprite(graphics, texture, claimBtn.getX(), claimBtn.getY(), CLAIM_W, CLAIM_H, scale, 0f, alpha);
 
+        // SDV MasteryTrackerMenu.cs:567: Game1.dialogueFont with a Black * 0.2 shadow; long translations
+        // fall back to smallFont at native size so the label stays inside the button.
         Component claimText = Component.translatable("stardewcraft.mastery.menu.claim");
-        int tx = claimBtn.getX() + claimBtn.getWidth() / 2 - this.font.width(claimText) / 2;
-        int ty = claimBtn.getY() + ui(24) + (pressedAtMs > 0 ? ui(8) : 0);
-        graphics.drawString(this.font, claimText, tx, ty, enabled ? 0x000000 : 0x80000000, false);
+        Font claimFont = SdvUi.fitting(claimText, claimBtn.getWidth() - ui(16),
+            StardewFonts.dialogue(), StardewFonts.small());
+        Component shownClaim = GuiText.ellipsize(claimFont, claimText, claimBtn.getWidth() - ui(8));
+        int tx = claimBtn.getX() + claimBtn.getWidth() / 2 - claimFont.width(shownClaim) / 2;
+        int ty = claimBtn.getY() + (claimBtn.getHeight() - StardewFonts.lineHeight(claimFont)) / 2
+            + (pressedAtMs > 0 ? ui(8) : 0);
+        int claimColor = enabled ? 0xFF000000 : 0x80000000;
+        graphics.drawString(claimFont, shownClaim, tx + 1, ty + 1,
+            enabled ? 0x33000000 : 0x1A000000, false);
+        graphics.drawString(claimFont, shownClaim, tx, ty, claimColor, false);
     }
 
     private int unspentForView() {
@@ -360,12 +377,25 @@ public final class MasteryTrackerMenuScreen extends Screen {
         return unspent;
     }
 
+    /** Utility.drawTextWithColoredShadow(text, font, pos, Color.Black, Color.Black * 0.2). */
+    private static void drawColoredShadow(GuiGraphics graphics, Font font, FormattedCharSequence text, int x, int y) {
+        graphics.drawString(font, text, x - 1, y + 1, 0x33000000, false);
+        graphics.drawString(font, text, x, y + 1, 0x33000000, false);
+        graphics.drawString(font, text, x, y, 0xFF000000, false);
+    }
+
+    /** SDV puts the label 48 px (12 units) below the name; the native-size dialogueFont needs its own line. */
+    private int nameAdvance() {
+        return Math.max(ui(48), StardewFonts.lineHeight(StardewFonts.dialogue()) + 1);
+    }
+
     private int wrappedHeight(Component text, int maxWidth) {
-        List<FormattedCharSequence> lines = this.font.split(text, maxWidth);
+        Font smallFont = StardewFonts.small();
+        List<FormattedCharSequence> lines = smallFont.split(text, maxWidth);
         if (lines.isEmpty()) {
             return 0;
         }
-        return lines.size() * (StardewFonts.lineHeight(this.font) + 2);
+        return lines.size() * StardewFonts.lineHeight(smallFont);
     }
 
     private void drawItemScaled(GuiGraphics graphics, ItemStack stack, int x, int y) {

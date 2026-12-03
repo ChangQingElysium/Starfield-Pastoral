@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/fringed_vest",
+    "layer1": "stardewcraft:item/fringed_vest_dye"
+  }
+}

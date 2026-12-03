@@ -3,7 +3,8 @@ package com.stardew.craft.combat;
 import com.stardew.craft.combat.skill.SkillContext;
 import com.stardew.craft.combat.skill.WeaponDamageSnapshot;
 import com.stardew.craft.combat.skill.WeaponSkillDamage;
-import java.util.List;
+import com.stardew.craft.entity.monster.RoyalSerpentEntity;
+import java.util.LinkedHashSet;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -37,18 +38,15 @@ public final class StardewWeaponAreaAttack {
                 shape.verticalReach(),
                 shape.forwardReach()
         );
-        List<LivingEntity> targets = player.level().getEntitiesOfClass(
-                LivingEntity.class,
-                search,
-                candidate -> isSecondaryCandidate(
-                        player,
-                        root.target(),
-                        candidate,
-                        forward,
-                        right,
-                        shape
-                )
-        );
+        var targets = new LinkedHashSet<LivingEntity>();
+        for (var hitbox : player.level().getEntities(player, search,
+                entity -> entity instanceof LivingEntity || entity instanceof RoyalSerpentEntity.Link && entity.isPickable())) {
+            LivingEntity candidate = hitbox instanceof RoyalSerpentEntity.Link link ? link.getParent() : (LivingEntity)hitbox;
+            if (isSecondaryCandidate(player, root.target(), candidate)) {
+                Vec3 offset = hitbox.getBoundingBox().getCenter().subtract(player.getBoundingBox().getCenter());
+                if (contains(type, offset.dot(forward), offset.dot(right), offset.y)) targets.add(candidate);
+            }
+        }
         for (LivingEntity target : targets) {
             WeaponSkillDamage.apply(
                     player,
@@ -78,29 +76,9 @@ public final class StardewWeaponAreaAttack {
                 && Math.abs(verticalDistance) <= shape.verticalReach();
     }
 
-    private static boolean isSecondaryCandidate(
-            Player player,
-            LivingEntity primary,
-            LivingEntity candidate,
-            Vec3 forward,
-            Vec3 right,
-            Shape shape
-    ) {
-        if (candidate == player
-                || candidate == primary
-                || !candidate.isAlive()
-                || !candidate.isAttackable()
-                || player.isAlliedTo(candidate)) {
-            return false;
-        }
-        Vec3 offset = candidate.getBoundingBox().getCenter()
-                .subtract(player.getBoundingBox().getCenter());
-        return contains(
-                shape.type(),
-                offset.dot(forward),
-                offset.dot(right),
-                offset.y
-        );
+    private static boolean isSecondaryCandidate(Player player, LivingEntity primary, LivingEntity candidate) {
+        return candidate != player && candidate != primary && candidate.isAlive()
+                && candidate.isAttackable() && !player.isAlliedTo(candidate);
     }
 
     private static Vec3 horizontalForward(Player player) {

@@ -1,0 +1,327 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/frost_case",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        0
+      ],
+      "to": [
+        16,
+        6,
+        3
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.15625,
+            0.0,
+            6.65625,
+            0.09375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "west": {
+          "uv": [
+            7.625,
+            0.0,
+            7.71875,
+            0.09375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            7.75,
+            0.5,
+            8.25,
+            0.59375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            8.71875,
+            0.0,
+            9.21875,
+            0.09375
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        2,
+        16,
+        2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.59375,
+            3.46875,
+            1.65625,
+            3.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "east": {
+          "uv": [
+            1.0625,
+            3.46875,
+            1.125,
+            3.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            2.125,
+            3.46875,
+            2.1875,
+            3.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "down": {
+          "uv": [
+            2.3125,
+            2.78125,
+            2.375,
+            2.84375
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        3
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.28125,
+            2.78125,
+            6.71875,
+            2.84375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            5.6875,
+            2.78125,
+            6.125,
+            2.84375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            7.15625,
+            2.78125,
+            7.25,
+            2.84375
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            7.28125,
+            2.78125,
+            7.71875,
+            2.875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            8.15625,
+            2.78125,
+            8.59375,
+            2.875
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        0
+      ],
+      "to": [
+        4,
+        16,
+        3
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.84375,
+            4.40625,
+            4.90625,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            4.625,
+            4.40625,
+            4.6875,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "east": {
+          "uv": [
+            4.71875,
+            4.40625,
+            4.8125,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            4.9375,
+            4.40625,
+            5.03125,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "down": {
+          "uv": [
+            5.15625,
+            3.8125,
+            5.21875,
+            3.90625
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        1
+      ],
+      "to": [
+        16,
+        16,
+        2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.9375,
+            4.40625,
+            8.3125,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "north": {
+          "uv": [
+            7.46875,
+            4.40625,
+            7.84375,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            8.6875,
+            4.40625,
+            8.71875,
+            4.65625
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "down": {
+          "uv": [
+            9.5,
+            3.8125,
+            9.875,
+            3.84375
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

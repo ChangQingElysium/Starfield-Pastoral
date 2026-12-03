@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/old_community_center_siding",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/old_community_center_siding"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/old_community_center_siding"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/building/old_community_center_siding_north"
+  }
+}

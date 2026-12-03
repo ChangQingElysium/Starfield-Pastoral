@@ -251,6 +251,8 @@ public class StardewTimeManager extends SavedData {
                     .performTenMinuteUpdate(server);
                 com.stardew.craft.festival.FestivalService.onTimeChanged(server);
                 com.stardew.craft.auction.AuctionService.onTimeChanged(server);
+                com.stardew.craft.farm.FarmFences.passTime(server.getLevel(ModDimensions.STARDEW_VALLEY),10);
+                com.stardew.craft.shop.SaloonService.performTenMinuteUpdate(server);
                 com.stardew.craft.mining.OrdinaryMineEncounters.performTenMinuteUpdate(server);
                 com.stardew.craft.farm.WildernessFarmMonsterService.performTenMinuteUpdate(server);
             }
@@ -302,6 +304,18 @@ public class StardewTimeManager extends SavedData {
             ? "Sun"
             : com.stardew.craft.weather.WeatherManager.getCurrentWeather(settlementLevel);
 
+        var goldenParrotViewers = new java.util.HashMap<java.util.UUID,Integer>();
+        var treehouseViewers = new java.util.HashSet<java.util.UUID>();
+        if (server != null) {
+            for (var member : server.getPlayerList().getPlayers()) {
+                com.stardew.craft.npc.runtime.NpcFriendshipRewardService.queueRelationshipMailAtDayEnd(member);
+                com.stardew.craft.npc.runtime.NpcFriendshipRecipeMailService.queueEligibleLetters(member);
+                var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(server).getFarmForPlayer(member.getUUID());
+                if (farm != null && com.stardew.craft.player.PlayerDataManager.getPlayerData(farm.getOwnerUUID())
+                        .wasMailFlagQueuedOn("leoMoved",getAbsoluteDay())) treehouseViewers.add(member.getUUID());
+            }
+        }
+        var strikeViewers = com.stardew.craft.communitycenter.AbandonedJojaMart.queueRainNight(server, previousWeather);
         currentDay++;
         
         // 检查是否需要换季（每季28天）
@@ -334,11 +348,10 @@ public class StardewTimeManager extends SavedData {
 
             // SDV Farmer.dayupdate -> resetFriendshipsForNewDay. This settles
             // every persisted farmer, including farmhands who are offline tonight.
+            boolean weddingMorning = server.getPlayerList().getPlayers().stream()
+                    .anyMatch(com.stardew.craft.npc.runtime.NpcMarriage::weddingDue);
             com.stardew.craft.npc.runtime.NpcFriendshipDailyService.onNewDay(
                     server.overworld(), previousAbsDay, absDay);
-            // SDV Farmer.dayupdate: age active NPC dialogue events and create
-            // their one-day/week/month/year memory variants.
-            com.stardew.craft.npc.runtime.NpcDialogueEventData.get(server).onNewDay();
             com.stardew.craft.npc.runtime.NpcDialogueTopicService.onNewDay(
                     server, previousWeather, previousYear);
             
@@ -356,14 +369,27 @@ public class StardewTimeManager extends SavedData {
                 }
 
                 // 对齐 Stardew 的日结算语义：先确定“今天”的天气，再结算昨夜生长。
+                boolean greenRainYesterday = "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(stardewLevel));
                 com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(stardewLevel, currentDay, getSeasonName(), totalDaysPlayed);
+                com.stardew.craft.weather.GreenRainMorning.onDawn(stardewLevel);
+                com.stardew.craft.weather.ecology.GreenRainVegetation.dawn(stardewLevel, greenRainYesterday);
+                com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(stardewLevel)
+                        .updateMossForDay(stardewLevel, absDay, currentSeason);
+                com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(stardewLevel).reconcileTreeSeason(stardewLevel, currentSeason, null);
+                if (greenRainYesterday || "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(stardewLevel))) {
+                    com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(stardewLevel).reconcileGreenRain(stardewLevel,
+                            "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(stardewLevel)) ? absDay : 0, null);
+                }
                 com.stardew.craft.npc.runtime.NpcSpawnManager.resetScheduledNpcsForNewDay(stardewLevel);
+                runWorldDailyStep("golden_joja_parrot", () -> goldenParrotViewers.putAll(com.stardew.craft.gingerisland.GoldenJojaParrot.onNewDay(stardewLevel,absDay)));
+                runWorldDailyStep("island_resort", () -> com.stardew.craft.gingerisland.ResortHours.onNewDay(stardewLevel));
                 runWorldDailyStep("farm_buildings", () -> com.stardew.craft.building.runtime.BuildingRuntimeEvents.onNewDay(stardewLevel));
                 // 确保所有室内区块（含温室）在日结算期间已加载，
                 // 否则 growDaily / waterDaily 会因 isLoaded(pos)==false 跳过温室作物。
                 com.stardew.craft.interior.InteriorSubspaceManager.setInteriorChunksForced(stardewLevel, true, "daily_settlement");
                 try {
                     com.stardew.craft.farm.FarmDailyProcessHelper.beginDailyProcess(stardewLevel);
+                    runWorldDailyStep("farm_fences", () -> com.stardew.craft.farm.FarmFences.passTime(stardewLevel, 1960 - timeWentToSleepMinutes));
                     runWorldDailyStep("crops", () -> com.stardew.craft.manager.CropGrowthManager.get(stardewLevel).growDaily(stardewLevel));
                     // Farm.DayUpdate：作物结算后调用 addCrows（Farm.cs:L533）
                     runWorldDailyStep("crows", () -> com.stardew.craft.manager.CrowAttackScheduler.processOvernight(stardewLevel));
@@ -378,12 +404,14 @@ public class StardewTimeManager extends SavedData {
                     runWorldDailyStep("sprinklers", () -> com.stardew.craft.manager.SprinklerManager.get(stardewLevel).waterDaily(stardewLevel));
                     runWorldDailyStep("pasture_grass", () -> com.stardew.craft.manager.PastureGrassGrowthManager.get(stardewLevel).growDaily(stardewLevel));
                     runWorldDailyStep("livestock", () -> com.stardew.craft.animal.runtime.LivestockService.onNewDay(stardewLevel, timeWentToSleepMinutes));
+                    runWorldDailyStep("spouse_chores", () -> com.stardew.craft.npc.runtime.SpouseChores.afterFarmSettlement(stardewLevel));
                     runWorldDailyStep("fish_ponds", () -> com.stardew.craft.fishpond.service.FishPondHusbandry.onNewDay(stardewLevel));
                     runWorldDailyStep("forage", () -> com.stardew.craft.manager.ForageSpawnService.onNewDay(stardewLevel, currentSeason));
                     runWorldDailyStep("forest_farm_forage", () -> com.stardew.craft.manager.ForageSpawnService.onNewDayForestFarms(stardewLevel, currentSeason));
                     runWorldDailyStep("artifact_spots", () -> com.stardew.craft.manager.ArtifactSpotSpawnService.onNewDay(stardewLevel, currentSeason));
                     runWorldDailyStep("quarry", () -> com.stardew.craft.manager.QuarrySpawnService.onNewDay(stardewLevel, getCurrentYear()));
                     runWorldDailyStep("coal_forest", () -> com.stardew.craft.manager.CoalForestClumpSpawnService.onNewDay(stardewLevel));
+                    runWorldDailyStep("raccoon_stump", () -> com.stardew.craft.forest.RaccoonStump.onNewDay(stardewLevel, absDay));
                     runWorldDailyStep("secret_woods", () -> com.stardew.craft.manager.SecretWoodsAccessManager.ensureEntranceReady(stardewLevel));
                     runWorldDailyStep("farm_cave", () -> com.stardew.craft.manager.FarmCaveDailyService.onNewDay(stardewLevel));
                     runWorldDailyStep("addon_farm_tasks", () ->
@@ -426,12 +454,30 @@ public class StardewTimeManager extends SavedData {
             // 次日恢复：生命回满；能量按 SV 原版 dayupdate 规则恢复（疲惫则减半）。
             // SDV parity: 结算前先将所有出货箱 buffer 里剩余的物品记录到出货追踪器
             com.stardew.craft.blockentity.MiniShippingBinBlockEntity.flushAllForOvernight();
+            if (stardewLevel != null) com.stardew.craft.gingerisland.IslandShippingBin.settle(stardewLevel);
             com.stardew.craft.blockentity.ShippingBinBlockEntity.flushAllForOvernight();
+            OvernightSettlementTracker.settleQiShipments(server, absDay);
             com.stardew.craft.farm.FarmInstanceRegistry overnightFarmRegistry =
                 com.stardew.craft.farm.FarmInstanceRegistry.get();
             for (var player : server.getPlayerList().getPlayers()) {
+                boolean boatRepair = com.stardew.craft.gingerisland.WillyDockService.isRepairMorning(player, absDay);
+                var night = new OvernightSettlementPayload.OvernightContext(previousDay, previousSeason,
+                        previousYear, currentDay, currentSeason, currentYear, previousWeather, boatRepair,
+                        !boatRepair && treehouseViewers.contains(player.getUUID()), goldenParrotViewers.getOrDefault(player.getUUID(),0),
+                        com.stardew.craft.mining.MountainBoulder.nightScene(player, absDay),
+                        com.stardew.craft.communitycenter.quarry.QuarryBridge.nightScene(player, absDay),
+                        com.stardew.craft.minecart.MinecartRepair.nightScene(player, absDay),
+                        com.stardew.craft.desert.DesertBusRepair.nightScene(player, absDay),
+                        com.stardew.craft.greenhouse.GreenhouseRepair.nightScene(player, absDay), strikeViewers.contains(player.getUUID()));
                 if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
                     && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+                    // The authored fish shop can be in the overworld. Send the film without charging sleep
+                    // energy or consuming another dimension's pending shipping and professions.
+                    if (night.hasNightScene()) {
+                        var film = new OvernightSettlementPayload(List.of(), List.of(), -1, 0, List.of(), night);
+                        OvernightSettlementTracker.storePendingSettlement(player, film);
+                        pendingSettlements.add(new PendingOvernightSettlement(player, film));
+                    }
                     continue;
                 }
                 // 新玩家（尚未创建/加入农场）豁免一切夜间结算：不扣体力、不发结算画面、不投递邮件流程
@@ -453,6 +499,7 @@ public class StardewTimeManager extends SavedData {
                 com.stardew.craft.player.PlayerStardewDataAPI.setHealth(player, com.stardew.craft.player.PlayerStardewDataAPI.getMaxHealth(player));
 
                 // SDV parity: Farmer.dayupdate → daysLeftForToolUpgrade--
+                com.stardew.craft.player.HatShopAchievements.refresh(player);
                 com.stardew.craft.shop.BlacksmithService.onNewDay(player);
                 com.stardew.craft.shop.BlacksmithService.showToolUpgradeNotification(player);
 
@@ -495,15 +542,7 @@ public class StardewTimeManager extends SavedData {
                     passOutType,
                     passOutMoneyLost,
                     passOutLostItems,
-                    new OvernightSettlementPayload.OvernightContext(
-                        previousDay,
-                        previousSeason,
-                        previousYear,
-                        currentDay,
-                        currentSeason,
-                        currentYear,
-                        previousWeather
-                    )
+                    night
                 );
 
                 // Persist before the network send. If the player disconnects
@@ -516,6 +555,10 @@ public class StardewTimeManager extends SavedData {
             }
 
             if (stardewLevel != null) {
+                com.stardew.craft.greenhouse.GreenhouseRepair.finishUnwatched(stardewLevel, absDay);
+                var nightSceneViewers = pendingSettlements.stream().filter(p -> p.payload().context().hasNightScene())
+                        .map(p -> p.player().getUUID()).collect(java.util.stream.Collectors.toSet());
+                com.stardew.craft.npc.runtime.FamilyNight.overnight(stardewLevel,absDay,weddingMorning,nightSceneViewers);
                 java.util.List<net.minecraft.server.level.ServerPlayer> stardewPlayers = server.getPlayerList().getPlayers().stream()
                     .filter(player -> player.level().dimension() == ModDimensions.STARDEW_VALLEY)
                     .toList();
@@ -532,16 +575,21 @@ public class StardewTimeManager extends SavedData {
         // 邮件系统：将 mailForTomorrow 队列投递到 mailbox
         if (server != null) {
             com.stardew.craft.mail.MailService.deliverAllTomorrowMail(server);
+            com.stardew.craft.mining.MountainLandslide.deliverToOfflineFarmers(server);
 
             // SDV _newDayAfterFade: first pick at most one random friendship
             // gift letter, then process the remaining morning mail sources.
             for (net.minecraft.server.level.ServerPlayer sp : server.getPlayerList().getPlayers()) {
+                com.stardew.craft.npc.runtime.ElliottReadingTour.deliverMorningLetter(sp);
                 com.stardew.craft.npc.runtime.NpcFriendshipMailService.onNewDay(sp);
                 scheduleMailByDate(sp, currentSeason, currentDay);
                 com.stardew.craft.npc.runtime.NpcFriendshipRecipeMailService.onNewDay(sp);
             }
         }
 
+        if (server != null && server.getLevel(ModDimensions.STARDEW_VALLEY) != null) {
+            runWorldDailyStep("perfection", () -> com.stardew.craft.gingerisland.PerfectionMorning.settle(server.getLevel(ModDimensions.STARDEW_VALLEY)));
+        }
         setDirty();
 
         if (server != null) {
@@ -561,7 +609,7 @@ public class StardewTimeManager extends SavedData {
                 com.stardew.craft.cutscene.server.WakeUpEventScheduler.enqueueAtNightSettlement(connectedPlayer);
                 com.stardew.craft.time.StardewTimePauseService.beginOvernightSettlement(connectedPlayer);
                 // 原版即使没有出货或升级，也会显示 SaveGameMenu。
-                PacketDistributor.sendToPlayer(connectedPlayer, pending.payload());
+                com.stardew.craft.npc.runtime.FamilyNightWindow.sendSettlement(connectedPlayer,pending.payload());
             }
         }
     }
@@ -628,6 +676,10 @@ public class StardewTimeManager extends SavedData {
     }
 
     private void scheduleGlobalCalendarMail(net.minecraft.server.level.ServerPlayer player, int season, int day) {
+        if (com.stardew.craft.mining.MountainLandslide.isCleared()
+                && !com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, com.stardew.craft.mining.MountainLandslide.LETTER)) {
+            com.stardew.craft.mail.MailService.addMail(player, com.stardew.craft.mining.MountainLandslide.LETTER);
+        }
         String seasonName = switch (season) {
             case 0 -> "spring";
             case 1 -> "summer";
@@ -647,7 +699,7 @@ public class StardewTimeManager extends SavedData {
         }
         for (String festivalMailId : com.stardew.craft.festival.FestivalService.activeFestivalAnnouncementMailIdsForDate(season, day)) {
             if (com.stardew.craft.mail.MailRegistry.contains(festivalMailId)) {
-                if ("winter_24".equals(festivalMailId)) {
+                if ("winter_14".equals(festivalMailId) || "winter_24".equals(festivalMailId)) {
                     com.stardew.craft.mail.MailService.addRecurringMail(player, festivalMailId);
                 } else {
                     com.stardew.craft.mail.MailService.addMail(player, festivalMailId);
@@ -699,9 +751,11 @@ public class StardewTimeManager extends SavedData {
                         .getPlayerData(player);
         long earnings = data.getTotalMoneyEarned();
         String prefix = data.isMale() ? "mom" : "dad";
+        String otherParent = data.isMale() ? "dad" : "mom";
         int[] thresholds = {5_000, 15_000, 32_000, 120_000};
         for (int index = 0; index < thresholds.length; index++) {
-            if (earnings >= thresholds[index]) {
+            if (earnings >= thresholds[index]
+                    && !com.stardew.craft.mail.MailService.hasOrWillReceiveMail(data, otherParent + (index + 1))) {
                 com.stardew.craft.mail.MailService.addMail(
                         player, prefix + (index + 1));
             }
@@ -791,6 +845,12 @@ public class StardewTimeManager extends SavedData {
         return (currentYear - 1) * (28 * 4) + currentSeason * 28 + currentDay;
     }
     
+    /** The fade consumes the destination ten-minute slot without running ordinary world ticks. */
+    public void setFestivalExitTime(int minute) {
+        setCurrentTime(minute);
+        lastTenMinuteBucket = minute / 10;
+    }
+
     // Setters (用于调试或特殊情况)
     public void setCurrentTime(int time) { 
         this.currentTime = time;
@@ -823,6 +883,7 @@ public class StardewTimeManager extends SavedData {
         tag.putLong("independentDayTime", independentDayTime);
         tag.putDouble("timeAdvanceRemainder", timeAdvanceRemainder);
         tag.putLong("simulationGameTime", simulationGameTime);
+        tag.putInt("lastTenMinuteBucket", lastTenMinuteBucket);
         
         tag.putBoolean("event1800", event1800Triggered);
         tag.putBoolean("event2200", event2200Triggered);
@@ -864,6 +925,7 @@ public class StardewTimeManager extends SavedData {
         data.simulationGameTime = tag.contains("simulationGameTime")
             ? tag.getLong("simulationGameTime")
             : -1L;
+        data.lastTenMinuteBucket = tag.contains("lastTenMinuteBucket") ? tag.getInt("lastTenMinuteBucket") : -1;
         data.event1800Triggered = tag.getBoolean("event1800");
         data.event2200Triggered = tag.getBoolean("event2200");
         data.event0000Triggered = tag.getBoolean("event0000");

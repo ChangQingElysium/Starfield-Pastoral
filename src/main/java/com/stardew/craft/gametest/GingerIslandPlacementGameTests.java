@@ -41,7 +41,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class GingerIslandPlacementGameTests {
     private static final String NS = "stardewcraft_ginger_placement";
-    private static final List<String> BOATS = List.of("ginger_willy_boat", "ginger_island_shipwreck");
+    private static final List<String> BOATS = List.of("ginger_willy_boat");
 
     private GingerIslandPlacementGameTests() {}
 
@@ -59,10 +59,10 @@ public final class GingerIslandPlacementGameTests {
                 var registered = GingerIslandBlocks.get(asset.id());
                 if (!(registered instanceof MapDecorStaticBlock block)
                         || registered instanceof GingerIslandStateDecorBlock || BOATS.contains(asset.id())) continue;
-                h.assertTrue(block.asItem() instanceof BlockItem, "Missing registered BlockItem: " + asset.id());
+                h.assertTrue(PlayerFurnitureGameTests.savedBlockStack(h, block, 1).getItem() instanceof BlockItem, "Missing placement route: " + asset.id());
                 for (Direction facing : Direction.Plane.HORIZONTAL) {
                     face(player, facing);
-                    ItemStack stack = new ItemStack(block, 3);
+                    ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 3);
                     player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                     BlockPos main = bottom.above(block.placementAnchorYOffset());
                     Set<BlockPos> cells = block.placementPositions(main, facing);
@@ -103,8 +103,11 @@ public final class GingerIslandPlacementGameTests {
             for (String value : block.buildingStateValues()) {
                 for (Direction facing : Direction.Plane.HORIZONTAL) {
                     face(player, facing);
-                    ItemStack hand = block.hasBuildingVariants() ? block.stackForVisualState(value) : new ItemStack(block);
-                    hand.setCount(2);
+                    ItemStack hand = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
+                    if (block.hasBuildingVariants()) {
+                        hand.set(DataComponents.BLOCK_STATE, new net.minecraft.world.item.component.BlockItemStateProperties(
+                                java.util.Map.of(asset.state_property(), value)));
+                    }
                     player.setItemInHand(InteractionHand.MAIN_HAND, hand);
                     BlockPos main = bottom.above(block.placementAnchorYOffset());
                     assertInside(h, block.placementPositions(main, facing));
@@ -114,8 +117,11 @@ public final class GingerIslandPlacementGameTests {
                     String actualModel = block.modelForState(level.getBlockState(main));
                     h.assertTrue(actualModel.equals(asset.state_models().get(value)), "State placement used another model");
                     var drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(main), level, main, level.getBlockEntity(main));
-                    h.assertTrue(drops.size() == 1, "State owner duplicated or lost its drop");
-                    if (block.hasBuildingVariants()) {
+                    boolean fixture = com.stardew.craft.item.LegacyMapFixtureItem.blockPaths().contains(asset.id());
+                    h.assertTrue(drops.size() == (fixture ? 0 : 1), "Incorrect drop count: " + asset.id());
+                    if (fixture) {
+                        h.assertTrue(block.asItem() == net.minecraft.world.item.Items.AIR, "Map fixture minted a player item");
+                    } else if (block.hasBuildingVariants()) {
                         var dropped = drops.getFirst().get(DataComponents.BLOCK_STATE);
                         h.assertTrue(dropped != null && value.equals(dropped.properties().get(asset.state_property())),
                                 "Building drop forgot its visual choice");
@@ -162,7 +168,7 @@ public final class GingerIslandPlacementGameTests {
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         face(player, Direction.NORTH);
         player.setPos(Vec3.atBottomCenterOf(bottom.north(10)));
-        ItemStack stack = new ItemStack(block, 3);
+        ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 3);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         Set<BlockPos> cells = block.placementPositions(main, Direction.NORTH);
         h.assertTrue(block.placementAnchorYOffset() > 0, "Umbrella no longer exercises a negative modeling pivot");
@@ -190,7 +196,7 @@ public final class GingerIslandPlacementGameTests {
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         face(player, Direction.NORTH);
         player.setPos(Vec3.atBottomCenterOf(bottom.north(10)));
-        ItemStack stack = new ItemStack(block, 3);
+        ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 3);
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         ArmorStand blocker = new ArmorStand(level, bottom.getX() + .5, bottom.getY(), bottom.getZ() + .5);
         h.assertTrue(level.addFreshEntity(blocker), "Entity blocker was not registered");
@@ -239,7 +245,7 @@ public final class GingerIslandPlacementGameTests {
                         Direction heading = facing.getOpposite();
                         face(player, facing);
                         player.setPos(Vec3.atBottomCenterOf(waterHit.relative(heading.getOpposite(), 4).above()));
-                        ItemStack stack = boatStack(block, 3);
+                        ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 3);
                         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                         BlockPos main = waterHit.above().relative(heading, block.waterPlacementForwardOffset());
                         Set<BlockPos> cells = block.placementPositions(main, facing);
@@ -305,7 +311,7 @@ public final class GingerIslandPlacementGameTests {
             var block = (MapDecorStaticBlock) GingerIslandBlocks.get(id);
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 face(player, facing);
-                ItemStack stack = boatStack(block, 2);
+                ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                 BlockPos main = bottom.above(block.placementAnchorYOffset());
                 Set<BlockPos> cells = block.placementPositions(main, facing);
@@ -336,7 +342,7 @@ public final class GingerIslandPlacementGameTests {
         try {
             for (String id : BOATS) {
                 var block = (MapDecorStaticBlock) GingerIslandBlocks.get(id);
-                ItemStack stack = boatStack(block, 2);
+                ItemStack stack = PlayerFurnitureGameTests.savedBlockStack(h, block, 2);
                 player.setItemInHand(InteractionHand.MAIN_HAND, stack);
                 h.assertTrue(stack.getItem().use(level, player, InteractionHand.MAIN_HAND).getResult().consumesAction(),
                         "Normal right click cannot aim at source water: " + id);
@@ -365,10 +371,6 @@ public final class GingerIslandPlacementGameTests {
     private static UseOnContext waterContext(Player player, BlockPos water) {
         return new UseOnContext(player, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(water).add(0, .5, 0), Direction.UP, water, false));
-    }
-
-    private static ItemStack boatStack(MapDecorStaticBlock block, int count) {
-        return new ItemStack(block, count);
     }
 
     private static void assertComplete(GameTestHelper h, MapDecorStaticBlock block, BlockPos main, Direction facing) {

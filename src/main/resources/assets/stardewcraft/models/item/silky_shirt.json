@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/silky_shirt",
+    "layer1": "stardewcraft:item/silky_shirt_dye"
+  }
+}

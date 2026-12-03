@@ -1,0 +1,86 @@
+{
+  "event_id": "penny:npc_activities",
+  "activities": {
+    "dishes": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_dishes"],
+      "clip_prefix": "animation.penny.dishes",
+      "enter_ticks": 36,
+      "exit_ticks": 36
+    },
+    "sofa": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_sit_down"],
+      "support": "chair",
+      "clip_prefix": "animation.penny.sofa",
+      "enter_ticks": 46,
+      "exit_ticks": 46
+    },
+    "stool": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_stool"],
+      "support": "chair",
+      "clip_prefix": "animation.penny.stool",
+      "enter_ticks": 46,
+      "exit_ticks": 46
+    },
+    "ledge": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_ledge"],
+      "support": "ledge",
+      "clip_prefix": "animation.penny.ledge",
+      "enter_ticks": 62,
+      "exit_ticks": 62
+    },
+    "read": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_read"],
+      "clip_prefix": "animation.penny.read",
+      "enter_ticks": 32,
+      "exit_ticks": 32
+    },
+    "school_read": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_school_read"],
+      "support": "chair",
+      "enter_clip": "animation.penny.school_read_enter",
+      "play_clip": "animation.penny.lesson_read",
+      "exit_clip": "animation.penny.school_read_exit",
+      "enter_ticks": 48,
+      "exit_ticks": 48
+    },
+    "wave": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_wave_left"],
+      "dialogue": "source:Strings/animationDescriptions:penny_wave_left",
+      "play_clip": "animation.penny.wave_left",
+      "enter_ticks": 7,
+      "exit_ticks": 7,
+      "transition": "blend"
+    },
+    "sleep": {
+      "actors": ["penny"],
+      "asset": "penny",
+      "bind_asset_name": false,
+      "aliases": ["penny_sleep"],
+      "support": "bed",
+      "clip_prefix": "animation.penny.sleep",
+      "enter_ticks": 96,
+      "exit_ticks": 96
+    }
+  }
+}

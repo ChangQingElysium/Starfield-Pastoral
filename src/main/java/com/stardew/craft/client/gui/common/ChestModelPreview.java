@@ -22,6 +22,11 @@ public final class ChestModelPreview {
     }
 
     public void draw(GuiGraphics graphics, int x, int y, int color, com.stardew.craft.block.utility.ChestVariant variant) {
+        draw(graphics, x, y, color, variant, variant != null && variant.capacity == 70 ? 26 : 29);
+    }
+
+    /** {@code scale} is the integer block edge in canvas units (the DiscreteColorPicker preview uses 14). */
+    public void draw(GuiGraphics graphics, int x, int y, int color, com.stardew.craft.block.utility.ChestVariant variant, int scale) {
         if (variant == null) {
             // A reused chest menu may describe an addon's model. Do not pretend it is our wood chest.
             graphics.blit(ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/gui/color_wheel.png"),
@@ -39,7 +44,6 @@ public final class ChestModelPreview {
         pose.pushPose();
         try {
             pose.translate(x, y, 70);
-            float scale = variant.capacity == 70 ? 26 : 29;
             pose.scale(scale, -scale, scale);
             pose.mulPose(Axis.XP.rotationDegrees(23));
             // GUI depth faces +Z; the authored latch is on -Z. Turn the front toward the viewer.

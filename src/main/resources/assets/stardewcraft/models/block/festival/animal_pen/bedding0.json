@@ -1,0 +1,77 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  64,
+  64
+ ],
+ "textures": {
+  "0": "stardewcraft:block/festival/fair_animal_bedding0",
+  "particle": "stardewcraft:block/festival/fair_animal_straw_particle"
+ },
+ "elements": [
+  {
+   "name": "草垫",
+   "from": [
+    0,
+    0,
+    0
+   ],
+   "to": [
+    16,
+    1,
+    16
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.0,
+      0.0,
+      4.0,
+      0.25
+     ],
+     "texture": "#0",
+     "cullface": "north"
+    },
+    "east": {
+     "uv": [
+      4.25,
+      0.0,
+      8.25,
+      0.25
+     ],
+     "texture": "#0",
+     "cullface": "east"
+    },
+    "south": {
+     "uv": [
+      8.5,
+      0.0,
+      12.5,
+      0.25
+     ],
+     "texture": "#0",
+     "cullface": "south"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      0.5,
+      4.0,
+      0.75
+     ],
+     "texture": "#0",
+     "cullface": "west"
+    },
+    "up": {
+     "uv": [
+      4.25,
+      0.5,
+      8.25,
+      4.5
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ]
+}

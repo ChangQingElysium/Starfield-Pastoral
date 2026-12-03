@@ -1,0 +1,961 @@
+{
+  "id": "abigail_town_graveyard",
+  "legacy_ids": [
+    "4"
+  ],
+  "skippable": true,
+  "trigger": {
+    "type": "enter_area",
+    "location": "town",
+    "on_entry": true,
+    "areas": [
+      {
+        "min": [
+          -40,
+          62,
+          -99
+        ],
+        "max": [
+          91,
+          68,
+          -65
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          -64
+        ],
+        "max": [
+          91,
+          84,
+          17
+        ]
+      },
+      {
+        "min": [
+          -40,
+          62,
+          18
+        ],
+        "max": [
+          91,
+          78,
+          76
+        ]
+      }
+    ]
+  },
+  "preconditions": [
+    {
+      "type": "not_saw_event",
+      "id": "abigail_town_graveyard"
+    },
+    {
+      "type": "friendship",
+      "npc": "abigail",
+      "min": 1500
+    },
+    {
+      "type": "time",
+      "min": 2100,
+      "max": 2400
+    },
+    {
+      "type": "weather",
+      "weather": "not_raining"
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 8
+    },
+    {
+      "cmd": "hide_npc",
+      "npc_id": "*"
+    },
+    {
+      "cmd": "scene_location",
+      "x": 31.5,
+      "y": 64,
+      "z": 39.5,
+      "visible_blocks": [
+        [
+          30,
+          64,
+          35
+        ],
+        [
+          39,
+          64,
+          34
+        ]
+      ]
+    },
+    {
+      "cmd": "temporary_block",
+      "id": "grave_lantern",
+      "block": "minecraft:lantern",
+      "x": 30,
+      "y": 64,
+      "z": 37,
+      "replaces": "minecraft:air"
+    },
+    {
+      "cmd": "scene_model_prop",
+      "model": "stardewcraft:event/abigail/grave_sword",
+      "x": 32.66,
+      "y": 64.01,
+      "z": 37.63,
+      "yaw": 35
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "abigail",
+      "npc_id": "abigail",
+      "x": 31.5,
+      "y": 64,
+      "z": 38.75,
+      "facing": 0
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 31.5,
+      "y": 64,
+      "z": 47.71,
+      "facing": 180
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "pierre",
+      "npc_id": "pierre",
+      "x": 37.3,
+      "y": 64,
+      "z": 43.23,
+      "facing": 90
+    },
+    {
+      "cmd": "camera",
+      "x": 33.45,
+      "y": 64.03,
+      "z": 42.28,
+      "yaw": 153.61,
+      "pitch": 8.17,
+      "ticks": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "abigail",
+      "anim": "grave_rest",
+      "loop": true
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 8
+    },
+    {
+      "cmd": "pause",
+      "ticks": 80
+    },
+    {
+      "cmd": "camera",
+      "x": 35.48,
+      "y": 64.94,
+      "z": 43.8,
+      "yaw": 112.52,
+      "pitch": 20.49,
+      "ticks": 0
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 31.5,
+      "y": 64,
+      "z": 43.23,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 32.85,
+      "y": 64.0,
+      "z": 41.35,
+      "yaw": 153.43,
+      "pitch": 6.87,
+      "ticks": 0
+    },
+    {
+      "cmd": "animate",
+      "actor": "abigail",
+      "anim": "grave_notice",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "animate",
+      "actor": "abigail",
+      "anim": "idle",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 30
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "question"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "animate",
+      "actor": "abigail",
+      "anim": "grave_wipe",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 24
+    },
+    {
+      "cmd": "animate",
+      "actor": "abigail",
+      "anim": "idle",
+      "loop": true
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_ECHOS"
+    },
+    {
+      "cmd": "camera",
+      "x": 34.25,
+      "y": 64.1,
+      "z": 40.0,
+      "yaw": 77.47,
+      "pitch": 10.25,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line23"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 31.5,
+      "y": 64,
+      "z": 42.11,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line27"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "emote",
+      "actor": "abigail",
+      "emote": "pause"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 5
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line33"
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line38"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line43"
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "farmer",
+      "x": 31.5,
+      "y": 64,
+      "z": 39.87,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 180
+    },
+    {
+      "cmd": "question",
+      "text": "event.abigail_grave.question",
+      "npc_id": "abigail",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.abigail_grave.answer1",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "847951"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "abigail",
+              "points": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "abigail",
+              "text": "stardewcraft.npc.abigail.event_grave1"
+            }
+          ]
+        },
+        {
+          "text": "event.abigail_grave.answer2",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "847951"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "abigail",
+              "points": 10
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "abigail",
+              "text": "stardewcraft.npc.abigail.event_grave2"
+            }
+          ]
+        },
+        {
+          "text": "event.abigail_grave.answer3",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "847951"
+            },
+            {
+              "cmd": "add_friendship",
+              "npc": "abigail",
+              "points": -100
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "abigail",
+              "text": "stardewcraft.npc.abigail.event_grave3"
+            }
+          ]
+        },
+        {
+          "text": "event.abigail_grave.answer4",
+          "commands": [
+            {
+              "cmd": "record_dialogue_answer",
+              "id": "847951"
+            },
+            {
+              "cmd": "speak",
+              "npc_id": "abigail",
+              "text": "stardewcraft.npc.abigail.event_grave4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "camera",
+      "x": 32.75,
+      "y": 64.63,
+      "z": 43.97,
+      "yaw": -111.12,
+      "pitch": 19.82,
+      "ticks": 0
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pierre",
+      "text": "event.abigail_grave.line49"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "camera",
+      "x": 35.7,
+      "y": 64.68,
+      "z": 43.75,
+      "yaw": 142.18,
+      "pitch": 13.33,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "emote",
+      "actor": "abigail",
+      "emote": "exclamation"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line54"
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "pierre",
+      "x": 33.82,
+      "y": 64,
+      "z": 43.23,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": 180
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "pierre",
+      "x": 33.82,
+      "y": 64,
+      "z": 38.75,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": 90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": -90
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pierre",
+      "text": "event.abigail_grave.line59"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "pierre",
+      "text": "event.abigail_grave.line67"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 90
+    },
+    {
+      "cmd": "emote",
+      "actor": "abigail",
+      "emote": "angry"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line72"
+    },
+    {
+      "cmd": "camera",
+      "x": 32.25,
+      "y": 64.09,
+      "z": 40.55,
+      "yaw": -138.9,
+      "pitch": 9.51,
+      "ticks": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line73"
+    },
+    {
+      "cmd": "animate",
+      "actor": "pierre",
+      "anim": "grave_call",
+      "loop": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 7
+    },
+    {
+      "cmd": "animate",
+      "actor": "pierre",
+      "anim": "grave_call_hold",
+      "loop": true
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "pierre",
+      "text": "event.abigail_grave.line75",
+      "ticks": 28,
+      "background": false
+    },
+    {
+      "cmd": "camera",
+      "x": 34.98,
+      "y": 65.33,
+      "z": 44.92,
+      "yaw": 138.76,
+      "pitch": 20.27,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line77"
+    },
+    {
+      "cmd": "animate",
+      "actor": "pierre",
+      "anim": "idle",
+      "loop": true
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "abigail",
+      "x": 30.34,
+      "y": 64,
+      "z": 38.75,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 90
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "abigail",
+      "x": 30.34,
+      "y": 64,
+      "z": 40.99,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": 0
+    },
+    {
+      "cmd": "navigate_actor",
+      "actor": "abigail",
+      "x": 30.34,
+      "y": 64,
+      "z": 44.35,
+      "speed": 0.115
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "pierre",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "camera",
+      "x": 34.3,
+      "y": 64.58,
+      "z": 45.43,
+      "yaw": 130.16,
+      "pitch": 15.23,
+      "ticks": 0
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "abigail",
+      "yaw": 180
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line88"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "farmer",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "simultaneous",
+      "commands": [
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "navigate_actor",
+              "actor": "abigail",
+              "x": 30.34,
+              "y": 64,
+              "z": 48.83,
+              "speed": 0.17
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "abigail",
+              "x": 39.62,
+              "y": 64,
+              "z": 48.83,
+              "speed": 0.17
+            }
+          ]
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "navigate_actor",
+              "actor": "farmer",
+              "x": 31.5,
+              "y": 64,
+              "z": 48.83,
+              "speed": 0.17
+            },
+            {
+              "cmd": "navigate_actor",
+              "actor": "farmer",
+              "x": 40.78,
+              "y": 64,
+              "z": 48.83,
+              "speed": 0.17
+            }
+          ]
+        },
+        {
+          "cmd": "camera",
+          "x": 37.1,
+          "y": 66.58,
+          "z": 52.35,
+          "yaw": 161.15,
+          "pitch": 27.27,
+          "ticks": 67
+        }
+      ]
+    },
+    {
+      "cmd": "text_above_head",
+      "actor": "pierre",
+      "text": "event.abigail_grave.line96",
+      "ticks": 28,
+      "background": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 17
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:grassy_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:grassy_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 14
+    },
+    {
+      "cmd": "object_dialogue",
+      "text": "event.abigail_grave.line108"
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line109"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "abigail",
+      "text": "event.abigail_grave.line111"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:grassy_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:grassy_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 4
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:grassy_step"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 6
+    },
+    {
+      "cmd": "play_sound",
+      "sound": "stardewcraft:leafrustle"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 12
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 package com.stardew.craft.festival.nightmarket;
 
+import com.stardew.craft.StardewCraft;
+import com.stardew.craft.cutscene.runtime.EventActorEntity;
+import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
-import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.festival.FestivalInteractionBlocks;
 import com.stardew.craft.festival.FestivalService;
-import com.stardew.craft.item.ModItems;
+import com.stardew.craft.gingerisland.ParcelOverflowMenu;
+import com.stardew.craft.network.payload.HoldUpItemPayload;
 import com.stardew.craft.network.ItemPickupHudPacket;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
@@ -21,26 +25,45 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.item.Item;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.List;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+@EventBusSubscriber(modid = StardewCraft.MODID)
 public final class NightMarketPainterService {
+    static final String MODEL = "night_market_lupini";
+    static final UUID ARTIST = UUID.nameUUIDFromBytes(("stardewcraft:" + MODEL).getBytes(StandardCharsets.UTF_8));
     public static final String FESTIVAL_ID = "NightMarket";
     public static final String TARGET_ID = "night_market_painter";
     public static final String MARKER_TAG = "sdv_festival_marker:night_market_painter";
     public static final String QUESTION_CONTEXT = "night_market_painter";
 
-    public static final BlockPos INTERACTION_BOTTOM_POS = new BlockPos(81, 60, 153);
-    public static final BlockPos INTERACTION_TOP_POS = new BlockPos(81, 61, 153);
-    public static final BlockPos PAINTING_MAIN_POS = new BlockPos(82, 61, 153);
-    public static final BlockPos PAINTING_EXTENSION_POS = new BlockPos(83, 61, 153);
+    public static final BlockPos INTERACTION_BOTTOM_POS = new BlockPos(84, 60, 152);
+    public static final BlockPos INTERACTION_TOP_POS = INTERACTION_BOTTOM_POS.above();
+    public static final BlockPos PAINTING_MAIN_POS = new BlockPos(82, 60, 152);
+    public static final BlockPos PAINTING_EXTENSION_POS = PAINTING_MAIN_POS.east();
 
+    private static final BlockPos OLD_PAINTER = new BlockPos(81, 60, 153);
+    private static final BlockPos OLD_PICTURE = new BlockPos(82, 61, 153);
+    // Source furniture IDs 1838, 1840, ..., 1854. Inventory and exhibition share this ordering.
+    private static final List<net.neoforged.neoforge.registries.DeferredBlock<Block>> PAINTINGS = List.of(
+        ModBlocks.RED_EAGLE, ModBlocks.PORTRAIT_OF_A_MERMAID, ModBlocks.SOLAR_KINGDOM,
+        ModBlocks.CLOUDS, ModBlocks.THOUSAND_YEARS_FROM_NOW, ModBlocks.THREE_TREES,
+        ModBlocks.THE_SERPENT, ModBlocks.TROPICAL_FISH_173, ModBlocks.LAND_OF_CLAY);
+    private static final Map<ServerPlayer, String> OFFERS = new WeakHashMap<>();
     private static final int PAINTING_PRICE = 1200;
     private static final String CHOICE_YES = "yes";
 
@@ -51,28 +74,70 @@ public final class NightMarketPainterService {
         if (!isStardewLevel(level)) {
             return;
         }
-        installInteractionBlock(level, INTERACTION_BOTTOM_POS);
-        installInteractionBlock(level, INTERACTION_TOP_POS);
-        if (isPaintingSold()) {
-            removePaintingDisplay(level);
-        } else {
-            installPaintingDisplay(level);
+        removeLegacyDisplay(level);
+        FestivalInteractionBlocks.remove(level, INTERACTION_BOTTOM_POS, TARGET_ID);
+        FestivalInteractionBlocks.remove(level, INTERACTION_TOP_POS, TARGET_ID);
+        if (level.isPositionEntityTicking(INTERACTION_BOTTOM_POS) && level.getEntity(ARTIST) == null) {
+            var actor = ModEntities.EVENT_ACTOR.get().create(level);
+            if (actor != null) {
+                actor.setUUID(ARTIST);
+                actor.setNpcId(MODEL);
+                actor.moveTo(INTERACTION_BOTTOM_POS.getX() + .72, INTERACTION_BOTTOM_POS.getY(),
+                        INTERACTION_BOTTOM_POS.getZ() + .92, 0, 0);
+                actor.setYBodyRot(0);
+                actor.setYHeadRot(0);
+                level.addFreshEntity(actor);
+            }
         }
+        setDisplay(level, isPaintingSold() ? 0 : currentPaintingIndex() + 1);
+    }
+
+    // Festival actors are transient. Restore the painter when the pier is revisited, even before opening.
+    @SubscribeEvent
+    public static void tick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !isStardewLevel(level)
+                || level.getGameTime() % 4 != 0 || !level.isPositionEntityTicking(INTERACTION_BOTTOM_POS)) return;
+        if (level.getEntity(ARTIST) instanceof EventActorEntity artist) {
+            if ("present".equals(artist.getCustomAnimationName())
+                    && level.getGameTime() - artist.getCustomAnimationStartTick() >= 48) artist.clearCustomAnimation();
+        } else if (level.getGameTime() % 20 == 0 && FestivalService.isPassiveVenuePresent(level, FESTIVAL_ID)) {
+            install(level);
+        }
+    }
+
+    private static void removeLegacyDisplay(ServerLevel level) {
+        if (!(level.getBlockEntity(OLD_PAINTER) instanceof com.stardew.craft.blockentity.PortalTriggerBlockEntity marker)
+                || !TARGET_ID.equals(marker.getTargetId())) return;
+        FestivalInteractionBlocks.remove(level, OLD_PAINTER, TARGET_ID);
+        FestivalInteractionBlocks.remove(level, OLD_PAINTER.above(), TARGET_ID);
+        MapDecorStaticBlock.runWithDropsSuppressed(() -> {
+            for (BlockPos pos : List.of(OLD_PICTURE, OLD_PICTURE.east())) {
+                if (PAINTINGS.stream().anyMatch(p -> level.getBlockState(pos).is(p.get()))) {
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        });
     }
 
     public static void cleanup(ServerLevel level) {
         if (!isStardewLevel(level)) {
             return;
         }
-        removeInteractionBlock(level, INTERACTION_BOTTOM_POS);
-        removeInteractionBlock(level, INTERACTION_TOP_POS);
-        removePaintingDisplay(level);
+        removeLegacyDisplay(level);
+        FestivalInteractionBlocks.remove(level, INTERACTION_BOTTOM_POS, TARGET_ID);
+        FestivalInteractionBlocks.remove(level, INTERACTION_TOP_POS, TARGET_ID);
+        if (level.getEntity(ARTIST) instanceof EventActorEntity artist) artist.discard();
+        OFFERS.keySet().removeIf(p -> p.serverLevel() == level);
+        restoreStand(level);
     }
 
-    public static void open(ServerPlayer player) {
-        if (player == null || !isStardewLevel(player.serverLevel())) {
-            return;
-        }
+    public static boolean interact(ServerPlayer player, EventActorEntity actor) {
+        if (!ARTIST.equals(actor.getUUID()) || !MODEL.equals(actor.getNpcId()) || !atPainter(player)) return false;
+        open(player, actor);
+        return true;
+    }
+
+    private static void open(ServerPlayer player, EventActorEntity actor) {
         if (!FestivalService.isPassiveFestivalOpen(FESTIVAL_ID)) {
             ObjectDialogueService.show(player, "stardewcraft.night_market.painter.closed");
             return;
@@ -82,6 +147,8 @@ public final class NightMarketPainterService {
             return;
         }
 
+        if (!actor.hasCustomAnimation()) actor.setCustomAnimation("present", false);
+        OFFERS.put(player, paintingSoldFlag());
         Component question = Component.translatable("stardewcraft.night_market.painter.question");
         PacketDistributor.sendToPlayer(player, new OpenDesertFestivalQuestionPayload(
             QUESTION_CONTEXT,
@@ -96,9 +163,9 @@ public final class NightMarketPainterService {
     }
 
     public static void handleQuestionResponse(ServerPlayer player, String choiceId) {
-        if (player == null || !CHOICE_YES.equals(choiceId) || !FestivalService.isPassiveFestivalOpen(FESTIVAL_ID)) {
-            return;
-        }
+        String offered = OFFERS.remove(player);
+        if (!CHOICE_YES.equals(choiceId) || !atPainter(player) || !FestivalService.isPassiveFestivalOpen(FESTIVAL_ID)
+                || !paintingSoldFlag().equals(offered)) return;
         if (isPaintingSold()) {
             ObjectDialogueService.show(player, "stardewcraft.night_market.painter.sold");
             return;
@@ -108,14 +175,20 @@ public final class NightMarketPainterService {
             return;
         }
 
-        ItemStack painting = new ItemStack(currentPaintingItem());
+        ItemStack painting = new ItemStack(PAINTINGS.get(currentPaintingIndex()).get());
         markPaintingSoldForParty(player);
-        removePaintingDisplay(player.serverLevel());
+        setDisplay(player.serverLevel(), 0);
 
-        if (!player.addItem(painting.copy())) {
-            player.drop(painting.copy(), false);
+        ItemStack remainder = painting.copy();
+        player.getInventory().add(remainder);
+        if (remainder.isEmpty()) {
+            HoldUpItemPayload.sendTo(player, painting);
+            ItemPickupHudPacket.sendTo(player, painting, 1, false);
+        } else {
+            var menu = new SimpleMenuProvider((id, inventory, viewer) -> new ParcelOverflowMenu(id, inventory, remainder),
+                    painting.getHoverName());
+            if (player.openMenu(menu).isEmpty()) player.drop(remainder, false);
         }
-        ItemPickupHudPacket.sendTo(player, painting, 1, false);
         player.playNotifySound(ModSounds.PURCHASE.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         player.server.getPlayerList().broadcastSystemMessage(
             Component.translatable("stardewcraft.night_market.painter.announcement",
@@ -125,60 +198,53 @@ public final class NightMarketPainterService {
     }
 
     public static boolean isProtectedDisplayPosition(ServerLevel level, BlockPos pos) {
-        if (!isStardewLevel(level) || !FestivalService.isPassiveFestivalOpen(FESTIVAL_ID) || pos == null) {
+        if (!FestivalService.isPassiveVenuePresent(level, FESTIVAL_ID) || pos == null) {
             return false;
         }
-        return (pos.equals(PAINTING_MAIN_POS) || pos.equals(PAINTING_EXTENSION_POS))
-            && isNightMarketPainting(level.getBlockState(pos).getBlock());
+        return inFootprint(pos) && level.getBlockState(pos).is(ModBlocks.NIGHT_MARKET_PAINTING_EASEL.get());
     }
 
-    private static void installInteractionBlock(ServerLevel level, BlockPos pos) {
-        if (level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())
-            && level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity
-            && TARGET_ID.equals(blockEntity.getTargetId())) {
-            return;
-        }
-        level.setBlock(pos, ModBlocks.PORTAL_TRIGGER.get().defaultBlockState(), Block.UPDATE_ALL);
-        if (level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity) {
-            blockEntity.configure(TARGET_ID, MARKER_TAG);
-        }
+    private static boolean inFootprint(BlockPos pos) {
+        return pos.getZ() == PAINTING_MAIN_POS.getZ() && pos.getX() >= PAINTING_MAIN_POS.getX()
+                && pos.getX() <= PAINTING_EXTENSION_POS.getX() && pos.getY() >= PAINTING_MAIN_POS.getY()
+                && pos.getY() <= PAINTING_MAIN_POS.getY() + 1;
     }
 
-    private static void removeInteractionBlock(ServerLevel level, BlockPos pos) {
-        if (level.getBlockState(pos).is(ModBlocks.PORTAL_TRIGGER.get())
-            && level.getBlockEntity(pos) instanceof PortalTriggerBlockEntity blockEntity
-            && TARGET_ID.equals(blockEntity.getTargetId())) {
-            level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
+    private static boolean atPainter(ServerPlayer player) {
+        return FestivalService.isPassiveVenuePresent(player.serverLevel(), FESTIVAL_ID)
+                && player.serverLevel().getEntity(ARTIST) instanceof EventActorEntity artist
+                && player.canInteractWithEntity(artist, 0);
     }
 
-    private static void installPaintingDisplay(ServerLevel level) {
-        Block paintingBlock = currentPaintingBlock();
-        BlockState expectedMain = paintingBlock.defaultBlockState()
-            .setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.MAIN)
-            .setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
-        BlockState expectedExtension = expectedMain.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
-        if (level.getBlockState(PAINTING_MAIN_POS).equals(expectedMain)
-            && level.getBlockState(PAINTING_EXTENSION_POS).equals(expectedExtension)) {
-            return;
+    private static void setDisplay(ServerLevel level, int picture) {
+        var easel = ModBlocks.NIGHT_MARKET_PAINTING_EASEL.get();
+        var main = easel.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH)
+                .setValue(NightMarketEaselBlock.PAINTING, picture);
+        var cells = BlockPos.betweenClosed(PAINTING_MAIN_POS, PAINTING_EXTENSION_POS.above());
+        for (BlockPos pos : cells) {
+            var existing = level.getBlockState(pos);
+            if (!existing.is(easel) && !existing.equals(templateSupport(pos))) return;
         }
-
-        removePaintingDisplay(level);
-        level.setBlock(PAINTING_MAIN_POS, expectedMain, Block.UPDATE_ALL);
-        if (paintingBlock instanceof MapDecorStaticBlock decorBlock) {
-            decorBlock.setPlacedBy(level, PAINTING_MAIN_POS, expectedMain, null, ItemStack.EMPTY);
+        for (BlockPos pos : cells) {
+            BlockState state = pos.equals(PAINTING_MAIN_POS) ? main : main.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+            if (!level.getBlockState(pos).equals(state)) level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
     }
 
-    private static void removePaintingDisplay(ServerLevel level) {
-        MapDecorStaticBlock.runWithDropsSuppressed(() -> {
-            if (isNightMarketPainting(level.getBlockState(PAINTING_MAIN_POS).getBlock())) {
-                level.setBlock(PAINTING_MAIN_POS, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+    static BlockState templateSupport(BlockPos pos) {
+        if (pos.getY() > PAINTING_MAIN_POS.getY()) return Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        var connection = pos.getX() == PAINTING_MAIN_POS.getX()
+            ? net.minecraft.world.level.block.FenceBlock.EAST : net.minecraft.world.level.block.FenceBlock.WEST;
+        return Blocks.SPRUCE_FENCE.defaultBlockState().setValue(connection, true);
+    }
+
+    private static void restoreStand(ServerLevel level) {
+        // Restore the venue's four support blocks before its own patch restores the original pier.
+        for (BlockPos pos : BlockPos.betweenClosed(PAINTING_MAIN_POS, PAINTING_EXTENSION_POS.above())) {
+            if (level.getBlockState(pos).is(ModBlocks.NIGHT_MARKET_PAINTING_EASEL.get())) {
+                MapDecorStaticBlock.replaceStructureCell(level, pos, templateSupport(pos), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
-            if (isNightMarketPainting(level.getBlockState(PAINTING_EXTENSION_POS).getBlock())) {
-                level.setBlock(PAINTING_EXTENSION_POS, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            }
-        });
+        }
     }
 
     private static boolean isPaintingSold() {
@@ -215,46 +281,6 @@ public final class NightMarketPainterService {
     private static int currentFestivalDay() {
         int day = FestivalService.getDayOfPassiveFestival(FESTIVAL_ID);
         return Math.max(1, Math.min(3, day));
-    }
-
-    private static Block currentPaintingBlock() {
-        return switch (currentPaintingIndex()) {
-            case 1 -> ModBlocks.PORTRAIT_OF_A_MERMAID.get();
-            case 2 -> ModBlocks.SOLAR_KINGDOM.get();
-            case 3 -> ModBlocks.CLOUDS.get();
-            case 4 -> ModBlocks.THOUSAND_YEARS_FROM_NOW.get();
-            case 5 -> ModBlocks.THREE_TREES.get();
-            case 6 -> ModBlocks.THE_SERPENT.get();
-            case 7 -> ModBlocks.TROPICAL_FISH_173.get();
-            case 8 -> ModBlocks.LAND_OF_CLAY.get();
-            default -> ModBlocks.RED_EAGLE.get();
-        };
-    }
-
-    private static Item currentPaintingItem() {
-        return switch (currentPaintingIndex()) {
-            case 1 -> ModItems.PORTRAIT_OF_A_MERMAID.get();
-            case 2 -> ModItems.SOLAR_KINGDOM.get();
-            case 3 -> ModItems.CLOUDS.get();
-            case 4 -> ModItems.THOUSAND_YEARS_FROM_NOW.get();
-            case 5 -> ModItems.THREE_TREES.get();
-            case 6 -> ModItems.THE_SERPENT.get();
-            case 7 -> ModItems.TROPICAL_FISH_173.get();
-            case 8 -> ModItems.LAND_OF_CLAY.get();
-            default -> ModItems.RED_EAGLE.get();
-        };
-    }
-
-    private static boolean isNightMarketPainting(Block block) {
-        return block == ModBlocks.RED_EAGLE.get()
-            || block == ModBlocks.PORTRAIT_OF_A_MERMAID.get()
-            || block == ModBlocks.SOLAR_KINGDOM.get()
-            || block == ModBlocks.CLOUDS.get()
-            || block == ModBlocks.THOUSAND_YEARS_FROM_NOW.get()
-            || block == ModBlocks.THREE_TREES.get()
-            || block == ModBlocks.THE_SERPENT.get()
-            || block == ModBlocks.TROPICAL_FISH_173.get()
-            || block == ModBlocks.LAND_OF_CLAY.get();
     }
 
     private static OpenDesertFestivalQuestionPayload.ResponseOption response(

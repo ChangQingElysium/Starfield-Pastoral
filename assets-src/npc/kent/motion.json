@@ -7,6 +7,14 @@
   "doubleChance": 0.08,
   "groundOffset": 0,
   "walkStride": 0.8313671875,
+  "requiredClips": [
+    "animation.kent.idle",
+    "animation.kent.blink",
+    "animation.kent.walk",
+    "animation.kent.sleep_enter",
+    "animation.kent.sleep_play",
+    "animation.kent.sleep_exit"
+  ],
   "attentionRig": {
     "hipHeight": 12,
     "soleY": 0,

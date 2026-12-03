@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/dyeable_sailor_shirt",
+    "layer1": "stardewcraft:item/dyeable_sailor_shirt_dye"
+  }
+}

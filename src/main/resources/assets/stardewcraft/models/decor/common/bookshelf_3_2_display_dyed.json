@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/bookshelf_3_2_display",
+  "textures": {
+    "5": "stardewcraft:block/deco/misc/common/bookshelf_3_2_stain",
+    "particle": "stardewcraft:block/deco/misc/common/bookshelf_3_2_wood"
+  }
+}

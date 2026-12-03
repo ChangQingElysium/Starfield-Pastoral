@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/ginger_island/ginger_gourmand_cave_plant",
+    "particle": "stardewcraft:block/ginger_island/gourmand_cave_plant_particle"
+  }
+}

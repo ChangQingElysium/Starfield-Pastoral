@@ -43,9 +43,10 @@ public class FurnitureCatalogueScreen extends Screen {
     private static final int ROW_H  = 600 / ROWS;
 
     // Tab dimensions (SDV sprite-px)
-    private static final int TAB_W = 48;
-    private static final int TAB_H = 48;
-    private static final int TAB_GAP = 8;
+    // ShopMenu.repositionTabs: 64px tabs stacked without gaps, x - 64 (active x - 56), y + 16 + i * 64.
+    private static final int TAB_W = 64;
+    private static final int TAB_H = 64;
+    private static final int TAB_GAP = 0;
 
     // Cursors sprite dimensions
     private static final int ARR_UP_W=11,ARR_UP_SH=12;
@@ -141,6 +142,13 @@ public class FurnitureCatalogueScreen extends Screen {
         updateScrollBarPosition();
     }
 
+    private static boolean isWallDecoration(String itemId) {
+        var key = net.minecraft.resources.ResourceLocation.tryParse(itemId);
+        if (key == null) return false;
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key);
+        return item instanceof net.minecraft.world.item.BlockItem placed && placed.getBlock().defaultBlockState().is(com.stardew.craft.core.ModTags.Blocks.WALL_DECOR);
+    }
+
     private static boolean matchesTab(String itemId, Tab tab) {
         String id = itemId.toLowerCase(Locale.ROOT);
         // Strip namespace
@@ -154,11 +162,12 @@ public class FurnitureCatalogueScreen extends Screen {
                          || id.contains("end_table") || id.contains("nightstand");
             case LAMPS -> id.contains("light") || id.contains("lamp") || id.contains("sconce")
                         || id.contains("candle") || id.contains("lantern") || id.contains("torch");
-            case WALL_DECOR -> id.contains("painting") || id.contains("photo") || id.contains("banner")
+            case WALL_DECOR -> isWallDecoration(itemId) || id.contains("painting") || id.contains("photo") || id.contains("banner")
                              || id.contains("calendar") || id.contains("sign") || id.contains("clock")
                              || id.contains("shelf") || id.contains("wall_") || id.contains("poster")
-                             || id.contains("frame") || id.contains("mirror");
-            case CARPETS -> id.contains("carpet") || id.contains("rug");
+                             || id.contains("frame") || id.contains("mirror")
+                             || id.equals("wood_panel") || id.endsWith("log_panel");
+            case CARPETS -> id.contains("carpet") || id.contains("rug") || id.startsWith("floor_divider_");
             case WALLPAPER -> id.contains("wallpaper");
             case FLOORING -> id.contains("flooring");
             default -> true;
@@ -170,7 +179,10 @@ public class FurnitureCatalogueScreen extends Screen {
     // =========================================================================
     private String resolveItemName(ShopItemEntry entry) {
         ItemStack stack = resolveStack(entry.itemId());
-        if (!stack.isEmpty()) return stack.getHoverName().getString();
+        if (!stack.isEmpty()) {
+            String name = stack.getHoverName().getString();
+            return entry.purchaseStack() > 1 ? name + " ×" + entry.purchaseStack() : name;
+        }
         return entry.displayName().isEmpty() ? entry.itemId() : entry.displayName();
     }
 
@@ -205,8 +217,8 @@ public class FurnitureCatalogueScreen extends Screen {
         tabWGui = ui(TAB_W);
         tabHGui = ui(TAB_H);
         tabGapGui = ui(TAB_GAP);
-        tabX = panelX - tabWGui - ui(4); // gap from panel left edge
-        tabY = panelY + ui(20); // near top of panel
+        tabX = panelX - tabWGui;
+        tabY = panelY + ui(16);
 
         // Search bar — inside panel at top
         searchBoxX = panelX + ui(20);
@@ -269,9 +281,12 @@ public class FurnitureCatalogueScreen extends Screen {
             String msg = activeTab == Tab.FAVOURITES
                 ? I18n.get("stardewcraft.catalogue.no_favourites")
                 : I18n.get("stardewcraft.catalogue.no_results");
-            GuiText.drawCenteredClamped(g, font, Component.literal(msg),
-                panelX + panelWGui / 2, panelY + panelHGui / 2 - StardewFonts.lineHeight(font) / 2,
-                Math.max(1, panelWGui - ui(80)), 0x404040, false);
+            // ShopMenu.cs:1967: empty-stock text in SpriteText, native size (ellipsized, never scaled).
+            var sprite = StardewFonts.spriteText();
+            Component shownMsg = GuiText.ellipsize(sprite, Component.literal(msg), Math.max(1, panelWGui - ui(80)));
+            g.drawString(sprite, shownMsg, panelX + panelWGui / 2 - sprite.width(shownMsg) / 2,
+                panelY + panelHGui / 2 - StardewFonts.lineHeight(sprite) / 2,
+                0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
         }
 
         // 6. Scroll arrows
@@ -316,6 +331,8 @@ public class FurnitureCatalogueScreen extends Screen {
         // Background using texture box (SDV-style input field)
         CommonGuiTextures.drawEntryBox(g, searchBoxX, searchBoxY, searchBoxW, searchBoxH, s4, false);
 
+        // TextBox draws with Game1.smallFont.
+        var font = StardewFonts.small();
         int textY = searchBoxY + (searchBoxH - StardewFonts.lineHeight(font)) / 2;
         int textX = searchBoxX + ui(16);
 
@@ -362,39 +379,13 @@ public class FurnitureCatalogueScreen extends Screen {
             int offsetX = active ? ui(8) : 0;
             int drawX = tx + offsetX;
 
-            // Tab background: flat colored rectangle (no heavy 9-slice frame)
-            int bgColor;
-            if (active) {
-                bgColor = 0xFFF0D880; // warm golden
-            } else if (hov) {
-                bgColor = 0xFFE8D8B0; // light warm
-            } else {
-                bgColor = 0xFFC8A860; // muted brown
-            }
-            // Rounded-ish tab with a darker border
-            int bd = 1;
-            g.fill(drawX + bd, ty, drawX + tabWGui - bd, ty + tabHGui, bgColor);
-            g.fill(drawX, ty + bd, drawX + bd, ty + tabHGui - bd, bgColor);
-            g.fill(drawX + tabWGui - bd, ty + bd, drawX + tabWGui, ty + tabHGui - bd, bgColor);
-            // Thin border
-            int borderColor = active ? 0xFFB08830 : 0xFF907030;
-            g.fill(drawX + bd, ty, drawX + tabWGui - bd, ty + bd, borderColor);
-            g.fill(drawX + bd, ty + tabHGui - bd, drawX + tabWGui - bd, ty + tabHGui, borderColor);
-            g.fill(drawX, ty + bd, drawX + bd, ty + tabHGui - bd, borderColor);
-            // Don't draw right border on active tab (it blends into panel)
-            if (!active) {
-                g.fill(drawX + tabWGui - bd, ty + bd, drawX + tabWGui, ty + tabHGui - bd, borderColor);
-            }
-
-            // Tab icon from cursors2 — rendered at s4×0.625 (= 10px sprite → ~40px GUI)
-            float iconScale = s4 * 0.625f;
-            int renderedSize = (int)(16 * iconScale);
-            int iconX = drawX + (tabWGui - renderedSize) / 2;
-            int iconY = ty + (tabHGui - renderedSize) / 2;
+            // The Cursors2 tab sprite carries its own frame; drawn at pixel zoom 4 (one unit per pixel).
+            int iconX = drawX;
+            int iconY = ty;
 
             if (i < tabs.length) {
                 float iconAlpha = (tabs[i] == Tab.FAVOURITES && favs.getFavourites().isEmpty()) ? 0.4f : 1.0f;
-                CommonGuiTextures.drawCatalogueTabIconTint(g, iconX, iconY, i, iconScale, 1.0f, 1.0f, 1.0f, iconAlpha);
+                CommonGuiTextures.drawCatalogueTabIconTint(g, iconX, iconY, i, s4, 1.0f, 1.0f, 1.0f, iconAlpha);
             }
 
             // Tooltip on hover
@@ -445,13 +436,17 @@ public class FurnitureCatalogueScreen extends Screen {
         // Name
         int nameX = rowX + ui(104);
         int nameMaxWidth = Math.max(ui(120), rowWGui - ui(300));
-        Component name = GuiText.ellipsize(font, Component.literal(resolveItemName(item)), nameMaxWidth);
-        g.drawString(font, name, nameX, rowY + ui(24), 0x1a1a1a, false);
+        // ShopMenu.cs:1926-1937: item name and price use SpriteText (native size, ellipsized).
+        var sprite = StardewFonts.spriteText();
+        String freeLabel = I18n.get("stardewcraft.catalogue.free");
+        var tinted = StardewFonts.spriteTextColored();
+        int freeX = rowX + rowWGui - ui(60) - tinted.width(freeLabel);
+        nameMaxWidth = Math.max(1, Math.min(nameMaxWidth, freeX - ui(16) - nameX));
+        Component name = GuiText.ellipsize(sprite, Component.literal(resolveItemName(item)), nameMaxWidth);
+        g.drawString(sprite, name, nameX, rowY + ui(24), 0xFF000000 | StardewFonts.spriteTextDefaultRgb(), false);
 
         // "Free" label
-        String freeLabel = I18n.get("stardewcraft.catalogue.free");
-        g.drawString(font, freeLabel, rowX + rowWGui - ui(60) - font.width(freeLabel),
-            rowY + ui(24), 0x228B22, false);
+        g.drawString(tinted, freeLabel, freeX, rowY + ui(24), 0xFF228B22, false);
 
         // Favourite star button (right side of row)
         boolean isFav = FurnitureFavourites.getInstance().isFavourite(item.itemId());

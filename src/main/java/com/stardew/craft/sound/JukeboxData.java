@@ -38,6 +38,10 @@ public class JukeboxData extends SavedData {
         return tracks.getOrDefault(pos, "");
     }
 
+    public Map<BlockPos, String> selections() {
+        return java.util.Collections.unmodifiableMap(tracks);
+    }
+
     public void setTrack(BlockPos pos, String trackId) {
         if (trackId == null || trackId.isEmpty() || JukeboxTrackRegistry.TURN_OFF.equals(trackId)) {
             tracks.remove(pos);

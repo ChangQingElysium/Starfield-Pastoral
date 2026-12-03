@@ -4,6 +4,7 @@
   "display_name": "Night Market",
   "season": 3,
   "start_day": 15,
+  "announcement_mail_id": "winter_14",
   "end_day": 17,
   "start_time": 1700,
   "end_time": 2600,

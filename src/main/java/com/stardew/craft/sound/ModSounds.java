@@ -31,12 +31,24 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> SLOW_REEL = register("slow_reel");
 	public static final DeferredHolder<SoundEvent, SoundEvent> JINGLE1 = register("jingle1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> FISH_ESCAPE = register("fish_escape");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_MONSTERDIE = register("cowboy_monsterdie");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_COIN = register("cowboy_coin");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_DEAD = register("cowboy_dead");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_POWERUP = register("cowboy_powerup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_EXPLOSION = register("cowboy_explosion");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_OVERWORLD = register("cowboy_overworld");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_UNDEAD = register("cowboy_undead");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAMEL = register("camel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_GOPHER = register("cowboy_gopher");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TINY_WHIP = register("tiny_whip");
 	public static final DeferredHolder<SoundEvent, SoundEvent> HIT_ENEMY = register("hit_enemy");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SLINGSHOT = register("slingshot");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BREAKING_GLASS = register("breaking_glass");
 	public static final DeferredHolder<SoundEvent, SoundEvent> POTTERY_SMASH = register("pottery_smash");
+	public static final DeferredHolder<SoundEvent, SoundEvent> QUICK_SLOSH = register("quick_slosh");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SLOSH = register("slosh");
 	public static final DeferredHolder<SoundEvent, SoundEvent> WATER_SLOSH = register("water_slosh");
+	public static final DeferredHolder<SoundEvent, SoundEvent> DOG_WHINING = register("dog_whining");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DWOP = register("dwop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> PULL_ITEM_FROM_WATER = register("pull_item_from_water");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DROP_ITEM_IN_WATER = register("drop_item_in_water");
@@ -46,9 +58,25 @@ public final class ModSounds {
 	// 宝箱打开音效
 	public static final DeferredHolder<SoundEvent, SoundEvent> OPEN_CHEST = register("open_chest");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_OPEN = register("door_open");
+	public static final DeferredHolder<SoundEvent, SoundEvent> KEYBOARD_TYPING = register("keyboard_typing");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MOUSE_CLICK = register("mouse_click");
+	public static final DeferredHolder<SoundEvent, SoundEvent> INSTANT_MESSAGE = register("instant_message");
+	public static final DeferredHolder<SoundEvent, SoundEvent> DWOOP = register("dwoop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_CLOSE = register("door_close");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_CREAK = register("door_creak");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_CREAK_REVERSE = register("door_creak_reverse");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MOSS_CUT = register("moss_cut");
+	public static final DeferredHolder<SoundEvent, SoundEvent> WOODY_HIT = register("woody_hit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> PARRY = register("parry");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SEAGULLS = register("seagulls");
+	public static final DeferredHolder<SoundEvent, SoundEvent> JUNIMO_MEEP1 = register("junimo_meep1");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CAMERA_NOISE = register("camera_noise");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SANDY_STEP = register("sandy_step");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ROBOT_STARTUP = register("robot_startup");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ROBOT_BLASTOFF = register("robot_blastoff");
+	public static final DeferredHolder<SoundEvent, SoundEvent> STADIUM_BUS_DRIVE_OFF = register("stadium_bus_drive_off");
+	public static final DeferredHolder<SoundEvent, SoundEvent> STADIUM_AMBIENT = register("stadium_ambient");
+	public static final DeferredHolder<SoundEvent, SoundEvent> STADIUM_CHEER = register("stadium_cheer");
 	public static final DeferredHolder<SoundEvent, SoundEvent> WOODY_STEP = register("woody_step");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BACKPACK_IN = register("backpack_in");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SHWIP = register("shwip");
@@ -57,6 +85,10 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> ROCK_GOLEM_HIT = register("rock_golem_hit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> ROCK_GOLEM_DIE = register("rock_golem_die");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DUST_MEEP = register("dust_meep");
+	public static final DeferredHolder<SoundEvent, SoundEvent> AXE = register("axe");
+	public static final DeferredHolder<SoundEvent, SoundEvent> OW = register("ow");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SCISSORS = register("scissors");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TRASH_BEAR = register("trashbear");
 	public static final DeferredHolder<SoundEvent, SoundEvent> FLY_BUZZING = register("fly_buzzing");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONSTER_CRAB_DEATH = register("monster_crab_death");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONSTER_REX_GRUNT = register("monster_rex_grunt");
@@ -69,9 +101,15 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> BREATHIN = register("breathin");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BREATHOUT = register("breathout");
 	public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_GUNSHOT = register("cowboy_gunshot");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SUBMARINE_LANDING = register("submarine_landing");
 	public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_MONSTERHIT = register("cowboy_monsterhit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> WEED_CUT = register("weed_cut");
 	public static final DeferredHolder<SoundEvent, SoundEvent> AXCHOP = register("axchop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CALDERA_MONKEY = register("caldera_monkey");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PARROT_CALL = register("parrot_call");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PARROT_SQUAWK = register("parrot_squawk");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PARROT_FLAP = register("parrot_flap");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PARROT_WORK_COMPLETE = register("parrot_work_complete");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BOULDER_CRACK = register("boulder_crack");
 	public static final DeferredHolder<SoundEvent, SoundEvent> METAL_TAP = register("metal_tap");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CLANK = register("clank");
@@ -80,6 +118,7 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONSTER_SLIME_HIT = register("slime_hit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SLIMEDEAD = register("slimedead");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GLUG = register("glug");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TOOL_CHARGE = register("tool_charge");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GHOST = register("ghost");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SECRET1 = register("secret1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> DEBUFF_HIT = register("debuff_hit");
@@ -94,6 +133,7 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> WATERING_CAN = register("watering_can");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_PEEP = register("shadow_peep");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONSTER_HEAL = register("monster_heal");
+	public static final DeferredHolder<SoundEvent, SoundEvent> HEAL_SOUND = register("heal_sound");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_HIT = register("shadow_hit");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_DIE = register("shadow_die");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CAVEDRIP = register("cavedrip");
@@ -108,15 +148,29 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> LEAFRUSTLE = register("leafrustle");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BUTTON1 = register("button1");
 	public static final DeferredHolder<SoundEvent, SoundEvent> HAMMER = register("hammer");
+	public static final DeferredHolder<SoundEvent, SoundEvent> SEWING_LOOP = register("sewing_loop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> COIN = register("coin");
 	public static final DeferredHolder<SoundEvent, SoundEvent> EAT = register("eat");
+	public static final DeferredHolder<SoundEvent, SoundEvent> ISLAND_FLUTE = register("island_flute");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TELEPHONE_DIAL_TONE = register("telephone_dial_tone");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TELEPHONE_BUTTON = register("telephone_button");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TELEPHONE_RINGBACK = register("telephone_ringback");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TELEPHONE_RING = register("telephone_ring");
+	public static final DeferredHolder<SoundEvent, SoundEvent> FLUTE_PHONE = register("flute_phone");
+	public static final DeferredHolder<SoundEvent, SoundEvent> FLUTE_HARP = register("flute_harp");
+	public static final DeferredHolder<SoundEvent, SoundEvent> FLUTE_PIANO = register("flute_piano");
+	public static final DeferredHolder<SoundEvent, SoundEvent> GOLDEN_WALNUT = register("golden_walnut");
+	public static final DeferredHolder<SoundEvent, SoundEvent> GORILLA_INTRO = register("gorilla_intro");
+	public static final DeferredHolder<SoundEvent, SoundEvent> GORILLA_GRUNT = register("gorilla_grunt");
 	public static final DeferredHolder<SoundEvent, SoundEvent> GULP = register("gulp");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MILKING = register("milking");
 	public static final DeferredHolder<SoundEvent, SoundEvent> WHISTLE = register("whistle");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONEY_DIAL = register("money_dial");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRASHCANLID = register("trashcanlid");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TRASHCAN = register("trashcan");
 	public static final DeferredHolder<SoundEvent, SoundEvent> EXPLOSION = register("explosion");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CRIT = register("crit");
+	public static final DeferredHolder<SoundEvent, SoundEvent> GRIDBALL_THROW = register("gridball_throw");
 	public static final DeferredHolder<SoundEvent, SoundEvent> THROW_DOWN_ITEM = register("throw_down_item");
 
 	// 武器音效
@@ -127,9 +181,13 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> TREE_THUD = register("tree_thud");
 
 	// Utility / Machine cues
+	public static final DeferredHolder<SoundEvent, SoundEvent> GET_NEW_SPECIAL_ITEM = register("get_new_special_item");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SHIP = register("ship");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BUBBLES = register("bubbles");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SIP_TEA = register("siptea");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TERRARIA_WARP = register("terraria_warp");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TERRARIA_MEOWMERE = register("terraria_meowmere");
+	public static final DeferredHolder<SoundEvent, SoundEvent> TERRARIA_BONE_SERPENT = register("terraria_bone_serpent");
 	public static final DeferredHolder<SoundEvent, SoundEvent> YOBA = register("yoba");
 	public static final DeferredHolder<SoundEvent, SoundEvent> STATUE_OF_BLESSINGS = register("statue_of_blessings");
 	public static final DeferredHolder<SoundEvent, SoundEvent> TREASURE_TOTEM = register("treasure_totem");
@@ -145,6 +203,7 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> FURNACE = register("furnace");
 	public static final DeferredHolder<SoundEvent, SoundEvent> OPENBOX = register("openbox");
 	public static final DeferredHolder<SoundEvent, SoundEvent> FIREBALL = register("fireball");
+	public static final DeferredHolder<SoundEvent, SoundEvent> CRACKLING_FIRE = register("crackling_fire");
 	public static final DeferredHolder<SoundEvent, SoundEvent> CANCEL = register("cancel");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SELECT = register("select");
 	public static final DeferredHolder<SoundEvent, SoundEvent> BOOK_READ = register("book_read");
@@ -164,6 +223,9 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> MONEY = register("money");
 
 	// ShopMenu cues
+	public static final DeferredHolder<SoundEvent, SoundEvent> QI_SHOP_OPEN = register("qi_shop_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HORSE_FLUTE = register("horse_flute");
+	public static final DeferredHolder<SoundEvent, SoundEvent> QI_SHOP_PURCHASE = register("qi_shop_purchase");
 	public static final DeferredHolder<SoundEvent, SoundEvent> PURCHASE = register("purchase");
 	public static final DeferredHolder<SoundEvent, SoundEvent> SELL = register("sell");
 	public static final DeferredHolder<SoundEvent, SoundEvent> PURCHASE_CLICK = register("purchase_click");
@@ -195,6 +257,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> RAIN_SOUND = register("rain_sound");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROOSTER = register("rooster");
     public static final DeferredHolder<SoundEvent, SoundEvent> THUNDER = register("thunder");
+    public static final DeferredHolder<SoundEvent, SoundEvent> THUNDER_SMALL = register("thunder_small");
 
     // Bomb sounds
     public static final DeferredHolder<SoundEvent, SoundEvent> FUSE = register("fuse");
@@ -219,8 +282,38 @@ public final class ModSounds {
     // Night ambient
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SPRING_NIGHT_AMBIENT = register("music_spring_night_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_NIGHT_TIME = register("music_night_time");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_EMILY_DREAM = register("music_emily_dream");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUMKIT1 = register("drumkit1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUMKIT2 = register("drumkit2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUMKIT3 = register("drumkit3");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUMKIT5 = register("drumkit5");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DRUMKIT0 = register("drumkit0");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_HARVEYS_THEME_JAZZ = register("music_harveys_theme_jazz");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_KINDADUMBAUTUMN = register("music_kindadumbautumn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_AEROBICS = register("music_aerobics");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_EMILY_DANCE = register("music_emily_dance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_EMILY_THEME = register("music_emily_theme");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SWORD_SWIPE = register("swordswipe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SEEDS = register("seeds");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ECHOS = register("music_echos");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CLOUD_COUNTRY = register("music_cloud_country");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAD_KID = register("music_sad_kid");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SHANE_THEME = register("music_shane_theme");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BOX_SONG = register("music_box_song");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SPACE_MUSIC = register("music_space_music");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_TINY_MUSIC_BOX = register("music_tiny_music_box");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_GUS_VIOLIN = register("music_gus_violin");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_JUNGLE_AMBIENCE = register("music_jungle_ambience");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SWEET = register("music_sweet");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BREEZY = register("music_breezy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_HEAVY = register("music_sam_heavy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_HONKYTONK = register("music_sam_honkytonk");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_POPPY = register("music_sam_poppy");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_TECHNO = register("music_sam_techno");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BUS_DOOR_OPEN = register("bus_door_open");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_ACOUSTIC1 = register("music_sam_acoustic1");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_ACOUSTIC2 = register("music_sam_acoustic2");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SAM_PRACTICE = register("music_sam_practice");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SADPIANO = register("music_sadpiano");
     // Day ambient (4)
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SPRING_DAY_AMBIENT = register("music_spring_day_ambient");
@@ -239,7 +332,19 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SALOON = register("music_saloon");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_WIZARD_TOWER = register("music_wizard_tower");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BUG_LEVEL_LOOP = register("music_bug_level_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CALDERA = register("music_caldera");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FROST_AMBIENT = register("music_frost_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FROG_CAVE = register("music_frog_cave");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_FIELD_OFFICE = register("music_field_office");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_PIRATE = register("music_pirate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_PIRATE_MUFFLED = register("music_pirate_muffled");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_VOLCANO_AMBIENT = register("music_volcano_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_VOLCANO_MINES = register("music_volcano_mines");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ISLAND = register("music_island");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_DESOLATE = register("music_desolate");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_TROPICAL_ISLAND_DAY = register("music_tropical_island_day");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_LAVA_AMBIENT = register("music_lava_ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_OVERCAST = register("music_overcast");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_UPPER_AMBIENT = register("music_upper_ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_LIBRARY = register("music_library");
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ADVENTURER_GUILD = register("music_adventurer_guild");
@@ -251,6 +356,8 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_JUNIMO_STAR_SONG = register("music_junimo_star_song");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_50S = register("music_50s");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_RAGTIME = register("music_ragtime");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ABIGAIL_FLUTE = register("music_abigail_flute");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ABIGAIL_FLUTE_DUET = register("music_abigail_flute_duet");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_DISTANT_BANJO = register("music_distant_banjo");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CLUBLOOP = register("music_clubloop");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SUNROOM = register("music_sunroom");
@@ -268,7 +375,9 @@ public final class ModSounds {
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_MOONLIGHT_JELLIES = register("music_moonlight_jellies");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SPIRITS_EVE = register("music_spirits_eve");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SETTLINGIN = register("music_settlingin");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BIG_DRUMS = register("music_big_drums");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_JAUNTY = register("music_jaunty");
+	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_WEDDING = register("music_wedding");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_PLAYFUL = register("music_playful");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_NIGHT_MARKET = register("music_night_market");
 	public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_SUBMARINE = register("music_submarine");
@@ -294,6 +403,8 @@ public final class ModSounds {
     // ─── Volcano Dungeon (Ginger Island) ───
     /** SDV cue "cowboy_gunload" — dwarf gate opens (Wavebank 272 / 0x110). */
     public static final DeferredHolder<SoundEvent, SoundEvent> COWBOY_GUNLOAD = register("cowboy_gunload");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGMA_SPRITE_HIT = register("magma_sprite_hit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> MAGMA_SPRITE_DIE = register("magma_sprite_die");
     /** SDV cue "magma_sprite_spot" — magma sprite notices the player (Wavebank 381 / 0x17d). */
     public static final DeferredHolder<SoundEvent, SoundEvent> MAGMA_SPRITE_SPOT = register("magma_sprite_spot");
     /** SDV cue "fallDown" — volcano shortcut jump (Wavebank 318 / 0x13e). */

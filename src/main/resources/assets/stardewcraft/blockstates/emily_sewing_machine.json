@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "stardewcraft:block/emily_sewing_0"
+    },
+    "part=1": {
+      "model": "stardewcraft:block/emily_sewing_1"
+    },
+    "part=2": {
+      "model": "stardewcraft:block/emily_sewing_2"
+    },
+    "part=3": {
+      "model": "stardewcraft:block/emily_sewing_3"
+    }
+  }
+}

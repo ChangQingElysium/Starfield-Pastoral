@@ -8,7 +8,9 @@ import com.stardew.craft.network.payload.MagicWarpFlashPayload;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.weather.ModParticles;
+import com.stardew.craft.world.HenchmanService;
 import com.stardew.craft.world.PlayerAreaEvictionService;
+import com.stardew.craft.world.WizardBasement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
@@ -22,12 +24,16 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Runtime placement and per-player behavior for the two Witch Warp Cave circles and seal. */
+/** Runtime placement and per-player behavior for the witch cave seal and the cave and hut warp circles. */
 public final class WitchWarpCaveService {
     public static final BlockPos SEAL_POS = new BlockPos(52, 85, -213);
     public static final BlockPos UPPER_CIRCLE_POS = new BlockPos(52, 85, -221);
     public static final BlockPos LOWER_CIRCLE_POS = new BlockPos(51, 48, -223);
 
+    public static final BlockPos HUT_CIRCLE = new BlockPos(55, 40, -245);
+    private static final String ON_RED_CIRCLE = "stardewcraft_on_red_warp_circle";
+    private static final byte TO_BASEMENT = 3;
+    private static final byte TO_HUT = 4;
     private static final String DARK_TALISMAN_FLAG = "HasDarkTalisman";
     private static final String SEAL_GATE_ID = "dark_talisman_seal";
     private static final AABB SEALED_AREA = new AABB(50.0D, 84.0D, -223.0D, 55.0D, 89.0D, -212.0D);
@@ -50,6 +56,7 @@ public final class WitchWarpCaveService {
     public static void tickPlayer(ServerPlayer player) {
         if (player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
             clearPendingWarp(player);
+            player.getPersistentData().remove(ON_RED_CIRCLE);
             return;
         }
 
@@ -81,6 +88,16 @@ public final class WitchWarpCaveService {
             beginWarp(player, ROUTE_DOWN, now);
         } else if (isStandingOn(player, LOWER_CIRCLE_POS)) {
             beginWarp(player, ROUTE_UP, now);
+        } else if (isStandingOn(player, HUT_CIRCLE) || isStandingOn(player, WizardBasement.CIRCLE)) {
+            if (player.getPersistentData().getBoolean(ON_RED_CIRCLE) || player.isSpectator()) return;
+            player.getPersistentData().putBoolean(ON_RED_CIRCLE, true);
+            boolean fromHut = player.blockPosition().equals(HUT_CIRCLE);
+            if (fromHut ? WizardBasement.prepareLanding(player.serverLevel())
+                    : HenchmanService.hasMovedAside(player) && prepareHutLanding(player.serverLevel())) {
+                beginWarp(player, fromHut ? TO_BASEMENT : TO_HUT, now);
+            }
+        } else {
+            player.getPersistentData().remove(ON_RED_CIRCLE);
         }
     }
 
@@ -98,6 +115,15 @@ public final class WitchWarpCaveService {
         }
         ensureCircle(level, UPPER_CIRCLE_POS);
         ensureCircle(level, LOWER_CIRCLE_POS);
+        if (level.hasChunkAt(HUT_CIRCLE)) prepareHutLanding(level);
+        WizardBasement.restoreCircle(level);
+    }
+
+    private static boolean prepareHutLanding(ServerLevel level) {
+        if (level.getBlockState(HUT_CIRCLE).isAir() && level.getBlockState(HUT_CIRCLE.below()).is(Blocks.SPRUCE_PLANKS)) {
+            level.setBlockAndUpdate(HUT_CIRCLE, WizardBasement.redCircle());
+        }
+        return WizardBasement.safeCircle(level, HUT_CIRCLE);
     }
 
     public static void syncSealForPlayer(ServerPlayer player) {
@@ -153,7 +179,13 @@ public final class WitchWarpCaveService {
         player.hurtMarked = true;
 
         if (elapsed >= 0L && elapsed <= 8L) {
-            spawnSweepStep(player.serverLevel(), route == ROUTE_DOWN ? UPPER_CIRCLE_POS : LOWER_CIRCLE_POS,
+            BlockPos origin = switch (route) {
+                case ROUTE_DOWN -> UPPER_CIRCLE_POS;
+                case TO_BASEMENT -> HUT_CIRCLE;
+                case TO_HUT -> WizardBasement.CIRCLE;
+                default -> LOWER_CIRCLE_POS;
+            };
+            spawnSweepStep(player.serverLevel(), origin,
                     (int) elapsed);
         }
         if (elapsed == FADE_OUT_AT) {
@@ -170,13 +202,19 @@ public final class WitchWarpCaveService {
     }
 
     private static void performWarp(ServerPlayer player, byte route) {
-        BlockPos destination = route == ROUTE_DOWN
-                ? new BlockPos(51, 48, -224)
-                : new BlockPos(52, 85, -220);
-        Direction facing = route == ROUTE_DOWN ? Direction.NORTH : Direction.SOUTH;
-        player.teleportTo(player.serverLevel(),
-                destination.getX() + 0.5D, destination.getY(), destination.getZ() + 0.5D,
-                facing.toYRot(), 0.0F);
+        BlockPos destination = switch (route) {
+            case TO_BASEMENT -> WizardBasement.CIRCLE;
+            case TO_HUT -> HUT_CIRCLE;
+            case ROUTE_DOWN -> LOWER_CIRCLE_POS.north();
+            default -> UPPER_CIRCLE_POS.south();
+        };
+        boolean red = route == TO_HUT || route == TO_BASEMENT;
+        if (!red || WizardBasement.safeCircle(player.serverLevel(), destination)
+                && (route != TO_HUT || HenchmanService.hasMovedAside(player))) {
+            float facing = red ? player.getYRot() : (route == ROUTE_DOWN ? Direction.NORTH : Direction.SOUTH).toYRot();
+            player.teleportTo(player.serverLevel(), destination.getX() + 0.5, destination.getY(),
+                    destination.getZ() + 0.5, facing, red ? player.getXRot() : 0);
+        }
         restoreVisibility(player);
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;

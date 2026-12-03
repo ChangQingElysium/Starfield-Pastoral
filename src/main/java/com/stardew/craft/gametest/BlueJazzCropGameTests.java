@@ -26,6 +26,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_blue_jazz")
 @PrefixGameTestTemplate(false)
 public final class BlueJazzCropGameTests {
+    private static final int[] HARVEST_COLORS = {3, 4, 1, 0, 5, 2};
+
     private BlueJazzCropGameTests() {}
 
     @GameTest(templateNamespace = "stardewcraft_blue_jazz", template = "ring_utilities")
@@ -80,7 +82,7 @@ public final class BlueJazzCropGameTests {
                 var harvest = crop.tryHarvestByJunimo(level, pos, mature, 0, stack -> {});
                 helper.assertTrue(harvest.is(ModItems.BLUE_JAZZ.get()) && harvest.getCount() == 1, "Wrong harvest color=" + i + " stack=" + harvest + " state=" + level.getBlockState(pos));
                 var data = harvest.get(DataComponents.CUSTOM_DATA);
-                helper.assertTrue(data != null && data.copyTag().getInt("FlowerColor") == i, "Harvest color changed");
+                helper.assertTrue(data != null && data.copyTag().getInt("FlowerColor") == HARVEST_COLORS[i], "Harvest color changed");
                 helper.assertTrue(level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir(),
                         "Harvest left a carrier");
             }

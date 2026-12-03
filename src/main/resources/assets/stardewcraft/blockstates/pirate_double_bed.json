@@ -1,0 +1,58 @@
+{
+  "variants": {
+    "part=main,facing=north,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed"
+    },
+    "part=main,facing=east,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed",
+      "y": 90
+    },
+    "part=main,facing=south,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed",
+      "y": 180
+    },
+    "part=main,facing=west,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed",
+      "y": 270
+    },
+    "part=main,facing=north,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_tinted"
+    },
+    "part=main,facing=east,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_tinted",
+      "y": 90
+    },
+    "part=main,facing=south,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_tinted",
+      "y": 180
+    },
+    "part=main,facing=west,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_tinted",
+      "y": 270
+    },
+    "part=extension,facing=north,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=east,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=south,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=west,dyed=false": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=north,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=east,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=south,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    },
+    "part=extension,facing=west,dyed=true": {
+      "model": "stardewcraft:decor/common/pirate_double_bed_extension"
+    }
+  }
+}

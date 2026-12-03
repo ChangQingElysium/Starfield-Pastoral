@@ -34,11 +34,15 @@ public final class StardewHudLayout {
         Config.HudElementSettings settings = settings(element);
         int configuredPercent = Mth.clamp(settings.scalePercent().get(), MIN_SCALE_PERCENT, MAX_SCALE_PERCENT);
         float scale = configuredPercent / 100.0F * visualScaleFactor(element);
+        boolean fitted = false;
         if (element == Config.HudElement.PLAYER_BARS
                 || com.stardew.craft.client.font.StardewFonts.readingScale() != 1.0F) {
-            scale = com.stardew.craft.client.gui.common.ReadingTextLayout.fitHudScale(
+            float fit = com.stardew.craft.client.gui.common.ReadingTextLayout.fitHudScale(
                     scale, baseWidth, baseHeight, screenWidth, screenHeight);
+            fitted = fit < scale;
+            scale = fit;
         }
+        scale = pixelSnapped(element, scale, fitted);
         return calculateAtScale(
                 screenWidth,
                 screenHeight,
@@ -64,6 +68,38 @@ public final class StardewHudLayout {
                 : minecraft.getWindow().getGuiScale();
         return 4.0F / (float) Math.max(1.0D, guiScale)
                 * com.stardew.craft.client.font.StardewFonts.readingScale();
+    }
+
+    /**
+     * Base layout units per source-art pixel for HUD elements drawn from SDV sprites. The main box is authored
+     * in art pixels; notifications keep their historical 1.6 units per HUDMessage pixel; the remaining
+     * sprite HUDs are authored in art pixels at Minecraft's own HUD density. Elements not listed are untouched.
+     */
+    public static float artUnits(Config.HudElement element) {
+        return switch (element) {
+            case MAIN, SKILL_XP, SKILL_LEVEL_UP, INTERACTION_HINT, MINING_FLOOR, FESTIVAL_CURRENCY -> 1.0F;
+            case NOTIFICATIONS -> 1.6F;
+            default -> 0.0F;
+        };
+    }
+
+    /**
+     * Rounds a HUD scale so that one art pixel covers a whole number of framebuffer pixels: the nearest integer
+     * zoom to the user's percentage, or the largest one that still fits when the layout had to shrink to fit.
+     */
+    public static float pixelSnapped(Config.HudElement element, float scale, boolean mustFit) {
+        float units = artUnits(element);
+        if (units <= 0 || scale <= 0) return scale;
+        Minecraft minecraft = Minecraft.getInstance();
+        double guiScale = minecraft == null || minecraft.getWindow() == null
+                ? 1.0D : Math.max(1.0D, minecraft.getWindow().getGuiScale());
+        return (float) (integerZoom(scale * units * guiScale, mustFit) / (units * guiScale));
+    }
+
+    /** Whole framebuffer pixels per art pixel; never below one. */
+    static int integerZoom(double physicalPerArtPixel, boolean mustFit) {
+        double zoom = mustFit ? Math.floor(physicalPerArtPixel + 1.0E-4) : Math.round(physicalPerArtPixel);
+        return (int) Math.max(1, zoom);
     }
 
     static Placement calculate(int screenWidth, int screenHeight, int scalePercent,

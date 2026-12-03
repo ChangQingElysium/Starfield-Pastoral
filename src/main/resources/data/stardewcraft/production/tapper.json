@@ -33,6 +33,14 @@
       "min_count": 3,
       "max_count": 8
     },
+    "green_rain_tree_12": {
+      "duration": {
+        "mornings": 2
+      },
+      "output": "stardewcraft:fiddlehead_fern",
+      "min_count": 1,
+      "max_count": 1
+    },
     "mystic_tree": {
       "duration": {
         "mornings": 7

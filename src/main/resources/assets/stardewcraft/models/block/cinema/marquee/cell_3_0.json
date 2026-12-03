@@ -1,0 +1,381 @@
+{
+  "render_type": "minecraft:cutout",
+  "texture_size": [
+    512,
+    512
+  ],
+  "textures": {
+    "0": "stardewcraft:block/cinema/marquee/marquee",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel",
+    "lamp_1": "stardewcraft:block/cinema/marquee/lamp_1",
+    "lamp_0": "stardewcraft:block/cinema/marquee/lamp_0"
+  },
+  "elements": [
+    {
+      "name": "Lower return 3",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        19,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            1.21875,
+            10.0,
+            1.28125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.03125,
+            1.21875,
+            10.53125,
+            1.28125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.5625,
+            1.21875,
+            11.0625,
+            1.5625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lower channel 3",
+      "from": [
+        4,
+        2,
+        3
+      ],
+      "to": [
+        20,
+        8,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.71875,
+            1.59375,
+            4.21875,
+            1.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.25,
+            1.59375,
+            4.75,
+            1.65625
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.78125,
+            1.59375,
+            5.28125,
+            1.65625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Socket 0-4",
+      "from": [
+        -2,
+        3,
+        2
+      ],
+      "to": [
+        2,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.03125,
+            5.65625,
+            13.15625,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.1875,
+            5.65625,
+            13.21875,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.25,
+            5.65625,
+            13.28125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            13.3125,
+            5.65625,
+            13.4375,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            13.46875,
+            5.65625,
+            13.59375,
+            5.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 0-4",
+      "from": [
+        -1,
+        4,
+        0
+      ],
+      "to": [
+        2,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_1",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_1",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_1",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_1",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_1",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "Socket 0-5",
+      "from": [
+        7,
+        3,
+        2
+      ],
+      "to": [
+        11,
+        7,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.1875,
+            5.65625,
+            14.3125,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            14.34375,
+            5.65625,
+            14.375,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            14.40625,
+            5.65625,
+            14.4375,
+            5.78125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.46875,
+            5.65625,
+            14.59375,
+            5.6875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            14.625,
+            5.65625,
+            14.75,
+            5.6875
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Lamp 0-5",
+      "from": [
+        8,
+        4,
+        0
+      ],
+      "to": [
+        11,
+        7,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            3,
+            3
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            4,
+            0,
+            6,
+            3
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            0,
+            4,
+            2,
+            7
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            7,
+            6
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            8,
+            4,
+            11,
+            6
+          ],
+          "texture": "#lamp_0",
+          "neoforge_data": {
+            "block_light": 9,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    }
+  ]
+}

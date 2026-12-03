@@ -8,7 +8,7 @@
   ],
   "textures": {
     "1": "stardewcraft:block/decor/common/iron_stool_tint",
-    "particle": "stardewcraft:block/decor/common/iron_stool_tint"
+    "particle": "stardewcraft:block/decor/common/iron_stool_particle"
   },
   "elements": [
     {

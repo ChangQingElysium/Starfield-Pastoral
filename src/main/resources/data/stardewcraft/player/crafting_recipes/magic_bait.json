@@ -1,0 +1,15 @@
+{
+  "output": "stardewcraft:magic_bait",
+  "output_count": 5,
+  "ingredients": [
+    {
+      "item": "stardewcraft:radioactive_ore",
+      "count": 1
+    },
+    {
+      "item": "stardewcraft:bug_meat",
+      "count": 3
+    }
+  ],
+  "legacy_unlock_condition": "null"
+}

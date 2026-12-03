@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/decor/sign_of_the_vessel"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/decor/sign_of_the_vessel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/decor/sign_of_the_vessel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/decor/sign_of_the_vessel",
+      "y": 270
+    }
+  }
+}

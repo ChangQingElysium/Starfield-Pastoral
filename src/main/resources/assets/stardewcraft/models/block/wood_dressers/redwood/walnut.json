@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/redwood_dresser",
+  "textures": {
+    "4": "stardewcraft:block/wood_dressers/redwood/walnut",
+    "particle": "stardewcraft:block/wood_dressers/redwood/walnut_particle"
+  }
+}

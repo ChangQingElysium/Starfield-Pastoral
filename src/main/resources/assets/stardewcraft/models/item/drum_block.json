@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/utility/drum_block"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/utility/drum_block"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/utility/drum_block_particle",
+    "0": "stardewcraft:block/utility/drum_block"
+  }
+}

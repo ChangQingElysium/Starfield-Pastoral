@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "stardewcraft:volcano"
+    "stardewcraft:volcano",
+    "stardewcraft:volcano_supply_well"
   ]
 }

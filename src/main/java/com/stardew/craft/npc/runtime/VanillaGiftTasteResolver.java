@@ -290,7 +290,7 @@ public final class VanillaGiftTasteResolver {
         };
     }
 
-    private static String categoryContextTag(int category) {
+    public static String categoryContextTag(int category) {
         return switch (category) {
             case -2 -> "category_gem";
             case -4 -> "category_fish";
@@ -577,13 +577,21 @@ public final class VanillaGiftTasteResolver {
             Map.entry("autumn_s_bounty", "235"),
             Map.entry("book_queen_of_sauce", "Book_QueenOfSauce"),
             Map.entry("book_wild_seeds", "Book_WildSeeds"),
+            Map.entry("book_price_catalogue", "Book_PriceCatalogue"),
             Map.entry("book_animal_catalogue", "Book_AnimalCatalogue"),
             Map.entry("book_speed2", "Book_Speed2"),
             Map.entry("wine", "348"),
             Map.entry("juice", "350"),
             Map.entry("tea_set", "341"),
+            Map.entry("strange_doll_green", "126"),
+            Map.entry("warp_totem_mountain", "689"),
+            Map.entry("strange_doll_yellow", "127"),
             Map.entry("pina_colada", "873"),
             Map.entry("large_goat_milk", "438"),
+            Map.entry("egg_white", "176"),
+            Map.entry("large_egg_white", "174"),
+            Map.entry("egg_brown", "180"),
+            Map.entry("large_egg_brown", "182"),
             Map.entry("rabbits_foot", "446"),
             Map.entry("tea_leaves", "815"),
             Map.entry("wood_normal", "388"),

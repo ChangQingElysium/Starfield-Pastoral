@@ -1,0 +1,157 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "左领口",
+      "from": [
+        7.69595949,
+        4.52,
+        -6.59033201
+      ],
+      "to": [
+        8.69595949,
+        5.46,
+        6.59033201
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.59375,
+            10.75,
+            3.625,
+            10.78125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            3.65625,
+            10.75,
+            4.0625,
+            10.78125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.09375,
+            10.75,
+            4.125,
+            10.78125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.15625,
+            10.75,
+            4.5625,
+            10.78125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.59375,
+            10.75,
+            4.625,
+            11.15625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.65625,
+            10.75,
+            4.6875,
+            11.15625
+          ]
+        }
+      }
+    },
+    {
+      "name": "领口折角-1_1",
+      "from": [
+        8.19595949,
+        4.56,
+        6.29033201
+      ],
+      "to": [
+        9.15595949,
+        5.42,
+        7.73033201
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.09375,
+            10.75,
+            5.125,
+            10.78125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.15625,
+            10.75,
+            5.1875,
+            10.78125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.21875,
+            10.75,
+            5.25,
+            10.78125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.28125,
+            10.75,
+            5.3125,
+            10.78125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            5.34375,
+            10.75,
+            5.375,
+            10.78125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            5.40625,
+            10.75,
+            5.4375,
+            10.78125
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "y",
+        "angle": 45,
+        "origin": [
+          8.67595949,
+          4.99,
+          7.01033201
+        ]
+      }
+    }
+  ]
+}

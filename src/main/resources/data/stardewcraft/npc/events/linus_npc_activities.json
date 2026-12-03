@@ -1,0 +1,16 @@
+{
+  "event_id": "linus:npc_activities",
+  "activities": {
+    "sleep": {
+      "actors": ["linus"],
+      "aliases": ["linus_sleep"],
+      "asset": "linus",
+      "bind_asset_name": false,
+      "clip_prefix": "animation.linus.sleep",
+      "support": "bed",
+      "transition": "clips",
+      "enter_ticks": 82,
+      "exit_ticks": 82
+    }
+  }
+}

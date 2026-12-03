@@ -1,50 +1,116 @@
 {
+  "marriage_Mon": {
+    "830": "beach @elliott_beach_walk 2 dialogue:stardewcraft.npc.schedule.elliott.marriage_mon.000",
+    "1700": "farmhouse 0 0 0"
+  },
+  "marriage_DesertFestival_1": {
+    "830": "desert @desert_festival_visit_elliott_married 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.elliott.desertfestival_elliott_marriage",
+    "2430": "farmhouse 0 0 0"
+  },
   "npc_id": "elliott",
   "override_vanilla": true,
+  "_context": "any_player",
   "_format": "time -> \"location @namedPointId facing [behavior]\" | {_goto: key} | {_condition: expr}",
 
+  "DesertFestival_1": {
+    "600": "elliotthouse @elliott_house_write 0",
+    "610": "elliotthouse @elliott_house_write 0",
+    "900": "desert @desert_festival_visit_elliott 2 dialogue:stardewcraft.npc.schedule.elliott.desertfestival_elliott",
+    "2510": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
+  },
+
+  "summer_9": {
+    "600": "elliotthouse @elliott_house_write 0",
+    "900": "elliotthouse @elliott_house_write 0",
+    "1030": "hospital @jodi_clinic_wait 0 dialogue:stardewcraft.npc.schedule.elliott.summer_9.000",
+    "1330": "hospital @caroline_schedule_14 1 dialogue:stardewcraft.npc.schedule.elliott.summer_9.001",
+    "1600": "elliotthouse @elliott_house_table 2",
+    "2100": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
+  },
+  "winter_17": {
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
+    "1130": "archaeologyhouse @elliott_museum_read 2 elliott_read",
+    "1650": "beach @night_market_day3_elliott 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_17.elliott",
+    "2500": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
+  },
+
   "GreenRain": {
-    "800": "elliotthouse @elliott_house_write 0"
+    "0": "saloon @elliott_saloon_green_rain 3"
   },
 
   "rain": {
-    "800":  "elliotthouse @elliott_house_write 0",
-    "1200": "elliotthouse @elliott_house_piano 0",
-    "1500": "elliotthouse @elliott_house_read 2",
-    "2400": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
+    "1330": "elliotthouse @elliott_house_write 0",
+    "1800": "elliotthouse @elliott_house_table 2",
+    "2000": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   },
 
   "spring": {
-    "800":  "elliotthouse @elliott_house_write 0",
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
     "1200": "beach @elliott_beach_walk 2",
-    "1500": "town @elliott_town_walk 0",
-    "1800": "elliotthouse @elliott_house_piano 0",
-    "2400": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "1330": "elliotthouse @elliott_house_write 0",
+    "1500": "town @elliott_town_walk 1",
+    "1800": "elliotthouse @elliott_house_table 2",
+    "2000": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   },
 
   "summer": {
-    "800":  "elliotthouse @elliott_house_write 0",
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
     "1130": "forest @elliott_forest_walk 2",
-    "1800": "elliotthouse @elliott_house_read 2",
-    "2400": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "1800": "elliotthouse @elliott_house_table 2",
+    "2200": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   },
 
   "fall": {
-    "800":  "elliotthouse @elliott_house_write 0",
-    "1130": "archaeologyhouse @elliott_museum_read 0",
-    "1730": "elliotthouse @elliott_house_piano 0",
-    "2400": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
+    "1130": "archaeologyhouse @elliott_museum_read 2 elliott_read",
+    "1730": "elliotthouse @elliott_house_table 2",
+    "2100": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   },
 
   "winter": {
     "_goto": "fall"
   },
 
+  "SquidFest": {
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "beach @elliott_pier_walk 3 square_1_5_3",
+    "1700": "saloon @elliott_saloon_seat 2 elliott_drink",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
+  },
+
+  "friday_6": {
+    "_goto": "thursday"
+  },
+
   "friday": {
-    "800":  "elliotthouse @elliott_house_write 0",
-    "1100": "beach @elliott_beach_walk 2",
-    "1700": "saloon @elliott_saloon_seat 0",
-    "2340": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "_condition": "NOT friendship Leah 6",
+    "_fallback": "spring",
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1100": "beach @elliott_pier_walk 3 square_1_5_3",
+    "1700": "saloon @elliott_saloon_seat 2 elliott_drink",
+    "2340": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   },
 
   "sunday": {
@@ -52,9 +118,13 @@
   },
 
   "thursday": {
-    "800":  "elliotthouse @elliott_house_write 0",
-    "1130": "seedshop @elliott_seedshop_visit 1",
-    "1730": "elliotthouse @elliott_house_read 2",
-    "2400": "elliotthouse @elliott_house_sleep 2 elliott_sleep"
+    "600": "elliotthouse @elliott_house_write 0",
+    "800": "elliotthouse @elliott_house_write 0",
+    "1000": "elliotthouse @elliott_house_window 0",
+    "1100": "elliotthouse @elliott_house_write 0",
+    "1130": "seedshop @elliott_seedshop_visit 0",
+    "1730": "elliotthouse @elliott_house_table 2",
+    "2100": "elliotthouse @elliott_house_write 0",
+    "2400": "elliotthouse @elliott_house_sleep 1 elliott_sleep"
   }
 }

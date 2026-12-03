@@ -4,10 +4,26 @@
   "owner_dialogue": "stardewcraft.festival.desertfestival.dialogue.vendor",
   "entries": [
     {
+      "item": "stardewcraft:exotic_palace",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 120
+    },
+    {
       "item": "stardewcraft:green_tea",
       "stock": 5,
       "trade_item": "stardewcraft:calico_egg",
       "trade_item_count": 10
+    },
+    {
+      "item": "stardewcraft:tea_sapling",
+      "stock": 10,
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 30
+    },
+    {
+      "item": "stardewcraft:classic_lamp",
+      "trade_item": "stardewcraft:calico_egg",
+      "trade_item_count": 40
     },
     {
       "item": "stardewcraft:dandelion",

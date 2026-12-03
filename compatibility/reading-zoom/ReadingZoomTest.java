@@ -123,9 +123,11 @@ class ReadingZoomTest {
                 var metrics = resource("assets/stardewcraft/stardew_font_metrics/small/" + fontLocale + ".json");
                 int lineHeight = (int) Math.ceil(metrics.get("line_height").getAsDouble() * metrics.get("scale").getAsDouble());
                 // Upper bound by measuring each character independently, including left bearing.
-                int lines = wrappedLines(metrics, lang.get("stardewcraft.settings.reading.description").getAsString(), 412);
-                int previewTop = 26 + lineHeight + lines * (lineHeight + 2);
-                assertTrue(242 - 62 - 8 - previewTop >= 24, locale + " settings must retain a usable preview viewport");
+                // ReadingTextSettingsScreen: 220x195 GameMenu frame, 12-unit insets, description at y+46,
+                // an 18-unit OptionsPlusMinus/OptionsButton row and the preview box down to y+183.
+                int lines = wrappedLines(metrics, lang.get("stardewcraft.settings.reading.description").getAsString(), 220 - 24);
+                int previewTop = 46 + lines * lineHeight + 4 + 18 + 4;
+                assertTrue(195 - 12 - previewTop >= 24, locale + " settings must retain a usable preview viewport");
             }
         }
     }

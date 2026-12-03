@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "stardewcraft:large_wizard_bookcase",
+    "stardewcraft:wizard_bookcase",
+    "stardewcraft:short_wizard_bookcase",
+    "stardewcraft:small_wizard_bookcase",
+    "stardewcraft:wizard_dresser",
+    "stardewcraft:wizard_end_table",
+    "stardewcraft:wizard_table",
+    "stardewcraft:wizard_chair",
+    "stardewcraft:wizard_stool"
+  ]
+}

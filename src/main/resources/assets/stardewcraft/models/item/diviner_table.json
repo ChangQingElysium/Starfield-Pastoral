@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/decor/penny/diviner_table/held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/diviner_table/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/diviner_table"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/penny/diviner_table_particle"
+  }
+}

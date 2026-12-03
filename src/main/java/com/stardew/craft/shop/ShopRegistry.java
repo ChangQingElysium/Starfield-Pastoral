@@ -1,8 +1,6 @@
 package com.stardew.craft.shop;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.stardew.craft.util.StardewDeterministicRandom;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.api.v1.shop.StardewShopDefinition;
@@ -16,8 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,6 +31,11 @@ import java.util.stream.Collectors;
  * Season constants: 0=spring, 1=summer, 2=fall, 3=winter  (matches StardewTimeManager)
  */
 public final class ShopRegistry {
+
+    // Original SYNCED_CHOICE day fair_tokens 1 5, in its source roll order.
+    private static final List<String> FAIR_DAILY_PRIZES = List.of(
+            "stardewcraft:triple_shot_espresso", "stardewcraft:pepper_poppers",
+            "stardewcraft:glowstone_ring", "stardewcraft:hay", "stardewcraft:mixed_seeds");
 
     private record TravelingCartPortraitEntry(String npcId, String itemId) {}
 
@@ -81,15 +82,6 @@ public final class ShopRegistry {
     }
 
     private static final String TRAVELING_CART_RARECROW_ID = "stardewcraft:scarecrow_4";
-    private static final String TRAVELING_CART_VANILLA_OBJECTS_RESOURCE =
-            "data/stardewcraft/npc/vanilla/data/objects.json";
-    private static final Map<String, String> TRAVELING_CART_OBJECT_PATH_OVERRIDES = Map.ofEntries(
-            Map.entry("bomb", "bomb_item"),
-            Map.entry("grape_starter", "grape_seeds"),
-            Map.entry("hops_starter", "hops_seeds"),
-            Map.entry("l_milk", "large_milk"),
-            Map.entry("l_goat_milk", "large_goat_milk")
-    );
     private static final List<TravelingCartPortraitEntry> TRAVELING_CART_PORTRAITS = List.of(
         new TravelingCartPortraitEntry("abigail", "stardewcraft:abigail_portrait"),
         new TravelingCartPortraitEntry("emily", "stardewcraft:emily_portrait"),
@@ -146,7 +138,17 @@ public final class ShopRegistry {
         "stardewcraft:treasure_chest",
         "stardewcraft:artifact_trove"
     );
-    private static volatile List<String> travelingCartRandomObjectCandidates;
+    /** Festival data IDs and original shop IDs address the same stock ledger. */
+    public static String canonicalFestivalId(String shopId) {
+        if (shopId.indexOf(':') < 0) return shopId;
+        ResourceLocation id = ResourceLocation.tryParse(shopId);
+        var shop = id == null ? null : ShopDataLoader.getDefinition(id);
+        if (shop != null && (shop.legacyId().startsWith("Festival_") || shop.legacyId().startsWith("DesertFestival_"))) {
+            return shop.legacyId();
+        }
+        return shopId;
+    }
+
     public static ShopDefinition get(String shopId) {
         ResourceLocation modernId = ResourceLocation.tryParse(shopId);
         if (modernId != null) {
@@ -307,6 +309,21 @@ public final class ShopRegistry {
         return sourceItems;
     }
 
+    private static Map<String, String> winterStarOffers(long saveId, int day) {
+        // ShopBuilder shares one CreateDaySaveRandom stream across the three RandomItemId rows.
+        var roll = com.stardew.craft.util.StardewDeterministicRandom.createFromDoubles(day, saveId / 2L, 0, 0, 0);
+        var groups = List.of(
+                List.of("triple_shot_espresso", "powder_melon", "garlic", "fire_quartz"),
+                List.of("frozen_tear", "fried_mushroom", "duck_egg", "bread"),
+                List.of("cave_carrot", "perch", "clam", "winter_root"));
+        Map<String, String> selected = new LinkedHashMap<>();
+        for (int i = 0; i < groups.size(); i++) {
+            var group = groups.get(i);
+            selected.put("random:winter_star_" + (i + 1), "stardewcraft:" + group.get(roll.nextInt(group.size())));
+        }
+        return selected;
+    }
+
     private static List<ShopItemEntry> buildRuntimeInventory(
             String shopId,
             net.minecraft.server.level.ServerPlayer player,
@@ -319,10 +336,50 @@ public final class ShopRegistry {
             com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
 
         List<ShopItemEntry> result = new ArrayList<>();
+        boolean stocklist = "SeedShop".equals(shopId) && PierreStocklist.returned(player);
+        String fairPrize = null;
+        if (com.stardew.craft.festival.FairFestivalService.STAR_TOKEN_SHOP_ID.equals(shopId)) {
+            var roll = com.stardew.craft.util.StardewDeterministicRandom.createFromDoubles(
+                    com.stardew.craft.util.StardewDeterministicRandom.hashString("fair_tokens"),
+                    player.server.overworld().getSeed(), time.getAbsoluteDay(), 0, 0);
+            fairPrize = FAIR_DAILY_PRIZES.get(roll.nextInt(FAIR_DAILY_PRIZES.size()));
+        }
+        var winterOffers = "Festival_FeastOfTheWinterStar_Pierre".equals(shopId)
+                ? winterStarOffers(player.server.overworld().getSeed(), time.getAbsoluteDay()) : Map.<String,String>of();
         for (ShopItemEntry e : sourceItems) {
+            if (!winterOffers.isEmpty() && "wallpaper:MoreWalls:19".equals(e.itemId())
+                    && data.isDecorationUnlocked(com.stardew.craft.deco.DecorationType.WALLPAPER, "MoreWalls:19")) {
+                continue;
+            }
+            String offer = winterOffers.get(e.itemId());
+            if (offer != null) {
+                e = new ShopItemEntry(offer, e.displayName(), e.description(), e.price(), e.stock(),
+                        e.tradeItemId(), e.tradeItemCount(), e.seasons(), e.minYear(), e.minMineLevel(),
+                        e.mailFlag(), e.dayOfWeek(), e.dayOfMonthParity(), e.purchaseStack(), e.availableWhen());
+            }
+            if ("DesertTrade".equals(shopId) && "stardewcraft:void_ghost_pendant".equals(e.itemId())
+                    && (!com.stardew.craft.npc.runtime.NpcMarriage.canInviteRoommate(player)
+                    || player.getInventory().countItem(com.stardew.craft.item.ModItems.VOID_GHOST_PENDANT.get()) > 0)) continue;
+            if (fairPrize != null && FAIR_DAILY_PRIZES.contains(e.itemId()) && !fairPrize.equals(e.itemId())) {
+                continue;
+            }
+            if (com.stardew.craft.gingerisland.QiGemShop.SHOP_ID.equals(shopId)
+                    && !com.stardew.craft.gingerisland.QiGemShop.offers(player, e.itemId())) continue;
             if (!ShopEntryAvailabilityService
-                    .evaluate(player, shopId, e)
+                    .evaluate(player, shopId, e, stocklist)
                     .satisfied()) {
+                continue;
+            }
+            if (com.stardew.craft.gingerisland.VolcanoMerchantEntity.isShop(shopId)
+                    && (e.itemId().equals("stardewcraft:roots_platter") || e.itemId().equals("stardewcraft:super_meal"))
+                    && !com.stardew.craft.gingerisland.VolcanoMerchantEntity.offersFood(player,e.itemId())) continue;
+            if ("OasisShop".equals(shopId) && "random:oasis_shirt".equals(e.itemId())) {
+                String shirt = SandyService.dailyShirt(player.server.overworld().getSeed(), time.getAbsoluteDay());
+                result.add(new ShopItemEntry(shirt, "", "", e.price(), e.stock(), null, 0, Set.of(), 1, 0, null, -1, 0, 1));
+                continue;
+            }
+            if ("Saloon".equals(shopId) && "random:saloon_dish".equals(e.itemId())) {
+                SaloonService.addDailyDish(result, player, includeSoldOut);
                 continue;
             }
             if ("DesertFestival_EggShop".equals(shopId)
@@ -336,9 +393,11 @@ public final class ShopRegistry {
                     player, shopId, e.itemId(), e.stock());
             if (!includeSoldOut && remaining == 0) continue;
 
-            result.add(remaining == e.stock() ? e : new ShopItemEntry(
+            boolean outOfSeason = stocklist && !e.seasons().isEmpty() && !e.seasons().contains(time.getCurrentSeason());
+            int price = outOfSeason ? (int) (1.5F * e.price()) : e.price();
+            result.add(remaining == e.stock() && price == e.price() ? e : new ShopItemEntry(
                 e.itemId(), e.displayName(), e.description(),
-                e.price(), remaining, e.tradeItemId(), e.tradeItemCount(),
+                price, remaining, e.tradeItemId(), e.tradeItemCount(),
                 e.seasons(), e.minYear(), e.minMineLevel(), e.mailFlag(),
                 e.dayOfWeek(), e.dayOfMonthParity(), e.purchaseStack(),
                 e.availableWhen()
@@ -363,24 +422,19 @@ public final class ShopRegistry {
             appendBooksellerTradeStock(
                     result, player, time, includeSoldOut);
         }
-        if ("Festival_FeastOfTheWinterStar_Pierre".equals(shopId)) {
-            appendWinterStarRandomStock(
-                    result, player, time, includeSoldOut);
-        }
-
-        if (("Festival_FestivalOfIce_TravelingMerchant".equals(shopId)
-                || "Festival_FeastOfTheWinterStar_Pierre".equals(shopId))
+        if ("Festival_FestivalOfIce_TravelingMerchant".equals(shopId)
                 && !data.isDecorationUnlocked(com.stardew.craft.deco.DecorationType.WALLPAPER, "MoreWalls:19")) {
             String wpItemId = "wallpaper:MoreWalls:19";
             int wpRemaining = ShopStockTracker.getRemaining(playerId, shopId, wpItemId, 1);
             if (includeSoldOut || wpRemaining > 0) {
                 ShopItemEntry wallpaperEntry = new ShopItemEntry(wpItemId, "", "", 500, wpRemaining,
                     null, 0, Set.of(), 1, 0, null, -1, 0, 1);
-                int insertAt = "Festival_FeastOfTheWinterStar_Pierre".equals(shopId)
-                    ? result.size()
-                    : Math.min(2, result.size());
-                result.add(insertAt, wallpaperEntry);
+                result.add(Math.min(2, result.size()), wallpaperEntry);
             }
+        }
+
+        if ("CarpenterShop".equals(shopId)) {
+            RobinFurnitureStock.addOffers(player, result);
         }
 
         // SDV parity: Joja 每日 RANDOM 壁纸/地板 — (WP) 0..111 / (FL) 0..39 @ 250g
@@ -392,6 +446,9 @@ public final class ShopRegistry {
         // SDV: RandomWallpaper / RandomFlooring set IgnoreShopPriceModifiers, so no member markup applies.
         java.util.Set<String> noMarkupItemIds = new java.util.HashSet<>();
         if ("JojaMart".equals(shopId)) {
+            // Data/Shops: Joja Cola ignores the non-member price modifier.
+            noMarkupItemIds.add("stardewcraft:joja_cola");
+            noMarkupItemIds.add("stardewcraft:joja_catalogue");
             int dayKey = time.getAbsoluteDay();
             java.util.Random rng = new java.util.Random(dayKey * 2654435761L ^ 0xC0FFEEL);
             int wpId = rng.nextInt(112);
@@ -439,21 +496,7 @@ public final class ShopRegistry {
     private static boolean isJojaRouteComplete(net.minecraft.server.level.ServerPlayer player) {
         com.stardew.craft.player.PlayerStardewData data =
                 com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        String[][] areas = {
-                {"jojaVault", "ccVault"},
-                {"jojaPantry", "ccPantry"},
-                {"jojaBoilerRoom", "ccBoilerRoom"},
-                {"jojaCraftsRoom", "ccCraftsRoom"},
-                {"jojaFishTank", "ccFishTank"}};
-        boolean foundJoja = false;
-        for (String[] area : areas) {
-            if (data.hasMailFlag(area[0])) {
-                foundJoja = true;
-            } else if (!data.hasMailFlag(area[1])) {
-                return false;
-            }
-        }
-        return foundJoja || data.hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.JOJA_MEMBER);
+        return com.stardew.craft.communitycenter.state.CCStoryFlags.finishedJojaRoute(data);
     }
 
     private static ShopItemEntry withRemainingStock(
@@ -487,29 +530,14 @@ public final class ShopRegistry {
     static boolean meetsNightMarketMuseumCondition(
             net.minecraft.server.level.ServerPlayer player,
             String itemId) {
-        if (!"stardewcraft:scarecrow_7".equals(itemId)
-                && !"stardewcraft:scarecrow_8".equals(itemId)) {
-            return true;
-        }
-
-        Set<String> donated = com.stardew.craft.museum.MuseumDonationData
-                .get(player.serverLevel())
-                .getDonatedItems(player.getUUID());
-        int artifactCount = 0;
-        int mineralCount = 0;
-        for (String donatedItemId : donated) {
-            Item item = com.stardew.craft.museum.MuseumRewardRegistry.resolveItem(donatedItemId);
-            if (item == null) continue;
-            String typeKey = StardewItemDataApi.getTypeKey(new ItemStack(item));
-            if ("stardewcraft.type.artifact".equals(typeKey)) {
-                artifactCount++;
-            } else if ("stardewcraft.type.mineral".equals(typeKey)) {
-                mineralCount++;
-            }
-        }
-        return "stardewcraft:scarecrow_7".equals(itemId)
-                ? artifactCount >= 20
-                : artifactCount + mineralCount >= 40;
+        var donated = com.stardew.craft.museum.MuseumDonationData.get(player.serverLevel()).getDonatedItems(player.getUUID());
+        var counts = com.stardew.craft.museum.MuseumRewardRegistry.countDonations(donated);
+        return switch (itemId) {
+            case "stardewcraft:crystal_chair" -> counts.minerals() >= 40;
+            case "stardewcraft:scarecrow_7" -> counts.artifacts() >= 20;
+            case "stardewcraft:scarecrow_8" -> counts.artifacts() + counts.minerals() >= 40;
+            default -> true;
+        };
     }
 
     private static void appendDesertFestivalEggShopRandomFood(
@@ -545,18 +573,17 @@ public final class ShopRegistry {
         int year = time.getCurrentYear();
         java.util.UUID playerId = player.getUUID();
         java.util.Set<String> avoidRepeat = new java.util.LinkedHashSet<>();
-        java.util.Random shopRandom = createTravelingCartShopRandom(player, absoluteDay);
-
-        List<String> randomObjects = new ArrayList<>(collectTravelingCartRandomObjectCandidates());
-        java.util.Collections.shuffle(randomObjects, shopRandom);
-        for (int i = 0; i < Math.min(10, randomObjects.size()); i++) {
-            String itemId = randomObjects.get(i);
+        long saveId = player.server.overworld().getSeed();
+        var shopRandom = StardewDeterministicRandom.createFromDoubles(absoluteDay, saveId / 2L, 0, 0, 0);
+        var pool = TravelingCartStockPool.INSTANCE;
+        for (var row : pool.objects().draw(shopRandom).stream().limit(10).toList()) {
+            String itemId = row.item();
             addTravelingCartEntry(
                 result,
                 playerId,
                 avoidRepeat,
                 itemId,
-                getTravelingCartObjectPrice(shopRandom, itemId),
+                getTravelingCartObjectPrice(shopRandom, row.price()),
                 getTravelingCartRareMultiplierStock(shopRandom),
                 true,
                 includeSoldOut
@@ -565,22 +592,22 @@ public final class ShopRegistry {
 
         if (year == 1
                 && manager.getVisitsUntilY1Guarantee() == 0
+                && !avoidRepeat.contains("stardewcraft:red_cabbage_seeds")
                 && travelingCartItemExists("stardewcraft:red_cabbage_seeds")) {
             addTravelingCartEntry(
                 result,
                 playerId,
                 avoidRepeat,
                 "stardewcraft:red_cabbage_seeds",
-                getTravelingCartObjectPrice(shopRandom, "stardewcraft:red_cabbage_seeds"),
+                getTravelingCartObjectPrice(shopRandom, 50),
                 getTravelingCartRareMultiplierStock(shopRandom),
                 true,
                 includeSoldOut
             );
         }
 
-        List<String> randomFurniture = collectTravelingCartRandomFurnitureCandidates();
-        java.util.Collections.shuffle(randomFurniture, shopRandom);
-        for (String itemId : randomFurniture) {
+        for (var row : pool.furniture().draw(shopRandom)) {
+            String itemId = row.item();
             if (avoidRepeat.contains(itemId)) {
                 continue;
             }
@@ -592,7 +619,8 @@ public final class ShopRegistry {
                 getTravelingCartFurniturePrice(shopRandom),
                 1,
                 true,
-                includeSoldOut
+                includeSoldOut,
+                row.purchaseStack()
             );
             break;
         }
@@ -605,18 +633,18 @@ public final class ShopRegistry {
 
         if ((season == FALL || season == WINTER)
                 && travelingCartItemExists(TRAVELING_CART_RARECROW_ID)
-                && rollTravelingCartChance(absoluteDay, "cart_rarecrow", 0.4)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_rarecrow", 0.4)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, TRAVELING_CART_RARECROW_ID, 4000, 1, false, includeSoldOut);
         }
 
         if ((season == FALL || season == WINTER)
                 && travelingCartItemExists("stardewcraft:coffee_bean")
-                && rollTravelingCartChance(absoluteDay, "cart_coffee_bean", 0.25)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_coffee_bean", 0.25)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:coffee_bean", 2500, 1, false, includeSoldOut);
         }
 
         if (travelingCartItemExists("stardewcraft:red_fez")
-                && rollTravelingCartChance(absoluteDay, "cart_fez", 0.1)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_fez", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:red_fez", 8000, 1, false, includeSoldOut);
         }
 
@@ -625,17 +653,17 @@ public final class ShopRegistry {
                         player, com.stardew.craft.communitycenter.state.CCStoryFlags.CC_IS_COMPLETE);
         if (isCommunityCenterComplete
                 && travelingCartItemExists("stardewcraft:joja_catalogue")
-                && rollTravelingCartChance(absoluteDay, "cart_jojaCatalogue", 0.1)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_jojaCatalogue", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:joja_catalogue", 30000, 1, false, includeSoldOut);
         }
         // SDV: ANY IS_COMMUNITY_CENTER_COMPLETE / IS_JOJA_MART_COMPLETE
         if ((isCommunityCenterComplete || isJojaRouteComplete(player))
                 && travelingCartItemExists("stardewcraft:junimo_catalogue")
-                && rollTravelingCartChance(absoluteDay, "cart_junimoCatalogue", 0.1)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_junimoCatalogue", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:junimo_catalogue", 70000, 1, false, includeSoldOut);
         }
         if (travelingCartItemExists("stardewcraft:retro_catalogue")
-                && rollTravelingCartChance(absoluteDay, "cart_retroCatalogue", 0.1)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "cart_retroCatalogue", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:retro_catalogue", 110000, 1, false, includeSoldOut);
         }
 
@@ -656,12 +684,12 @@ public final class ShopRegistry {
 
         if (year >= 25
                 && travelingCartItemExists("stardewcraft:tea_set")
-                && rollTravelingCartChance(absoluteDay, "teaset", 0.05)) {
+                && rollTravelingCartChance(saveId, absoluteDay, "teaset", 0.05)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:tea_set", 1_000_000,
                     Integer.MAX_VALUE, false, includeSoldOut);
         }
 
-        if (rollTravelingCartChance(absoluteDay, "travelerSkillBook", 0.05)) {
+        if (rollTravelingCartChance(saveId, absoluteDay, "travelerSkillBook", 0.05)) {
             List<String> availableSkillBooks = new ArrayList<>();
             for (String itemId : TRAVELING_CART_SKILL_BOOKS) {
                 if (travelingCartItemExists(itemId)) {
@@ -682,6 +710,11 @@ public final class ShopRegistry {
         }
     }
 
+    static boolean isPersonalTravelingCartItem(String itemId) {
+        return "recipe:stardewcraft:wedding_ring".equals(itemId)
+                || TRAVELING_CART_PORTRAITS.stream().anyMatch(p -> p.itemId().equals(itemId));
+    }
+
     private static void addTravelingCartEntry(
             List<ShopItemEntry> result,
             java.util.UUID playerId,
@@ -691,6 +724,13 @@ public final class ShopRegistry {
             int stock,
             boolean shouldAvoidRepeat,
             boolean includeSoldOut) {
+        addTravelingCartEntry(result, playerId, avoidRepeat, itemId, price, stock, shouldAvoidRepeat, includeSoldOut, null);
+    }
+
+    private static void addTravelingCartEntry(
+            List<ShopItemEntry> result, java.util.UUID playerId, java.util.Set<String> avoidRepeat,
+            String itemId, int price, int stock, boolean shouldAvoidRepeat, boolean includeSoldOut,
+            Integer purchaseStack) {
         if (shouldAvoidRepeat && !avoidRepeat.add(itemId)) {
             return;
         }
@@ -714,7 +754,8 @@ public final class ShopRegistry {
                 null,
                 -1,
                 0,
-                1
+                purchaseStack != null ? purchaseStack : itemId.startsWith("recipe:") ? 1 : com.stardew.craft.item.UpholsteredSeatItem
+                        .unitsPerPurchase(BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId)))
         ));
     }
 
@@ -753,6 +794,7 @@ public final class ShopRegistry {
         }
         addBooksellerEntry(result, playerId, "stardewcraft:book_horse", 25000, 1, includeSoldOut);
         addBooksellerEntry(result, playerId, "stardewcraft:book_grass", 25000, 1, includeSoldOut);
+        addBooksellerEntry(result, playerId, "stardewcraft:book_price_catalogue", 3000, Integer.MAX_VALUE, includeSoldOut);
 
         // TODO: Replace this Year 3 fallback with GoldenWalnutsFound >= 100 once Ginger Island state exists.
         if (time.getCurrentYear() >= 3) {
@@ -806,7 +848,7 @@ public final class ShopRegistry {
             "stardewcraft:coal", 20,
             "stardewcraft:skill_book_3", 1);
         addBooksellerTradeEntry(result, playerId,
-            "stardewcraft:bat_wing", 30,
+            "stardewcraft:monster_musk", 1,
             "stardewcraft:skill_book_4", 1);
     }
 
@@ -934,36 +976,6 @@ public final class ShopRegistry {
         return new java.util.Random(seed);
     }
 
-    private static void appendWinterStarRandomStock(
-            List<ShopItemEntry> result,
-            net.minecraft.server.level.ServerPlayer player,
-            com.stardew.craft.time.StardewTimeManager time,
-            boolean includeSoldOut) {
-        long saveId = player.server.overworld() != null ? player.server.overworld().getSeed() : 0L;
-        com.stardew.craft.util.StardewDeterministicRandom random =
-            com.stardew.craft.util.StardewDeterministicRandom.create(time.getAbsoluteDay(), saveId / 2L, 0L);
-        List<List<String>> groups = List.of(
-            List.of("stardewcraft:triple_shot_espresso", "stardewcraft:powder_melon", "stardewcraft:garlic", "stardewcraft:fire_quartz"),
-            List.of("stardewcraft:frozen_tear", "stardewcraft:fried_mushroom", "stardewcraft:duck_egg", "stardewcraft:bread"),
-            List.of("stardewcraft:cave_carrot", "stardewcraft:perch", "stardewcraft:clam", "stardewcraft:winter_root")
-        );
-        int[] prices = {2500, 2500, 500};
-        List<ShopItemEntry> randomStock = new ArrayList<>(groups.size());
-        for (int i = 0; i < groups.size(); i++) {
-            String itemId = groups.get(i).get(random.nextInt(groups.get(i).size()));
-            if (!shopItemExists(itemId)) {
-                continue;
-            }
-            int remaining = ShopStockTracker.getRemaining(
-                player.getUUID(), "Festival_FeastOfTheWinterStar_Pierre", itemId, 1);
-            if (includeSoldOut || remaining > 0) {
-                randomStock.add(new ShopItemEntry(itemId, "", "", prices[i], remaining,
-                    null, 0, Set.of(), 1, 0, null, -1, 0, 1));
-            }
-        }
-        result.addAll(0, randomStock);
-    }
-
     private static boolean rollBooksellerChance(
             net.minecraft.server.level.ServerPlayer player,
             int absoluteDay,
@@ -982,171 +994,23 @@ public final class ShopRegistry {
         }
     }
 
-    private static java.util.Random createTravelingCartRandom(int absoluteDay, String salt) {
-        return new java.util.Random(absoluteDay * 2654435761L ^ salt.hashCode());
+    private static boolean rollTravelingCartChance(long saveId, int day, String salt, double chance) {
+        return StardewDeterministicRandom.createFromDoubles(
+                StardewDeterministicRandom.hashString(salt), saveId, day, 0, 0).nextDouble() < chance;
     }
 
-    private static java.util.Random createTravelingCartShopRandom(
-            net.minecraft.server.level.ServerPlayer player,
-            int absoluteDay) {
-        long worldSeed = player.server.overworld() != null ? player.server.overworld().getSeed() : 0L;
-        long seed = (worldSeed >>> 1) ^ (absoluteDay * 341873128712L) ^ 132897987541L;
-        return new java.util.Random(seed);
-    }
-
-    private static boolean rollTravelingCartChance(int absoluteDay, String salt, double chance) {
-        return createTravelingCartRandom(absoluteDay, salt).nextDouble() < chance;
-    }
-
-    private static int getTravelingCartRareMultiplierStock(java.util.Random shopRandom) {
+    private static int getTravelingCartRareMultiplierStock(StardewDeterministicRandom shopRandom) {
         return shopRandom.nextDouble() < 0.1 ? 5 : 1;
     }
 
-    private static int getTravelingCartObjectPrice(java.util.Random shopRandom, String itemId) {
+    private static int getTravelingCartObjectPrice(StardewDeterministicRandom shopRandom, int basePrice) {
         int flatPrice = (shopRandom.nextInt(10) + 1) * 100;
         int multiplier = 3 + shopRandom.nextInt(3);
-        int basePrice = Math.max(1, getTravelingCartBasePrice(itemId));
         return Math.max(flatPrice, basePrice * multiplier);
     }
 
-    private static int getTravelingCartFurniturePrice(java.util.Random shopRandom) {
+    private static int getTravelingCartFurniturePrice(StardewDeterministicRandom shopRandom) {
         return 250 * (shopRandom.nextInt(10) + 1);
-    }
-
-    private static List<String> collectTravelingCartRandomObjectCandidates() {
-        List<String> cached = travelingCartRandomObjectCandidates;
-        if (cached != null) {
-            return cached;
-        }
-
-        List<String> out = new ArrayList<>();
-        Set<String> seen = new LinkedHashSet<>();
-        try (java.io.InputStream stream = ShopRegistry.class.getClassLoader()
-                .getResourceAsStream(TRAVELING_CART_VANILLA_OBJECTS_RESOURCE)) {
-            if (stream == null) {
-                com.stardew.craft.StardewCraft.LOGGER.warn(
-                        "Traveler random object source {} was not found",
-                        TRAVELING_CART_VANILLA_OBJECTS_RESOURCE);
-                travelingCartRandomObjectCandidates = List.of();
-                return travelingCartRandomObjectCandidates;
-            }
-
-            JsonObject root = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
-                    .getAsJsonObject();
-            for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
-                if (!entry.getValue().isJsonObject()) {
-                    continue;
-                }
-                String itemId = resolveTravelingCartRandomObjectItemId(entry.getKey(), entry.getValue().getAsJsonObject());
-                if (itemId != null && seen.add(itemId)) {
-                    out.add(itemId);
-                }
-            }
-        } catch (Exception ex) {
-            com.stardew.craft.StardewCraft.LOGGER.warn(
-                    "Failed to load Traveler random object candidates from {}: {}",
-                    TRAVELING_CART_VANILLA_OBJECTS_RESOURCE,
-                    ex.getMessage());
-            travelingCartRandomObjectCandidates = List.of();
-            return travelingCartRandomObjectCandidates;
-        }
-
-        travelingCartRandomObjectCandidates = List.copyOf(out);
-        return travelingCartRandomObjectCandidates;
-    }
-
-    private static List<String> collectTravelingCartRandomFurnitureCandidates() {
-        List<String> out = new ArrayList<>();
-        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
-            ItemStack stack = new ItemStack(item);
-            if (!"stardewcraft.type.furniture".equals(StardewItemDataApi.getTypeKey(stack))) {
-                continue;
-            }
-            if (StardewItemDataApi.getSellPrice(stack) <= 0) {
-                continue;
-            }
-            net.minecraft.resources.ResourceLocation key =
-                    net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-            if (key != null) {
-                out.add(key.toString());
-            }
-        }
-        return out;
-    }
-
-    private static String resolveTravelingCartRandomObjectItemId(String sourceObjectId, JsonObject data) {
-        if (!sourceObjectId.chars().allMatch(Character::isDigit)) {
-            return null;
-        }
-
-        int numericId = Integer.parseInt(sourceObjectId);
-        if (numericId < 2 || numericId > 789) {
-            return null;
-        }
-        if (getJsonInt(data, "Price", 0) <= 0) {
-            return null;
-        }
-        if (getJsonBoolean(data, "ExcludeFromRandomSale", false)) {
-            return null;
-        }
-        if (getJsonInt(data, "Category", -999) == -999) {
-            return null;
-        }
-
-        String objectType = getJsonString(data, "Type");
-        if ("Quest".equals(objectType) || "Minerals".equals(objectType) || "Arch".equals(objectType)) {
-            return null;
-        }
-
-        String name = getJsonString(data, "Name");
-        if (name.isBlank()) {
-            return null;
-        }
-
-        String path = normalizeTravelingCartObjectName(name);
-        path = TRAVELING_CART_OBJECT_PATH_OVERRIDES.getOrDefault(path, path);
-        String itemId = "stardewcraft:" + path;
-        if (!travelingCartItemExists(itemId) || getTravelingCartBasePrice(itemId) <= 0) {
-            return null;
-        }
-        return itemId;
-    }
-
-    private static String normalizeTravelingCartObjectName(String name) {
-        String normalized = name.toLowerCase(Locale.ROOT)
-                .replace("'", "")
-                .replace(".", "")
-                .replace("&", "and");
-        normalized = normalized.replaceAll("[^a-z0-9]+", "_");
-        return normalized.replaceAll("^_+|_+$", "");
-    }
-
-    private static String getJsonString(JsonObject data, String member) {
-        JsonElement element = data.get(member);
-        return element == null || element.isJsonNull() ? "" : element.getAsString();
-    }
-
-    private static int getJsonInt(JsonObject data, String member, int fallback) {
-        JsonElement element = data.get(member);
-        return element == null || element.isJsonNull() ? fallback : element.getAsInt();
-    }
-
-    private static boolean getJsonBoolean(JsonObject data, String member, boolean fallback) {
-        JsonElement element = data.get(member);
-        return element == null || element.isJsonNull() ? fallback : element.getAsBoolean();
-    }
-
-    private static int getTravelingCartBasePrice(String itemId) {
-        net.minecraft.resources.ResourceLocation id = net.minecraft.resources.ResourceLocation.tryParse(itemId);
-        if (id == null) {
-            return 0;
-        }
-        java.util.Optional<net.minecraft.world.item.Item> item =
-                net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(id);
-        if (item.isEmpty()) {
-            return 0;
-        }
-        return Math.max(0, StardewItemDataApi.getSellPrice(new ItemStack(item.get())));
     }
 
     private static boolean travelingCartItemExists(String itemId) {
@@ -1155,7 +1019,7 @@ public final class ShopRegistry {
     }
 
     private static boolean isTravelingCartMultiplayer(net.minecraft.server.level.ServerPlayer player) {
-        return player.server.getPlayerCount() > 1;
+        return player.server.isDedicatedServer() || player.server.isPublished();
     }
 
     /**

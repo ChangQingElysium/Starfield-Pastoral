@@ -15,6 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FishingPresentationMixin {
     @Inject(method="render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/entity/LivingEntity;FFFFFF)V",at=@At("HEAD"),cancellable=true)
     private void fishing$replaceHeldRod(PoseStack pose,MultiBufferSource buffers,int light,LivingEntity entity,float a,float b,float c,float d,float e,float f,CallbackInfo ci){
-        if(entity instanceof AbstractClientPlayer player&&FishingPresentationClient.worldOwned(player))ci.cancel();
+        if (entity instanceof AbstractClientPlayer player && (FishingPresentationClient.worldOwned(player)
+                || com.stardew.craft.client.render.FairStrengthInput.machineFor(player) != null
+                || com.stardew.craft.client.hud.WalnutHud.holdUpAmount(player, c) > 0)) ci.cancel();
     }
 }

@@ -1,0 +1,129 @@
+{
+  "textures": {
+    "skin": "stardewcraft:block/joja/ruins/interior/listing_rack",
+    "particle": "stardewcraft:block/joja/ruins/interior/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        2
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            3.875,
+            1.71875,
+            4.375,
+            1.75
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "west": {
+          "uv": [
+            5.09375,
+            1.71875,
+            5.15625,
+            1.75
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            5.1875,
+            2.21875,
+            5.6875,
+            2.28125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        1,
+        0
+      ],
+      "to": [
+        12,
+        3,
+        1
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.875,
+            1.71875,
+            12.25,
+            1.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 10
+          }
+        },
+        "east": {
+          "uv": [
+            11.34375,
+            1.71875,
+            11.375,
+            1.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "west": {
+          "uv": [
+            12.75,
+            1.71875,
+            12.78125,
+            1.78125
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 8
+          }
+        },
+        "up": {
+          "uv": [
+            12.8125,
+            2.1875,
+            13.1875,
+            2.21875
+          ],
+          "texture": "#skin",
+          "neoforge_data": {
+            "sky_light": 12
+          }
+        },
+        "down": {
+          "uv": [
+            13.21875,
+            1.71875,
+            13.59375,
+            1.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ]
+}

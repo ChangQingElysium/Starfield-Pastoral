@@ -1,0 +1,1014 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "stardewcraft:block/festival/dried_sunflowers_glaze",
+    "flowers": "stardewcraft:block/festival/dried_sunflowers"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        -3,
+        6.9
+      ],
+      "to": [
+        7.5,
+        6,
+        7.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.25,
+            1.125,
+            15.375,
+            2.25
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            15.5,
+            1.125,
+            15.625,
+            2.25
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            15.75,
+            1.125,
+            15.875,
+            2.25
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.375,
+            0.125,
+            3.5
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            0.25,
+            2.375,
+            0.375,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            0.5,
+            2.375,
+            0.625,
+            2.5
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5.75,
+        6.7
+      ],
+      "to": [
+        7.5,
+        12.75,
+        7.7
+      ],
+      "rotation": {
+        "origin": [
+          7,
+          5.75,
+          7.2
+        ],
+        "axis": "z",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            2.375,
+            0.875,
+            3.25
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            1.0,
+            2.375,
+            1.125,
+            3.25
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            1.25,
+            2.375,
+            1.375,
+            3.25
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            2.375,
+            1.625,
+            3.25
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            1.75,
+            2.375,
+            1.875,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            2.375,
+            2.125,
+            2.5
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        7.8,
+        -3,
+        7.8
+      ],
+      "to": [
+        8.8,
+        10,
+        8.8
+      ],
+      "rotation": {
+        "origin": [
+          8.3,
+          -3,
+          8.3
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            2.375,
+            2.375,
+            4.0
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            2.375,
+            2.625,
+            4.0
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            2.75,
+            2.375,
+            2.875,
+            4.0
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            2.375,
+            3.125,
+            4.0
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            2.375,
+            3.375,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            2.375,
+            3.625,
+            2.5
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        2.2,
+        -1.2,
+        7.65
+      ],
+      "to": [
+        7.2,
+        5.8,
+        7.65
+      ],
+      "rotation": {
+        "origin": [
+          4.7,
+          2.3,
+          7.65
+        ],
+        "axis": "z",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.25,
+            2.375,
+            5.875,
+            3.25
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            2.375,
+            6.625,
+            3.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        0.9,
+        6.9
+      ],
+      "to": [
+        12.0,
+        5.9,
+        6.9
+      ],
+      "rotation": {
+        "origin": [
+          9.5,
+          3.4,
+          6.9
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            2.375,
+            7.375,
+            3.0
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            2.375,
+            8.125,
+            3.0
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.1,
+        8.1,
+        7.85
+      ],
+      "to": [
+        8.9,
+        16.1,
+        7.85
+      ],
+      "rotation": {
+        "origin": [
+          4.4,
+          12.1,
+          7.85
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.25,
+            2.375,
+            9.375,
+            3.375
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            2.375,
+            10.625,
+            3.375
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        3.4,
+        11.1,
+        7.85
+      ],
+      "to": [
+        5.4,
+        13.1,
+        8.85
+      ],
+      "rotation": {
+        "origin": [
+          4.4,
+          12.1,
+          7.85
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            10.75,
+            2.375,
+            10.875,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            11.0,
+            2.375,
+            11.25,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            11.375,
+            2.375,
+            11.5,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            11.625,
+            2.375,
+            11.875,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            12.0,
+            2.375,
+            12.25,
+            2.5
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        2.9,
+        11.1,
+        6.85
+      ],
+      "to": [
+        5.9,
+        13.1,
+        7.85
+      ],
+      "rotation": {
+        "origin": [
+          4.4,
+          12.1,
+          7.85
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.375,
+            2.375,
+            12.75,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            12.875,
+            2.375,
+            13.0,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            13.125,
+            2.375,
+            13.25,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            13.375,
+            2.375,
+            13.75,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            13.875,
+            2.375,
+            14.25,
+            2.5
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        3.55,
+        8.75,
+        7.45
+      ],
+      "to": [
+        5.55,
+        10.75,
+        8.45
+      ],
+      "rotation": {
+        "origin": [
+          4.4,
+          12.1,
+          7.85
+        ],
+        "axis": "y",
+        "angle": -22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.375,
+            2.375,
+            14.625,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            14.75,
+            2.375,
+            14.875,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            15.0,
+            2.375,
+            15.25,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            15.375,
+            2.375,
+            15.5,
+            2.625
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            15.625,
+            2.375,
+            15.875,
+            2.5
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.125,
+            0.25,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        9.65,
+        5.5,
+        8.75
+      ],
+      "to": [
+        16.65,
+        12.5,
+        8.75
+      ],
+      "rotation": {
+        "origin": [
+          13.15,
+          9.0,
+          8.75
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.375,
+            4.125,
+            1.25,
+            5.0
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            1.375,
+            4.125,
+            2.25,
+            5.0
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        12.15,
+        7.5,
+        8.75
+      ],
+      "to": [
+        14.15,
+        10.5,
+        9.75
+      ],
+      "rotation": {
+        "origin": [
+          13.15,
+          9.0,
+          8.75
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            2.375,
+            4.125,
+            2.5,
+            4.5
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            2.625,
+            4.125,
+            2.875,
+            4.5
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            4.125,
+            3.125,
+            4.5
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            3.25,
+            4.125,
+            3.5,
+            4.25
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            3.625,
+            4.125,
+            3.875,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        11.65,
+        8.0,
+        7.75
+      ],
+      "to": [
+        14.65,
+        10.0,
+        8.75
+      ],
+      "rotation": {
+        "origin": [
+          13.15,
+          9.0,
+          8.75
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            4.125,
+            4.375,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            4.5,
+            4.125,
+            4.625,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            4.75,
+            4.125,
+            4.875,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            5.0,
+            4.125,
+            5.375,
+            4.25
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            4.125,
+            5.875,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        12.3,
+        5.65,
+        8.35
+      ],
+      "to": [
+        14.3,
+        7.65,
+        9.35
+      ],
+      "rotation": {
+        "origin": [
+          13.15,
+          9.0,
+          8.75
+        ],
+        "axis": "y",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            4.125,
+            6.25,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            6.375,
+            4.125,
+            6.5,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            6.625,
+            4.125,
+            6.875,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            4.125,
+            7.125,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            7.25,
+            4.125,
+            7.5,
+            4.25
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            7.625,
+            4.125,
+            7.875,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        8.35,
+        -2.4,
+        9.8
+      ],
+      "to": [
+        16.35,
+        4.6,
+        9.8
+      ],
+      "rotation": {
+        "origin": [
+          12.35,
+          1.1,
+          9.8
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.0,
+            4.125,
+            9.0,
+            5.0
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            9.125,
+            4.125,
+            10.125,
+            5.0
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        11.35,
+        0.1,
+        9.8
+      ],
+      "to": [
+        13.35,
+        2.1,
+        10.8
+      ],
+      "rotation": {
+        "origin": [
+          12.35,
+          1.1,
+          9.8
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            10.25,
+            4.125,
+            10.375,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            4.125,
+            10.75,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            10.875,
+            4.125,
+            11.0,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            11.125,
+            4.125,
+            11.375,
+            4.25
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            11.5,
+            4.125,
+            11.75,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    },
+    {
+      "from": [
+        10.85,
+        0.1,
+        8.8
+      ],
+      "to": [
+        13.85,
+        2.1,
+        9.8
+      ],
+      "rotation": {
+        "origin": [
+          12.35,
+          1.1,
+          9.8
+        ],
+        "axis": "x",
+        "angle": 22.5,
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.875,
+            4.125,
+            12.25,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "east": {
+          "uv": [
+            12.375,
+            4.125,
+            12.5,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "west": {
+          "uv": [
+            12.625,
+            4.125,
+            12.75,
+            4.375
+          ],
+          "texture": "#flowers"
+        },
+        "up": {
+          "uv": [
+            12.875,
+            4.125,
+            13.25,
+            4.25
+          ],
+          "texture": "#flowers"
+        },
+        "down": {
+          "uv": [
+            13.375,
+            4.125,
+            13.75,
+            4.25
+          ],
+          "texture": "#flowers"
+        }
+      }
+    }
+  ]
+}

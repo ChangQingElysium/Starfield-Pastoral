@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:cutout","textures":{"art":"stardewcraft:block/night_market/mermaid_boat","particle":"stardewcraft:block/night_market/mermaid_boat_particle"},"elements":[{"from":[13.0,-4.0,5.0],"to":[17.0,5.0,20.5],"faces":{"west":{"texture":"#art","uv":[3.0,8.03125,3.484375,8.3125]}}}]}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "stardewcraft:joja_end_table",
+    "stardewcraft:joja_dresser",
+    "stardewcraft:joja_bookcase",
+    "stardewcraft:joja_coffee_table",
+    "stardewcraft:joja_table",
+    "stardewcraft:joja_chair",
+    "stardewcraft:joja_stool",
+    "stardewcraft:joja_couch"
+  ]
+}

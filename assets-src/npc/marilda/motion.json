@@ -1,0 +1,32 @@
+{
+  "intervalMin": 4,
+  "intervalMax": 6,
+  "durationMin": 0.1,
+  "durationMax": 0.16,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 0.8,
+  "attentionRig": {
+    "hipHeight": 9.5,
+    "soleY": 0,
+    "toeDepth": 3.5,
+    "halfStance": 5,
+    "rightZ": 0,
+    "leftZ": 0,
+    "rightYaw": 0,
+    "leftYaw": 0,
+    "lift": 0,
+    "lean": 0,
+    "armSwing": 0
+  },
+  "requiredClips": [
+    "animation.marilda.offline",
+    "animation.marilda.unfold",
+    "animation.marilda.ready",
+    "animation.marilda.sensor_scan",
+    "animation.marilda.dim",
+    "animation.marilda.address",
+    "animation.marilda.salute",
+    "animation.marilda.flight"
+  ]
+}

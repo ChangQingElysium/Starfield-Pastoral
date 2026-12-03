@@ -4,9 +4,7 @@ import com.stardew.craft.client.font.StardewFonts;
 
 import com.stardew.craft.Config;
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.economy.sell.ProfessionSellPriceService;
-import com.stardew.craft.economy.sell.SellQuote;
-import com.stardew.craft.economy.sell.SellSource;
+import com.stardew.craft.client.tooltip.PriceCatalogueTooltip;
 import com.stardew.craft.item.IStardewItem;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.item.ModItems;
@@ -309,39 +307,15 @@ public class ModClientEvents {
                 }
             }
 
-            SellQuote quote = ProfessionSellPriceService.quoteItemForProfessionNames(
-                new java.util.HashSet<>(ClientPlayerDataCache.getProfessions()),
-                ClientPlayerDataCache.getMailFlags(), ClientPlayerDataCache.getSpecialItems(),
-                stack, SellSource.SHOP_COUNTER);
-            int sellPrice = quote.finalUnitPrice();
-            boolean hidePriceLine = "stardewcraft.type.special".equals(typeKey)
-                || stack.getItem() == ModItems.SECRET_NOTE.get()
-                || stack.getItem() == ModItems.WARP_WAND.get()
-                || stack.getItem() == ModItems.STARDROP.get()
-                || stack.getItem() == ModItems.IRIDIUM_MILK.get();
-            if (!hidePriceLine) {
-                if (sellPrice > 0) {
-                    customLines.add(Component.translatable("stardewcraft.tooltip.price")
+            long catalogueValue = PriceCatalogueTooltip.stackValue(stack);
+            if (catalogueValue > 0) {
+                customLines.add(Component.translatable(stack.getCount() > 1
+                                ? "stardewcraft.tooltip.total_price" : "stardewcraft.tooltip.price")
                         .append(": ")
                         .append(Component.literal(TooltipConstants.ICON_MONEY).withStyle(ChatFormatting.WHITE))
-                        .append(Component.literal(" " + sellPrice + " G").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-                } else {
-                    customLines.add(Component.translatable("stardewcraft.tooltip.price")
-                        .append(": ")
-                        .append(Component.literal("X ").withStyle(ChatFormatting.RED))
-                        .append(Component.translatable("stardewcraft.tooltip.not_sellable")
-                            .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
-                }
+                        .append(Component.literal(" " + catalogueValue + " G").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
             }
 
-            if (stack.getCount() > 1 && sellPrice > 0) {
-                long totalPrice = (long) sellPrice * stack.getCount();
-                customLines.add(Component.translatable("stardewcraft.tooltip.total_price")
-                    .append(": ")
-                    .append(Component.literal(TooltipConstants.ICON_MONEY).withStyle(ChatFormatting.WHITE))
-                    .append(Component.literal(" " + totalPrice + " G").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
-            }
-            
             // Tool: watering can extra info (before description).
             if (stack.getItem() instanceof com.stardew.craft.item.tool.WateringCanItem) {
                 customLines.add(Component.literal(TooltipConstants.MARKER_WATER_AMOUNT));
@@ -375,6 +349,12 @@ public class ModClientEvents {
                 // Fallback: BlockItem returns "block.stardewcraft.xxx" but desc may be under "item.stardewcraft.xxx.desc"
                 if (!net.minecraft.client.resources.language.I18n.exists(descKey) && descKey.startsWith("block.")) {
                     descKey = "item." + descKey.substring("block.".length());
+                }
+                if (!net.minecraft.client.resources.language.I18n.exists(descKey)
+                        && stack.getItem() instanceof net.minecraft.world.item.BlockItem bedItem
+                        && bedItem.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock bed
+                        && com.stardew.craft.block.decor.BedDecorBlock.isPlayerBed(bed.defaultBlockState())) {
+                    descKey = "stardewcraft.tooltip.player_bed";
                 }
                 if (net.minecraft.client.resources.language.I18n.exists(descKey)) {
                     String descText = net.minecraft.client.resources.language.I18n.get(descKey);
@@ -423,19 +403,15 @@ public class ModClientEvents {
                 } else if (energy >= 0) {
                     // 正面效果：显示能量和生命
                     if (energy > 0 || health > 0) {
-                        customLines.add(Component.empty());
-                        MutableComponent statsLine = Component.empty();
-                        
+                        // IClickableMenu.drawHoverText: one Cursors icon row per stat, "+N Energy" / "+N Health".
                         if (energy > 0) {
-                            statsLine.append(Component.literal(TooltipConstants.ICON_ENERGY + " " + energy).withStyle(ChatFormatting.GREEN));
+                            customLines.add(Component.literal(TooltipConstants.ICON_ENERGY + " +" + energy + " ")
+                                    .append(Component.translatable("stardewcraft.tooltip.energy")));
                         }
-                        
                         if (health > 0) {
-                            if (energy > 0) statsLine.append("  "); // 间距
-                            statsLine.append(Component.literal(TooltipConstants.ICON_HEALTH + " " + health).withStyle(ChatFormatting.LIGHT_PURPLE));
+                            customLines.add(Component.literal(TooltipConstants.ICON_HEALTH + " +" + health + " ")
+                                    .append(Component.translatable("stardewcraft.tooltip.health")));
                         }
-                        
-                        customLines.add(statsLine);
 
                         // 吃完�?Buff（若有）
                         java.util.List<Component> afterEat = legacyItem == null
@@ -449,8 +425,8 @@ public class ModClientEvents {
                     }
                 } else {
                     // 负面效果：只显示能量（红色闪电），与原版一�?
-                    customLines.add(Component.empty());
-                    customLines.add(Component.literal(TooltipConstants.ICON_ENERGY_NEGATIVE + " " + energy).withStyle(ChatFormatting.RED));
+                    customLines.add(Component.literal(TooltipConstants.ICON_ENERGY_NEGATIVE + " " + energy + " ")
+                            .append(Component.translatable("stardewcraft.tooltip.energy")));
                 }
             }
             
@@ -686,6 +662,20 @@ public class ModClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRenderCutscenePlayer(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre event) {
+        // The cast already includes the farmers in their assigned ceremony positions.
+        var scene = com.stardew.craft.cutscene.runtime.EventPlayer.get();
+        if (scene.wedding() != null) event.setCanceled(true);
+        if (scene.isRunning() && scene.currentEvent() != null
+                && com.stardew.craft.festival.WinterStarFestivalService.RETURN_GIFT_CUTSCENE_ID.equals(scene.currentEvent().id())
+                && event.getEntity().distanceToSqr(2.5, 64, 12.5) < 25) event.setCanceled(true);
+        // The booth already contains its scripted farmer. Another visitor can stand in the doorway.
+        if (scene.isRunning() && scene.currentEvent() != null
+                && ("desert_makeover_emily".equals(scene.currentEvent().id()) || "desert_makeover_sandy".equals(scene.currentEvent().id()))
+                && event.getEntity().distanceToSqr(-216.5, 64, -153.5) < 36) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
         if (!event.getEntity().getTags().contains("sd_mob_prismatic_slime")) {
             return;
@@ -706,6 +696,20 @@ public class ModClientEvents {
     }
 
     @SubscribeEvent
+    public static void onRenderOnionDemo(net.neoforged.neoforge.client.event.RenderGuiEvent.Post event) {
+        if (Minecraft.getInstance().screen == null) {
+            com.stardew.craft.cutscene.command.SpringOnionDemoCommand.render(event.getGuiGraphics());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderOnionDialogue(net.neoforged.neoforge.client.event.ScreenEvent.Render.Pre event) {
+        if (event.getScreen() instanceof com.stardew.craft.client.gui.common.StardewNpcDialogueScreen) {
+            com.stardew.craft.cutscene.command.SpringOnionDemoCommand.render(event.getGuiGraphics());
+        }
+    }
+
+    @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiLayerEvent.Post event) {
         if (!event.getName().equals(VanillaGuiLayers.HOTBAR)) {
             return;
@@ -713,6 +717,8 @@ public class ModClientEvents {
 
         // CC 过场全屏 overlay (淡入淡出 / 闪白)
         com.stardew.craft.communitycenter.cutscene.ScreenFade.render(event.getGuiGraphics());
+
+        com.stardew.craft.client.cutscene.LostJunimoFarewell.render(event.getGuiGraphics());
 
         // Cutscene event fade overlay
         com.stardew.craft.cutscene.runtime.EventScreenFade.render(event.getGuiGraphics());

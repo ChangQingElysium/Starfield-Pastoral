@@ -1,5 +1,10 @@
 {
   "npc_id": "vincent",
+  "interactions": {
+    "Mon": {"count": 2},
+    "Tue6": {"count": 2},
+    "Sun10": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.vincent.introduction",
     "AcceptBirthdayGift_Positive": "stardewcraft.npc.vincent.acceptbirthdaygift_positive",

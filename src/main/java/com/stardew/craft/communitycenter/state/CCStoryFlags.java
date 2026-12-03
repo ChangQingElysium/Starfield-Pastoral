@@ -66,9 +66,26 @@ public final class CCStoryFlags {
     public static final String JOJA_PANTRY          = "jojaPantry";
     /** 已购买 Fish Tank（矿洞入口炸石） */
     public static final String JOJA_FISH_TANK       = "jojaFishTank";
+    public static final String ABANDONED_OPEN = "abandonedJojaMartAccessible";
     /** 已购买电影院（ccMovieTheater + ccMovieTheaterJoja） */
     public static final String CC_MOVIE_THEATER     = "ccMovieTheater";
     public static final String CC_MOVIE_THEATER_JOJA = "ccMovieTheaterJoja";
+
+    public static final String CINEMA_RECORD = "stardewcraft:community_cinema";
+
+    public static void scheduleMovieTheater(ServerPlayer player, boolean joja) {
+        var progress = CommunityCenterSavedData.get();
+        var farmer = player.getUUID();
+        var record = progress.getAddonData(farmer, CINEMA_RECORD);
+        if (record != null && record.getInt("BuildDay") > 0) return;
+        if (record == null) record = new net.minecraft.nbt.CompoundTag();
+        record.putInt("BuildDay", com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay() + 1);
+        record.putBoolean("Joja", joja);
+        if (!joja) record.putUUID("Donor", farmer);
+        progress.putAddonData(farmer, CINEMA_RECORD, record);
+        addFarmFlagForTomorrow(player, CC_MOVIE_THEATER);
+        if (joja) addFarmFlagForTomorrow(player, CC_MOVIE_THEATER_JOJA);
+    }
 
     /** CD form 5 格按钮对应的 joja flag */
     public static String jojaAreaFlag(int buttonIdx) {
@@ -96,6 +113,139 @@ public final class CCStoryFlags {
 
     public static boolean isJojaMember(ServerPlayer player) {
         return hasFlag(player, JOJA_MEMBER);
+    }
+
+    public static boolean finishedJojaRoute(PlayerStardewData owner) {
+        return finishedJojaRoute(owner::hasMailFlag);
+    }
+
+    public static boolean finishedJojaRoute(java.util.function.Predicate<String> hasFlag) {
+        boolean joja = hasFlag.test(JOJA_MEMBER);
+        for (int i = 0; i < 5; i++) {
+            if (hasFlag.test(jojaAreaFlag(i))) joja = true;
+            else if (!hasFlag.test(jojaButtonToCcFlag(i))) return false;
+        }
+        return joja;
+    }
+
+    public static boolean finishedCommunityCenter(PlayerStardewData owner) {
+        for (int i = 0; i < 6; i++) if (!owner.hasMailFlag(areaFlag(i))) return false;
+        return true;
+    }
+
+    // ── 农场共享的路线标记 ──
+
+    /**
+     * 原版以 {@code sendToEveryone} 写给全体农夫、或只读主机的世界级路线标记。
+     * 本项目按农场共享：写入时发给同农场每位农夫（含离线），读取仍走各自的邮件标记。
+     */
+    public static final java.util.List<String> FARM_ROUTE_FLAGS = java.util.List.of(
+            CC_PANTRY, CC_CRAFTS_ROOM, CC_FISH_TANK, CC_BOILER_ROOM, CC_VAULT, CC_BULLETIN, CC_IS_COMPLETE,
+            JOJA_MEMBER, JOJA_VAULT, JOJA_BOILER_ROOM, JOJA_CRAFTS_ROOM, JOJA_PANTRY, JOJA_FISH_TANK,
+            ABANDONED_OPEN, CC_MOVIE_THEATER, CC_MOVIE_THEATER_JOJA);
+
+    private static final String RUINS_ACCESS = "stardewcraft:abandoned_store_access";
+
+    static void recordRuinsOpening(CommunityCenterSavedData data, java.util.UUID farmer, int day) {
+        var record = data.getAddonData(farmer, RUINS_ACCESS);
+        if (record != null && record.getInt("OpenDay") <= day) return;
+        var date = new net.minecraft.nbt.CompoundTag();
+        date.putInt("OpenDay", day);
+        data.putAddonData(farmer, RUINS_ACCESS, date);
+    }
+
+    private static boolean ruinsAvailable(java.util.UUID farmer, boolean scheduled) {
+        var record = CommunityCenterSavedData.get().getAddonData(farmer, RUINS_ACCESS);
+        return record != null && (scheduled || record.getInt("OpenDay") <= com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+    }
+
+    /** 立即为该玩家所在农场的全体农夫写入标记。 */
+    public static void addFarmFlag(ServerPlayer player, String flag) {
+        if (flag == null || flag.isBlank()) return;
+        if (ABANDONED_OPEN.equals(flag)) recordRuinsOpening(CommunityCenterSavedData.get(), player.getUUID(), com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+            PlayerDataManager.get().getOrCreateData(farmer).addMailFlag(flag);
+        }
+        PlayerDataManager.get().setDirty();
+    }
+
+    /** SDV {@code addMailForTomorrow(flag, noLetter: true, sendToEveryone: true)}，范围为同一农场。 */
+    public static void addFarmFlagForTomorrow(ServerPlayer player, String flag) {
+        if (flag == null || flag.isBlank()) return;
+        int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+        if (ABANDONED_OPEN.equals(flag)) recordRuinsOpening(CommunityCenterSavedData.get(), player.getUUID(), today + 1);
+        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+            PlayerStardewData data = PlayerDataManager.get().getOrCreateData(farmer);
+            if (!data.hasMailFlag(flag)) data.addMailFlagForTomorrow(flag, today);
+        }
+        PlayerDataManager.get().setDirty();
+    }
+
+    /** Effective farm flag only. A membership queued for tomorrow cannot convert the room today. */
+    public static boolean farmHasFlag(ServerPlayer player, String flag) {
+        return farmHasFlag(player.getUUID(), flag);
+    }
+
+    private static boolean isCinemaFlag(String flag) {
+        return CC_MOVIE_THEATER.equals(flag) || CC_MOVIE_THEATER_JOJA.equals(flag);
+    }
+
+    private static boolean hasCinema(java.util.UUID player, String flag, boolean includeScheduled) {
+        var site = FarmCinema.site(CommunityCenterSavedData.get(), player,
+                com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(), includeScheduled);
+        return site != FarmCinema.Site.NONE && (!CC_MOVIE_THEATER_JOJA.equals(flag) || site == FarmCinema.Site.FORMER_COMMUNITY_CENTER);
+    }
+
+    public static boolean farmHasFlag(java.util.UUID player, String flag) {
+        if (ABANDONED_OPEN.equals(flag)) return ruinsAvailable(player, false);
+        if (isCinemaFlag(flag)) return hasCinema(player, flag, false);
+        for (var farmer : CommunityCenterOwnership.farmers(player)) {
+            var data = PlayerDataManager.get().getData(farmer);
+            if (data != null && data.hasMailFlag(flag)) return true;
+        }
+        return false;
+    }
+
+    /** SDV {@code doesAnyFarmerHaveOrWillReceiveMail}，范围为同一农场。 */
+    public static boolean farmHasOrWillHave(ServerPlayer player, String flag) {
+        if (ABANDONED_OPEN.equals(flag)) return ruinsAvailable(player.getUUID(), true);
+        if (isCinemaFlag(flag)) return hasCinema(player.getUUID(), flag, true);
+        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+            PlayerStardewData data = PlayerDataManager.get().getData(farmer);
+            if (data != null && (data.hasMailFlag(flag) || data.hasMailFlagForTomorrow(flag))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * 把同农场其他农夫已有或排队中的路线标记补给这位农夫。用于旧存档迁移和后加入的成员。
+     *
+     * @return 是否有改动
+     */
+    public static boolean pullFarmRouteFlags(java.util.UUID player) {
+        PlayerStardewData target = PlayerDataManager.get().getOrCreateData(player);
+        boolean changed = false;
+        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player)) {
+            if (farmer.equals(player)) continue;
+            PlayerStardewData source = PlayerDataManager.get().getData(farmer);
+            if (source == null) continue;
+            for (String flag : FARM_ROUTE_FLAGS) {
+                if (isCinemaFlag(flag) || ABANDONED_OPEN.equals(flag) || target.hasMailFlag(flag)) continue;
+                if (source.hasMailFlag(flag)) {
+                    target.addMailFlag(flag);
+                    target.removeMailFlagForTomorrow(flag);
+                    changed = true;
+                } else {
+                    Integer day = source.queuedMailFlagDay(flag);
+                    if (day != null && !target.hasMailFlagForTomorrow(flag)) {
+                        target.addMailFlagForTomorrow(flag, day);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if (changed) PlayerDataManager.get().setDirty();
+        return changed;
     }
 
     // ── 便捷查询 ──

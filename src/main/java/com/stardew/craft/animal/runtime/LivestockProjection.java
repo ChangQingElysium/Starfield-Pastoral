@@ -16,7 +16,12 @@ public final class LivestockProjection {
     private static net.minecraft.world.entity.EntityType<?> projectionType(LivestockSpecies species){
         var type=species.entityType();if(type==null)return null;
         var key=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        return species.builtinAsset()&&key.getNamespace().equals("stardewcraft")&&key.getPath().equals(species.asset().name().toLowerCase(java.util.Locale.ROOT))?com.stardew.craft.entity.ModEntities.LIVESTOCK_ANIMAL.get():type;
+        // Brown and blue are independent saved breeds sharing the registered white chicken base.
+        boolean chickenVariant = species == LivestockSpecies.BROWN_CHICKEN || species == LivestockSpecies.BLUE_CHICKEN;
+        var baseAsset = chickenVariant ? LivestockSpecies.WHITE_CHICKEN.asset() : species.asset();
+        boolean builtIn = species.builtinAsset() && key.getNamespace().equals("stardewcraft")
+                && key.getPath().equals(baseAsset.name().toLowerCase(java.util.Locale.ROOT));
+        return builtIn ? com.stardew.craft.entity.ModEntities.LIVESTOCK_ANIMAL.get() : type;
     }
     public static boolean matches(PathfinderMob entity,LivestockRecord record){return entity.getType()==projectionType(record.species());}
     public static boolean supported(ServerLevel level,LivestockSpecies species){

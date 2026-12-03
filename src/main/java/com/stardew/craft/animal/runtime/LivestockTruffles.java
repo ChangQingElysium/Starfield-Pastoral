@@ -15,7 +15,7 @@ public final class LivestockTruffles {
     public static boolean eligible(ServerLevel level, LivestockRecord animal, BuildingRecord home, BlockPos pos) {
         var clock = StardewTimeManager.get(); var farm = LivestockOutdoors.farm(level.getServer(), home);
         return animal.species().hasDefaultBehavior() && animal.species().harvest()==LivestockSpecies.Harvest.DIG && !animal.baby() && !animal.produce().isEmpty()
-                && clock.getCurrentTime() < 1140 && clock.getCurrentSeason() != 3 && !LivestockOutdoors.rain(level)
+                && clock.getCurrentTime() < 1200 && clock.getCurrentSeason() != 3 && !LivestockOutdoors.rain(level)
                 && !LivestockHomes.bounds(home).contains(pos) && farm != null && empty(level, farm, pos);
     }
     private static boolean empty(ServerLevel level, FarmInstance farm, BlockPos pos) {
@@ -39,7 +39,7 @@ public final class LivestockTruffles {
                 new com.stardew.craft.api.v1.agriculture.StardewTruffleFoundContext(level,-animal.randomId(),animal.species().definitionId(),output,LivestockProducts.stack(animal.produce(),1,0)))
                 ==com.stardew.craft.api.v1.agriculture.StardewTruffleFoundHandlers.Result.REPLACE_TRUFFLE;
         boolean crab=replaced;
-        if (!replaced && random.nextDouble()<.002) {
+        if (!replaced && LivestockProducts.stack(animal.produce(),1,0).is(com.stardew.craft.item.ModItems.TRUFFLE.get()) && random.nextDouble()<.002) {
             var monster = com.stardew.craft.event.MineMonsterSpawnHandler.spawnConfiguredMonster(level,"truffle_crab",net.minecraft.world.phys.Vec3.atBottomCenterOf(output),0,1,m -> m.setPersistenceRequired());
             crab=monster!=null;
         }

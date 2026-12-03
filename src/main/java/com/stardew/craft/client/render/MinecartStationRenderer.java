@@ -29,7 +29,10 @@ public final class MinecartStationRenderer extends EntityRenderer<MinecartStatio
     @Override
     public void render(MinecartStationEntity cart, float yaw, float partialTicks, PoseStack pose,
                        MultiBufferSource buffer, int light) {
+        float travel = "town".equals(cart.getStationId())
+                ? MinecartRepairArt.testRoll() : 0;
         pose.pushPose();
+        pose.translate(0, 0, -travel);
         pose.mulPose(Axis.YP.rotationDegrees(-cart.getYRot()));
         pose.translate(-0.5D, 0.0D, -0.5D);
         var baked = Minecraft.getInstance().getModelManager().getModel(EMPTY);

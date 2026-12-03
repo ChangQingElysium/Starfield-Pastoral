@@ -2,6 +2,17 @@
   "location": "Default",
   "fish": [
     {
+      "id": "qi_bean",
+      "precedence": -1000,
+      "item": "stardewcraft:qi_bean",
+      "chance": 0.15,
+      "condition": "!IS_FESTIVAL_DAY, PLAYER_SPECIAL_ORDER_RULE_ACTIVE Current DROP_QI_BEANS",
+      "difficulty": 0,
+      "canBeInherited": true,
+      "skipMinigame": true,
+      "ignoreFishDataRequirements": true
+    },
+    {
       "id": "secret_note_or_item",
       "precedence": 1000,
       "item": "stardewcraft:secret_note",

@@ -1,5 +1,6 @@
 package com.stardew.craft.client.model;
 
+import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
@@ -83,17 +84,17 @@ public final class GardenPlanterModels {
             }
         }
     }
-    private static final class Seasonal extends BakedModelWrapper<BakedModel> implements IDynamicBakedModel {
+    private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final List<List<BakedModel>> seasons;
         Seasonal(BakedModel original,List<List<BakedModel>> seasons){super(original);this.seasons=seasons;}
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state,@Nullable Direction side,RandomSource random){return getQuads(state,side,random,ModelData.EMPTY,null);}
         @Override public List<BakedQuad> getQuads(@Nullable BlockState state,@Nullable Direction side,RandomSource random,ModelData data,@Nullable RenderType type){
             var out=new ArrayList<BakedQuad>();
-            for(var part:seasons.get(TerrainSeasonTextures.currentTextureSet()))out.addAll(part.getQuads(state,side,random,data,type));
+            for(var part:seasons.get(season(data)))out.addAll(part.getQuads(state,side,random,data,type));
             return out;
         }
         @Override public TextureAtlasSprite getParticleIcon(){return seasons.get(TerrainSeasonTextures.currentTextureSet()).getFirst().getParticleIcon();}
-        @Override public TextureAtlasSprite getParticleIcon(ModelData data){return getParticleIcon();}
+        @Override public TextureAtlasSprite getParticleIcon(ModelData data){return seasons.get(season(data)).getFirst().getParticleIcon();}
         @Override public BakedModel applyTransform(ItemDisplayContext context,PoseStack pose,boolean left){getTransforms().getTransform(context).apply(left,pose);return this;}
         @Override public List<BakedModel> getRenderPasses(ItemStack stack,boolean fabulous){return List.of(this);}
     }

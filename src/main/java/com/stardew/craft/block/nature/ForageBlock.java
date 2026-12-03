@@ -87,7 +87,9 @@ public class ForageBlock extends BushBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         String model = ModelVoxelShapeCache.variantModel(BuiltInRegistries.BLOCK.getKey(this).toString(), "");
-        if (model != null && model.startsWith("stardewcraft:block/crop3d/forage_")) {
+        if (model != null && (model.startsWith("stardewcraft:block/crop3d/forage_")
+                || model.equals("stardewcraft:block/ginger_island/volcano_magma_cap")
+                || (model.startsWith("stardewcraft:block/forage/") && ModelVoxelShapeCache.hasCollisionProfile(model)))) {
             AABB bounds = ModelVoxelShapeCache.requiredShape(model).bounds();
             BlockPos below = pos.below();
             BlockState support = level.getBlockState(below);
@@ -125,7 +127,7 @@ public class ForageBlock extends BushBlock {
         if (allowedSeasonMask == 0 || !level.canSeeSky(pos)) {
             return;
         }
-        int currentSeason = StardewTimeManager.get().getCurrentSeason();
+        int currentSeason = com.stardew.craft.gingerisland.IslandClimate.seasonAt(level, pos, StardewTimeManager.get().getCurrentSeason());
         if ((allowedSeasonMask & (1 << currentSeason)) == 0) {
             level.removeBlock(pos, false);
         }

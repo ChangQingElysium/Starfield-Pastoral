@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/decor/stone_fence_end",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/stone_fence_end"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/stone_fence"
+      }
+    }
+  },
+  "gui_light": "front"
+}

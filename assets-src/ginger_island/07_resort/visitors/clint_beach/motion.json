@@ -1,0 +1,31 @@
+{
+  "intervalMin": 3.5,
+  "intervalMax": 7.3,
+  "durationMin": 0.92,
+  "durationMax": 1.14,
+  "doubleChance": 0.08,
+  "groundOffset": 0,
+  "walkStride": 0.56152125,
+  "attentionRig": {
+    "hipHeight": 10,
+    "soleY": 0,
+    "toeDepth": 2,
+    "halfStance": 2.65,
+    "rightZ": 0.1,
+    "leftZ": -0.12,
+    "rightYaw": -3,
+    "leftYaw": 3,
+    "lift": 0.8,
+    "lean": 1.2,
+    "armSwing": 3.3
+  },
+  "lookLimits": {
+    "yaw": 28,
+    "pitch": 8
+  },
+  "requiredClips": [
+    "animation.clint.idle",
+    "animation.clint.walk",
+    "animation.clint.blink"
+  ]
+}

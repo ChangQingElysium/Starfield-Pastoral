@@ -2,6 +2,7 @@ package com.stardew.craft.entity.projectile;
 
 import com.stardew.craft.combat.skill.*;
 import com.stardew.craft.entity.ModEntities;
+import com.stardew.craft.gingerisland.NorthPalmWalnut;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -44,6 +45,10 @@ public final class SlingshotProjectile extends net.minecraft.world.entity.projec
     @Override public void tick() {
         super.tick();
         Vec3 from = position(), to = from.add(getDeltaMovement());
+        if (getTags().contains(com.stardew.craft.festival.fair.FairSlingshotGameService.SHOT) && !level().isClientSide) {
+            com.stardew.craft.festival.fair.FairSlingshotGameService.moveShot(this);
+            return;
+        }
         // SDV ignores collisions for the first 100ms. Ray sweep then handles full 3D motion.
         if (!level().isClientSide && tickCount > 2) {
             var blockHit = level().clip(new net.minecraft.world.level.ClipContext(from, to,
@@ -63,6 +68,7 @@ public final class SlingshotProjectile extends net.minecraft.world.entity.projec
                     return super.getBlockShape(state, world, pos);
                 }
             });
+            blockHit = NorthPalmWalnut.clip(level(), from, to, blockHit);
             Vec3 end = blockHit.getType() == HitResult.Type.MISS ? to : blockHit.getLocation();
             var entityHit = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(level(), this,
                     from, end, getBoundingBox().expandTowards(getDeltaMovement()).inflate(1), this::canHitEntity, 29/128f);
@@ -92,7 +98,12 @@ public final class SlingshotProjectile extends net.minecraft.world.entity.projec
         }
         finish();
     }
-    @Override protected void onHitBlock(BlockHitResult hit) { if(!level().isClientSide){explodeAtImpact();finish();} }
+    @Override protected void onHitBlock(BlockHitResult hit) {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel server)) return;
+        if (getOwner() instanceof net.minecraft.server.level.ServerPlayer player) NorthPalmWalnut.onHit(server, hit, player);
+        explodeAtImpact();
+        finish();
+    }
     private void explodeAtImpact() {
         if (com.stardew.craft.item.weapon.SlingshotAmmo.explosive(getItem())
                 && level() instanceof net.minecraft.server.level.ServerLevel server) {

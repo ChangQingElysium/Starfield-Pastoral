@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/cinema/small_junimo_plush/shape",
+  "textures": {
+    "cloth": "stardewcraft:block/cinema/small_junimo_plush/green",
+    "particle": "stardewcraft:block/cinema/small_junimo_plush/green_cloth"
+  }
+}

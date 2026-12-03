@@ -15,14 +15,26 @@ public class FaceActorCommand implements EventCommand {
     private final String actorTag;
     private final Float yaw;
     private final String faceTarget;
+    private final boolean relative;
+    private final String targetAnchor;
     private net.minecraft.world.entity.LivingEntity actor;
     private float finalYaw;
     private boolean done;
 
     public FaceActorCommand(String actorTag, Float yaw, String faceTarget) {
+        this(actorTag, yaw, faceTarget, false);
+    }
+
+    public FaceActorCommand(String actorTag, Float yaw, String faceTarget, boolean relative) {
+        this(actorTag, yaw, faceTarget, relative, null);
+    }
+
+    public FaceActorCommand(String actorTag, Float yaw, String faceTarget, boolean relative, String targetAnchor) {
+        this.targetAnchor = targetAnchor;
         this.actorTag = actorTag;
         this.yaw = yaw;
         this.faceTarget = faceTarget;
+        this.relative = relative;
     }
 
     @Override
@@ -47,8 +59,11 @@ public class FaceActorCommand implements EventCommand {
             double dx = target.getX() - actor.getX();
             double dz = target.getZ() - actor.getZ();
             finalYaw = (float) (Math.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0f;
+        } else if (targetAnchor != null) {
+            finalYaw = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.yawTo(
+                    targetAnchor, actor.getX(), actor.getZ(), actor.getYRot());
         } else if (yaw != null) {
-            finalYaw = yaw;
+            finalYaw = relative ? actor.getYRot() + yaw : yaw;
         } else {
             return;
         }

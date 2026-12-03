@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/mine/danger_coast/soil_ripple",
+    "particle": "stardewcraft:block/mine/danger_coast/soil_ripple"
+  }
+}

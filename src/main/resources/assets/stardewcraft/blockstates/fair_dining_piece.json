@@ -1,0 +1,204 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "part": "0",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "0",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "0",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "0",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "part": "1",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "1",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "1",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "1",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "part": "2",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "2",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "2",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "2",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/bench_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "part": "3",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/cup",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "3",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/cup",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "3",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/cup",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "3",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/cup",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "part": "4",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/plate",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "part": "4",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/plate",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "part": "4",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/plate",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "part": "4",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/festival/dining/plate",
+    "y": 270
+   }
+  }
+ ]
+}

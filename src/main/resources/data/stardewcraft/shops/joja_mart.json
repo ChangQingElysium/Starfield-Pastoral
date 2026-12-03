@@ -2,6 +2,10 @@
   "legacy_id": "JojaMart",
   "entries": [
     {
+      "item": "stardewcraft:joja_catalogue",
+      "price": 25000
+    },
+    {
       "item": "stardewcraft:joja_cola",
       "price": 75
     },

@@ -193,14 +193,26 @@ def render_tmx(tmx_path: Path, scale: int, layers: Iterable[str] = BACKGROUND_LA
     return canvas
 
 
-def load_actor_index() -> dict[int, str]:
-    characters = json.loads((DATA_DIR / "Characters.json").read_text(encoding="utf-8"))
-    result: dict[int, str] = {}
-    for name, data in characters.items():
-        index = data.get("FestivalVanillaActorIndex", -1)
-        if isinstance(index, int) and index >= 0 and index not in result:
-            result[index] = name
-    return result
+def festival_actor_tiles(tmx_root: ET.Element, tmx_path: Path, layer_name: str) -> dict[int, tuple[str, int]]:
+    catalog = ROOT / "src/main/resources/data/stardewcraft/source_tiles/catalog.json"
+    mapping = json.loads(catalog.read_text(encoding="utf-8"))
+    first_gids = {}
+    for tileset in tmx_root.findall("tileset"):
+        image = tileset.find("image")
+        if image is not None:
+            relative = image.get("source", "").replace(chr(92), "/")
+            sheet = (tmx_path.parent / relative).resolve().relative_to(CONTENT_DIR).as_posix().removesuffix(".png")
+            first_gids[sheet] = int(tileset.get("firstgid"))
+    markers = {}
+    for group in ("objects", "generated_objects"):
+        for obj in mapping[group].values():
+            if obj["target"]["stage"] != "actor_model":
+                continue
+            for pattern in obj["patterns"]:
+                if pattern["sheet"] in first_gids and layer_name in pattern["layers"]:
+                    for tile in pattern["parts"][0]["tiles"]:
+                        markers[first_gids[pattern["sheet"]] + tile] = (obj["name"], tile % 4)
+    return markers
 
 
 def extract_actors(tmx_path: Path, layer_name: str, scale: int) -> list[ActorMarker]:
@@ -209,7 +221,7 @@ def extract_actors(tmx_path: Path, layer_name: str, scale: int) -> list[ActorMar
     if layer is None:
         raise ValueError(f"Map {tmx_path.name} has no layer named {layer_name!r}.")
 
-    actor_names = load_actor_index()
+    actor_tiles = festival_actor_tiles(root, tmx_path, layer_name)
     rows = parse_csv_layer(layer)
     markers: list[ActorMarker] = []
     for y, row in enumerate(rows):
@@ -217,12 +229,10 @@ def extract_actors(tmx_path: Path, layer_name: str, scale: int) -> list[ActorMar
             clean_gid = gid & TILED_GID_MASK
             if clean_gid == 0:
                 continue
-            tile_index = clean_gid - 1
-            actor_index = tile_index // 4
-            facing = tile_index % 4
-            name = actor_names.get(actor_index)
-            if name is None:
+            marker = actor_tiles.get(clean_gid)
+            if marker is None:
                 continue
+            name, facing = marker
             anchor = ((x + 0.5) * TILE_SIZE * scale, (y + 0.5) * TILE_SIZE * scale)
             markers.append(ActorMarker(name, x, y, facing, anchor, [0.0, 0.0, 0.0, 0.0]))
     return markers

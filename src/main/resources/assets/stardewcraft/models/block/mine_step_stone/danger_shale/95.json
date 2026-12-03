@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/mine_step_stone/earth_dark/95",
+  "textures": {
+    "stone": "stardewcraft:block/mine_step_stone/danger_shale/tread",
+    "particle": "stardewcraft:block/mine/particles/step_danger_shale"
+  }
+}

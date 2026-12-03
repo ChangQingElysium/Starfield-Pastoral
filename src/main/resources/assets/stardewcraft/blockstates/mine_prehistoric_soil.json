@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "variant=0": {
+      "model": "stardewcraft:block/mine_prehistoric_grass"
+    },
+    "variant=1": {
+      "model": "stardewcraft:block/mine_prehistoric_shade"
+    },
+    "variant=2": {
+      "model": "stardewcraft:block/mine_prehistoric_grass"
+    }
+  }
+}

@@ -1,8 +1,499 @@
 {
-  "parent": "minecraft:block/cross",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "stardewcraft:item/forage/cactus_fruit",
-    "particle": "stardewcraft:item/forage/cactus_fruit"
+    "skin": "stardewcraft:block/forage/cactus_fruit",
+    "particle": "stardewcraft:block/forage/cactus_fruit_particle"
   },
-  "render_type": "minecraft:cutout"
+  "elements": [
+    {
+      "name": "厚果皮",
+      "from": [
+        4.5,
+        0.75,
+        4.5
+      ],
+      "to": [
+        11.5,
+        5.75,
+        10.5
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          3.25,
+          7.5
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            1.75,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            0.0,
+            3.5,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            3.75,
+            0.0,
+            5.5,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            0.0,
+            7.25,
+            1.25
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            0.0,
+            9.25,
+            1.5
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            0.0,
+            11.25,
+            1.5
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "果底",
+      "from": [
+        5.52,
+        0,
+        5.35
+      ],
+      "to": [
+        10.52,
+        2,
+        10.35
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            0.0,
+            12.75,
+            0.5
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            13.0,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            14.5,
+            0.0,
+            15.75,
+            0.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            1.75,
+            1.25,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.75,
+            2.75,
+            3.0
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            3.0,
+            1.75,
+            4.25,
+            3.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "顶冠",
+      "from": [
+        6.38,
+        5.1,
+        5.68
+      ],
+      "to": [
+        10.379999999999999,
+        7.1,
+        9.68
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          8.38,
+          6.1,
+          7.68
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            1.75,
+            5.5,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            5.75,
+            1.75,
+            6.75,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            1.75,
+            8.0,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            8.25,
+            1.75,
+            9.25,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            9.5,
+            1.75,
+            10.5,
+            2.75
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            10.75,
+            1.75,
+            11.75,
+            2.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "侧芽",
+      "from": [
+        4.23,
+        5.3,
+        7.21
+      ],
+      "to": [
+        6.23,
+        6.3,
+        9.21
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          5.23,
+          5.8,
+          8.21
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            1.75,
+            12.5,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            12.75,
+            1.75,
+            13.25,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            1.75,
+            14.0,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            14.25,
+            1.75,
+            14.75,
+            2.0
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            15.0,
+            1.75,
+            15.5,
+            2.25
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            3.25,
+            0.5,
+            3.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "右芽",
+      "from": [
+        9.78,
+        5.18,
+        5.93
+      ],
+      "to": [
+        11.78,
+        6.18,
+        7.93
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          10.78,
+          5.68,
+          6.93
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            3.25,
+            1.25,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "east": {
+          "uv": [
+            1.5,
+            3.25,
+            2.0,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            3.25,
+            2.75,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            3.25,
+            3.5,
+            3.5
+          ],
+          "texture": "#skin"
+        },
+        "up": {
+          "uv": [
+            3.75,
+            3.25,
+            4.25,
+            3.75
+          ],
+          "texture": "#skin"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            3.25,
+            5.0,
+            3.75
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "前刺座",
+      "from": [
+        3.59,
+        2.53,
+        6.4
+      ],
+      "to": [
+        5.59,
+        5.529999999999999,
+        6.4
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          4.59,
+          4,
+          6.4
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.25,
+            3.25,
+            5.75,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            3.25,
+            6.5,
+            4.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    },
+    {
+      "name": "后刺座",
+      "from": [
+        10.55,
+        2.36,
+        8.9
+      ],
+      "to": [
+        12.55,
+        5.359999999999999,
+        8.9
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          11.55,
+          3.86,
+          8.9
+        ],
+        "rescale": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            3.25,
+            7.25,
+            4.0
+          ],
+          "texture": "#skin"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            3.25,
+            8.0,
+            4.0
+          ],
+          "texture": "#skin"
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          3.6183713391152277,
+          0,
+          3.3889693891883255
+        ],
+        "to": [
+          12.473879532511287,
+          7.789246397241467,
+          11.611030610811675
+        ]
+      }
+    ],
+    "policy": "aabb"
+  }
 }

@@ -1,10 +1,31 @@
 {
+  "DesertFestival_1": {
+    "610": "seedshop @abigail_seedshop_indoor_target 0",
+    "830": "desert @desert_festival_visit_abigail 3 dialogue:source:Strings/1_6_Strings:DesertFestival_Abigail",
+    "2530": "seedshop @abigail_seedshop_sleep 3 abigail_sleep"
+  },
+  "marriage_DesertFestival_1": {
+    "800": "desert @desert_festival_visit_abigail_married 2 dialogue:conversation:0/2:stardewcraft.npc.schedule.abigail.desertfestival_abigail_marriage",
+    "2530": "farmhouse 0 0 0"
+  },
+  "marriage_Mon": {
+    "830": "seedshop @lewis_seedshop_visit 0 dialogue:stardewcraft.npc.schedule.abigail.marriage_mon.000",
+    "1300": "town @abigail_town_stay 0 dialogue:stardewcraft.npc.schedule.abigail.marriage_mon.001",
+    "1700": "saloon @saloon_arcade_front 0 dialogue:stardewcraft.npc.schedule.abigail.marriage_mon.002",
+    "2030": "farmhouse 0 0 0"
+  },
+  "marriage_Fri": {
+    "800": "seedshop @abigail_seedshop_gaming 0 dialogue:stardewcraft.npc.schedule.abigail.marriage_fri.000",
+    "1100": "mountain @abigail_mountain_flute 2 abigail_flute",
+    "1500": "saloon @abigail_saloon_sofa 2 abigail_sit_down dialogue:stardewcraft.npc.schedule.abigail.marriage_fri.001",
+    "2030": "farmhouse 0 0 0"
+  },
   "npc_id": "abigail",
   "override_vanilla": true,
   "_format": "time -> \"location @namedPointId facing [behavior]\" | \"location facing\" | {_goto: key} | {_condition: expr, ...entries}",
 
   "GreenRain": {
-    "610": "seedshop @abigail_seedshop_indoor_target 2"
+    "610": "seedshop @abigail_green_rain_family 3"
   },
 
   "rain": {
@@ -65,12 +86,10 @@
   },
 
   "winter_15": {
-    "_note": "Winter 15 — Sebastian birthday: visit ScienceHouse then beach",
-    "600":  "seedshop @abigail_seedshop_indoor_target 2",
-    "900":  "seedshop @abigail_seedshop_indoor_target 2",
-    "1030": "sciencehouse @abigail_sciencehouse_indoor_stay 2",
-    "1430": "beach @abigail_beach_stay 2",
-    "2000": "seedshop @abigail_seedshop_sleep 0 abigail_sleep"
+    "900": "seedshop @abigail_seedshop_indoor_target 0",
+    "1030": "sciencehouse @abigail_sciencehouse_indoor_stay 1",
+    "1430": "beach @night_market_day1_abigail 2 dialogue:stardewcraft.festival.night_market.dialogue.winter_15.abigail",
+    "2400": "seedshop @abigail_seedshop_sleep 3 abigail_sleep"
   },
 
   "sunday": {
@@ -82,10 +101,11 @@
   },
 
   "friday": {
-    "_note": "Friday: saloon visit temporarily disabled pending map point review; stays home until bedtime",
-    "600":  "seedshop @abigail_seedshop_indoor_target 2",
-    "900":  "seedshop @abigail_seedshop_indoor_target 2",
-    "2100": "seedshop @abigail_seedshop_sleep 0 abigail_sleep"
+    "600": "seedshop @abigail_seedshop_indoor_target 2",
+    "900": "seedshop @caroline_schedule_11 0",
+    "1100": "seedshop @abigail_shop_counter_east 3",
+    "1500": "saloon @abigail_saloon_sofa 2 abigail_sit_down",
+    "2100": "seedshop @abigail_seedshop_sleep 3 abigail_sleep"
   },
 
   "wednesday": {

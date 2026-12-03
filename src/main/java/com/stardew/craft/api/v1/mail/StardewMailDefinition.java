@@ -25,8 +25,18 @@ public record StardewMailDefinition(
         Optional<ResourceLocation> specialOrder,
         List<StardewCondition> availableWhen,
         List<StardewAction> onDelivery,
-        List<StardewAction> onRead
+        List<StardewAction> onRead,
+        boolean offerQuest,
+        boolean chooseOneAttachment
 ) {
+    public StardewMailDefinition(String text, int background, Optional<String> customBackgroundTexture,
+            Optional<String> textColor, List<AttachedItem> attachedItems, int money, Optional<String> learnedRecipe,
+            boolean recipeIsCooking, Optional<ResourceLocation> quest, Optional<ResourceLocation> specialOrder,
+            List<StardewCondition> availableWhen, List<StardewAction> onDelivery, List<StardewAction> onRead) {
+        this(text, background, customBackgroundTexture, textColor, attachedItems, money, learnedRecipe,
+                recipeIsCooking, quest, specialOrder, availableWhen, onDelivery, onRead, false, false);
+    }
+
     public static final Codec<StardewMailDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.fieldOf("text").forGetter(StardewMailDefinition::text),
             Codec.intRange(0, Integer.MAX_VALUE).optionalFieldOf("background", 0)
@@ -48,7 +58,10 @@ public record StardewMailDefinition(
             StardewActions.CODEC.listOf().optionalFieldOf("on_delivery", List.of())
                     .forGetter(StardewMailDefinition::onDelivery),
             StardewActions.CODEC.listOf().optionalFieldOf("on_read", List.of())
-                    .forGetter(StardewMailDefinition::onRead)
+                    .forGetter(StardewMailDefinition::onRead),
+            Codec.BOOL.optionalFieldOf("offer_quest", false).forGetter(StardewMailDefinition::offerQuest),
+            Codec.BOOL.optionalFieldOf("choose_one_attachment", false)
+                    .forGetter(StardewMailDefinition::chooseOneAttachment)
     ).apply(instance, StardewMailDefinition::new));
 
     public StardewMailDefinition {

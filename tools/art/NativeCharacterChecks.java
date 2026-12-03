@@ -298,7 +298,7 @@ public final class NativeCharacterChecks {
         result.put("parity",parity);
         for(String mode:List.of("idle","walk","attention","dialogue")) {
             int count=mode.equals("idle")?(int)Math.round(m.clips().get("animation."+ID+".idle").length()*25):mode.equals("walk")?150:mode.equals("attention")?150:200;
-            List<Map<String,Object>> frames=new ArrayList<>();var clock=new NativeWalkClock(m.profile().walkStride());
+            List<Map<String,Object>> frames=new ArrayList<>();var clock=new NativeWalkClock(m.profile());
             for(int i=0;i<count;i++) {
                 double t=i/25.0,blink=-1,distance=0;p.reset();p.apply("animation."+ID+".idle",t);
                 if(mode.equals("idle"))for(double start:new double[]{2.1,6.4})if(t>=start&&t<start+.23)blink=t-start;

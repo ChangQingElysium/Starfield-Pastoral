@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/jellies/cloud_decal_1687",
+    "particle": "stardewcraft:block/jellies/cloud_decal_1687_particle"
+  },
+  "elements": [
+    {
+      "name": "cut face",
+      "from": [
+        0,
+        0,
+        15.65
+      ],
+      "to": [
+        32,
+        32,
+        15.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

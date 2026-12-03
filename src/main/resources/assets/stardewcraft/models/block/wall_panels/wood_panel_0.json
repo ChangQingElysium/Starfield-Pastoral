@@ -1,0 +1,129 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/wall_panels/wood_panel_0",
+    "particle": "stardewcraft:block/wall_panels/wood_panel_particle"
+  },
+  "ambientocclusion": true,
+  "elements": [
+    {
+      "name": "Back of dressed plank",
+      "from": [
+        1,
+        0,
+        14
+      ],
+      "to": [
+        15,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2.0,
+            1.75,
+            3.75
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.5,
+            2.0,
+            3.75,
+            3.75
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            2.0,
+            3.5,
+            3.75
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            2.0,
+            4,
+            3.75
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            5.75,
+            0.25
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "name": "Planed face",
+      "from": [
+        2,
+        0,
+        13
+      ],
+      "to": [
+        14,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            2.0,
+            9,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            2.0,
+            10.625,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            9,
+            2.0,
+            10.5,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.625,
+            2.0,
+            10.75,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.75,
+            0,
+            12.25,
+            0.125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

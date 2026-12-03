@@ -1,0 +1,166 @@
+{
+  "credit": "Made with Blockbench",
+  "textures": {
+    "0": "stardewcraft:block/decor/common/strawberry_decal",
+    "particle": "stardewcraft:block/decor/common/strawberry_decal_particle"
+  },
+  "elements": [
+    {
+      "name": "printed strawberry wall film",
+      "from": [
+        4,
+        4,
+        15.75
+      ],
+      "to": [
+        28,
+        28,
+        15.75
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            6,
+            12
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            6,
+            0,
+            12,
+            12
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        -20,
+        0
+      ],
+      "translation": [
+        -1.65,
+        4.48,
+        -3.9
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        65,
+        -20,
+        0
+      ],
+      "translation": [
+        3.46,
+        2.79,
+        -3.12
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        8,
+        160,
+        0
+      ],
+      "translation": [
+        0.6,
+        1.05,
+        1.4
+      ],
+      "scale": [
+        0.23,
+        0.23,
+        0.23
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        8,
+        160,
+        0
+      ],
+      "translation": [
+        -3.1,
+        1.65,
+        1.4
+      ],
+      "scale": [
+        0.23,
+        0.23,
+        0.23
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        3,
+        1.5,
+        2.95
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "gui": {
+      "rotation": [
+        0,
+        -180,
+        0
+      ],
+      "translation": [
+        4,
+        -4,
+        0
+      ],
+      "scale": [
+        0.53,
+        0.53,
+        0.53
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        -3.7,
+        -3.7,
+        -3.64
+      ],
+      "scale": [
+        0.47,
+        0.47,
+        0.47
+      ]
+    }
+  },
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "gui_light": "front"
+}

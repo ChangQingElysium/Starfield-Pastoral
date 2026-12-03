@@ -48,7 +48,7 @@ public class NewTreePartBlock extends Block implements EntityBlock {
 	@SuppressWarnings("null")
 	@Override
 	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-		if (!level.isClientSide && !isMoving && !state.equals(newState)
+		if (!level.isClientSide && !isMoving && !state.equals(newState) && !TreeMoss.changedOnlyAppearance(state, newState)
 				&& level.getBlockEntity(pos) instanceof NewTreePartBlockEntity treePart) {
 			treePart.clearGeneratedTreeMarker();
 		}

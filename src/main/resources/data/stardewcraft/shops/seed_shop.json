@@ -324,6 +324,10 @@
       "price": 2000
     },
     {
+      "item": "stardewcraft:bouquet",
+      "price": 200
+    },
+    {
       "item": "stardewcraft:pineapple",
       "price": 300
     }

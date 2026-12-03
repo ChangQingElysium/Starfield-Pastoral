@@ -61,6 +61,8 @@ public final class GingerIslandVariantStacks {
             String value = decor.itemState(stack).properties().get(property);
             label = decor == GingerIslandBlocks.get("ginger_golden_walnut_bush_rework")
                     ? Component.translatable(LABEL + (value.equals("1") ? "walnut_empty" : "walnut_present"))
+                    : decor instanceof GourmandHangingLightBlock
+                            ? Component.translatable(LABEL + (value.equals("1") ? "small" : "large"))
                     : property.equals("variant") ? Component.literal(Integer.toString(Integer.parseInt(value) + 1))
                     : property.equals("gem") ? Component.translatable(value.equals("empty")
                             ? LABEL + "empty" : "item.stardewcraft." + value)
@@ -77,6 +79,7 @@ public final class GingerIslandVariantStacks {
 
     /** JEI's unbound default and its explicit default state represent one decor choice. */
     public static BlockItemStateProperties subtypeProperties(ItemStack stack) {
+        if (stack.getItem() instanceof com.stardew.craft.item.LegacyMapFixtureItem) return BlockItemStateProperties.EMPTY;
         if (stack.getItem() instanceof BlockItem item
                 && item.getBlock() instanceof GingerIslandStateDecorBlock decor)
             return decor.hasBuildingVariants() ? decor.itemState(stack) : BlockItemStateProperties.EMPTY;

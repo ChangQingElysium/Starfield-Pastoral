@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/community_center/clock/held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/community_center/clock/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/community_center_clock"
+      }
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/exposed_cut_copper"
+  }
+}

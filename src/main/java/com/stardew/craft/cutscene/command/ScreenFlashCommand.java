@@ -10,17 +10,24 @@ import com.stardew.craft.cutscene.runtime.EventScreenFade;
  */
 public class ScreenFlashCommand implements EventCommand {
     private final int totalTicks;
+    private final boolean white;
     private int elapsed;
     private boolean done;
 
     public ScreenFlashCommand(int ticks) {
+        this(ticks, false);
+    }
+
+    public ScreenFlashCommand(int ticks, boolean white) {
+        this.white = white;
         this.totalTicks = Math.max(2, ticks);
     }
 
     @Override
     public void start(EventPlayer player) {
         // Quick fade to white then back
-        EventScreenFade.startFadeToBlack(totalTicks / 2);
+        if (white) EventScreenFade.flashWhite(totalTicks);
+        else EventScreenFade.startFadeToBlack(totalTicks / 2);
         elapsed = 0;
         done = false;
     }
@@ -28,7 +35,7 @@ public class ScreenFlashCommand implements EventCommand {
     @Override
     public void tick(EventPlayer player) {
         elapsed++;
-        if (elapsed == totalTicks / 2) {
+        if (!white && elapsed == totalTicks / 2) {
             EventScreenFade.startFadeFromBlack(totalTicks - totalTicks / 2);
         }
         if (elapsed >= totalTicks) {

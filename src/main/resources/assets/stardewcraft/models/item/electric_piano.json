@@ -1,6 +1,119 @@
 {
-	"parent": "stardewcraft:decor/common/electric_piano",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/electric_piano"
-	}
+  "parent": "stardewcraft:decor/common/electric_piano",
+  "display": {
+    "gui": {
+      "rotation": [
+        29,
+        -135,
+        0
+      ],
+      "translation": [
+        -2.5,
+        0,
+        0
+      ],
+      "scale": [
+        0.47,
+        0.47,
+        0.47
+      ]
+    },
+    "ground": {
+      "translation": [
+        -1.8,
+        3,
+        0
+      ],
+      "scale": [
+        0.24,
+        0.24,
+        0.24
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "translation": [
+        3,
+        0,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        64,
+        -135,
+        0
+      ],
+      "translation": [
+        -1.5,
+        2,
+        1
+      ],
+      "scale": [
+        0.27,
+        0.27,
+        0.27
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        64,
+        135,
+        0
+      ],
+      "translation": [
+        1.5,
+        2,
+        1
+      ],
+      "scale": [
+        0.27,
+        0.27,
+        0.27
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "translation": [
+        -2,
+        1,
+        0
+      ],
+      "scale": [
+        0.33,
+        0.33,
+        0.33
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        135,
+        0
+      ],
+      "translation": [
+        2,
+        1,
+        0
+      ],
+      "scale": [
+        0.33,
+        0.33,
+        0.33
+      ]
+    }
+  }
 }

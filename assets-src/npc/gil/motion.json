@@ -8,6 +8,7 @@
   "walkStride": 1,
   "blinkMode": "closed",
   "requiredClips": [
-    "animation.gil.idle"
+    "animation.gil.idle",
+    "animation.gil.desert_festival_rock"
   ]
 }

@@ -22,6 +22,7 @@ import java.util.UUID;
 
 public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleStardewItem {
     public static final String PERMIT = "BuildingPermit";
+    private static final String PREVIEW_LEFT = "BlueprintPreviewLeft";
     private static final String PREVIEW_DEPTH = "BlueprintPreviewDepth";
     private static final java.util.Map<UUID, Long> LAST_USE = new java.util.WeakHashMap<>();
     public static CompoundTag draft(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); }
@@ -34,13 +35,18 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
     }
     /** Cursor grips the front-left corner; stored anchors remain the template's northwest corner. */
     public static BlockPos gripOffset(net.minecraft.resources.ResourceLocation family, Direction facing) {
-        return new BlockPos(0,0,PrefabDefinitions.get(family).reservation().maxExclusive().getZ()).rotate(PrefabDefinitions.rotation(facing));
+        return new BlockPos(frontLeftX(family),0,PrefabDefinitions.get(family).reservation().maxExclusive().getZ()).rotate(PrefabDefinitions.rotation(facing));
     }
+    private static int frontLeftX(net.minecraft.resources.ResourceLocation family) {
+        // Authored cabins are anchored at the door. Older blueprints keep their original cursor pivot.
+        return UtilityBuildings.authoredCabin(family) ? PrefabDefinitions.get(family).reservation().min().getX() : 0;
+    }
+
     public static BlockPos targetAnchor(ItemStack stack, BlockPos ground, Direction facing) {
         if (draft(stack).getBoolean("MoveSelf")) return ground.above(1 - BlockPos.of(draft(stack).getLong("MoveMin")).getY());
         var item=(BuildingBlueprintItem)stack.getItem();
         // The clicked ground cell must lie inside the front-left corner, not beyond its vertex.
-        return targetAnchor(ground, facing, PrefabDefinitions.get(item.family()).reservation().maxExclusive().getZ());
+        return targetAnchor(ground, facing, frontLeftX(item.family()),PrefabDefinitions.get(item.family()).reservation().maxExclusive().getZ());
     }
     /** Remote clients have no server prefab table. Wait for the held item's synced geometry. */
     @org.jetbrains.annotations.Nullable
@@ -48,14 +54,25 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         var tag = draft(stack);
         if (tag.getBoolean("MoveSelf")) return ground.above(1 - BlockPos.of(tag.getLong("MoveMin")).getY());
         if (!tag.contains(PREVIEW_DEPTH, net.minecraft.nbt.Tag.TAG_INT)) return null;
-        return targetAnchor(ground, facing, tag.getInt(PREVIEW_DEPTH));
+        return targetAnchor(ground, facing, tag.getInt(PREVIEW_LEFT),tag.getInt(PREVIEW_DEPTH));
     }
-    private static BlockPos targetAnchor(BlockPos ground, Direction facing, int depth) {
-        var frontCell = new BlockPos(0, 0, depth - 1);
+    private static BlockPos targetAnchor(BlockPos ground, Direction facing, int left, int depth) {
+        var frontCell = new BlockPos(left, 0, depth - 1);
         return ground.subtract(PrefabDefinitions.rotateCell(frontCell, PrefabDefinitions.rotation(facing)));
     }
     @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity entity,int slot,boolean selected) {
         if (entity instanceof ServerPlayer player) {
+            if (UtilityBuildings.CABIN.equals(family) && !isMove(stack) && permit(stack) != null
+                    && (player.getOffhandItem() == stack || slot >= 0 && slot < player.getInventory().getContainerSize()
+                        && player.getInventory().getItem(slot) == stack)
+                    && BuildingWorldData.get(player.server).redeemLegacyCabin(permit(stack),player.getUUID(),
+                            com.stardew.craft.farm.FarmInstanceRegistry.get(player.server))) {
+                var document = stack.transmuteCopy(PrefabDefinitions.blueprintItem(UtilityBuildings.STONE_CABIN));
+                if (player.getOffhandItem() == stack) player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND,document);
+                else player.getInventory().setItem(slot,document);
+                player.getInventory().setChanged();
+                return;
+            }
             // The world transfer is committed before the hand interaction returns.  If an
             // inventory restore, disconnect or crash leaves that document behind, its saved
             // revision can no longer move the building and would otherwise pin endless ghosts.
@@ -74,8 +91,13 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
             if (!tag.contains("DraftFacing")) tag.putString("DraftFacing",player.getDirection().getOpposite().getName());
             // Vanilla inventory synchronization covers initial selection, offhand and reconnects.
             // Refresh after datapack reloads; placement still uses authoritative server definitions.
-            if (PrefabDefinitions.available(family)) tag.putInt(PREVIEW_DEPTH, PrefabDefinitions.get(family).reservation().maxExclusive().getZ());
-            else tag.remove(PREVIEW_DEPTH);
+            if (PrefabDefinitions.available(family)) {
+                tag.putInt(PREVIEW_DEPTH, PrefabDefinitions.get(family).reservation().maxExclusive().getZ());
+                if (UtilityBuildings.authoredCabin(family)) tag.putInt(PREVIEW_LEFT,frontLeftX(family));
+            } else {
+                tag.remove(PREVIEW_DEPTH);
+                tag.remove(PREVIEW_LEFT);
+            }
             if (!tag.equals(before)) {
                 stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));player.getInventory().setChanged();
             }
@@ -198,6 +220,10 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         if(player.isShiftKeyDown()) {
             if(draft(stack).contains("DraftAnchor"))cancel(serverPlayer,hand,false);
             return InteractionResult.CONSUME;
+        }
+        if (!isMove(stack) && UtilityBuildings.newConstructionPaused(family)) {
+            BuildingPlacementService.message(serverPlayer, "construction_paused");
+            return InteractionResult.FAIL;
         }
         if (!PrefabDefinitions.supported(family)) { BuildingPlacementService.message(serverPlayer, "asset_error"); return InteractionResult.FAIL; }
         long tick = player.level().getGameTime();

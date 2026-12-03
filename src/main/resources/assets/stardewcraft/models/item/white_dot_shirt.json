@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/white_dot_shirt",
+    "layer1": "stardewcraft:item/white_dot_shirt_dye"
+  }
+}

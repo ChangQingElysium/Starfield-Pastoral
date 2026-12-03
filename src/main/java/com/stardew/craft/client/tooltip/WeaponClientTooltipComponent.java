@@ -1,6 +1,8 @@
 package com.stardew.craft.client.tooltip;
 
 import com.stardew.craft.client.font.StardewFonts;
+import com.stardew.craft.client.gui.common.CommonGuiTextures;
+import com.stardew.craft.client.gui.common.sdv.SdvHoverText;
 import com.stardew.craft.item.weapon.WeaponIcons;
 import com.stardew.craft.item.weapon.WeaponSkillData;
 import com.stardew.craft.item.weapon.WeaponTooltipBuilder;
@@ -14,12 +16,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
-/** Weapon content hosted by the native tooltip pipeline; only the body scrolls. */
+/** Weapon content hosted inside the SDV hover box; only the body scrolls, on the original scroll bar. */
 public final class WeaponClientTooltipComponent implements ClientTooltipComponent {
-    static final int INK = 0xFFFFFFFF;
-    static final int MUTED = 0xFFAAAAAA;
-    static final int ACCENT = 0xFFFFAA00;
+    /** drawHoverText inks: Game1.textColor, Color.DimGray and the enchantment purple (120, 0, 210). */
+    static final int INK = SdvHoverText.TEXT;
+    static final int MUTED = 0xFF696969;
+    static final int ACCENT = 0xFF7800D2;
     private static final int PADDING = 2;
+    /** Cursors scroll track (403, 383, 6, 6) and thumb (435, 463, 6, 10) at one unit per pixel. */
+    private static final int SCROLL_W = 6, THUMB_H = 10;
     private static WeaponClientTooltipComponent cached;
     private static net.minecraft.locale.Language cachedLanguage;
     private static long cachedAt;
@@ -62,13 +67,14 @@ public final class WeaponClientTooltipComponent implements ClientTooltipComponen
         if (measuredFont == font) return;
         measuredFont = font;
         width = WeaponTooltipLayout.width(model.screenWidth(), model.expanded());
-        int contentWidth = Math.max(1, width - PADDING * 2 - 5);
+        int contentWidth = Math.max(1, width - PADDING * 2 - SCROLL_W - 2);
         step = StardewFonts.lineHeight(font) + 2;
-        title = font.split(model.title(), contentWidth);
+        Font heading = StardewFonts.dialogue();
+        title = heading.split(model.title(), contentWidth);
         Component kind = Component.translatable(model.data().getWeaponType().getTranslationKey())
                 .append(" · ").append(Component.translatable("stardewcraft.weapon.tooltip.card_level", model.data().getLevel()));
         subtitle = font.split(kind, contentWidth);
-        headerHeight = PADDING + (title.size() + subtitle.size()) * step + 6;
+        headerHeight = PADDING + title.size() * StardewFonts.lineHeight(heading) + subtitle.size() * step + 6;
         body.clear();
         rules.clear();
         WeaponTooltipBuilder builder = new WeaponTooltipBuilder(model.stack(), model.data(), model.expanded());
@@ -169,28 +175,32 @@ public final class WeaponClientTooltipComponent implements ClientTooltipComponen
         measure(font);
         int tx = x + PADDING;
         int ty = y + PADDING;
-        for (var line : title) { graphics.drawString(font, line, tx, ty, INK, true); ty += step; }
-        for (var line : subtitle) { graphics.drawString(font, line, tx, ty + 1, MUTED, true); ty += step; }
+        Font heading = StardewFonts.dialogue();
+        for (var line : title) { SdvHoverText.title(graphics, heading, line, tx, ty, 1); ty += StardewFonts.lineHeight(heading); }
+        for (var line : subtitle) { SdvHoverText.text(graphics, font, line, tx, ty + 1, MUTED, 1); ty += step; }
+        SdvHoverText.divider(graphics, tx, y + headerHeight - 3, width - PADDING * 2, 1);
         int top = y + headerHeight;
         int offset = WeaponTooltipLayout.clampScroll(scroll, bodyHeight, viewportHeight);
         graphics.enableScissor(tx, top, x + width - PADDING, top + viewportHeight);
         try {
-            for (int rule : rules) graphics.hLine(tx, x + width - PADDING - 5, top + rule - offset, 0xFF393342);
+            for (int rule : rules) {
+                SdvHoverText.divider(graphics, tx, top + rule - offset, width - PADDING * 2 - SCROLL_W - 2, 0.8F);
+            }
             for (Text text : body) {
                 int drawY = top + text.y() - offset;
                 if (drawY + step >= top && drawY < top + viewportHeight) {
-                    graphics.drawString(font, text.text(), tx + text.x(), drawY, text.color(), true);
+                    SdvHoverText.text(graphics, font, text.text(), tx + text.x(), drawY, text.color(), 1);
                 }
             }
         } finally { graphics.disableScissor(); }
         if (maximumScroll() > 0 && viewportHeight > 0) {
-            int trackX = x + width - 2;
-            int thumb = Math.min(viewportHeight, Math.max(12, viewportHeight * viewportHeight / Math.max(1, bodyHeight)));
-            int thumbY = top + (viewportHeight - thumb) * offset / maximumScroll();
-            graphics.fill(trackX, top, trackX + 2, top + viewportHeight, 0xFF302C3B);
-            graphics.fill(trackX, thumbY, trackX + 2, thumbY + thumb, 0xFFAAAAAA);
+            // IClickableMenu scroll bar: drawTextureBox(scrollBarRunner) plus the fixed-size thumb sprite.
+            int trackX = x + width - SCROLL_W;
+            CommonGuiTextures.drawScrollTrackBox(graphics, trackX, top, SCROLL_W, viewportHeight, 1.0F);
+            int thumbY = top + Math.max(0, viewportHeight - THUMB_H) * offset / maximumScroll();
+            CommonGuiTextures.drawScrollBarThumb(graphics, trackX, thumbY, 1.0F);
         }
         int footerY = top + viewportHeight + 7;
-        for (var line : footer) { graphics.drawString(font, line, tx, footerY, MUTED, true); footerY += step; }
+        for (var line : footer) { SdvHoverText.text(graphics, font, line, tx, footerY, MUTED, 1); footerY += step; }
     }
 }

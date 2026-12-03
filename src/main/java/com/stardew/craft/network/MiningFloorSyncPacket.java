@@ -11,7 +11,25 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * 矿井层数同步包 - 服务端 → 客户端
  */
-public record MiningFloorSyncPacket(int currentFloor) implements CustomPacketPayload {
+public record MiningFloorSyncPacket(int currentFloor, boolean mustKillAllMonsters) implements CustomPacketPayload {
+
+    /** Floors outside the mines (0) and non-infested floors show no skull. */
+    public MiningFloorSyncPacket(int currentFloor) {
+        this(currentFloor, false);
+    }
+
+    /**
+     * Server-side: like MineShaft.mustKillAllMonstersToAdvance(), an infested/overrun floor
+     * (monster or slime encounter) gets the skull next to the floor number.
+     */
+    public static MiningFloorSyncPacket of(net.minecraft.server.level.ServerPlayer player, int floor) {
+        boolean mustKill = false;
+        if (floor > 0 && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            mustKill = com.stardew.craft.mining.MineFloorDataManager.get(level)
+                    .mustKillAllMonsters(com.stardew.craft.mining.MineFloorAddress.at(player.blockPosition()));
+        }
+        return new MiningFloorSyncPacket(floor, mustKill);
+    }
     
     @SuppressWarnings("null")
     public static final CustomPacketPayload.Type<MiningFloorSyncPacket> TYPE =
@@ -22,6 +40,8 @@ public record MiningFloorSyncPacket(int currentFloor) implements CustomPacketPay
             StreamCodec.composite(
                     ByteBufCodecs.INT,
                     MiningFloorSyncPacket::currentFloor,
+                    ByteBufCodecs.BOOL,
+                    MiningFloorSyncPacket::mustKillAllMonsters,
                     MiningFloorSyncPacket::new
             );
     
@@ -35,7 +55,7 @@ public record MiningFloorSyncPacket(int currentFloor) implements CustomPacketPay
      */
     public static void handle(MiningFloorSyncPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            com.stardew.craft.client.hud.MiningFloorHud.setCurrentFloor(packet.currentFloor());
+            com.stardew.craft.client.hud.MiningFloorHud.setCurrentFloor(packet.currentFloor(), packet.mustKillAllMonsters());
         });
     }
 }

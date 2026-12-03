@@ -1,0 +1,917 @@
+{
+  "textures": {
+    "woodwork": "stardewcraft:block/emily_dye_pots",
+    "particle": "minecraft:block/stripped_jungle_log"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        3,
+        3,
+        14
+      ],
+      "name": "low bench foot left",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            9.25,
+            6.0,
+            9.5,
+            6.375
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            9.625,
+            6.0,
+            9.875,
+            6.375
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            10.0,
+            6.0,
+            11.25,
+            6.375
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            11.375,
+            6.0,
+            12.625,
+            6.375
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            12.75,
+            6.0,
+            13.0,
+            7.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        3,
+        14
+      ],
+      "name": "low bench foot right",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            13.125,
+            6.0,
+            13.375,
+            6.375
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            13.5,
+            6.0,
+            13.75,
+            6.375
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            13.875,
+            6.0,
+            15.125,
+            6.375
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            7.375,
+            1.25,
+            7.75
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            1.375,
+            7.375,
+            1.625,
+            8.625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        3
+      ],
+      "to": [
+        16,
+        5,
+        15
+      ],
+      "name": "low bench top",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            1.75,
+            7.375,
+            3.75,
+            7.625
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            3.875,
+            7.375,
+            5.875,
+            7.625
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            6.0,
+            7.375,
+            7.5,
+            7.625
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            7.625,
+            7.375,
+            9.125,
+            7.625
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            9.25,
+            7.375,
+            11.25,
+            8.875
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            11.375,
+            7.375,
+            13.375,
+            8.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        5,
+        4.5
+      ],
+      "to": [
+        4.5,
+        7,
+        7.5
+      ],
+      "name": "bowl red",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            13.5,
+            7.375,
+            13.875,
+            7.625
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            14.0,
+            7.375,
+            14.375,
+            7.625
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            14.5,
+            7.375,
+            14.875,
+            7.625
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            15.0,
+            7.375,
+            15.375,
+            7.625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7,
+        4
+      ],
+      "to": [
+        5,
+        8,
+        8
+      ],
+      "name": "rim red",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            15.5,
+            7.375,
+            16.0,
+            7.5
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            9.0,
+            0.5,
+            9.125
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            0.625,
+            9.0,
+            1.125,
+            9.125
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            1.25,
+            9.0,
+            1.75,
+            9.125
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            1.875,
+            9.0,
+            2.375,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            2.5,
+            9.0,
+            3.0,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5,
+        4.5
+      ],
+      "to": [
+        9.5,
+        7,
+        7.5
+      ],
+      "name": "bowl orange",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            3.125,
+            9.0,
+            3.5,
+            9.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            3.625,
+            9.0,
+            4.0,
+            9.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            4.125,
+            9.0,
+            4.5,
+            9.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            4.625,
+            9.0,
+            5.0,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7,
+        4
+      ],
+      "to": [
+        10,
+        8,
+        8
+      ],
+      "name": "rim orange",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            5.125,
+            9.0,
+            5.625,
+            9.125
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            5.75,
+            9.0,
+            6.25,
+            9.125
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            6.375,
+            9.0,
+            6.875,
+            9.125
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            7.0,
+            9.0,
+            7.5,
+            9.125
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            7.625,
+            9.0,
+            8.125,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            8.25,
+            9.0,
+            8.75,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        5,
+        4.5
+      ],
+      "to": [
+        14.5,
+        7,
+        7.5
+      ],
+      "name": "bowl yellow",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            8.875,
+            9.0,
+            9.25,
+            9.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            9.375,
+            9.0,
+            9.75,
+            9.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            9.875,
+            9.0,
+            10.25,
+            9.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            10.375,
+            9.0,
+            10.75,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        4
+      ],
+      "to": [
+        15,
+        8,
+        8
+      ],
+      "name": "rim yellow",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            10.875,
+            9.0,
+            11.375,
+            9.125
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            11.5,
+            9.0,
+            12.0,
+            9.125
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            12.125,
+            9.0,
+            12.625,
+            9.125
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            12.75,
+            9.0,
+            13.25,
+            9.125
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            13.375,
+            9.0,
+            13.875,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            14.0,
+            9.0,
+            14.5,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        5,
+        10.5
+      ],
+      "to": [
+        4.5,
+        7,
+        13.5
+      ],
+      "name": "bowl green",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            14.625,
+            9.0,
+            15.0,
+            9.25
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            15.125,
+            9.0,
+            15.5,
+            9.25
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            15.625,
+            9.0,
+            16.0,
+            9.25
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            0.0,
+            9.625,
+            0.375,
+            9.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        7,
+        10
+      ],
+      "to": [
+        5,
+        8,
+        14
+      ],
+      "name": "rim green",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            0.5,
+            9.625,
+            1.0,
+            9.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            1.125,
+            9.625,
+            1.625,
+            9.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            1.75,
+            9.625,
+            2.25,
+            9.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            2.375,
+            9.625,
+            2.875,
+            9.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            3.0,
+            9.625,
+            3.5,
+            10.125
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            3.625,
+            9.625,
+            4.125,
+            10.125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        5,
+        10.5
+      ],
+      "to": [
+        9.5,
+        7,
+        13.5
+      ],
+      "name": "bowl blue",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            4.25,
+            9.625,
+            4.625,
+            9.875
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            4.75,
+            9.625,
+            5.125,
+            9.875
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            5.25,
+            9.625,
+            5.625,
+            9.875
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            5.75,
+            9.625,
+            6.125,
+            9.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        7,
+        10
+      ],
+      "to": [
+        10,
+        8,
+        14
+      ],
+      "name": "rim blue",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            6.25,
+            9.625,
+            6.75,
+            9.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            6.875,
+            9.625,
+            7.375,
+            9.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            7.5,
+            9.625,
+            8.0,
+            9.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            8.125,
+            9.625,
+            8.625,
+            9.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            8.75,
+            9.625,
+            9.25,
+            10.125
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            9.375,
+            9.625,
+            9.875,
+            10.125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        5,
+        10.5
+      ],
+      "to": [
+        14.5,
+        7,
+        13.5
+      ],
+      "name": "bowl purple",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            10.0,
+            9.625,
+            10.375,
+            9.875
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            10.5,
+            9.625,
+            10.875,
+            9.875
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            11.0,
+            9.625,
+            11.375,
+            9.875
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            11.5,
+            9.625,
+            11.875,
+            9.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        7,
+        10
+      ],
+      "to": [
+        15,
+        8,
+        14
+      ],
+      "name": "rim purple",
+      "faces": {
+        "north": {
+          "texture": "#woodwork",
+          "uv": [
+            12.0,
+            9.625,
+            12.5,
+            9.75
+          ]
+        },
+        "south": {
+          "texture": "#woodwork",
+          "uv": [
+            12.625,
+            9.625,
+            13.125,
+            9.75
+          ]
+        },
+        "east": {
+          "texture": "#woodwork",
+          "uv": [
+            13.25,
+            9.625,
+            13.75,
+            9.75
+          ]
+        },
+        "west": {
+          "texture": "#woodwork",
+          "uv": [
+            13.875,
+            9.625,
+            14.375,
+            9.75
+          ]
+        },
+        "up": {
+          "texture": "#woodwork",
+          "uv": [
+            14.5,
+            9.625,
+            15.0,
+            10.125
+          ]
+        },
+        "down": {
+          "texture": "#woodwork",
+          "uv": [
+            15.125,
+            9.625,
+            15.625,
+            10.125
+          ]
+        }
+      }
+    }
+  ]
+}

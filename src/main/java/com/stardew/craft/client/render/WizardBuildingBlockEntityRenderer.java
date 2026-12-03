@@ -43,6 +43,14 @@ public final class WizardBuildingBlockEntityRenderer extends StardewGeoBlockRend
         poseStack.popPose();
     }
 
+    /** 祝尼魔小屋的叶冠只画正面（同 Blockbench “渲染面 = 外面”）；其余法师建筑保持原来的不剔背面。 */
+    @Override
+    public net.minecraft.client.renderer.RenderType getRenderType(WizardBuildingBlockEntity entity, net.minecraft.resources.ResourceLocation texture,
+                                                                   MultiBufferSource buffers, float partialTick) {
+        return entity.kind().isJunimoHut() ? net.minecraft.client.renderer.RenderType.entityCutout(texture)
+                : super.getRenderType(entity, texture, buffers, partialTick);
+    }
+
     @Override
     protected void rotateBlock(@Nonnull Direction facing, @Nonnull PoseStack poseStack) {
     }

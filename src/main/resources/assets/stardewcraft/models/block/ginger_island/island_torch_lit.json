@@ -583,7 +583,12 @@
           "texture": "#2"
         }
       },
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
     },
     {
       "from": [
@@ -616,7 +621,12 @@
           "texture": "#2"
         }
       },
-      "shade": false
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
     }
   ],
   "stardewcraft:collision": {
@@ -624,14 +634,14 @@
     "boxes": [
       {
         "from": [
-          2,
+          3,
           0,
-          2
+          3
         ],
         "to": [
-          14,
-          32,
-          14
+          13,
+          23,
+          13
         ]
       }
     ],

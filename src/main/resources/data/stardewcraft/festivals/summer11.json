@@ -12,6 +12,7 @@
   "world": {
     "location": "Beach",
     "map_overlay": "Beach-Luau",
+    "shops": ["Festival_Luau_Pierre"],
     "mechanic_id": "luau_soup"
   }
 }

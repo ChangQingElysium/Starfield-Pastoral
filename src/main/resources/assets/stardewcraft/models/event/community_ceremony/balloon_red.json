@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:event/community_ceremony/balloon_blue",
+  "textures": {
+    "0": "stardewcraft:block/community_ceremony/red",
+    "particle": "minecraft:block/red_wool"
+  }
+}

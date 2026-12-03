@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "stardewcraft:block/farmhouse/maru_wall_2",
+    "particle": "stardewcraft:block/farmhouse/maru_wall_2"
+  }
+}

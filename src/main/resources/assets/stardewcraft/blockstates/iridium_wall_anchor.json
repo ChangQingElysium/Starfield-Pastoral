@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,half=upper": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_upper"
+    },
+    "facing=north,half=lower": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_lower"
+    },
+    "facing=east,half=upper": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_upper",
+      "y": 90
+    },
+    "facing=east,half=lower": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_lower",
+      "y": 90
+    },
+    "facing=south,half=upper": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_upper",
+      "y": 180
+    },
+    "facing=south,half=lower": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_lower",
+      "y": 180
+    },
+    "facing=west,half=upper": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_upper",
+      "y": 270
+    },
+    "facing=west,half=lower": {
+      "model": "stardewcraft:block/decor/iridium_wall_anchor_lower",
+      "y": 270
+    }
+  }
+}

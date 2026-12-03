@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "half=lower": {"model": "stardewcraft:block/decor/house/green_panel_door_lower_left"},
+    "half=upper": {"model": "stardewcraft:block/decor/house/green_panel_door_upper_left"}
+  }
+}

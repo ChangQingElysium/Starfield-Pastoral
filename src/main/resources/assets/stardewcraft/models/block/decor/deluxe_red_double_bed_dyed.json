@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/decor/deluxe_red_double_bed",
+  "textures": {
+    "0": "stardewcraft:block/decor/deluxe_red_double_bed",
+    "particle": "stardewcraft:block/decor/deluxe_red_double_bed_particle",
+    "quilt": "stardewcraft:block/decor/deluxe_red_double_bed_quilt"
+  }
+}

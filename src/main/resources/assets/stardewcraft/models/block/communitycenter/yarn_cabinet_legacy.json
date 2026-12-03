@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/common/yarn_cabinet",
+  "textures": {
+    "particle": "stardewcraft:block/communitycenter/yarn_cabinet_particle"
+  }
+}

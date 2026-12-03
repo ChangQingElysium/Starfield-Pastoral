@@ -1,0 +1,121 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/desert_festival/aid_station/tent/canvas",
+    "particle": "stardewcraft:block/desert_festival/aid_station/tent/canvas_particle"
+  },
+  "elements": [
+    {
+      "name": "后帐幅0",
+      "from": [
+        -16.0,
+        0.0,
+        13.56
+      ],
+      "to": [
+        23.25,
+        5.0,
+        14.44
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            0.0,
+            11.09375,
+            0.15625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.5625,
+            0.0,
+            14.78125,
+            0.15625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            1.21875,
+            0.1875,
+            2.4375,
+            0.21875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.6875,
+            0.1875,
+            4.90625,
+            0.21875
+          ]
+        }
+      }
+    },
+    {
+      "name": "后帐幅5",
+      "from": [
+        -16.0,
+        4.6704312,
+        15.21685425
+      ],
+      "to": [
+        23.25,
+        13.3295688,
+        16.09685425
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            2.34375,
+            11.09375,
+            2.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.5625,
+            2.34375,
+            14.78125,
+            2.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            1.21875,
+            2.65625,
+            2.4375,
+            2.6875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.6875,
+            2.65625,
+            4.90625,
+            2.6875
+          ]
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": 22.5,
+        "origin": [
+          3.625,
+          9.0,
+          15.65685425
+        ]
+      }
+    }
+  ]
+}

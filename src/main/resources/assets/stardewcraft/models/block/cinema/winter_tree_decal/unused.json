@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "skin": "stardewcraft:block/cinema/winter_tree_decal",
+    "particle": "stardewcraft:block/cinema/winter_tree_decal_particle"
+  },
+  "elements": []
+}

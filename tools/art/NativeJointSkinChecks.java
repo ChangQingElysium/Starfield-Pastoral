@@ -27,6 +27,7 @@ public final class NativeJointSkinChecks {
             var matrices=p.matrices();var surface=p.surfaceVertices(matrices);
             Map<String,Vector3f> joined=new HashMap<>();Set<String> owners=new HashSet<>();
             int interior=0;
+            boolean upperEndpoint=false, lowerEndpoint=false;
             for(int qi=0;qi<m.quads().size();qi++) {
                 var q=m.quads().get(qi);var s=q.skin();
                 if(s==null||s.upper()!=binding.upper()||s.lower()!=binding.lower())continue;
@@ -39,19 +40,20 @@ public final class NativeJointSkinChecks {
                     if(previous!=null)near(actual,previous,"Joint seam "+id);
                     if(angle==0)near(actual,new Vector3f(v[0],v[1],v[2]),"Straight surface "+id);
                     float w=s.weights()[vi];
+                    upperEndpoint |= w==0; lowerEndpoint |= w==1;
                     if(w>0&&w<1)interior++;
                     else near(actual,matrices[w==0?s.upper():s.lower()].transformPosition(new Vector3f(v[0],v[1],v[2])),"Rigid endpoint "+id);
                 }
             }
             // Torso panels blend into the body's parent, including a seated
             // character's person group. Hip rows instead blend root into a thigh.
-            // Both are one authored surface; elbow/knee cuts still need two parts.
+            // An authored mesh can span the whole joint, including both rigid endpoints.
             String lowerName=m.bones().get(binding.lower()).name();
             boolean torso=(lowerName.equals("body")||lowerName.equals("chest_breath"))
                     && m.bones().stream().anyMatch(b->b.name().equals("body")&&b.parent()==binding.upper());
             boolean hip=m.bones().get(binding.upper()).name().equals("root")
                     && (lowerName.equals("leg_left")||lowerName.equals("leg_right"));
-            if(interior==0||(!(torso||hip)&&owners.size()<2))throw new AssertionError("Missing continuous bridge "+id);
+            if(interior==0||(!(torso||hip)&&owners.size()<2 && !(upperEndpoint && lowerEndpoint)))throw new AssertionError("Missing continuous bridge "+id);
         }
         return pairs.size();
     }

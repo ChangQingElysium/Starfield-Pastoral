@@ -1,0 +1,28 @@
+{
+  "parent": "stardewcraft:block/decor/king_chair",
+  "gui_light": "front",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/king_chair"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/king_chair"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/king_chair_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/king_chair_dyed"
+    }
+  ]
+}

@@ -1,6 +1,14 @@
 package com.stardew.craft.weather;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.IslandWeather;
+import com.stardew.craft.network.WeatherSyncPacket;
+import com.stardew.craft.time.StardewTimeManager;
+import com.stardew.craft.util.StardewDeterministicRandom;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.neoforge.network.PacketDistributor;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.festival.FestivalRegistry;
 import com.stardew.craft.festival.FestivalType;
@@ -18,6 +26,7 @@ import java.util.Random;
  */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public class WeatherManager {
+    private static final int[] GREEN_RAIN_DAYS = {5, 6, 7, 14, 15, 16, 18, 23};
 
     private static boolean isStardewLevel(ServerLevel level) {
         return ModDimensions.STARDEW_VALLEY.equals(level.dimension());
@@ -78,7 +87,8 @@ public class WeatherManager {
     /**
      * 星露谷物语的天气修改规则
      */
-    private static String getWeatherModificationsForDate(int dayOfMonth, String season, int daysPlayed, String defaultWeather) {
+    private static String getWeatherModificationsForDate(ServerLevel level, int dayOfMonth, String season,
+                                                         int daysPlayed, String defaultWeather) {
         String weather = defaultWeather;
 
         // 1. 每月第一天必定晴天
@@ -89,6 +99,11 @@ public class WeatherManager {
         // 2. 第3天（教程）必定下雨
         if (daysPlayed == 3) {
             weather = "Rain";
+        }
+
+        if ("summer".equalsIgnoreCase(season) && dayOfMonth == greenRainDay(level.getSeed(),
+                StardewTimeManager.get().getCurrentYear())) {
+            weather = "GreenRain";
         }
 
         // 3. 夏天每13天一次雷暴（夏天的第13天和第26天）
@@ -114,6 +129,12 @@ public class WeatherManager {
         return weather;
     }
 
+    // Utility.isGreenRainDay uses the year and the save identity for one fixed summer date.
+    public static int greenRainDay(long worldSeed, int year) {
+        var random = StardewDeterministicRandom.createFromDoubles(year * 777.0, worldSeed, 0, 0, 0);
+        return GREEN_RAIN_DAYS[random.nextInt(GREEN_RAIN_DAYS.length)];
+    }
+
     private static boolean isFestivalWeatherDay(int dayOfMonth, String season) {
         int seasonIndex = seasonIndex(season);
         if (seasonIndex < 0) {
@@ -124,6 +145,16 @@ public class WeatherManager {
             .anyMatch(definition -> definition.season() == seasonIndex
                 && dayOfMonth >= definition.startDay()
                 && dayOfMonth <= definition.endDay());
+    }
+
+    private static String weatherForTomorrow(ServerLevel level, int day, String season, int daysPlayed, String forecast) {
+        String tomorrowSeason = day == 28 ? switch (seasonIndex(season)) {
+            case 0 -> "summer";
+            case 1 -> "fall";
+            case 2 -> "winter";
+            default -> "spring";
+        } : season;
+        return getWeatherModificationsForDate(level, day % 28 + 1, tomorrowSeason, daysPlayed + 1, forecast);
     }
 
     private static int seasonIndex(String season) {
@@ -199,12 +230,21 @@ public class WeatherManager {
         return state.weatherType;
     }
 
-    /**
-     * 兼容旧调用点：判断当前是否为雨天或雷暴。
-     */
     public static boolean isRaining(Level level) {
-        String weather = getCurrentWeather(level);
-        return "Rain".equals(weather) || "Storm".equals(weather);
+        return level instanceof ServerLevel serverLevel && getWeatherState(serverLevel).isRaining();
+    }
+
+    public static boolean isGreenRainAt(ServerLevel level, BlockPos pos) {
+        return isStardewLevel(level) && "GreenRain".equals(getCurrentWeather(level))
+                && !IslandClimate.contains(level.dimension(), pos)
+                && !com.stardew.craft.desert.DesertConstants.isInDesertRegion(pos);
+    }
+
+    public static boolean isRaining(ServerLevel level, BlockPos pos) {
+        if (isStardewLevel(level) && com.stardew.craft.desert.DesertConstants.isInDesertRegion(pos)) return false;
+        var host = IslandWeather.host(level, pos);
+        if (host.isPresent()) return IslandWeather.forecast(level, host.get()).rain();
+        return !IslandClimate.contains(level.dimension(), pos) && isRaining(level);
     }
 
     /**
@@ -273,7 +313,9 @@ public class WeatherManager {
      */
     public static void setTomorrowWeather(ServerLevel level, String weatherType) {
         WeatherState state = getWeatherState(level);
-        state.weatherForTomorrow = weatherType;
+        var clock = StardewTimeManager.get();
+        state.weatherForTomorrow = weatherForTomorrow(level, clock.getCurrentDay(), clock.getSeasonName(),
+                clock.getAbsoluteDay(), weatherType);
         WeatherSavedData.get(level).setDirty();
         syncToAllPlayers(level, state);
     }
@@ -283,18 +325,36 @@ public class WeatherManager {
      */
     @SuppressWarnings("null")
     private static void syncToAllPlayers(ServerLevel level, WeatherState state) {
-        String dimStr = level.dimension().location().toString();
-        com.stardew.craft.network.WeatherSyncPacket packet = new com.stardew.craft.network.WeatherSyncPacket(
-            dimStr,
-            state.weatherType,
-            state.weatherForTomorrow,
-            state.isRaining(),
-            state.isThundering()
-        );
-        
-        for (net.minecraft.server.level.ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, packet);
+        var mainland = packet(level, state);
+        for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
+            if (player.serverLevel() == level) syncPlayer(player, true);
+            else PacketDistributor.sendToPlayer(player, mainland);
         }
+    }
+
+    private static WeatherSyncPacket packet(ServerLevel level, WeatherState state) {
+        return new WeatherSyncPacket(level.dimension().location().toString(), state.weatherType,
+                state.weatherForTomorrow, state.isRaining(), state.isThundering());
+    }
+
+    private static final java.util.Map<ServerPlayer, WeatherSyncPacket> lastSent = new java.util.WeakHashMap<>();
+
+    /** Shore crossings can change the visible weather without a Minecraft dimension change. */
+    public static void syncPlayer(ServerPlayer player, boolean force) {
+        var level = player.serverLevel();
+        var host = IslandWeather.host(level, player.blockPosition());
+        WeatherSyncPacket local;
+        if (host.isPresent() || IslandClimate.contains(level.dimension(), player.blockPosition())) {
+            var forecast = host.map(id -> IslandWeather.visit(level, id)).orElse(IslandWeather.CLEAR);
+            local = new WeatherSyncPacket(level.dimension().location().toString(), forecast.rain() ? "Rain" : "Sun",
+                    forecast.rainTomorrow() ? "Rain" : "Sun", forecast.rain(), false);
+        } else if (com.stardew.craft.desert.DesertConstants.isInDesertRegion(player.blockPosition())) {
+            local = new WeatherSyncPacket(level.dimension().location().toString(), "Sun", "Sun", false, false);
+        } else {
+            local = packet(level, getWeatherState(level));
+        }
+        var previous = lastSent.put(player, local);
+        if (force || !local.equals(previous)) PacketDistributor.sendToPlayer(player, local);
     }
 
     /**
@@ -354,22 +414,11 @@ public class WeatherManager {
          */
         @SuppressWarnings("null")
         public static void sendWeatherPackets(net.minecraft.server.level.ServerPlayer player, boolean raining, boolean thundering) {
-            if (!(player.level() instanceof ServerLevel level)) {
-                return;
-            }
-            WeatherState state = getWeatherState(level);
-            String dimStr = level.dimension().location().toString();
-            com.stardew.craft.network.WeatherSyncPacket packet = new com.stardew.craft.network.WeatherSyncPacket(
-                    dimStr,
-                    state.getWeatherType(),
-                    state.getWeatherForTomorrow(),
-                    state.isRaining(),
-                    state.isThundering());
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, packet);
+            syncPlayer(player, true);
         }
 
         public boolean isRaining() {
-            return "Rain".equals(weatherType) || "Storm".equals(weatherType);
+            return WeatherTypeNormalizer.isRain(weatherType);
         }
 
         public boolean isWindy() {
@@ -393,7 +442,7 @@ public class WeatherManager {
         }
 
         private void applyToday(ServerLevel level, int dayOfMonth, String season, int daysPlayed) {
-            weatherForTomorrow = getWeatherModificationsForDate(dayOfMonth, season, daysPlayed, weatherForTomorrow);
+            weatherForTomorrow = getWeatherModificationsForDate(level, dayOfMonth, season, daysPlayed, weatherForTomorrow);
 
             // 将明天的天气变为今天的天气
             weatherType = weatherForTomorrow;
@@ -405,7 +454,7 @@ public class WeatherManager {
             if (dayOfMonth == 1) {
                 monthlyNonRainyDayCount = 0;
             }
-            if (!"Rain".equals(weatherType) && !"Storm".equals(weatherType)) {
+            if (!isRaining()) {
                 monthlyNonRainyDayCount++;
             }
         }
@@ -419,12 +468,7 @@ public class WeatherManager {
             String predictedWeather = predictTomorrowWeather(level, season, dayOfMonth + 1, random);
 
             // 应用星露谷物语的天气修改规则（会覆盖预测）
-            weatherForTomorrow = getWeatherModificationsForDate(
-                dayOfMonth + 1,
-                season,
-                daysPlayed + 1,
-                predictedWeather
-            );
+            weatherForTomorrow = weatherForTomorrow(level, dayOfMonth, season, daysPlayed, predictedWeather);
         }
     }
 }

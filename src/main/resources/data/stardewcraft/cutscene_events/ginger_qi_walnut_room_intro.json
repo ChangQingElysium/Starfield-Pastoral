@@ -1,0 +1,263 @@
+{
+  "id": "ginger_qi_walnut_room_intro",
+  "legacy_ids": ["10040609"],
+  "skippable": true,
+  "trigger": {
+    "type": "manual"
+  },
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 6
+    },
+    {
+      "cmd": "music",
+      "track": "MUSIC_CLUBLOOP"
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "farmer",
+      "npc_id": "player",
+      "x": 83.5,
+      "y": 53,
+      "z": 1869.5,
+      "facing": 180
+    },
+    {
+      "cmd": "spawn_actor",
+      "actor": "qi",
+      "npc_id": "mister_qi",
+      "x": 83.5,
+      "y": 53,
+      "z": 1865.5,
+      "facing": 180
+    },
+    {
+      "cmd": "camera",
+      "x": 85.5,
+      "y": 54,
+      "z": 1870.55,
+      "yaw": 157,
+      "pitch": 13,
+      "ticks": 0
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 7
+    },
+    {
+      "cmd": "move_actor",
+      "actor": "farmer",
+      "x": 83.5,
+      "y": 53,
+      "z": 1867.5,
+      "ticks": 32,
+      "relative": false
+    },
+    {
+      "cmd": "pause",
+      "ticks": 60
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.0"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.1"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 2
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.2"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 0
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.3"
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.4"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.5"
+    },
+    {
+      "cmd": "emote",
+      "actor": "farmer",
+      "emote": "sad"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": -90
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.6"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 20
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 0
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.7"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 8
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": -90
+    },
+    {
+      "cmd": "pause",
+      "ticks": 1
+    },
+    {
+      "cmd": "face_actor",
+      "actor": "qi",
+      "yaw": 180
+    },
+    {
+      "cmd": "pause",
+      "ticks": 10
+    },
+    {
+      "cmd": "speak",
+      "npc_id": "mister_qi",
+      "text": "stardewcraft.qi.walnut_room.intro.8"
+    },
+    {
+      "cmd": "pause",
+      "ticks": 40
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 6
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "qi"
+    },
+    {
+      "cmd": "remove_actor",
+      "actor": "farmer"
+    },
+    {
+      "cmd": "camera",
+      "action": "reset"
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 6
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

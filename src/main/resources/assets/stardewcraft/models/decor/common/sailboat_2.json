@@ -5,7 +5,7 @@
 	"texture_size": [32, 32],
 	"textures": {
 		"0": "stardewcraft:block/deco/misc/common/sailboat_2",
-		"particle": "stardewcraft:block/deco/misc/common/sailboat_2"
+		"particle": "stardewcraft:block/decor/penny/sailboat_particle"
 	},
 	"elements": [
 		{

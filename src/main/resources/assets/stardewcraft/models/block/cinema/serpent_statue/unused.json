@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/night_market/stone_owl_decorative_particle"
+  },
+  "elements": []
+}

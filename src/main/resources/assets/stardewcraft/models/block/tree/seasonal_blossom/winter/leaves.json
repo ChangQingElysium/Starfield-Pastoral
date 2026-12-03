@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "all": "stardewcraft:block/tree/seasonal_blossom/winter/leaves",
+    "particle": "stardewcraft:block/tree/seasonal_blossom/winter/particle"
+  }
+}

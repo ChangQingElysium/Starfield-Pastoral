@@ -1,6 +1,7 @@
 package com.stardew.craft.blockentity;
 
-import com.stardew.craft.block.utility.FurnitureStorageBlock;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,10 @@ import javax.annotation.Nullable;
 
 @SuppressWarnings("null")
 public class FurnitureStorageBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity implements Container, MenuProvider {
+    public interface Cabinet {
+        int menuRows();
+    }
+
     private static final String TAG_ITEMS = "items";
 
     private final int menuRows;
@@ -29,8 +34,34 @@ public class FurnitureStorageBlockEntity extends net.minecraft.world.level.block
 
     public FurnitureStorageBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.FURNITURE_STORAGE.get(), pos, state);
-        this.menuRows = state.getBlock() instanceof FurnitureStorageBlock furniture ? furniture.menuRows() : 3;
+        this.menuRows = state.getBlock() instanceof Cabinet furniture ? furniture.menuRows() : 3;
         this.items = NonNullList.withSize(menuRows * 9, ItemStack.EMPTY);
+    }
+
+    public static InteractionResult open(Level level, BlockPos mainPos, BlockState mainState, Player player) {
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && !sp.isCreative()
+                && !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, mainPos)) {
+            sp.displayClientMessage(
+                net.minecraft.network.chat.Component.translatable("stardewcraft.farm.build_farm_only"), true);
+            return InteractionResult.CONSUME;
+        }
+
+        BlockEntity be = level.getBlockEntity(mainPos);
+        FurnitureStorageBlockEntity storage;
+        if (be instanceof FurnitureStorageBlockEntity existingStorage) {
+            storage = existingStorage;
+        } else {
+            storage = new FurnitureStorageBlockEntity(mainPos, mainState);
+            level.setBlockEntity(storage);
+        }
+        player.openMenu(storage);
+        return InteractionResult.CONSUME;
     }
 
     public void dropAllContents(Level level, BlockPos pos) {

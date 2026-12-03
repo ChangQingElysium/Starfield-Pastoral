@@ -1,0 +1,137 @@
+{
+  "id": "leah_phone",
+  "legacy_ids": ["51"],
+  "skippable": true,
+  "trigger": {"type": "enter_area", "location": "leah_cottage", "on_entry": true, "area_min": [-90, 37, 46], "area_max": [-75, 42, 57]},
+  "preconditions": [
+    {"type": "not_saw_event", "id": "leah_phone"},
+    {"type": "friendship", "npc": "leah", "min": 1000},
+    {"type": "npc_present", "npc": "leah", "area_min": [-90, 37, 46], "area_max": [-75, 42, 57]}
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 8},
+    {"cmd": "hide_npc", "npc_id": "leah"},
+    {"cmd": "temporary_block", "id": "leah_telephone", "block": "stardewcraft:leah_telephone[off_hook=true]", "replaces": "stardewcraft:leah_telephone", "x": -75, "y": 39, "z": 50, "facing": "west"},
+    {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "x": -75.08, "y": 38, "z": 50.04, "facing": 0},
+    {"cmd": "set_actor_outfit", "actor": "leah", "outfit": "phone"},
+    {"cmd": "animate", "actor": "leah", "anim": "telephone_listen", "loop": true},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": -82.5, "y": 38, "z": 51.55, "facing": 180},
+    {"cmd": "camera", "x": -77.65, "y": 38.82, "z": 52.03, "yaw": -124.4, "pitch": 20.37, "relative": false},
+    {"cmd": "music", "track": "MUSIC_SADPIANO"},
+    {"cmd": "fade", "mode": "in", "ticks": 7},
+    {"cmd": "move_actor", "actor": "farmer", "x": -82.5, "y": 38, "z": 50.04, "relative": false, "ticks": 15},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.call"},
+    {"cmd": "face_actor", "actor": "leah", "yaw": -90},
+    {"cmd": "animate", "actor": "leah", "anim": "telephone_replace", "hold_at_seconds": 0.65},
+    {"cmd": "pause", "ticks": 13},
+    {"cmd": "simultaneous", "commands": [{"cmd": "play_sound", "sound": "stardewcraft:openbox"}, {"cmd": "restore_temporary_block", "id": "leah_telephone"}, {"cmd": "animate", "actor": "leah", "anim": "telephone_release"}]},
+    {"cmd": "emote", "actor": "leah", "emote": "angry"},
+    {"cmd": "pause", "ticks": 8},
+    {"cmd": "set_actor_outfit", "actor": "leah", "outfit": ""},
+    {"cmd": "animate", "actor": "leah", "anim": "idle"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "camera", "x": -77.8, "y": 38.98, "z": 53.1, "yaw": -169.86, "pitch": 26.95, "relative": false},
+    {"cmd": "move_actor", "actor": "farmer", "x": -77.45, "y": 38, "z": 50.04, "relative": false, "ticks": 53},
+    {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.noticed"},
+    {"cmd": "pause", "ticks": 6},
+    {"cmd": "emote", "actor": "leah", "emote": "sad"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.overheard"},
+    {"cmd": "face_actor", "actor": "leah", "yaw": 0},
+    {"cmd": "move_actor", "actor": "farmer", "x": -76.47, "y": 38, "z": 50.04, "relative": false, "ticks": 11},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "music", "track": "MUSIC_DESOLATE"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.ex"},
+    {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+    {"cmd": "emote", "actor": "farmer", "emote": "exclamation"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.explain"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "face_actor", "actor": "leah", "yaw": 0},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.apartment"},
+    {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.artist"},
+    {"cmd": "pause", "ticks": 18},
+    {"cmd": "face_actor", "actor": "leah", "yaw": 0},
+    {
+      "cmd": "question",
+      "npc_id": "leah",
+      "text": "event.leah.phone.question",
+      "skip_default_branch": false,
+      "choices": [
+        {
+          "text": "event.leah.phone.choice1",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "83"},
+            {"cmd": "speak", "npc_id": "leah", "text": "stardewcraft.npc.leah.event_parents1"}
+          ]
+        },
+        {
+          "text": "event.leah.phone.choice2",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "83"},
+            {"cmd": "speak", "npc_id": "leah", "text": "stardewcraft.npc.leah.event_parents2"}
+          ]
+        },
+        {
+          "text": "event.leah.phone.choice3",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "83"},
+            {"cmd": "add_friendship", "npc": "leah", "points": -20},
+            {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.leave"},
+            {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+            {"cmd": "emote", "actor": "leah", "emote": "angry"},
+            {"cmd": "face_actor", "actor": "leah", "yaw": -90},
+            {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.sorry"},
+            {"cmd": "emote", "actor": "leah", "emote": "pause"},
+            {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.perhaps"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.angry_thanks"},
+            {"cmd": "pause", "ticks": 30},
+            {"cmd": "fade", "mode": "out", "ticks": 8},
+            {"cmd": "end"}
+          ]
+        },
+        {
+          "text": "event.leah.phone.choice4",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "83"},
+            {"cmd": "add_friendship", "npc": "leah", "points": -20},
+            {"cmd": "speak", "npc_id": "leah", "text": "stardewcraft.npc.leah.event_parents4"}
+          ]
+        },
+        {
+          "text": "event.leah.phone.choice5",
+          "commands": [
+            {"cmd": "record_dialogue_answer", "id": "83"},
+            {"cmd": "add_friendship", "npc": "leah", "points": -20},
+            {"cmd": "speak", "npc_id": "leah", "text": "stardewcraft.npc.leah.event_parents5"}
+          ]
+        }
+      ]
+    },
+    {"cmd": "face_actor", "actor": "leah", "face_actor": "farmer"},
+    {"cmd": "pause", "ticks": 4},
+    {"cmd": "pause", "ticks": 1, "if_mail": "LeahInternet"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.computer", "if_mail": "LeahInternet"},
+    {"cmd": "emote", "actor": "farmer", "emote": "happy", "if_mail": "LeahInternet"},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.friend", "if_mail": "LeahInternet"},
+    {"cmd": "pause", "ticks": 30, "if_mail": "LeahInternet"},
+    {"cmd": "fade", "mode": "out", "ticks": 8, "if_mail": "LeahInternet"},
+    {"cmd": "end", "if_mail": "LeahInternet"},
+    {"cmd": "pause", "ticks": 1, "if_mail": "LeahArtShowSuggestion", "unless_mail": ["LeahInternet"]},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.exhibition", "if_mail": "LeahArtShowSuggestion", "unless_mail": ["LeahInternet"]},
+    {"cmd": "pause", "ticks": 10, "if_mail": "LeahArtShowSuggestion", "unless_mail": ["LeahInternet"]},
+    {"cmd": "end", "if_mail": "LeahArtShowSuggestion", "unless_mail": ["LeahInternet"]},
+    {"cmd": "speak", "npc_id": "leah", "text": "event.leah.phone.thanks", "unless_mail": ["LeahInternet", "LeahArtShowSuggestion"]},
+    {"cmd": "pause", "ticks": 30, "unless_mail": ["LeahInternet", "LeahArtShowSuggestion"]},
+    {"cmd": "fade", "mode": "out", "ticks": 8, "unless_mail": ["LeahInternet", "LeahArtShowSuggestion"]},
+    {"cmd": "queue_npc_dialogue", "npc": "leah", "text": "event.leah.phone.after", "apply_on_skip": false, "unless_mail": ["LeahInternet", "LeahArtShowSuggestion"]},
+    {"cmd": "end", "unless_mail": ["LeahInternet", "LeahArtShowSuggestion"]}
+  ]
+}

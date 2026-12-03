@@ -2,6 +2,7 @@ package com.stardew.craft.item.tool;
 
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
+import com.stardew.craft.block.utility.ChairBlock;
 import com.stardew.craft.block.utility.OakTableBlock;
 import com.stardew.craft.block.utility.WallpaperBlock;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
@@ -34,6 +35,28 @@ public class PaintbrushItem extends Item implements IStardewItem {
         return -1;
     }
 
+    // A wooden chair normally seats the player before the brush's regular useOn is reached.
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof OakTableBlock table && context.getPlayer() != null)
+            return table.brushWood(level, pos, state, context.getPlayer());
+        if (state.getBlock() instanceof ChairBlock chair && context.getPlayer() != null) {
+            return chair.brushWood(level, pos, state, context.getPlayer());
+        }
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.PaintedFurniture furniture && context.getPlayer() != null) {
+            return furniture.openPalette(level, pos, state, context.getPlayer());
+        }
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.WoodFinishFurniture furniture && context.getPlayer() != null) {
+            return furniture.brushWood(level, pos, state, context.getPlayer());
+        }
+        if (state.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock || state.getBlock() instanceof com.stardew.craft.block.utility.DyeableChairBlock)
+            return useOn(context);
+        return InteractionResult.PASS;
+    }
+
     @Override
     @SuppressWarnings("null")
     public InteractionResult useOn(UseOnContext context) {
@@ -64,13 +87,13 @@ public class PaintbrushItem extends Item implements IStardewItem {
                     return InteractionResult.CONSUME;
                 }
             }
-            if (clicked.getBlock() == ModBlocks.SOFA.get()) {
+            if (clicked.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock) {
                 if (level.isClientSide) {
                     return InteractionResult.SUCCESS;
                 }
                 if (context.getPlayer() instanceof ServerPlayer serverPlayer) {
                     int current = clicked.getValue(com.stardew.craft.block.utility.SofaBlock.COLOR);
-                    PacketDistributor.sendToPlayer(serverPlayer, new OpenSofaColorScreenPayload(pos, current));
+                    PacketDistributor.sendToPlayer(serverPlayer, new OpenSofaColorScreenPayload(pos, current, -1, true));
                     return InteractionResult.CONSUME;
                 }
             }
@@ -85,25 +108,12 @@ public class PaintbrushItem extends Item implements IStardewItem {
                     return InteractionResult.CONSUME;
                 }
             }
-            if (clicked.getBlock() == ModBlocks.OFFICE_STOOL.get()) {
-                if (level.isClientSide) {
-                    return InteractionResult.SUCCESS;
-                }
-                if (context.getPlayer() instanceof ServerPlayer serverPlayer
-                    && clicked.hasProperty(com.stardew.craft.block.utility.OfficeStoolBlock.COLOR)) {
-                    int current = clicked.getValue(com.stardew.craft.block.utility.OfficeStoolBlock.COLOR);
-                    PacketDistributor.sendToPlayer(serverPlayer, new OpenSofaColorScreenPayload(pos, current));
-                    return InteractionResult.CONSUME;
-                }
-            }
-            if (clicked.getBlock() == ModBlocks.OFFICE_CHAIR_2.get()) {
-                if (level.isClientSide) {
-                    return InteractionResult.SUCCESS;
-                }
-                if (context.getPlayer() instanceof ServerPlayer serverPlayer
-                    && clicked.hasProperty(com.stardew.craft.block.utility.OfficeChair2Block.COLOR)) {
-                    int current = clicked.getValue(com.stardew.craft.block.utility.OfficeChair2Block.COLOR);
-                    PacketDistributor.sendToPlayer(serverPlayer, new OpenSofaColorScreenPayload(pos, current));
+            if (clicked.getBlock() instanceof com.stardew.craft.block.utility.OfficeSeatBlock seat) {
+                if (level.isClientSide) return InteractionResult.SUCCESS;
+                BlockPos root = seat.findMainPos(level, pos, clicked);
+                if (root != null && context.getPlayer() instanceof ServerPlayer serverPlayer) {
+                    int current = level.getBlockState(root).getValue(com.stardew.craft.block.utility.OfficeSeatBlock.COLOR);
+                    PacketDistributor.sendToPlayer(serverPlayer, new OpenSofaColorScreenPayload(root, current));
                     return InteractionResult.CONSUME;
                 }
             }

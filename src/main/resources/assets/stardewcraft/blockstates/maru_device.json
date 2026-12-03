@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/maru/device"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/maru/device",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/maru/device",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/maru/device",
+      "y": 270
+    }
+  }
+}

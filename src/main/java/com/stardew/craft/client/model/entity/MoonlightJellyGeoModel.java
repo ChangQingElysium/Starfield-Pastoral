@@ -8,6 +8,7 @@ import com.stardew.craft.client.model.nativebb.BlockbenchModel;
 public class MoonlightJellyGeoModel extends BlockbenchModel<MoonlightJellyEntity> {
     private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "geo/entity/festival/moonlight_jelly.geo.json");
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/entity/festival/moonlight_jelly.png");
+    private static final ResourceLocation GREEN = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/entity/festival/moonlight_jelly_green.png");
     private static final ResourceLocation ANIMATION = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "animations/entity/festival/moonlight_jelly.animation.json");
 
     @Override
@@ -17,7 +18,7 @@ public class MoonlightJellyGeoModel extends BlockbenchModel<MoonlightJellyEntity
 
     @Override
     public ResourceLocation getTextureResource(MoonlightJellyEntity animatable) {
-        return TEXTURE;
+        return animatable.green() ? GREEN : TEXTURE;
     }
 
     @Override

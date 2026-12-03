@@ -1,0 +1,411 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/ice_festival/winter_dining_table",
+    "particle": "stardewcraft:block/ice_festival/winter_dining_table_particle",
+    "salad": "stardewcraft:block/cooking/salad",
+    "triple_shot_espresso": "stardewcraft:block/cooking/triple_shot_espresso",
+    "bread": "stardewcraft:block/cooking/bread"
+  },
+  "elements": [
+    {
+      "name": "整幅桌面",
+      "from": [
+        0,
+        10.5,
+        0
+      ],
+      "to": [
+        16,
+        12.0,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            0.0,
+            2.0,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            0.1875,
+            4.0,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.0625,
+            1.1875,
+            9.0625,
+            2.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "前长垂边",
+      "from": [
+        0,
+        2.25,
+        0
+      ],
+      "to": [
+        16,
+        10.5,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            11.125,
+            0.1875,
+            12.125,
+            0.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            2.25,
+            4.0,
+            2.9375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.1875,
+            2.25,
+            9.1875,
+            2.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        8.435,
+        12.87,
+        2.91
+      ],
+      "to": [
+        11.045,
+        15.48,
+        15.09
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          9.74,
+          14.175,
+          9.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            5,
+            7.5,
+            5.75
+          ],
+          "texture": "#bread"
+        },
+        "east": {
+          "uv": [
+            3.75,
+            0,
+            7.25,
+            0.75
+          ],
+          "texture": "#bread"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            7,
+            5.5,
+            7.75
+          ],
+          "texture": "#bread"
+        },
+        "west": {
+          "uv": [
+            3.75,
+            1,
+            7.25,
+            1.75
+          ],
+          "texture": "#bread"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            5.5,
+            3.75,
+            2
+          ],
+          "texture": "#bread"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            2,
+            4.75,
+            5.5
+          ],
+          "texture": "#bread"
+        }
+      }
+    },
+    {
+      "from": [
+        4.955,
+        12.87,
+        2.91
+      ],
+      "to": [
+        7.565,
+        15.48,
+        9.0
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          6.26,
+          14.175,
+          9.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.75,
+            7,
+            6.5,
+            7.75
+          ],
+          "texture": "#bread"
+        },
+        "east": {
+          "uv": [
+            5.75,
+            2,
+            7.5,
+            2.75
+          ],
+          "texture": "#bread"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            7,
+            7.5,
+            7.75
+          ],
+          "texture": "#bread"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            3,
+            7.5,
+            3.75
+          ],
+          "texture": "#bread"
+        },
+        "up": {
+          "uv": [
+            4.5,
+            7.5,
+            3.75,
+            5.75
+          ],
+          "texture": "#bread"
+        },
+        "down": {
+          "uv": [
+            6.5,
+            4,
+            5.75,
+            5.75
+          ],
+          "texture": "#bread"
+        }
+      }
+    },
+    {
+      "from": [
+        3.215,
+        12.87,
+        9.87
+      ],
+      "to": [
+        5.825,
+        13.74,
+        12.48
+      ],
+      "rotation": {
+        "angle": 22.5,
+        "axis": "y",
+        "origin": [
+          4.52,
+          13.305,
+          11.175
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            7.5,
+            1.75,
+            7.75
+          ],
+          "texture": "#bread"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            1,
+            8.25,
+            1.25
+          ],
+          "texture": "#bread"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            1.5,
+            8.25,
+            1.75
+          ],
+          "texture": "#bread"
+        },
+        "west": {
+          "uv": [
+            2,
+            7.5,
+            2.75,
+            7.75
+          ],
+          "texture": "#bread"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            8.25,
+            0,
+            7.5
+          ],
+          "texture": "#bread"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0,
+            7.5,
+            0.75
+          ],
+          "texture": "#bread"
+        }
+      }
+    },
+    {
+      "from": [
+        2.1275,
+        12.0,
+        3.1275
+      ],
+      "to": [
+        13.8725,
+        12.87,
+        14.8725
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.87,
+          12.0,
+          9.87
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.75,
+            6,
+            8.25,
+            6.25
+          ],
+          "texture": "#bread"
+        },
+        "east": {
+          "uv": [
+            4.75,
+            6.5,
+            8.25,
+            6.75
+          ],
+          "texture": "#bread"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            4,
+            10.25,
+            4.25
+          ],
+          "texture": "#bread"
+        },
+        "west": {
+          "uv": [
+            6.75,
+            4.5,
+            10.25,
+            4.75
+          ],
+          "texture": "#bread"
+        },
+        "up": {
+          "uv": [
+            3.5,
+            3.5,
+            0,
+            0
+          ],
+          "texture": "#bread"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            3.75,
+            0,
+            7.25
+          ],
+          "texture": "#bread"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/south_palm_cliff_particle"
+  },
+  "children": {
+    "tree": {
+      "parent": "stardewcraft:block/ginger_island/south_palm_cliff",
+      "transform": {
+        "translation": [
+          -0.1875,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "policy": "compound_cliff_palm_trunk",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          2
+        ],
+        "to": [
+          11,
+          11,
+          14
+        ]
+      },
+      {
+        "from": [
+          1.5,
+          7,
+          3
+        ],
+        "to": [
+          15.5,
+          21,
+          13
+        ]
+      },
+      {
+        "from": [
+          8.5,
+          14,
+          3
+        ],
+        "to": [
+          22.5,
+          28,
+          13
+        ]
+      },
+      {
+        "from": [
+          15,
+          22.5,
+          3.5
+        ],
+        "to": [
+          27.5,
+          36,
+          12.5
+        ]
+      },
+      {
+        "from": [
+          19.5,
+          32.5,
+          3.5
+        ],
+        "to": [
+          32,
+          46.5,
+          12.5
+        ]
+      },
+      {
+        "from": [
+          23,
+          43,
+          3
+        ],
+        "to": [
+          32,
+          65,
+          13
+        ]
+      }
+    ]
+  }
+}

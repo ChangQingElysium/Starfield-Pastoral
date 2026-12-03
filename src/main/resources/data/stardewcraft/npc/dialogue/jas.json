@@ -1,5 +1,16 @@
 {
   "npc_id": "jas",
+  "interactions": {
+    "Mon4": {"count": 2},
+    "Tue": {"count": 2},
+    "Wed4": {"count": 2},
+    "Thu2": {"count": 2},
+    "Sat2": {"count": 2},
+    "Sat8": {"count": 2},
+    "Sun": {"count": 2},
+    "Sun2": {"count": 2},
+    "Sun10": {"count": 2}
+  },
   "entries": {
     "Introduction": "stardewcraft.npc.jas.introduction",
     "AcceptBirthdayGift_Positive": "stardewcraft.npc.jas.acceptbirthdaygift_positive",

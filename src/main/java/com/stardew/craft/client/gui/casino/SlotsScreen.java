@@ -265,7 +265,7 @@ public final class SlotsScreen extends Screen {
         int x = viewport.centerX(-376);
         int y = viewport.centerY(-120);
         int boxWidth = textWidth(coins, 1.0F) + viewport.ui(92);
-        int boxHeight = viewport.ui(72);
+        int boxHeight = Math.max(viewport.ui(72), renderedTextHeight(1.0F));
         CommonGuiTextures.drawScrollBannerBox(
                 graphics, x, y, boxWidth, boxHeight, viewport.pixelZoom());
         CommonGuiTextures.drawQiCoin(
@@ -352,12 +352,12 @@ public final class SlotsScreen extends Screen {
         return Math.max(0, Math.min(255, value));
     }
 
+    /**
+     * SpriteText at its native size (integer pose scale 1). The original's 0.88 payout-table zoom is not
+     * reproducible at an integer scale; the native text still fits the 96-unit table right of the icons.
+     */
     private float textScale(float multiplier) {
-        return SdvFontAdapter.scale(
-                font,
-                Minecraft.getInstance().getLanguageManager().getSelected(),
-                viewport.effectiveGuiScale(),
-                SdvFontAdapter.Style.SPRITE_TEXT_COLORED) * multiplier;
+        return 1.0F;
     }
 
     private int textWidth(Component text, float multiplier) {
@@ -366,7 +366,8 @@ public final class SlotsScreen extends Screen {
     }
 
     private int renderedTextHeight(float multiplier) {
-        return Math.max(1, Math.round(StardewFonts.lineHeight(font) * textScale(multiplier)));
+        return Math.max(1, Math.round(StardewFonts.lineHeight(
+                SdvFontAdapter.font(SdvFontAdapter.Style.SPRITE_TEXT_COLORED)) * textScale(multiplier)));
     }
 
     private void drawText(

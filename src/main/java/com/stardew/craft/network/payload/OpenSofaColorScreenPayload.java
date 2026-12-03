@@ -8,9 +8,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor, int targetEntityId) implements CustomPacketPayload {
+public record OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor, int targetEntityId, boolean sofa) implements CustomPacketPayload {
     public OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor) {
-        this(targetPos, currentColor, -1);
+        this(targetPos, currentColor, -1, false);
+    }
+
+    public OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor, int targetEntityId) {
+        this(targetPos, currentColor, targetEntityId, false);
     }
 
     @SuppressWarnings("null")
@@ -23,8 +27,9 @@ public record OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor, i
             buf.writeBlockPos(payload.targetPos());
             buf.writeVarInt(payload.currentColor());
             buf.writeVarInt(payload.targetEntityId());
+            buf.writeBoolean(payload.sofa());
         },
-        buf -> new OpenSofaColorScreenPayload(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt())
+        buf -> new OpenSofaColorScreenPayload(buf.readBlockPos(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean())
     );
 
     @Override
@@ -43,6 +48,6 @@ public record OpenSofaColorScreenPayload(BlockPos targetPos, int currentColor, i
             return;
         }
         minecraft.setScreen(new com.stardew.craft.client.gui.SofaColorSelectionScreen(
-            payload.targetPos(), payload.currentColor(), payload.targetEntityId()));
+            payload.targetPos(), payload.currentColor(), payload.targetEntityId(), payload.sofa()));
     }
 }

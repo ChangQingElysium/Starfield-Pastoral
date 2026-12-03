@@ -16,6 +16,7 @@ public final class WeaponForgeData {
     public static final String TAG_STARDEW_FORGE = "StardewForge";
     public static final String TAG_GEM_FORGES = "GemForges";
     public static final String TAG_GEM_ITEM_ID = "ItemId";
+    private static final String TAG_FROM_DIAMOND = "FromDiamond";
     public static final String TAG_GEM_LEVEL = "Level";
     public static final String TAG_PRISMATIC_ENCHANTMENT = "PrismaticEnchantment";
     public static final String TAG_PREVIOUS_ENCHANTMENTS = "PreviousEnchantments";
@@ -73,7 +74,10 @@ public final class WeaponForgeData {
     private WeaponForgeData() {
     }
 
-    public record GemForge(String itemId, int level) {
+    public record GemForge(String itemId, int level, boolean fromDiamond) {
+        public GemForge(String itemId, int level) {
+            this(itemId, level, false);
+        }
     }
 
     public record DragonToothBonus(String kind, int level) {
@@ -179,7 +183,7 @@ public final class WeaponForgeData {
             CompoundTag gemTag = gemList.getCompound(i);
             String itemId = gemTag.getString(TAG_GEM_ITEM_ID);
             if (!itemId.isEmpty()) {
-                gemForges.add(new GemForge(itemId, gemTag.getInt(TAG_GEM_LEVEL)));
+                gemForges.add(new GemForge(itemId, gemTag.getInt(TAG_GEM_LEVEL), gemTag.getBoolean(TAG_FROM_DIAMOND)));
             }
         }
 
@@ -286,6 +290,7 @@ public final class WeaponForgeData {
             CompoundTag gemTag = new CompoundTag();
             gemTag.putString(TAG_GEM_ITEM_ID, gemForge.itemId());
             gemTag.putInt(TAG_GEM_LEVEL, gemForge.level());
+            if (gemForge.fromDiamond()) gemTag.putBoolean(TAG_FROM_DIAMOND, true);
             gemList.add(gemTag);
         }
         forgeTag.put(TAG_GEM_FORGES, gemList);

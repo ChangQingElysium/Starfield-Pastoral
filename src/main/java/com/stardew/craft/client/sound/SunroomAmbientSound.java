@@ -1,6 +1,8 @@
 package com.stardew.craft.client.sound;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.gingerisland.VolcanoPassages;
+import net.minecraft.core.BlockPos;
 import com.stardew.craft.interior.SunroomService;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
@@ -13,7 +15,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 
-/** Original Sunroom babblingBrook loop, positioned at the authored water source. */
+/** The Sunroom and volcano supply well share the original positional babblingBrook loop. */
 @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
 public final class SunroomAmbientSound {
     private static BrookLoop active;
@@ -24,16 +26,20 @@ public final class SunroomAmbientSound {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        boolean inside = minecraft.level != null
-                && minecraft.player != null
-                && SunroomService.isInside(minecraft.level, minecraft.player.blockPosition());
-        if (!inside) {
+        BlockPos source = null;
+        if (minecraft.level != null && minecraft.player != null) {
+            var feet = minecraft.player.blockPosition();
+            source = SunroomService.isInside(minecraft.level, feet) ? SunroomService.BROOK_SOUND_CENTER
+                    : VolcanoPassages.supplyBrook(minecraft.level, feet);
+        }
+        if (source == null) {
             stop();
             return;
         }
-        if (active == null || active.isStopped()
+        if (active == null || !source.equals(active.center) || active.isStopped()
                 || !minecraft.getSoundManager().isActive(active)) {
-            active = new BrookLoop();
+            stop();
+            active = new BrookLoop(source);
             minecraft.getSoundManager().play(active);
         }
     }
@@ -48,17 +54,20 @@ public final class SunroomAmbientSound {
     private static final class BrookLoop extends AbstractSoundInstance implements TickableSoundInstance {
         private boolean stopped;
 
-        private BrookLoop() {
+        private final BlockPos center;
+
+        private BrookLoop(BlockPos center) {
             super(ModSounds.BABBLING_BROOK.get(), SoundSource.AMBIENT,
                     SoundInstance.createUnseededRandom());
+            this.center = center;
             looping = true;
             delay = 0;
             volume = 1.0F;
             pitch = 1.0F;
             relative = false;
-            x = SunroomService.BROOK_SOUND_CENTER.getX() + 0.5D;
-            y = SunroomService.BROOK_SOUND_CENTER.getY() + 0.5D;
-            z = SunroomService.BROOK_SOUND_CENTER.getZ() + 0.5D;
+            x = center.getX() + 0.5D;
+            y = center.getY() + 0.5D;
+            z = center.getZ() + 0.5D;
             attenuation = Attenuation.LINEAR;
         }
 

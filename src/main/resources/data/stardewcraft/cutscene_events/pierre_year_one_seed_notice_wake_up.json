@@ -1,6 +1,6 @@
 {
   "id": "pierre_year_one_seed_notice_wake_up",
-  "skippable": false,
+  "skippable": true,
   "trigger": { "type": "wake_up" },
   "preconditions": [
     { "type": "not_saw_event", "id": "pierre_year_one_seed_notice_wake_up" },

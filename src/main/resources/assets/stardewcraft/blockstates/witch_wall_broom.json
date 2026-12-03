@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/brush"
+    },
+    "facing=north,part=extension,top=false": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/shaft"
+    },
+    "facing=north,part=extension,top=true": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/hook"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/brush",
+      "y": 90
+    },
+    "facing=east,part=extension,top=false": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/shaft",
+      "y": 90
+    },
+    "facing=east,part=extension,top=true": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/hook",
+      "y": 90
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/brush",
+      "y": 180
+    },
+    "facing=south,part=extension,top=false": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/shaft",
+      "y": 180
+    },
+    "facing=south,part=extension,top=true": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/hook",
+      "y": 180
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/brush",
+      "y": 270
+    },
+    "facing=west,part=extension,top=false": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/shaft",
+      "y": 270
+    },
+    "facing=west,part=extension,top=true": {
+      "model": "stardewcraft:block/witch_hut/wall_broom/hook",
+      "y": 270
+    }
+  }
+}

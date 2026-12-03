@@ -1,0 +1,523 @@
+{
+  "id": "sebastian_solarion",
+  "legacy_ids": ["27"],
+  "skippable": true,
+  "trigger": {"type": "enter_area", "location": "sciencehouse", "on_entry": true, "area_min": [35, 46, -111], "area_max": [45, 48, -103]},
+  "preconditions": [
+    {"type": "not_saw_event", "id": "sebastian_solarion"},
+    {"type": "friendship", "npc": "sebastian", "min": 1500},
+    {"type": "npc_present", "npc": "sebastian", "area_min": [35, 46, -111], "area_max": [45, 48, -103]}
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "hide_npc", "npc_id": "*"},
+    {"cmd": "spawn_actor", "actor": "sam", "npc_id": "sam", "relative": false, "x": 38.5, "y": 46, "z": -106.52, "facing": 0},
+    {"cmd": "animate", "actor": "sam", "anim": "board_hand", "loop": true},
+    {"cmd": "spawn_actor", "actor": "sebastian", "npc_id": "sebastian", "relative": false, "x": 40.54, "y": 46, "z": -104.58, "facing": 90},
+    {"cmd": "animate", "actor": "sebastian", "anim": "board_hand", "loop": true},
+    {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "relative": false, "x": 36.48, "y": 46, "z": -111.4, "facing": 0},
+    {"cmd": "music", "track": "MUSIC_JAUNTY"},
+    {"cmd": "camera", "x": 42.55, "y": 46.96, "z": -103.48, "yaw": 126.83, "pitch": 14.87, "relative": false, "ticks": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 36.48, "y": 46, "z": -105.68, "speed": 0.11, "relative": false},
+    {"cmd": "face_actor", "actor": "farmer", "face_actor": "sebastian"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "animate", "actor": "sebastian", "anim": "board_invite", "loop": true},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.invite.12"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.invite.14"},
+    {"cmd": "navigate_actor", "actor": "farmer", "x": 36.48, "y": 46, "z": -104.89, "speed": 0.11, "relative": false},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:thud_step"},
+    {"cmd": "face_actor", "actor": "farmer", "yaw": -90},
+    {"cmd": "warp", "actor": "farmer", "x": 36.5, "y": 46, "z": -104.53, "relative": false},
+    {"cmd": "animate", "actor": "farmer", "anim": "sit_in_chair", "loop": true},
+    {"cmd": "camera", "x": 36.91, "y": 46.42, "z": -103.22, "yaw": -137.9, "pitch": 17.01, "relative": false, "ticks": 0},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.invite.22"},
+    {"cmd": "pause", "ticks": 18},
+    {"cmd": "animate", "actor": "sebastian", "anim": "board_draw", "loop": false},
+    {"cmd": "play_sound", "sound": "stardewcraft:dwoop"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "pause", "ticks": 9},
+    {"cmd": "animate", "actor": "sebastian", "anim": "board_hand", "loop": true},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.invite.29"},
+    {"cmd": "pause", "ticks": 12},
+    {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.invite.31"},
+    {"cmd": "pause", "ticks": 10},
+    {
+      "cmd": "question",
+      "text": "event.sebastian.27.invite.33",
+      "choices": [
+        {
+          "text": "event.sebastian.27.invite.33.answer1",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.warrior.1"},
+            {"cmd": "emote", "actor": "sam", "emote": "sad"},
+            {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.warrior.3"},
+            {"cmd": "set_flag", "flag": "choseWarrior"}
+          ]
+        },
+        {
+          "text": "event.sebastian.27.invite.33.answer2",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.healer.1"},
+            {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.healer.2"},
+            {"cmd": "set_flag", "flag": "choseHealer"}
+          ]
+        },
+        {
+          "text": "event.sebastian.27.invite.33.answer3",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.invite.35"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.invite.37"},
+            {"cmd": "set_flag", "flag": "choseWizard"}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.opening.1"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "music", "track": "MUSIC_EARTH_MINE"},
+    {"cmd": "solarion_slide", "slide": 0},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 34},
+    {"cmd": "message", "text": "event.sebastian.27.opening.7"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "message", "text": "event.sebastian.27.opening.9"},
+    {"cmd": "pause", "ticks": 2},
+    {"cmd": "message", "text": "event.sebastian.27.opening.11"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "pause", "ticks": 14},
+    {"cmd": "solarion_slide", "slide": 1},
+    {"cmd": "pause", "ticks": 14},
+    {
+      "cmd": "question",
+      "text": "event.sebastian.27.opening.17",
+      "choices": [
+        {
+          "text": "event.sebastian.27.opening.17.answer1",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "solarion_slide", "slide": 3},
+            {"cmd": "pause", "ticks": 1},
+            {"cmd": "play_sound", "sound": "stardewcraft:skeleton_step"},
+            {"cmd": "pause", "ticks": 2},
+            {"cmd": "music", "track": "MUSIC_BIG_DRUMS"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "message", "text": "event.sebastian.27.opening.26"},
+            {"cmd": "pause", "ticks": 18},
+            {
+              "cmd": "question",
+              "text": "event.sebastian.27.opening.29",
+              "choices": [
+                {
+                  "text": "event.sebastian.27.opening.29.answer1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {
+                      "cmd": "question",
+                      "text": "event.sebastian.27.opening.33",
+                      "choices": [
+                        {
+                          "text": "event.sebastian.27.opening.33.answer1",
+                          "commands": [
+                            {"cmd": "pause", "ticks": 6},
+                            {"cmd": "message", "text": "event.sebastian.27.swungweapons.1"},
+                            {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                            {"cmd": "solarion_slide", "slide": -1},
+                            {"cmd": "pause", "ticks": 20},
+                            {"cmd": "message", "text": "event.sebastian.27.swungweapons.5"},
+                            {"cmd": "pause", "ticks": 2},
+                            {"cmd": "play_sound", "sound": "stardewcraft:drop_item_in_water"},
+                            {"cmd": "pause", "ticks": 14}
+                          ]
+                        },
+                        {
+                          "text": "event.sebastian.27.opening.33.answer2",
+                          "commands": [
+                            {"cmd": "pause", "ticks": 12},
+                            {"cmd": "play_sound", "sound": "stardewcraft:clubhit"},
+                            {"cmd": "solarion_slide", "slide": -1},
+                            {"cmd": "pause", "ticks": 10},
+                            {"cmd": "message", "text": "event.sebastian.27.opening.39"},
+                            {"cmd": "pause", "ticks": 4},
+                            {"cmd": "play_sound", "sound": "stardewcraft:swordswipe"},
+                            {"cmd": "pause", "ticks": 8},
+                            {"cmd": "play_sound", "sound": "stardewcraft:skeleton_die"},
+                            {"cmd": "solarion_slide", "slide": 5},
+                            {"cmd": "solarion_slide", "slide": -1},
+                            {"cmd": "pause", "ticks": 20},
+                            {"cmd": "set_flag", "flag": "killedSkeleton"},
+                            {"cmd": "message", "text": "event.sebastian.27.opening.48"},
+                            {"cmd": "pause", "ticks": 18}
+                          ]
+                        }
+                      ],
+                      "skip_default_branch": false
+                    }
+                  ]
+                },
+                {"text": "event.sebastian.27.opening.29.answer2", "commands": [{"cmd": "pause", "ticks": 6}, {"cmd": "message", "text": "event.sebastian.27.ranaway.1"}, {"cmd": "pause", "ticks": 8}]}
+              ],
+              "skip_default_branch": false
+            }
+          ]
+        },
+        {
+          "text": "event.sebastian.27.opening.17.answer2",
+          "commands": [
+            {"cmd": "pause", "ticks": 6},
+            {"cmd": "play_sound", "sound": "stardewcraft:leafrustle"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "play_sound", "sound": "stardewcraft:grassy_step"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "play_sound", "sound": "stardewcraft:leafrustle"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "solarion_slide", "slide": 2},
+            {"cmd": "pause", "ticks": 12},
+            {"cmd": "message", "text": "event.sebastian.27.backentrance.9"},
+            {"cmd": "pause", "ticks": 16},
+            {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+            {"cmd": "pause", "ticks": 8},
+            {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+            {"cmd": "pause", "ticks": 10}
+          ]
+        }
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "solarion_slide", "slide": 4},
+    {"cmd": "music", "track": "MUSIC_POOL_AMBIENT"},
+    {"cmd": "pause", "ticks": 32},
+    {"cmd": "message", "text": "event.sebastian.27.sewer.4"},
+    {"cmd": "pause", "ticks": 10},
+    {
+      "cmd": "question",
+      "text": "event.sebastian.27.sewer.6",
+      "choices": [
+        {
+          "text": "event.sebastian.27.sewer.6.answer1",
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "solarion_slide", "slide": 7},
+            {"cmd": "music", "track": "MUSIC_HOSPITAL_AMBIENT"},
+            {"cmd": "pause", "ticks": 32},
+            {"cmd": "message", "text": "event.sebastian.27.podroom.5"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "message", "text": "event.sebastian.27.podroom.7"},
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "text": "event.sebastian.27.podroom.9",
+              "choices": [
+                {
+                  "text": "event.sebastian.27.podroom.9.answer1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "message", "text": "event.sebastian.27.leave.1"},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 10}
+                  ]
+                },
+                {
+                  "text": "event.sebastian.27.podroom.9.answer2",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:swordswipe"},
+                    {"cmd": "pause", "ticks": 4},
+                    {"cmd": "play_sound", "sound": "stardewcraft:breaking_glass"},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "message", "text": "event.sebastian.27.podroom.18"},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "set_flag", "flag": "destroyedPods"},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:woody_step"},
+                    {"cmd": "pause", "ticks": 10}
+                  ]
+                }
+              ],
+              "skip_default_branch": false
+            }
+          ]
+        },
+        {"text": "event.sebastian.27.sewer.6.answer2", "commands": []}
+      ],
+      "skip_default_branch": false
+    },
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "solarion_slide", "slide": 8},
+    {"cmd": "music", "track": "MUSIC_LAVA_AMBIENT"},
+    {"cmd": "pause", "ticks": 32},
+    {"cmd": "message", "text": "event.sebastian.27.wizarddoor.5"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "message", "text": "event.sebastian.27.wizarddoor.7"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "play_sound", "sound": "stardewcraft:open_chest"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "solarion_slide", "slide": 6},
+    {"cmd": "music", "track": "MUSIC_LAVA_AMBIENT"},
+    {"cmd": "pause", "ticks": 32},
+    {"cmd": "message", "text": "event.sebastian.27.necromancer.5"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "message", "text": "event.sebastian.27.necromancer.7"},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "message", "text": "event.sebastian.27.necromancer.9"},
+    {"cmd": "pause", "ticks": 10},
+    {
+      "cmd": "solarion_finale",
+      "choices": [
+        {
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "message", "text": "event.sebastian.27.finalbosswizard.2"},
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "text": "event.sebastian.27.finalbosswizard.4",
+              "choices": [
+                {
+                  "text": "event.sebastian.27.finalbosswizard.4.answer1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "message", "text": "event.sebastian.27.castbeam.1"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:flame_spell"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:flame_spell_hit"},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.castbeam.8"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:yoba"},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.castbeam.12"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "message", "text": "event.sebastian.27.castbeam.17"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                },
+                {
+                  "text": "event.sebastian.27.finalbosswizard.4.answer2",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "play_sound", "sound": "stardewcraft:debuff_hit"},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswizard.8"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:debuff_spell"},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswizard.13"},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswizard.19"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "set_flag", "flag": "savedFriends"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                }
+              ],
+              "skip_default_branch": false
+            }
+          ]
+        },
+        {
+          "commands": [
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "message", "text": "event.sebastian.27.finalbosswarrior.2"},
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "text": "event.sebastian.27.finalbosswarrior.4",
+              "choices": [
+                {
+                  "text": "event.sebastian.27.finalbosswarrior.4.answer1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "message", "text": "event.sebastian.27.chargeahead.1"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:flame_spell"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:flame_spell_hit"},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.chargeahead.8"},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.chargeahead.10"},
+                    {"cmd": "play_sound", "sound": "stardewcraft:swordswipe"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.chargeahead.17"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                },
+                {
+                  "text": "event.sebastian.27.finalbosswarrior.4.answer2",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 24},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswarrior.7"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:debuff_spell"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:parry"},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswarrior.14"},
+                    {"cmd": "play_sound", "sound": "stardewcraft:swordswipe"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "message", "text": "event.sebastian.27.finalbosswarrior.21"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "set_flag", "flag": "savedFriends"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                }
+              ],
+              "skip_default_branch": false
+            }
+          ]
+        },
+        {
+          "commands": [
+            {"cmd": "message", "text": "event.sebastian.27.necromancer.13"},
+            {"cmd": "pause", "ticks": 10},
+            {"cmd": "play_sound", "sound": "stardewcraft:flame_spell"},
+            {"cmd": "pause", "ticks": 16},
+            {"cmd": "play_sound", "sound": "stardewcraft:flame_spell_hit"},
+            {"cmd": "solarion_slide", "slide": -1},
+            {"cmd": "pause", "ticks": 20},
+            {"cmd": "message", "text": "event.sebastian.27.necromancer.20"},
+            {"cmd": "pause", "ticks": 10},
+            {
+              "cmd": "question",
+              "text": "event.sebastian.27.necromancer.22",
+              "choices": [
+                {
+                  "text": "event.sebastian.27.necromancer.22.answer1",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:heal_sound"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.healedsam.2"},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.healedsam.3"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "stop_music"},
+                    {"cmd": "message", "text": "event.sebastian.27.healedsam.6"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:swordswipe"},
+                    {"cmd": "pause", "ticks": 8},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                },
+                {
+                  "text": "event.sebastian.27.necromancer.22.answer2",
+                  "commands": [
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:heal_sound"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.necromancer.27"},
+                    {"cmd": "speak", "npc_id": "sam", "text": "event.sebastian.27.necromancer.28"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "stop_music"},
+                    {"cmd": "message", "text": "event.sebastian.27.necromancer.31"},
+                    {"cmd": "play_sound", "sound": "stardewcraft:debuff_spell"},
+                    {"cmd": "pause", "ticks": 10},
+                    {"cmd": "play_sound", "sound": "stardewcraft:kill_animal"},
+                    {"cmd": "solarion_slide", "slide": 9},
+                    {"cmd": "solarion_slide", "slide": -1},
+                    {"cmd": "pause", "ticks": 16},
+                    {"cmd": "message", "text": "event.sebastian.27.necromancer.38"},
+                    {"cmd": "set_flag", "flag": "savedFriends"},
+                    {"cmd": "pause", "ticks": 20},
+                    {"cmd": "play_sound", "sound": "stardewcraft:get_new_special_item"},
+                    {"cmd": "fade", "mode": "out", "ticks": 10},
+                    {"cmd": "solarion_slide", "slide": -2},
+                    {"cmd": "play_sound", "sound": "stardewcraft:new_artifact"},
+                    {"cmd": "fade", "mode": "in", "ticks": 10}
+                  ]
+                }
+              ],
+              "skip_default_branch": false
+            }
+          ]
+        }
+      ]
+    },
+    {"cmd": "music", "track": "MUSIC_HOSPITAL_AMBIENT"},
+    {"cmd": "pause", "ticks": 110},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "solarion_slide", "slide": -3},
+    {"cmd": "camera", "x": 39.54, "y": 46.8, "z": -102.64, "yaw": 160.09, "pitch": 21.95, "relative": false, "ticks": 0},
+    {"cmd": "pause", "ticks": 60},
+    {"cmd": "fade", "mode": "in", "ticks": 10},
+    {"cmd": "pause", "ticks": 16},
+    {"cmd": "animate", "actor": "sebastian", "anim": "board_invite", "loop": true},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.end.5"},
+    {"cmd": "emote", "actor": "farmer", "emote": "happy"},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "speak", "npc_id": "sebastian", "text": "event.sebastian.27.end.8"},
+    {"cmd": "fade", "mode": "out", "ticks": 10},
+    {"cmd": "pause", "ticks": 20},
+    {"cmd": "end"}
+  ]
+}

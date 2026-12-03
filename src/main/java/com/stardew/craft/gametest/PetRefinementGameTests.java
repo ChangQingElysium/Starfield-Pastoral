@@ -25,14 +25,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class PetRefinementGameTests {
     /** GameTest's flat preset omits custom dimensions; scope the existing level's identity to this synchronous case. */
-    private static final class FarmLevel implements AutoCloseable {
+    public static final class FarmLevel implements AutoCloseable {
         final ServerLevel level;
         final java.lang.reflect.Field dimension;
         final Object previous;
         final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, ServerLevel> levels;
         final ServerLevel oldAlias;
         @SuppressWarnings("unchecked")
-        FarmLevel(GameTestHelper h) throws ReflectiveOperationException {
+        public FarmLevel(GameTestHelper h) throws ReflectiveOperationException {
             level = h.getLevel();
             dimension = net.minecraft.world.level.Level.class.getDeclaredField("dimension"); dimension.setAccessible(true);
             previous = dimension.get(level); dimension.set(level, ModDimensions.STARDEW_VALLEY);

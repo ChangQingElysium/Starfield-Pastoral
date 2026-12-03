@@ -37,6 +37,7 @@ public final class OrdinaryMineRuntimeGameTests {
                 }
                 h.assertTrue(count==data.generatedStoneCount() && data.getStonesLeft()<=count,"Actual stone count differs on floor "+f+": "+count+" vs "+data.getStonesLeft());
                 if(f%10==0) h.assertTrue(count==0 && data.getEnemyCount()==0,"Reward/lobby populated: "+f);
+                else if(data.isMonsterArea()) h.assertTrue(count==0 && data.getEnemyCount()>0 && !data.hasLadderFound(),"Clear-room generation bypassed combat: "+f);
                 else h.assertTrue(count>0,"Empty mining floor "+f);
                 var spawn=BlockPos.containing(layout.spawn(f));
                 h.assertTrue(level.getBlockState(spawn.above()).getCollisionShape(level,spawn.above()).isEmpty(),"Blocked arrival head: "+f);
@@ -78,6 +79,53 @@ public final class OrdinaryMineRuntimeGameTests {
             }
             h.succeed();
         });
+    }
+
+    @GameTest(templateNamespace="stardewcraft_ordinary_mine",template="ring_utilities")
+    public static void sameFloorInDifferentWingsKeepsSeparateRooms(GameTestHelper h) {
+        var level = h.getLevel();
+        var normal = MineFloorAddress.normal(12);
+        var first = new MineFloorAddress(1,12);
+        var second = new MineFloorAddress(2,12);
+        for (var room : List.of(normal,first,second)) {
+            OrdinaryMineRuntime.ensure(level,room);
+            var layout = OrdinaryMineLayout.load(level,room);
+            var landing = BlockPos.containing(layout.spawn(room));
+            h.assertTrue(MineFloorAddress.at(landing).equals(room), "Landing resolves to another mine room");
+            h.assertTrue(level.getBlockState(landing.below()).isFaceSturdy(level, landing.below(), net.minecraft.core.Direction.UP),
+                    "Isolated room has no arrival floor");
+        }
+
+        var floors = MineFloorDataManager.get(level);
+        var normalData = floors.getFloorData(normal);
+        var firstData = floors.getFloorData(first);
+        var secondData = floors.getFloorData(second);
+        var firstLayout = OrdinaryMineLayout.load(level,first);
+        h.assertTrue(Set.of(normalData.generationId(), firstData.generationId(), secondData.generationId()).size() == 3,
+                "Floor rows share a generation");
+        var ground = firstLayout.cells.stream().map(c -> firstLayout.position(first,c.x(),c.z())).filter(p ->
+                level.getBlockState(p.below()).is(ModBlocks.MINE_EARTH_SOIL.get()) &&
+                        level.isEmptyBlock(p) && level.isEmptyBlock(p.above())).findFirst().orElseThrow();
+        var beforeNormalLadder = normalData.getLadderPos();
+        var beforeSecondLadder = secondData.getLadderPos();
+        h.assertTrue(OrdinaryMineRuntime.placeLadder(level,first,ground,firstData),
+                "Ladder placement failed in isolated room");
+        h.assertTrue(ground.below().equals(firstData.getLadderPos()), "Ladder was saved in the wrong room");
+        h.assertTrue(Objects.equals(beforeNormalLadder,normalData.getLadderPos())
+                && Objects.equals(beforeSecondLadder,secondData.getLadderPos()), "Ladder writes leaked into another floor");
+
+        var registry = level.registryAccess();
+        var snapshot = MineFloorDataManager.load(floors.save(new net.minecraft.nbt.CompoundTag(),registry),registry);
+        h.assertTrue(snapshot.getFloorData(12).generationId().equals(normalData.generationId()),
+                "Legacy floor lookup after save failed");
+        h.assertTrue(snapshot.getFloorData(first).getLadderPos().equals(ground.below())
+                && snapshot.getFloorData(second).generationId().equals(secondData.generationId()),
+                "Isolated floor generations did not survive a save");
+        var context = com.stardew.craft.monster.MonsterSpawnContext.mine(level,first,firstData).offspring();
+        var restored = com.stardew.craft.monster.MonsterSpawnContext.load(context.save());
+        h.assertTrue(restored.isOnFloor(ground) && !restored.isOnFloor(ground.offset(second.x()-first.x(),0,0)),
+                "Saved monster population identity crossed a room boundary");
+        h.succeed();
     }
 
     @GameTest(templateNamespace="stardewcraft_ordinary_mine",template="ring_utilities")

@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/farmhouse/training_turf_grass",
+        "weight": 3
+      },
+      {
+        "model": "stardewcraft:block/farmhouse/training_turf_tuft",
+        "weight": 1
+      }
+    ]
+  }
+}

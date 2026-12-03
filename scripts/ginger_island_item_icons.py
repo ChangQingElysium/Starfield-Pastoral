@@ -23,6 +23,7 @@ NATIVE_ITEM_GROUPS = {
         'ginger_dwarf_brick', 'ginger_dwarf_capstone', 'ginger_volcano_bridge_deck',
         'ginger_volcano_bridge_rail', 'ginger_qi_room_tile', 'ginger_volcano_cooled_lava',
     },
+    'tropical_double_bed': {'ginger_tropical_bed'},
     'ground_detail': {
         'ginger_marker_north', 'ginger_buried_pebble_ring', 'ginger_buried_round_stone_a',
         'ginger_island_sand_arc', 'ginger_island_sand_cross', 'ginger_island_sand_dots',
@@ -37,6 +38,7 @@ NATIVE_ITEM_GROUPS = {
         'ginger_volcano_rubble', 'ginger_volcano_small_gear',
     },
     'small_furniture': {
+        'ginger_gourmand_hanging_globe',  # Both source-sized light globes stay within one block.
         'ginger_hut_container_small', 'ginger_slingshot_walnut_target',
         'ginger_field_office_fossil_backing', 'ginger_field_office_radio',
         'ginger_island_beach_broken_timber', 'ginger_gourmand_incense_burner',
@@ -46,6 +48,7 @@ NATIVE_ITEM_GROUPS = {
     },
 }
 NATIVE_ITEM_REASONS = {
+    'tropical_double_bed': 'The two-pillow bed uses the project model in the inventory. The existing one-pillow sprite belongs to the tropical single bed.',
     'building_block': 'Native building block, slab, corner or surface: its visible block materials and shape fit the standard slot.',
     'ground_detail': 'One-cell ground mark or small stone: retain its authored three-dimensional/flat block appearance, including true appearance choices.',
     'small_plant': 'Small flower or beach-life cluster within one cell: retain the authored cutout model and its actual appearance variations.',
@@ -83,12 +86,17 @@ def item_state_models(asset, resource_root=RESOURCES):
 
 
 def write_item_model(runtime, fallback_model, asset=None):
+    if runtime == 'ginger_tropical_bed':
+        from export_tropical_beds import write_item
+        write_item('double', runtime)
+        return
     if asset is None:
         catalog = RESOURCES / 'data/stardewcraft/ginger_island/assets.json'
         asset = next((entry for entry in json.loads(catalog.read_text())['blocks']
                       if entry['id'] == runtime), None) if catalog.exists() else None
     choices = item_state_models(asset) if asset is not None else {}
     target = RESOURCES / 'assets/stardewcraft/models/item' / (runtime + '.json')
+    target.parent.mkdir(parents=True, exist_ok=True)
     ledger = json.loads(ICON_LEDGER.read_text()) if ICON_LEDGER.exists() else {}
     icon = ledger.get('items', {}).get(runtime)
     if not icon:
@@ -120,7 +128,20 @@ def write_item_model(runtime, fallback_model, asset=None):
             overrides.append({'predicate': {'stardewcraft:ginger_island_variant':
                                            index / max(1, len(choices)-1)}, 'model': submodel})
         if overrides: model['overrides'] = overrides
-    target.parent.mkdir(parents=True, exist_ok=True)
+    if runtime == 'ginger_tropical_chair':
+        # The existing inventory icon identifies the original finish. Painted seats use their live material.
+        held = {'parent': fallback_model, 'display': {
+            'gui': {'rotation': [24, 147, 0], 'translation': [0,-3,0], 'scale': [.39,.39,.39]},
+            'thirdperson_righthand': {'rotation': [65,35,0], 'scale': [.28,.28,.28]},
+            'firstperson_righthand': {'rotation': [0,35,0], 'scale': [.32,.32,.32]},
+            'ground': {'translation': [0,2,0], 'scale': [.24,.24,.24]},
+            'fixed': {'scale': [.45,.45,.45]}}}
+        painted_id = 'stardewcraft:item/ginger_tropical_chair_dyed'
+        target.with_name('ginger_tropical_chair_dyed.json').write_text(json.dumps(
+            {**held, 'parent': fallback_model + '_dyed'}, indent=2)+'\n')
+        model = {**model, 'loader': 'neoforge:separate_transforms', 'base': held,
+                 'perspectives': {'gui': model},
+                 'overrides': [{'predicate': {'stardewcraft:upholstery': 1}, 'model': painted_id}]}
     target.write_text(json.dumps(model, indent=2)+'\n')
 
 
@@ -145,6 +166,9 @@ def write_manual_icon_audit(assets, entries):
                       if asset.get('retired') else NATIVE_ITEM_REASONS[native_groups[owner]])
         world_models = dict.fromkeys([asset['model'], *asset.get('state_models', {}).values(),
                                      *item_state_models(asset).values()])
+        if owner == 'ginger_tropical_bed':
+            world_models = ('stardewcraft:block/decor/tropical_beds/double',
+                            'stardewcraft:block/decor/tropical_beds/double_dyed')
         geometry = {model: reader.model(model)['geometry_bounds'] for model in world_models}
         dimensions = [max((bounds[axis][1] - bounds[axis][0]) / 16 for bounds in geometry.values())
                       for axis in range(3)]

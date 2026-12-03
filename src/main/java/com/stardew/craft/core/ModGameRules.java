@@ -10,6 +10,9 @@ import net.minecraft.world.level.GameRules;
 public final class ModGameRules {
     public static final int DEFAULT_MAX_FARMERS_PER_FARM = 4;
 
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_STARDEW_YEAR_ONE_COMPLETABLE =
+            GameRules.register("stardewYearOneCompletable", GameRules.Category.MISC, GameRules.BooleanValue.create(false));
+
     /** Allows building and interacting in public areas while preserving private farm permissions. */
     public static final GameRules.Key<GameRules.BooleanValue> RULE_STARDEW_ALLOW_PUBLIC_BUILDING =
             GameRules.register("stardewAllowPublicBuilding", GameRules.Category.PLAYER,

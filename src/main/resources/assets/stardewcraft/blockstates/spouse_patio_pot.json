@@ -1,0 +1,92 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "display": "empty|leaves|mushroom"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/free_cactus/pot/00"
+      }
+    },
+    {
+      "when": {
+        "display": "snow"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/winter_pot"
+      }
+    },
+    {
+      "when": {
+        "display": "leaves"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/leaves"
+      }
+    },
+    {
+      "when": {
+        "display": "mushroom"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/mushroom"
+      }
+    },
+    {
+      "when": {
+        "display": "snow"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/snow"
+      }
+    },
+    {
+      "when": {
+        "display": "palm_base"
+      },
+      "apply": {
+        "model": "stardewcraft:block/festival/free_cactus/pot/00"
+      }
+    },
+    {
+      "when": {
+        "display": "palm_base"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/palm_root"
+      }
+    },
+    {
+      "when": {
+        "display": "stem"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/palm_stem"
+      }
+    },
+    {
+      "when": {
+        "display": "green_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/palm_green"
+      }
+    },
+    {
+      "when": {
+        "display": "purple_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/palm_purple"
+      }
+    },
+    {
+      "when": {
+        "display": "green_crown|purple_crown"
+      },
+      "apply": {
+        "model": "stardewcraft:block/spouse_patio/palm_bud"
+      }
+    }
+  ]
+}
