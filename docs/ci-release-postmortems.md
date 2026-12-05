@@ -2,6 +2,14 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 tag — NeoForge regression server exhausted its heap (2026-12-05)
+
+On the tag at `fb2ccf88e`, the NeoForge dedicated GameTest process stopped with `OutOfMemoryError: Java heap space`. The crash report recorded a 3,996 MiB maximum heap, no explicit JVM flags, and 5,827 chunks in the affected overworld. The lighting worker failed while copying light-section storage and the server thread then failed while saving chunks. The log did not produce a completed test result. The exact tracked-only candidate had previously completed all 1,122 required tests and both installed-server cycles locally, where the JVM selected a larger heap. Fabric completed on the same tag. [Failed NeoForge job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145677094911)
+
+The same 3,996 MiB limit reproduced the heap exhaustion on a newly assigned runner. [Second attempt](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145680760384)
+
+A fresh tracked-only run of the same commit with `JAVA_TOOL_OPTIONS=-Xmx6g` passed all 1,122 required tests again, including the ordered shutdown markers. The NeoForge workflow now supplies that budget during the dedicated GameTest step.
+
 ### 0.7.0 candidate — cabin streaming fixture overwrote its roof (2026-12-03)
 
 Both Ubuntu jobs for `bd547986e` ran 1,011 required GameTests. The only failure was `distantCabinsStreamBothWaysPerPlayer`. The exterior gold marker occupied cabin template cell (2, 5, 1), an authored roof ridge. While the two clients waited for their distant chunks, the completed-building reconciliation restored that roof block. Both failures reported the same roof ridge in the world at the marker. Running reconciliation immediately after placing the old marker reproduced its loss in the buildings suite. [Push job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032466447/job/144000612694) · [PR job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032479517/job/144000672979)

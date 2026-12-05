@@ -64,6 +64,8 @@ jobs:
         run: python3 -m unittest discover -s compatibility -p 'test_*.py'
 
       - name: Run dedicated GameTest server
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx6g
         run: ./gradlew runGameTestServer --no-daemon --console=plain
 
       - name: Verify GameTest runtime shutdown
