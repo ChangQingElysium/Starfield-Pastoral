@@ -85,6 +85,8 @@ jobs:
 
       - name: Run dedicated GameTest server
         shell: bash
+        env:
+          JAVA_TOOL_OPTIONS: -Xmx8g
         run: |
           set +e
           ./gradlew runGameTestServer --no-daemon --console=plain 2>&1 | tee gametest-ci.log

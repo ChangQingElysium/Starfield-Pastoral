@@ -2,6 +2,10 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 Forge — dedicated GameTest server exhausted its heap (2026-12-05)
+
+The Ubuntu Forge branch job on `03dbe79cf` started 1,162 GameTests. The I/O workers and the server thread reported `java.lang.OutOfMemoryError` before the completion summary. Gradle returned success after 25m 36s. The log verifier correctly failed the job because both the completion count and the required-test success summary were missing. The dedicated GameTest step now sets `JAVA_TOOL_OPTIONS=-Xmx8g` for its forked server. The Gradle daemon retains its explicit 3 GiB heap setting. [GitHub Actions job 145677077933](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941297/job/145677077933)
+
 ### 0.7.0 candidate — cabin streaming fixture overwrote its roof (2026-12-03)
 
 Both Ubuntu jobs for `bd547986e` ran 1,011 required GameTests. The only failure was `distantCabinsStreamBothWaysPerPlayer`. The exterior gold marker occupied cabin template cell (2, 5, 1), an authored roof ridge. While the two clients waited for their distant chunks, the completed-building reconciliation restored that roof block. Both failures reported the same roof ridge in the world at the marker. Running reconciliation immediately after placing the old marker reproduced its loss in the buildings suite. [Push job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032466447/job/144000612694) · [PR job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47032479517/job/144000672979)
