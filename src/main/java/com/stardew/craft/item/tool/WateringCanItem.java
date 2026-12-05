@@ -252,6 +252,8 @@ public class WateringCanItem extends Item implements IStardewItem {
                             && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(sl, pos)) {
                         return !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyGreenhouseAt(sp, sl, pos);
                     }
+                    if (level.getBlockState(pos).getBlock() instanceof com.stardew.craft.block.building.HutchBasinBlock)
+                        return com.stardew.craft.event.FarmAreaProtectionEvents.isOnProtectedFarm(sp, pos);
                     var bowlPos = com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos);
                     if (bowlPos != null) {
                         var record = com.stardew.craft.pet.PetBowlBuildings.ensure(sp.serverLevel(), bowlPos);
@@ -419,6 +421,7 @@ public class WateringCanItem extends Item implements IStardewItem {
             return false;
         }
         for (BlockPos pos : positions) {
+            if (level.getBlockState(pos).getBlock() instanceof com.stardew.craft.block.building.HutchBasinBlock) return true;
             if (SandDuggy.isWateringSurface(level, pos) || level.getBlockState(pos).getBlock() instanceof FarmBlock || com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos) != null
                     || com.stardew.craft.gingerisland.VolcanoCooling.acceptsWater(level, pos)) {
                 return true;
@@ -451,6 +454,10 @@ public class WateringCanItem extends Item implements IStardewItem {
     @SuppressWarnings("null")
     private boolean waterTile(@Nonnull Level level, @Nonnull BlockPos pos) {
         BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof com.stardew.craft.block.building.HutchBasinBlock) {
+            if (!level.isClientSide) level.setBlock(pos, state.setValue(com.stardew.craft.block.building.HutchBasinBlock.FILLED, true), 3);
+            return true;
+        }
         if (com.stardew.craft.pet.PetBowlBlock.water(level, pos)) return true;
         if (com.stardew.craft.gingerisland.VolcanoCooling.water(level, pos)) return true;
         
@@ -572,6 +579,7 @@ public class WateringCanItem extends Item implements IStardewItem {
     }
 
     private static BlockPos resolveWateringTarget(Level level, BlockPos pos) {
+        if (level.getBlockState(pos.above()).getBlock() instanceof com.stardew.craft.block.building.HutchBasinBlock) return pos.above();
         var bowl = com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos);
         if (bowl != null) return bowl;
         if (level.getBlockState(pos).getBlock() instanceof FarmBlock || com.stardew.craft.pet.PetBowlBlock.wateringTarget(level, pos) != null) {

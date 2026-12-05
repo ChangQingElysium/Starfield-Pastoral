@@ -69,7 +69,7 @@ public final class StardewCommunityCenterActions {
 
     public static Result claimReward(ServerPlayer player, int bundleId) {
         Objects.requireNonNull(player, "player");
-        if (!(player.containerMenu instanceof BundleMenu menu) || menu.isReadOnly() || !menu.stillValid(player)) {
+        if (!(player.containerMenu instanceof BundleMenu menu) || !menu.canContribute(player)) {
             return Result.NO_ACTIVE_BUNDLE_MENU;
         }
         CommunityCenterSavedData data = CommunityCenterSavedData.get(player.serverLevel());

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/festival/small_wall_flower",
+  "textures": {
+    "haft": "stardewcraft:block/decor/festival/small_wall_flower_paint"
+  }
+}

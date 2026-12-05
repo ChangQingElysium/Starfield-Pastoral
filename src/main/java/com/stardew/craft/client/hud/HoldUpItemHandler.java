@@ -26,6 +26,15 @@ public final class HoldUpItemHandler {
         if (mc == null || mc.player == null) return;
 
         try {
+            if (itemId.startsWith("stardewcraft:backpack_upgrade/")) {
+                int tier = Integer.parseInt(itemId.substring(itemId.lastIndexOf('/') + 1));
+                if (tier < 1 || tier > 3) return;
+                ItemStack bag = com.stardew.craft.client.PierreBackpackDisplay.stack(tier);
+                if (mc.options.getCameraType().isFirstPerson()) mc.gameRenderer.displayItemActivation(bag);
+                com.stardew.craft.client.gingerisland.ParcelReceipt.begin(bag,
+                        net.minecraft.network.chat.Component.translatable("stardewcraft.backpack.receipt", 9 * (tier + 1)));
+                return;
+            }
             ResourceLocation rl = new ResourceLocation(itemId);
             Item item = BuiltInRegistries.ITEM.get(rl);
             if (item == null || item == Items.AIR) return;

@@ -1,0 +1,75 @@
+{
+  "render_type": "minecraft:solid",
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_tank_liquid",
+    "particle": "stardewcraft:block/building/hutch_tank_liquid_particle"
+  },
+  "elements": [
+    {
+      "name": "rear",
+      "from": [
+        9,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            7.75,
+            1.5,
+            8.625,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            9.375,
+            1.5,
+            9.875,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "left",
+      "from": [
+        5,
+        0,
+        9
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            11.875,
+            1.5,
+            12.375,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            13.125,
+            1.5,
+            14.0,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

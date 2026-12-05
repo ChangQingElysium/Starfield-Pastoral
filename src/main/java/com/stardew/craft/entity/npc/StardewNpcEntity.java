@@ -354,10 +354,15 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         return activity.equals("robin:dance") || activity.equals("demetrius:dance");
     }
     public boolean continuesActivityDuringConversation() {
-        String activity = getScheduleActivityEvent().getString("definition");
-        return com.stardew.craft.npc.runtime.SpousePatio.POINT.equals(getScheduleActivityEvent().getString("point"))
-                || activity.startsWith("resort:") || activity.equals("caroline:exercise")
-                || activity.equals("demetrius:hazmat") || isSaloonDance(activity);
+        var event = getScheduleActivityEvent();
+        String activity = event.getString("definition");
+        // A costume can be part of the activity model. Keep that performance alive,
+        // while ordinary prop activities can still put their tools away and turn.
+        if (activity.isEmpty()) return false;
+        var definition = com.stardew.craft.npc.data.NpcActivityCatalog.find(getNpcId(), activity);
+        return definition != null && definition.keepDuringDialogue()
+                || com.stardew.craft.npc.runtime.SpousePatio.POINT.equals(event.getString("point"))
+                || activity.startsWith("resort:") || isSaloonDance(activity);
     }
     public boolean isPlayingNativeActivity() { return !getScheduleActivityEvent().isEmpty() || getNativeActivity() != null && getNativeActivityStartTick() >= 0; }
     public boolean isNativeActivityMovementLocked() { return isPlayingNativeActivity() || scheduleActivity.isSettling(); }

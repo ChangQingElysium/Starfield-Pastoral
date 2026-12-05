@@ -6,6 +6,7 @@ import com.stardew.craft.festival.nightmarket.NightMarketShopService;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.economy.StardewCosts;
 import com.stardew.craft.api.v1.economy.StardewCurrencies;
+import com.stardew.craft.block.decor.WallCatalogueBlock;
 import com.stardew.craft.api.v1.economy.StardewPaymentResult;
 import com.stardew.craft.api.v1.internal.shop.StardewShopProductRegistry;
 import com.stardew.craft.api.v1.shop.StardewShopProductContext;
@@ -87,6 +88,17 @@ public record ShopPurchasePayload(
             if (payload.shopId().equals("ClintUpgrade")) {
                 com.stardew.craft.shop.BlacksmithService.handleToolUpgradePurchaseFromShop(
                     player, payload.itemIndex(), payload.quantity());
+                return;
+            }
+
+            if (WallCatalogueBlock.SHOP_ID.equals(payload.shopId())) {
+                // Remaining rows shift on unlock. Resolve the requested style by ID on the server.
+                for (ShopItemEntry entry : WallCatalogueBlock.openedItems(player)) {
+                    if (entry.itemId().equals(payload.itemId())
+                            && handleVirtualProduct(player, payload, entry, 1, StardewCurrencies.MONEY)) return;
+                }
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player),
+                        "", 0, payload.itemIndex());
                 return;
             }
 

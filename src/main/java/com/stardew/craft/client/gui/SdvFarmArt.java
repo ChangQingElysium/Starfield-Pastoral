@@ -104,8 +104,10 @@ public final class SdvFarmArt {
         CommonGuiTextures.drawMenuTile(g, x, y + h - 16, 16, 16, 12);
         CommonGuiTextures.drawMenuTile(g, x + 16, y, Math.max(0, w - 32), 16, 2);
         CommonGuiTextures.drawMenuTile(g, x + 16, y + h - 16, Math.max(0, w - 32), 16, 14);
-        CommonGuiTextures.drawMenuTile(g, x, y + 16, 16, Math.max(0, h - 32), 8);
-        CommonGuiTextures.drawMenuTile(g, x + w - 16, y + 16, 16, Math.max(0, h - 32), 11);
+        // Overlap the straight section of each corner so fractional viewport rounding
+        // cannot expose the world between the two separately drawn tiles.
+        CommonGuiTextures.drawMenuTile(g, x, y + 15, 16, Math.max(0, h - 30), 8);
+        CommonGuiTextures.drawMenuTile(g, x + w - 16, y + 15, 16, Math.max(0, h - 30), 11);
     }
 
     /** IClickableMenu.drawTextureBox with the default menuTexture (0,256,60,60) and its shadow. */

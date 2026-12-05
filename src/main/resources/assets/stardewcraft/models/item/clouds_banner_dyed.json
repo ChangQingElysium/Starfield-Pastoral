@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/clouds_banner_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/night_market/clouds_banner_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/night_market/clouds_banner_cloth"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/night_market/clouds_banner_rod",
+        "layer1": "stardewcraft:item/night_market/clouds_banner_paint"
+      }
+    }
+  }
+}

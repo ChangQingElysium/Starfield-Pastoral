@@ -34,7 +34,7 @@ public final class DecorationService {
     public static void openSelection(ServerPlayer player, BlockPos pos, DecorationType type) {
         Level level = player.level();
         BlockState state = level.getBlockState(pos);
-        if (!isTargetBlock(state.getBlock(), type)) {
+        if (!isTargetBlock(state, type)) {
             return;
         }
 
@@ -80,7 +80,7 @@ public final class DecorationService {
 
     @SuppressWarnings("null")
     public static int applyToConnected(Level level, BlockPos start, DecorationType type, String styleId, int segment) {
-        if (!isTargetBlock(level.getBlockState(start).getBlock(), type)) {
+        if (!isTargetBlock(level.getBlockState(start), type)) {
             return 0;
         }
 
@@ -94,7 +94,7 @@ public final class DecorationService {
             if (!visited.add(pos)) {
                 continue;
             }
-            if (!isTargetBlock(level.getBlockState(pos).getBlock(), type)) {
+            if (!isTargetBlock(level.getBlockState(pos), type)) {
                 continue;
             }
 
@@ -130,7 +130,7 @@ public final class DecorationService {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
                     cursor.set(x, y, z);
-                    if (!isTargetBlock(level.getBlockState(cursor).getBlock(), type)) {
+                    if (!isTargetBlock(level.getBlockState(cursor), type)) {
                         continue;
                     }
                     if (applyAt(level, cursor.immutable(), type, styleId, segment)) {
@@ -142,10 +142,10 @@ public final class DecorationService {
         return changed;
     }
 
-    private static boolean isTargetBlock(Block block, DecorationType type) {
+    private static boolean isTargetBlock(BlockState state, DecorationType type) {
         return type == DecorationType.WALLPAPER
-            ? block instanceof WallpaperBlock || block == ModBlocks.WALLPAPER_BLOCK.get()
-            : block == ModBlocks.FLOORING_BLOCK.get();
+            ? state.getBlock() instanceof WallpaperBlock || state.is(ModBlocks.WALLPAPER_BLOCK.get())
+            : FlooringBlock.isDecoratable(state);
     }
 
     private static boolean applyAt(Level level, BlockPos pos, DecorationType type, String styleId, int segment) {
@@ -159,7 +159,7 @@ public final class DecorationService {
 
     private static boolean applyWallpaper(Level level, BlockPos pos, String styleId, int requestedSegment) {
         BlockState current = level.getBlockState(pos);
-        if (!isTargetBlock(current.getBlock(), DecorationType.WALLPAPER)) {
+        if (!isTargetBlock(current, DecorationType.WALLPAPER)) {
             return false;
         }
 
@@ -177,7 +177,7 @@ public final class DecorationService {
 
     public static boolean applyFlooring(Level level, BlockPos pos, String styleId) {
         BlockState current = level.getBlockState(pos);
-        if (!current.is(ModBlocks.FLOORING_BLOCK.get())) {
+        if (!FlooringBlock.isDecoratable(current)) {
             return false;
         }
 

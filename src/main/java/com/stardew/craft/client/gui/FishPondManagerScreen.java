@@ -219,7 +219,6 @@ public class FishPondManagerScreen extends AbstractContainerScreen<FishPondManag
     }
 
     private void paintConfirm(GuiGraphics g) {
-        g.fill(0, 0, width, height, 0xBF000000);
         int[] box = confirmBox();
         SdvFarmArt.box(g, box[0] - 4, box[1] - 4, box[2] + 8, box[3] + 8);
         String stem = "dialog." + (confirm == Confirm.CLEAR ? "clear" : "demolish") + ".";
@@ -283,6 +282,11 @@ public class FishPondManagerScreen extends AbstractContainerScreen<FishPondManag
 
     @Override
     protected void renderBg(GuiGraphics g, float tick, int mouseX, int mouseY) {
+        // The modal owns the whole page. Item models in the pond otherwise draw above its warning.
+        if (confirm != Confirm.NONE) {
+            paintConfirm(g);
+            return;
+        }
         Component name = SdvFarmArt.ellipsize(pondName(), WIDTH + 40);
         int tw = font.width(name), cx = leftPos + WIDTH / 2;
         SdvFarmArt.box(g, cx - tw / 2 - 8, topPos + 28, tw + 16, 12);
@@ -291,11 +295,6 @@ public class FishPondManagerScreen extends AbstractContainerScreen<FishPondManag
         if (name != pondName() && mouseX >= cx - tw / 2 && mouseX < cx + tw / 2 && mouseY >= topPos + 28 && mouseY < topPos + 40)
             hoverText = pondName();
         body(g, leftPos, topPos);
-        if (confirm != Confirm.NONE) {
-            int column = leftPos + WIDTH + 1, bottom = topPos + imageHeight;
-            SdvFarmArt.OK.draw(g, column, bottom - 26);
-            paintConfirm(g);
-        }
     }
 
     @Override

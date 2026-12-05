@@ -47,4 +47,5 @@ public final class JojaConstants {
     public static final int RESULT_OK              = 0;
     public static final int RESULT_NOT_ENOUGH_MONEY = 1;
     public static final int RESULT_ALREADY_DONE    = 2;
+    public static final int RESULT_FORM_CLOSED     = 3;
 }

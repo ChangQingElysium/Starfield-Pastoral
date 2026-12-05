@@ -1,0 +1,137 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "art": "stardewcraft:block/clothesline/painted",
+  "particle": "stardewcraft:block/clothesline/wood",
+  "fixed": "stardewcraft:block/clothesline/original"
+ },
+ "elements": [
+  {
+   "from": [
+    1,
+    0,
+    7
+   ],
+   "to": [
+    4,
+    16,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fixed",
+     "uv": [
+      0.0,
+      0.625,
+      0.1875,
+      1.625
+     ]
+    },
+    "east": {
+     "texture": "#fixed",
+     "uv": [
+      0.25,
+      0.625,
+      0.4375,
+      1.625
+     ]
+    },
+    "south": {
+     "texture": "#fixed",
+     "uv": [
+      0.5,
+      0.625,
+      0.6875,
+      1.625
+     ]
+    },
+    "west": {
+     "texture": "#fixed",
+     "uv": [
+      0.75,
+      0.625,
+      0.9375,
+      1.625
+     ]
+    },
+    "down": {
+     "texture": "#fixed",
+     "uv": [
+      1.25,
+      0.0,
+      1.4375,
+      0.1875
+     ],
+     "cullface": "down"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    9,
+    5
+   ],
+   "to": [
+    16,
+    16,
+    6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#art",
+     "uv": [
+      5.5,
+      0.4375,
+      6.0625,
+      0.875
+     ],
+     "tintindex": 1
+    },
+    "east": {
+     "texture": "#art",
+     "uv": [
+      6.125,
+      0.4375,
+      6.1875,
+      0.875
+     ],
+     "tintindex": 1,
+     "cullface": "east"
+    },
+    "south": {
+     "texture": "#art",
+     "uv": [
+      6.25,
+      0.4375,
+      6.8125,
+      0.875
+     ],
+     "tintindex": 1
+    },
+    "west": {
+     "texture": "#art",
+     "uv": [
+      6.875,
+      0.4375,
+      6.9375,
+      0.875
+     ],
+     "tintindex": 1
+    },
+    "down": {
+     "texture": "#art",
+     "uv": [
+      7.625,
+      0.0,
+      8.1875,
+      0.0625
+     ],
+     "tintindex": 1
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{
+  "intervalMin": 5,
+  "intervalMax": 8,
+  "durationMin": 0.1,
+  "durationMax": 0.2,
+  "doubleChance": 0,
+  "groundOffset": 0,
+  "walkStride": 1,
+  "requiredClips": [
+    "animation.cinema_joja_attendant.counter_shift"
+  ]
+}

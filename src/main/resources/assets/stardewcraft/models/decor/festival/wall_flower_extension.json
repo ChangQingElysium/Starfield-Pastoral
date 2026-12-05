@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/festival/wall_flower_particle"
+  },
+  "elements": []
+}

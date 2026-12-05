@@ -1,0 +1,182 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cabinet": "stardewcraft:block/cinema/concession_cabinet/community/bend",
+    "particle": "stardewcraft:block/cinema/concession_cabinet/community/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            1.75,
+            0.0,
+            0.0,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            1.875,
+            0.0,
+            3.625,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            5.5,
+            0.0,
+            3.75,
+            1.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            7.625,
+            0.0,
+            5.625,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            7.75,
+            0.0,
+            9.75,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#cabinet",
+          "uv": [
+            11.875,
+            0.0,
+            9.875,
+            2.0
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            14.0,
+            0.0,
+            12.0,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            16.0,
+            0.0,
+            14.125,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            0.0,
+            2.125,
+            1.875,
+            3.625
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            3.875,
+            2.125,
+            2.0,
+            4.0
+          ]
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          2,
+          0,
+          2
+        ],
+        "to": [
+          16,
+          2,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          14,
+          0
+        ],
+        "to": [
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          2,
+          1
+        ],
+        "to": [
+          16,
+          14,
+          16
+        ]
+      }
+    ]
+  }
+}

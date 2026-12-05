@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/panzanella",
+    "particle": "stardewcraft:block/cinema/salad_toast"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        8.5,
+        7
+      ],
+      "to": [
+        7,
+        10.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            14.0,
+            8.5,
+            14.5,
+            9.0
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            14.5,
+            8.5,
+            15.0,
+            9.0
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            15.0,
+            8.5,
+            15.5,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            15.5,
+            8.5,
+            16.0,
+            9.0
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            0.0,
+            9.0,
+            0.5,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            0.5,
+            9.0,
+            1.0,
+            9.5
+          ]
+        }
+      }
+    }
+  ]
+}

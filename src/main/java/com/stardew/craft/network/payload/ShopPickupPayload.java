@@ -1,5 +1,7 @@
 package com.stardew.craft.network.payload;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.shop.ShopPendingPickupData;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -80,6 +82,7 @@ public record ShopPickupPayload(
             if (payload.itemId() == null || payload.itemId().isEmpty()) return;
             if (payload.itemId().startsWith("recipe:")) return;
             if (payload.itemId().startsWith("wallpaper:") || payload.itemId().startsWith("flooring:")) return;
+            if (FarmBackpack.locked(player, payload.targetSlot())) return;
             ResourceLocation rl;
             try { rl = new ResourceLocation(payload.itemId()); }
             catch (Exception ignored) { return; }
@@ -91,7 +94,7 @@ public record ShopPickupPayload(
             int targetSlot = payload.targetSlot();
             boolean firstStack = true;
             for (ItemStack stack : claimed) {
-                if (firstStack && targetSlot >= 0 && targetSlot < player.getInventory().getContainerSize()) {
+                if (firstStack && targetSlot >= 0 && targetSlot < FarmBackpack.capacity(player)) {
                     ItemStack existing = player.getInventory().getItem(targetSlot);
                     if (existing.isEmpty()) {
                         player.getInventory().setItem(targetSlot, stack);

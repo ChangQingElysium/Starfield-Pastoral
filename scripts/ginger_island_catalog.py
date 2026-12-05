@@ -116,7 +116,7 @@ FURNITURE = {
     'field_office_survey_board', 'field_office_fossil_display', 'field_office_fossil_backing',
     'professor_work_desk', 'stove_fireplace', 'tropical_bed', 'pirate_square_stool',
     'pirate_round_table', 'pirate_treasure_table', 'tropical_chair', 'tropical_tv',
-    'squirrel_figurine', 'lifesaver', 'basic_window', 'jungle_torch', 'resort_beach_chair',
+    'squirrel_figurine', 'basic_window', 'jungle_torch', 'resort_beach_chair',
     'island_torch_unlit', 'crystal_cave_brazier', 'gourmand_incense_burner',
     'resort_bar_drinks', 'resort_carved_bar_counter', 'resort_opening_notice',
     'resort_umbrella_coral', 'pirate_bar_assembly', 'pirate_barrel_dark', 'pirate_cannon',
@@ -124,7 +124,7 @@ FURNITURE = {
     'volcano_dwarf_counter', 'volcano_dwarf_display_table', 'volcano_dwarf_lantern',
     'qi_computer_desk',
 }
-PAINTINGS = {'physics_101', 'foliage_print', 'palm_wall_ornament_left',
+PAINTINGS = {'lifesaver', 'physics_101', 'foliage_print', 'palm_wall_ornament_left',
              'palm_wall_ornament_right', 'volcano_photo', 'pirate_skull_flag'}
 CARPETS = {'bamboo_mat', 'burlap_rug', 'oceanic_rug', 'pirate_purple_rug',
            'gourmand_woven_mat', 'resort_towel_green'}

@@ -1,0 +1,154 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/stardrop_sorbet",
+    "particle": "stardewcraft:block/cinema/sorbet_gold"
+  },
+  "elements": [
+    {
+      "from": [
+        3.75,
+        8,
+        7
+      ],
+      "to": [
+        5.75,
+        8.6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            5.0,
+            10.0,
+            5.5,
+            10.25
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            5.5,
+            10.0,
+            6.0,
+            10.25
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            6.0,
+            10.0,
+            6.5,
+            10.25
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            6.5,
+            10.0,
+            7.0,
+            10.25
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            7.0,
+            10.0,
+            7.5,
+            10.5
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            7.5,
+            10.0,
+            8.0,
+            10.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -3,
+        8.2,
+        7.6
+      ],
+      "to": [
+        4.1,
+        9,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            8.0,
+            10.0,
+            9.75,
+            10.25
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            9.75,
+            10.0,
+            11.5,
+            10.25
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            11.5,
+            10.0,
+            11.75,
+            10.25
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            11.75,
+            10.0,
+            12.0,
+            10.25
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            12.0,
+            10.0,
+            13.75,
+            10.25
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            13.75,
+            10.0,
+            15.5,
+            10.25
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          4,
+          8.6,
+          8
+        ],
+        "axis": "z",
+        "angle": -45
+      }
+    }
+  ]
+}

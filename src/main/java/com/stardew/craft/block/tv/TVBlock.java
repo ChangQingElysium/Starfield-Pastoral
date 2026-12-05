@@ -18,6 +18,9 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
 import javax.annotation.Nonnull;
 
 /**
@@ -28,9 +31,36 @@ public class TVBlock extends MapDecorStaticBlock {
 
     public static final BooleanProperty SPORTS_BROADCAST = BooleanProperty.create("sports_broadcast");
 
+    private final VoxelShape receiverShape;
+
     public TVBlock(Properties properties, String modelId) {
+        this(properties, modelId, null);
+    }
+
+    private TVBlock(Properties properties, String modelId, VoxelShape shape) {
         super(properties, modelId);
+        receiverShape = shape;
         registerDefaultState(defaultBlockState().setValue(SPORTS_BROADCAST, false));
+    }
+
+    // Include the recessed glass even where the rendered panel is only a plane.
+    public static TVBlock floor(Properties properties) {
+        return new TVBlock(properties, "stardewcraft:block/televisions/tv_1", Shapes.or(
+                box(1, 0, 2, 15, 1, 10), box(0, 1, 1, 16, 14, 5),
+                box(1, 1, 5, 15, 13, 10), box(2, 5, 10, 14, 10, 12.7)));
+    }
+
+    public static TVBlock plasma(Properties properties) {
+        return new TVBlock(properties, "stardewcraft:block/televisions/tv_2", Shapes.or(
+                box(-16, 3, 9, 16, 26, 11), box(-13, 6, 11, 13, 23, 12),
+                box(-7, 3, 11, 7, 13, 14), box(-5, 2, 10, 5, 3, 13),
+                box(-9, 1, 9, 9, 2, 14), box(-12, 0, 9, 12, 1, 14),
+                box(-10, 0, 8, 10, 1, 15), box(-8, 0, 7, 8, 1, 16)));
+    }
+
+    @Override
+    protected VoxelShape canonicalShape() {
+        return receiverShape == null ? super.canonicalShape() : receiverShape;
     }
 
     @Override

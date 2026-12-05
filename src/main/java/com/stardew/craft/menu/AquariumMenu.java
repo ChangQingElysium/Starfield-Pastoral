@@ -15,7 +15,11 @@ public final class AquariumMenu extends AbstractContainerMenu {
     private final Container contents;
     private final int capacity;
     private final int size;
-    public int lowerPanelOffset() { return size == AquariumRules.SANCTUARY_SIZE || size == AquariumRules.DELUXE_SIZE ? (capacity - 3) * 27 : 0; }
+    public int lowerPanelOffset() { return size == AquariumRules.JUNGLE_SIZE ? 18 : size == AquariumRules.SANCTUARY_SIZE || size == AquariumRules.DELUXE_SIZE ? (capacity - 3) * 27 : 0; }
+    public int groundCapacity() { return AquariumRules.groundCapacity(contents); }
+    public static AquariumMenu jungle(int id, Inventory inventory) {
+        return new AquariumMenu(ModMenuTypes.JUNGLE_FISH_TANK.get(), id, inventory, new SimpleContainer(AquariumRules.JUNGLE_SIZE));
+    }
     public int capacity() { return capacity; }
     public AquariumMenu(int id, Inventory inventory) { this(id, inventory, new SimpleContainer(AquariumRules.SIZE)); }
     public AquariumMenu(int id, Inventory inventory, Container contents) {
@@ -23,6 +27,9 @@ public final class AquariumMenu extends AbstractContainerMenu {
     }
     public static AquariumMenu sanctuary(int id, Inventory inventory) {
         return new AquariumMenu(ModMenuTypes.AQUATIC_SANCTUARY.get(), id, inventory, new SimpleContainer(AquariumRules.SANCTUARY_SIZE));
+    }
+    public static AquariumMenu small(int id, Inventory inventory) {
+        return new AquariumMenu(ModMenuTypes.SMALL_FISH_TANK.get(), id, inventory, new SimpleContainer(AquariumRules.SMALL_SIZE));
     }
     public static AquariumMenu deluxe(int id, Inventory inventory) {
         return new AquariumMenu(ModMenuTypes.DELUXE_FISH_TANK.get(), id, inventory, new SimpleContainer(AquariumRules.DELUXE_SIZE));
@@ -34,12 +41,18 @@ public final class AquariumMenu extends AbstractContainerMenu {
         super(type, id);
         this.contents = contents;
         capacity = AquariumRules.capacity(contents);
-        size = capacity * 3 + 14;
+        int hats = capacity + groundCapacity();
+        int decorations = hats + groundCapacity();
+        size = capacity == 1 ? AquariumRules.SMALL_SIZE : decorations + 14;
         checkContainerSize(contents, size);
         for (int i = 0; i < size; i++) {
             final int index = i;
-            int x = i < capacity * 3 ? 12 + i * 18 + (i / capacity) * 4 : lowerPanelOffset() + 34 + ((i - capacity * 3) % 7) * 18;
-            int y = i < capacity * 3 ? 35 : 77 + ((i - capacity * 3) / 7) * 18;
+            int x = i < decorations ? 12 + i * 18 + (i < capacity ? 0 : i < hats ? 4 : 8) : lowerPanelOffset() + 34 + ((i - decorations) % 7) * 18;
+            int y = i < decorations ? 35 : 77 + ((i - decorations) / 7) * 18;
+            if (capacity == 1) {
+                x = 16 + (i % 2) * 90;
+                y = 35 + (i / 2) * 42;
+            }
             addSlot(new Slot(contents, i, x, y) {
                 @Override public boolean mayPlace(ItemStack stack) { return contents.canPlaceItem(index, stack) && AquariumRules.canPlace(contents, index, stack); }
                 @Override public int getMaxStackSize() { return 1; }

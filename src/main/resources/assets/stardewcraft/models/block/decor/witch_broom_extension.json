@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/surface_floor/straw_floor_particle"
+  },
+  "elements": []
+}

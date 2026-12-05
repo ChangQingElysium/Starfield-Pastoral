@@ -1,6 +1,44 @@
 {
-    "parent":  "stardewcraft:decor/common/cushion",
-    "textures":  {
-                     "particle":  "stardewcraft:block/decor/common/cushion"
-                 }
+  "parent": "stardewcraft:decor/common/cushion",
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.125
+      },
+      "model": "stardewcraft:item/cushion_blue"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.25
+      },
+      "model": "stardewcraft:item/cushion_yellow"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.375
+      },
+      "model": "stardewcraft:item/cushion_green"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.5
+      },
+      "model": "stardewcraft:item/cushion_red"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.625
+      },
+      "model": "stardewcraft:item/cushion_brown"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.75
+      },
+      "model": "stardewcraft:item/cushion_black"
+    }
+  ]
 }

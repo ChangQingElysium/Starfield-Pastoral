@@ -1,0 +1,104 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "art": "stardewcraft:block/topiary/topiary_tree/painted",
+  "particle": "stardewcraft:block/topiary/topiary_tree/particle",
+  "fixed": "stardewcraft:block/topiary/topiary_tree/original"
+ },
+ "elements": [
+  {
+   "from": [
+    7,
+    0,
+    7
+   ],
+   "to": [
+    10,
+    16,
+    7
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fixed",
+     "uv": [
+      4.5625,
+      0.5,
+      4.75,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    0,
+    10
+   ],
+   "to": [
+    10,
+    16,
+    10
+   ],
+   "faces": {
+    "south": {
+     "texture": "#fixed",
+     "uv": [
+      9.8125,
+      0.5,
+      10.0,
+      1.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    0,
+    7
+   ],
+   "to": [
+    7,
+    16,
+    10
+   ],
+   "faces": {
+    "west": {
+     "texture": "#fixed",
+     "uv": [
+      14.0,
+      0.375,
+      14.1875,
+      1.375
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    10,
+    0,
+    7
+   ],
+   "to": [
+    10,
+    16,
+    10
+   ],
+   "faces": {
+    "east": {
+     "texture": "#fixed",
+     "uv": [
+      1.25,
+      2.25,
+      1.4375,
+      3.25
+     ]
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

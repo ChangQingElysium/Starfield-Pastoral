@@ -1,0 +1,26 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/junimo_wall_plaque_held"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/junimo_wall_plaque_wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/junimo_wall_plaque"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/junimo_wall_plaque_dyed"
+    }
+  ]
+}

@@ -1,7 +1,3 @@
 {
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "stardewcraft:block/decor/festival/small_wall_flower"
-  },
-  "elements": []
+  "parent": "stardewcraft:decor/festival/small_wall_flower_extension"
 }

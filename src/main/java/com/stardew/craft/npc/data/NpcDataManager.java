@@ -565,7 +565,10 @@ public final class NpcDataManager {
                     socialAnxiety,
                     optimism,
                     gender,
-                    datable
+                    datable,
+                    obj.has("greeting") ? NpcCapabilityProfile.Greeting.valueOf(
+                            obj.get("greeting").getAsString().toUpperCase(java.util.Locale.ROOT))
+                            : NpcCapabilityProfile.Greeting.NONE
                 );
 
                 ResourceLocation previous = sources.putIfAbsent(

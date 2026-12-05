@@ -362,10 +362,11 @@ public class MapDecorStaticBlock extends Block implements PortBlockInteraction {
                 || super.canBeReplaced(state, context);
     }
 
-    /** Old bed trim and the stove pipe used to reserve an entire rectangular envelope. */
+    /** Retired trim cells can be built over once no current furniture owns them. */
     private static boolean retiredFurnitureCell(Level level, BlockPos pos, BlockState state) {
         if (!(state.getBlock() instanceof MapDecorStaticBlock decor) || state.getValue(PART)!=Part.EXTENSION
                 || !(decor instanceof com.stardew.craft.gingerisland.TropicalBedBlock bed && bed.isDoubleBed()
+                || decor instanceof BookshelfGeoDecorBlock || decor instanceof BookshelfWallDecorBlock
                 || "stardewcraft:block/ginger_island/stove_fireplace".equals(decor.modelId))) return false;
         return level.getBlockState(pos)==state && level.hasChunksAt(pos.offset(-3,0,-3),pos.offset(3,0,3))
                 && decor.findMainPos(level,pos,state)==null;
@@ -442,6 +443,9 @@ public class MapDecorStaticBlock extends Block implements PortBlockInteraction {
             if (level.isOutsideBuildHeight(extensionPos) || !level.getWorldBorder().isWithinBounds(extensionPos)) {
                 return false;
             }
+            if (level instanceof net.minecraft.server.level.ServerLevel server
+                    && com.stardew.craft.building.runtime.BuildingProtection.deniesReplacement(server, extensionPos, defaultBlockState()))
+                return false;
             var existing=level.getBlockState(extensionPos);
             if (!retiredFurnitureCell(level,extensionPos,existing) && !existing.canBeReplaced(context)) {
                 return false;

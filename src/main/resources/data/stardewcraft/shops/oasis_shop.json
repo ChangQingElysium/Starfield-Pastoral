@@ -4,6 +4,10 @@
   "owner_dialogue": "stardewcraft.shop.oasis.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:wall_cactus",
+      "price": 700
+    },
+    {
       "item": "stardewcraft:rhubarb_seeds",
       "price": 100
     },
@@ -22,6 +26,11 @@
       "stock": 10
     },
     {
+      "item": "stardewcraft:carpet_18",
+      "price": 2000,
+      "day_of_week": 0
+    },
+    {
       "item": "stardewcraft:omni_geode",
       "price": 500,
       "day_of_week": 2,
@@ -32,10 +41,48 @@
       "price": 150
     },
     {
+      "item": "random:oasis_wall_sconce",
+      "price": 500,
+      "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:jade_hills_extended",
+      "price": 5000,
+      "day_of_week": 2
+    },
+    {
+      "item": "stardewcraft:carpet_16",
+      "price": 2500,
+      "day_of_week": 3
+    },
+    {
+      "item": "stardewcraft:carpet_14",
+      "price": 2500,
+      "day_of_week": 4
+    },
+    {
+      "item": "stardewcraft:light_7",
+      "price": 500,
+      "day_of_week": 5
+    },
+    {
+      "item": "stardewcraft:light_8",
+      "price": 500,
+      "day_of_week": 5
+    },
+    {
       "item": "stardewcraft:long_sofa",
       "price": 3000,
       "day_of_week": 6,
       "purchase_stack": 3
+    },
+    {
+      "item": "stardewcraft:coat_stand",
+      "price": 2000
+    },
+    {
+      "item": "stardewcraft:clothesline",
+      "price": 5000
     },
     {
       "item": "random:oasis_shirt",

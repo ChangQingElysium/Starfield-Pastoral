@@ -1,8 +1,10 @@
 {
-  "parent": "stardewcraft:block/decor/house/pierre_sign",
   "loader": "forge:separate_transforms",
   "base": {
-    "parent": "stardewcraft:block/decor/house/pierre_sign"
+    "parent": "stardewcraft:block/decor/house/pierre_sign_held"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/redwood_particle"
   },
   "perspectives": {
     "gui": {
@@ -13,5 +15,13 @@
       }
     }
   },
-  "gui_light": "front"
+  "gui_light": "front",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/pierre_sign_dyed"
+    }
+  ]
 }

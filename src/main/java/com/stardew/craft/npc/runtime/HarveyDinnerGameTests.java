@@ -30,7 +30,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class HarveyDinnerGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1000)
+    @GameTest(batch = "harvey_dinner_in_upgraded_resident_cabin", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1000)
     public static void harveyDinnerInUpgradedResidentCabin(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

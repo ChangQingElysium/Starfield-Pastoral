@@ -41,6 +41,29 @@ public class StardewBlockItem extends BlockItem implements IStardewItem {
 	}
 
 	@Override
+	public InteractionResult place(BlockPlaceContext context) {
+		if (!(getBlock() instanceof com.stardew.craft.pet.PetBowlBlock)
+				&& !(this instanceof com.stardew.craft.building.runtime.BuildingManagerItem)) {
+			return super.place(context);
+		}
+		// Only the server knows the farm, move reservations and floor receipts.
+		// Predicting a placement can empty the hand permanently on the client when
+		// the server rejects the site and therefore has no changed slot to send.
+		var level = context.getLevel();
+		if (level.isClientSide) return InteractionResult.SUCCESS;
+		var result = super.place(context);
+		if (result.consumesAction() && context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+			// BlockItem already plays this for everyone except the placing player.
+			var pos = context.getClickedPos();
+			var state = level.getBlockState(pos);
+			var sound = state.getSoundType(level, pos, player);
+			player.playNotifySound(getPlaceSound(state, level, pos, player), net.minecraft.sounds.SoundSource.BLOCKS,
+					(sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+		}
+		return result;
+	}
+
+	@Override
 	public InteractionResult useOn(UseOnContext context) {
 		if (getBlock() instanceof com.stardew.craft.block.decor.CarpetDecorBlock carpet) {
 			return com.stardew.craft.entity.decor.CarpetPlacementService.place(carpet, context);

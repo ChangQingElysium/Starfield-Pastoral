@@ -23,7 +23,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public class ShaneSaloonGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch = "shane_saloon_on_three_town_visits", templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void shaneSaloonOnThreeTownVisits(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

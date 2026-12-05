@@ -36,8 +36,8 @@ import org.slf4j.Logger;
  * <p>
  * Each supported holder gets one {@link Store} capability, saved under {@code ForgeCaps/stardewcraft:attachments}
  * as {@code {attachment id: codec-encoded value}}. Supported holders are {@link LevelChunk} (saved with the chunk)
- * and {@link Player} (saved with the player, copied on respawn when the type is {@code copyOnDeath}, always copied
- * when returning from the End), which covers every attachment the mod registers. Other holders throw.
+ * and {@link Entity} (saved with the entity). Players also copy marked attachments on death and all saved
+ * attachments when returning from the End.
  */
 public final class PortAttachments {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -127,7 +127,7 @@ public final class PortAttachments {
 
     private static Store store(ICapabilityProvider holder) {
         return holder.getCapability(STORE).resolve().orElseThrow(() -> new UnsupportedOperationException(
-                "PORT(1.20.1): data attachments are only available on LevelChunk and Player, not " + holder.getClass().getName()));
+                "No StardewCraft attachment capability on " + holder.getClass().getName()));
     }
 
     // ---- Forge wiring ---------------------------------------------------------------------------------------
@@ -139,7 +139,7 @@ public final class PortAttachments {
 
     @SubscribeEvent
     public static void attachEntity(AttachCapabilitiesEvent<Entity> event) {
-        if (event.getObject() instanceof Player) attach(event);
+        attach(event);
     }
 
     private static void attach(AttachCapabilitiesEvent<?> event) {

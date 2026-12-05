@@ -371,7 +371,7 @@ public final class IslandFarmOperatingGameTests {
         PlayerDataManager.getPlayerData(owner).addMailFlag("Island_Turtle");
         WillyDockLanding.recordArrival(owner,new GingerIslandArrivalService.Destination(level.dimension().location(),
                 WillyDockLanding.FEET,farm.getInstanceId(),WillyDockLanding.ID,GingerIslandArrivalService.ArrivalKind.BOAT));
-        var seat = new BlockPos(78,60,1897);
+        var seat = new BlockPos(79,60,1897);
         var shore = new AABB(seat).inflate(2);
         var chunk = new ChunkPos(seat);
         boolean forced = level.setChunkForced(chunk.x,chunk.z,true);
@@ -381,7 +381,8 @@ public final class IslandFarmOperatingGameTests {
         for (var farmer : List.of(owner,mate,guest)) farmer.setPos(79.9,60,1898);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(level.getEntitiesOfClass(Birdie.class,shore).size()==1,
                 "Single fishing actor on a dry west shore")).thenExecute(() -> {
-            var birdie = com.stardew.craft.port.PortJava.getFirst(level.getEntitiesOfClass(Birdie.class,shore));
+            var birdie = level.getEntitiesOfClass(Birdie.class,shore).get(0);
+            h.assertTrue(birdie.blockPosition().equals(seat) && level.getBlockState(seat).is(ModBlocks.STOOL.get()), "Birdie missed the stool");
             birdie.interact(guest,InteractionHand.MAIN_HAND);
             h.assertTrue(guest.scene == null,"Visitor started a member's quest");
             birdie.interact(owner,InteractionHand.MAIN_HAND);

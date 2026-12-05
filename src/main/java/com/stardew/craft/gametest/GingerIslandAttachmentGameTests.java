@@ -92,7 +92,7 @@ public final class GingerIslandAttachmentGameTests {
                 for (BlockPos cell : wall) level.removeBlock(cell, false);
             }
         }
-        h.assertTrue(owners == 12, "Wall policy audit skipped an owner: " + owners);
+        h.assertTrue(owners == 13, "Wall policy audit skipped an owner: " + owners);
         h.succeed();
     }
 

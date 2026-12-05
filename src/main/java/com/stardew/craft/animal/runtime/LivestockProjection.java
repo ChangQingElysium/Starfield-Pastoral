@@ -1,11 +1,21 @@
 package com.stardew.craft.animal.runtime;
 
+import com.stardew.craft.mixin.ServerLevelEntityManagerAccessor;
 import net.minecraft.server.level.ServerLevel;
+import java.util.UUID;
 import net.minecraft.world.entity.PathfinderMob;
 import com.stardew.craft.entity.animal.BaseCoopAnimalEntity;
 
 public final class LivestockProjection {
     private LivestockProjection(){}
+
+    // getEntity only sees accessible sections. The vanilla UUID index also covers hidden
+    // entities during unload. Check before constructing a replacement, just as vanilla
+    // tryAddFreshEntityWithPassengers checks before insertion. No chunk tickets are needed.
+    static boolean alreadyPresent(ServerLevel level, UUID id) {
+        return ((ServerLevelEntityManagerAccessor) level).stardewcraft$entityManager().isLoaded(id);
+    }
+
     public static PathfinderMob create(ServerLevel level,LivestockRecord animal){
         var type=projectionType(animal.species());if(type==null)return null;
         var entity=type.create(level);
@@ -16,11 +26,14 @@ public final class LivestockProjection {
     private static net.minecraft.world.entity.EntityType<?> projectionType(LivestockSpecies species){
         var type=species.entityType();if(type==null || !species.builtinAsset()) return type;
         var key=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        // Brown and blue are independent saved breeds sharing the registered white chicken base.
-        boolean chickenVariant = species == LivestockSpecies.BROWN_CHICKEN || species == LivestockSpecies.BLUE_CHICKEN;
-        var baseAsset = chickenVariant ? LivestockSpecies.WHITE_CHICKEN.asset() : species.asset();
-        boolean builtIn = key.getNamespace().equals("stardewcraft")
-                && key.getPath().equals(baseAsset.name().toLowerCase(java.util.Locale.ROOT));
+        // A coat can have its own rig while sharing a registered entity type. Only
+        // replace the shipped type, so addon overrides still use their own entity.
+        String baseType = switch (species.definitionId()) {
+            case "brown_chicken", "blue_chicken" -> "white_chicken";
+            case "brown_cow" -> "cow";
+            default -> species.definitionId();
+        };
+        boolean builtIn = key.getNamespace().equals("stardewcraft") && key.getPath().equals(baseType);
         return builtIn ? com.stardew.craft.entity.ModEntities.LIVESTOCK_ANIMAL.get() : type;
     }
     public static boolean matches(PathfinderMob entity,LivestockRecord record){return entity.getType()==projectionType(record.species());}

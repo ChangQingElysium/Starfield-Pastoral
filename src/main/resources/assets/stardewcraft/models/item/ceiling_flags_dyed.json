@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/ceiling_flags_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/penny/ceiling_flags_paint"
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/red_wool"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/ceiling_flags_fixed",
+        "layer1": "stardewcraft:item/ceiling_flags_cloth"
+      }
+    }
+  }
+}

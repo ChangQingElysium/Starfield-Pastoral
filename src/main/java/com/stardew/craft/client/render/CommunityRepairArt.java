@@ -29,6 +29,8 @@ public final class CommunityRepairArt {
     private record Sheet(RenderType layer, int width, int height) {}
     private static final Sheet ANIMATIONS = new Sheet(RenderType.entityTranslucentEmissive(
             new ResourceLocation("stardewcraft", "textures/gui/overnight/animations.png")), 640, 3328);
+    private static final Sheet CURSORS = new Sheet(RenderType.entityTranslucentEmissive(
+            new ResourceLocation("stardewcraft", "textures/gui/cursors.png")), 704, 2256);
     private record Spark(BlockPos pos, int row, long birth) {}
     private static final List<Spark> sparks = new ArrayList<>();
     private static ClientLevel sparkLevel;
@@ -54,12 +56,6 @@ public final class CommunityRepairArt {
         }
     }
     private CommunityRepairArt() {}
-
-    public static void star(BlockPos pos) {
-        var level = Minecraft.getInstance().level;
-        if (level != null) level.addAlwaysVisibleParticle(com.stardew.craft.weather.ModParticles.JUNIMO_PLAQUE_STAR.get(),
-                pos.getX() + .5, pos.getY() + 1.2, pos.getZ() + .5, 0, 0, 0);
-    }
 
     public static void appear(BlockPos pos, int row) {
         if (row == 5 || row == 46) remember(pos, row);
@@ -128,14 +124,46 @@ public final class CommunityRepairArt {
 
     private static void sprite(PoseStack stack, Sheet sheet, double x, double y, double z,
                                int u, int v, int w, int h, float scale) {
+        sprite(stack, sheet, x, y + h*scale*.5, z, u, v, w, h, scale, 0, -1);
+    }
+
+    // Utility.addSprinklesToLocation and getStarsAndSpirals emit one of each every 150 ms.
+    // Evaluate by presentation time so portal passes never spawn duplicate effects.
+    static void cinemaMagic(PoseStack stack, float tick) {
+        for (int birth = Math.max(0, ((int)tick / 3 - 11) * 3); birth <= tick; birth += 3) {
+            var random = new java.util.Random(3571L * birth + 192393);
+            float age = tick - birth;
+            double x = 105.5 + random.nextDouble() * 7, y = 65.4 + random.nextDouble() * 5.8;
+            int row = 10 + random.nextInt(2);
+            if (age < 16) sprite(stack, ANIMATIONS, x, y, -14.7, (int)(age / 2) * 64, row * 64,
+                    64, 64, 1F / 64, 0, 0xffe0ffff);
+            boolean spiral = random.nextBoolean();
+            int size = spiral ? 14 : 9;
+            double drift = Math.sin(age * Math.PI * 2 / (40 + random.nextInt(20))) * (2 * random.nextDouble() - 1);
+            double sx = 105.5 + random.nextDouble() * 7 + drift;
+            double sy = 65.5 + random.nextDouble() * 4.8 + age * 6 / 64;
+            float frames = age * 3;
+            float scale = (4 + .04f * frames - .0004f * frames * frames) / 64;
+            int alpha = Math.max(0, Math.round(255 * (1 - .01f * frames)));
+            sprite(stack, CURSORS, sx, sy, -14.55, spiral ? 359 : 377, spiral ? 1437 : 1438,
+                    size, size, scale, -frames * (float)Math.PI / (4 + random.nextInt(60)), alpha << 24 | 0xffffff);
+        }
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        buffers.endBatch(ANIMATIONS.layer());
+        buffers.endBatch(CURSORS.layer());
+    }
+
+    private static void sprite(PoseStack stack, Sheet sheet, double x, double y, double z,
+                               int u, int v, int w, int h, float scale, float rotation, int color) {
         stack.pushPose();
-        stack.translate(x, y + h*scale*.5, z);
+        stack.translate(x, y, z);
         stack.mulPose(PortCamera.cameraOrientation(Minecraft.getInstance().getEntityRenderDispatcher()));
+        if (rotation != 0) stack.mulPose(com.mojang.math.Axis.ZP.rotation(rotation));
         var buf = Minecraft.getInstance().renderBuffers().bufferSource().getBuffer(sheet.layer());
         for (int i = 0; i < 4; i++) {
             int right = i >= 2 ? 1 : 0, bottom = i == 1 || i == 2 ? 1 : 0;
             PortVertex.of(buf).addVertex(stack.last(), (right-.5F)*w*scale, (.5F-bottom)*h*scale, 0)
-                    .setColor(-1).setUv((float)(u+right*w)/sheet.width(), (float)(v+bottom*h)/sheet.height())
+                    .setColor(color).setUv((float)(u+right*w)/sheet.width(), (float)(v+bottom*h)/sheet.height())
                     .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(stack.last(),0,0,1).endVertex();
         }
         stack.popPose();

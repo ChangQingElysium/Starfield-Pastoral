@@ -1,9 +1,631 @@
 {
   "multipart": [
-    { "when": { "part": "main", "facing": "north" }, "apply": { "model": "stardewcraft:block/utility/cushion" } },
-    { "when": { "part": "main", "facing": "east" }, "apply": { "model": "stardewcraft:block/utility/cushion", "y": 90 } },
-    { "when": { "part": "main", "facing": "south" }, "apply": { "model": "stardewcraft:block/utility/cushion", "y": 180 } },
-    { "when": { "part": "main", "facing": "west" }, "apply": { "model": "stardewcraft:block/utility/cushion", "y": 270 } },
-    { "when": { "part": "extension" }, "apply": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" } }
+    {
+      "when": {
+        "part": "main",
+        "cushion_style": "plain",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/cushion"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "cushion_style": "plain",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "cushion_style": "plain",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "cushion_style": "plain",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "joja",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "joja",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "joja",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "joja",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "joja",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/gray_joja_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "joja",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/gray_joja_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "joja",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/gray_joja_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "joja",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/gray_joja_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "joja",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "joja",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "joja",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "joja",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/joja_cushion_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "wizard",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "wizard",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "wizard",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "wizard",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "wizard",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_wizard_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "wizard",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_wizard_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "wizard",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_wizard_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "wizard",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_wizard_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "wizard",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "wizard",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "wizard",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "wizard",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/wizard_cushion_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "junimo",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "junimo",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "junimo",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "junimo",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "junimo",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_junimo_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "junimo",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_junimo_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "junimo",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_junimo_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "junimo",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_junimo_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "junimo",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "junimo",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "junimo",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "junimo",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/junimo_cushion_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "retro",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "retro",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "retro",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "retro",
+        "color": "21|23|24|25|26"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "retro",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_retro_cushion",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "retro",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_retro_cushion",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "retro",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_retro_cushion",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "retro",
+        "color": "22"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/dark_retro_cushion",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "cushion_style": "retro",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "cushion_style": "retro",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "cushion_style": "retro",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "cushion_style": "retro",
+        "color": "0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/cushions/retro_cushion_dyed",
+        "y": 270
+      }
+    }
   ]
 }

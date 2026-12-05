@@ -50,7 +50,7 @@ import java.util.concurrent.CompletableFuture;
 public final class SamConcertGameTests {
     private static final class Attendee extends FakePlayer {
         TriggerEventPayload session;
-        CutsceneAnchorPayload anchor;
+        final java.util.Map<String, Vec3> anchors = new java.util.HashMap<>();
         final IPayloadContext context;
         Object lastDialogue;
 
@@ -63,7 +63,8 @@ public final class SamConcertGameTests {
                         if (message.payload() instanceof OpenObjectDialoguePayload || message.payload() instanceof OpenNpcDialogueScreenPayload)
                             lastDialogue = message.payload();
                         if (message.payload() instanceof TriggerEventPayload start) session = start;
-                        if (message.payload() instanceof CutsceneAnchorPayload point) anchor = point;
+                        if (message.payload() instanceof CutsceneAnchorPayload point)
+                            anchors.put(point.name(), new Vec3(point.x(), point.y(), point.z()));
                     }
                 }
             };
@@ -332,6 +333,9 @@ public final class SamConcertGameTests {
         var dialogue = NpcDialogueEventData.get(server);
         var id = guest.getUUID();
         try {
+            h.assertTrue(com.stardew.craft.mining.StructureLoader.loadAndPlaceFarmSchematicWithResult(
+                    valley, farm.getFarmLayout().schematic(), farm.getOrigin()), "Generate the rebuilt standard farm");
+            farm.markInitialized();
             time.setCurrentDay(11);
             time.setCurrentTime(390);
             guest.setPos(Vec3.atBottomCenterOf(farm.getEastEntryPos()));
@@ -349,10 +353,18 @@ public final class SamConcertGameTests {
             com.stardew.craft.warp.ModTeleport.to(guest, valley, Vec3.atBottomCenterOf(farm.getEastEntryPos()).x,
                     farm.getEastEntryPos().getY(), farm.getEastEntryPos().getZ() + .5, 0, 0);
             CutsceneSystem.onPlayerTick(new PlayerTickEvent.Post(guest));
-            h.assertTrue(guest.session != null && guest.session.eventId().equals("sam_concert_invitation")
-                    && guest.anchor != null && guest.anchor.name().equals("farm_spawn"), "Farm entrance did not invite");
+            h.assertTrue(guest.session != null && guest.session.eventId().equals("sam_concert_invitation"), "Farm entrance did not invite");
+            var door = farm.farmhouseFrontDoor();
+            var farmer = net.minecraft.world.phys.Vec3.atBottomCenterOf(door.south(2));
+            var visitor = net.minecraft.world.phys.Vec3.atBottomCenterOf(door.south(4).below());
+            h.assertTrue(farmer.equals(guest.anchors.get("farm_spawn")) && visitor.equals(guest.anchors.get("farm_visit_guest")),
+                    "Invitation should face south from the porch to the lower yard: " + guest.anchors);
+            var focus = farmer.lerp(visitor,.5).add(0,1.13,0);
+            var lens = guest.anchors.get("farm_visit_camera");
+            h.assertTrue(focus.equals(guest.anchors.get("farm_visit_focus")) && lens.z > farmer.z
+                    && Math.abs(lens.x - farmer.x) > 2, "Camera must frame both speakers from the yard");
             guest.action("scene_farm_spawn","");
-            h.assertTrue(guest.blockPosition().equals(farm.getSpawnPoint()),"Invitation used another farm's porch");
+            h.assertTrue(guest.position().equals(farmer) && guest.getYRot() == 0, "Scene relocation missed the porch");
             guest.action("queue_npc_dialogue","sam:event.sam.concert.after_invitation");
             guest.finish();
             h.assertTrue(seen.hasSeen(id,"47") && dialogue.takeQueuedDialogue(id,"sam").equals("event.sam.concert.after_invitation"),

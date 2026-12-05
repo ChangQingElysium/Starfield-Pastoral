@@ -33,7 +33,10 @@ public final class AreaCompletionService {
      */
     public static void onAreaComplete(ServerPlayer player, int areaId, ServerLevel level, boolean jojaPath) {
         // area 已标记完成后立刻重算，确保该房间的 Junimo Note 当场消失。
-        if (!jojaPath) {
+        // Login reconciliation may run outside the hall. Entry resumes the persisted scene.
+        if (!jojaPath && level.dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
+                && com.stardew.craft.communitycenter.state.CommunityCenterOwnership.shares(player.getUUID(),
+                        PlayerInteriorAllocator.get(level).findCCOwner(player.blockPosition()))) {
             com.stardew.craft.communitycenter.cutscene.AreaRestoreCutscene.start(
                     level, areaId, player.getUUID());
             JunimoNotePlacer.ensureJunimoNotes(level, player.getUUID(),
@@ -43,7 +46,6 @@ public final class AreaCompletionService {
         // Readable letters belong to specific rewards, such as the bulletin thank-you.
         AreaRewardDispatcher.onAreaComplete(player, areaId, level);
 
-        if (!jojaPath) finishCommunityCenterIfReady(player);
     }
 
     /**
@@ -51,23 +53,21 @@ public final class AreaCompletionService {
      * 再走共用的完成后果与遗漏奖励箱。
      */
     public static void completeByBundles(ServerPlayer player, int areaId) {
-        if (areaId == 2) com.stardew.craft.mining.MountainBoulder.schedule(player, false);
+        completeByBundles(player, areaId, 0);
+    }
+
+    public static void completeByBundles(ServerPlayer player, int areaId, int color) {
+        com.stardew.craft.communitycenter.state.RoomRestoration.queue(player.getUUID(), areaId, color);
+        switch (areaId) {
+            case 0 -> GreenhouseRepair.schedule(player, false);
+            case 1 -> com.stardew.craft.communitycenter.quarry.QuarryBridge.schedule(player, false);
+            case 2 -> com.stardew.craft.mining.MountainBoulder.schedule(player, false);
+            case 3 -> com.stardew.craft.minecart.MinecartRepair.schedule(player, false);
+            case 4 -> com.stardew.craft.desert.DesertBusRepair.schedule(player, false);
+        }
+        // SDV doAreaCompleteReward queues the room mail for tomorrow, including the fish tank.
         String flag = CCStoryFlags.areaFlag(areaId);
-        if (areaId == 1) {
-            com.stardew.craft.communitycenter.quarry.QuarryBridge.schedule(player, false);
-            CCStoryFlags.addFarmFlagForTomorrow(player, flag);
-        } else if (areaId == 3) {
-            com.stardew.craft.minecart.MinecartRepair.schedule(player, false);
-            CCStoryFlags.addFarmFlagForTomorrow(player, flag);
-        } else if (areaId == 4) {
-            com.stardew.craft.desert.DesertBusRepair.schedule(player, false);
-            CCStoryFlags.addFarmFlagForTomorrow(player, flag);
-        } else if (areaId == 0) {
-            GreenhouseRepair.schedule(player, false);
-            CCStoryFlags.addFarmFlagForTomorrow(player, flag);
-        } else if (areaId == 5) {
-            CCStoryFlags.addFarmFlagForTomorrow(player, flag);
-        } else if (!flag.isEmpty()) CCStoryFlags.addFarmFlag(player, flag);
+        if (!flag.isEmpty()) CCStoryFlags.addFarmFlagForTomorrow(player, flag);
         if (player.level() instanceof ServerLevel serverLevel) {
             onAreaComplete(player, areaId, serverLevel, /*jojaPath=*/false);
             // Keep missed rewards in their persistent container instead of dropping them into the world.
@@ -76,9 +76,13 @@ public final class AreaCompletionService {
     }
 
     public static void finishCommunityCenterIfReady(ServerPlayer player) {
-        if (CommunityCenterSavedData.get().areAllAreasComplete(player.getUUID())) {
-            CCStoryFlags.addFarmFlag(player, CCStoryFlags.CC_IS_COMPLETE);
-            com.stardew.craft.gingerisland.WillyInvitation.onRouteCompleted(player);
-        }
+        finishCommunityCenterIfReady(player.serverLevel(), player.getUUID());
+    }
+
+    public static void finishCommunityCenterIfReady(ServerLevel level, java.util.UUID owner) {
+        if (owner == null || !CommunityCenterSavedData.get().areAllAreasComplete(owner)
+                || CCStoryFlags.farmHasFlag(owner, CCStoryFlags.JOJA_MEMBER)) return;
+        CCStoryFlags.addFarmFlag(level, owner, CCStoryFlags.CC_IS_COMPLETE);
+        com.stardew.craft.gingerisland.WillyInvitation.onRouteCompleted(level.getServer(), owner);
     }
 }

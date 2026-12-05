@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/pathways",
+  "textures": {
+    "haft": "stardewcraft:block/decor/pathways_paint"
+  }
+}

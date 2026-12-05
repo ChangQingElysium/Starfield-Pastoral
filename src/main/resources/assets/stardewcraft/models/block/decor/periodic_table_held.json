@@ -1,0 +1,300 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/periodic_table",
+    "haft": "stardewcraft:block/decor/periodic_table",
+    "particle": "stardewcraft:block/festival/periodic_table_rim"
+  },
+  "elements": [
+    {
+      "name": "底板",
+      "from": [
+        0.25,
+        4.25,
+        8.0
+      ],
+      "to": [
+        15.75,
+        11.75,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            0.0,
+            7.75,
+            3.75
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            8.0,
+            0.0,
+            8.25,
+            3.75
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            4.0,
+            7.75,
+            7.75
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            8.0,
+            4.0,
+            8.25,
+            7.75
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            8.0,
+            7.75,
+            8.25
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            8.0,
+            8.0,
+            15.75,
+            8.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "上压边",
+      "from": [
+        0.25,
+        11.25,
+        7.5
+      ],
+      "to": [
+        15.75,
+        11.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            8.5,
+            7.75,
+            8.75
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            8.5,
+            8.25,
+            8.75
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            9.0,
+            8.25,
+            9.25
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            9.5,
+            7.75,
+            9.75
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            9.5,
+            15.75,
+            9.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "下压边",
+      "from": [
+        0.25,
+        4.25,
+        7.5
+      ],
+      "to": [
+        15.75,
+        4.75,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            10.0,
+            7.75,
+            10.25
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            10.0,
+            8.25,
+            10.25
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            10.5,
+            8.25,
+            10.75
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            11.0,
+            7.75,
+            11.25
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            11.0,
+            15.75,
+            11.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "左压边",
+      "from": [
+        15.25,
+        4.75,
+        7.5
+      ],
+      "to": [
+        15.75,
+        11.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            11.5,
+            0.25,
+            14.75
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            0.5,
+            11.5,
+            0.75,
+            14.75
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            11.5,
+            1.75,
+            14.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "右压边",
+      "from": [
+        0.25,
+        4.75,
+        7.5
+      ],
+      "to": [
+        0.75,
+        11.25,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            11.5,
+            3.25,
+            14.75
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            3.5,
+            11.5,
+            3.75,
+            14.75
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            11.5,
+            4.75,
+            14.75
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

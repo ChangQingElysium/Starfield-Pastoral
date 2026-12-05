@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.core.ModDimensions;
@@ -34,7 +35,7 @@ import com.stardew.craft.port.PortBlockInteraction;
 public final class AlexSportsRoomGameTests {
     private static final String OFFER = "alex_secret_project", TOWN = "alex_sunday_reminder", GAME = "alex_saloon_game";
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1500)
+    @GameTest(batch = "alex_funds_sunday_sports_room", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1500)
     public static void alexFundsSundaySportsRoom(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();
@@ -53,7 +54,7 @@ public final class AlexSportsRoomGameTests {
         for (var center : List.of(home.position(16,1,8),farm.getOrigin().offset(199,26,88)))
             net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(center.offset(-35,0,-30)),
                     new net.minecraft.world.level.ChunkPos(center.offset(46,0,27))).forEach(chunks::add);
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Wait for farm chunks"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Wait for farm chunks"))
                 .thenExecute(() -> {
             try {
                 h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,farm.getFarmLayout().schematic(),farm.getOrigin()),"Generate standard farm");
@@ -236,6 +237,7 @@ public final class AlexSportsRoomGameTests {
                         && !ServerCutsceneTracker.requestEnterAreaEvent(spouse,GAME),"Reveal on later Monday, follow-up and no replay");
                 StardewCraft.LOGGER.info("[ALEX-SPORTS] Generated farmhouse, refusal, competing shared debit and retry, Sunday public renovation, legacy room migration, obstructed chair, two riders, wall mounts with delayed support, preserved chest and Monday spouse reveal passed");
             } finally {
+                data.removeMailFlag(SaloonService.SPORTS_ROOM_FLAG);
                 friends.clearPlayer(spouse.getUUID()); registry.deleteFarm(spouse.getUUID());
                 clock.setCurrentYear(year); clock.setCurrentSeason(season); clock.setCurrentDay(day); clock.setCurrentTime(time);
             }

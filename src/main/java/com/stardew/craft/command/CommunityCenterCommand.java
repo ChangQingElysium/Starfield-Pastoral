@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.stardew.craft.communitycenter.data.BundleDataManager;
+import com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterVariantRegistry;
 import com.stardew.craft.communitycenter.data.BundleDefinition;
 import com.stardew.craft.communitycenter.menu.BundleMenu;
 import com.stardew.craft.communitycenter.network.BundleSyncPayload;
@@ -47,6 +48,13 @@ public class CommunityCenterCommand {
                         .executes(ctx -> openMenu(ctx, 1))
                         .then(Commands.argument("area", IntegerArgumentType.integer(0, 6))
                                 .executes(ctx -> openMenu(ctx, IntegerArgumentType.getInteger(ctx, "area")))))
+                .then(Commands.literal("recover_store")
+                        .then(Commands.argument("recipient", net.minecraft.commands.arguments.EntityArgument.player())
+                                .then(Commands.argument("pos", net.minecraft.commands.arguments.coordinates.BlockPosArgument.blockPos())
+                                        .executes(ctx -> com.stardew.craft.lostandfound.MartReturns.recoverLegacy(
+                                                ctx.getSource(),
+                                                net.minecraft.commands.arguments.EntityArgument.getPlayer(ctx, "recipient"),
+                                                net.minecraft.commands.arguments.coordinates.BlockPosArgument.getBlockPos(ctx, "pos"))))))
                 .then(Commands.literal("status")
                         .executes(CommunityCenterCommand::showStatus))
                 .then(Commands.literal("reset")
@@ -143,13 +151,13 @@ public class CommunityCenterCommand {
         CommunityCenterSavedData data = CommunityCenterSavedData.get();
 
         // Complete all bundles belonging to this area
-        Collection<BundleDefinition> bundles = BundleDataManager.getBundlesForArea(areaId);
+        ServerPlayer player = ctx.getSource().getPlayer();
+        java.util.UUID uuid = player != null ? player.getUUID() : new java.util.UUID(0L, 0L);
+        Collection<BundleDefinition> bundles = StardewCommunityCenterVariantRegistry.area(uuid, areaId);
         if (bundles == null || bundles.isEmpty()) {
             ctx.getSource().sendFailure(Component.literal("No bundles found for area " + areaId));
             return 0;
         }
-        ServerPlayer player = ctx.getSource().getPlayer();
-        java.util.UUID uuid = player != null ? player.getUUID() : new java.util.UUID(0L, 0L);
         for (BundleDefinition def : bundles) {
             data.markBundleAllSlotsComplete(uuid, def.bundleId());
         }
@@ -170,15 +178,15 @@ public class CommunityCenterCommand {
     // ── Complete a single bundle ──
 
     private static int completeBundle(CommandContext<CommandSourceStack> ctx, int bundleId) {
-        BundleDefinition def = BundleDataManager.getBundle(bundleId);
+        ServerPlayer player = ctx.getSource().getPlayer();
+        java.util.UUID uuid = player != null ? player.getUUID() : new java.util.UUID(0L, 0L);
+        BundleDefinition def = StardewCommunityCenterVariantRegistry.bundle(uuid, bundleId);
         if (def == null) {
             ctx.getSource().sendFailure(Component.literal("Bundle " + bundleId + " not found."));
             return 0;
         }
 
         CommunityCenterSavedData data = CommunityCenterSavedData.get();
-        ServerPlayer player = ctx.getSource().getPlayer();
-        java.util.UUID uuid = player != null ? player.getUUID() : new java.util.UUID(0L, 0L);
         data.markBundleAllSlotsComplete(uuid, bundleId);
         if (player != null) {
             BundleSyncPayload.sendFullSync(player);

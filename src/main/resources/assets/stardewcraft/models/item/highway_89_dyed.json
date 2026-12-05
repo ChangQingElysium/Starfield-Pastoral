@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/highway_89_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/highway_89_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/highway_89_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/highway_89_fixed",
+        "layer1": "stardewcraft:item/furniture/highway_89_tint"
+      }
+    }
+  }
+}

@@ -10,7 +10,6 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 
 /** Bowls reuse building move previews, permission checks and durable transfer journals. */
 public final class PetBowlBuildings {
@@ -49,19 +48,7 @@ public final class PetBowlBuildings {
         var data = BuildingWorldData.get(player.server);
         if (!isBowl(record.family()) || !record.manager().equals(pos) || data.transfer(record.id()) != null
                 || !BuildingService.canManage(player, record)) { BuildingPlacementService.message(player, "overlap"); return false; }
-        var held = new java.util.ArrayList<ItemStack>(player.getInventory().items);
-        held.add(player.getOffhandItem());
-        for (var stack : held) {
-            if (BuildingBlueprintItem.isMove(stack) && record.equals(BuildingBlueprintItem.moving(level, stack))) {
-                BuildingPlacementService.message(player, "move_hint"); return true;
-            }
-        }
-        var document = new ItemStack(PrefabDefinitions.blueprintItem(record.family()));
-        BuildingBlueprintItem.bindMove(document, record);
-        var delivery = BuildingPurchasePlan.prepare(player.getInventory(), document, java.util.List.of());
-        if (delivery == null) { BuildingPlacementService.message(player, "purchase_space"); return false; }
-        delivery.apply(player.getInventory());
-        BuildingPlacementService.message(player, "move_hint"); return true;
+        return BuildingMoveSession.issue(player, record);
     }
 
     public static void removeContents(ServerLevel level, BuildingRecord record) {

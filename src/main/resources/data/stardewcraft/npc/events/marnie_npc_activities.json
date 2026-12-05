@@ -2,6 +2,7 @@
   "event_id": "marnie:npc_activities",
   "activities": {
     "exercise": {
+      "keep_during_dialogue": true,
       "actors": [
         "marnie"
       ],

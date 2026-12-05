@@ -43,6 +43,16 @@ public final class SandyService {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shirt).toString();
     }
 
+    private static final List<String> TUESDAY_SCONCES = List.of(
+            "stardewcraft:light_3", "stardewcraft:light_4", "stardewcraft:light_5", "stardewcraft:light_6");
+
+    static String dailyWallSconce(long saveSeed, int absoluteDay) {
+        var random = com.stardew.craft.util.StardewDeterministicRandom.create(absoluteDay, saveSeed / 2, 0);
+        // The earlier RandomShirt offer sorts all 303 entries of Data/Shirts before filtering them.
+        for (int i = 0; i < 303; i++) random.nextInt();
+        return TUESDAY_SCONCES.get(random.nextInt(TUESDAY_SCONCES.size()));
+    }
+
     private SandyService() {}
 
     private static final ShopCounterFront CUSTOMER_AREA = new ShopCounterFront(COUNTER_MIN_X, COUNTER_MIN_Y,

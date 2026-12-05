@@ -4,14 +4,13 @@ import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.joja.network.JojaPurchaseResultPayload;
 import com.stardew.craft.joja.network.OpenJojaCDMenuPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
-import com.stardew.craft.sound.ModSounds;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.WeakHashMap;
 
 /**
  * Joja Community Development Form — 服务端购买逻辑，与 SDV JojaCDMenu.cs:receiveLeftClick 1:1 对齐。
@@ -19,15 +18,24 @@ import java.util.concurrent.ConcurrentHashMap;
  * <ul>
  *   <li>入会条件：{@link CCStoryFlags#JOJA_MEMBER}</li>
  *   <li>点击某格：已完成 → 无动作；钱不够 → 结果码通知客户端抖动；钱够 → 扣钱 + 寄两封 mail（ccXxx + jojaXxx）+ 播 reward 音</li>
- *   <li>购买标记：记在 {@link #BOUGHT_SOMETHING}，玩家关闭 CDMenu 时若为 true → Morris 播 Morris_JojaCDConfirm</li>
+ *   <li>购买标记：记在 {@link #FORMS}，玩家关闭 CDMenu 时若为 true → Morris 播 Morris_JojaCDConfirm</li>
  * </ul>
  */
 public final class JojaCDService {
 
     private JojaCDService() {}
 
-    /** 玩家本次打开 CDMenu 期间是否买过东西 — 对应 SDV boughtSomething 字段 */
-    private static final Set<UUID> BOUGHT_SOMETHING = ConcurrentHashMap.newKeySet();
+    // Server thread only. An order must still belong to the farm whose form Morris showed.
+    private record Form(UUID farm, boolean bought) {}
+    private static final Map<ServerPlayer, Form> FORMS = new WeakHashMap<>();
+
+    static boolean processing(ServerPlayer player) {
+        for (int i = 0; i < 5; i++) {
+            String flag = CCStoryFlags.jojaAreaFlag(i);
+            if (CCStoryFlags.farmHasOrWillHave(player, flag) && !CCStoryFlags.farmHasFlag(player, flag)) return true;
+        }
+        return false;
+    }
 
     /**
      * 计算已完成掩码（5 bit，对应 5 个 cc* 区域）。
@@ -45,14 +53,23 @@ public final class JojaCDService {
 
     /** 打开 CDMenu（服务端 → 客户端） */
     public static void openMenu(ServerPlayer player) {
-        BOUGHT_SOMETHING.remove(player.getUUID());
+        if (!CCStoryFlags.isJojaMember(player) || processing(player) || CommunityCenterOwnership.hasReopened(player)) return;
+        FORMS.put(player, new Form(CommunityCenterOwnership.progressKey(player.getUUID()), false));
         PacketDistributor.sendToPlayer(player,
             new OpenJojaCDMenuPayload(completedMask(player), PlayerStardewDataAPI.getMoney(player)));
     }
 
     /** 处理购买请求 — 返回 {@link JojaConstants#RESULT_OK / NOT_ENOUGH_MONEY / ALREADY_DONE} */
     public static void handlePurchase(ServerPlayer player, int buttonIdx) {
-        if (buttonIdx < 0 || buttonIdx > 4 || com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return;
+        if (buttonIdx < 0 || buttonIdx > 4) return;
+        var form = FORMS.get(player);
+        if (form == null || form.bought()) return;
+        if (!form.farm().equals(CommunityCenterOwnership.progressKey(player.getUUID()))
+                || !CCStoryFlags.isJojaMember(player) || CommunityCenterOwnership.hasReopened(player) || processing(player)) {
+            FORMS.remove(player);
+            send(player, buttonIdx, JojaConstants.RESULT_FORM_CLOSED);
+            return;
+        }
 
         String ccFlag = CCStoryFlags.jojaButtonToCcFlag(buttonIdx);
 
@@ -84,29 +101,26 @@ public final class JojaCDService {
         // SDV: addMailForTomorrow("jojaXxx"/"ccXxx", noLetter: true, sendToEveryone: true)，范围为同一农场
         CCStoryFlags.addFarmFlagForTomorrow(player, CCStoryFlags.jojaAreaFlag(buttonIdx));
         CCStoryFlags.addFarmFlagForTomorrow(player, ccFlag);
-        // 播 reward 音 — SDV: Game1.playSound("reward")
-        player.level().playSound(null, player.blockPosition(),
-            ModSounds.REWARD.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+        // The buyer's result handler plays reward once, as in JojaCDMenu.receiveLeftClick.
         // 原版 Joja 路线从不写 ccIsComplete（只在祝尼魔取回最后一颗星时写，Junimo.cs:308）。
-        // 五区齐备即 Utility.hasFinishedJojaRoute，记录威利邀请的起算日。
-        if (allFiveCcAreasDoneOrPending(player)) {
-            com.stardew.craft.gingerisland.WillyInvitation.onRouteCompleted(player);
-        }
-        BOUGHT_SOMETHING.add(player.getUUID());
+        recordCompletionIfReady(player);
+        FORMS.put(player, new Form(form.farm(), true));
         send(player, buttonIdx, JojaConstants.RESULT_OK);
     }
 
-    private static boolean allFiveCcAreasDoneOrPending(ServerPlayer p) {
-        for (int i = 0; i < 5; i++) {
-            if (!CCStoryFlags.farmHasOrWillHave(p, CCStoryFlags.jojaButtonToCcFlag(i))) return false;
+    // Utility.hasFinishedJojaRoute also accepts five donated projects followed by membership.
+    // In that order there is never a final purchase on the development form.
+    static void recordCompletionIfReady(ServerPlayer player) {
+        if (CCStoryFlags.finishedJojaRoute(flag -> CCStoryFlags.farmHasOrWillHave(player, flag))) {
+            com.stardew.craft.gingerisland.WillyInvitation.onRouteCompleted(player);
         }
-        return true;
     }
 
     /** 玩家关闭 CDMenu — 如买过东西则 Morris 播 Morris_JojaCDConfirm */
     public static void handleClose(ServerPlayer player, boolean clientBoughtSomething) {
-        boolean serverBought = BOUGHT_SOMETHING.remove(player.getUUID());
-        MorrisService.notifyCDFormClosed(player, clientBoughtSomething && serverBought);
+        var form = FORMS.remove(player);
+        if (form != null && form.bought() && form.farm().equals(CommunityCenterOwnership.progressKey(player.getUUID())))
+            MorrisService.notifyCDFormClosed(player, true);
     }
 
     private static void send(ServerPlayer player, int buttonIdx, int resultCode) {

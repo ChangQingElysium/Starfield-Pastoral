@@ -11,10 +11,19 @@ import net.minecraft.world.level.block.state.BlockState;
 /** A three-row bed whose foot posts carry the frame and whose pillows select sleeping positions. */
 public class ThreeRowBedBlock extends BedDecorBlock {
     private final int outerLane;
+    private final int secondPillow;
+    private final double sleeperHeight;
 
     public ThreeRowBedBlock(Properties properties, String modelId, boolean doubleBed) {
+        this(properties, modelId, doubleBed, doubleBed ? 2 : 0, 14.0 / 16.0);
+    }
+
+    public ThreeRowBedBlock(Properties properties, String modelId, boolean doubleBed,
+                            int secondPillow, double sleeperHeight) {
         super(properties, modelId, doubleBed);
         outerLane = doubleBed ? 2 : 1;
+        this.secondPillow = secondPillow;
+        this.sleeperHeight = sleeperHeight;
     }
 
     @Override
@@ -24,10 +33,10 @@ public class ThreeRowBedBlock extends BedDecorBlock {
     }
 
     @Override protected boolean usesAuthoredShape() { return true; }
-    @Override public double sleepYOffset() { return 14.0 / 16.0; }
+    @Override public double sleepYOffset() { return sleeperHeight; }
 
     @Override protected int pillowRow() { return 2; }
-    @Override protected int secondPillowColumn() { return isDoubleBed() ? outerLane : 0; }
+    @Override protected int secondPillowColumn() { return secondPillow; }
 
     @Override
     protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {

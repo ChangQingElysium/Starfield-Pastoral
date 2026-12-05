@@ -4,8 +4,12 @@ import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
+import com.stardew.craft.world.StructureLighting;
+import java.util.HashSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -43,8 +47,28 @@ public final class DaylightWindow {
 
     @SubscribeEvent
     public static void enteredView(ChunkWatchEvent.Watch event) {
-        // A saved window may predate scheduled ticks. Check palettes once on watch, never load a neighbor.
+        var level = event.getLevel();
+        var source = level.getChunkSource();
+        var repairs = new HashSet<BlockPos>();
         event.getChunk().findBlocks(state -> state.getBlock() instanceof MapDecorStaticBlock && state.hasProperty(NIGHT),
-                (pos, state) -> event.getLevel().scheduleTick(pos.immutable(), state.getBlock(), 1));
+                (pos, state) -> {
+                    level.scheduleTick(pos.immutable(), state.getBlock(), 1);
+                    int emission = state.getLightEmission(level, pos);
+                    if (emission <= 0 || state.useShapeForLightOcclusion()) return;
+                    boolean stale = level.getBrightness(LightLayer.BLOCK, pos) < emission;
+                    for (var side : Direction.values()) {
+                        var adjacent = pos.relative(side);
+                        if (!level.isOutsideBuildHeight(adjacent) && source.getChunkNow(adjacent.getX() >> 4, adjacent.getZ() >> 4) != null
+                                && level.isEmptyBlock(adjacent) && level.getBrightness(LightLayer.BLOCK, adjacent) < emission - 1) {
+                            repairs.add(adjacent);
+                            stale = true;
+                        }
+                    }
+                    if (stale) repairs.add(pos.immutable());
+                });
+        if (!repairs.isEmpty()) {
+            repairs.forEach(source.getLightEngine()::checkBlock);
+            StructureLighting.afterPlacement(level, java.util.stream.Stream.of(event.getPos()));
+        }
     }
 }

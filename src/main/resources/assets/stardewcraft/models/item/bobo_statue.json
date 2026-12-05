@@ -1,0 +1,24 @@
+{
+  "parent": "stardewcraft:block/museum/bobo_statue/original_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/museum/bobo_statue/original_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/museum/bobo_statue"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/bobo_statue_painted"
+    }
+  ]
+}

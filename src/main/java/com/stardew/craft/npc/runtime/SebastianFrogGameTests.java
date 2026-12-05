@@ -36,7 +36,7 @@ public final class SebastianFrogGameTests {
     private static final String MOUNTAIN = "sebastian_rescues_frog";
     private static final String HOME = "sebastian_frog_sanctuary";
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=600)
+    @GameTest(batch = "rescue_and_bring_frog_home", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=600)
     public static void rescueAndBringFrogHome(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

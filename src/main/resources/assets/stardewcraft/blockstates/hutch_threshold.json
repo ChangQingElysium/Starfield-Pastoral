@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/hutch_threshold",
+        "y": 0
+      }
+    ]
+  }
+}

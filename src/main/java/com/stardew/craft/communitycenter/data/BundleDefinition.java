@@ -25,6 +25,10 @@ public record BundleDefinition(
         int color,
         int requiredCount
 ) {
+    public BundleDefinition {
+        ingredients = List.copyOf(ingredients);
+    }
+
     /** Total number of ingredient slots (may exceed requiredCount). */
     public int totalSlots() {
         return ingredients.size();

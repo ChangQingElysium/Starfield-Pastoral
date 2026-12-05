@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_wall_plaque",
+  "textures": {
+    "haft": "stardewcraft:block/decor/junimo_wall_plaque_paint"
+  }
+}

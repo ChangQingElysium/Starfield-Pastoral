@@ -32,7 +32,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class SpouseMoodGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
+    @GameTest(batch = "spouse_chooses_furniture_on_an_unhappy_morning", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
     public static void spouseChoosesFurnitureOnAnUnhappyMorning(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();
@@ -133,7 +133,7 @@ public final class SpouseMoodGameTests {
             throw failure;
         }
     }
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
+    @GameTest(batch = "rainy_spouse_uses_household_windows", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
     public static void rainySpouseUsesHouseholdWindows(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

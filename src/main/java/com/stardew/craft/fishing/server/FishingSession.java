@@ -3,6 +3,7 @@ package com.stardew.craft.fishing.server;
 import com.stardew.craft.festival.nightmarket.NightMarketSubmarineService;
 import com.stardew.craft.gingerisland.StardropPool;
 import com.stardew.craft.enchantment.StardewEnchantments;
+import com.stardew.craft.fishing.TownFountainFishing;
 import com.stardew.craft.fishing.data.FishingDataManager;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.player.PlayerDataManager;
@@ -43,6 +44,7 @@ public final class FishingSession {
 	private boolean stardropPoolBite;
 	private int hookEntityId;
 	private boolean hookInWater;
+	private boolean fountainCast;
 	private boolean inSplash;
 	private int settleTicks;
 
@@ -174,6 +176,13 @@ public final class FishingSession {
                                 || e.isInWater() && level.getFluidState(hookPos.below()).is(net.minecraft.tags.FluidTags.WATER))
                         : level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.WATER)
                             || level.getFluidState(hookPos).is(net.minecraft.tags.FluidTags.LAVA);
+                boolean inFountain = !iceFishingContest && TownFountainFishing.afloat(level, e.position());
+                if (fountainCast && !inFountain) {
+                    state = State.DONE;
+                    return false;
+                }
+                fountainCast = inFountain;
+                inWater |= inFountain;
 				if (inWater && NightMarketSubmarineService.inOpenCabin(player)
                         && (!NightMarketSubmarineService.fishingAllowed(level) || !NightMarketSubmarineService.atFishingPool(level, hookPos))) {
                     state = State.DONE;
@@ -238,7 +247,9 @@ public final class FishingSession {
 				skipMinigame = true;
 				return true;
 			}
-			Optional<FishingDataManager.FishSelection> selected = FishingDataManager.get().selectFish(player, level, actualBobberPos, waterDepth, this.inSplash, random);
+			Optional<FishingDataManager.FishSelection> selected = fountainCast
+                    ? Optional.of(new FishingDataManager.FishSelection(TownFountainFishing.roll(random), 0, 0, 0, 0, true))
+                    : FishingDataManager.get().selectFish(player, level, actualBobberPos, waterDepth, this.inSplash, random);
 			if (selected.isEmpty()) {
 				plannedCatch = ItemStack.EMPTY;
 				difficulty = 15;

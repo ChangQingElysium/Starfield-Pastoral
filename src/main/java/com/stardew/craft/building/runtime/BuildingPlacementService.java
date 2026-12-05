@@ -67,15 +67,28 @@ public final class BuildingPlacementService {
                     : checkSpace(level, structure, moving == null ? null : BuildingTransfer.contentBounds(moving), !self);
             if (space != null) return new Probe(space.issue(), space.pos(), space.positions(), claim, structure, manager, farm);
         }
+        var placed = self && moving == null ? new BuildingBounds(anchor, anchor.offset(1, 1, 1)) : structure;
+        var products = productConflict(level, placed, moving);
+        if (products != null)
+            return new Probe(products.issue(), products.pos(), products.positions(), claim, structure, manager, farm);
         if (!self || moving != null) {
             var animals = com.stardew.craft.animal.runtime.LivestockWorldData.get(level.getServer());
             var occupied = new java.util.ArrayList<BlockPos>();
+            if (moving != null && UtilityBuildings.STABLE.equals(moving.family())
+                    && level.getEntity(moving.id()) instanceof net.minecraft.world.entity.animal.horse.Horse horse
+                    && horse.isVehicle() && com.stardew.craft.horse.StableHorses.parked(level, moving, horse))
+                occupied.add(horse.blockPosition());
             for (var entity : level.getEntitiesOfClass(LivingEntity.class, aabb(structure))) {
                 var animal = animals.find(entity.getUUID());
-                boolean following = moving != null && animal != null && animal.home().equals(moving.id()) && BuildingTransfer.contentBounds(moving).contains(entity.blockPosition());
+                boolean following = moving != null && animal != null && animal.livesIn(moving) && BuildingTransfer.contentBounds(moving).contains(entity.blockPosition());
+                if (moving != null && entity instanceof net.minecraft.world.entity.animal.horse.Horse horse
+                        && !horse.isVehicle() && com.stardew.craft.horse.StableHorses.parked(level, moving, horse)) continue;
                 if (!following && occupied.size() < 256) occupied.add(entity.blockPosition().immutable());
             }
-            if (!occupied.isEmpty()) return new Probe("occupied", com.stardew.craft.port.PortJava.getFirst(occupied), occupied, claim, structure, manager, farm);
+            if (!occupied.isEmpty()) {
+                boolean inside = moving != null && player.getBoundingBox().intersects(aabb(structure));
+                return new Probe(inside ? "move_step_out" : "occupied", occupied.get(0), occupied, claim, structure, manager, farm);
+            }
         }
         return new Probe("valid", anchor, java.util.List.of(), claim, structure, manager, farm);
     }
@@ -93,9 +106,7 @@ public final class BuildingPlacementService {
     }
     /** The farm terrain schematic's height is not a ceiling on buildings or farm ownership. */
     public static boolean withinFarm(FarmInstance farm,BuildingBounds claim) {
-        var min=farm.getFarmBoundsMin();var max=farm.getFarmBoundsMax();
-        return claim.min().getX()>=min.getX() && claim.min().getZ()>=min.getZ()
-                && claim.maxInclusive().getX()<=max.getX() && claim.maxInclusive().getZ()<=max.getZ();
+        return farm.containsColumn(claim.min()) && farm.containsColumn(claim.maxInclusive());
     }
 
     public record SpaceIssue(String issue, BlockPos pos, java.util.List<BlockPos> positions) {
@@ -104,6 +115,12 @@ public final class BuildingPlacementService {
             positions = java.util.List.copyOf(positions);
         }
     }
+    public static SpaceIssue productConflict(ServerLevel level, BuildingBounds placed, BuildingRecord moving) {
+        var products = BuildingTransferExtras.stationaryProducts(level, placed, moving);
+        return products.isEmpty() ? null : new SpaceIssue("collect_products", com.stardew.craft.port.PortJava.getFirst(products),
+                products.subList(0, Math.min(256, products.size())));
+    }
+
     /** Whether a block in the current building volume is passable empty cover. */
     static boolean isClearAirVolume(ServerLevel level, BlockPos pos,
                                     com.stardew.craft.floor.SurfaceFloorData floors) {
@@ -208,7 +225,7 @@ public final class BuildingPlacementService {
         return true;
     }
 
-    static void flashProblems(ServerPlayer player, java.util.List<BlockPos> problems) {
+    public static void flashProblems(ServerPlayer player, java.util.List<BlockPos> problems) {
         if (problems.isEmpty()) return;
         com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
                 new com.stardew.craft.network.payload.BuildingObstructionFlashPayload(
@@ -291,6 +308,8 @@ public final class BuildingPlacementService {
         var tier = PrefabDefinitions.get(record.family()).tier(1);
         var template = PrefabDefinitions.template(level, tier);
         var rotation = PrefabDefinitions.rotation(record.facing());
+        if (UtilityBuildings.SLIME_HUTCH.equals(record.family())
+                && !com.stardew.craft.farm.SlimeHutchRoom.prepare(level, data, record)) return;
         RisingConstruction.clear(level,record.id());
         // Keep actors out of newly written walls; use the reserved front approach at ground level.
         BlockPos safe = record.anchor().offset(PrefabDefinitions.rotateCell(new BlockPos(tier.bounds().min().getX(), 1, tier.bounds().maxExclusive().getZ()), rotation));
@@ -324,6 +343,8 @@ public final class BuildingPlacementService {
         // permanently UNCHECKED after a reload.
         data.assessResidence(record.id(), ready.revision(), 1);
         ready = data.find(record.id());
+        if (UtilityBuildings.SLIME_HUTCH.equals(ready.family()))
+            com.stardew.craft.farm.SlimeHutchRoom.onConstructionFinished(level, ready);
         if (UtilityBuildings.isCabin(ready.family())) {
             var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer()).getFarmByInstanceId(ready.farmId());
             if (farm != null) data.assignCabins(farm,level.getServer());
@@ -398,6 +419,7 @@ public final class BuildingPlacementService {
                 BlockPos pos = PrefabDefinitions.world(cell.pos(), tier.anchor(), record.anchor(), rotation);
                 BlockState expected = cell.state().rotate(rotation);
                 if (level.getBlockState(pos).getBlock() == expected.getBlock()) continue;
+                if (com.stardew.craft.farm.SlimeHutchRoom.legacyDoorObstruction(level, record, pos)) continue;
                 level.setBlock(pos, expected, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                 if (cell.blockEntity() != null && level.getBlockEntity(pos) != null) {
                     level.getBlockEntity(pos).load(cell.blockEntity().copy());

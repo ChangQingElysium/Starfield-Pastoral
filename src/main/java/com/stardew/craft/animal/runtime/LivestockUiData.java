@@ -2,7 +2,9 @@ package com.stardew.craft.animal.runtime;
 
 import com.stardew.craft.animal.model.FarmAnimalDefinitions;
 
+import java.util.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 
 /** Display metadata travels with server snapshots; clients never infer image dimensions. */
 public final class LivestockUiData {
@@ -109,6 +111,33 @@ public final class LivestockUiData {
                                     32,
                                     32)));
 
+    /** Old saves can have namesakes. Both menus number the whole farm before filtering by home. */
+    public static Map<UUID, Integer> namesakes(List<LivestockRecord> animals, UUID farm) {
+        Map<String, List<UUID>> groups = new HashMap<>();
+        for (var animal : animals) if (farm.equals(animal.farm()))
+            groups.computeIfAbsent(animal.name(), ignored -> new ArrayList<>()).add(animal.id());
+        Map<UUID, Integer> numbers = new HashMap<>();
+        for (var ids : groups.values()) {
+            if (ids.size() < 2) continue;
+            ids.sort(Comparator.naturalOrder());
+            for (int i = 0; i < ids.size(); i++) numbers.put(ids.get(i), i + 1);
+        }
+        return numbers;
+    }
+
+    public static Component residentName(CompoundTag row) {
+        if (row.getBoolean("Newborn")) return Component.translatable("livestock.stardewcraft.name_required");
+        String name = row.getString("Name");
+        if (row.getInt("Namesake") == 0) return Component.literal(name);
+        var label = Component.literal("#" + row.getInt("Namesake") + " " + name);
+        if (!row.getString("NameKey").isBlank()) label.append(" · ").append(Component.translatable(row.getString("NameKey")));
+        return label;
+    }
+
+    public static int petStatus(CompoundTag row) {
+        return row.contains("PetStatus") ? row.getInt("PetStatus") : row.getBoolean("Petted") ? 2 : 0;
+    }
+
     public static void care(CompoundTag row, LivestockRecord animal) {
         describe(row, animal.species());
         row.putInt("Age", animal.care().age());
@@ -116,7 +145,8 @@ public final class LivestockUiData {
         row.putInt("Mood", animal.care().happiness());
         row.putInt("MoodMessage", animal.extra().getInt("MoodMessage"));
         row.putInt("Fullness", animal.care().fullness());
-        row.putBoolean("Petted", animal.care().petted() || animal.care().autoPetted());
+        row.putInt("PetStatus", animal.care().petStatus());
+        row.putBoolean("Petted", animal.care().petStatus() != 0);
         row.putBoolean("Baby", animal.baby());
     }
 }

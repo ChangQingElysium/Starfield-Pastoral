@@ -1,0 +1,350 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "light": "stardewcraft:block/festival/exotic_palace",
+    "glaze": "stardewcraft:block/festival/exotic_palace",
+    "particle": "stardewcraft:block/festival/exotic_palace_glaze"
+  },
+  "elements": [
+    {
+      "name": "左塔楼0",
+      "from": [
+        5.0,
+        7.0,
+        14.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "texture": "#glaze",
+          "uv": [
+            15.0,
+            4.75,
+            15.25,
+            5.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            15.375,
+            4.75,
+            16.0,
+            5.875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            1.125,
+            6.0,
+            1.75,
+            6.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "前立柱0",
+      "from": [
+        0.0,
+        7.0,
+        12.0
+      ],
+      "to": [
+        5.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            1.875,
+            7.25,
+            2.5,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#glaze",
+          "uv": [
+            2.75,
+            7.25,
+            3.25,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            3.5,
+            7.25,
+            4.125,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            5.875,
+            6.0,
+            6.5,
+            6.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "西翼0",
+      "from": [
+        10.0,
+        11.0,
+        15.0
+      ],
+      "to": [
+        14.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            14.25,
+            12.125,
+            14.75,
+            12.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            15.125,
+            12.125,
+            15.625,
+            12.75
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            0.625,
+            12.875,
+            1.125,
+            13.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "西翼2",
+      "from": [
+        14.0,
+        11.0,
+        15.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            2.75,
+            12.875,
+            2.875,
+            13.5
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#glaze",
+          "uv": [
+            3.0,
+            12.875,
+            3.125,
+            13.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            3.25,
+            12.875,
+            3.375,
+            13.5
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#glaze",
+          "uv": [
+            3.75,
+            12.875,
+            3.875,
+            13.0
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            4.0,
+            12.875,
+            4.125,
+            13.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "西翼5",
+      "from": [
+        10.0,
+        10.0,
+        15.0
+      ],
+      "to": [
+        11.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            8.25,
+            12.875,
+            8.375,
+            13.0
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#glaze",
+          "uv": [
+            8.5,
+            12.875,
+            8.625,
+            13.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            8.75,
+            12.875,
+            8.875,
+            13.0
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            9.5,
+            12.875,
+            9.625,
+            13.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "左塔楼0",
+      "from": [
+        9.0,
+        7.0,
+        14.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            14.25,
+            4.75,
+            14.375,
+            5.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "左塔楼0",
+      "from": [
+        5.0,
+        11.0,
+        14.0
+      ],
+      "to": [
+        9.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#light",
+          "uv": [
+            14.375,
+            4.75,
+            14.875,
+            5.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "左塔楼0",
+      "from": [
+        5.0,
+        7.0,
+        14.0
+      ],
+      "to": [
+        9.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            14.375,
+            5.375,
+            14.875,
+            5.875
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

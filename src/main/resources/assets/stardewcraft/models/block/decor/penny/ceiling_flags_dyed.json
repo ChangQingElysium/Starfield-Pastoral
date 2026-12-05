@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/penny/ceiling_flags",
+  "textures": {
+    "haft": "stardewcraft:block/decor/penny/ceiling_flags_paint"
+  }
+}

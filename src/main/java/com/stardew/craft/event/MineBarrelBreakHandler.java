@@ -126,6 +126,12 @@ public final class MineBarrelBreakHandler {
                         ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS)
                     bone.breakByWeapon();
             }
+            for (var gel : level.getEntitiesOfClass(com.stardew.craft.entity.projectile.DetachedSlimeEntity.class, bounds)) {
+                Vec3 center = gel.getBoundingBox().getCenter();
+                if (contains.test(center) && level.clip(new ClipContext(origin, center,
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS)
+                    gel.breakByWeapon();
+            }
             for (var spell : level.getEntitiesOfClass(com.stardew.craft.entity.projectile.SkeletonSpellEntity.class, bounds)) {
                 Vec3 center = spell.getBoundingBox().getCenter();
                 if (contains.test(center) && level.clip(new ClipContext(origin, center,

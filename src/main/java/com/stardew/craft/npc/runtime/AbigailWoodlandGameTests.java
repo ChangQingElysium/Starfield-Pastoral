@@ -27,7 +27,7 @@ import com.stardew.craft.port.PortBlockInteraction;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class AbigailWoodlandGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=500)
+    @GameTest(batch = "woodland_rescue_and_personal_inscription", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=500)
     public static void woodlandRescueAndPersonalInscription(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var site = WoodlandMemorialBlock.SITE;

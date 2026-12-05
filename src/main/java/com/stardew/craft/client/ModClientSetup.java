@@ -132,6 +132,12 @@ public final class ModClientSetup {
 		event.registerEntityRenderer(ModEntities.STARDEW_BOMB.get(), com.stardew.craft.client.renderer.entity.StardewBombEntityRenderer::new);
 		event.registerEntityRenderer(ModEntities.CARPET.get(), com.stardew.craft.client.renderer.entity.CarpetEntityRenderer::new);
 		event.registerEntityRenderer(ModEntities.CUSHION.get(), com.stardew.craft.client.renderer.entity.CushionEntityRenderer::new);
+		event.registerEntityRenderer(ModEntities.CINEMA_BIRD.get(), com.stardew.craft.client.renderer.entity.CinemaBirdRenderer::new);
+		event.registerEntityRenderer(ModEntities.WILD_RABBIT.get(), com.stardew.craft.client.renderer.entity.WildRabbitRenderer::new);
+		event.registerEntityRenderer(ModEntities.COASTAL_GULL.get(), com.stardew.craft.client.renderer.entity.CoastalGullRenderer::new);
+		event.registerEntityRenderer(ModEntities.NIGHT_OWL.get(), com.stardew.craft.client.renderer.entity.NightOwlRenderer::new);
+		event.registerEntityRenderer(ModEntities.WOODPECKER.get(), com.stardew.craft.client.renderer.entity.WoodpeckerRenderer::new);
+		event.registerEntityRenderer(ModEntities.GROUND_BIRD.get(), com.stardew.craft.client.renderer.entity.GroundBirdRenderer::new);
 		event.registerEntityRenderer(ModEntities.CROW.get(), com.stardew.craft.client.renderer.entity.CrowEntityRenderer::new);
 		event.registerEntityRenderer(ModEntities.LUCKY_PURPLE_SHORTS_MONSTER.get(),
 				com.stardew.craft.client.renderer.entity.LuckyPurpleShortsMonsterRenderer::new);
@@ -233,6 +239,11 @@ public final class ModClientSetup {
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_POND_BUCKET.get(), FishPondBucketBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_CENTER_CLOCK.get(), com.stardew.craft.client.render.CommunityCenterClockRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.GRANDFATHER_CLOCK.get(), com.stardew.craft.client.render.GrandfatherClockBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HUTCH_SLIME_BALL.get(), com.stardew.craft.client.render.HutchSlimeBallRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.WICKED_STATUE.get(), com.stardew.craft.client.render.WickedStatueRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SLIME_EGG_PRESS.get(), com.stardew.craft.client.render.SlimeEggPressRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SLIME_INCUBATOR.get(), com.stardew.craft.client.render.SlimeIncubatorRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HUTCH_DOOR.get(), com.stardew.craft.client.render.HutchDoorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JOJA_ENTRY.get(), com.stardew.craft.client.render.JojaEntryRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JOJA_SHELF.get(), com.stardew.craft.client.render.JojaShelfRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.JOJA_SIGN.get(), com.stardew.craft.client.render.JojaSignRenderer::new);
@@ -275,6 +286,8 @@ public final class ModClientSetup {
         event.register(ModMenuTypes.COMMUNITY_AQUARIUM.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 
         event.register(ModMenuTypes.AQUATIC_SANCTUARY.get(), com.stardew.craft.client.gui.AquariumScreen::new);
+        event.register(ModMenuTypes.JUNGLE_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
+        event.register(ModMenuTypes.SMALL_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
         event.register(ModMenuTypes.DELUXE_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 		event.register(ModMenuTypes.AQUARIUM.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 		event.register(ModMenuTypes.STONE_CHEST.get(), StoneChestScreen::new);

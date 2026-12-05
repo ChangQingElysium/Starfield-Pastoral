@@ -1,15 +1,15 @@
 {
   "version": 1,
   "evidence": "Shipped authored world geometry, inherited GUI transforms and owner/state metadata. These geometric checks are not a Minecraft screenshot or final visual acceptance.",
-  "owner_count": 134,
+  "owner_count": 135,
   "counts": {
     "authored_16px": 56,
-    "original_sprite": 25,
+    "original_sprite": 26,
     "native_block": 53
   },
-  "original_item_owner_count": 22,
+  "original_item_owner_count": 23,
   "original_scene_owner_count": 3,
-  "canonical_owner_count": 131,
+  "canonical_owner_count": 132,
   "legacy_alias_count": 4,
   "policy": "Appearance states may select inventory models. Interaction, progression and environmental phases use only the ordinary base item. Ground includes its unbound natural/default display plus actual fixed variants.",
   "items": {
@@ -5635,19 +5635,19 @@
       "state_role": null,
       "item_states": [],
       "world_dimensions_blocks": [
-        2.0,
-        2.0,
+        1.9375,
+        1.8125,
         0.1875
       ],
       "world_geometry_bounds_pixels": {
         "stardewcraft:block/ginger_island/physics_101": [
           [
             0,
-            32
+            31
           ],
           [
-            0,
-            32
+            1,
+            30
           ],
           [
             13,
@@ -5658,6 +5658,21 @@
       "gui_models": [
         {
           "model": "stardewcraft:item/ginger_physics_101",
+          "mode": "generated",
+          "bounds": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "span": [
+            16.0,
+            16.0
+          ],
+          "outside": false
+        },
+        {
+          "model": "stardewcraft:item/ginger_physics_101_dyed",
           "mode": "generated",
           "bounds": [
             0.0,
@@ -5908,6 +5923,21 @@
       "gui_models": [
         {
           "model": "stardewcraft:item/ginger_foliage_print",
+          "mode": "generated",
+          "bounds": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "span": [
+            16.0,
+            16.0
+          ],
+          "outside": false
+        },
+        {
+          "model": "stardewcraft:item/ginger_foliage_print_dyed",
           "mode": "generated",
           "bounds": [
             0.0,
@@ -6222,6 +6252,21 @@
       "gui_models": [
         {
           "model": "stardewcraft:item/ginger_volcano_photo",
+          "mode": "generated",
+          "bounds": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "span": [
+            16.0,
+            16.0
+          ],
+          "outside": false
+        },
+        {
+          "model": "stardewcraft:item/ginger_volcano_photo_dyed",
           "mode": "generated",
           "bounds": [
             0.0,
@@ -8057,6 +8102,71 @@
         }
       ],
       "native_group": "building_block"
+    },
+    "ginger_lifesaver": {
+      "display_mode": "original_sprite",
+      "reason": "Original source sprite preserved exactly on a square transparent canvas, with its original proportions.",
+      "catalog_owner": "ginger_lifesaver",
+      "canonical_state": {},
+      "visible_catalog_entry": true,
+      "state_role": null,
+      "item_states": [],
+      "world_dimensions_blocks": [
+        1.0,
+        1.0,
+        0.20312
+      ],
+      "world_geometry_bounds_pixels": {
+        "stardewcraft:block/ginger_island/lifesaver": [
+          [
+            0,
+            16
+          ],
+          [
+            8,
+            24
+          ],
+          [
+            12.75,
+            16.0
+          ]
+        ]
+      },
+      "gui_models": [
+        {
+          "model": "stardewcraft:item/ginger_lifesaver",
+          "mode": "generated",
+          "bounds": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "span": [
+            16.0,
+            16.0
+          ],
+          "outside": false
+        },
+        {
+          "model": "stardewcraft:item/ginger_lifesaver_dyed",
+          "mode": "generated",
+          "bounds": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ],
+          "span": [
+            16.0,
+            16.0
+          ],
+          "outside": false
+        }
+      ],
+      "default_texture": "stardewcraft:item/ginger_island/original_f_2418",
+      "source_kind": "item_menu",
+      "source_item": "(F)2418"
     }
   }
 }

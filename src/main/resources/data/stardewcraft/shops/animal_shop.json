@@ -34,6 +34,18 @@
       ]
     },
     {
+      "item": "stardewcraft:bird_house",
+      "price": 5000
+    },
+    {
+      "item": "stardewcraft:cat_tree",
+      "price": 10000
+    },
+    {
+      "item": "stardewcraft:dog_house",
+      "price": 10000
+    },
+    {
       "item": "stardewcraft:heater",
       "price": 2000
     },
@@ -48,6 +60,20 @@
             "level": 10
           }
         }
+      ]
+    },
+    {
+      "item": "stardewcraft:golden_egg",
+      "price": 100000,
+      "available_when": [
+        { "type": "stardewcraft:farm_owner_flag", "data": { "id": "Farm_Eternal" } }
+      ]
+    },
+    {
+      "item": "stardewcraft:cow_decal",
+      "price": 10000,
+      "available_when": [
+        { "type": "stardewcraft:prizes_claimed", "data": 17 }
       ]
     },
     {

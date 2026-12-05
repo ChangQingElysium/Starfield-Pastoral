@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/retro_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/retro_bed_quilt",
+    "particle": "stardewcraft:block/dressers/retro_dresser/particle"
+  }
+}

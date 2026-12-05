@@ -8,6 +8,7 @@
   "walkStride": 0.65,
   "requiredClips": [
     "animation.fair_simon_parent.idle",
-    "animation.fair_simon_parent.blink"
+    "animation.fair_simon_parent.blink",
+    "animation.fair_simon_parent.cinema_wait"
   ]
 }

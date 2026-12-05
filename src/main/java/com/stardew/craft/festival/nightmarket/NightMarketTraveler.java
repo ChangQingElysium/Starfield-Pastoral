@@ -64,7 +64,7 @@ public final class NightMarketTraveler {
             seller.setInvisible(closed);
         }
         if (level.getEntity(PIG) == null) {
-            spawn(level, PIG, "ice_festival_pig", "night_market_float", 83.8125, 59.75, 136.19, 35, .75);
+            spawn(level, PIG, "ice_festival_pig", "night_market_float", 83.8125, 59.90625, 136.19, 35, .75);
         }
     }
 

@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/midnight_beach_double_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/midnight_beach_double_bed_quilt",
+    "particle": "stardewcraft:block/building/teal_painted_timber"
+  }
+}

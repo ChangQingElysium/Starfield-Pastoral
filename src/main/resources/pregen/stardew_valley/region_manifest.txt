@@ -68,7 +68,7 @@ delete r.-8.3.mca
 delete r.-8.4.mca
 delete r.-9.-1.mca
 delete r.-9.4.mca
-copy r.0.-1.mca 4341760 a7ab30b0463f3262dd72b1bc812c2356805ca84b1509a0bae01aebd9b362ab0f
+copy r.0.-1.mca 4337664 9b85a4062fde718295df8183fa1945edd6aab7289b8e8c9e17a08819dc82ec26
 delete r.0.-2.mca
 delete r.0.-3.mca
 delete r.0.-4.mca
@@ -76,7 +76,7 @@ delete r.0.-6.mca
 copy r.0.0.mca 4374528 8646a9c300fc22aeb9a86bbcda3cd8f44eb71702f67a06f3a3b83d73a08b5570
 copy r.0.1.mca 4202496 d82fd7c4849b8cf56ed09a3580abccb82f2eb0a05d67be5927b89e63a3240c19
 copy r.0.2.mca 4202496 b96d0224b2d95f2a6d83f451976d448c0929f1ca858866759c701ddb5cbd30dd
-copy r.0.3.mca 4243456 f9abfe1eafe716a2de107fa7aef55b9aee8c3bbdf26106e19fd670e4ee2908a5
+copy r.0.3.mca 4243456 c4ab355b185fbaaa35a656a61779e9b7d293c4525c15338d060bcdabd508e69b
 copy r.0.4.mca 1843200 2b07aa7b0a16c6fd6e210ed13981d2c8e1eba37f4d0ce48ec50fbb672dfbf02a
 delete r.0.5.mca
 delete r.0.6.mca

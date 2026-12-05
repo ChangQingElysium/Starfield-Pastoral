@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/cinema/wall_poster/case_0",
+  "textures": {
+    "paper": "stardewcraft:block/cinema/poster_case/print_6"
+  }
+}

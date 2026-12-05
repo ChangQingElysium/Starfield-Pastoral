@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,part=main,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_main",
+      "y": 0
+    },
+    "facing=north,part=main,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension_joja",
+      "y": 180
+    },
+    "facing=east,part=main,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_main",
+      "y": 90
+    },
+    "facing=east,part=main,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension_joja",
+      "y": 270
+    },
+    "facing=south,part=main,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_main",
+      "y": 180
+    },
+    "facing=south,part=main,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension_joja",
+      "y": 0
+    },
+    "facing=west,part=main,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_main",
+      "y": 270
+    },
+    "facing=west,part=main,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension_joja",
+      "y": 90
+    },
+    "facing=north,part=extension,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension",
+      "y": 0
+    },
+    "facing=north,part=extension,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_main_joja",
+      "y": 180
+    },
+    "facing=east,part=extension,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension",
+      "y": 90
+    },
+    "facing=east,part=extension,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_main_joja",
+      "y": 270
+    },
+    "facing=south,part=extension,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension",
+      "y": 180
+    },
+    "facing=south,part=extension,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_main_joja",
+      "y": 0
+    },
+    "facing=west,part=extension,joja=false": {
+      "model": "stardewcraft:block/cinema/snack_rack_extension",
+      "y": 270
+    },
+    "facing=west,part=extension,joja=true": {
+      "model": "stardewcraft:block/cinema/snack_rack_main_joja",
+      "y": 90
+    }
+  }
+}

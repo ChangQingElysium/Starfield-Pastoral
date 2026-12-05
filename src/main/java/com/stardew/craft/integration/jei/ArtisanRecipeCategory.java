@@ -84,9 +84,16 @@ public final class ArtisanRecipeCategory implements IRecipeCategory<ArtisanJeiRe
         for (int i = 0; i < recipe.outputs().size(); i++) {
             ArtisanJeiRecipe.Output output = recipe.outputs().get(i);
             int x = positions.outputX() + i * 22;
-            builder.addSlot(RecipeIngredientRole.OUTPUT, x, positions.slotY())
+            var slot = builder.addSlot(RecipeIngredientRole.OUTPUT, x, positions.slotY())
                     .addItemStacks(output.stacks())
                     .setSlotName("output_" + i);
+            if (output.isRandom() && machine.layout() == MachineJeiRegistry.Layout.RANDOM_OUTPUT) {
+                // The compact label rounds to fit one slot. Keep the precise chance on hover.
+                String percent = java.math.BigDecimal.valueOf(output.chance()).movePointRight(2)
+                        .setScale(6, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+                slot.addRichTooltipCallback((view, tooltip) ->
+                        tooltip.add(Component.translatable("stardewcraft.jei.chance", percent)));
+            }
         }
     }
 
@@ -194,7 +201,9 @@ public final class ArtisanRecipeCategory implements IRecipeCategory<ArtisanJeiRe
     private LayoutPositions positions(ArtisanJeiRecipe recipe) {
         return switch (machine.layout()) {
             case AUXILIARY_INPUT -> new LayoutPositions(9, 35, 78, 137, 17);
-            case RANDOM_OUTPUT -> new LayoutPositions(10, 10, 68, 110, 17);
+            case RANDOM_OUTPUT -> recipe.outputs().size() == 4
+                    ? new LayoutPositions(8, 8, 46, 84, 17)
+                    : new LayoutPositions(10, 10, 68, 110, 17);
             case STANDARD -> recipe.outputs().isEmpty()
                     ? new LayoutPositions(38, 38, 106, 0, 17)
                     : new LayoutPositions(14, 14, 76, 137, 17);

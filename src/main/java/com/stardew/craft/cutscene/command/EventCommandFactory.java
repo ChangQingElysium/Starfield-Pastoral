@@ -157,7 +157,7 @@ public final class EventCommandFactory {
                     getInt(obj, "ticks", 0),
                     getBool(obj, "relative", true),
                     getString(obj, "anchor", null)
-            );
+            ).atSourceSpeed(getInt(obj, "source_speed", 0));
             case "navigate_actor" -> new NavigateActorCommand(
                     obj.get("actor").getAsString(),
                     getDouble(obj, "x", 0),
@@ -166,7 +166,7 @@ public final class EventCommandFactory {
                     getBool(obj, "relative", false),
                     getDouble(obj, "speed", 0.0D),
                     getString(obj, "anchor", null)
-            );
+            ).atSourceSpeed(getInt(obj, "source_speed", 0));
             case "face_actor"    -> new FaceActorCommand(
                     obj.get("actor").getAsString(),
                     obj.has("yaw") ? obj.get("yaw").getAsFloat() : null,
@@ -527,7 +527,8 @@ public final class EventCommandFactory {
                     getDouble(obj, "dz", 5),
                     getFloat(obj, "yaw", 0),
                     getFloat(obj, "pitch", 30),
-                    getInt(obj, "ticks", 60)
+                    getInt(obj, "ticks", 60),
+                    getBool(obj, "follow_height", true)
             );
             case "warp"          -> new WarpCommand(
                     obj.get("actor").getAsString(),

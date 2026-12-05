@@ -1,4 +1,5 @@
 {
+  "community_wind": {"sounds": ["stardewcraft:wind"]},
   "kill_animal": {"sounds": ["stardewcraft:event/kill_animal"]},
   "music_overcast": {"sounds": [{"name": "stardewcraft:music/overcast", "stream": true}]},
   "flame_spell_hit": {"sounds": ["stardewcraft:event/flame_spell_hit"]},

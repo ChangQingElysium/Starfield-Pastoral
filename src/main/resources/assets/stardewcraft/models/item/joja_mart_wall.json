@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/joja_mart_wall",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/joja_mart_wall"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:block/building/joja_mart_wall_north"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/building/joja_mart_wall_north"
+  }
+}

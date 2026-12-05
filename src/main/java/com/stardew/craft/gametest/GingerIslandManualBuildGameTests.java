@@ -132,8 +132,8 @@ public final class GingerIslandManualBuildGameTests {
                 double standZ = main.getZ() + (bounds.minZ + bounds.maxZ) / 2;
                 AABB body = new AABB(standX - .3, bottom.getY() + .001, standZ - .3,
                         standX + .3, bottom.getY() + 1.801, standZ + .3);
-                if (support != null && body.intersects(new AABB(support))) {
-                    body = body.move(support.getX() + 1.001 - body.minX, 0, 0);
+                for (BlockPos backing : support) {
+                    if (body.intersects(new AABB(backing))) body = body.move(backing.getX() + 1.001 - body.minX, 0, 0);
                 }
                 h.assertTrue(com.stardew.craft.port.PortGameTests.getBounds(h).contains(body.getCenter()) && level.noCollision(body),
                         "Normal player cannot stand next to the model: " + asset.id() + "/" + facing);
@@ -150,10 +150,10 @@ public final class GingerIslandManualBuildGameTests {
                             "Manual removal left a part or BE: " + asset.id() + "/" + facing + "/" + cell);
                 }
                 h.assertTrue(level.getBlockState(bottom.below()).is(Blocks.STONE), "Removal damaged the building foundation");
-                if (support != null) level.removeBlock(support, false);
+                support.forEach(cell -> level.removeBlock(cell, false));
             }
         }
-        h.assertTrue(owners == 121, "Model-prop audit omitted registered owners: " + owners);
+        h.assertTrue(owners == 122, "Model-prop audit omitted registered owners: " + owners);
         h.succeed();
     }
 
@@ -417,11 +417,11 @@ public final class GingerIslandManualBuildGameTests {
                     "Component application installed an orphan part: " + asset.id());
             MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
             for (BlockPos cell : cells) h.assertTrue(level.isEmptyBlock(cell), "Component cleanup left a part: " + asset.id());
-            if (support != null) level.removeBlock(support, false);
+            support.forEach(cell -> level.removeBlock(cell, false));
             checked++;
         }
         player.getInventory().clearContent();
-        h.assertTrue(checked == 121, "Component audit skipped a model owner: " + checked);
+        h.assertTrue(checked == 122, "Component audit skipped a model owner: " + checked);
         h.succeed();
     }
 

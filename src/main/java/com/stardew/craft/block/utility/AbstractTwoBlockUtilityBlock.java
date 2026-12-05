@@ -67,9 +67,14 @@ public abstract class AbstractTwoBlockUtilityBlock<T extends BlockEntity> extend
 
     @SuppressWarnings("null")
     protected AbstractTwoBlockUtilityBlock(Properties properties, String mainModelId, String extensionModelId, Direction shapeBaseFacing) {
+        this(properties, ModelVoxelShapeCache.horizontalShapes(mainModelId, shapeBaseFacing),
+                ModelVoxelShapeCache.horizontalShapes(extensionModelId, shapeBaseFacing));
+    }
+
+    protected AbstractTwoBlockUtilityBlock(Properties properties, VoxelShape[] mainShapes, VoxelShape[] extensionShapes) {
         super(properties);
-        this.mainShapes = ModelVoxelShapeCache.horizontalShapes(mainModelId, shapeBaseFacing);
-        this.extensionShapes = ModelVoxelShapeCache.horizontalShapes(extensionModelId, shapeBaseFacing);
+        this.mainShapes = mainShapes;
+        this.extensionShapes = extensionShapes;
         registerDefaultState(stateDefinition.any()
             .setValue(FACING, Direction.SOUTH)
             .setValue(WORKING, false)
@@ -155,8 +160,23 @@ public abstract class AbstractTwoBlockUtilityBlock<T extends BlockEntity> extend
         return (lvl, pos, st, be) -> serverTick(lvl, pos, st, (T) be);
     }
 
+    protected BlockState supportedPlacement(BlockPlaceContext context) {
+        var level = context.getLevel();
+        var pos = context.getClickedPos();
+        if (level.isOutsideBuildHeight(pos.above()) || !level.getFluidState(pos).isEmpty()
+                || !level.getFluidState(pos.above()).isEmpty()
+                || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return null;
+        if (level instanceof net.minecraft.server.level.ServerLevel server && com.stardew.craft.building.runtime.BuildingProtection.protects(server, pos.above())) return null;
+        var state = twoBlockPlacement(context);
+        return state == null ? null : state.setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
     @Override
     public BlockState getStateForPlacement(@SuppressWarnings("null") BlockPlaceContext context) {
+        return twoBlockPlacement(context);
+    }
+
+    private BlockState twoBlockPlacement(BlockPlaceContext context) {
         Level level = context.getLevel();
         BlockPos extensionPos = context.getClickedPos().above();
         if (!level.getWorldBorder().isWithinBounds(extensionPos) || !level.getBlockState(extensionPos).canBeReplaced(context)) {

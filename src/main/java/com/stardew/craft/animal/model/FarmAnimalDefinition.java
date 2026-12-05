@@ -60,6 +60,7 @@ public record FarmAnimalDefinition(
         int shopOrder,
         String defaultName,
         String displayNameKey,
+        String shopDisplayNameKey,
         @Nullable ResourceLocation shopTextureId,
         int shopTextureWidth,
         int shopTextureHeight,
@@ -106,6 +107,7 @@ public record FarmAnimalDefinition(
         }
         defaultName = requireText(defaultName, "default_name");
         displayNameKey = requireText(displayNameKey, "display_name_key");
+        if (shopDisplayNameKey == null || shopDisplayNameKey.isBlank()) shopDisplayNameKey = displayNameKey;
         if (shopTextureId != null
                 && (shopTextureWidth <= 0
                 || shopTextureHeight <= 0)) {

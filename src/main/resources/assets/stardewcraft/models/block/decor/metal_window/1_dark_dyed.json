@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/metal_window/1",
+  "textures": {
+    "glass": "stardewcraft:block/decor/metal_window/night",
+    "steel": "stardewcraft:block/decor/metal_window/paint"
+  }
+}

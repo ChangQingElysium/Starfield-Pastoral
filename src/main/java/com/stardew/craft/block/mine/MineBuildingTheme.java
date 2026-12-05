@@ -67,6 +67,7 @@ public enum MineBuildingTheme implements net.minecraft.util.StringRepresentable 
         for (var theme : values()) {
             if (theme.rank(state) > 0) return theme;
         }
+        if (state.getBlock() instanceof QuarryFloorBlock || state.is(com.stardew.craft.block.ModBlocks.MINE_QUARRY_LOOSE_SOIL.get())) return EARTH;
         if (MineGroundMaterial.DANGEROUS_COAST.rank(state) > 0) return EARTH;
         if (MineGroundMaterial.DANGEROUS_SHALE.rank(state) > 0) return EARTH_DARK;
         if (MineGroundMaterial.PREHISTORIC.rank(state) > 0) return DESERT;

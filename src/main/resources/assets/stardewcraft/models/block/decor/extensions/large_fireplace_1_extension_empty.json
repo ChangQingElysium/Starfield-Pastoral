@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/deco/misc/common/fireplace_1"
+    "particle": "stardewcraft:block/communitycenter/cc_fireplace_particle"
   },
   "elements": []
 }

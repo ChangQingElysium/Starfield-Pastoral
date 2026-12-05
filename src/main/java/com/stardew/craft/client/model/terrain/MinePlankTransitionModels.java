@@ -62,6 +62,7 @@ public final class MinePlankTransitionModels {
         // Wrap the building soil's seasonal model too; keep its model data and grass overlays.
         List<Block> soils = new ArrayList<>();
         soils.add(ModBlocks.DIRT.get());
+        soils.add(ModBlocks.MINE_QUARRY_FLOOR.get());
         for (MineBuildingTheme theme : MineBuildingTheme.values()) soils.add(theme.soil());
         soils.add(MineGroundMaterial.DANGEROUS_COAST.soil());
         soils.add(MineGroundMaterial.DANGEROUS_SHALE.soil());

@@ -1,0 +1,24 @@
+{
+  "parent": "stardewcraft:block/joja_cola_cans/original_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/joja_cola_cans/original_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/joja_cola_cans"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/joja_cola_cans_painted"
+    }
+  ]
+}

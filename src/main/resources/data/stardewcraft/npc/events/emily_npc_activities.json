@@ -12,6 +12,7 @@
       "exit_ticks": 8
     },
     "exercise": {
+      "keep_during_dialogue": true,
       "actors": [
         "emily"
       ],

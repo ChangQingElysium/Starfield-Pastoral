@@ -24,11 +24,18 @@ public final class BuildingProtection {
         try { action.run(); } finally { WRITES.set(WRITES.get() - 1); }
     }
     public static boolean protects(ServerLevel level, BlockPos pos) {
+        return protects(level, pos, null);
+    }
+
+    private static boolean protects(ServerLevel level, BlockPos pos, @javax.annotation.Nullable BlockState replacement) {
         if (WRITES.get() > 0 || !level.getServer().isSameThread()) return false;
         var data = BuildingWorldData.peek(level.getServer());
         if (level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
+            var hutch = data == null ? null : data.hutchAt(pos);
+            if (hutch != null && hutch.fixed(pos)) return true;
+            if (com.stardew.craft.event.FarmAreaProtectionEvents.isOriginalGreenhouseStructureBlock(level, pos)) return true;
             if (com.stardew.craft.farm.FarmhouseInterior.protects(level, pos)) return true;
-            if (com.stardew.craft.farm.FarmhouseExterior.protects(level, pos)) return true;
+            if (com.stardew.craft.farm.FarmhouseExterior.protects(level, pos, replacement)) return true;
             var pets = com.stardew.craft.pet.PetWorldData.peek(level.getServer());
             // During placement, onPlace has not yet committed bowl identity. Protect saved bowls only,
             // so MinecraftForge can accept or roll back the item transaction before creating its building.
@@ -63,7 +70,9 @@ public final class BuildingProtection {
                 PrefabDefinitions.get(record.family()).tier(record.tier() + 1).bounds(), record.anchor(),
                 PrefabDefinitions.rotation(record.facing())).contains(pos)) return upgradeObstruction(level, pos) == null;
         if (level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) return true;
-        return nativeMask(level, record).contains(pos);
+        return nativeMask(level, record).contains(pos)
+                && !HutchManagerPlacement.removableObstruction(level, record, pos)
+                && !com.stardew.craft.farm.SlimeHutchRoom.legacyDoorObstruction(level, record, pos);
     }
 
     /** A real extra block may be removed after work finishes; air and authored cells stay locked. */
@@ -97,9 +106,25 @@ public final class BuildingProtection {
         });
     }
     public static boolean deniesReplacement(ServerLevel level, BlockPos pos, BlockState next) {
-        if (!protects(level, pos)) return false;
+        if (WRITES.get() == 0 && level.getServer().isSameThread()
+                && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos)) {
+            var before = level.getBlockState(pos);
+            if (before.getBlock() == next.getBlock()) return false;
+            if (com.stardew.craft.greenhouse.GreenhouseInteriorCache.isSoil(next)) {
+                return !com.stardew.craft.interior.PlayerInteriorAllocator.isGreenhouseBedSurface(pos)
+                        || !before.isAir() && !com.stardew.craft.greenhouse.GreenhouseInteriorCache.bedTransition(before, next);
+            }
+        }
+        if (!protects(level, pos, next)) return false;
         // Door toggles and facility state updates remain available; replacing their block does not.
         return level.getBlockState(pos).getBlock() != next.getBlock();
+    }
+
+    public static void restoreClearedExterior(ServerLevel level, BlockPos pos) {
+        if (WRITES.get() == 0 && level.getServer().isSameThread()
+                && !level.restoringBlockSnapshots && !level.captureBlockSnapshots
+                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
+            com.stardew.craft.farm.FarmhouseExterior.restoreClearedShell(level, pos);
     }
 
     /** Stop extraction or consumption before a protected decoration awards items or food effects. */

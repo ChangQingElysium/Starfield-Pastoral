@@ -52,25 +52,31 @@ final class MarriageHomePickerGameTest {
             } finally { buffer.release(); }
             h.assertTrue(ownMessages.size()==1 && prompt.homes().size()==2 && prompt.partner().equals("harvey")
                     && otherMessages.isEmpty() && friends.marriageFarm(level,id,"harvey")==null,"No automatic choice between two eligible homes");
-            var house = com.stardew.craft.port.PortJava.getFirst(prompt.homes());
-            var hut = com.stardew.craft.port.PortJava.getLast(prompt.homes());
-            h.assertTrue(house.farm().equals(main.id()) && hut.farm().equals(second.getInstanceId())
-                    && house.label().getContents() instanceof TranslatableContents first && first.getKey().endsWith(".farmhouse")
-                    && hut.label().getContents() instanceof TranslatableContents last && last.getKey().endsWith(".cabin"),
+            // The recycled slot queue can put either of the two identically named farms first.
+            var house = prompt.homes().stream().filter(option -> option.farm().equals(main.id())).findFirst();
+            var cabinFarmId = second.getInstanceId();
+            var hut = prompt.homes().stream().filter(option -> option.farm().equals(cabinFarmId)).findFirst();
+            h.assertTrue(house.isPresent() && hut.isPresent(), "Both eligible farm identities are present");
+            var farmhouse = house.get();
+            var cabinHome = hut.get();
+            h.assertTrue(farmhouse.label().getContents() instanceof TranslatableContents first && first.getKey().endsWith(".farmhouse")
+                    && java.util.Arrays.asList(first.getArgs()).contains(main.farm().getFarmName()+" (#"+(main.farm().getSlotIndex()+1)+")")
+                    && cabinHome.label().getContents() instanceof TranslatableContents last && last.getKey().endsWith(".cabin")
+                    && java.util.Arrays.asList(last.getArgs()).contains(second.getFarmName()+" (#"+(second.getSlotIndex()+1)+")"),
                     "Same-name farms distinguished by slot, residence type and UUID");
-            var cabinChoice = new MarriageHomePicker.Selection(prompt.partner(),hut.farm());
+            var cabinChoice = new MarriageHomePicker.Selection(prompt.partner(),cabinHome.farm());
             MarriageHomeCommand.onLogin(new PlayerEvent.PlayerLoggedInEvent(other));
             var neighbourPrompt = com.stardew.craft.port.PortJava.getFirst(otherMessages);
             h.assertTrue(neighbourPrompt.partner().equals("penny") && neighbourPrompt.homes().size()==1
                     && neighbourPrompt.homes().get(0).farm().equals(main.id()),"Each viewer only receives their own homes");
             MarriageHomePicker.select(other,cabinChoice);
-            MarriageHomePicker.select(other,new MarriageHomePicker.Selection("penny",hut.farm()));
+            MarriageHomePicker.select(other,new MarriageHomePicker.Selection("penny",cabinHome.farm()));
             h.assertTrue(friends.marriageFarm(level,other.getUUID(),"penny")==null && friends.marriageFarm(level,id,"harvey")==null,
                     "Someone else's spouse and a farm with no eligible home are both rejected");
             MarriageHomePicker.select(other,new MarriageHomePicker.Selection("penny",main.id()));
             h.assertTrue(SpouseResidence.of(level,"penny").id().equals(neighbourCabin),"The neighbour goes to their cabin on the host's farm");
             MarriageHomePicker.select(owner,cabinChoice);
-            MarriageHomePicker.select(owner,new MarriageHomePicker.Selection(prompt.partner(),house.farm()));
+            MarriageHomePicker.select(owner,new MarriageHomePicker.Selection(prompt.partner(),farmhouse.farm()));
             var home = SpouseResidence.of(level,"harvey");
             h.assertTrue(home != null && home.id().equals(cabin) && com.stardew.craft.port.PortJava.getLast(ownMessages).message().getContents() instanceof TranslatableContents ack
                     && ack.getKey().endsWith(".bound"),"Old second reply keeps selected cabin and chat-hidden owner receives confirmation");

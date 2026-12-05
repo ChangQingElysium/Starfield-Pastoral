@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/little_tree",
+  "textures": {
+    "haft": "stardewcraft:block/decor/little_tree_paint"
+  }
+}

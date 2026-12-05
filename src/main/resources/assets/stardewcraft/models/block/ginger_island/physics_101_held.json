@@ -1,0 +1,421 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/ginger_island/physics_101",
+    "particle": "stardewcraft:block/ginger_island/physics_101_particle",
+    "frame": "stardewcraft:block/ginger_island/physics_101"
+  },
+  "elements": [
+    {
+      "from": [
+        -7.5,
+        -6.5,
+        8.5
+      ],
+      "to": [
+        23.5,
+        22.5,
+        9.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            4.125,
+            0.0,
+            4.25,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            3.875,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.375,
+            0.0,
+            4.5,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.625,
+            0.0,
+            8.5,
+            0.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.75,
+            0.0,
+            12.625,
+            0.125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        -7.5,
+        -6.5,
+        6.5
+      ],
+      "to": [
+        -4.5,
+        22.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.875,
+            0.0,
+            13.25,
+            3.625
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            14.0,
+            0.375,
+            14.25,
+            4.0
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            13.375,
+            0.0,
+            13.625,
+            3.625
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            13.75,
+            0.0,
+            14.125,
+            0.25
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            14.25,
+            0.0,
+            14.625,
+            0.25
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        20.5,
+        -6.5,
+        6.5
+      ],
+      "to": [
+        23.5,
+        22.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.75,
+            0.0,
+            15.125,
+            3.625
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            15.25,
+            0.0,
+            15.5,
+            3.625
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            14.375,
+            0.375,
+            14.625,
+            4.0
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            15.625,
+            0.0,
+            16.0,
+            0.25
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0.0,
+            4.125,
+            0.375,
+            4.375
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        -4.5,
+        19.5,
+        6.5
+      ],
+      "to": [
+        20.5,
+        22.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            4.125,
+            3.625,
+            4.5
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            3.875,
+            4.125,
+            7.0,
+            4.375
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            4.625,
+            0.25,
+            7.75,
+            0.5
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        -4.5,
+        -6.5,
+        6.5
+      ],
+      "to": [
+        20.5,
+        -3.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.25,
+            4.125,
+            10.375,
+            4.5
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.25,
+            11.125,
+            0.5
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            10.625,
+            4.125,
+            13.75,
+            4.375
+          ],
+          "texture": "#frame",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        -4.5,
+        -3.5,
+        7.5
+      ],
+      "to": [
+        20.5,
+        19.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            4.75,
+            3.125,
+            7.625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          1,
+          13
+        ],
+        "to": [
+          31,
+          30,
+          16
+        ]
+      }
+    ],
+    "policy": "aabb"
+  },
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ],
+      "translation": [
+        -1.5,
+        3.6,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.36,
+        0.36,
+        0.36
+      ],
+      "translation": [
+        -1.5,
+        3.6,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ],
+      "translation": [
+        0,
+        2,
+        1
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.47,
+        0.47,
+        0.47
+      ],
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    }
+  }
+}

@@ -48,8 +48,10 @@ public final class TownDoorVanillaVisibility {
         int cameraY = SectionPos.blockToSectionCoord(cameraBlock.getY());
         int cameraZ = SectionPos.blockToSectionCoord(cameraBlock.getZ());
         int mainDistance = (((TownDoorViewAreaAccessor) viewArea).stardewcraft$getChunkGridSizeX() - 1) / 2;
-        // 1.21 LevelRenderer.offsetFrustum(frustum)
-        Frustum frustum = new Frustum(sourceFrustum).offsetToFullyIncludeCameraCube(8);
+
+        // The portal uses the exact translated camera below. Vanilla's camera-cube
+        // expansion can loop forever on a portal view, and prepare would undo its offset.
+        Frustum frustum = new Frustum(sourceFrustum);
         var position = camera.getPosition();
         frustum.prepare(position.x, position.y, position.z);
 

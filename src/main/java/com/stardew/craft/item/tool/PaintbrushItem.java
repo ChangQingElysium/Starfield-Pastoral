@@ -1,6 +1,7 @@
 package com.stardew.craft.item.tool;
 
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.utility.FlooringBlock;
 import com.stardew.craft.block.decor.BedDecorBlock;
 import com.stardew.craft.block.utility.ChairBlock;
 import com.stardew.craft.block.utility.OakTableBlock;
@@ -41,6 +42,16 @@ public class PaintbrushItem extends Item implements IStardewItem {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
+        if (context.getClickedFace() == net.minecraft.core.Direction.UP) {
+            var rug = level instanceof net.minecraft.server.level.ServerLevel server
+                    ? com.stardew.craft.floor.SurfaceFloorData.get(server).at(pos)
+                    : com.stardew.craft.client.floor.ClientSurfaceFloors.at(pos);
+            if (rug != null && rug.type().paintableRug()) {
+                if (context.getPlayer() instanceof ServerPlayer player && com.stardew.craft.floor.SurfaceFloorItem.mayEdit(player, pos))
+                    PacketDistributor.sendToPlayer(player, new OpenSofaColorScreenPayload(pos, rug.rugFinish() - 1));
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
+        }
         if (state.getBlock() instanceof OakTableBlock table && context.getPlayer() != null)
             return table.brushWood(level, pos, state, context.getPlayer());
         if (state.getBlock() instanceof ChairBlock chair && context.getPlayer() != null) {
@@ -67,7 +78,7 @@ public class PaintbrushItem extends Item implements IStardewItem {
         DecorationType type = null;
         if (clicked.getBlock() instanceof WallpaperBlock || clicked.is(ModBlocks.WALLPAPER_BLOCK.get())) {
             type = DecorationType.WALLPAPER;
-        } else if (clicked.getBlock() == ModBlocks.FLOORING_BLOCK.get()) {
+        } else if (FlooringBlock.isDecoratable(clicked)) {
             type = DecorationType.FLOORING;
         }
 
@@ -141,7 +152,8 @@ public class PaintbrushItem extends Item implements IStardewItem {
                     return InteractionResult.SUCCESS;
                 }
                 if (context.getPlayer() instanceof ServerPlayer serverPlayer) {
-                    BlockPos targetPos = bedBlock.resolveMainPos(level, pos, clicked);
+                    BlockPos targetPos = bedBlock.findMainPos(level, pos, clicked);
+                    if (targetPos == null || !bedBlock.canPaintFurniture(serverPlayer, targetPos)) return InteractionResult.FAIL;
                     int current = bedBlock.currentColor(level, targetPos, level.getBlockState(targetPos));
                     PacketDistributor.sendToPlayer(
                         serverPlayer,

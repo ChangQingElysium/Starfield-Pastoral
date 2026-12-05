@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "stardewcraft:block/building/joja_warehouse_siding_north",
+    "east": "stardewcraft:block/building/joja_warehouse_siding_east",
+    "south": "stardewcraft:block/building/joja_warehouse_siding_south",
+    "west": "stardewcraft:block/building/joja_warehouse_siding_west",
+    "up": "stardewcraft:block/building/joja_warehouse_siding_up",
+    "down": "stardewcraft:block/building/joja_warehouse_siding_down",
+    "particle": "#north"
+  }
+}

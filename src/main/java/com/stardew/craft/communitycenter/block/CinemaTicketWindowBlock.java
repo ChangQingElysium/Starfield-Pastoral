@@ -54,19 +54,20 @@ public final class CinemaTicketWindowBlock extends Block implements PortBlockInt
         return piece <= 2 || (piece >= 6 && piece <= 8);
     }
 
-    private static boolean serving(ServerPlayer player, BlockPos counter) {
+    public static boolean serving(ServerPlayer player, BlockPos counter) {
         if (!player.isAlive() || player.isSpectator() || player.level().dimension() != ModDimensions.STARDEW_VALLEY
                 || !PortEntities.canInteractWithBlock(player, counter, 0)) return false;
-        var site = CinemaBoxOfficeView.openSite(player);
         var state = player.level().getBlockState(counter);
         var porch = CinemaBoxOfficeSite.at(counter);
-        if (porch != null) state = porch.visible(site, counter, state, false);
+        if (porch != null && porch.isCounter(counter))
+            return porch.site == CinemaBoxOfficeView.openSite(player) && player.getZ() >= counter.getZ() + .5;
+
         if (!(state.getBlock() instanceof CinemaTicketWindowBlock) || !customerWindow(state)) return false;
         var facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         var offset = player.position().subtract(counter.getCenter());
         if (offset.x * facing.getStepX() + offset.z * facing.getStepZ() <= 0) return false;
         // Both box offices share one design. Only the porch of this farm's open venue serves it.
-        return switch (site) {
+        return switch (CinemaBoxOfficeView.openSite(player)) {
             case FORMER_STORE -> counter.getCenter().closerThan(AbandonedJojaMart.DOOR.outside(), 12);
             case FORMER_COMMUNITY_CENTER -> counter.closerThan(InteriorSubspaceManager.CC_OUTDOOR_EXIT_POS, 12);
             case NONE -> false;

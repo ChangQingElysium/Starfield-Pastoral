@@ -29,7 +29,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public class FarmhouseExteriorGameTests {
-    @GameTest(timeoutTicks = 4200, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "robin_works_across_two_ordered_farms", timeoutTicks = 4200, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void robinWorksAcrossTwoOrderedFarms(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -48,7 +48,7 @@ public class FarmhouseExteriorGameTests {
         var secondPackets = captureCarpenterPackets(second);
         var robinId = new java.util.concurrent.atomic.AtomicReference<UUID>();
         var firstSite = new java.util.concurrent.atomic.AtomicReference<BlockPos>();
-        var blocked = FarmhousePlans.frontDoor(one).offset(-8,7,-4);
+        var blocked = FarmhouseInterior.position(one, FRIDGE);
         // An empty dedicated test world does not tick routes or distant actors automatically.
         var previousActorTick = new java.util.concurrent.atomic.AtomicInteger(-1);
         h.onEachTick(() -> {
@@ -60,7 +60,7 @@ public class FarmhouseExteriorGameTests {
             NpcCentralMovementService.tick(level);
         });
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Load two farmhouses and the counter"))
+                .thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Load two farmhouses and the counter"))
                 .thenExecute(() -> {
                     for (var farm : java.util.List.of(one,two)) {
                         h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,farm.getFarmLayout().schematic(),farm.getOrigin()),"Generate "+farm.getFarmName());
@@ -125,7 +125,7 @@ public class FarmhouseExteriorGameTests {
                 .thenWaitUntil(() -> h.assertTrue(hasRobinLine(secondPackets,"stardewcraft.robin.construction.tomorrow"),"Last workday dialogue"))
                 .thenExecute(() -> {
                     NpcInteractionService.handleDialogueClosed(second,"robin");
-                    level.setBlockAndUpdate(blocked,Blocks.CHEST.defaultBlockState());
+                    BuildingProtection.internal(() -> level.setBlockAndUpdate(blocked,Blocks.CHEST.defaultBlockState()));
                     ((net.minecraft.world.Container)level.getBlockEntity(blocked)).setItem(0,new ItemStack(net.minecraft.world.item.Items.EMERALD,4));
                     clock.setCurrentDay(4);
                 }).thenWaitUntil(() -> {
@@ -195,6 +195,117 @@ public class FarmhouseExteriorGameTests {
         return packets.stream().anyMatch(packet -> packet instanceof OpenNpcDialogueScreenPayload line && line.translateKey().equals(key));
     }
 
+    /** Give chunk IO and the lighting worker a normal tick of wall time on the fast-forward GameTest server. */
+    public static void awaitChunkWork(GameTestHelper helper, boolean ready, String reason) {
+        if (!ready) {
+            java.util.concurrent.locks.LockSupport.parkNanos(java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(50));
+            helper.assertTrue(false, reason);
+        }
+    }
+
+    @GameTest(batch = "first_visit_and_kitchen_order", timeoutTicks = 1800, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    public static void firstVisitAndKitchenOrder(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        var owner = UUID.randomUUID();
+        var farm = FarmInstanceRegistry.get(level.getServer()).createFarm(owner, "FirstVisit", "Home", FarmType.STANDARD);
+        var window = FarmhouseInterior.position(farm,16,2,3);
+        var prepared = FarmInstanceInitializer.prepareFarmForTeleport(level, farm);
+        var homes = FarmhouseUpgrades.get(level.getServer());
+        var player = new net.minecraft.server.level.ServerPlayer(level.getServer(), level, new GameProfile(owner, "FirstVisit"));
+        var source = level.getChunkSource();
+        var windowChunk = new net.minecraft.world.level.ChunkPos(window);
+        var watched = new java.util.concurrent.atomic.AtomicBoolean();
+        var received = new java.util.concurrent.atomic.AtomicReference<net.minecraft.world.level.chunk.DataLayer>();
+        player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(),
+                new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), player) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundle) {
+                    bundle.subPackets().forEach(this::send);
+                    return;
+                }
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket initial
+                        && initial.getX() == windowChunk.x && initial.getZ() == windowChunk.z) watched.set(true);
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundLightUpdatePacket update
+                        && update.getX() == windowChunk.x && update.getZ() == windowChunk.z) {
+                    var data = update.getLightData();
+                    int section = (window.getY() >> 4) - source.getLightEngine().getMinLightSection();
+                    var mask = data.getBlockYMask();
+                    if (mask.get(section)) received.set(new net.minecraft.world.level.chunk.DataLayer(
+                            data.getBlockUpdates().get(mask.get(0, section).cardinality())));
+                }
+            }
+        };
+        var obstruction = FarmhousePlans.frontDoor(farm).offset(-8,7,-4);
+        var clock = StardewTimeManager.get();
+        int startDay = clock.getCurrentDay();
+        h.startSequence().thenWaitUntil(() -> awaitChunkWork(h, prepared.isDone(), "Wait for the new farm"))
+                .thenExecute(() -> {
+                    h.assertTrue(prepared.join(), "Complete farm initialization");
+                    player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(FarmhousePlans.frontDoor(farm).above(34)));
+                    player.setNoGravity(true);
+                    level.addNewPlayer(player);
+                }).thenWaitUntil(() -> {
+                    h.assertTrue(watched.get(), "Receive the initial chunk before installing the room");
+                }).thenExecute(() -> {
+                    received.set(null);
+                    h.assertTrue(FarmhouseInterior.prepare(level, farm), "Install the starter room");
+                }).thenWaitUntil(() -> {
+                    var light = received.get();
+                    h.assertTrue(light != null, "Receive light for the previously empty section");
+                    h.assertTrue(level.getBlockState(window).is(ModBlocks.SHOP_WINDOW_1.get()), "Starter window");
+                    int emission = level.getBlockState(window).getLightEmission(level, window);
+                    for (int step = 0; step <= 3; step++) {
+                        var cell = window.west(step);
+                        int brightness = level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, cell);
+                        h.assertTrue(brightness >= emission - step
+                                        && light.get(cell.getX() & 15, cell.getY() & 15, cell.getZ() & 15) == brightness,
+                                "Window light agrees with the packet at distance " + step);
+                    }
+                }).thenExecute(() -> {
+                    player.teleportTo(robinCounterCell().getX() + .5, robinCounterCell().getY(), robinCounterCell().getZ() + .5);
+                    PlayerStardewDataAPI.setMoney(player, 20000);
+                    for (int slot = 0; slot < 8; slot++)
+                        player.getInventory().setItem(slot, new ItemStack(ModItems.WOOD_NORMAL.get(), slot == 7 ? 2 : 64));
+                    var secondRoof = FarmhousePlans.frontDoor(farm).offset(-10,7,-4);
+                    var porch = FarmhousePlans.frontDoor(farm).offset(3,0,1);
+                    h.assertTrue(!level.setBlockAndUpdate(obstruction, Blocks.CHEST.defaultBlockState())
+                                    && !level.setBlockAndUpdate(secondRoof, Blocks.STONE.defaultBlockState())
+                                    && !BuildingProtection.protects(level, porch),
+                            "Reserve both future rooflines and leave porch furniture movable");
+                    // Import the kind of occupied eave an earlier version allowed.
+                    BuildingProtection.internal(() -> level.setBlockAndUpdate(obstruction, Blocks.CHEST.defaultBlockState()
+                            .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, true)));
+                    ((net.minecraft.world.Container) level.getBlockEntity(obstruction)).setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+                    var purchased = homes.purchase(player, FarmhouseUpgrades.Offer.KITCHEN);
+                    h.assertTrue(purchased == FarmhouseUpgrades.PurchaseResult.ACCEPTED && homes.hasOrder(farm.getInstanceId())
+                                    && PlayerStardewDataAPI.getMoney(player) == 10000, "Order and charge once: " + purchased);
+                    clock.setCurrentDay(startDay + 3);
+                }).thenWaitUntil(() -> {
+                    FarmhouseUpgrades.finishDueOrders(level);
+                    h.assertTrue(homes.tier(farm.getInstanceId()) == 1 && !homes.hasOrder(farm.getInstanceId())
+                                    && level.getBlockState(FarmhouseInterior.position(farm, FRIDGE)).is(ModBlocks.FRIDGE.get()),
+                            "Deliver the kitchen to the first standard farm");
+                }).thenExecute(() -> {
+                    h.assertTrue(level.getBlockEntity(obstruction) instanceof net.minecraft.world.Container chest
+                                    && chest.getItem(0).is(net.minecraft.world.item.Items.DIAMOND) && chest.getItem(0).getCount() == 3,
+                            "The roof extension preserves the stocked chest");
+                    h.assertTrue(level.destroyBlock(obstruction, false) && !level.isEmptyBlock(obstruction)
+                                    && !level.getBlockState(obstruction).is(Blocks.CHEST) && !level.destroyBlock(obstruction, false),
+                            "Recover the old chest and restore the completed protected roof");
+                    clock.setCurrentDay(startDay);
+                    level.removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                    var farms = FarmInstanceRegistry.get(level.getServer());
+                    farms.deleteFarm(owner);
+                    var saved = farms.save(new net.minecraft.nbt.CompoundTag());
+                    var restored = FarmInstanceRegistry.factory().deserializer().apply(saved, level.registryAccess());
+                    var replacement = restored.createFarm(UUID.randomUUID(), "NewOwner", "NextFarm", FarmType.STANDARD);
+                    h.assertTrue(replacement.getSlotIndex() != farm.getSlotIndex()
+                                    && level.getBlockState(FarmhouseInterior.position(farm, FRIDGE)).is(ModBlocks.FRIDGE.get()),
+                            "A new farm after restart gets its own plot and the retired kitchen remains intact");
+                    com.stardew.craft.StardewCraft.LOGGER.info("[FIRST-VISIT] Verified window propagation and first kitchen order");
+                }).thenSucceed();
+    }
+
     private static final String FURNISHED_RESTART_FIXTURE = "stardewcraft.furnishedRestartFixture";
     private static final UUID FURNISHED_UPGRADE_OWNER = UUID.fromString("8761918f-b086-4a0a-a794-1fc9b574cdff");
     private static final BlockPos STARTER_BED = new BlockPos(15,1,6);
@@ -202,13 +313,13 @@ public class FarmhouseExteriorGameTests {
     private static final BlockPos DOUBLE_BED = new BlockPos(20,1,2);
     private static final BlockPos FRIDGE = new BlockPos(6,1,1);
 
-    @GameTest(timeoutTicks = 3000, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "occupied_farmhouse_upgrade_saves_furniture", timeoutTicks = 3000, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void occupiedFarmhouseUpgradeSavesFurniture(GameTestHelper h) {
         var server = h.getLevel().getServer();
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY);
         var owner = Boolean.getBoolean(FURNISHED_RESTART_FIXTURE) ? FURNISHED_UPGRADE_OWNER : UUID.randomUUID();
         var farm = FarmInstanceRegistry.get(server).createFarm(owner,"Furnished","Keepsakes",FarmType.STANDARD);
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,furnishedUpgradeChunks(farm)),"Load the farm and expansion"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,furnishedUpgradeChunks(farm)),"Load the farm and expansion"))
                 .thenExecute(() -> {
                     h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,farm.getFarmLayout().schematic(),farm.getOrigin()),"Generate standard farm");
                     farm.markInitialized();
@@ -216,6 +327,10 @@ public class FarmhouseExteriorGameTests {
                     var player = FakePlayerFactory.get(level,new GameProfile(owner,"Furnished"));
                     var homes = FarmhouseUpgrades.get(server);
                     PlayerStardewDataAPI.setMoney(player,250000);
+                    var formerWall = FarmhouseInterior.position(farm,6,1,4);
+                    BuildingProtection.internal(() -> level.setBlockAndUpdate(formerWall, Blocks.BARREL.defaultBlockState()));
+                    var barrel = (net.minecraft.world.Container) level.getBlockEntity(formerWall);
+                    barrel.setItem(0, new ItemStack(net.minecraft.world.item.Items.APPLE, 5));
                     for (int slot=0;slot<8;slot++)
                         player.getInventory().setItem(slot,new ItemStack(ModItems.WOOD_NORMAL.get(),slot==7?2:64));
                     player.getInventory().setItem(8,new ItemStack(ModItems.WOOD_HARD.get(),64));
@@ -251,6 +366,8 @@ public class FarmhouseExteriorGameTests {
                                 fridge.setItem(8,new ItemStack(net.minecraft.world.item.Items.APPLE,11));
                             }
                             verifyFurnishedUpgrade(h,level,farm,tier);
+                            h.assertTrue(level.getBlockEntity(formerWall) == barrel && barrel.getItem(0).getCount() == 5,
+                                    "Keep the stocked barrel where the starter wall opens into the kitchen");
                         }
                         FarmhouseUpgrades.finishDueOrders(level);
                         verifyFurnishedUpgrade(h,level,farm,3);
@@ -272,7 +389,7 @@ public class FarmhouseExteriorGameTests {
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY);
         var farm = FarmInstanceRegistry.get(server).getFarm(FURNISHED_UPGRADE_OWNER);
         h.assertTrue(farm!=null,"Restart the server with the paid deliveries' world");
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,furnishedUpgradeChunks(farm)),"Load saved house"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,furnishedUpgradeChunks(farm)),"Load saved house"))
                 .thenExecute(() -> {
                     h.assertTrue(FarmhouseUpgrades.get(server).tier(farm.getInstanceId())==3,"Read delivered tier after restart");
                     verifyFurnishedUpgrade(h,level,farm,3);
@@ -311,14 +428,24 @@ public class FarmhouseExteriorGameTests {
     public static void partiallyLoadedBedroomKeepsLastMorningRecord(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var registry = FarmInstanceRegistry.get(level.getServer());
-        var owner = UUID.randomUUID();
-        var farm = registry.createFarm(owner,"MorningBed","Maple",FarmType.STANDARD);
-        var home = SpouseResidence.main(farm);
+        var owners = new java.util.ArrayList<UUID>();
         try {
-            FarmhouseUpgrades.get(level.getServer()).setLayout(home.id(),2);
-            var stock = home.position(20,1,2);
-            level.getChunkAt(stock);
-            var unread = FarmhouseInterior.floorLocations(level,home).filter(pos -> !level.hasChunkAt(pos)).findFirst().orElseThrow();
+            // A recycled slot can still have its entire bedroom loaded from an earlier test.
+            // Reserve such slots until we have a real farm with an unread bedroom chunk.
+            int existingSlots = registry.getNextSlotIndex();
+            SpouseResidence home;
+            BlockPos unread;
+            do {
+                var owner = UUID.randomUUID();
+                owners.add(owner);
+                var farm = registry.createFarm(owner,"MorningBed","Maple",FarmType.STANDARD);
+                home = SpouseResidence.main(farm);
+                FarmhouseUpgrades.get(level.getServer()).setLayout(home.id(),2);
+                level.getChunkAt(home.position(20,1,2));
+                unread = FarmhouseInterior.floorLocations(level,home).filter(pos -> !level.hasChunkAt(pos)).findFirst().orElse(null);
+                h.assertTrue(unread != null || owners.size() <= existingSlots + 1,
+                        "The partial-load fixture needs at least one unloaded bedroom chunk");
+            } while (unread == null);
             var beds = FarmhouseBedLocations.forDoubleBeds(level);
             h.assertTrue(beds.residentDoubleBed(level,home)==FarmhouseBedLocations.BedPresence.UNKNOWN && !level.hasChunkAt(unread),
                     "Seeing an empty original bedroom chunk leaves the other rooms unloaded and the morning undecided");
@@ -335,7 +462,7 @@ public class FarmhouseExteriorGameTests {
             com.stardew.craft.StardewCraft.LOGGER.info("[MORNING-BED] Passed partial old house, deferred survey without chunk loads, moved unindexed bed, removal and confirmed absence");
             h.succeed();
         } finally {
-            registry.deleteFarm(owner);
+            owners.forEach(registry::deleteFarm);
         }
     }
 
@@ -362,12 +489,12 @@ public class FarmhouseExteriorGameTests {
         return cabin.id();
     }
 
-    @GameTest(timeoutTicks=4000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch = "children_attend_the_town_festivals", timeoutTicks=4000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void childrenAttendTheTownFestivals(GameTestHelper helper) {
         com.stardew.craft.npc.runtime.FestivalHouseholdGameTests.seasonalVisits(helper);
     }
 
-    @GameTest(timeoutTicks = 3000, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "robin_household", timeoutTicks = 3000, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void robinOrdersAndProtectedExterior(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -389,27 +516,42 @@ public class FarmhouseExteriorGameTests {
                     new net.minecraft.world.level.ChunkPos(b)).forEach(chunks::add);
         }
         helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Waiting for farm occupants to load"))
-                .thenExecute(() -> exerciseHouse(helper,level,farm,south,west))
-                .thenExecute(() -> com.stardew.craft.npc.runtime.MarriageHouseholdGameTests.checkRoommateArrival(
+                .thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(helper, FarmhouseRenovation.prepareSite(level,chunks),"Waiting for farm occupants to load"))
+                .thenExecute(() -> {
+                    var existingRobin = NpcSpawnManager.getTrackedNpc(level, "robin");
+                    var robin = existingRobin;
+                    if (robin == null) {
+                        robin = com.stardew.craft.entity.ModEntities.STARDEW_NPC.get().create(level);
+                        helper.assertTrue(robin != null, "Create the carpenter for the empty counter");
+                        robin.setNpcId("robin");
+                        robin.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(robinCounterCell()));
+                        helper.assertTrue(level.addFreshEntity(robin), "Register the carpenter at the loaded counter");
+                    }
+                    try {
+                        exerciseHouse(helper,level,farm,south,west);
+                    } finally {
+                        if (existingRobin == null) robin.discard();
+                    }
+                    com.stardew.craft.npc.runtime.MarriageHouseholdGameTests.checkRoommateArrival(
                         helper,level,SpouseResidence.main(farm),() -> {
                             com.stardew.craft.StardewCraft.LOGGER.info("[FARMHOUSE-QA] All tiers, protected shell, 18 renovations, both crib orientations, all twelve spouse rooms and furniture recovery passed");
                             helper.succeed();
-                        }));
+                        });
+                });
     }
 
     private static void checkCellarCraft(GameTestHelper helper, net.minecraft.server.level.ServerPlayer player, boolean delivered) {
         var inventory = player.getInventory();
-        inventory.setItem(12, new ItemStack(ModItems.WOOD_NORMAL.get(), 20));
-        inventory.setItem(13, new ItemStack(ModItems.WOOD_HARD.get(), 1));
+        inventory.setItem(0, new ItemStack(ModItems.WOOD_NORMAL.get(), 20));
+        inventory.setItem(1, new ItemStack(ModItems.WOOD_HARD.get(), 1));
         var data = PlayerStardewDataAPI.getData(player);
         var payload = new com.stardew.craft.network.payload.CraftingMenuCraftSubmitPayload("cask", 1);
         var context = com.stardew.craft.port.internal.network.PortPayloadContext.serverPlay(player.connection.connection, player);
         com.stardew.craft.network.payload.CraftingMenuCraftSubmitPayload.handle(payload, context);
         var result = player.containerMenu.getCarried();
         if (delivered) {
-            helper.assertTrue(result.is(ModItems.CASK.get()) && result.getCount() == 1 && inventory.getItem(12).isEmpty()
-                    && inventory.getItem(13).isEmpty() && data.getRecipeCraftCount("cask") == 1,
+            helper.assertTrue(result.is(ModItems.CASK.get()) && result.getCount() == 1 && inventory.getItem(0).isEmpty()
+                    && inventory.getItem(1).isEmpty() && data.getRecipeCraftCount("cask") == 1,
                     "Cellar delivery allows crafting one cask with exactly 20 wood and one hardwood");
             player.containerMenu.setCarried(ItemStack.EMPTY);
             data.lockRecipe("cask");
@@ -418,10 +560,10 @@ public class FarmhouseExteriorGameTests {
             helper.assertTrue(data.isRecipeUnlocked("cask") && data.getRecipeCraftCount("cask") == 1,
                     "An existing cellar restores its missing recipe without changing crafting history");
         } else {
-            helper.assertTrue(result.isEmpty() && inventory.getItem(12).getCount() == 20 && inventory.getItem(13).getCount() == 1
+            helper.assertTrue(result.isEmpty() && inventory.getItem(0).getCount() == 20 && inventory.getItem(1).getCount() == 1
                     && data.getRecipeCraftCount("cask") == 0, "Before cellar delivery crafting must leave both materials intact");
-            inventory.setItem(12, ItemStack.EMPTY);
-            inventory.setItem(13, ItemStack.EMPTY);
+            inventory.setItem(0, ItemStack.EMPTY);
+            inventory.setItem(1, ItemStack.EMPTY);
         }
     }
 
@@ -434,12 +576,12 @@ public class FarmhouseExteriorGameTests {
                                           UUID owner, boolean working) {
         var player = new net.minecraftforge.common.util.FakePlayer(level, new GameProfile(owner, "Builder"));
         var packets = captureCarpenterPackets(player);
-        var robin = new com.stardew.craft.entity.npc.StardewNpcEntity(com.stardew.craft.entity.ModEntities.STARDEW_NPC.get(), level);
-        robin.setNpcId("robin");
+        var robin = NpcSpawnManager.getTrackedNpc(level, "robin");
+        helper.assertTrue(robin != null, "Robin is present for the counter appointment");
+        var previousPosition = robin.position();
         var counter = robinCounterCell();
         player.setPos(counter.getX() + .5, counter.getY(), counter.getZ() + 3.5);
         robin.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(counter));
-        helper.assertTrue(level.addFreshEntity(robin), "Place Robin at the loaded counter");
         try {
             com.stardew.craft.shop.RobinService.handleCarpenterInteraction(player, robin);
             if (working) {
@@ -452,7 +594,7 @@ public class FarmhouseExteriorGameTests {
                         "Full carpenter services resume on delivery");
             }
         } finally {
-            robin.discard();
+            robin.setPos(previousPosition);
         }
     }
 
@@ -518,10 +660,7 @@ public class FarmhouseExteriorGameTests {
             helper.assertTrue(!level.destroyBlock(ridge, false), "Original ridge must resist demolition");
             helper.assertTrue(!BuildingProtection.protects(level, door.offset(3, 0, 1)), "Porch furniture must stay movable");
             var obstruction = door.offset(-8, 7, -4);
-            level.setBlockAndUpdate(obstruction, Blocks.CHEST.defaultBlockState());
-            helper.assertTrue(homes.purchase(player, FarmhouseUpgrades.Offer.KITCHEN)
-                    == FarmhouseUpgrades.PurchaseResult.SITE_CHANGED, "Refuse upgrade across player's chest");
-            level.removeBlock(obstruction, false);
+            BuildingProtection.internal(() -> level.setBlockAndUpdate(obstruction, Blocks.CHEST.defaultBlockState()));
             var southStorage = inside.offset(24,-2,15);
             for (int tier = 1; tier <= 3; tier++) {
                 var result = homes.purchase(player, FarmhouseUpgrades.Offer.values()[tier-1]);
@@ -532,7 +671,10 @@ public class FarmhouseExteriorGameTests {
                 clock.setCurrentDay(day + 3 * tier);
                 FarmhouseUpgrades.finishDueOrders(level);
                 helper.assertTrue(homes.tier(farm.getInstanceId()) == tier, "Finish paid order " + tier);
-                if (tier == 1) checkRobinCounter(helper, level, id, false);
+                if (tier == 1) {
+                    helper.assertTrue(level.getBlockState(obstruction).is(Blocks.CHEST), "Retain storage at the roof extension");
+                    checkRobinCounter(helper, level, id, false);
+                }
                 helper.assertTrue(homes.layout(farm.getInstanceId()) == tier, "Interior must advance with exterior");
                 helper.assertTrue(level.getBlockEntity(keepsake) == chest && chest.getItem(0).getCount() == 7,
                         "Keep the same occupied chest across construction");

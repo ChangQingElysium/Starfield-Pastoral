@@ -1,0 +1,140 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/joja_crates/stacked_joja_crates/painted",
+    "particle": "stardewcraft:block/joja_crates/stacked_joja_crates/painted_particle"
+  },
+  "elements": [
+    {
+      "name": "upper",
+      "from": [
+        0.5,
+        -6,
+        0.5
+      ],
+      "to": [
+        15.5,
+        2,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            2.0,
+            10.375,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            10.5,
+            2.0,
+            12.375,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            12.5,
+            2.0,
+            14.375,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            4.125,
+            1.875,
+            5.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "upper lid",
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            4.125,
+            4.0,
+            4.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.125,
+            4.125,
+            6.125,
+            4.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.25,
+            4.125,
+            8.25,
+            4.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            8.375,
+            4.125,
+            10.375,
+            4.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            10.5,
+            4.125,
+            12.5,
+            6.125
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.625,
+            4.125,
+            14.625,
+            6.125
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

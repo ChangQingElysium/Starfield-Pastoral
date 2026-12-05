@@ -1,0 +1,75 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_tank_glass",
+    "particle": "stardewcraft:block/building/hutch_tank_glass_particle"
+  },
+  "elements": [
+    {
+      "name": "front",
+      "from": [
+        0,
+        0,
+        8
+      ],
+      "to": [
+        8,
+        16,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            0.0,
+            0.5,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            1.625,
+            0.0,
+            2.625,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "right",
+      "from": [
+        8,
+        0,
+        0
+      ],
+      "to": [
+        12,
+        16,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#0",
+          "uv": [
+            10.75,
+            0.0,
+            11.75,
+            2.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            12.875,
+            0.0,
+            13.375,
+            2.0
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_reused",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_interior_particle"
+  },
+  "render_type": "minecraft:solid",
+  "elements": [
+    {
+      "from": [
+        8,
+        -1,
+        -12
+      ],
+      "to": [
+        10,
+        10,
+        20
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.0625,
+            6.25,
+            2.0625,
+            6.59375
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.03125,
+            6.25,
+            1.03125,
+            6.59375
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        12,
+        10
+      ],
+      "to": [
+        8,
+        13,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.84375,
+            9.125,
+            5.875,
+            9.15625
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            6.125,
+            9.125,
+            6.25,
+            9.15625
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            5.90625,
+            9.125,
+            5.9375,
+            9.15625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.96875,
+            9.125,
+            6.09375,
+            9.15625
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            6.28125,
+            9.125,
+            6.3125,
+            9.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            6.34375,
+            9.125,
+            6.375,
+            9.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "axis": "x",
+        "angle": -22.5,
+        "origin": [
+          7.5,
+          12,
+          10
+        ],
+        "rescale": false
+      }
+    },
+    {
+      "from": [
+        10,
+        7,
+        -11
+      ],
+      "to": [
+        15,
+        10,
+        21
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.28125,
+            9.125,
+            7.4375,
+            9.21875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            9.125,
+            9.5,
+            9.21875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            7.46875,
+            9.125,
+            8.46875,
+            9.21875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            9.53125,
+            9.125,
+            9.6875,
+            10.125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            9.71875,
+            9.125,
+            9.875,
+            10.125
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

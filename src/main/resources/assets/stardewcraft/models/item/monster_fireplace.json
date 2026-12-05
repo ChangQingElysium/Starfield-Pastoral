@@ -1,0 +1,16 @@
+{
+  "parent": "stardewcraft:block/decor/monster_fireplace/held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/monster_fireplace/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/monster_fireplace",
+        "particle": "stardewcraft:block/decor/monster_fireplace/particle"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/void_swirls_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/void_swirls_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wizard_tables/wizard_table/particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/void_swirls_hardware",
+        "layer1": "stardewcraft:item/furniture/void_swirls_haft"
+      }
+    }
+  }
+}

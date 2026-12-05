@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "facing=south,part=single": {
+      "model": "stardewcraft:block/violet_course",
+      "y": 0
+    },
+    "facing=south,part=left": {
+      "model": "stardewcraft:block/violet_course_left",
+      "y": 0
+    },
+    "facing=south,part=right": {
+      "model": "stardewcraft:block/violet_course_right",
+      "y": 0
+    },
+    "facing=west,part=single": {
+      "model": "stardewcraft:block/violet_course",
+      "y": 90
+    },
+    "facing=west,part=left": {
+      "model": "stardewcraft:block/violet_course_left",
+      "y": 90
+    },
+    "facing=west,part=right": {
+      "model": "stardewcraft:block/violet_course_right",
+      "y": 90
+    },
+    "facing=north,part=single": {
+      "model": "stardewcraft:block/violet_course",
+      "y": 180
+    },
+    "facing=north,part=left": {
+      "model": "stardewcraft:block/violet_course_left",
+      "y": 180
+    },
+    "facing=north,part=right": {
+      "model": "stardewcraft:block/violet_course_right",
+      "y": 180
+    },
+    "facing=east,part=single": {
+      "model": "stardewcraft:block/violet_course",
+      "y": 270
+    },
+    "facing=east,part=left": {
+      "model": "stardewcraft:block/violet_course_left",
+      "y": 270
+    },
+    "facing=east,part=right": {
+      "model": "stardewcraft:block/violet_course_right",
+      "y": 270
+    }
+  }
+}

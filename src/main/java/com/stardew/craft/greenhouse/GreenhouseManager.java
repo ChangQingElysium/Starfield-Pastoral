@@ -242,11 +242,22 @@ public class GreenhouseManager extends SavedData {
             return true;
         }
 
+        if (x < INTERIOR_ORIGIN.getX() || x >= INTERIOR_ORIGIN.getX() + INTERIOR_SIZE
+                || y < INTERIOR_ORIGIN.getY() || y >= INTERIOR_ORIGIN.getY() + INTERIOR_SIZE
+                || z < INTERIOR_ORIGIN.getZ()) return false;
         // 检查 per-player 温室（通过 PlayerInteriorAllocator）
         if (level instanceof ServerLevel sl) {
             return com.stardew.craft.interior.PlayerInteriorAllocator.get(sl).isInsideAnyGreenhouse(pos);
         }
         return false;
+    }
+
+    /** Interior slots stay dry even through transparent or open scenery. The outdoor apron still receives rain. */
+    public static boolean sheltersFromRain(Level level, BlockPos pos) {
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY) return false;
+        if (isInGreenhouseInterior(level, pos)) return true;
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                pos.getX(), pos.getZ()) > pos.getY() + 1 && isInGreenhouseExterior(level, pos);
     }
 
     /**

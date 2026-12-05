@@ -20,7 +20,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** Furniture clicks toggle; scene torches expose setLit for their completion events. */
-public final class IslandFlameBlock extends MapDecorStaticBlock {
+public class IslandFlameBlock extends MapDecorStaticBlock {
     public static final BooleanProperty LIT = BooleanProperty.create("lit");
     private final boolean playerToggle;
     private final Vec3 flame;

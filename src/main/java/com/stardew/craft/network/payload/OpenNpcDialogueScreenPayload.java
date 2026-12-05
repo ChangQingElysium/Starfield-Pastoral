@@ -34,6 +34,11 @@ public record OpenNpcDialogueScreenPayload(
         List<String> answeredDialogueIds
 ) implements CustomPacketPayload {
     public static final String DIRECT_DIALOGUE_PREFIX = "__direct_dialogue::";
+    private static final String CINEMA_GUEST_PREFIX = "__cinema_guest::";
+
+    public static String cinemaGuestLine(String key, String title) {
+        return CINEMA_GUEST_PREFIX + key + "::" + title;
+    }
     private static final java.util.regex.Pattern FIRST_PAGE_EMOTION =
             java.util.regex.Pattern.compile("^[^#]*?\\$(?:[hsula](?![A-Za-z])|[0-9]+)");
     /** Event 191393: community center opening (Game1.isLocationAccessible CommunityCenter/JojaMart). */
@@ -122,6 +127,16 @@ public record OpenNpcDialogueScreenPayload(
         }
 
         String trueKey = rawKey.substring(i);
+        if (trueKey.startsWith(CINEMA_GUEST_PREFIX)) {
+            String[] refs = trueKey.substring(CINEMA_GUEST_PREFIX.length()).split("::", 2);
+            String text = refs.length == 2 ? com.stardew.craft.client.CinemaNarration.guestText(
+                    mc.options.languageCode, refs[0], refs[1]) : null;
+            if (text == null) {
+                mc.player.displayClientMessage(Component.translatable("stardewcraft.cinema.dialogue.missing"), false);
+                return;
+            }
+            trueKey = directText(text);
+        }
         var household = com.stardew.craft.npc.data.HouseholdDialogueLine.parse(trueKey);
         String displayText = household == null ? resolveClientTextSource(trueKey) : household.speakerText(rawTranslation(household.key()));
         String giftKey = "stardewcraft.npc." + payload.npcId() + ".acceptgift_(o)";

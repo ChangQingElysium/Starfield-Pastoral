@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/burnt_offering",
+  "textures": {
+    "haft": "stardewcraft:block/decor/burnt_offering_paint"
+  }
+}

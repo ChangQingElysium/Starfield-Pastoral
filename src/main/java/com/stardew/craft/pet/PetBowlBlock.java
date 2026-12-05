@@ -1,5 +1,7 @@
 package com.stardew.craft.pet;
 
+import com.stardew.craft.building.runtime.BuildingBounds;
+import com.stardew.craft.building.runtime.BuildingPlacementService;
 import com.stardew.craft.gingerisland.IslandClimate;
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.core.ModDimensions;
@@ -49,9 +51,25 @@ public final class PetBowlBlock extends Block implements PortBlockInteraction {
             var owner = FarmInstanceRegistry.get(level.getServer()).getOwnerAt(pos);
             var farm = owner == null ? null : FarmInstanceRegistry.get(level.getServer()).getFarm(owner);
             if (farm == null) return null;
+            var claim = new BuildingBounds(pos, pos.offset(2, 1, 2));
+            if (context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+                var issue = BuildingPlacementService.sitePermission(farm, player.getUUID(), claim, null);
+                if (issue != null) {
+                    BuildingPlacementService.message(player, issue);
+                    return null;
+                }
+            }
+            var products = BuildingPlacementService.productConflict(level, claim, null);
+            if (products != null) {
+                if (context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+                    BuildingPlacementService.flashProblems(player, products.positions());
+                    BuildingPlacementService.message(player, products.issue());
+                }
+                return null;
+            }
             for (int x = 0; x < 2; x++) for (int z = 0; z < 2; z++) {
                 var cell = pos.offset(x, 0, z);
-                if (!farm.contains(cell) || !level.getBlockState(cell).canBeReplaced()
+                if (!farm.containsColumn(cell) || !level.getBlockState(cell).canBeReplaced()
                         || !com.stardew.craft.floor.SurfaceFloorItem.supports(level, cell.below(), level.getBlockState(cell.below()))
                         || com.stardew.craft.building.runtime.BuildingWorldData.get(level.getServer()).occupying(level.dimension().location(), cell) != null) return null;
             }

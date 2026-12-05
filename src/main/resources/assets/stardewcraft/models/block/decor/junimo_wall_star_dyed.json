@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_wall_star",
+  "textures": {
+    "haft": "stardewcraft:block/decor/junimo_wall_star_paint"
+  }
+}

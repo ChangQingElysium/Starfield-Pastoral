@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/little_photos_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/little_photos_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/little_photos_hardware",
+        "layer1": "stardewcraft:item/furniture/little_photos_haft"
+      }
+    }
+  }
+}

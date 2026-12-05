@@ -23,34 +23,24 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-/**
- * 乌鸦实体 — 还原 Stardew Valley 1.6 BellsAndWhistles/Crow.cs。
- *
- * 4 状态：
- *   PECKING(0)：1~4 次啄食循环，每次播音；结束 50% 继续 / 50% → STOPPED
- *   FLYING_AWAY(1)：玩家 ≤ 4 格触发，背离玩家斜向飞走 + 拍翅膀音
- *   SLEEPING(2)：静止 idle，0.3%/tick → STOPPED
- *   STOPPED(3)：0.8%/tick 五选一：sleep / peck / hop / 翻身 hop / 飞走
- *
- * 速度换算（SDV 60fps → MC 20tps，64px = 1 tile = 1 block）：
- *   水平飞走 6px/frame -> 0.28 b/tick
- *   垂直上升 2px/frame -> 0.094 b/tick
- *
- * 由 CrowAttackScheduler 在每天清晨生成；30s 寿命到了主动飞走。
- * 不可伤害、无 AI Goal、无碰撞推动、无 vanilla travel()（手动管理速度）。
- */
+/** A morning visitor. Crop loss is settled once by the farm, never by its animation. */
 @SuppressWarnings("null")
 public class CrowEntity extends Mob implements AnimatedModel {
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(CrowEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> DATA_GROUNDED =
-            SynchedEntityData.defineId(CrowEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DETAIL =
+            SynchedEntityData.defineId(CrowEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> START =
+            SynchedEntityData.defineId(CrowEntity.class, EntityDataSerializers.LONG);
 
     public static final int STATE_PECKING      = 0;
     public static final int STATE_FLYING_AWAY  = 1;
     public static final int STATE_SLEEPING     = 2;
     public static final int STATE_STOPPED      = 3;
+
+    static final int STATE_WAKING = 4;
+    static final int STATE_HOPPING = 5;
 
     private static final double FLEE_RANGE     = 4.0;
     private static final double FLEE_RANGE_SQR = FLEE_RANGE * FLEE_RANGE;
@@ -66,12 +56,9 @@ public class CrowEntity extends Mob implements AnimatedModel {
 
     private int    lifetimeTicks    = DEFAULT_LIFETIME_TICKS;
     private int    stateTimer       = 0;
-    private int    peckTimer        = 0;
-    private int    peckCount        = 0;
-    private int    targetPecks      = 0;
     private double fleeDirX         = 0.0;
     private double fleeDirZ         = 0.0;
-    private boolean playedFlapThisFlee = false;
+
 
     public CrowEntity(EntityType<? extends CrowEntity> type, Level level) {
         super(type, level);
@@ -90,17 +77,21 @@ public class CrowEntity extends Mob implements AnimatedModel {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_STATE, STATE_PECKING);
-        this.entityData.define(DATA_GROUNDED, true);
+        this.entityData.define(DETAIL, 1);
+        this.entityData.define(START, 0L);
     }
 
-    public int  getCrowState()       { return entityData.get(DATA_STATE); }
-    public boolean isGroundedSync()  { return entityData.get(DATA_GROUNDED); }
+    public int getCrowState() { return entityData.get(DATA_STATE); }
 
-    public void setCrowState(int s) {
-        if (entityData.get(DATA_STATE) != s) {
-            entityData.set(DATA_STATE, s);
-            stateTimer = 0;
-        }
+    public void setCrowState(int state) {
+        begin(state, state == STATE_PECKING ? 1 + random.nextInt(4) : 0, 0);
+    }
+
+    private void begin(int state, int detail, int elapsedTicks) {
+        stateTimer = elapsedTicks;
+        entityData.set(DATA_STATE, state);
+        entityData.set(DETAIL, detail);
+        entityData.set(START, level().getGameTime() - stateTimer);
     }
 
     public void setLifetimeTicks(int t) { this.lifetimeTicks = t; }
@@ -127,7 +118,8 @@ public class CrowEntity extends Mob implements AnimatedModel {
                 triggerFlee(null);
             }
         }
-        entityData.set(DATA_GROUNDED, onGround());
+        // Rebase after chunk suspension. During normal ticking this value stays constant.
+        entityData.set(START, level().getGameTime() - stateTimer);
 
         int state = getCrowState();
         if (state != STATE_FLYING_AWAY) {
@@ -142,6 +134,12 @@ public class CrowEntity extends Mob implements AnimatedModel {
             case STATE_FLYING_AWAY -> tickFlee();
             case STATE_PECKING     -> tickPecking();
             case STATE_SLEEPING    -> tickSleeping();
+            case STATE_WAKING, STATE_HOPPING -> {
+                applyGroundedDecay();
+                if (state == STATE_WAKING ? stateTimer >= 5 : onGround() && stateTimer >= 11) {
+                    setCrowState(STATE_STOPPED);
+                }
+            }
             case STATE_STOPPED     -> tickStopped();
             default -> tickStopped();
         }
@@ -171,14 +169,14 @@ public class CrowEntity extends Mob implements AnimatedModel {
         setYHeadRot(yaw);
         yBodyRot = yaw;
 
-        if (random.nextFloat() < 0.85F) {
+        if (player != null && random.nextFloat() < 0.85F) {
             // SDV cue: "crow" — singular caw on flee
             level().playSound(null, getX(), getY(), getZ(),
                     ModSounds.CROW_CAW.get(),
                     SoundSource.NEUTRAL, 1.0F, 1.0F);
         }
-        playedFlapThisFlee = false;
-        setCrowState(STATE_FLYING_AWAY);
+        boolean low = getCrowState() == STATE_PECKING && CrowMotion.low(stateTimer * 50, entityData.get(DETAIL));
+        begin(STATE_FLYING_AWAY, (low ? CrowMotion.LOW : 0) | (player == null ? CrowMotion.SLOW : 0), 0);
     }
 
     private void tickFlee() {
@@ -187,19 +185,9 @@ public class CrowEntity extends Mob implements AnimatedModel {
         // 飞走时直接 setPos 穿过低矮障碍（避免被农田旁的栅栏卡住）
         setPos(getX() + dv.x, getY() + dv.y, getZ() + dv.z);
 
-        // 起飞瞬间一次振翅（≈ SDV 第 5 帧）
-        if (!playedFlapThisFlee && stateTimer == 3) {
-            // SDV cue: "batFlap" — initial wing burst at takeoff
-            level().playSound(null, getX(), getY(), getZ(),
-                    ModSounds.CROW_FLAP.get(),
-                    SoundSource.NEUTRAL, 0.7F, 1.0F);
-            playedFlapThisFlee = true;
-        }
-        // 持续轻微振翅（每 0.7s）
-        if (stateTimer > 3 && stateTimer % 14 == 0) {
-            level().playSound(null, getX(), getY(), getZ(),
-                    ModSounds.CROW_FLAP.get(),
-                    SoundSource.NEUTRAL, 0.45F, 1.0F);
+        if (CrowMotion.flap(stateTimer * 50, entityData.get(DETAIL))) {
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.CROW_FLAP.get(),
+                    SoundSource.NEUTRAL, 0.55F, 1.0F);
         }
 
         if (getY() > level().getMaxBuildHeight() - 8 || stateTimer > MAX_FLEE_TICKS) {
@@ -210,36 +198,21 @@ public class CrowEntity extends Mob implements AnimatedModel {
     private void tickPecking() {
         applyGroundedDecay();
 
-        if (targetPecks == 0) {
-            targetPecks = 1 + random.nextInt(4);
-            peckCount   = 0;
-            peckTimer   = 30; // 第一啄前的 idle 1.5s
+        int count = entityData.get(DETAIL);
+        if (CrowMotion.contact(stateTimer * 50, count)) {
+            level().playSound(null, getX(), getY(), getZ(), ModSounds.SHINY4.get(),
+                    SoundSource.NEUTRAL, 0.6F, 1.0F);
         }
-
-        if (peckTimer > 0) {
-            peckTimer--;
-            return;
-        }
-        peckCount++;
-        // SDV cue: "shiny4" — peck/pickup chime
-        level().playSound(null, getX(), getY(), getZ(),
-                ModSounds.SHINY4.get(),
-                SoundSource.NEUTRAL, 0.6F, 1.0F);
-
-        if (peckCount >= targetPecks) {
-            targetPecks = 0;
-            peckCount   = 0;
-            // 原版 donePecking: random(0,3) → 50% pecking / 50% stopped
+        if (stateTimer * 50 >= CrowMotion.endPeck(count)) {
             setCrowState(random.nextBoolean() ? STATE_PECKING : STATE_STOPPED);
-        } else {
-            peckTimer = 18 + random.nextInt(20); // 0.9~1.9s 间隔
         }
     }
 
     private void tickSleeping() {
         applyGroundedDecay();
-        if (random.nextFloat() < 0.003F) {
-            setCrowState(STATE_STOPPED);
+        // Three source frames per server tick.
+        if (stateTimer >= 7 && random.nextDouble() < 1 - Math.pow(1 - 0.003, 3)) {
+            setCrowState(STATE_WAKING);
         }
     }
 
@@ -247,7 +220,7 @@ public class CrowEntity extends Mob implements AnimatedModel {
         applyGroundedDecay();
         if (!onGround()) return;
 
-        if (random.nextFloat() < 0.008F) {
+        if (random.nextDouble() < 1 - Math.pow(1 - 0.008, 3)) {
             switch (random.nextInt(5)) {
                 case 0 -> setCrowState(STATE_SLEEPING);
                 case 1 -> setCrowState(STATE_PECKING);
@@ -271,6 +244,7 @@ public class CrowEntity extends Mob implements AnimatedModel {
     }
 
     private void hop() {
+        setCrowState(STATE_HOPPING);
         Vec3 v = getDeltaMovement();
         setDeltaMovement(v.x, HOP_VY, v.z);
     }
@@ -286,10 +260,10 @@ public class CrowEntity extends Mob implements AnimatedModel {
 
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return ModelAnimation.loop(getCrowState() == STATE_FLYING_AWAY || !isGroundedSync() ? "fly" : getCrowState() == STATE_PECKING ? "eat" : "idle");
+        double ticks = Math.max(0, level().getGameTime() - entityData.get(START) + partialTick);
+        return CrowMotion.sample(getCrowState(), entityData.get(DETAIL), ticks * 50);
     }
-
-    @Override public int modelTransitionTicks() { return 4; }
+    @Override public int modelTransitionTicks() { return 1; }
 
     @Override
     public AABB getBoundingBoxForCulling() {
@@ -304,9 +278,7 @@ public class CrowEntity extends Mob implements AnimatedModel {
         tag.putInt("CrowState", getCrowState());
         tag.putInt("LifetimeTicks", lifetimeTicks);
         tag.putInt("StateTimer", stateTimer);
-        tag.putInt("PeckTimer", peckTimer);
-        tag.putInt("PeckCount", peckCount);
-        tag.putInt("TargetPecks", targetPecks);
+        tag.putInt("CrowDetail", entityData.get(DETAIL));
         tag.putDouble("FleeDirX", fleeDirX);
         tag.putDouble("FleeDirZ", fleeDirZ);
     }
@@ -314,12 +286,18 @@ public class CrowEntity extends Mob implements AnimatedModel {
     @Override
     public void readAdditionalSaveData(@Nonnull CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.contains("CrowState"))     setCrowState(tag.getInt("CrowState"));
         if (tag.contains("LifetimeTicks")) lifetimeTicks = tag.getInt("LifetimeTicks");
-        if (tag.contains("StateTimer"))    stateTimer    = tag.getInt("StateTimer");
-        if (tag.contains("PeckTimer"))     peckTimer     = tag.getInt("PeckTimer");
-        if (tag.contains("PeckCount"))     peckCount     = tag.getInt("PeckCount");
-        if (tag.contains("TargetPecks"))   targetPecks   = tag.getInt("TargetPecks");
+        int state = tag.getInt("CrowState");
+        int detail = tag.getInt("CrowDetail");
+        int elapsed = Math.max(0, tag.getInt("StateTimer"));
+        if (state == STATE_PECKING) {
+            if (!tag.contains("CrowDetail")) {
+                detail = tag.getInt("TargetPecks") - tag.getInt("PeckCount");
+                elapsed = 0;
+            }
+            detail = com.stardew.craft.port.PortJava.clamp(detail, 1, 4);
+        }
+        begin(state, detail, elapsed);
         if (tag.contains("FleeDirX"))      fleeDirX      = tag.getDouble("FleeDirX");
         if (tag.contains("FleeDirZ"))      fleeDirZ      = tag.getDouble("FleeDirZ");
     }
@@ -329,7 +307,9 @@ public class CrowEntity extends Mob implements AnimatedModel {
         CrowEntity crow = new CrowEntity(com.stardew.craft.entity.ModEntities.CROW.get(), level);
         crow.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5,
                 level.random.nextFloat() * 360.0F, 0);
-        crow.setCrowState(STATE_PECKING);
+        crow.setYHeadRot(crow.getYRot());
+        crow.yBodyRot = crow.getYRot();
+        crow.setCrowState(level.random.nextBoolean() ? STATE_PECKING : STATE_STOPPED);
         crow.setLifetimeTicks(DEFAULT_LIFETIME_TICKS);
         level.addFreshEntity(crow);
         return crow;

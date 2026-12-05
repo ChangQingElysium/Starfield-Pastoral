@@ -336,8 +336,8 @@ public final class StardewCropRuntimeRegistry {
 
         BlockState rootState = level.getBlockState(crop.root());
         if (rootState.getBlock() instanceof StardewCropBlock) {
-            level.setBlock(crop.root(),
-                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            if (!level.setBlock(crop.root(),
+                    net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3)) return false;
             CropGrowthManager.get(level).removeCrop(level, crop.root());
             return true;
         }

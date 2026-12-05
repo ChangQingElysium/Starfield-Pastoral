@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=south,part=main,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_lower",
+      "y": 0
+    },
+    "facing=west,part=main,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_lower",
+      "y": 90
+    },
+    "facing=north,part=main,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_lower",
+      "y": 180
+    },
+    "facing=east,part=main,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_lower",
+      "y": 270
+    },
+    "facing=south,part=extension,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_upper",
+      "y": 0
+    },
+    "facing=west,part=extension,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_upper",
+      "y": 90
+    },
+    "facing=north,part=extension,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_upper",
+      "y": 180
+    },
+    "facing=east,part=extension,lit=false": {
+      "model": "stardewcraft:block/wicked_statue_upper",
+      "y": 270
+    },
+    "facing=south,part=main,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_lower",
+      "y": 0
+    },
+    "facing=west,part=main,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_lower",
+      "y": 90
+    },
+    "facing=north,part=main,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_lower",
+      "y": 180
+    },
+    "facing=east,part=main,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_lower",
+      "y": 270
+    },
+    "facing=south,part=extension,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_upper",
+      "y": 0
+    },
+    "facing=west,part=extension,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_upper",
+      "y": 90
+    },
+    "facing=north,part=extension,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_upper",
+      "y": 180
+    },
+    "facing=east,part=extension,lit=true": {
+      "model": "stardewcraft:block/wicked_statue_lit_upper",
+      "y": 270
+    }
+  }
+}

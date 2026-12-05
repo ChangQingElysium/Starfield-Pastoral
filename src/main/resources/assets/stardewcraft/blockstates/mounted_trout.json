@@ -1,12 +1,132 @@
 {
-  "variants": {
-    "facing=north,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout"},
-    "facing=north,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
-    "facing=east,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 90},
-    "facing=east,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
-    "facing=south,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 180},
-    "facing=south,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"},
-    "facing=west,part=main": {"model": "stardewcraft:decor/wall_decor/common/mounted_trout", "y": 270},
-    "facing=west,part=extension": {"model": "stardewcraft:block/decor/extensions/mounted_trout_empty"}
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_extension",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/mounted_trout_dyed",
+        "y": 270
+      }
+    }
+  ]
 }

@@ -229,23 +229,17 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
      * Sleeping jumps to the next multiple, matching Utility.CalculateMinutesUntilMorning.
      */
     public static long getCurrentAbsMinute() {
-        StardewTimeManager tm = StardewTimeManager.get();
-        int currentTime = tm.getCurrentTime();
-        int effectiveMinuteOfDay;
-        if (currentTime >= StardewTimeManager.MORNING_START) {
-            effectiveMinuteOfDay = currentTime - StardewTimeManager.MORNING_START;
-        } else {
-            effectiveMinuteOfDay = 0;
-        }
-        return (getCurrentDayIndex() - 1) * EFFECTIVE_MINUTES_PER_DAY + (long) effectiveMinuteOfDay;
+        return absoluteMinute(StardewTimeManager.get());
+    }
+
+    public static long absoluteMinute(StardewTimeManager clock) {
+        long day = clock.getAbsoluteDay() - 1L;
+        return day * EFFECTIVE_MINUTES_PER_DAY
+                + Math.max(0, clock.getCurrentTime() - StardewTimeManager.MORNING_START);
     }
 
     protected static long getCurrentDayIndex() {
-        StardewTimeManager tm = StardewTimeManager.get();
-        int year = tm.getCurrentYear();
-        int season = tm.getCurrentSeason();
-        int day = tm.getCurrentDay();
-        return (long) (year - 1) * 112L + (long) season * 28L + (long) day;
+        return StardewTimeManager.get().getAbsoluteDay();
     }
 
     /** Utility.CalculateMinutesUntilMorning(timeOfDay, days) on the machine clock. */

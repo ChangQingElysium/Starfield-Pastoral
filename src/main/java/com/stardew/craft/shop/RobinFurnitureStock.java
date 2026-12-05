@@ -20,7 +20,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 public final class RobinFurnitureStock extends SimpleJsonResourceReloadListener {
     private static final Gson GSON = new Gson();
     private static final ResourceLocation ROBIN = new ResourceLocation("stardewcraft","robin");
-    private record Source(int source,int price,String item,String sourceItem,Integer sourceStyle,Integer fixedWeekday,Integer sourceColor,Integer purchaseStack,Integer sourceModel,Integer salePrice,Integer sourceStack) {}
+    private record Source(int source,int price,String item,String sourceItem,Integer sourceStyle,Integer fixedWeekday,Integer sourceColor,Integer purchaseStack,Integer sourceModel,Integer salePrice,Integer sourceStack,Integer sourceFinish) {}
     private record Slot(int min,int max,Integer weekday,Double chance) {}
     private record Rotation(List<Slot> slots,List<Source> pool) {}
     private static Rotation rotation = new Rotation(List.of(),List.of());
@@ -44,6 +44,9 @@ public final class RobinFurnitureStock extends SimpleJsonResourceReloadListener 
             var stack = row.sourceStyle == null ? new net.minecraft.world.item.ItemStack(item.get())
                     : com.stardew.craft.block.decor.FurnitureStyle.stack(item.get(), row.sourceStyle);
             if (row.sourceColor != null) com.stardew.craft.item.UpholsteredSeatItem.sofaWithColor(stack, row.sourceColor);
+            if (row.sourceFinish != null) PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.BLOCK_STATE,
+                    com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties.EMPTY.with(
+                            com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY, row.sourceFinish));
             if (row.sourceModel != null) PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                     new com.stardew.craft.port.net.minecraft.world.item.component.CustomModelData(row.sourceModel));
             if (row.sourceStack != null) stack.setCount(row.sourceStack);

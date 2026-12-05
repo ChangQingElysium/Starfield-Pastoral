@@ -1,5 +1,7 @@
 package com.stardew.craft.mixin;
 
+import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
+
 import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.service.MixinService;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 
 public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
+    private static final TownDoorRendererCompatibility DOOR_HOOKS = new TownDoorRendererCompatibility();
     private static final String PURPLE_SHORTS_BOBBER_MIXIN =
             "com.stardew.craft.mixin.FishingHookRendererPurpleShortsBobberMixin";
 
@@ -30,7 +33,7 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
             return list != null && list.getModFileById("embeddium") == null;
         }
         // PORT(1.20.1): audited against Embeddium 0.3.31 / Oculus 1.8.0 release bytecode.
-        // Unknown versions retain the ordinary rendering path without applying internal hooks.
+        // Optional lighting hooks are pinned; doorway hooks check their renderer ABI below.
         if (isRendererModMixin(mixinClassName) && !targetClassPresent(targetClassName)) {
             return false;
         }
@@ -66,12 +69,10 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
                 || mixinClassName.equals("com.stardew.craft.mixin.SodiumEntityNormalsMixin")) {
             return hasAuditedEmbeddium();
         }
-        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")) {
-            return hasAuditedTownDoorRenderer("embeddium");
-        }
-        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")
+        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")
+                || mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")
                 || mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorOculus")) {
-            return hasAuditedTownDoorRenderer("oculus");
+            return supportsDoorHooks(mixinClassName);
         }
         // These hooks target renderer internals, not a stable public RGB-light API.
         // Unknown versions retain normal block light instead of risking a startup failure.
@@ -92,21 +93,12 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
         return hasExactModVersion("oculus", "1.8.0");
     }
 
-    /** Portal hooks have a separate audit from light/bounds hooks, whose fork internals differ. */
-    public static boolean hasAuditedTownDoorRenderer(String id) {
-        LoadingModList list = LoadingModList.get();
-        var file = list == null ? null : list.getModFileById(id);
-        return file != null && file.getMods().stream().anyMatch(mod -> mod.getModId().equals(id)
-                && isAuditedTownDoorVersion(id, mod.getVersion().toString()));
-    }
-
-    public static boolean isAuditedTownDoorVersion(String id, String version) {
-        return switch (id) {
-            case "embeddium" -> "0.3.31+mc1.20.1".equals(version)
-                    || "0.3.32-beta.118-dirty+mc1.20.1".equals(version);
-            case "oculus" -> "1.8.0".equals(version) || "1.8.9".equals(version);
-            default -> false;
-        };
+    /** Match doorway hooks against the loaded fork before Mixin transforms it. */
+    public static boolean supportsDoorHooks(String mixin) {
+        boolean iris = !mixin.contains("TownDoorSodium");
+        var list = LoadingModList.get();
+        var file = list == null ? null : list.getModFileById(iris ? "oculus" : "embeddium");
+        return file != null && DOOR_HOOKS.applies(iris ? "iris" : "sodium", mixin, path -> file.getFile().findResource(path));
     }
 
     private static boolean hasExactModVersion(String id, String version) {

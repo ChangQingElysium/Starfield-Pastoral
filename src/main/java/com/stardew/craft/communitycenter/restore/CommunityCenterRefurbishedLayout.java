@@ -158,7 +158,8 @@ public final class CommunityCenterRefurbishedLayout {
         if (block instanceof CommunityBoilerBlock) base = base.setValue(CommunityBoilerBlock.LEGACY, false).setValue(CommunityBoilerBlock.PHASE, CommunityBoilerBlock.Phase.RUNNING);
         if (block instanceof VaultSafeBlock) base = base.setValue(VaultSafeBlock.LEGACY, false).setValue(VaultSafeBlock.PHASE, VaultSafeBlock.Phase.CLOSED);
         boolean ok;
-        if (block.getClass() == MapDecorStaticBlock.class || block instanceof CommunityBoilerBlock || block instanceof VaultSafeBlock
+        if (block.getClass() == MapDecorStaticBlock.class || block == ModBlocks.CC_SHIP_ANCHOR.get()
+                || block instanceof CommunityBoilerBlock || block instanceof VaultSafeBlock
                 || block instanceof CommunityFishTankBlock) {
             var decor = (MapDecorStaticBlock) block;
             BlockPos main = pos.above(decor.placementAnchorYOffset());

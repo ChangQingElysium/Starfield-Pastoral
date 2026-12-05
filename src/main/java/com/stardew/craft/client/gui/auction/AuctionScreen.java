@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui.auction;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
 import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
@@ -107,6 +111,7 @@ abstract class AuctionScreen extends Screen implements com.stardew.craft.port.Po
                 active = !stack.isEmpty();
                 setMessage(stack.isEmpty() ? tr("create.item_empty") : stack.getHoverName());
                 CommonGuiTextures.drawItemSlot18(g, getX() + 1, getY() + 1, 1f);
+                if (BackpackSlotArt.draw(g, slot, getX() + 2, getY() + 2, 16)) return;
                 if (isHoveredOrFocused()) AuctionUi.highlight(g, getX(), getY(), 20, 20);
                 g.renderItem(stack, getX() + 2, getY() + 2);
                 g.renderItemDecorations(minecraft.font, stack, getX() + 2, getY() + 2);
@@ -164,7 +169,7 @@ abstract class AuctionScreen extends Screen implements com.stardew.craft.port.Po
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
     protected ItemStack inventory(int slot) {
-        return minecraft.player != null && slot >= 0 && slot < 36
+        return minecraft.player != null && slot >= 0 && slot < FarmBackpack.capacity(minecraft.player)
                 ? minecraft.player.getInventory().getItem(slot) : ItemStack.EMPTY;
     }
     protected int amount(String value) {

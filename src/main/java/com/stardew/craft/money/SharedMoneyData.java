@@ -1,5 +1,7 @@
 package com.stardew.craft.money;
 
+import com.stardew.craft.animal.runtime.LivestockRecord;
+import com.stardew.craft.util.SavedDataCheckpoint;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -25,6 +27,51 @@ import java.util.UUID;
 public class SharedMoneyData extends SavedData {
     private static final String DATA_NAME = "stardewcraft_shared_money";
 
+    // Stored in the same file as the debit. Decode species only after animal data is ready.
+    private CompoundTag pendingAnimal;
+    private AnimalSale pendingSale;
+
+    public record AnimalSale(UUID animal, UUID seller, int price) {
+        public AnimalSale {
+            if (price < 0) throw new IllegalArgumentException("Negative animal sale");
+        }
+
+        CompoundTag save() {
+            var tag = new CompoundTag();
+            tag.putUUID("Animal", animal);
+            tag.putUUID("Seller", seller);
+            tag.putInt("Price", price);
+            return tag;
+        }
+    }
+
+    public AnimalSale pendingSale() { return pendingSale; }
+
+    /** The credit and the outstanding removal are one wallet write. Recovery never credits again. */
+    public boolean creditAnimalSale(ServerPlayer seller, UUID animal, int price) {
+        if (pendingSale != null || pendingAnimal != null) throw new IllegalStateException("Unfinished animal transaction");
+        var group = ensureGroup(seller);
+        if (price < 0 || group.balance() > Integer.MAX_VALUE - price) return false;
+        pendingSale = new AnimalSale(animal, seller.getUUID(), price);
+        groups.put(group.id(), group.withBalance(group.balance() + price));
+        setDirty();
+        try {
+            SavedDataCheckpoint.write(seller.server, DATA_NAME, this);
+        } catch (RuntimeException failure) {
+            groups.put(group.id(), group);
+            pendingSale = null;
+            setDirty();
+            throw failure;
+        }
+        return true;
+    }
+
+    public void finishAnimalSale(AnimalSale sale) {
+        if (!sale.equals(pendingSale)) throw new IllegalStateException("Animal sale receipt changed");
+        pendingSale = null;
+        setDirty();
+    }
+
     private final Map<UUID, UUID> playerToGroup = new HashMap<>();
     private final Map<UUID, Group> groups = new HashMap<>();
 
@@ -39,6 +86,10 @@ public class SharedMoneyData extends SavedData {
         if (server == null) {
             return new SharedMoneyData();
         }
+        return get(server);
+    }
+
+    public static SharedMoneyData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(com.stardew.craft.port.PortSavedData.loader(factory()), com.stardew.craft.port.PortSavedData.constructor(factory()), DATA_NAME);
     }
 
@@ -80,6 +131,38 @@ public class SharedMoneyData extends SavedData {
         groups.put(group.id(), group.withBalance(group.balance() + amount));
         setDirty();
         syncGroup(group.id());
+    }
+
+    public LivestockRecord pendingAnimal() {
+        return pendingAnimal == null ? null : LivestockRecord.load(pendingAnimal.copy());
+    }
+
+    public boolean payForAnimal(ServerPlayer player, int price, LivestockRecord animal) {
+        if (pendingAnimal != null) throw new IllegalStateException("Previous animal delivery still pending");
+        if (price < 0 || !animal.owner().equals(player.getUUID())) throw new IllegalArgumentException("Invalid animal payment");
+        var group = ensureGroup(player);
+        if (group.balance() < price) return false;
+        pendingAnimal = animal.save();
+        groups.put(group.id(), group.withBalance(group.balance() - price));
+        setDirty();
+        try {
+            SavedDataCheckpoint.write(player.server, DATA_NAME, this);
+        } catch (RuntimeException failure) {
+            groups.put(group.id(), group);
+            pendingAnimal = null;
+            setDirty();
+            throw failure;
+        }
+        syncGroup(group.id());
+        return true;
+    }
+
+    /** Only retire after the livestock ledger has durably acknowledged this exact purchase. */
+    public void finishAnimalDelivery(UUID id) {
+        if (pendingAnimal == null || !id.equals(pendingAnimal.getUUID("Id")))
+            throw new IllegalStateException("Animal delivery receipt changed");
+        pendingAnimal = null;
+        setDirty();
     }
 
     public boolean removeMoney(ServerPlayer player, int amount) {
@@ -213,6 +296,10 @@ public class SharedMoneyData extends SavedData {
         syncGroup(ensureGroup(player).id());
     }
 
+    public void syncFor(UUID playerId) {
+        syncGroup(ensureGroup(playerId).id());
+    }
+
     public void syncGroup(UUID groupId) {
         Group group = groups.get(groupId);
         if (group == null) {
@@ -295,11 +382,18 @@ public class SharedMoneyData extends SavedData {
             groupList.add(groupTag);
         }
         tag.put("Groups", groupList);
+        if (pendingAnimal != null) tag.put("PendingAnimal", pendingAnimal.copy());
+        if (pendingSale != null) tag.put("PendingSale", pendingSale.save());
         return tag;
     }
 
     private static SharedMoneyData load(CompoundTag tag, HolderLookup.Provider provider) {
         SharedMoneyData data = new SharedMoneyData();
+        if (tag.contains("PendingSale", Tag.TAG_COMPOUND)) {
+            var sale = tag.getCompound("PendingSale");
+            data.pendingSale = new AnimalSale(sale.getUUID("Animal"), sale.getUUID("Seller"), sale.getInt("Price"));
+        }
+        if (tag.contains("PendingAnimal", Tag.TAG_COMPOUND)) data.pendingAnimal = tag.getCompound("PendingAnimal").copy();
         ListTag groupList = tag.getList("Groups", Tag.TAG_COMPOUND);
         for (int i = 0; i < groupList.size(); i++) {
             CompoundTag groupTag = groupList.getCompound(i);

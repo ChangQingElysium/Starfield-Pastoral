@@ -51,6 +51,9 @@ public final class MineGroundConnections {
         var connections = TerrainFaceConnections.collect(level, pos, receiver, face,
                 state -> facePriority(theme, state),
                 (p, f) -> openFace(level, p, f));
+        // The source already paints the exact loose patch outline onto adjacent hard tiles.
+        if (face == Direction.UP && theme == MineGroundMaterial.QUARRY && receiver.is(theme.soil()))
+            return connections.stream().filter(c -> c.folded() || dug(c.state())).toList();
         return face == Direction.UP && !theme.nativeTopEdges()
                 ? connections.stream().filter(c -> c.folded() || dug(c.state())).toList()
                 : connections;

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/squid_kid_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/squid_kid_painting_paint"
+  }
+}

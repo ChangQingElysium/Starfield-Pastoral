@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/cinema_traffic_cone/body",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/cinema_traffic_cone/body",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/cinema_traffic_cone/body",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/cinema_traffic_cone/body",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/cinema_traffic_cone/extension"
+      }
+    }
+  ]
+}

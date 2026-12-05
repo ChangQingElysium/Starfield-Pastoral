@@ -855,6 +855,24 @@ public class MarriageHouseholdGameTests {
         });
     }
 
+    /** GameTest sequences stop executing their queued steps on failure or timeout. */
+    static void restoreAfterFailure(GameTestHelper helper, Runnable restore) {
+        try {
+            var field = java.util.Arrays.stream(GameTestHelper.class.getDeclaredFields())
+                    .filter(f -> f.getType() == net.minecraft.gametest.framework.GameTestInfo.class)
+                    .findFirst().orElseThrow();
+            field.setAccessible(true);
+            var test = (net.minecraft.gametest.framework.GameTestInfo)field.get(helper);
+            test.addListener(new net.minecraft.gametest.framework.GameTestListener() {
+                @Override public void testStructureLoaded(net.minecraft.gametest.framework.GameTestInfo info) {}
+                @Override public void testPassed(net.minecraft.gametest.framework.GameTestInfo info) {}
+                @Override public void testFailed(net.minecraft.gametest.framework.GameTestInfo info) { restore.run(); }
+            });
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not register the GameTest cleanup", e);
+        }
+    }
+
     static net.minecraft.server.level.ServerPlayer recordingPlayer(net.minecraft.server.level.ServerLevel level,
             UUID id, String name, java.util.function.Consumer<com.stardew.craft.port.net.minecraft.network.protocol.common.custom.CustomPacketPayload> receiver) {
         return packetPlayer(level,id,name,packet -> {
@@ -1188,7 +1206,10 @@ public class MarriageHouseholdGameTests {
         String itemId = "stardewcraft:void_ghost_pendant";
         var pendant = com.stardew.craft.item.ModItems.VOID_GHOST_PENDANT.get();
         var stock = com.stardew.craft.shop.ShopRegistry.getFilteredItemsForPlayer("DesertTrade",trader,owner);
-        var offer = stock.stream().filter(row -> row.itemId().equals(itemId)).findFirst().orElseThrow();
+        h.assertTrue(NpcMarriage.canInviteRoommate(owner), "Ten-heart prospective roommate has an upgraded home and no commitment");
+        var offers = stock.stream().filter(row -> row.itemId().equals(itemId)).toList();
+        h.assertTrue(offers.size() == 1, "Eligible resident sees one Void Ghost Pendant at the Desert Trader");
+        var offer = offers.get(0);
         var essence = com.stardew.craft.item.ModItems.VOID_ESSENCE.get();
         for (int slot=1; slot<=4; slot++) owner.getInventory().setItem(slot,new net.minecraft.world.item.ItemStack(essence,slot==4 ? 8 : 64));
         com.stardew.craft.shop.CamelMerchantEvents.openDesertTradeShop(owner);

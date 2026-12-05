@@ -2,6 +2,7 @@ package com.stardew.craft.animal.runtime;
 
 import com.stardew.craft.port.PortItemStacks;
 import com.stardew.craft.building.runtime.*;
+import com.stardew.craft.animal.service.AnimalToolHarvestService;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.player.*;
@@ -11,6 +12,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import java.util.List;
 import java.util.Random;
 
 public final class LivestockProducts {
@@ -22,13 +24,55 @@ public final class LivestockProducts {
         return result;
     }
     public static boolean fits(ServerPlayer player, ItemStack stack) {
-        int room = 0;
-        for (int i = 0; i < 36; i++) {
-            var slot = player.getInventory().getItem(i);
-            if (slot.isEmpty()) room += stack.getMaxStackSize();
-            else if (ItemStack.isSameItemSameTags(slot, stack)) room += Math.max(0, slot.getMaxStackSize() - slot.getCount());
+        return !deliveryPlan(player, stack).isEmpty();
+    }
+
+    /** Locked slots and partial merges must never consume a floor or tool receipt. */
+    private static java.util.Map<Integer, Integer> deliveryPlan(ServerPlayer player, ItemStack stack) {
+        var inventory = player.getInventory();
+        return deliveryPlan(com.stardew.craft.inventory.FarmBackpack.availableItems(inventory), inventory.getMaxStackSize(), stack);
+    }
+
+    /** Reserve only whole stacks in a private copy, using the same slot order as actual delivery. */
+    static boolean reserve(List<ItemStack> slots, int limit, ItemStack stack) {
+        var additions = deliveryPlan(slots, limit, stack);
+        additions.forEach((index, amount) -> {
+            var slot = slots.get(index);
+            slots.set(index, stack.copyWithCount(slot.getCount() + amount));
+        });
+        return !additions.isEmpty();
+    }
+
+    private static java.util.Map<Integer, Integer> deliveryPlan(List<ItemStack> slots, int maxSize, ItemStack stack) {
+        if (stack.isEmpty()) return java.util.Map.of();
+        int limit = Math.min(maxSize, stack.getMaxStackSize());
+        int remaining = stack.getCount();
+        var additions = new java.util.LinkedHashMap<Integer, Integer>();
+        for (boolean empty : new boolean[]{false, true}) {
+            for (int i = 0; i < slots.size() && remaining > 0; i++) {
+                var slot = slots.get(i);
+                if (slot.isEmpty() != empty || !empty && !ItemStack.isSameItemSameTags(slot, stack)) continue;
+                int amount = Math.min(remaining, limit - slot.getCount());
+                if (amount <= 0) continue;
+                additions.put(i, amount);
+                remaining -= amount;
+            }
         }
-        return room >= stack.getCount();
+        return remaining == 0 ? additions : java.util.Map.of();
+    }
+
+    static boolean deliver(ServerPlayer player, ItemStack stack) {
+        var additions = deliveryPlan(player, stack);
+        if (additions.isEmpty()) return false;
+        var inventory = player.getInventory();
+        additions.forEach((index, amount) -> {
+            var slot = inventory.getItem(index);
+            if (slot.isEmpty()) inventory.setItem(index, stack.copyWithCount(amount));
+            else slot.grow(amount);
+            inventory.getItem(index).setPopTime(5);
+        });
+        inventory.setChanged();
+        return true;
     }
     /** Matches this mod's per-player luck roll for the settlement date, including offline farm members. */
     public static double dailyLuck(MinecraftServer server, BuildingRecord home, int absoluteDay) {
@@ -48,6 +92,7 @@ public final class LivestockProducts {
     }
     public static boolean interact(ServerPlayer player, net.minecraft.world.entity.PathfinderMob entity) {
         var held = player.getMainHandItem();
+        if (held.isEmpty()) return false;
         boolean milk = held.is(ModItems.MILK_PAIL.get()), shear = held.is(ModItems.SHEARS.get()), cracker = held.is(ModItems.GOLDEN_ANIMAL_CRACKER.get());
 
         var server = player.serverLevel().getServer(); LivestockService.recover(server);
@@ -57,20 +102,36 @@ public final class LivestockProducts {
         if(!milk&&!shear&&!cracker&&!tool)return false;
         var buildings = BuildingWorldData.get(server);
         var home = animal == null ? null : buildings.find(animal.home());
-        if (LivestockHomes.suspended(buildings, home) || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return true; }
+        if (animal == null || !animal.livesIn(home) || LivestockHomes.suspended(buildings, home) || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return true; }
+        if (data.pendingHome(home.id())) {
+            player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                    "stardewcraft.animal.interact.catching_up"), true);
+            return true;
+        }
         if (cracker) {
             if (animal.cracker() || definition==null || !definition.canEatGoldenCrackers()) { LivestockService.message(player, "cracker_unavailable"); return true; }
             data.put(animal.cracker(true)); held.shrink(1); return true;
         }
-        if (animal.baby() || animal.produce().isEmpty() || !tool) { LivestockService.message(player,"no_produce");return true; }
-        var product = held(player.serverLevel(),animal);
-        if (product.isEmpty()) return true;
-        if (!fits(player, product)) { LivestockService.message(player, "inventory_full"); return true; }
-        int count = product.getCount(); var collected=product.copy();player.getInventory().add(product);
-        com.stardew.craft.animal.service.AnimalProduceStatService.recordForPlayer(player,definition,collected);
-        var care = animal.care();
-        data.put(animal.produce("").withCare(animal.settledDay(), new LivestockCare(care.age(), care.ownedDays(), Math.min(1000, care.friendship() + 5), care.happiness(), care.fullness(), care.daysSinceLay(), care.quality(), care.petted(), care.autoPetted())));
-        PlayerStardewDataAPI.addExperience(player, SkillType.FARMING, 5);
-        PlayerStardewDataAPI.recordAnimalProductsCollected(player.getUUID(), count); LivestockProjection.refresh(entity,data.find(animal.id())); return true;
+        if (!tool) {
+            LivestockService.message(player, "wrong_tool");
+            return true;
+        }
+        if (!AnimalToolHarvestService.payToolCost(player)) return true;
+        if (animal.baby() || animal.produce().isEmpty()) {
+            LivestockService.message(player, animal.baby() ? "too_young" : "no_produce");
+            return true;
+        }
+        var product = held(player.serverLevel(), animal);
+        if (product.isEmpty()) {
+            LivestockService.message(player, "no_produce");
+            return true;
+        }
+        if (data.pickups.harvest(player, data, animal, product)) {
+            LivestockProjection.refresh(entity, data.find(animal.id()));
+            if ((milk || shear) && entity instanceof LivestockEntity resident) resident.reactToHarvest();
+            if (milk || shear) entity.playSound(milk ? net.minecraft.sounds.SoundEvents.COW_MILK
+                    : net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, 1, 1);
+        }
+        return true;
     }
 }

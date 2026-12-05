@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/plastic_bag_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

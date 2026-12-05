@@ -87,38 +87,64 @@ public final class AbandonedJojaMart {
 
     public static boolean prepareView(ServerPlayer player) {
         if (!canEnter(player) || WillyRepairNight.beforeJojaStrike(player) || !ensureRoom(player.serverLevel())) return false;
-        boolean done = CommunityCenterSavedData.get().isAreaComplete(player.getUUID(), 6);
-        if (done && NOTE.closerToCenterThan(player.position(), 12) && player.containerMenu == player.inventoryMenu
-                && !ServerCutsceneTracker.isActive(player.getUUID())) {
-            var record = CommunityCenterSavedData.get().getAddonData(player.getUUID(), CCStoryFlags.CINEMA_RECORD);
-            if (record != null && record.hasUUID("Donor") && record.getUUID("Donor").equals(player.getUUID())
-                    && !EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), FAREWELL))
-                ServerCutsceneTracker.startEvent(player, FAREWELL);
-        }
+        if (canReturn(player)) restoreIfReady(player);
         return true;
     }
 
-    private record View(boolean broken, boolean hideNote, java.util.List<net.minecraft.world.level.block.state.BlockState> doors) {}
-    private static final java.util.Map<ServerPlayer, View> lastView = new java.util.WeakHashMap<>();
+    // Door previews also run for players still outside. Only an actual visit can recover a lost booking.
+    static void restoreIfReady(ServerPlayer player) {
+        var data = CommunityCenterSavedData.get();
+        UUID id = player.getUUID();
+        boolean done = data.isAreaComplete(id, 6);
+        if (!done && (data.countFilledSlots(id, 36) == 0 || !data.isBundleComplete(id, 36))) return;
+        var record = data.getAddonData(id, CCStoryFlags.CINEMA_RECORD);
+        if (record != null && (record.getBoolean("Joja") || record.getBoolean("FarewellSent"))) return;
+
+        UUID farm = CommunityCenterOwnership.key(id);
+        var members = player.serverLevel().players().stream()
+                .filter(other -> CommunityCenterOwnership.shares(other.getUUID(), farm)).toList();
+        if (members.stream().anyMatch(AbandonedJojaMart::usingNote) || ServerCutsceneTracker.isActive(id)) return;
+        if (!done) {
+            data.markBundleAllSlotsComplete(id, 36);
+            data.markAreaComplete(id, 6);
+        }
+        if (!CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.CC_MOVIE_THEATER)) {
+            finishBundle(player);
+            record = data.getAddonData(id, CCStoryFlags.CINEMA_RECORD);
+        }
+        if (record == null) return;
+        var seen = EventSeenData.get(player.serverLevel());
+        // Older saves only tracked the donor's event. Don't replay it to later visitors.
+        boolean sent = record.hasUUID("Donor") && seen.hasSeen(record.getUUID("Donor"), FAREWELL);
+        if (!sent) {
+            var audience = members.stream().filter(AbandonedJojaMart::canReturn).toList();
+            for (var viewer : audience) {
+                if (ServerCutsceneTracker.isActive(viewer.getUUID()) || seen.hasSeen(viewer.getUUID(), FAREWELL)) continue;
+                sent |= ServerCutsceneTracker.startEvent(viewer, FAREWELL);
+            }
+        }
+        if (sent) {
+            record.putBoolean("FarewellSent", true);
+            data.putAddonData(id, CCStoryFlags.CINEMA_RECORD, record);
+        }
+    }
+
+    private static boolean usingNote(ServerPlayer player) {
+        return player.containerMenu instanceof BundleMenu menu && menu.getAreaId() == 6 && !menu.isReadOnly();
+    }
+
+    private static final java.util.Map<ServerPlayer, Boolean> hiddenNotes = new java.util.WeakHashMap<>();
 
     public static void chunkSent(net.minecraftforge.event.level.ChunkWatchEvent.Watch event) {
         if (event.getPos().equals(new net.minecraft.world.level.ChunkPos(NOTE)))
-            lastView.remove(event.getPlayer());
+            hiddenNotes.remove(event.getPlayer());
     }
 
     public static void updateBlocks(ServerPlayer player, boolean broken) {
         var level = player.serverLevel();
-        var door = new BlockPos(108,65,-17);
-        var cells = java.util.List.of(door, door.above(), door.east(), door.east().above());
-        var states = cells.stream().map(level::getBlockState).toList();
-        boolean hideNote = !broken || CommunityCenterSavedData.get().isAreaComplete(player.getUUID(), 6);
-        var view = new View(broken, hideNote, states);
-        if (view.equals(lastView.put(player, view))) return;
-        for (int i = 0; i < cells.size(); i++)
-            player.connection.send(new ClientboundBlockUpdatePacket(cells.get(i),
-                    broken ? Blocks.AIR.defaultBlockState() : states.get(i)));
-        player.connection.send(new ClientboundBlockUpdatePacket(NOTE,
-                hideNote ? Blocks.AIR.defaultBlockState() : level.getBlockState(NOTE)));
+        Boolean hide = !broken || CommunityCenterSavedData.get().isAreaComplete(player.getUUID(), 6);
+        if (hide.equals(hiddenNotes.put(player, hide))) return;
+        player.connection.send(new ClientboundBlockUpdatePacket(NOTE, hide ? Blocks.AIR.defaultBlockState() : level.getBlockState(NOTE)));
     }
 
     public static boolean atNote(ServerPlayer player) {
@@ -131,7 +157,7 @@ public final class AbandonedJojaMart {
         var farm = CommunityCenterOwnership.key(player.getUUID());
         return player.serverLevel().players().stream().noneMatch(other -> other != player
                 && CommunityCenterOwnership.shares(other.getUUID(), farm)
-                && other.containerMenu instanceof BundleMenu menu && menu.getAreaId() == 6 && !menu.isReadOnly());
+                && usingNote(other));
     }
 
     public static void finishBundle(ServerPlayer player) {

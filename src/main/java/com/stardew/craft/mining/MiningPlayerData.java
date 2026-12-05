@@ -10,12 +10,10 @@ public class MiningPlayerData {
     private int currentFloor = 0;  // 当前所在层数（0=大厅）
     private int maxFloorReached = 0;  // 最深到达的层数
     private int timesReachedMineBottom;
-    private boolean receivedMineTotem = false; // 是否已领取矿洞图腾
     
     public MiningPlayerData() {
         this.currentFloor = 0;
         this.maxFloorReached = 0;
-        this.receivedMineTotem = false;
     }
     
     /**
@@ -54,14 +52,6 @@ public class MiningPlayerData {
         timesReachedMineBottom++;
     }
 
-    public boolean hasReceivedMineTotem() {
-        return receivedMineTotem;
-    }
-
-    public void setReceivedMineTotem(boolean received) {
-        this.receivedMineTotem = received;
-    }
-    
     /**
      * 保存到 NBT
      */
@@ -70,7 +60,6 @@ public class MiningPlayerData {
         tag.putInt("currentFloor", currentFloor);
         tag.putInt("timesReachedMineBottom", timesReachedMineBottom);
         tag.putInt("maxFloorReached", maxFloorReached);
-        tag.putBoolean("receivedMineTotem", receivedMineTotem);
         return tag;
     }
     
@@ -82,7 +71,6 @@ public class MiningPlayerData {
         this.maxFloorReached = tag.getInt("maxFloorReached");
         this.timesReachedMineBottom = tag.contains("timesReachedMineBottom") ? tag.getInt("timesReachedMineBottom")
                 : maxFloorReached >= 120 ? 1 : 0;
-        this.receivedMineTotem = tag.getBoolean("receivedMineTotem");
     }
     
     /**

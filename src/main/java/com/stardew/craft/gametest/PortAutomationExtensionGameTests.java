@@ -128,7 +128,11 @@ public final class PortAutomationExtensionGameTests {
             }
             BlockPos hopper = manager.north(2);
             facilities.add(hopper);
-            level.setBlock(hopper, ModBlocks.HAY_HOPPER.get().defaultBlockState(), 3);
+            facilities.add(hopper.above());
+            var hopperBlock = ModBlocks.HAY_HOPPER.get();
+            var hopperState = hopperBlock.defaultBlockState();
+            level.setBlock(hopper, hopperState, 3);
+            hopperBlock.setPlacedBy(level, hopper, hopperState, null, ItemStack.EMPTY);
             // Keep this validation facility outside the tested machine's +/-3-cell query box.
             BlockPos incubatorPos = manager.west(4).north(1);
             var incubatorBlock = ModBlocks.INCUBATOR.get();

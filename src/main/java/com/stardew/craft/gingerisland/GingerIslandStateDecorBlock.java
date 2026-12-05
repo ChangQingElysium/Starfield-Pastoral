@@ -59,7 +59,7 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
             case "gem" -> new GingerIslandGemPedestalBlock(properties, asset);
             case "active" -> new Active(properties, asset);
             case "solved" -> new Solved(properties, asset);
-            case "night" -> new Night(properties, asset);
+            case "night" -> new GingerBasicWindowBlock(properties, asset);
             case "flowing" -> new Flowing(properties, asset);
             case "repaired" -> new Repaired(properties, asset);
             default -> throw new IllegalArgumentException("Unknown Ginger Island state: " + asset.state_property());
@@ -224,17 +224,6 @@ public abstract class GingerIslandStateDecorBlock extends MapDecorStaticBlock {
 
         private Solved(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(SOLVED, false)); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(SOLVED); }
-    }
-    private static final class Night extends GingerIslandStateDecorBlock {
-        private Night(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(NIGHT, false)); }
-        @Override public void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
-            super.onPlace(state, level, pos, old, moved);
-            if (!old.is(this) && !level.isClientSide) level.scheduleTick(pos, this, 1);
-        }
-        @Override public void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
-            DaylightWindow.refresh(level, pos, state);
-        }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { super.createBlockStateDefinition(b); b.add(NIGHT); }
     }
     private static final class Flowing extends GingerIslandStateDecorBlock {
         private Flowing(Properties p, GingerIslandAssets.BlockAsset a) { super(p, a); registerDefaultState(defaultBlockState().setValue(FLOWING, false)); }

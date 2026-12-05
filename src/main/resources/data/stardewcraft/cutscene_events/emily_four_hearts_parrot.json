@@ -125,7 +125,7 @@
     {"cmd": "play_sound", "sound": "stardewcraft:drumkit5"},
     {"cmd": "emily_parrot", "action": "slide"},
     {"cmd": "pause", "ticks": 16},
-    {"cmd": "move_actor", "actor": "emily", "x": -5.65, "y": 64, "z": 40.54, "ticks": 16, "relative": false},
+    {"cmd": "move_actor", "actor": "emily", "x": -5.65, "y": 64, "z": 40.54, "source_speed": 4, "relative": false},
     {"cmd": "face_actor", "actor": "emily", "yaw": 180},
     {"cmd": "camera", "x": -3.12, "y": 64.15, "z": 41.42, "yaw": 116, "pitch": 12, "ticks": 12},
     {"cmd": "speak", "npc_id": "emily", "text": "event.emily_four_hearts_parrot.poor_thing"},

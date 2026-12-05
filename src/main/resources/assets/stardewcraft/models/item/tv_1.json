@@ -1,6 +1,7 @@
 {
-  "parent": "stardewcraft:decor/common/tv_1",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/common/tv_1"
+    "layer0": "stardewcraft:item/tv_1",
+    "particle": "stardewcraft:block/televisions/tv_1_particle"
   }
 }

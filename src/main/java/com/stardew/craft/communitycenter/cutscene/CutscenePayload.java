@@ -22,8 +22,8 @@ public record CutscenePayload(
 ) implements CustomPacketPayload {
 
     public static final byte TYPE_AREA_RESTORE = 0;
+    public static final byte TYPE_NOTE = 5;
     public static final byte TYPE_STAR_FLASH = 4;
-    public static final byte TYPE_STAR_SPIN = 3;
     public static final byte TYPE_ROOM_SPARK = 2;
     public static final byte TYPE_GOODBYE_DANCE = 1;
 
@@ -79,10 +79,10 @@ public record CutscenePayload(
 
     @net.minecraftforge.api.distmarker.OnlyIn(net.minecraftforge.api.distmarker.Dist.CLIENT)
     private static void handleClient(CutscenePayload payload) {
-        if (payload.cutsceneType == TYPE_ROOM_SPARK) {
+        if (payload.cutsceneType == TYPE_NOTE) {
+            JunimoNoteReveal.queue(payload);
+        } else if (payload.cutsceneType == TYPE_ROOM_SPARK) {
             com.stardew.craft.client.render.CommunityRepairArt.appear(payload.centerPos, payload.phase);
-        } else if (payload.cutsceneType == TYPE_STAR_SPIN) {
-            com.stardew.craft.client.render.CommunityRepairArt.star(payload.centerPos);
         } else if (payload.cutsceneType == TYPE_STAR_FLASH) {
             ScreenFade.startFlashWhite();
         } else {

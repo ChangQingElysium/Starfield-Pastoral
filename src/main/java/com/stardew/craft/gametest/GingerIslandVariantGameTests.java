@@ -150,7 +150,8 @@ public final class GingerIslandVariantGameTests {
                             "Forged functional stack selects a progress icon: " + asset.id() + " / " + value);
                     h.assertTrue(GingerIslandVariantStacks.subtypeProperties(forged).equals(BlockItemStateProperties.EMPTY),
                             "Forged functional state becomes a JEI subtype: " + asset.id() + " / " + value);
-                    h.assertTrue(forged.getItem().useOn(context(player, bottom)).consumesAction(),
+                    var supports = GingerIslandPlacementGameTests.installSupport(h, block, main, Direction.SOUTH);
+                    h.assertTrue(forged.getItem().useOn(GingerIslandPlacementGameTests.placementContext(player, block, bottom, Direction.SOUTH)).consumesAction(),
                             "Functional item cannot be hand placed: " + asset.id());
                     h.assertTrue(forged.getCount() == 1, "Functional placement did not consume one item");
                     BlockState placed = level.getBlockState(main);
@@ -184,6 +185,7 @@ public final class GingerIslandVariantGameTests {
                     }
                     MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(main, false));
                     for (BlockPos cell : cells) h.assertTrue(level.isEmptyBlock(cell), "Functional cleanup left an extension");
+                    supports.forEach(cell -> level.removeBlock(cell, false));
                     checked++;
                 }
             }

@@ -240,6 +240,7 @@
         },
         {
           "cmd": "camera_follow",
+          "follow_height": false,
           "actor": "sam",
           "dx": 2.5,
           "dy": 2.58,

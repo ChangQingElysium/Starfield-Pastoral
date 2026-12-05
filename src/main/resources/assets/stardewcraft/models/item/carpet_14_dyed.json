@@ -1,0 +1,19 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/carpet_14_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/carpet_14_dyed",
+        "layer1": "stardewcraft:item/furniture/carpet_14_dyed_gold"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/carpet_14_dyed_particle"
+  }
+}

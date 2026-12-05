@@ -1,0 +1,187 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/bird_house/painted",
+  "particle": "stardewcraft:block/bird_house/wood"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    4
+   ],
+   "to": [
+    13,
+    2,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#art",
+     "uv": [
+      0.0,
+      0.0,
+      1.25,
+      0.25
+     ]
+    },
+    "east": {
+     "texture": "#art",
+     "uv": [
+      1.375,
+      0.0,
+      2.375,
+      0.25
+     ]
+    },
+    "south": {
+     "texture": "#art",
+     "uv": [
+      2.5,
+      0.0,
+      3.75,
+      0.25
+     ]
+    },
+    "west": {
+     "texture": "#art",
+     "uv": [
+      3.875,
+      0.0,
+      4.875,
+      0.25
+     ]
+    },
+    "up": {
+     "texture": "#art",
+     "uv": [
+      5.0,
+      0.0,
+      6.25,
+      1.0
+     ]
+    },
+    "down": {
+     "texture": "#art",
+     "uv": [
+      6.375,
+      0.0,
+      7.625,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    2,
+    5
+   ],
+   "to": [
+    11,
+    4,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#art",
+     "uv": [
+      7.75,
+      0.0,
+      8.5,
+      0.25
+     ]
+    },
+    "east": {
+     "texture": "#art",
+     "uv": [
+      8.625,
+      0.0,
+      9.375,
+      0.25
+     ]
+    },
+    "south": {
+     "texture": "#art",
+     "uv": [
+      9.5,
+      0.0,
+      10.25,
+      0.25
+     ]
+    },
+    "west": {
+     "texture": "#art",
+     "uv": [
+      10.375,
+      0.0,
+      11.125,
+      0.25
+     ]
+    },
+    "up": {
+     "texture": "#art",
+     "uv": [
+      11.25,
+      0.0,
+      12.0,
+      0.75
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    4,
+    6
+   ],
+   "to": [
+    10,
+    16,
+    10
+   ],
+   "faces": {
+    "north": {
+     "texture": "#art",
+     "uv": [
+      12.125,
+      0.75,
+      12.625,
+      2.25
+     ]
+    },
+    "east": {
+     "texture": "#art",
+     "uv": [
+      12.75,
+      0.75,
+      13.25,
+      2.25
+     ]
+    },
+    "south": {
+     "texture": "#art",
+     "uv": [
+      13.375,
+      0.75,
+      13.875,
+      2.25
+     ]
+    },
+    "west": {
+     "texture": "#art",
+     "uv": [
+      14.0,
+      0.75,
+      14.5,
+      2.25
+     ]
+    }
+   }
+  }
+ ]
+}

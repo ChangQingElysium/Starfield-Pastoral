@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/trash/plastic_bag",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0
+      },
+      "model": "stardewcraft:item/trash/plastic_bag"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/trash/plastic_bag_dyed"
+    }
+  ]
+}

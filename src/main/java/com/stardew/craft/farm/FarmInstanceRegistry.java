@@ -9,6 +9,8 @@ import com.stardew.craft.api.v1.farm.StardewFarmLayouts;
 import com.stardew.craft.api.v1.farm.StardewFarmSnapshot;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLifecycleRegistry;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmSnapshots;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
+import com.stardew.craft.communitycenter.state.FarmTownHistory;
 import com.stardew.craft.core.ModGameRules;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
@@ -33,6 +35,11 @@ import java.util.*;
 public class FarmInstanceRegistry extends SavedData {
 
     private static final String DATA_NAME = "stardew_farm_instances";
+
+    public void checkpoint(MinecraftServer server) {
+        com.stardew.craft.util.SavedDataCheckpoint.write(server, DATA_NAME, this);
+    }
+
 
     /** 注册键 → 农场实例。普通农场的键是主人 UUID，调试附加农场使用隔离的代理 UUID。 */
     private final Map<UUID, FarmInstance> instances = new HashMap<>();
@@ -139,7 +146,9 @@ public class FarmInstanceRegistry extends SavedData {
         FarmInstance farm = getFarmByInstanceId(instanceId);
         UUID key = getRegistryKey(farm);
         if (farm == null || key == null || !farm.isFarmer(playerUUID)) return false;
+        var change = townChange(List.of(playerUUID));
         selectedFarmByPlayer.put(playerUUID, key);
+        change.run();
         setDirty();
         return true;
     }
@@ -219,12 +228,22 @@ public class FarmInstanceRegistry extends SavedData {
         FarmInstance farm = instances.get(ownerUUID);
         if (farm == null) return false;
         if (hasFarm(memberUUID)) return false; // 已有农场（拥有或加入）
+        // Import legacy personal mail while it still belongs to the previous town.
+        var change = townChange(List.of(memberUUID));
         if (!farm.addMember(memberUUID, maxFarmersPerFarm())) return false;
         memberToOwner.put(memberUUID, ownerUUID);
+        change.run();
         assignCabins(farm);
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Added member {} to {}'s farm", memberUUID, ownerUUID);
         return true;
+    }
+
+    private void reconcileHorses() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && this == get(server))
+            com.stardew.craft.horse.StableHorses.get(server).reconcile(server,
+                    com.stardew.craft.building.runtime.BuildingWorldData.get(server));
     }
 
     /**
@@ -233,12 +252,37 @@ public class FarmInstanceRegistry extends SavedData {
     public boolean removeMember(UUID ownerUUID, UUID memberUUID) {
         FarmInstance farm = instances.get(ownerUUID);
         if (farm == null) return false;
+        var change = townChange(List.of(memberUUID));
         if (!farm.removeMember(memberUUID)) return false;
         memberToOwner.remove(memberUUID);
+        reconcileHorses();
+        change.run();
         assignCabins(farm);
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Removed member {} from {}'s farm", memberUUID, ownerUUID);
         return true;
+    }
+
+    private void prepareTownChange() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server != null && this == get(server))
+            com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld());
+    }
+
+    // Only a change of the stable farm ID should replace mail and attendance.
+    // In particular, a transfer usually leaves the same people in the same town.
+    private Runnable townChange(Collection<UUID> players) {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null || this != get(server)) return () -> {};
+        var data = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld());
+        Map<UUID, UUID> before = new HashMap<>();
+        for (UUID id : players) {
+            before.put(id, CommunityCenterOwnership.progressKey(id));
+            FarmTownHistory.leavingFarm(data, id);
+        }
+        return () -> before.forEach((id, old) -> {
+            if (!old.equals(CommunityCenterOwnership.progressKey(id))) FarmTownHistory.changedFarm(id);
+        });
     }
 
     private void assignCabins(FarmInstance farm) {
@@ -327,6 +371,15 @@ public class FarmInstanceRegistry extends SavedData {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         StardewFarmLifecycle.FarmContext context = new StardewFarmLifecycle.FarmContext(
                 server, StardewFarmSnapshots.from(farm));
+        // Deleting the registration leaves the physical plot, including its underground rooms.
+        // Only an unbuilt reservation may be given to a new farm.
+        boolean reusable = !farm.isInitialized() && farm.mainHouse() == null;
+        if (reusable && server != null) {
+            var buildings = com.stardew.craft.building.runtime.BuildingWorldData.get(server);
+            reusable = FarmhouseUpgrades.get(server).layout(farm.getInstanceId()) < 0
+                    && buildings.all().stream().noneMatch(b -> b.farmId().equals(farm.getInstanceId())
+                            && buildings.cabinRoom(b.id()) != null);
+        }
         StardewFarmLifecycleRegistry.beforeDelete(context);
         if(server!=null) {
             var caveLevel=server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
@@ -345,18 +398,21 @@ public class FarmInstanceRegistry extends SavedData {
             com.stardew.craft.animal.runtime.LivestockWorldData.get(server).removeFarm(farm.getInstanceId(), homes);
             com.stardew.craft.pet.PetWorldData.get(server).removeFarm(farm.getInstanceId());
             buildings.removeFarm(farm.getInstanceId());
+            com.stardew.craft.horse.StableHorses.get(server).reconcile(server, buildings);
         }
 
+        var change = townChange(farm.getAllFarmers());
         instances.remove(playerUUID);
         pendingDebugFarmDeletions.remove(farm.getInstanceId());
         debugFarmControllers.remove(playerUUID);
         selectedFarmByPlayer.entrySet().removeIf(entry -> entry.getValue().equals(playerUUID));
         slotToOwner.remove(farm.getSlotIndex());
-        recycledSlots.add(farm.getSlotIndex());
+        if (reusable) recycledSlots.add(farm.getSlotIndex());
         // 清除所有成员的 memberToOwner 映射
         for (UUID member : farm.getMembers()) {
             memberToOwner.remove(member);
         }
+        change.run();
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Deleted farm for {} (slot={})", playerUUID, farm.getSlotIndex());
         StardewFarmLifecycleRegistry.afterDelete(context);
@@ -375,12 +431,14 @@ public class FarmInstanceRegistry extends SavedData {
             registryKey = UUID.randomUUID();
         } while (instances.containsKey(registryKey));
         FarmInstance farm = createFarm(registryKey, playerName, farmName, farmType);
+        var change = townChange(List.of(controller));
         if (!farm.addMember(controller, Integer.MAX_VALUE)) {
             deleteFarm(registryKey);
             throw new IllegalStateException("Could not attach debug farm controller");
         }
         debugFarmControllers.put(registryKey, controller);
         selectedFarmByPlayer.put(controller, registryKey);
+        change.run();
         setDirty();
         return farm;
     }
@@ -412,6 +470,9 @@ public class FarmInstanceRegistry extends SavedData {
             var caveLevel=server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
             if(caveLevel!=null)com.stardew.craft.interior.FarmCaveData.get(caveLevel).allocate(caveLevel,farm);
         }
+        var affected = new HashSet<>(farm.getAllFarmers());
+        affected.add(toUUID);
+        var change = townChange(affected);
         instances.remove(fromUUID);
         // 创建新实例保持相同槽位和坐标
         FarmInstance transferred = new FarmInstance(
@@ -434,11 +495,15 @@ public class FarmInstanceRegistry extends SavedData {
         }
 
         instances.put(toUUID, transferred);
+        if (server != null && this == get(server))
+            com.stardew.craft.lostandfound.LostAndFoundData.get(server.overworld()).transferReturns(fromUUID, toUUID);
         assignCabins(transferred);
         slotToOwner.put(farm.getSlotIndex(), toUUID);
 
         // 重建 memberToOwner 索引
         rebuildMemberIndex();
+        reconcileHorses();
+        change.run();
 
         setDirty();
         StardewCraft.LOGGER.info("[FARM_REGISTRY] Transferred farm slot={} from {} to {}",
@@ -500,11 +565,15 @@ public class FarmInstanceRegistry extends SavedData {
             ResourceLocation farmLayoutId,
             Map<ResourceLocation, String> requestedConfiguration
     ) {
+        return createFarm(playerUUID, playerName, farmName, farmLayoutId, requestedConfiguration, false);
+    }
+
+    public FarmInstance createFarm(UUID playerUUID, String playerName, String farmName,
+                                   ResourceLocation farmLayoutId, Map<ResourceLocation, String> requestedConfiguration,
+                                   boolean remixed) {
         StardewTimeManager timeManager = StardewTimeManager.get();
-        return createFarmAtDate(
-                playerUUID, playerName, farmName, farmLayoutId,
-                requestedConfiguration,
-                timeManager.getAbsoluteDay(), timeManager.getCurrentSeason());
+        return createFarmAtDate(playerUUID, playerName, farmName, farmLayoutId, requestedConfiguration,
+                timeManager.getAbsoluteDay(), timeManager.getCurrentSeason(), remixed);
     }
 
     FarmInstance createFarmAtDate(UUID playerUUID, String playerName, String farmName, FarmType farmType,
@@ -541,6 +610,13 @@ public class FarmInstanceRegistry extends SavedData {
             int absoluteDay,
             int season
     ) {
+        return createFarmAtDate(playerUUID, playerName, farmName, farmLayoutId, requestedConfiguration,
+                absoluteDay, season, false);
+    }
+
+    private FarmInstance createFarmAtDate(UUID playerUUID, String playerName, String farmName,
+                                          ResourceLocation farmLayoutId, Map<ResourceLocation, String> requestedConfiguration,
+                                          int absoluteDay, int season, boolean remixed) {
         if (instances.containsKey(playerUUID)) {
             StardewCraft.LOGGER.warn("[FARM_REGISTRY] Player {} already has a farm, returning existing", playerUUID);
             return instances.get(playerUUID);
@@ -567,10 +643,15 @@ public class FarmInstanceRegistry extends SavedData {
                 playerUUID, playerName, farmName, slotIndex, origin,
                 farmLayoutId, layout, registration.version(), configuration,
                 registration.attachments());
+        if (remixed && com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld())
+                .prepareNewFarmDraw(playerUUID)) {
+            instance.selectRemixedBundles(server.overworld().getSeed());
+        }
         instance.setLastOnlineDay(absoluteDay);
         instance.setLastOnlineSeason(season);
         instance.markActiveOnDay(absoluteDay);
 
+        prepareTownChange();
         instances.put(playerUUID, instance);
         if (server != null && this == get(server)) {
             com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld())
@@ -606,7 +687,7 @@ public class FarmInstanceRegistry extends SavedData {
 
         // 保存回收槽位
         int[] recycledArr = recycledSlots.stream().mapToInt(Integer::intValue).toArray();
-        tag.putIntArray("RecycledSlots", recycledArr);
+        tag.putIntArray("UnbuiltSlots", recycledArr);
 
         ListTag debugFarms = new ListTag();
         debugFarmControllers.forEach((key, controller) -> {
@@ -645,9 +726,10 @@ public class FarmInstanceRegistry extends SavedData {
         FarmInstanceRegistry registry = new FarmInstanceRegistry();
         registry.nextSlotIndex = tag.getInt("NextSlotIndex");
 
-        // 加载回收槽位
-        if (tag.contains("RecycledSlots")) {
-            int[] recycledArr = tag.getIntArray("RecycledSlots");
+        // Old RecycledSlots did not distinguish a furnished farm from an empty reservation.
+        // Their original owners and room coordinates may be gone, so leave those plots intact.
+        if (tag.contains("UnbuiltSlots")) {
+            int[] recycledArr = tag.getIntArray("UnbuiltSlots");
             for (int slot : recycledArr) {
                 registry.recycledSlots.add(slot);
             }

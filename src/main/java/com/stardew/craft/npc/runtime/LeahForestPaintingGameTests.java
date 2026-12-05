@@ -31,7 +31,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class LeahForestPaintingGameTests {
     private static final String LESSON = LeahPaintingLesson.EVENT;
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=600)
+    @GameTest(batch = "painting_lesson_branches_and_public_ranch_wall", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=600)
     public static void paintingLessonBranchesAndPublicRanchWall(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

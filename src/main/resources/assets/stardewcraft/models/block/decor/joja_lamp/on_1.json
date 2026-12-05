@@ -1,0 +1,1609 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/decor/joja_lamp/on",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "Cast sleeve north",
+      "from": [
+        6.0,
+        0,
+        4.0
+      ],
+      "to": [
+        10.0,
+        7,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            3.5,
+            2.25,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Cast sleeve south",
+      "from": [
+        6.0,
+        0,
+        12.0
+      ],
+      "to": [
+        10.0,
+        7,
+        12.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.375,
+            3.5,
+            2.875,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Cast sleeve east",
+      "from": [
+        12.0,
+        0,
+        6.0
+      ],
+      "to": [
+        12.0,
+        7,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            3.0,
+            3.5,
+            3.5,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Cast sleeve west",
+      "from": [
+        4.0,
+        0,
+        6.0
+      ],
+      "to": [
+        4.0,
+        7,
+        10.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.625,
+            3.5,
+            4.125,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Cast sleeve NW",
+      "from": [
+        3.585786437626905,
+        0,
+        5.0
+      ],
+      "to": [
+        6.414213562373095,
+        7,
+        5.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.25,
+            3.5,
+            4.603553390593274,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.0,
+          -4,
+          5.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Cast sleeve return NW up",
+      "from": [
+        3.585786437626905,
+        6.875,
+        5.0
+      ],
+      "to": [
+        6.414213562373095,
+        6.875,
+        6.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.75,
+            3.5,
+            5.103553390593274,
+            3.625
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.0,
+          6.875,
+          5.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Cast sleeve NE",
+      "from": [
+        9.585786437626904,
+        0,
+        5.0
+      ],
+      "to": [
+        12.414213562373096,
+        7,
+        5.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.75,
+            3.5,
+            6.103553390593274,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.0,
+          -4,
+          5.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Cast sleeve return NE up",
+      "from": [
+        9.585786437626904,
+        6.875,
+        5.0
+      ],
+      "to": [
+        12.414213562373096,
+        6.875,
+        6.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.25,
+            3.5,
+            6.603553390593274,
+            3.625
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.0,
+          6.875,
+          5.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Cast sleeve SW",
+      "from": [
+        3.585786437626905,
+        0,
+        11.0
+      ],
+      "to": [
+        6.414213562373095,
+        7,
+        11.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.25,
+            3.5,
+            7.603553390593274,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.0,
+          -4,
+          11.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Cast sleeve return SW up",
+      "from": [
+        3.585786437626905,
+        6.875,
+        10.0
+      ],
+      "to": [
+        6.414213562373095,
+        6.875,
+        11.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.75,
+            3.5,
+            8.103553390593273,
+            3.625
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.0,
+          6.875,
+          11.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Cast sleeve SE",
+      "from": [
+        9.585786437626904,
+        0,
+        11.0
+      ],
+      "to": [
+        12.414213562373096,
+        7,
+        11.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.75,
+            3.5,
+            9.103553390593273,
+            4.375
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.0,
+          -4,
+          11.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Cast sleeve return SE up",
+      "from": [
+        9.585786437626904,
+        6.875,
+        10.0
+      ],
+      "to": [
+        12.414213562373096,
+        6.875,
+        11.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.25,
+            3.5,
+            9.603553390593273,
+            3.625
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.0,
+          6.875,
+          11.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Cast sleeve up",
+      "from": [
+        4.0,
+        7,
+        4.0
+      ],
+      "to": [
+        12.0,
+        7,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.25,
+            3.5,
+            11.25,
+            4.5
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Neck",
+      "from": [
+        6.0,
+        7,
+        6.0
+      ],
+      "to": [
+        10.0,
+        11,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            3.5,
+            13.0,
+            4.0
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            13.125,
+            3.5,
+            13.625,
+            4.0
+          ],
+          "texture": "#art"
+        },
+        "south": {
+          "uv": [
+            13.75,
+            3.5,
+            14.25,
+            4.0
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            14.375,
+            3.5,
+            14.875,
+            4.0
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Lower diffuser north",
+      "from": [
+        4.0,
+        11,
+        1.0
+      ],
+      "to": [
+        12.0,
+        12,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.0,
+            3.5,
+            16.0,
+            3.625
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Lower diffuser south",
+      "from": [
+        4.0,
+        11,
+        15.0
+      ],
+      "to": [
+        12.0,
+        12,
+        15.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            5.0,
+            1.0,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Lower diffuser east",
+      "from": [
+        15.0,
+        11,
+        4.0
+      ],
+      "to": [
+        15.0,
+        12,
+        12.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.125,
+            5.0,
+            2.125,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Lower diffuser west",
+      "from": [
+        1.0,
+        11,
+        4.0
+      ],
+      "to": [
+        1.0,
+        12,
+        12.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            5.0,
+            3.25,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Lower diffuser NW",
+      "from": [
+        0.3786796564403576,
+        11,
+        2.5
+      ],
+      "to": [
+        4.621320343559642,
+        12,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.375,
+            5.0,
+            3.9053300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          11,
+          2.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Lower diffuser return NW down",
+      "from": [
+        0.3786796564403576,
+        11.125,
+        2.5
+      ],
+      "to": [
+        4.621320343559642,
+        11.125,
+        3.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4.0,
+            5.0,
+            4.5303300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          11.125,
+          2.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Lower diffuser NE",
+      "from": [
+        11.378679656440358,
+        11,
+        2.5
+      ],
+      "to": [
+        15.621320343559642,
+        12,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.625,
+            5.0,
+            5.1553300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          11,
+          2.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Lower diffuser return NE down",
+      "from": [
+        11.378679656440358,
+        11.125,
+        2.5
+      ],
+      "to": [
+        15.621320343559642,
+        11.125,
+        3.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            5.25,
+            5.0,
+            5.7803300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          11.125,
+          2.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Lower diffuser SW",
+      "from": [
+        0.3786796564403576,
+        11,
+        13.5
+      ],
+      "to": [
+        4.621320343559642,
+        12,
+        13.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            5.875,
+            5.0,
+            6.4053300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          11,
+          13.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Lower diffuser return SW down",
+      "from": [
+        0.3786796564403576,
+        11.125,
+        12.5
+      ],
+      "to": [
+        4.621320343559642,
+        11.125,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            6.5,
+            5.0,
+            7.0303300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          11.125,
+          13.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Lower diffuser SE",
+      "from": [
+        11.378679656440358,
+        11,
+        13.5
+      ],
+      "to": [
+        15.621320343559642,
+        12,
+        13.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.125,
+            5.0,
+            7.6553300858899105,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          11,
+          13.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Lower diffuser return SE down",
+      "from": [
+        11.378679656440358,
+        11.125,
+        12.5
+      ],
+      "to": [
+        15.621320343559642,
+        11.125,
+        13.5
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7.75,
+            5.0,
+            8.280330085889911,
+            5.125
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          11.125,
+          13.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Lower diffuser down",
+      "from": [
+        1.0,
+        11,
+        1.0
+      ],
+      "to": [
+        15.0,
+        11,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            8.375,
+            5.0,
+            10.125,
+            6.75
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade north",
+      "from": [
+        4.0,
+        12,
+        0.0
+      ],
+      "to": [
+        12.0,
+        16,
+        0.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            5.375,
+            11.25,
+            5.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade south",
+      "from": [
+        4.0,
+        12,
+        16.0
+      ],
+      "to": [
+        12.0,
+        16,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.375,
+            5.375,
+            12.375,
+            5.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade east",
+      "from": [
+        16.0,
+        12,
+        4.0
+      ],
+      "to": [
+        16.0,
+        16,
+        12.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12.5,
+            5.375,
+            13.5,
+            5.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade west",
+      "from": [
+        0.0,
+        12,
+        4.0
+      ],
+      "to": [
+        0.0,
+        16,
+        12.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            13.625,
+            5.375,
+            14.625,
+            5.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade NW",
+      "from": [
+        -0.8284271247461898,
+        12,
+        2.0
+      ],
+      "to": [
+        4.82842712474619,
+        16,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.75,
+            5.375,
+            15.457106781186548,
+            5.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          12,
+          2.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade return NW down",
+      "from": [
+        -0.8284271247461898,
+        12.125,
+        2.0
+      ],
+      "to": [
+        4.82842712474619,
+        12.125,
+        3.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            0.0,
+            6.875,
+            0.7071067811865475,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          12.125,
+          2.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade NE",
+      "from": [
+        11.17157287525381,
+        12,
+        2.0
+      ],
+      "to": [
+        16.82842712474619,
+        16,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            7.25,
+            2.457106781186548,
+            7.75
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          12,
+          2.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade return NE down",
+      "from": [
+        11.17157287525381,
+        12.125,
+        2.0
+      ],
+      "to": [
+        16.82842712474619,
+        12.125,
+        3.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2.625,
+            6.875,
+            3.332106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          12.125,
+          2.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade SW",
+      "from": [
+        -0.8284271247461898,
+        12,
+        14.0
+      ],
+      "to": [
+        4.82842712474619,
+        16,
+        14.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.375,
+            7.25,
+            5.082106781186548,
+            7.75
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          12,
+          14.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade return SW down",
+      "from": [
+        -0.8284271247461898,
+        12.125,
+        13.0
+      ],
+      "to": [
+        4.82842712474619,
+        12.125,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            5.25,
+            6.875,
+            5.957106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          12.125,
+          14.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade SE",
+      "from": [
+        11.17157287525381,
+        12,
+        14.0
+      ],
+      "to": [
+        16.82842712474619,
+        16,
+        14.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            7.25,
+            7.707106781186548,
+            7.75
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          12,
+          14.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade return SE down",
+      "from": [
+        11.17157287525381,
+        12.125,
+        13.0
+      ],
+      "to": [
+        16.82842712474619,
+        12.125,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            7.875,
+            6.875,
+            8.582106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          12.125,
+          14.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade down",
+      "from": [
+        0.0,
+        12,
+        0.0
+      ],
+      "to": [
+        16.0,
+        12,
+        16.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            9.625,
+            6.875,
+            11.625,
+            8.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Switch escutcheon",
+      "from": [
+        6.5,
+        0,
+        3.55
+      ],
+      "to": [
+        9.5,
+        4,
+        4.55
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            10.875,
+            2.25,
+            11.375
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            2.375,
+            10.875,
+            2.5,
+            11.375
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            2.625,
+            10.875,
+            2.75,
+            11.375
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            2.875,
+            10.875,
+            3.25,
+            11.0
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Slide",
+      "from": [
+        7,
+        1,
+        2.95
+      ],
+      "to": [
+        9,
+        3,
+        3.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.875,
+            10.875,
+            4.125,
+            11.125
+          ],
+          "texture": "#art"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            10.875,
+            4.375,
+            11.125
+          ],
+          "texture": "#art"
+        },
+        "west": {
+          "uv": [
+            4.5,
+            10.875,
+            4.625,
+            11.125
+          ],
+          "texture": "#art"
+        },
+        "up": {
+          "uv": [
+            4.75,
+            10.875,
+            5.0,
+            11.0
+          ],
+          "texture": "#art"
+        },
+        "down": {
+          "uv": [
+            5.125,
+            10.875,
+            5.375,
+            11.0
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Front clasp",
+      "from": [
+        13.5,
+        12.5,
+        1.5
+      ],
+      "to": [
+        14.5,
+        16,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            11.1875,
+            5.625,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            5.75,
+            11.1875,
+            5.875,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            6.0,
+            11.1875,
+            6.125,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            6.5,
+            10.875,
+            6.625,
+            11.0
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          14,
+          12.5,
+          2
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Rear clasp",
+      "from": [
+        1.5,
+        12.5,
+        13.5
+      ],
+      "to": [
+        2.5,
+        16,
+        14.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.75,
+            11.1875,
+            6.875,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            7.0,
+            11.1875,
+            7.125,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            7.25,
+            11.1875,
+            7.375,
+            11.625
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            7.75,
+            10.875,
+            7.875,
+            11.0
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2,
+          12.5,
+          14
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    }
+  ]
+}

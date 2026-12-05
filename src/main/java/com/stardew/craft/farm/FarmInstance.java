@@ -1,5 +1,7 @@
 package com.stardew.craft.farm;
 
+import com.stardew.craft.communitycenter.data.BundleDefinition;
+import com.stardew.craft.communitycenter.data.RemixedBundles;
 import com.stardew.craft.api.v1.farm.StardewFarmPersistentData;
 import com.stardew.craft.api.v1.farm.StardewFarmLayout;
 import com.stardew.craft.api.v1.farm.StardewFarmLayoutConfiguration;
@@ -38,6 +40,15 @@ public class FarmInstance {
     private int grandpaCandles;
     private boolean grandpaReevaluation;
     private UUID instanceId = UUID.randomUUID();
+    // Empty on standard and legacy farms. Store the draw itself so updates cannot move donated slots.
+    private List<BundleDefinition> remixedBundles = List.of();
+
+    public List<BundleDefinition> remixedBundles() { return remixedBundles; }
+
+    void selectRemixedBundles(long gameId) {
+        remixedBundles = RemixedBundles.generate(gameId,
+                com.stardew.craft.communitycenter.data.BundleDataManager.getAllBundles());
+    }
     private String ownerName;
     private String farmName;
     private final int slotIndex;
@@ -69,6 +80,20 @@ public class FarmInstance {
     private BlockPos patioMotorcycle;
     public BlockPos patioMotorcycle() { return patioMotorcycle; }
     public void setPatioMotorcycle(BlockPos pos) { patioMotorcycle = pos; }
+
+    // Permanent farm milestone, including after the last hutch is demolished.
+    // Only the current ten-minute encounter can animate outdoor statues.
+    private long statuePulse = -1;
+    public void pulseWickedStatues(long interval) { statuePulse = interval; }
+    public long statuePulse() { return statuePulse; }
+
+    private int qiPlaneDay;
+    int qiPlaneDay() { return qiPlaneDay; }
+    void recordQiPlane(int day) { qiPlaneDay = day; }
+
+    private boolean slimeHutchBuilt;
+    public boolean slimeHutchBuilt() { return slimeHutchBuilt; }
+    void markSlimeHutchBuilt() { slimeHutchBuilt = true; }
 
     private FarmFences fences = new FarmFences();
     public FarmFences fences() { return fences; }
@@ -317,6 +342,7 @@ public class FarmInstance {
     /** Copies state that belongs to the farm itself when ownership changes. */
     void copyTransferStateFrom(FarmInstance source) {
         instanceId = source.instanceId;
+        remixedBundles = source.remixedBundles;
         receivedGrandpaEvaluation = source.receivedGrandpaEvaluation;
         grandpaCandles = source.grandpaCandles;
         grandpaReevaluation = source.grandpaReevaluation;
@@ -556,6 +582,14 @@ public class FarmInstance {
         return layout != null ? origin.offset(layout.boundsMax()) : origin.offset(336, 22, 381);
     }
 
+    /** Ownership of a farm column extends above and below the terrain schematic. */
+    public boolean containsColumn(BlockPos pos) {
+        BlockPos min = getFarmBoundsMin();
+        BlockPos max = getFarmBoundsMax();
+        return pos.getX() >= min.getX() && pos.getX() <= max.getX()
+                && pos.getZ() >= min.getZ() && pos.getZ() <= max.getZ();
+    }
+
     /** 判断某位置是否在此农场边界内 */
     public boolean contains(BlockPos pos) {
         BlockPos min = getFarmBoundsMin();
@@ -570,6 +604,7 @@ public class FarmInstance {
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
         tag.putUUID("InstanceId", instanceId);
+        if (!remixedBundles.isEmpty()) tag.putString("RemixedBundles", RemixedBundles.save(remixedBundles));
         tag.putUUID("OwnerUUID", ownerUUID);
         if (grandpaCandles > 0) tag.putInt("GrandpaCandles", grandpaCandles);
         if (grandpaReevaluation) tag.putBoolean("GrandpaReevaluation", true);
@@ -619,6 +654,8 @@ public class FarmInstance {
         tag.putInt("LastOnlineSeason", lastOnlineSeason);
         tag.putInt("LastActiveDay", lastActiveDay);
         if (spouseWateredCropsDay >= 0) tag.putInt("SpouseWateredCropsDay", spouseWateredCropsDay);
+        tag.putInt("QiPlaneDay", qiPlaneDay);
+        tag.putBoolean("SlimeHutchBuilt", slimeHutchBuilt);
         tag.put("FarmFences",fences.save());
         if (patioPots != null) tag.putLong("PatioPots", patioPots.asLong());
         if (patioMotorcycle != null) tag.putLong("PatioMotorcycle", patioMotorcycle.asLong());
@@ -705,6 +742,9 @@ public class FarmInstance {
         instance.instanceId = tag.hasUUID("InstanceId") ? tag.getUUID("InstanceId")
                 : UUID.nameUUIDFromBytes(("stardewcraft:farm:" + uuid + ":" + slotIndex + ":"
                         + tag.getLong("CreatedTimestamp")).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        if (tag.contains("RemixedBundles", Tag.TAG_STRING)) {
+            instance.remixedBundles = RemixedBundles.load(tag.getString("RemixedBundles"));
+        }
         instance.initialized = tag.getBoolean("Initialized");
         instance.grandpaCandles = com.stardew.craft.port.PortJava.clamp(tag.getInt("GrandpaCandles"), 0, 4);
         instance.grandpaReevaluation = tag.getBoolean("GrandpaReevaluation");
@@ -712,6 +752,8 @@ public class FarmInstance {
         instance.createdTimestamp = tag.getLong("CreatedTimestamp");
         instance.lastOnlineDay = tag.getInt("LastOnlineDay");
         if (tag.contains("SpouseWateredCropsDay", Tag.TAG_INT)) instance.spouseWateredCropsDay = tag.getInt("SpouseWateredCropsDay");
+        instance.qiPlaneDay = tag.getInt("QiPlaneDay");
+        instance.slimeHutchBuilt = tag.getBoolean("SlimeHutchBuilt");
         instance.fences = FarmFences.load(tag.getCompound("FarmFences"));
         if (tag.contains("PatioPots", Tag.TAG_LONG)) instance.patioPots = BlockPos.of(tag.getLong("PatioPots"));
         if (tag.contains("PatioMotorcycle", Tag.TAG_LONG)) instance.patioMotorcycle = BlockPos.of(tag.getLong("PatioMotorcycle"));

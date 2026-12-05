@@ -345,6 +345,19 @@ def process_structure(path: Path, write: bool) -> bool:
     gz = raw[:2] == b"\x1f\x8b"
     name, root = read_root(gzip.decompress(raw) if gz else raw)
     before = write_root(name, root)
+    # New cinema templates carry their completed installation stage at the origin. A grate
+    # downgraded to plain cut copper would instead identify a partly upgraded old room.
+    if path.parent.name == "cinema" and path.stem in {"arcade_auditorium", "timber_auditorium"}:
+        palette = get(root, "palette").value
+        for block in get(root, "blocks").value:
+            if any(coord.value for coord in get(block, "pos").value):
+                continue
+            state = get(block, "state")
+            if text(get(palette[state.value], "Name")) == "minecraft:waxed_oxidized_copper_grate":
+                state.value = len(palette)
+                palette.append(Tag(COMPOUND, {b"Name": s("minecraft:waxed_oxidized_cut_copper_slab"),
+                    b"Properties": Tag(COMPOUND, {b"type": s("double")})}))
+            break
     convert_structure(root)
     after = write_root(name, root)
     if after == before:
@@ -422,6 +435,9 @@ def main(argv) -> int:
     global VANILLA_BLOCKS, VANILLA_ITEMS
     VANILLA_BLOCKS, VANILLA_ITEMS = load_vanilla_ids()
     structures = sorted(RES.glob("data/*/structures/**/*.nbt"))
+    # These mod-owned templates use the native block-state palette outside the vanilla structures tree.
+    for directory in ("farmhouse", "mine_layouts", "town_exteriors"):
+        structures.extend(sorted((RES / "data/stardewcraft" / directory).rglob("*.nbt")))
     regions = sorted(RES.glob("pregen/**/*.mca"))
     changed = sum(process_structure(p, write) for p in structures)
     changed += sum(process_region(p, write) for p in regions)

@@ -28,7 +28,7 @@ public final class OptionalIntegrationCheck {
     private static final String EMB = "me/jellysquid/mods/sodium/client/";
     private static final String IRIS = "net/irisshaders/iris/";
     private static final String[] MIXINS = {
-        "SodiumRingLightQuadAccessor", "SodiumRingLightDataAccessor", "SodiumRingLightPipelineMixin",
+        "JeiCanvasMouseMixin", "SodiumRingLightQuadAccessor", "SodiumRingLightDataAccessor", "SodiumRingLightPipelineMixin",
         "SodiumColoredLightPositionAccessor", "SodiumColoredLightQuadAccessor", "SodiumColoredLightMixin", "SodiumBlockEntityBoundsMixin",
         "SodiumImmediateQuadNormalAccessor", "SodiumImmediateNormalsMixin", "SodiumEntityNormalsMixin",
         "TownDoorSodiumOcclusionCullerMixin", "TownDoorSodiumViewportMixin", "TownDoorSodiumShaderLoaderMixin",
@@ -45,13 +45,13 @@ public final class OptionalIntegrationCheck {
         if (args.length == 1 && args[0].equals("town-door")) {
             int count = 0;
             for (String name : MIXINS) if (name.startsWith("TownDoor")) { checkMixin(name); count++; }
-            checkTownDoorRendererVersions();
+            checkTownDoorHookDetection();
             checkDoorRendererFields();
             checkListSnapshots();
             checkVanillaPipelineSettings();
             checkShaderSources();
             checkChildPipelineReflection();
-            System.out.println("Town door fork contracts passed: " + count + " mixins, exact installed versions, visibility snapshots, child pipeline reflection and GLSL helpers.");
+            System.out.println("Town door fork contracts passed: " + count + " mixins, installed renderer ABIs, visibility snapshots, child pipeline reflection and GLSL helpers.");
             System.out.println("Boundary: bytecode/CPU contracts only; no client or shader-pack visual acceptance.");
             return;
         }
@@ -155,7 +155,7 @@ public final class OptionalIntegrationCheck {
         field(node(IRIS + "pipeline/PipelineManager"), "pipeline", "L" + IRIS + "pipeline/WorldRenderingPipeline;");
     }
 
-    private static void checkTownDoorRendererVersions() throws Exception {
+    private static void checkTownDoorHookDetection() throws Exception {
         for (String[] renderer : new String[][]{{"embeddium", EMB + "render/SodiumWorldRenderer"},
                 {"oculus", IRIS + "pipeline/PipelineManager"}}) {
             var resource = OptionalIntegrationCheck.class.getClassLoader().getResource(renderer[1] + ".class");
@@ -166,8 +166,26 @@ public final class OptionalIntegrationCheck {
             }
             var version = java.util.regex.Pattern.compile("modId=\"" + renderer[0] + "\"\\Rversion=\"([^\"]+)\"").matcher(metadata);
             require(version.find(), "Renderer version missing from release metadata: " + renderer[0]);
-            require(com.stardew.craft.mixin.StardewCraftMixinPlugin.isAuditedTownDoorVersion(renderer[0], version.group(1)),
-                    "Town door hooks reject the installed renderer: " + renderer[0] + " " + version.group(1));
+            var file = java.nio.file.Path.of(connection.getJarFileURL().toURI());
+            try (var jar = java.nio.file.FileSystems.newFileSystem(file)) {
+                var hooks = new com.stardew.craft.compat.render.TownDoorRendererCompatibility();
+                boolean iris = renderer[0].equals("oculus");
+                var mixins = iris ? List.of("TownDoorIrisPipelineManagerMixin", "TownDoorIrisShadowMixin", "TownDoorOculusProgramOverridesMixin")
+                        : List.of("TownDoorSodiumViewportMixin");
+                for (String mixin : mixins) {
+                    require(hooks.applies(iris ? "iris" : "sodium", mixin, path -> jar.getPath("/" + path)),
+                            "Town door hooks reject " + renderer[0] + " " + version.group(1) + " " + mixin);
+                }
+                if (iris) {
+                    var incomplete = new com.stardew.craft.compat.render.TownDoorRendererCompatibility();
+                    java.util.function.Function<String, java.nio.file.Path> withoutShaders =
+                            path -> path.endsWith("/IrisChunkProgramOverrides.class") ? null : jar.getPath("/" + path);
+                    require(incomplete.applies("iris", "TownDoorIrisPipelineManagerMixin", withoutShaders),
+                            "An inactive shader pack should only require the pipeline manager");
+                    require(!incomplete.applies("iris", "TownDoorIrisShadowMixin", withoutShaders),
+                            "Shader-pack views must require the independent Oculus terrain programs");
+                }
+            }
         }
     }
 

@@ -1,1 +1,146 @@
-{"render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"particle":"stardewcraft:block/cinema/crane/painted_steel","case":"stardewcraft:block/cinema/crane/cabinet"},"elements":[{"name":"right front jamb","from":[12,-1,5],"to":[14,18,7],"faces":{"north":{"texture":"#case","uv":[5.1875,7.8125,5.3125,9.0]},"south":{"texture":"#case","uv":[5.375,7.8125,5.5,9.0]},"east":{"texture":"#case","uv":[5.5625,7.8125,5.6875,9.0]},"west":{"texture":"#case","uv":[5.75,7.8125,5.875,9.0]},"up":{"texture":"#case","uv":[5.9375,7.8125,6.0625,7.9375]},"down":{"texture":"#case","uv":[6.125,7.8125,6.25,7.9375]}}},{"name":"front glazing","from":[-12,-1,6.25],"to":[12,18,6.25],"faces":{"north":{"texture":"#case","uv":[13.1875,7.8125,14.6875,9.0]},"south":{"texture":"#case","uv":[0.0,9.125,1.5,10.3125]}}}]}
+{
+  "loader": "forge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/cinema/crane/painted_steel",
+    "case": "stardewcraft:block/cinema/crane/cabinet"
+  },
+  "children": {
+    "shell": {
+      "render_type": "minecraft:cutout",
+      "ambientocclusion": false,
+      "textures": {
+        "particle": "stardewcraft:block/cinema/crane/painted_steel",
+        "case": "stardewcraft:block/cinema/crane/cabinet"
+      },
+      "elements": [
+        {
+          "name": "Front stile L",
+          "from": [
+            10.5,
+            -3.25,
+            7.75
+          ],
+          "to": [
+            12.0,
+            23.75,
+            9.25
+          ],
+          "faces": {
+            "north": {
+              "texture": "#case",
+              "uv": [
+                9.4375,
+                1.90625,
+                9.5,
+                3.03125
+              ]
+            },
+            "south": {
+              "texture": "#case",
+              "uv": [
+                9.53125,
+                1.90625,
+                9.59375,
+                3.03125
+              ]
+            },
+            "west": {
+              "texture": "#case",
+              "uv": [
+                9.625,
+                1.90625,
+                9.6875,
+                3.03125
+              ]
+            },
+            "east": {
+              "texture": "#case",
+              "uv": [
+                9.71875,
+                1.90625,
+                9.78125,
+                3.03125
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "panes": {
+      "render_type": "minecraft:translucent",
+      "ambientocclusion": false,
+      "textures": {
+        "particle": "stardewcraft:block/cinema/crane/painted_steel",
+        "case": "stardewcraft:block/cinema/crane/cabinet"
+      },
+      "elements": [
+        {
+          "name": "Quarter glass L",
+          "from": [
+            11.25,
+            -2.5,
+            9.25
+          ],
+          "to": [
+            11.25,
+            23.0,
+            20.5
+          ],
+          "faces": {
+            "west": {
+              "texture": "#case",
+              "uv": [
+                12.0625,
+                1.9375,
+                12.53125,
+                3.0
+              ]
+            },
+            "east": {
+              "texture": "#case",
+              "uv": [
+                12.5625,
+                1.9375,
+                13.03125,
+                3.0
+              ]
+            }
+          }
+        },
+        {
+          "name": "Viewing glass",
+          "from": [
+            -10.5,
+            -3.25,
+            8.5
+          ],
+          "to": [
+            10.5,
+            23.75,
+            8.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#case",
+              "uv": [
+                13.0625,
+                1.90625,
+                13.9375,
+                3.03125
+              ]
+            },
+            "south": {
+              "texture": "#case",
+              "uv": [
+                13.96875,
+                1.90625,
+                14.84375,
+                3.03125
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

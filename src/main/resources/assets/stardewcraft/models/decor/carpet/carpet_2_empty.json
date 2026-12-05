@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/carpet_2_particle"
+  },
+  "elements": []
+}

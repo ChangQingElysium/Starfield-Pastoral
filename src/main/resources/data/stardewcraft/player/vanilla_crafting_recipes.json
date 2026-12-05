@@ -71,6 +71,67 @@
       ]
     },
     {
+      "id": "slime_egg_press",
+      "bigCraftable": true,
+      "unlockCondition": "s Combat 6",
+      "output": {
+        "item": "stardewcraft:slime_egg_press",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:coal",
+          "count": 25
+        },
+        {
+          "item": "stardewcraft:fire_quartz",
+          "count": 1
+        },
+        {
+          "item": "stardewcraft:battery_pack",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "wicked_statue",
+      "bigCraftable": true,
+      "unlockCondition": "null",
+      "output": {
+        "item": "stardewcraft:wicked_statue",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:coal",
+          "count": 5
+        },
+        {
+          "item": "stardewcraft:stone",
+          "count": 25
+        }
+      ]
+    },
+    {
+      "id": "slime_incubator",
+      "bigCraftable": true,
+      "unlockCondition": "s Combat 8",
+      "output": {
+        "item": "stardewcraft:slime_incubator",
+        "count": 1
+      },
+      "ingredients": [
+        {
+          "item": "stardewcraft:iridium_bar",
+          "count": 2
+        },
+        {
+          "item": "stardewcraft:slime_item",
+          "count": 100
+        }
+      ]
+    },
+    {
       "id": "ostrich_incubator",
       "bigCraftable": true,
       "unlockCondition": "null",

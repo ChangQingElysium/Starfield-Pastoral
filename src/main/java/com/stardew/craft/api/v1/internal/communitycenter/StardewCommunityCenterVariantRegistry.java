@@ -52,9 +52,12 @@ public final class StardewCommunityCenterVariantRegistry {
             MinecraftServer server,
             UUID playerId
     ) {
+        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(server).getFarmForPlayer(playerId);
+        Collection<BundleDefinition> base = farm != null && !farm.remixedBundles().isEmpty()
+                ? farm.remixedBundles() : BundleDataManager.getAllBundles();
         StardewCommunityCenterVariants.Catalog current =
                 new StardewCommunityCenterVariants.Catalog(
-                        List.of(), toPublic(BundleDataManager.getAllBundles()));
+                        List.of(), toPublic(base));
         StardewCommunityCenterVariants.Context context =
                 new StardewCommunityCenterVariants.Context(server, playerId);
         for (Registered registered : snapshot) {

@@ -1,0 +1,65 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_lid_north",
+    "particle": "stardewcraft:block/building/hutch_lid_north_wood"
+  },
+  "elements": [
+    {
+      "name": "bed",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        5,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#0",
+          "uv": [
+            8.1875,
+            1.0,
+            9.1875,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "A",
+      "from": [
+        0,
+        5,
+        0
+      ],
+      "to": [
+        16,
+        9,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            4.4375,
+            3.875,
+            5.4375,
+            4.125
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            8.25,
+            4.5,
+            9.25,
+            5.4375
+          ]
+        }
+      }
+    }
+  ]
+}

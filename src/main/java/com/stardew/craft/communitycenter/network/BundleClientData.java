@@ -1,5 +1,10 @@
 package com.stardew.craft.communitycenter.network;
 
+import com.stardew.craft.communitycenter.data.BundleDataManager.Catalog;
+
+import com.stardew.craft.communitycenter.data.BundleAreaVisibility;
+import com.stardew.craft.communitycenter.menu.BundleMenu;
+import net.minecraft.world.item.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,6 +16,17 @@ import java.util.Map;
 public final class BundleClientData {
 
     public static final BundleClientData INSTANCE = new BundleClientData();
+
+    private Catalog catalog = Catalog.empty();
+
+    public Catalog catalog() {
+        return catalog;
+    }
+
+    void setCatalog(Catalog catalog) {
+        this.catalog = catalog;
+        hintVersion = -1;
+    }
 
     private final Map<Integer, boolean[]> bundleSlots = new HashMap<>();
     private final boolean[] areasComplete = new boolean[7];
@@ -71,6 +87,47 @@ public final class BundleClientData {
         version++;
     }
 
+    // Cache only the current hover. The synced catalog and progress can change under an open inventory.
+    private ItemStack lastHint = ItemStack.EMPTY;
+    private int hintVersion = -1;
+    private boolean hintRuins;
+    private boolean hintResult;
+
+    public boolean needsItem(ItemStack stack, boolean ruinsVisible) {
+        if (stack.isEmpty()) return false;
+        if (hintVersion == version && hintRuins == ruinsVisible && ItemStack.isSameItemSameTags(stack, lastHint))
+            return hintResult;
+        lastHint = stack.copyWithCount(1);
+        hintVersion = version;
+        hintRuins = ruinsVisible;
+        hintResult = matchesOpenSlot(stack, ruinsVisible);
+        return hintResult;
+    }
+
+    public int completedMainBundles() {
+        int complete = 0;
+        for (var bundle : catalog.bundlesById().values())
+            if (bundle.areaId() < 6 && isBundleComplete(bundle.bundleId())) complete++;
+        return complete;
+    }
+
+    private boolean matchesOpenSlot(ItemStack stack, boolean ruinsVisible) {
+        int complete = completedMainBundles();
+        for (var bundle : catalog.bundlesById().values()) {
+            int area = bundle.areaId();
+            if (isAreaComplete(area) || isBundleComplete(bundle.bundleId())) continue;
+            if (!(area == 6 ? ruinsVisible : BundleAreaVisibility.unlocked(area, complete))) continue;
+            for (int slot = 0; slot < bundle.totalSlots(); slot++) {
+                if (isSlotComplete(bundle.bundleId(), slot)) continue;
+                var ingredient = bundle.ingredients().get(slot);
+                // The original hover checks actual categories. Its dinosaur egg exception applies only on deposit.
+                if (ingredient.category() == -5 && stack.is(com.stardew.craft.item.ModItems.DINOSAUR_EGG.get())) continue;
+                if (BundleMenu.isItemTypeMatch(stack, ingredient)) return true;
+            }
+        }
+        return false;
+    }
+
     public boolean isSlotComplete(int bundleId, int slotIndex) {
         boolean[] slots = bundleSlots.get(bundleId);
         if (slots == null || slotIndex < 0 || slotIndex >= slots.length) return false;
@@ -120,8 +177,7 @@ public final class BundleClientData {
         // Check if any bundle in this area has a claimable reward
         for (var entry : bundleRewards.entrySet()) {
             if (entry.getValue()) {
-                // We'd need area info here; BundleDataManager provides it
-                var def = com.stardew.craft.communitycenter.data.BundleDataManager.getBundle(entry.getKey());
+                var def = catalog.bundlesById().get(entry.getKey());
                 if (def != null && def.areaId() == areaId) {
                     return true;
                 }
@@ -173,6 +229,9 @@ public final class BundleClientData {
     }
 
     public void clear() {
+        catalog = Catalog.empty();
+        lastHint = ItemStack.EMPTY;
+        canReadJunimoText = false;
         bundleSlots.clear();
         bundleRewards.clear();
         for (int i = 0; i < 7; i++) areasComplete[i] = false;

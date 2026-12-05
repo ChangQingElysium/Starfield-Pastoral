@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/violet_course",
+  "textures": {
+    "4": "stardewcraft:block/building/violet_paving_a00"
+  }
+}

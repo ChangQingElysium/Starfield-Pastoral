@@ -103,9 +103,7 @@ public final class UtilityDropHelper {
         if (access == null) {
             return ItemStack.EMPTY;
         }
-        ItemStack selected = access.isAutomationReady()
-                ? access.getAutomationOutput()
-                : access.getAutomationInput();
+        ItemStack selected = access.getRemovalDrop();
         return selected == null ? ItemStack.EMPTY : selected.copy();
     }
 }

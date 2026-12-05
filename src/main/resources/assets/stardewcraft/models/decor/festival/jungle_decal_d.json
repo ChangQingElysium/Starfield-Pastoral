@@ -8,7 +8,7 @@
  ],
  "textures": {
   "0": "stardewcraft:block/decor/festival/jungle_decal_d",
-  "particle": "stardewcraft:block/decor/festival/jungle_decal_d"
+  "particle": "stardewcraft:block/decor/festival/jungle_decal_d_particle"
  },
  "display": {
   "thirdperson_righthand": {
@@ -111,6 +111,7 @@
    ]
   }
  },
+ "stardewcraft:collision": {"mode": "custom", "boxes": [{"from": [8, -10, 14], "to": [11, -8, 16]}, {"from": [3, -8, 12], "to": [16, -4, 16]}, {"from": [0, -4, 12], "to": [16, 0, 16]}, {"from": [0, 0, 12], "to": [16, 4, 16]}, {"from": [2, 4, 12], "to": [16, 8, 16]}, {"from": [2, 8, 12], "to": [16, 12, 16]}, {"from": [3, 12, 12], "to": [16, 16, 16]}, {"from": [0, 16, 12], "to": [16, 20, 16]}, {"from": [0, 20, 12], "to": [15, 24, 16]}, {"from": [6, 24, 12], "to": [15, 28, 16]}, {"from": [7, 28, 14], "to": [10, 32, 16]}]},
  "elements": [
   {
    "name": "藤0",
@@ -625,7 +626,7 @@
     }
    },
    "rotation": {
-    "angle": -22.5,
+    "angle": 22.5,
     "axis": "x",
     "origin": [
      8,
@@ -709,7 +710,7 @@
     }
    },
    "rotation": {
-    "angle": -22.5,
+    "angle": 22.5,
     "axis": "x",
     "origin": [
      9,
@@ -793,7 +794,7 @@
     }
    },
    "rotation": {
-    "angle": -22.5,
+    "angle": 22.5,
     "axis": "x",
     "origin": [
      9,
@@ -877,7 +878,7 @@
     }
    },
    "rotation": {
-    "angle": -22.5,
+    "angle": 22.5,
     "axis": "x",
     "origin": [
      9,

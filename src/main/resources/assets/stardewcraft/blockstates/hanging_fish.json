@@ -1,0 +1,132 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_extension",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/hanging_fish_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

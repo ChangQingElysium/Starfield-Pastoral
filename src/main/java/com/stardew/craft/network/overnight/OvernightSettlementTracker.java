@@ -272,7 +272,7 @@ public final class OvernightSettlementTracker extends SavedData {
         private OvernightSettlementPayload pendingSettlement;
     }
 
-    private static CompoundTag saveSettlement(
+    static CompoundTag saveSettlement(
             OvernightSettlementPayload payload,
             HolderLookup.Provider provider
     ) {
@@ -321,6 +321,9 @@ public final class OvernightSettlementTracker extends SavedData {
         contextTag.putString("BridgeScene", context.bridgeScene());
         contextTag.putString("MinecartScene", context.minecartScene());
         contextTag.putString("BusScene", context.busScene());
+        contextTag.putString("CinemaScene", context.cinemaScene());
+        if (!context.lostAnimal().isEmpty()) contextTag.putString("LostAnimal", context.lostAnimal());
+        if (context.witchFarm() != null) contextTag.putUUID("WitchFarm", context.witchFarm());
         contextTag.putBoolean("AbandonedStrike", context.abandonedStrike());
         contextTag.putString("GreenhouseScene", context.greenhouseScene());
         contextTag.putString("PreviousWeather", context.previousWeather());
@@ -328,7 +331,7 @@ public final class OvernightSettlementTracker extends SavedData {
         return tag;
     }
 
-    private static OvernightSettlementPayload loadSettlement(
+    static OvernightSettlementPayload loadSettlement(
             CompoundTag tag,
             HolderLookup.Provider provider
     ) {
@@ -371,7 +374,7 @@ public final class OvernightSettlementTracker extends SavedData {
                         rawContext.getInt("NewDay"),
                         rawContext.getInt("NewSeason"),
                         rawContext.getInt("NewYear"),
-                        rawContext.getString("PreviousWeather"), rawContext.getBoolean("BoatRepair"), rawContext.getBoolean("LeoTreehouse"), rawContext.getInt("GoldenParrotBags"), rawContext.getString("BoulderScene"), rawContext.getString("BridgeScene"), rawContext.getString("MinecartScene"), rawContext.getString("BusScene"), rawContext.getString("GreenhouseScene"), rawContext.getBoolean("AbandonedStrike")
+                        rawContext.getString("PreviousWeather"), rawContext.getBoolean("BoatRepair"), rawContext.getBoolean("LeoTreehouse"), rawContext.getInt("GoldenParrotBags"), rawContext.getString("BoulderScene"), rawContext.getString("BridgeScene"), rawContext.getString("MinecartScene"), rawContext.getString("BusScene"), rawContext.getString("GreenhouseScene"), rawContext.getBoolean("AbandonedStrike"), rawContext.getString("CinemaScene"), rawContext.hasUUID("WitchFarm") ? rawContext.getUUID("WitchFarm") : null, rawContext.getString("LostAnimal")
                 );
         return new OvernightSettlementPayload(
                 List.copyOf(shipped),

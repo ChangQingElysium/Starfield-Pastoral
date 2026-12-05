@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/decorative_hatch/painted",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decorative_hatch/painted"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/decorative_hatch_base",
+        "layer1": "stardewcraft:item/decorative_hatch_mask"
+      }
+    }
+  }
+}

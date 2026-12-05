@@ -9,8 +9,16 @@
       "mail_flag": "WillyTropicalFish"
     },
     {
+      "item": "stardewcraft:small_fish_tank",
+      "price": 500
+    },
+    {
       "item": "stardewcraft:large_fish_tank",
       "price": 2000
+    },
+    {
+      "item": "stardewcraft:hanging_fish",
+      "price": 1000
     },
     {
       "item": "stardewcraft:fish_market_crate",

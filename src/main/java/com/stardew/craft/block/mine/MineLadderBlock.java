@@ -169,6 +169,11 @@ public class MineLadderBlock extends Block implements PortBlockInteraction {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
+        if (player instanceof ServerPlayer farmer && com.stardew.craft.mining.QuarryMine.valley(level)
+                && com.stardew.craft.mining.QuarryMine.DOWN.equals(pos)) {
+            com.stardew.craft.mining.QuarryMine.enter(farmer);
+            return InteractionResult.SUCCESS;
+        }
         if (!ModMiningDimensions.STARDEW_MINING.equals(level.dimension())) {
             return InteractionResult.PASS;
         }

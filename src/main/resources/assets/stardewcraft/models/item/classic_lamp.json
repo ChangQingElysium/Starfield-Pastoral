@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "stardewcraft:item/desert_festival/classic_lamp"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/classic_lamp_dyed"
+    }
+  ]
 }

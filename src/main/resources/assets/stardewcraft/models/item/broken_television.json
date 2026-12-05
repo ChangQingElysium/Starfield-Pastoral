@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/trash/broken_television",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0
+      },
+      "model": "stardewcraft:item/trash/broken_television"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/trash/broken_television_dyed"
+    }
+  ]
+}

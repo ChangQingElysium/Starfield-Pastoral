@@ -2,116 +2,124 @@ package com.stardew.craft.entity.animal;
 
 public enum CoopAnimalVariant {
 	WHITE_CHICKEN(
-			"geo/entity/animal/white_chicken.geo.json",
-			"animations/entity/animal/white_chicken.animation.json",
-			"textures/entity/animal/white_hen.png",
-			"geo/entity/animal/baby_chicken.geo.json",
-			"animations/entity/animal/baby_chicken.animation.json",
-			"textures/entity/animal/baby_chicken.png"
+			"geo/entity/animal/white_hen_v2.geo.json",
+			"animations/entity/animal/white_hen_v2.animation.json",
+			"textures/entity/animal/white_hen_v2.png",
+			"geo/entity/animal/yellow_chick.geo.json",
+			"animations/entity/animal/yellow_chick.animation.json",
+			"textures/entity/animal/yellow_chick.png"
 	),
 	GOLDEN_CHICKEN(
-			"geo/entity/animal/golden_chicken.geo.json",
-			"animations/entity/animal/golden_chicken.animation.json",
-			"textures/entity/animal/golden_chicken.png",
-			"geo/entity/animal/baby_chicken.geo.json",
-			"animations/entity/animal/baby_chicken.animation.json",
-			"textures/entity/animal/baby_chicken.png"
+			"geo/entity/animal/golden_hen.geo.json",
+			"animations/entity/animal/golden_hen.animation.json",
+			"textures/entity/animal/golden_hen.png",
+			"geo/entity/animal/golden_chick.geo.json",
+			"animations/entity/animal/golden_chick.animation.json",
+			"textures/entity/animal/golden_chick.png"
 	),
 	DUCK(
-			"geo/entity/animal/duck.geo.json",
-			"animations/entity/animal/duck.animation.json",
-			"textures/entity/animal/duck.png",
-			"geo/entity/animal/baby_chicken.geo.json",
-			"animations/entity/animal/baby_chicken.animation.json",
-			"textures/entity/animal/baby_chicken.png"
+			"geo/entity/animal/duck_v2.geo.json",
+			"animations/entity/animal/duck_v2.animation.json",
+			"textures/entity/animal/duck_v2.png",
+			"geo/entity/animal/duckling.geo.json",
+			"animations/entity/animal/duckling.animation.json",
+			"textures/entity/animal/duckling.png"
 	),
 	VOID_CHICKEN(
-			"geo/entity/animal/void_chicken.geo.json",
-			"animations/entity/animal/void_chicken.animation.json",
-			"textures/entity/animal/void_chicken.png",
-			"geo/entity/animal/baby_void_chicken.geo.json",
-			"animations/entity/animal/baby_void_chicken.animation.json",
-			"textures/entity/animal/baby_void_chicken.png"
+			"geo/entity/animal/void_hen.geo.json",
+			"animations/entity/animal/void_hen.animation.json",
+			"textures/entity/animal/void_hen.png",
+			"geo/entity/animal/void_chick.geo.json",
+			"animations/entity/animal/void_chick.animation.json",
+			"textures/entity/animal/void_chick.png"
 	),
 	RABBIT(
-			"geo/entity/animal/rabbit.geo.json",
-			"animations/entity/animal/rabbit.animation.json",
-			"textures/entity/animal/rabbit.png",
-			"geo/entity/animal/rabbit_baby.geo.json",
-			"animations/entity/animal/baby_rabbit.animation.json",
-			"textures/entity/animal/baby_rabbit.png"
+			"geo/entity/animal/rabbit_v2.geo.json",
+			"animations/entity/animal/rabbit_v2.animation.json",
+			"textures/entity/animal/rabbit_v2.png",
+			"geo/entity/animal/baby_rabbit_v2.geo.json",
+			"animations/entity/animal/baby_rabbit_v2.animation.json",
+			"textures/entity/animal/baby_rabbit_v2.png"
 	),
 	OSTRICH(
-			"geo/entity/animal/ostrich.geo.json",
-			"animations/entity/animal/ostrich.animation.json",
-			"textures/entity/animal/ostrich.png",
-			"geo/entity/animal/baby_ostrich.geo.json",
-			"animations/entity/animal/baby_ostrich.animation.json",
-			"textures/entity/animal/baby_ostrich.png"
+			"geo/entity/animal/ostrich_v2.geo.json",
+			"animations/entity/animal/ostrich_v2.animation.json",
+			"textures/entity/animal/ostrich_v2.png",
+			"geo/entity/animal/baby_ostrich_v2.geo.json",
+			"animations/entity/animal/baby_ostrich_v2.animation.json",
+			"textures/entity/animal/baby_ostrich_v2.png"
 	),
 	DINOSAUR(
-			"geo/entity/animal/dinosaur.geo.json",
-			"animations/entity/animal/dinosaur.animation.json",
-			"textures/entity/animal/dinosaur.png",
-			"geo/entity/animal/dinosaur.geo.json",
-			"animations/entity/animal/dinosaur.animation.json",
-			"textures/entity/animal/dinosaur.png"
+			"geo/entity/animal/dinosaur_v2.geo.json",
+			"animations/entity/animal/dinosaur_v2.animation.json",
+			"textures/entity/animal/dinosaur_v2.png",
+			"geo/entity/animal/dinosaur_v2.geo.json",
+			"animations/entity/animal/dinosaur_v2.animation.json",
+			"textures/entity/animal/dinosaur_v2.png"
 	),
 	COW(
-			"geo/entity/animal/cow.geo.json",
-			"animations/entity/animal/cow.animation.json",
-			"textures/entity/animal/cow.png",
-			"geo/entity/animal/baby_cow.geo.json",
-			"animations/entity/animal/baby_cow.animation.json",
-			"textures/entity/animal/baby_cow.png"
+			"geo/entity/animal/white_cow_v2.geo.json",
+			"animations/entity/animal/white_cow_v2.animation.json",
+			"textures/entity/animal/white_cow_v2.png",
+			"geo/entity/animal/white_calf_v2.geo.json",
+			"animations/entity/animal/white_calf_v2.animation.json",
+			"textures/entity/animal/white_calf_v2.png"
+	),
+	BROWN_COW(
+			"geo/entity/animal/brown_cow_v2.geo.json",
+			"animations/entity/animal/brown_cow_v2.animation.json",
+			"textures/entity/animal/brown_cow_v2.png",
+			"geo/entity/animal/brown_calf_v2.geo.json",
+			"animations/entity/animal/brown_calf_v2.animation.json",
+			"textures/entity/animal/brown_calf_v2.png"
 	),
 	GOAT(
-			"geo/entity/animal/goat.geo.json",
-			"animations/entity/animal/goat.animation.json",
-			"textures/entity/animal/goat.png",
-			"geo/entity/animal/baby_goat.geo.json",
-			"animations/entity/animal/baby_goat.animation.json",
-			"textures/entity/animal/baby_goat.png"
+			"geo/entity/animal/goat_v2.geo.json",
+			"animations/entity/animal/goat_v2.animation.json",
+			"textures/entity/animal/goat_v2.png",
+			"geo/entity/animal/baby_goat_v2.geo.json",
+			"animations/entity/animal/baby_goat_v2.animation.json",
+			"textures/entity/animal/baby_goat_v2.png"
 	),
 	SHEEP(
-			"geo/entity/animal/sheep.geo.json",
-			"animations/entity/animal/sheep.animation.json",
-			"textures/entity/animal/sheep.png",
-			"geo/entity/animal/baby_sheep.geo.json",
-			"animations/entity/animal/baby_sheep.animation.json",
-			"textures/entity/animal/baby_sheep.png"
+			"geo/entity/animal/sheep_v2.geo.json",
+			"animations/entity/animal/sheep_v2.animation.json",
+			"textures/entity/animal/sheep_v2.png",
+			"geo/entity/animal/baby_sheep_v2.geo.json",
+			"animations/entity/animal/baby_sheep_v2.animation.json",
+			"textures/entity/animal/baby_sheep_v2.png"
 	),
 	SHEARED_SHEEP(
-			"geo/entity/animal/sheared_sheep.geo.json",
-			"animations/entity/animal/sheared_sheep.animation.json",
-			"textures/entity/animal/sheep.png",
-			"geo/entity/animal/baby_sheep.geo.json",
-			"animations/entity/animal/baby_sheep.animation.json",
-			"textures/entity/animal/baby_sheep.png"
+			"geo/entity/animal/sheared_sheep_v2.geo.json",
+			"animations/entity/animal/sheared_sheep_v2.animation.json",
+			"textures/entity/animal/sheared_sheep_v2.png",
+			"geo/entity/animal/baby_sheep_v2.geo.json",
+			"animations/entity/animal/baby_sheep_v2.animation.json",
+			"textures/entity/animal/baby_sheep_v2.png"
 	),
 	PIG(
-			"geo/entity/animal/pig.geo.json",
-			"animations/entity/animal/pig.animation.json",
-			"textures/entity/animal/pig.png",
-			"geo/entity/animal/baby_pig.geo.json",
-			"animations/entity/animal/baby_pig.animation.json",
-			"textures/entity/animal/baby_pig.png"
+			"geo/entity/animal/pig_v2.geo.json",
+			"animations/entity/animal/pig_v2.animation.json",
+			"textures/entity/animal/pig_v2.png",
+			"geo/entity/animal/baby_pig_v2.geo.json",
+			"animations/entity/animal/baby_pig_v2.animation.json",
+			"textures/entity/animal/baby_pig_v2.png"
     ),
     BLUE_CHICKEN(
-            "geo/entity/animal/blue_chicken.geo.json",
-            "animations/entity/animal/white_chicken.animation.json",
-            "textures/entity/animal/blue_chicken.png",
-            "geo/entity/animal/baby_blue_chicken.geo.json",
-            "animations/entity/animal/baby_chicken.animation.json",
-            "textures/entity/animal/baby_blue_chicken.png"
+            "geo/entity/animal/blue_hen.geo.json",
+            "animations/entity/animal/blue_hen.animation.json",
+            "textures/entity/animal/blue_hen.png",
+            "geo/entity/animal/blue_chick.geo.json",
+            "animations/entity/animal/blue_chick.animation.json",
+            "textures/entity/animal/blue_chick.png"
     ),
 	BROWN_CHICKEN(
-			"geo/entity/animal/white_chicken.geo.json",
-			"animations/entity/animal/white_chicken.animation.json",
-			"textures/entity/animal/white_chicken.png",
-			"geo/entity/animal/baby_chicken.geo.json",
-			"animations/entity/animal/baby_chicken.animation.json",
-			"textures/entity/animal/baby_chicken.png"
+			"geo/entity/animal/brown_hen.geo.json",
+			"animations/entity/animal/brown_hen.animation.json",
+			"textures/entity/animal/brown_hen.png",
+			"geo/entity/animal/brown_chick.geo.json",
+			"animations/entity/animal/brown_chick.animation.json",
+			"textures/entity/animal/brown_chick.png"
 	);
 
 	private final String adultModel;

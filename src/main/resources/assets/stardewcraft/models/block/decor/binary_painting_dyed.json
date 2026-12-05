@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/binary_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/binary_painting_paint"
+  }
+}

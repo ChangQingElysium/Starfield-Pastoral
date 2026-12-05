@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/sun_dunes/0",
+  "textures": {
+    "haft": "stardewcraft:block/decor/sun_dunes_paint"
+  }
+}

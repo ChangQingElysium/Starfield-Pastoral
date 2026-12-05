@@ -51,11 +51,11 @@ class NativeCompilerTest(unittest.TestCase):
         clip = compiled['clips']['animation.jas.jumprope']
         track = next(t for t in clip['tracks'] if t['channel'] == 'rotation'
                      and compiled['bones'][t['bone']]['name'] == 'skipping_rope')
-        self.assertEqual([0, 90, 180, 270, 360], [k['after'][0] for k in track['keys'][::2]])
+        self.assertEqual([0, -90, -180, -270, -360], [k['after'][0] for k in track['keys'][::2]])
         original = next(a for a in model['animations'] if a['name'] == 'animation.jas.jumprope')
         rope = next(t for t in original['animators'].values() if t['name'] == 'skipping_rope')
         last = max((k for k in rope['keyframes'] if k['channel'] == 'rotation'), key=lambda k: k['time'])
-        last['data_points'][0]['x'] = '359'
+        last['data_points'][0]['x'] = '-359'
         with self.assertRaisesRegex(ValueError, 'matching explicit start/end'):
             compile_model(model, profile, stem, profile['requiredClips'])
 
@@ -88,8 +88,12 @@ class NativeCompilerTest(unittest.TestCase):
         self.assertEqual({('person','body')},{(compiled['bones'][q['skin']['upper']]['name'],
                                              compiled['bones'][q['skin']['lower']]['name']) for q in surfaces})
         self.assertTrue(any(0<w<1 for q in surfaces for w in q['skin']['weights']))
-        self.assertEqual({'root'},{compiled['bones'][t['bone']]['name']
-                                 for clip in compiled['clips'].values() for t in clip['tracks']})
+        for action in ('idle', 'desert_festival_rock', 'cinema_doze'):
+            with self.subTest(action=action):
+                tracks = compiled['clips']['animation.gil.' + action]['tracks']
+                moving_bones = {compiled['bones'][track['bone']]['name'] for track in tracks}
+                expected = {'person', 'head', 'beard', 'arm_left', 'arm_right'} if action == 'cinema_doze' else {'root'}
+                self.assertEqual(expected, moving_bones)
 
     def test_gunther_pants_remain_sewn_to_pelvis(self):
         base=ROOT/'assets-src/npc/gunther'

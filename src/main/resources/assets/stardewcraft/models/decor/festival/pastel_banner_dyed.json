@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/festival/pastel_banner",
+  "textures": {
+    "haft": "stardewcraft:block/decor/festival/pastel_banner_paint"
+  }
+}

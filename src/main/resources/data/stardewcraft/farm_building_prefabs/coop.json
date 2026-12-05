@@ -73,6 +73,10 @@
           8
         ]
       },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [8, 5, 9]
+      },
       "animal_spawn": [
         3,
         1,
@@ -150,6 +154,10 @@
           1,
           10
         ]
+      },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [11, 5, 11]
       },
       "animal_spawn": [
         4,
@@ -234,6 +242,10 @@
           1,
           10
         ]
+      },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [15, 5, 11]
       },
       "animal_spawn": [
         4,

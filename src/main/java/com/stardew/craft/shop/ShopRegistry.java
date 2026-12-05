@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.util.StardewDeterministicRandom;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
@@ -352,6 +353,9 @@ public final class ShopRegistry {
                 continue;
             }
             String offer = winterOffers.get(e.itemId());
+            if ("OasisShop".equals(shopId) && "random:oasis_wall_sconce".equals(e.itemId())) {
+                offer = SandyService.dailyWallSconce(player.server.overworld().getSeed(), time.getAbsoluteDay());
+            }
             if (offer != null) {
                 e = new ShopItemEntry(offer, e.displayName(), e.description(), e.price(), e.stock(),
                         e.tradeItemId(), e.tradeItemCount(), e.seasons(), e.minYear(), e.minMineLevel(),
@@ -448,6 +452,7 @@ public final class ShopRegistry {
         if ("JojaMart".equals(shopId)) {
             // Data/Shops: Joja Cola ignores the non-member price modifier.
             noMarkupItemIds.add("stardewcraft:joja_cola");
+            noMarkupItemIds.add("stardewcraft:joja_cola_light");
             noMarkupItemIds.add("stardewcraft:joja_catalogue");
             int dayKey = time.getAbsoluteDay();
             java.util.Random rng = new java.util.Random(dayKey * 2654435761L ^ 0xC0FFEEL);
@@ -473,7 +478,7 @@ public final class ShopRegistry {
 
         // SDV parity: Joja 非会员 1.25x 溢价（PriceModifier "NonMemberMarkup"）
         if ("JojaMart".equals(shopId)
-            && !com.stardew.craft.communitycenter.state.CCStoryFlags.isJojaMember(player)) {
+            && !CCStoryFlags.isJojaMember(player)) {
             List<ShopItemEntry> marked = new ArrayList<>(result.size());
             for (ShopItemEntry e : result) {
                 int markedPrice = noMarkupItemIds.contains(e.itemId())
@@ -490,13 +495,6 @@ public final class ShopRegistry {
             return marked;
         }
         return result;
-    }
-
-    /** SDV Utility.hasFinishedJojaRoute: every area done via CC or Joja, with at least one Joja area or JojaMember. */
-    private static boolean isJojaRouteComplete(net.minecraft.server.level.ServerPlayer player) {
-        com.stardew.craft.player.PlayerStardewData data =
-                com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        return com.stardew.craft.communitycenter.state.CCStoryFlags.finishedJojaRoute(data);
     }
 
     private static ShopItemEntry withRemainingStock(
@@ -592,6 +590,9 @@ public final class ShopRegistry {
 
         if (year == 1
                 && manager.getVisitsUntilY1Guarantee() == 0
+                // The visit calendar is shared, but only farms requiring red cabbage get guaranteed seeds.
+                && com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterVariantRegistry.all(playerId)
+                        .stream().flatMap(bundle -> bundle.ingredients().stream()).anyMatch(slot -> "266".equals(slot.sdvId()))
                 && !avoidRepeat.contains("stardewcraft:red_cabbage_seeds")
                 && travelingCartItemExists("stardewcraft:red_cabbage_seeds")) {
             addTravelingCartEntry(
@@ -648,16 +649,14 @@ public final class ShopRegistry {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:red_fez", 8000, 1, false, includeSoldOut);
         }
 
-        boolean isCommunityCenterComplete =
-                com.stardew.craft.communitycenter.state.CCStoryFlags.hasFlag(
-                        player, com.stardew.craft.communitycenter.state.CCStoryFlags.CC_IS_COMPLETE);
+        boolean isCommunityCenterComplete = CCStoryFlags.farmCompletedCommunityRoute(playerId);
         if (isCommunityCenterComplete
                 && travelingCartItemExists("stardewcraft:joja_catalogue")
                 && rollTravelingCartChance(saveId, absoluteDay, "cart_jojaCatalogue", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:joja_catalogue", 30000, 1, false, includeSoldOut);
         }
         // SDV: ANY IS_COMMUNITY_CENTER_COMPLETE / IS_JOJA_MART_COMPLETE
-        if ((isCommunityCenterComplete || isJojaRouteComplete(player))
+        if ((isCommunityCenterComplete || CCStoryFlags.farmCompletedJojaRoute(playerId))
                 && travelingCartItemExists("stardewcraft:junimo_catalogue")
                 && rollTravelingCartChance(saveId, absoluteDay, "cart_junimoCatalogue", 0.1)) {
             addTravelingCartEntry(result, playerId, avoidRepeat, "stardewcraft:junimo_catalogue", 70000, 1, false, includeSoldOut);

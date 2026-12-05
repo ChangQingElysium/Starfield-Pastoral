@@ -97,7 +97,7 @@ public final class EggFestivalLayout {
         Map.entry("george", point(6, 64, 0, 'S')),
         Map.entry("marnie", point(8, 64, 0, 'S')),
         Map.entry("marlon", point(10, 64, 0, 'S')),
-        Map.entry("caroline", point(-1, 64, 1, 'S')),
+        Map.entry("caroline", point(-1, 64, 0, 'S')),
         Map.entry("pierre", point(-2, 64, 2, 'E')),
         Map.entry("lewis", point(3, 64, 4, 'S')),
         Map.entry("penny", point(-3, 64, 5, 'E')),
@@ -262,7 +262,8 @@ public final class EggFestivalLayout {
         Map.entry("maru", List.of(
             point(7, 64, 3, 'N').pauseFor(0), point(9, 64, 3, 'E').pauseFor(0), point(9, 64, 0, 'N').pauseFor(0),
             point(12, 64, 0, 'E').pauseFor(0), point(12, 64, -2, 'N').pauseFor(0), point(24, 64, -2, 'E').pauseFor(0),
-            point(24, 64, -6, 'N').pauseFor(0), point(42, 64, -8, 'E').pauseFor(0), point(43, 64, 11, 'S').pauseFor(0),
+            point(24, 64, -6, 'N').pauseFor(0), point(40, 64, -6, 'E').pauseFor(0), point(41, 64, 1, 'S').pauseFor(0),
+            point(37, 64, 3, 'W').pauseFor(0), point(37, 64, 14, 'S').pauseFor(0), point(24, 64, 14, 'W').pauseFor(0),
             point(12, 64, 11, 'W').pauseFor(0), point(12, 64, 1, 'N').pauseFor(0))),
         Map.entry("vincent", List.of(
             point(5, 64, 8, 'N').pauseFor(6), point(5, 64, 8, 'E').pauseFor(8), point(6, 64, 8, 'E').pauseFor(0),

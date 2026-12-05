@@ -6,6 +6,12 @@ import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.decor.DogHouseBlock;
+import com.stardew.craft.block.utility.UpholsteredChairBlock;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.client.model.BakedModelWrapper;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -34,6 +40,15 @@ import net.minecraftforge.client.model.data.ModelData;
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class DogHouseModels {
     private static final String[] SEASONS = {"spring", "summer", "fall", "winter"};
+    private enum Finish {
+        NATURAL, DARK, PAINTED;
+
+        static Finish of(int finish) {
+            if (finish == 0) return NATURAL;
+            return finish == DogHouseBlock.DARK_FINISH ? DARK : PAINTED;
+        }
+    }
+
     private DogHouseModels() {}
 
     private static ModelResourceLocation id(String season, String part) {
@@ -43,6 +58,8 @@ public final class DogHouseModels {
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
+        event.register(id("spring", "dark"));
+        event.register(id("spring", "primer"));
         for (String season : SEASONS) { event.register(id(season, "full")); event.register(id(season, "cell_0")); }
     }
 
@@ -55,17 +72,45 @@ public final class DogHouseModels {
             materials[s][2] = Objects.requireNonNull(event.getModels().get(id(SEASONS[s], "cell_0"))).getParticleIcon();
             materials[s][0] = com.stardew.craft.port.PortJava.getFirst(model.getQuads(null, null, RandomSource.create(0))).getSprite();
         }
+        TextureAtlasSprite dark = stainSprite(event, "dark");
+        TextureAtlasSprite primer = stainSprite(event, "primer");
         for (BlockState state : ModBlocks.DOG_HOUSE.get().getStateDefinition().getPossibleStates()) {
-            var key = BlockModelShaper.stateToModelLocation(state);
-            event.getModels().put(key, new Seasonal(Objects.requireNonNull(event.getModels().get(key)), materials, state.getValue(com.stardew.craft.block.decor.DogHouseBlock.CELL) == 0));
+            if (state.getValue(UpholsteredChairBlock.UPHOLSTERY) != 0) continue;
+            var original = Objects.requireNonNull(event.getModels().get(BlockModelShaper.stateToModelLocation(state)));
+            var finishes = finishes(original, materials, dark, primer, state.getValue(DogHouseBlock.CELL) == 0);
+            for (int value : UpholsteredChairBlock.UPHOLSTERY.getPossibleValues()) {
+                var key = BlockModelShaper.stateToModelLocation(state.setValue(UpholsteredChairBlock.UPHOLSTERY, value));
+                event.getModels().put(key, finishes.get(Finish.of(value)));
+            }
         }
         var item = new ModelResourceLocation(new ResourceLocation(StardewCraft.MODID, "dog_house"), "inventory");
-        event.getModels().put(item, new Seasonal(Objects.requireNonNull(event.getModels().get(item)), materials, false));
+        var finishes = finishes(event.getModels().get(item), materials, dark, primer, false);
+        var selector = new ItemOverrides() {
+            @Override public BakedModel resolve(BakedModel model, ItemStack stack, @Nullable ClientLevel level,
+                                                @Nullable LivingEntity entity, int seed) {
+                return finishes.get(Finish.of(UpholsteredChairBlock.itemFinish(stack)));
+            }
+        };
+        event.getModels().put(item, new BakedModelWrapper<>(finishes.get(Finish.NATURAL)) {
+            @Override public ItemOverrides getOverrides() { return selector; }
+        });
     }
 
-    private static BakedQuad retexture(BakedQuad source, TextureAtlasSprite target) {
+    private static TextureAtlasSprite stainSprite(ModelEvent.ModifyBakingResult event, String name) {
+        return Objects.requireNonNull(event.getModels().get(id("spring", name)))
+                .getQuads(null, null, RandomSource.create(0)).get(0).getSprite();
+    }
+
+    private static java.util.Map<Finish, Seasonal> finishes(BakedModel base, TextureAtlasSprite[][] materials,
+            TextureAtlasSprite dark, TextureAtlasSprite primer, boolean bowl) {
+        return java.util.Map.of(Finish.NATURAL, new Seasonal(base, materials, bowl, null, false),
+                Finish.DARK, new Seasonal(base, materials, bowl, dark, false),
+                Finish.PAINTED, new Seasonal(base, materials, bowl, primer, true));
+    }
+
+    private static BakedQuad retexture(BakedQuad source, TextureAtlasSprite target, int tint) {
         TextureAtlasSprite from = source.getSprite();
-        if (from == target) return source;
+        if (from == target && source.getTintIndex() == tint) return source;
         int[] vertices = source.getVertices().clone(); int stride = vertices.length / 4;
         for (int i = 0; i < 4; i++) {
             int at = i * stride;
@@ -74,14 +119,14 @@ public final class DogHouseModels {
             vertices[at + 4] = Float.floatToRawIntBits(com.stardew.craft.port.PortSprites.getU(target, u));
             vertices[at + 5] = Float.floatToRawIntBits(com.stardew.craft.port.PortSprites.getV(target, v));
         }
-        return new BakedQuad(vertices, source.getTintIndex(), source.getDirection(), target, source.isShade(), source.hasAmbientOcclusion());
+        return new BakedQuad(vertices, tint, source.getDirection(), target, source.isShade(), source.hasAmbientOcclusion());
     }
 
     private static final class Seasonal extends SeasonalBlockModel implements IDynamicBakedModel {
         private final TextureAtlasSprite[][] materials;
         private final int particleIndex;
         private final List<List<List<BakedQuad>>> quads;
-        Seasonal(BakedModel original, TextureAtlasSprite[][] materials, boolean bowl) {
+        Seasonal(BakedModel original, TextureAtlasSprite[][] materials, boolean bowl, @Nullable TextureAtlasSprite stain, boolean painted) {
             super(original); this.materials = materials; this.particleIndex = bowl ? 2 : 1;
             var seasons = new ArrayList<List<List<BakedQuad>>>();
             for (int s = 0; s < 4; s++) {
@@ -89,7 +134,10 @@ public final class DogHouseModels {
                 for (int d = 0; d < 7; d++) {
                     var result = new ArrayList<BakedQuad>();
                     for (var quad : original.getQuads(null, d == 6 ? null : Direction.values()[d], RandomSource.create(0))) {
-                        result.add(retexture(quad, materials[s][0]));
+                        int region = quad.getTintIndex();
+                        boolean wood = region == 1 || (region == 2 && s != 3);
+                        result.add(retexture(quad, wood && stain != null ? stain : materials[s][0],
+                                wood && painted ? 1 : -1));
                     }
                     faces.add(List.copyOf(result));
                 }

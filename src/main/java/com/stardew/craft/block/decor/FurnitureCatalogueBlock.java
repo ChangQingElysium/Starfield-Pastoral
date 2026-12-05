@@ -3,6 +3,10 @@ package com.stardew.craft.block.decor;
 import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.shop.ShopItemEntry;
+import com.stardew.craft.deco.DecorationType;
+import com.stardew.craft.player.PlayerDataManager;
+import com.stardew.craft.player.PlayerDataEventHandler;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Direction;
@@ -37,6 +41,18 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
     public static final String SHOP_ID = "FurnitureCatalogue";
     private record OpenCatalogue(GlobalPos location, FurnitureCatalogueBlock block) {}
     private static final java.util.Map<ServerPlayer,OpenCatalogue> OPENED = new java.util.WeakHashMap<>();
+    // Explicit wallpaper and flooring rows following the furniture collection in Data/Shops.
+    private static final Map<TagKey<Item>, List<String>> STYLES = Map.of(
+            ModTags.Items.JOJA_CATALOGUE, List.of("wallpaper:21", "flooring:8"),
+            ModTags.Items.JUNIMO_CATALOGUE, List.of("wallpaper:MoreWalls:14", "wallpaper:MoreWalls:12",
+                    "wallpaper:MoreWalls:13", "flooring:1", "flooring:49", "flooring:MoreFloors:5"),
+            ModTags.Items.RETRO_CATALOGUE, List.of("wallpaper:MoreWalls:16", "wallpaper:MoreWalls:17",
+                    "wallpaper:MoreWalls:18", "flooring:MoreFloors:1", "flooring:MoreFloors:2",
+                    "flooring:MoreFloors:3", "flooring:MoreFloors:4", "flooring:MoreFloors:7"),
+            ModTags.Items.TRASH_CATALOGUE, List.of("wallpaper:MoreWalls:22", "wallpaper:MoreWalls:23"),
+            ModTags.Items.WIZARD_CATALOGUE, List.of("wallpaper:MoreWalls:9", "wallpaper:MoreWalls:10",
+                    "wallpaper:12", "flooring:51", "flooring:1"));
+
     private final TagKey<Item> contents;
 
     private static FurnitureCatalogueBlock openedBy(ServerPlayer player) {
@@ -51,7 +67,32 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
 
     public static List<ShopItemEntry> openedItems(ServerPlayer player) {
         var catalogue = openedBy(player);
-        return catalogue == null ? List.of() : buildCatalogueItems(catalogue.contents);
+        if (catalogue == null) return List.of();
+        List<ShopItemEntry> rows = buildCatalogueItems(catalogue.contents);
+        var data = PlayerDataManager.getPlayerData(player);
+        for (String product : STYLES.getOrDefault(catalogue.contents, List.of())) {
+            if (!data.isDecorationUnlocked(styleType(product), styleId(product))) {
+                rows.add(new ShopItemEntry(product, "", "", 0, 1, null, 0, Set.of(), 1, 0, null, -1, 0, 1));
+            }
+        }
+        return rows;
+    }
+
+    private static DecorationType styleType(String product) {
+        return product.startsWith("wallpaper:") ? DecorationType.WALLPAPER : DecorationType.FLOORING;
+    }
+
+    private static String styleId(String product) {
+        return product.substring(product.indexOf(':') + 1);
+    }
+
+    public static boolean takeStyle(ServerPlayer player, String product) {
+        var catalogue = openedBy(player);
+        if (catalogue == null || !STYLES.getOrDefault(catalogue.contents, List.of()).contains(product)) return false;
+        var data = PlayerDataManager.getPlayerData(player);
+        if (!data.unlockDecoration(styleType(product), styleId(product))) return false;
+        PlayerDataEventHandler.syncPlayerData(player, data);
+        return true;
     }
 
     /** The same server selection used by the catalogue screen, including data-pack exceptions. */
@@ -77,7 +118,8 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
     }
 
     @Override public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-        if (contents != ModTags.Items.FURNITURE_CATALOGUE_INCLUDED && !Block.canSupportCenter(level, pos.below(), Direction.UP))
+        if (state.getValue(PART) == Part.MAIN && contents != ModTags.Items.FURNITURE_CATALOGUE_INCLUDED
+                && !Block.canSupportCenter(level, pos.below(), Direction.UP))
             return false;
         return super.canSurvive(state, level, pos);
     }
@@ -96,7 +138,7 @@ public class FurnitureCatalogueBlock extends MapDecorStaticBlock {
     }
 
     private void openFurnitureCatalogue(ServerPlayer player) {
-        List<ShopItemEntry> items = buildCatalogueItems(contents);
+        List<ShopItemEntry> items = openedItems(player);
         int money = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);
         OpenShopScreenPayload payload = new OpenShopScreenPayload(
                 SHOP_ID, money, items,

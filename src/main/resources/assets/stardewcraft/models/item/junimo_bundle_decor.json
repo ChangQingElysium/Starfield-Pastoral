@@ -1,0 +1,24 @@
+{
+  "parent": "stardewcraft:block/junimo_bundle_decor/original",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/junimo_bundle_decor/original"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/junimo_bundle_decor"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/junimo_bundle_decor_painted"
+    }
+  ]
+}

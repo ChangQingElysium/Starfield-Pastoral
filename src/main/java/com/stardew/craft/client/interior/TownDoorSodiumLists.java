@@ -2,15 +2,18 @@ package com.stardew.craft.client.interior;
 
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
+import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
 
 /** Copies view-owned visibility/order data while retaining the shared region meshes. */
 final class TownDoorSodiumLists {
     private Field lists;
     private Field region;
     private Field[] arrays;
-    private Field[] counts;
+    private Field[] scalars;
     private Constructor<?> sortedConstructor;
     private Constructor<?> regionConstructor;
 
@@ -21,25 +24,35 @@ final class TownDoorSodiumLists {
         for (Object original : originals) {
             Object copy = regionConstructor.newInstance(region.get(original));
             for (Field array : arrays) {
-                byte[] from = (byte[]) array.get(original);
-                byte[] to = (byte[]) array.get(copy);
-                System.arraycopy(from, 0, to, 0, from.length);
+                Object from = array.get(original);
+                Object to = array.get(copy);
+                System.arraycopy(from, 0, to, 0, Array.getLength(from));
             }
-            for (Field count : counts) count.setInt(copy, count.getInt(original));
+            for (Field scalar : scalars) scalar.set(copy, scalar.get(original));
             copies.add(copy);
         }
         return sortedConstructor.newInstance(copies);
     }
 
     private void resolve(Class<?> sorted) throws ReflectiveOperationException {
-        Class<?> chunkList = Class.forName("me.jellysquid.mods.sodium.client.render.chunk.lists.ChunkRenderList",
+        Class<?> chunkList = Class.forName(sorted.getPackageName() + ".ChunkRenderList",
                 false, sorted.getClassLoader());
         Field nextLists = field(sorted, "lists");
         region = field(chunkList, "region");
-        arrays = new Field[]{field(chunkList, "sectionsWithGeometry"), field(chunkList, "sectionsWithSprites"),
-                field(chunkList, "sectionsWithEntities")};
-        counts = new Field[]{field(chunkList, "sectionsWithGeometryCount"), field(chunkList, "sectionsWithSpritesCount"),
-                field(chunkList, "sectionsWithEntitiesCount"), field(chunkList, "size"), field(chunkList, "lastVisibleFrame")};
+        // Newer backends keep geometry bitsets, sort state and the previous camera section
+        // alongside the lists. An outer view must own all of these after the nested pass.
+        var arrayFields = new ArrayList<Field>();
+        var scalarFields = new ArrayList<Field>();
+        for (var member : chunkList.getDeclaredFields()) {
+            if (Modifier.isStatic(member.getModifiers()) || member.equals(region)) continue;
+            Class<?> type = member.getType();
+            if (type.isArray() && type.getComponentType().isPrimitive()) arrayFields.add(member);
+            else if (type.isPrimitive() && !Modifier.isFinal(member.getModifiers())) scalarFields.add(member);
+            else throw new NoSuchFieldException("Unsupported Sodium per-view state: " + member);
+            member.setAccessible(true);
+        }
+        arrays = arrayFields.toArray(Field[]::new);
+        scalars = scalarFields.toArray(Field[]::new);
         regionConstructor = chunkList.getConstructor(region.getType());
         sortedConstructor = sorted.getDeclaredConstructor(nextLists.getType());
         sortedConstructor.setAccessible(true);

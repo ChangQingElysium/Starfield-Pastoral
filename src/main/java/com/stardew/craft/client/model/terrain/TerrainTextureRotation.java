@@ -32,6 +32,8 @@ public final class TerrainTextureRotation {
 
     public static boolean eligible(BlockState state, Direction face) {
         if (state.is(ModBlocks.SAND.get()) || state.is(ModBlocks.HARD_SOIL.get())) return true;
+        // The quarry floor carries directional wall shadows and fixed soil borders.
+        if (state.is(ModBlocks.MINE_QUARRY_FLOOR.get())) return false;
         // Soil strata and the grass fringe have a vertical direction. Keep their sides upright.
         if (face.getAxis() != Direction.Axis.Y) return false;
         if (state.is(ModBlocks.DIRT.get()) || state.is(ModBlocks.GRASS_BLOCK.get())

@@ -299,6 +299,7 @@ public final class FarmhouseUpgrades extends SavedData {
         if (CCStoryFlags.anyPlayerHasFlag(PamHouse.UPGRADE_FLAG)
                 || orders.values().stream().anyMatch(order -> order.offer() == Offer.PAM_HOUSE)) return null;
         return CCStoryFlags.hasFlag(player, CCStoryFlags.CC_IS_COMPLETE) || CCStoryFlags.isJojaMember(player)
+                || CCStoryFlags.finishedCommunityCenter(PlayerDataManager.getPlayerData(player))
                 ? Offer.PAM_HOUSE : null;
     }
 
@@ -320,12 +321,10 @@ public final class FarmhouseUpgrades extends SavedData {
             buildings.startCabinUpgrade(cabin.id(),player.getUUID(),StardewTimeManager.get().getAbsoluteDay());
             return PurchaseResult.ACCEPTED;
         }
-        if (requested != Offer.PAM_HOUSE) FarmhouseExterior.loadSite(player.serverLevel(), farm);
-        boolean siteAvailable = requested == Offer.PAM_HOUSE
-                ? PamHouse.canScheduleUpgrade(player.serverLevel())
-                : FarmhouseFloorPlan.apply(player.serverLevel(), farm, layout(farm.getInstanceId()), requested.ordinal() + 1, false)
-                && FarmhouseExterior.update(player.serverLevel(), farm, exteriorTier(farm.getInstanceId()), requested.ordinal() + 1, false);
-        if (!siteAvailable) return PurchaseResult.SITE_CHANGED;
+        // Main-house orders buy three days of work. Inspect the physical site on delivery,
+        // when the farm and its occupants are loaded, not while the buyer is at the counter.
+        if (requested == Offer.PAM_HOUSE && !PamHouse.canScheduleUpgrade(player.serverLevel()))
+            return PurchaseResult.SITE_CHANGED;
         if (!StardewCosts.pay(player, requested.cost()).success()) return PurchaseResult.NOT_ENOUGH_MATERIAL;
 
         orders.put(farm.getInstanceId(), new Order(requested, player.getUUID(),
@@ -402,7 +401,7 @@ public final class FarmhouseUpgrades extends SavedData {
         int day = StardewTimeManager.get().getAbsoluteDay();
         var farms = FarmInstanceRegistry.get(server);
         // Old saves can already own a kitchen, rooms or cellar. Catch up only the shell
-        // when its chunks are loaded and every changed cell still has the authored finish.
+        // when its chunks are ready and required fixtures can be installed safely.
         for (var entry : data.tiers.entrySet()) {
             int from = data.exteriorTier(entry.getKey());
             int to = Math.min(2, entry.getValue());

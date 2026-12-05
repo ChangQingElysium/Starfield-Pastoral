@@ -8,7 +8,7 @@
  ],
  "textures": {
   "0": "stardewcraft:block/decor/festival/jungle_decal_b",
-  "particle": "stardewcraft:block/decor/festival/jungle_decal_b"
+  "particle": "stardewcraft:block/decor/festival/jungle_decal_b_particle"
  },
  "display": {
   "thirdperson_righthand": {
@@ -111,6 +111,7 @@
    ]
   }
  },
+ "stardewcraft:collision": {"mode": "custom", "boxes": [{"from": [6, 0, 3], "to": [13, 4, 6]}, {"from": [4, 4, 5], "to": [14, 8, 8]}, {"from": [3, 8, 6], "to": [15, 12, 10]}, {"from": [3, 12, 8], "to": [15, 16, 11]}, {"from": [3, 16, 10], "to": [14, 20, 13]}, {"from": [3, 20, 11], "to": [14, 24, 14]}, {"from": [4, 24, 13], "to": [13, 28, 16]}, {"from": [7, 28, 14], "to": [9, 32, 16]}, {"from": [2, -9, 14], "to": [16, 0, 16]}]},
  "elements": [
   {
    "name": "柄",

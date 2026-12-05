@@ -1,34 +1,61 @@
 {
-  "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:decor/festival/stump_torch"
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/stump_torch",
+        "y": 0
+      }
     },
-    "part=main,facing=east": {
-      "model": "stardewcraft:decor/festival/stump_torch",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/stump_torch",
+        "y": 90
+      }
     },
-    "part=main,facing=south": {
-      "model": "stardewcraft:decor/festival/stump_torch",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/stump_torch",
+        "y": 180
+      }
     },
-    "part=main,facing=west": {
-      "model": "stardewcraft:decor/festival/stump_torch",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/stump_torch",
+        "y": 270
+      }
     },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/stump_torch_extension_empty"
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/extensions/stump_torch_extension_empty"
+      }
     },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/stump_torch_extension_empty",
-      "y": 90
-    },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/stump_torch_extension_empty",
-      "y": 180
-    },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/stump_torch_extension_empty",
-      "y": 270
+    {
+      "when": {
+        "part": "extension",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/stump_torch_flame"
+      }
     }
-  }
+  ]
 }

@@ -87,7 +87,24 @@ public final class CoopConstructionGameTests {
         helper.assertTrue(level.canSeeSky(manager), "Fixture must be open to the sky");
         for (int i = 0; i < 4; i++) level.setBlock(manager.offset(-4 + i, 0, -3), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
         BlockPos hopper = manager.offset(2, 0, 2);
-        level.setBlock(hopper, ModBlocks.HAY_HOPPER.get().defaultBlockState(), 3);
+        level.setBlockAndUpdate(hopper, ModBlocks.HAY_HOPPER.get().defaultBlockState());
+        var partial = BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP);
+        helper.assertTrue(partial.eligibleTier() == 0 && com.stardew.craft.port.PortJava.getFirst(partial.faults()).problem() == ResidenceEquipment.Problem.MISSING,
+                "A base alone qualified the coop");
+        level.setBlockAndUpdate(hopper.above(), Blocks.STONE.defaultBlockState());
+        helper.assertTrue(!ResidenceEquipment.repair(level, bounds, com.stardew.craft.port.PortJava.getFirst(partial.faults())) && level.getBlockState(hopper.above()).is(Blocks.STONE),
+                "Stale repair overwrote an obstruction");
+        level.removeBlock(hopper.above(), false);
+        helper.assertTrue(ResidenceEquipment.repair(level, bounds, com.stardew.craft.port.PortJava.getFirst(partial.faults()))
+                && !ResidenceEquipment.repair(level, bounds, com.stardew.craft.port.PortJava.getFirst(partial.faults())), "Missing upper repair or replay failed");
+        var low = new BuildingBounds(bounds.min(), new BlockPos(bounds.maxExclusive().getX(), hopper.getY() + 1, bounds.maxExclusive().getZ()));
+        var outside = BuildingResidence.scan(level, low, PrefabDefinitions.COOP);
+        helper.assertTrue(outside.hoppers() == 0 && com.stardew.craft.port.PortJava.getFirst(outside.faults()).problem() == ResidenceEquipment.Problem.OUTSIDE
+                && !ResidenceEquipment.repair(level, low, com.stardew.craft.port.PortJava.getFirst(partial.faults())), "Counted or edited beyond the ceiling");
+        level.setBlockAndUpdate(hopper.above(), level.getBlockState(hopper.above()).rotate(Rotation.CLOCKWISE_90));
+        var turned = BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP);
+        helper.assertTrue(turned.hoppers() == 0 && com.stardew.craft.port.PortJava.getFirst(turned.faults()).problem() == ResidenceEquipment.Problem.TURNED
+                && ResidenceEquipment.repair(level, bounds, com.stardew.craft.port.PortJava.getFirst(turned.faults())), "Mismatched halves did not realign");
         int eligible = BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP).eligibleTier();
         helper.assertTrue(eligible == 1, "Open-sky residence rejected");
         var data = new BuildingWorldData();
@@ -99,7 +116,7 @@ public final class CoopConstructionGameTests {
         for (int i = 0; i < 4; i++) level.setBlock(manager.offset(6 + i, 0, 0), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
         helper.assertTrue(BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP).eligibleTier() == 1, "Outside facilities counted");
         for (int i = 0; i < 4; i++) level.setBlock(manager.offset(-4 + i, 0, -2), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
-        level.setBlock(manager.offset(3, 0, 2), ModBlocks.INCUBATOR.get().defaultBlockState(), 3);
+        ResidenceFixtures.place(level, manager.offset(3, 0, 2), ModBlocks.INCUBATOR.get());
         eligible = BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP).eligibleTier();
         helper.assertTrue(eligible == 2, "Extra facilities did not qualify tier two");
         home = data.find(home.id());

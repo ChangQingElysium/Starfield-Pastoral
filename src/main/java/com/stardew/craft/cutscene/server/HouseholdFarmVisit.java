@@ -20,6 +20,7 @@ import java.util.WeakHashMap;
 
 /** Original broadcastEvent farm visits. Each MC farm is a household with its own host and online farmhands. */
 public final class HouseholdFarmVisit {
+    public static final String COMMUNITY_TOUR = "lewis_cc_tour";
     public static final String KENT = "kent_homecoming";
     public static final String GUNTHER = "gunther_rusty_key_wake_up";
     record Visit(String eventId, UUID farmId, FarmVisitPayload.Farmer host, int candles) {}
@@ -71,7 +72,7 @@ public final class HouseholdFarmVisit {
         var farm = farm(viewer);
         var level = viewer.server.getLevel(ModDimensions.STARDEW_VALLEY);
         if (farm == null || !farm.getInstanceId().equals(visit.farmId()) || level == null) return false;
-        if (com.stardew.craft.npc.runtime.TownCeremonyAwards.isCeremony(visit.eventId())) {
+        if (COMMUNITY_TOUR.equals(visit.eventId()) || com.stardew.craft.npc.runtime.TownCeremonyAwards.isCeremony(visit.eventId())) {
             ModTeleport.to(viewer, level, 55.5, 66, -38.5, 180, 0);
             return true;
         }
@@ -95,10 +96,7 @@ public final class HouseholdFarmVisit {
                         "grandpa_candles_" + tier, visit.candles() == tier ? 1 : 0, 0, 0));
             return true;
         }
-        var porch = farm.getSpawnPoint();
-        if (KENT.equals(visit.eventId()) || !viewer.getUUID().equals(visit.host().profile().getId()))
-            ModTeleport.to(viewer, level, porch, viewer.getYRot(), viewer.getXRot());
-        if (KENT.equals(visit.eventId())) FarmArrivalScene.sendPorchAnchors(viewer, farm, "kent_visit_");
+        // The doorstep scripts move each viewer after the client starts waiting for the porch.
         return true;
     }
 

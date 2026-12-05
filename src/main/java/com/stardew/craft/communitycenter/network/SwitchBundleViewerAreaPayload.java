@@ -52,7 +52,7 @@ public record SwitchBundleViewerAreaPayload(int direction) implements CustomPack
                 area += direction;
                 if (area < 0) area += areaCount;
                 if (area >= areaCount) area -= areaCount;
-                if (BundleAreaVisibility.shouldNoteAppearInArea(uuid, area)) {
+                if (BundleAreaVisibility.canView(uuid, area)) {
                     menu.setAreaId(area);
                     return;
                 }

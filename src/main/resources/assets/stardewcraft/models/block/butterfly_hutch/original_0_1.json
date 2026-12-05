@@ -1,0 +1,404 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:composite",
+  "textures": {
+    "art": "stardewcraft:block/butterfly_hutch/original",
+    "particle": "stardewcraft:block/butterfly_hutch/original_particle"
+  },
+  "children": {
+    "cutout": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "art": "stardewcraft:block/butterfly_hutch/original",
+        "particle": "stardewcraft:block/butterfly_hutch/original_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "seamwest0.82",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                1.875,
+                5.875,
+                2.0,
+                6.75
+              ]
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                2.125,
+                5.875,
+                2.25,
+                6.75
+              ]
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                2.375,
+                5.875,
+                2.5,
+                6.75
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                2.625,
+                5.875,
+                2.75,
+                6.75
+              ]
+            },
+            "up": {
+              "texture": "#art",
+              "uv": [
+                10.5,
+                8.625,
+                10.625,
+                8.75
+              ]
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                10.75,
+                8.625,
+                10.875,
+                8.75
+              ]
+            }
+          },
+          "from": [
+            0.26,
+            8.870000000000001,
+            0.82
+          ],
+          "to": [
+            1.74,
+            16.200000000000003,
+            1.18
+          ],
+          "rotation": {
+            "origin": [
+              1,
+              9,
+              8
+            ],
+            "axis": "z",
+            "angle": -45
+          }
+        },
+        {
+          "name": "seamwest14.82",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                2.875,
+                5.875,
+                3.0,
+                6.75
+              ]
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                3.125,
+                5.875,
+                3.25,
+                6.75
+              ]
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                3.375,
+                5.875,
+                3.5,
+                6.75
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                3.625,
+                5.875,
+                3.75,
+                6.75
+              ]
+            },
+            "up": {
+              "texture": "#art",
+              "uv": [
+                11.0,
+                8.625,
+                11.125,
+                8.75
+              ]
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                11.25,
+                8.625,
+                11.375,
+                8.75
+              ]
+            }
+          },
+          "from": [
+            0.26,
+            8.870000000000001,
+            14.82
+          ],
+          "to": [
+            1.74,
+            16.200000000000003,
+            15.18
+          ],
+          "rotation": {
+            "origin": [
+              1,
+              9,
+              8
+            ],
+            "axis": "z",
+            "angle": -45
+          }
+        },
+        {
+          "name": "lipSide9",
+          "faces": {
+            "east": {
+              "texture": "#art",
+              "uv": [
+                10.375,
+                8.875,
+                11.125,
+                9.0
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                11.25,
+                8.875,
+                12.0,
+                9.0
+              ]
+            },
+            "up": {
+              "texture": "#art",
+              "uv": [
+                9.375,
+                6.875,
+                9.5,
+                7.625
+              ]
+            }
+          },
+          "from": [
+            9,
+            14,
+            5
+          ],
+          "to": [
+            10,
+            15,
+            11
+          ]
+        },
+        {
+          "name": "iris",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                14.0,
+                2.625,
+                14.875,
+                4.0
+              ]
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                15.0,
+                2.625,
+                15.875,
+                4.0
+              ]
+            }
+          },
+          "from": [
+            3,
+            -5,
+            9
+          ],
+          "to": [
+            10,
+            6,
+            9
+          ]
+        },
+        {
+          "name": "lilac",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                6.375,
+                2.625,
+                7.375,
+                4.25
+              ]
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                7.5,
+                2.625,
+                8.5,
+                4.25
+              ]
+            }
+          },
+          "from": [
+            10,
+            -5,
+            11
+          ],
+          "to": [
+            18,
+            8,
+            11
+          ]
+        }
+      ]
+    },
+    "translucent": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "art": "stardewcraft:block/butterfly_hutch/original",
+        "particle": "stardewcraft:block/butterfly_hutch/original_particle"
+      },
+      "render_type": "minecraft:translucent",
+      "elements": [
+        {
+          "name": "panewest",
+          "faces": {
+            "east": {
+              "texture": "#art",
+              "uv": [
+                7.75,
+                9.25,
+                9.5,
+                11.125
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                0.0,
+                2.625,
+                1.75,
+                4.5
+              ]
+            }
+          },
+          "from": [
+            1,
+            -6,
+            1
+          ],
+          "to": [
+            1,
+            9,
+            15
+          ]
+        },
+        {
+          "name": "slopewest",
+          "faces": {
+            "east": {
+              "texture": "#art",
+              "uv": [
+                9.625,
+                9.25,
+                11.375,
+                10.125
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                0.0,
+                5.875,
+                1.75,
+                6.75
+              ]
+            }
+          },
+          "from": [
+            1,
+            9,
+            1
+          ],
+          "to": [
+            1,
+            16.071067811865476,
+            15
+          ],
+          "rotation": {
+            "origin": [
+              1,
+              9,
+              8
+            ],
+            "axis": "z",
+            "angle": -45
+          }
+        },
+        {
+          "name": "roof_left",
+          "faces": {
+            "up": {
+              "texture": "#art",
+              "uv": [
+                3.75,
+                3.0,
+                4.125,
+                4.0
+              ]
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                0.0,
+                12.25,
+                0.375,
+                13.25
+              ]
+            }
+          },
+          "from": [
+            6,
+            14,
+            4
+          ],
+          "to": [
+            9,
+            14,
+            12
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -88,7 +88,7 @@ public class FestivalDisplayFurnitureBlock extends MapDecorStaticBlock {
                 ? offset : null;
     }
 
-    private boolean hasSupport(LevelReader level, BlockPos pos, Direction facing) {
+    protected boolean hasSupport(LevelReader level, BlockPos pos, Direction facing) {
         if (wallMounted) {
             BlockPos backing = pos.relative(facing.getOpposite());
             for (int column = 0; column < columns; column++) {

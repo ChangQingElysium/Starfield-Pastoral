@@ -15,7 +15,7 @@ public final class BuildingUpgradeService {
         var record = id == null ? null : data.find(id);
         if (record == null || !PrefabDefinitions.available(record) || !item.availableFor(player) || !record.manager().equals(pos) || record.mode() != BuildingRecord.Mode.PREFAB
                 || !record.family().equals(item.family()) || record.tier() + 1 != item.targetTier()
-                || record.phase() != BuildingRecord.Phase.READY || data.transfer(id) != null) {
+                || record.phase() != BuildingRecord.Phase.READY || data.transfer(id) != null || data.moveLift(id) != null) {
             BuildingPlacementService.message(player, "upgrade_target"); return false;
         }
         if (!BuildingService.canManage(player, record)) { BuildingPlacementService.message(player, "permission"); return false; }
@@ -53,13 +53,22 @@ public final class BuildingUpgradeService {
     private static void addObstacle(java.util.Map<net.minecraft.resources.ResourceLocation,net.minecraft.nbt.CompoundTag> rows,net.minecraft.server.level.ServerLevel level,BlockPos pos){
         var block=net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock());
         var row=rows.computeIfAbsent(block,id->{var t=new net.minecraft.nbt.CompoundTag();t.putString("Block",id.toString());t.putInt("X",pos.getX());t.putInt("Y",pos.getY());t.putInt("Z",pos.getZ());return t;});
+        if (!row.contains("Positions")) row.put("Positions", new net.minecraft.nbt.ListTag());
+        row.getList("Positions", net.minecraft.nbt.Tag.TAG_LONG).add(net.minecraft.nbt.LongTag.valueOf(pos.asLong()));
         row.putInt("Count",row.getInt("Count")+1);
     }
     private static void showObstacles(ServerPlayer player,BuildingRecord record,java.util.Map<net.minecraft.resources.ResourceLocation,net.minecraft.nbt.CompoundTag> obstacles){
         var tag=new net.minecraft.nbt.CompoundTag();var rows=new net.minecraft.nbt.ListTag();rows.addAll(obstacles.values());tag.put("Obstacles",rows);
-        var building=record.save();var bounds=PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier()+1).bounds(),record.anchor(),PrefabDefinitions.rotation(record.facing()));
-        building.putLong("TargetMin",bounds.min().asLong());building.putLong("TargetMax",bounds.maxExclusive().asLong());tag.put("Building",building);
+        tag.put("Building", preview(record));
         com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,new com.stardew.craft.network.payload.BuildingWorkPayload(tag));
     }
 
+    static net.minecraft.nbt.CompoundTag preview(BuildingRecord record) {
+        var building = record.save();
+        var bounds = PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier() + 1).bounds(),
+                record.anchor(), PrefabDefinitions.rotation(record.facing()));
+        building.putLong("TargetMin", bounds.min().asLong());
+        building.putLong("TargetMax", bounds.maxExclusive().asLong());
+        return building;
+    }
 }

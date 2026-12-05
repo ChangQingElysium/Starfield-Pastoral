@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/small_wall_flower_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/festival/small_wall_flower_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/festival/small_wall_flower_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/small_wall_flower_fixed",
+        "layer1": "stardewcraft:item/small_wall_flower_paint"
+      }
+    }
+  }
+}

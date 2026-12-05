@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "stardewcraft:block/cinema/foyer_wainscot/community_north",
+    "east": "stardewcraft:block/cinema/foyer_wainscot/community_east",
+    "south": "stardewcraft:block/cinema/foyer_wainscot/community_south",
+    "west": "stardewcraft:block/cinema/foyer_wainscot/community_west",
+    "up": "stardewcraft:block/cinema/foyer_wainscot/community_up",
+    "down": "stardewcraft:block/cinema/foyer_wainscot/community_down",
+    "particle": "stardewcraft:block/cinema/foyer_wainscot/community_south"
+  }
+}

@@ -19,6 +19,8 @@ public final class MineBuriedItems {
         if (level.dimension() != ModMiningDimensions.STARDEW_MINING) return;
         int floor = OrdinaryMineRuntime.floorAt(pos);
         if (floor <= 0 || floor == 77377) return;
+        var room=MineFloorDataManager.get(level).getFloorData(MineFloorAddress.at(pos));
+        if (room!=null && room.quarry()) return;
         boolean festival = com.stardew.craft.festival.desert.DesertFestivalMineService.isActive();
         Item item = roll(level.random, floor, player != null
                 && PlayerDataManager.getPlayerData(player).hasMailFlag(LostBookService.FIRST_BOOK_FLAG)

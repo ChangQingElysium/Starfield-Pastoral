@@ -1,36 +1,100 @@
 {
-  "variants": {
-    "facing=north,part=main": {
-      "model": "stardewcraft:block/farmhouse/maru_repair_manual",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue_empty"
+      }
     },
-    "facing=east,part=main": {
-      "model": "stardewcraft:block/farmhouse/maru_repair_manual",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue",
+        "y": 0
+      }
     },
-    "facing=south,part=main": {
-      "model": "stardewcraft:block/farmhouse/maru_repair_manual",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue_dyed",
+        "y": 0
+      }
     },
-    "facing=west,part=main": {
-      "model": "stardewcraft:block/farmhouse/maru_repair_manual",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue",
+        "y": 90
+      }
     },
-    "facing=north,part=extension": {
-      "model": "stardewcraft:block/wizard_catalogue_empty",
-      "y": 0
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue_dyed",
+        "y": 90
+      }
     },
-    "facing=east,part=extension": {
-      "model": "stardewcraft:block/wizard_catalogue_empty",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue",
+        "y": 180
+      }
     },
-    "facing=south,part=extension": {
-      "model": "stardewcraft:block/wizard_catalogue_empty",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue_dyed",
+        "y": 180
+      }
     },
-    "facing=west,part=extension": {
-      "model": "stardewcraft:block/wizard_catalogue_empty",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/wizard_catalogue_dyed",
+        "y": 270
+      }
     }
-  }
+  ]
 }

@@ -1,0 +1,84 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/original",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/original",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/original",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/original",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/painted",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/painted",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/painted",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/tabletop/small_plant/painted",
+    "y": 270
+   }
+  }
+ ]
+}

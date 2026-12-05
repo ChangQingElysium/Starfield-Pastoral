@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/wizard_book/shape",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/wizard_book/20",
+    "particle": "stardewcraft:block/wizard_book/pages"
+  }
+}

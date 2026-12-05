@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "frame=0": {
+      "model": "stardewcraft:block/hutch_slime_ball_0"
+    },
+    "frame=1": {
+      "model": "stardewcraft:block/hutch_slime_ball_1"
+    },
+    "frame=2": {
+      "model": "stardewcraft:block/hutch_slime_ball_2"
+    },
+    "frame=3": {
+      "model": "stardewcraft:block/hutch_slime_ball_3"
+    },
+    "frame=4": {
+      "model": "stardewcraft:block/hutch_slime_ball_4"
+    },
+    "frame=5": {
+      "model": "stardewcraft:block/hutch_slime_ball_5"
+    }
+  }
+}

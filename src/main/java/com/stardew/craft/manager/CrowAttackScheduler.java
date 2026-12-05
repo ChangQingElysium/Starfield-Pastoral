@@ -6,33 +6,20 @@ import com.stardew.craft.api.v1.agriculture.StardewCropState;
 import com.stardew.craft.block.crop.StardewCropBlock;
 import com.stardew.craft.entity.passive.CrowEntity;
 import com.stardew.craft.farm.FarmInstance;
+import com.stardew.craft.farm.FarmDailyProcessHelper;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
-/**
- * 乌鸦袭击调度器（每日清晨结算时调用）。
- * Stardew 原版 Crop/Farm.addCrows 行为：
- *   - 仅扫描已进入中期生长（phase>=2）且未枯萎的作物；
- *   - potentialCrows = min(4, count/16)；
- *   - 每只乌鸦 30% 几率攻击；
- *   - 命中位置若被稻草人覆盖 → 稻草人 crowsScared++；
- *   - 否则销毁该作物 + 在该处生成 CrowEntity（30s 自销毁）。
- *
- * 多人服务器可见性：优先从玩家视距内（已加载区块）挑目标，
- * 保证清晨起床能看到乌鸦落下；没有已加载格时仍按原池抽，作物照样被吃。
- *
- * 性能：仅处理在线农场；按 FarmInstance 分别采样；位置去重避免重复处理同一格。
+/** Farm.addCrows counts all planted roots. Only phase two and later can be eaten.
+ * The crop registry supplies the sampling pool, including roots eaten earlier this morning.
+ * Those slots still cost an attempt but cannot produce a second bird.
  */
 public final class CrowAttackScheduler {
     private CrowAttackScheduler() {}
@@ -41,13 +28,6 @@ public final class CrowAttackScheduler {
         if (stardewLevel == null) return;
 
         FarmInstanceRegistry registry = FarmInstanceRegistry.get();
-        Set<UUID> onlineOwners;
-        try {
-            onlineOwners = com.stardew.craft.farm.FarmDailyProcessHelper.getOnlineFarmOwners(stardewLevel);
-        } catch (Throwable t) {
-            onlineOwners = Collections.emptySet();
-        }
-
         CropGrowthManager cropMgr = CropGrowthManager.get(stardewLevel);
         ScarecrowManager scareMgr = ScarecrowManager.get(stardewLevel);
         net.minecraft.util.RandomSource rng = stardewLevel.random;
@@ -57,26 +37,15 @@ public final class CrowAttackScheduler {
         if (allCrops.isEmpty()) return;
 
         for (FarmInstance farm : registry.getAllFarms()) {
-            if (farm == null) continue;
-            // 离线优化：仅处理"任一成员在线"的农场
-            if (!onlineOwners.isEmpty()) {
-                if (!onlineOwners.contains(farm.getOwnerUUID())) continue;
-            }
-
-            BlockPos minB = farm.getFarmBoundsMin();
-            BlockPos maxB = farm.getFarmBoundsMax();
+            if (!FarmDailyProcessHelper.shouldProcessFarm(stardewLevel, farm)) continue;
 
             // Farm.addCrows：potentialCrows 按农场内全部有作物的格数计，目标需 phase>1（currentPhase>1）
             List<BlockPos> allInFarm = new ArrayList<>();
             Set<BlockPos> midGrowth = new HashSet<>();
             for (GlobalPos gp : allCrops) {
-                if (gp.dimension() != stardewLevel.dimension()) continue;
+                if (!gp.dimension().equals(stardewLevel.dimension())) continue;
                 BlockPos p = gp.pos();
-                if (p.getX() < minB.getX() || p.getX() > maxB.getX()
-                        || p.getY() < minB.getY() || p.getY() > maxB.getY()
-                        || p.getZ() < minB.getZ() || p.getZ() > maxB.getZ()) {
-                    continue;
-                }
+                if (!farm.contains(p)) continue;
                 StardewCropState crop = StardewCropRuntime.inspect(stardewLevel, p);
                 if (crop == null || !crop.root().equals(p)) {
                     continue;
@@ -90,42 +59,24 @@ public final class CrowAttackScheduler {
                                 && crop.visualStage() > 1;
                 if (coreMidGrowth || addonMidGrowth) midGrowth.add(p);
             }
-            if (allInFarm.isEmpty()) continue;
+            attack(stardewLevel, scareMgr, allInFarm, midGrowth, rng);
+        }
+    }
 
-            int potentialCrows = Math.min(4, allInFarm.size() / 16);
-            if (potentialCrows < 1) continue;
-
-            for (int i = 0; i < potentialCrows; i++) {
-                if (rng.nextFloat() >= 0.30F) continue;
-
-                // 原版随机 10 次，取到 phase>1 的作物即停
-                BlockPos target = null;
-                for (int attempt = 0; attempt < 10; attempt++) {
-                    BlockPos cand = allInFarm.get(rng.nextInt(allInFarm.size()));
-                    if (midGrowth.contains(cand)) {
-                        target = cand;
-                        break;
-                    }
+    static void attack(ServerLevel level, ScarecrowManager scarecrows, List<BlockPos> slots,
+                       Set<BlockPos> eligible, net.minecraft.util.RandomSource random) {
+        int attempts = Math.min(4, slots.size() / 16);
+        for (int i = 0; i < attempts && !eligible.isEmpty(); i++) {
+            if (random.nextDouble() >= 0.30) continue;
+            for (int draw = 0; draw < 10; draw++) {
+                BlockPos target = slots.get(random.nextInt(slots.size()));
+                if (!eligible.contains(target)) continue;
+                if (scarecrows.repel(level, target)) break;
+                eligible.remove(target);
+                if (StardewCropRuntime.remove(level, target, StardewCropRemovalCause.CROW)) {
+                    CrowEntity.spawnAt(level, target);
                 }
-                if (target == null) continue;
-
-                BlockPos covering = scareMgr.findScarecrowCovering(target);
-                if (covering != null) {
-                    // 被稻草人保护：通知 BE 计数
-                    ScarecrowManager.notifyScarecrowScared(stardewLevel, covering);
-                    continue;
-                }
-
-                // 销毁作物 + 生成乌鸦。即便 target 所在 chunk 未加载，setBlock 会按需短暂加载，
-                // 开销在每农场/天 ≤4 次级别，完全可忽略，并且与 SDV 行为一致（作物必被吃掉）。
-                StardewCropRuntime.remove(
-                        stardewLevel, target, StardewCropRemovalCause.CROW);
-                try {
-                    CrowEntity.spawnAt(stardewLevel, target);
-                } catch (Throwable t) {
-                    com.stardew.craft.StardewCraft.LOGGER.warn(
-                            "Failed to spawn CrowEntity at {}: {}", target, t.toString());
-                }
+                break;
             }
         }
     }

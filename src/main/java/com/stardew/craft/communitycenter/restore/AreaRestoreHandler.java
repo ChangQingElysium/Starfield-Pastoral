@@ -19,8 +19,7 @@ import javax.annotation.Nullable;
  * 执行社区中心区域方块替换：从 refurbished 缓存中取出目标区域的方块，
  * 逐个覆盖到世界中（ruins → refurbished）。
  * <p>
- * 对于没有独立房间边界的区域（鱼缸、布告栏），跳过方块替换——
- * 它们属于"公共区域"，在全部完成时统一修复。
+ * 布告栏连同东走廊一起修复，祝尼魔小屋留到告别结束。
  */
 @SuppressWarnings("null")
 public final class AreaRestoreHandler {
@@ -48,7 +47,7 @@ public final class AreaRestoreHandler {
             return -1;
         }
 
-        // 没有独立房间边界的区域跳过方块替换 (由 restoreAllRemaining 处理)
+        // 没有独立房间边界的区域跳过方块替换。
         if (!bounds.hasRoomBounds()) {
             StardewCraft.LOGGER.info("[CC] Area {} has no room bounds, skipping block restore", areaId);
             return 0;
@@ -59,38 +58,41 @@ public final class AreaRestoreHandler {
         BlockPos origin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
         int restored = restoreRegion(level, minWorld, maxWorld, origin);
         if (restored >= 0) CommunityCenterRefurbishedLayout.furnish(level, origin, minWorld.subtract(origin), maxWorld.subtract(origin));
-        if (restored >= 0 && areaId == 5) restoreBulletinBoard(level, origin);
+        if (restored >= 0 && areaId == 2) {
+            BlockPos tank = origin.offset(43, 1, 9);
+            if (level.getBlockState(tank).getBlock() instanceof com.stardew.craft.communitycenter.block.CommunityFishTankBlock block)
+                block.refresh(level, tank, level.getBlockState(tank));
+        }
+        if (restored >= 0 && areaId == 5) {
+            // CommunityCenter.loadArea(5) also applies the east passage, area 7.
+            restored += restoreSection(level, origin, 44, 10, 49, 12);
+            if (!restoreBulletinBoard(level, origin)) return -1;
+        }
         return restored;
     }
 
-    /**
-     * 修复整个 CC 结构中剩余的所有方块 (全部完成后调用)。
-     * 将整个 ruins 替换为 refurbished。
-     */
     public static int restoreAllRemaining(ServerLevel level) {
-        return restoreAllRemaining(level, null);
+        return restoreAllRemaining(level, InteriorSubspaceManager.CC_ORIGIN);
     }
 
-    public static int restoreAllRemaining(ServerLevel level, BlockPos ccOrigin) {
-        BlockPos origin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
-        CCRefurbishedCache cache = CCRefurbishedCache.get();
-        if (cache.getWidth() == 0) return -1;
+    /** CommunityCenter.loadJunimoHut applies only area 8. Other rooms may contain player items. */
+    public static int restoreAllRemaining(ServerLevel level, BlockPos origin) {
+        return restoreSection(level, origin == null ? InteriorSubspaceManager.CC_ORIGIN : origin, 22, 4, 34, 12);
+    }
 
-        BlockPos min = origin;
-        BlockPos max = origin.offset(cache.getWidth() - 1, cache.getHeight() - 1, cache.getLength() - 1);
-        int restored = restoreRegion(level, min, max, origin);
-        CommunityCenterRefurbishedLayout.furnish(level, origin, null, null);
-        restoreBulletinBoard(level, origin);
-        // The exit trigger is runtime infrastructure, not part of the refurbished schematic.
-        // Full-volume restoration replaces it with air, so reinstall it before the player regains
-        // control. This also refreshes the portal self-repair registration.
-        InteriorSubspaceManager.ensureCommunityCenterExitPortal(level, origin);
+    private static int restoreSection(ServerLevel level, BlockPos origin, int x, int z, int endX, int endZ) {
+        var cache = CCRefurbishedCache.get();
+        if (cache.getWidth() == 0) return -1;
+        BlockPos min = new BlockPos(x, 0, z);
+        BlockPos max = new BlockPos(endX, cache.getHeight() - 1, endZ);
+        int restored = restoreRegion(level, origin.offset(min), origin.offset(max), origin);
+        if (restored >= 0) CommunityCenterRefurbishedLayout.furnish(level, origin, min, max);
         return restored;
     }
 
-    private static void restoreBulletinBoard(ServerLevel level, BlockPos origin) {
+    private static boolean restoreBulletinBoard(ServerLevel level, BlockPos origin) {
         var board = (CommunityBulletinBoardBlock) ModBlocks.COMMUNITY_BULLETIN_BOARD.get();
-        board.installRestored(level, CCAreaRegistry.getArea(5).noteWorldPos(origin), Direction.SOUTH);
+        return board.installRestored(level, CCAreaRegistry.getArea(5).noteWorldPos(origin), Direction.SOUTH);
     }
 
     private static int restoreRegion(ServerLevel level, @Nullable BlockPos worldMin, @Nullable BlockPos worldMax, BlockPos origin) {
@@ -123,6 +125,16 @@ public final class AreaRestoreHandler {
 
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState current = level.getBlockState(pos);
+                    // The east passage template predates the shared board. Removing
+                    // a side cell first dismantles it and drops a second board at
+                    // the donor's feet. Let installRestored resize this one in place.
+                    if (current.getBlock() instanceof CommunityBulletinBoardBlock
+                            && current.getValue(CommunityBulletinBoardBlock.FACING) == Direction.SOUTH
+                            && CommunityBulletinBoardBlock.rootOf(pos, current)
+                                    .equals(CCAreaRegistry.getArea(5).noteWorldPos(origin))) continue;
+                    // The ruined tank and its repaired form share a container and all 24 cells.
+                    if (current.is(ModBlocks.COMMUNITY_FISH_TANK.get()) && rx >= 38 && rx <= 43
+                            && ry >= 1 && ry <= 2 && rz >= 8 && rz <= 9) continue;
                     if (!current.equals(newState)) {
                         // 结构翻新不是玩家破坏；禁止多格装饰的 extension 安全网生成掉落物。
                         MapDecorStaticBlock.runWithDropsSuppressed(() -> level.setBlock(pos, newState, 2));

@@ -361,8 +361,20 @@ public class FarmSelectionScreen extends Screen implements com.stardew.craft.por
 
     private int settings(int x, int y, int w) {
         var selected = draft.layout();
-        if (selected != null && (!selected.configurationFields().isEmpty() || !options.isEmpty())) {
+        if (selected != null) {
             y = heading(tr("options"), x, y, w);
+            var normal = tr("bundles").copy().append(" ").append(tr("bundles.normal"));
+            var mixed = tr("bundles").copy().append(" ").append(tr("bundles.remixed"));
+            int rows = Math.max(font.split(normal, w - 34).size(), font.split(mixed, w - 34).size());
+            var bundles = new SetupButton(x, y, w, Math.max(28, rows * (lineHeight() + 2) + 8),
+                    draft.remixedBundles ? mixed : normal, () -> {
+                        draft.remixedBundles = !draft.remixedBundles;
+                        buildForm();
+                    }, () -> draft.remixedBundles);
+            bundles.check = true;
+            bundles.setTooltip(Tooltip.create(tr("bundles.tooltip")));
+            addContent(bundles);
+            y += bundles.getHeight() + 5;
             for (var field : selected.configurationFields()) {
                 var values = draft.configurations.get(selected.id());
                 y = paragraph(field.label(), x, y, w, FarmSetupArt.INK) + 3;

@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/trash/tire",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0
+      },
+      "model": "stardewcraft:item/trash/tire"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/trash/tire_dyed"
+    }
+  ]
+}

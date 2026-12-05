@@ -1,0 +1,299 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_joja_door",
+    "haft": "stardewcraft:block/decor/decorative_joja_door",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "steel_north_12_4_8",
+      "from": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.75,
+            0.3125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_north_12_3_9",
+      "from": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.625,
+            0.0,
+            1.6875,
+            0.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_4_8",
+      "from": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.6875,
+            0.0,
+            15.4375,
+            0.3125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_3_9",
+      "from": [
+        12.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.5,
+            0.0,
+            15.5625,
+            0.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_east_3_12_9",
+      "from": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        15.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            15.75,
+            0.0,
+            15.9375,
+            0.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_east_3_15_9",
+      "from": [
+        12.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            2.375,
+            0.0625,
+            2.625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_east_4_12_8",
+      "from": [
+        11.0,
+        4.0,
+        12.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        15.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.3125,
+            2.375,
+            0.5,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_east_4_15_8",
+      "from": [
+        11.0,
+        4.0,
+        15.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.5625,
+            2.375,
+            0.625,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_up_9_3_12",
+      "from": [
+        12.0,
+        3.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        15.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.8125,
+            2.375,
+            4.875,
+            2.5625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_up_9_3_15",
+      "from": [
+        12.0,
+        3.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.0625,
+            2.375,
+            5.125,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_up_8_4_12",
+      "from": [
+        0.0,
+        4.0,
+        12.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        15.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.125,
+            2.375,
+            6.875,
+            2.5625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_up_8_4_15",
+      "from": [
+        0.0,
+        4.0,
+        15.0
+      ],
+      "to": [
+        12.0,
+        5.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.75,
+            2.375,
+            8.5,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    }
+  ]
+}

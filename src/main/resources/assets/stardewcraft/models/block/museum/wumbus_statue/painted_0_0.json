@@ -1,0 +1,289 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/museum/wumbus_statue/painted",
+    "particle": "stardewcraft:block/museum/wumbus_statue/particle"
+  },
+  "elements": [
+    {
+      "name": "lead sole",
+      "from": [
+        9,
+        3,
+        1.5
+      ],
+      "to": [
+        14,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.625,
+            1.0,
+            3.9375,
+            1.1875
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            1.0,
+            4.3125,
+            1.1875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.375,
+            1.0,
+            4.875,
+            1.1875
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.9375,
+            1.0,
+            5.4375,
+            1.1875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            5.5,
+            1.0,
+            5.8125,
+            1.5
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.5,
+          5,
+          6
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "lead cuff",
+      "from": [
+        9.5,
+        6,
+        4
+      ],
+      "to": [
+        13.5,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.25,
+            1.0,
+            6.5,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            6.5625,
+            1.0,
+            6.8125,
+            1.125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.875,
+            1.0,
+            7.1875,
+            1.125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            7.25,
+            1.0,
+            7.5625,
+            1.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "lead shin",
+      "from": [
+        9.5,
+        8,
+        4.5
+      ],
+      "to": [
+        13.5,
+        14,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.25,
+            1.0,
+            8.5,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.5625,
+            1.0,
+            8.8125,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.875,
+            1.0,
+            9.1875,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.25,
+            1.0,
+            9.5625,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.625,
+            1.0,
+            9.875,
+            1.3125
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.9375,
+            1.0,
+            10.1875,
+            1.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "lead thigh",
+      "from": [
+        9,
+        13,
+        4
+      ],
+      "to": [
+        15,
+        18,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            1.0,
+            10.625,
+            1.3125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            10.6875,
+            1.0,
+            11.0625,
+            1.3125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.125,
+            1.0,
+            11.5,
+            1.3125
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.5625,
+            1.0,
+            11.9375,
+            1.3125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            12.0,
+            1.0,
+            12.375,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.4375,
+            1.0,
+            12.8125,
+            1.375
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          12,
+          14,
+          7
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    }
+  ]
+}

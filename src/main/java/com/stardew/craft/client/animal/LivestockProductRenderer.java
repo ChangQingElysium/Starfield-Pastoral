@@ -12,14 +12,36 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 
-/** Uses the actual ItemStack model/quality pipeline without exposing a vanilla pickup entity. */
+/** Floor art belongs to the farm pickup. The stack keeps its inventory, hand and ordinary drop model. */
 public final class LivestockProductRenderer extends EntityRenderer<LivestockProductEntity> {
     private final ItemRenderer items;
-    public LivestockProductRenderer(EntityRendererProvider.Context context) { super(context); items = context.getItemRenderer(); shadowRadius = .1f; }
-    @Override public ResourceLocation getTextureLocation(LivestockProductEntity entity) { return TextureAtlas.LOCATION_BLOCKS; }
-    @Override public void render(LivestockProductEntity entity, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
-        pose.pushPose(); pose.translate(0, .12, 0); pose.mulPose(Axis.YP.rotationDegrees(45));
-        items.renderStatic(entity.getItem(), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY, pose, buffers, entity.level(), entity.getId());
-        pose.popPose(); super.render(entity, yaw, partialTick, pose, buffers, light);
+
+    public LivestockProductRenderer(EntityRendererProvider.Context context) {
+        super(context);
+        items = context.getItemRenderer();
+        shadowRadius = .1f;
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(LivestockProductEntity entity) {
+        var art = LivestockProductArt.forStack(entity.getItem());
+        return art == null ? TextureAtlas.LOCATION_BLOCKS : art.texture();
+    }
+
+    @Override
+    public void render(LivestockProductEntity entity, float yaw, float partialTick, PoseStack pose,
+                       MultiBufferSource buffers, int light) {
+        pose.pushPose();
+        var art = LivestockProductArt.forStack(entity.getItem());
+        if (art != null) {
+            art.render(pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        } else {
+            pose.translate(0, .12, 0);
+            pose.mulPose(Axis.YP.rotationDegrees(45));
+            items.renderStatic(entity.getItem(), ItemDisplayContext.GROUND, light, OverlayTexture.NO_OVERLAY,
+                    pose, buffers, entity.level(), entity.getId());
+        }
+        pose.popPose();
+        super.render(entity, yaw, partialTick, pose, buffers, light);
     }
 }

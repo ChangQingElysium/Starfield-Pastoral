@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/museum/iridium_krobus/painted_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/museum/iridium_krobus/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/museum/iridium_krobus_fixed",
+        "layer1": "stardewcraft:item/museum/iridium_krobus_mask"
+      }
+    }
+  }
+}

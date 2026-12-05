@@ -22,6 +22,10 @@ public interface UtilityAutomationAccess {
         return !getAutomationOutput().isEmpty();
     }
 
+    default ItemStack getRemovalDrop() {
+        return isAutomationReady() ? getAutomationOutput() : getAutomationInput();
+    }
+
     default ItemStack getAutomationExtraDrop() {
         return ItemStack.EMPTY;
     }

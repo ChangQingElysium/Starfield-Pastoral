@@ -99,7 +99,7 @@ public final class InteractionHintService {
             BlockPos pos
     ) {
         ServerLevel level = player.serverLevel();
-        BlockState state = level.getBlockState(pos);
+        BlockState state = com.stardew.craft.communitycenter.CinemaBoxOfficeView.collision(player, pos, level.getBlockState(pos));
         StardewInteractionHintContext context =
                 new StardewInteractionHintContext(
                         player, null, pos, state);
@@ -180,6 +180,9 @@ public final class InteractionHintService {
             return Optional.empty();
         }
 
+        if (entity instanceof com.stardew.craft.communitycenter.CinemaInteractionTarget target) {
+            return target.canInteract(player) ? Optional.of(hint(target.hintType(), entityIdentity(entity))) : Optional.empty();
+        }
         if (entity instanceof StardewNpcEntity npc) {
             if ("pierre".equalsIgnoreCase(npc.getNpcId()) && LuauFestivalService.canOpenPierreFestivalShop(player)) {
                 return Optional.of(hint(StardewInteractionHintType.GRAB, entityIdentity(entity)));
@@ -319,6 +322,10 @@ public final class InteractionHintService {
         }
         if (DesertFestivalMineService.hasUnreadExplanation(player, pos) || state.is(ModBlocks.DESERT_FISHING_BOARD.get())) {
             return Optional.of(hint(StardewInteractionHintType.LOOK, blockIdentity(state)));
+        }
+        if (com.stardew.craft.communitycenter.block.CinemaTicketWindowBlock.serving(player, pos)
+                || com.stardew.craft.communitycenter.CinemaConcessions.isCounter(player, pos)) {
+            return Optional.of(hint(StardewInteractionHintType.GRAB, blockIdentity(state)));
         }
         if (com.stardew.craft.shop.HatMouseShop.isWindow(player, pos) || ShopInteractionBindings.canOpenBlock(player, pos)) {
             return Optional.of(hint(

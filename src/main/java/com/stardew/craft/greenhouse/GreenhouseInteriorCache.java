@@ -20,15 +20,15 @@ public final class GreenhouseInteriorCache {
 
     private static GreenhouseInteriorCache instance;
 
-    private final boolean[] nonAirMask;
+    private final Block[] authoredBlocks;
     private final boolean[] plantingBedMask;
     private final int width;
     private final int height;
     private final int length;
     private final boolean loaded;
 
-    private GreenhouseInteriorCache(boolean[] nonAirMask, boolean[] plantingBedMask, int width, int height, int length, boolean loaded) {
-        this.nonAirMask = nonAirMask;
+    private GreenhouseInteriorCache(Block[] authoredBlocks, boolean[] plantingBedMask, int width, int height, int length, boolean loaded) {
+        this.authoredBlocks = authoredBlocks;
         this.plantingBedMask = plantingBedMask;
         this.width = width;
         this.height = height;
@@ -47,7 +47,7 @@ public final class GreenhouseInteriorCache {
         instance = null;
     }
 
-    public boolean isOriginalStructureBlock(int rx, int ry, int rz) {
+    public boolean isOriginalStructureBlock(int rx, int ry, int rz, net.minecraft.world.level.block.state.BlockState current) {
         if (!loaded) {
             return false;
         }
@@ -55,13 +55,28 @@ public final class GreenhouseInteriorCache {
             return false;
         }
         int index = ry * length * width + rz * width + rx;
-        return nonAirMask[index];
+        return ry == 0 && isPlantingBed(rx, rz) && isSoil(current) || current.getBlock() == authoredBlocks[index];
     }
 
     /** Authored soil columns, independent of the current player's soil or crop state. */
     public boolean isPlantingBed(int rx, int rz) {
         return loaded && rx >= 0 && rx < width && rz >= 0 && rz < length
                 && plantingBedMask[rz * width + rx];
+    }
+
+    public static boolean isSoil(net.minecraft.world.level.block.state.BlockState state) {
+        var material = com.stardew.craft.block.terrain.TerrainShapeBlock.material(state);
+        return material.is(net.minecraft.tags.BlockTags.DIRT) || material.is(Blocks.DIRT_PATH)
+                || material.is(Blocks.FARMLAND) || material.is(Blocks.MUD)
+                || material.getBlock() instanceof com.stardew.craft.block.mine.MineSoilBlock
+                || material.getBlock() instanceof com.stardew.craft.block.mine.DiggableMineSoilBlock
+                || com.stardew.craft.block.terrain.TerrainSoils.treeGround(material);
+    }
+
+    public static boolean bedTransition(net.minecraft.world.level.block.state.BlockState before,
+                                        net.minecraft.world.level.block.state.BlockState after) {
+        return (before.is(com.stardew.craft.block.ModBlocks.DIRT.get()) || before.is(com.stardew.craft.block.ModBlocks.FARMLAND.get()))
+                && (after.is(com.stardew.craft.block.ModBlocks.DIRT.get()) || after.is(com.stardew.craft.block.ModBlocks.FARMLAND.get()));
     }
 
     private static GreenhouseInteriorCache load() {
@@ -107,34 +122,32 @@ public final class GreenhouseInteriorCache {
             }
 
             int paletteMax = Math.max(1, schematic.getInt("PaletteMax"));
-            boolean[] paletteNonAir = new boolean[Math.max(paletteMax, paletteTag.size()) + 1];
-            boolean[] paletteSoil = new boolean[paletteNonAir.length];
+            Block[] paletteBlocks = new Block[Math.max(paletteMax, paletteTag.size()) + 1];
+            boolean[] paletteSoil = new boolean[paletteBlocks.length];
             for (String stateString : paletteTag.getAllKeys()) {
                 int paletteId = paletteTag.getInt(stateString);
-                if (paletteId < 0 || paletteId >= paletteNonAir.length) {
+                if (paletteId < 0 || paletteId >= paletteBlocks.length) {
                     continue;
                 }
                 var state = parseBlock(stateString).defaultBlockState();
-                paletteNonAir[paletteId] = !state.isAir();
+                paletteBlocks[paletteId] = state.isAir() ? null : state.getBlock();
                 paletteSoil[paletteId] = state.is(com.stardew.craft.block.ModBlocks.DIRT.get())
                         || com.stardew.craft.block.terrain.TerrainSoils.farmland(state);
             }
 
             int expected = width * height * length;
             int[] blockIndices = decodeVarIntArray(blockDataRaw, expected);
-            boolean[] nonAirMask = new boolean[expected];
+            Block[] authoredBlocks = new Block[expected];
             boolean[] plantingBedMask = new boolean[width * length];
             for (int i = 0; i < expected; i++) {
                 int paletteIndex = i < blockIndices.length ? blockIndices[i] : 0;
                 if (i < plantingBedMask.length) plantingBedMask[i] = paletteIndex >= 0
                         && paletteIndex < paletteSoil.length && paletteSoil[paletteIndex];
-                nonAirMask[i] = paletteIndex >= 0
-                        && paletteIndex < paletteNonAir.length
-                        && paletteNonAir[paletteIndex];
+                authoredBlocks[i] = paletteIndex >= 0 && paletteIndex < paletteBlocks.length ? paletteBlocks[paletteIndex] : null;
             }
 
             StardewCraft.LOGGER.info("[GREENHOUSE] Loaded interior cache: {}x{}x{}", width, height, length);
-            return new GreenhouseInteriorCache(nonAirMask, plantingBedMask, width, height, length, true);
+            return new GreenhouseInteriorCache(authoredBlocks, plantingBedMask, width, height, length, true);
         } catch (Exception e) {
             StardewCraft.LOGGER.error("[GREENHOUSE] Failed to load interior cache: {}", e.getMessage(), e);
             return empty();
@@ -142,7 +155,7 @@ public final class GreenhouseInteriorCache {
     }
 
     private static GreenhouseInteriorCache empty() {
-        return new GreenhouseInteriorCache(new boolean[0], new boolean[0], 0, 0, 0, false);
+        return new GreenhouseInteriorCache(new Block[0], new boolean[0], 0, 0, 0, false);
     }
 
     private static int readDim(CompoundTag tag, String key) {

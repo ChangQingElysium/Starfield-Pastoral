@@ -27,7 +27,16 @@ public final class StardewAnimalFacilities {
     }
     @FunctionalInterface public interface Provider { Access resolve(ServerLevel level,BlockPos pos); }
     public record Resolved(ResourceLocation provider,Access access){
-        public CompoundTag plan(CompoundTag state){var tag=new CompoundTag();tag.putString("Provider",provider.toString());tag.put("State",state.copy());return tag;}
+        public boolean builtin() { return BUILTIN.equals(provider); }
+        public CompoundTag plan(CompoundTag state) {
+            var tag = new CompoundTag();
+            tag.putString("Provider", provider.toString());
+            tag.put("State", state.copy());
+            // A repaired machine may already contain player items. Never replace those
+            // with an old absolute inventory without checking the original contents.
+            if (builtin()) tag.put("Before", access.snapshot());
+            return tag;
+        }
     }
     private record Registered(ResourceLocation id,int priority,Provider provider){}
     private static final Map<ResourceLocation,Registered> registrations=new LinkedHashMap<>();
@@ -45,6 +54,22 @@ public final class StardewAnimalFacilities {
         catch(RuntimeException failure){com.stardew.craft.StardewCraft.LOGGER.error("Facility provider {} failed at {}",provider.id(),pos,failure);}
         return new Resolved(BUILTIN,builtin(level,pos));
     }
+    /** All parts obstruct livestock, even when only the primary part counts toward housing. */
+    public static boolean occupiesFloor(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof com.stardew.craft.block.utility.ResidenceManagerBlock
+                || state.is(ModBlocks.FEED_TROUGH.get()) || state.is(ModBlocks.AUTOFEED_TROUGH.get())
+                || state.is(ModBlocks.HAY_HOPPER.get()) || state.getBlock() instanceof com.stardew.craft.block.utility.IncubatorBlock
+                || state.is(ModBlocks.HEATER.get()) || state.is(ModBlocks.WOOD_BUNDLE.get())
+                || state.is(ModBlocks.AUTO_PETTER.get()) || state.is(ModBlocks.AUTO_GRABBER.get())) return true;
+        if (providers.isEmpty() || state.isAir()) return false;
+        var facility = resolve(level, pos);
+        if (!facility.provider().equals(BUILTIN)) {
+            for (var role : Role.values()) if (facility.access().units(role) > 0) return true;
+        }
+        return false;
+    }
+
     public static int count(ServerLevel level,BlockPos pos,Role role){return Math.max(0,resolve(level,pos).access().units(role));}
     public static void apply(ServerLevel level,BlockPos pos,CompoundTag plan){
         var current=resolve(level,pos);

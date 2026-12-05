@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "elements": []
+}

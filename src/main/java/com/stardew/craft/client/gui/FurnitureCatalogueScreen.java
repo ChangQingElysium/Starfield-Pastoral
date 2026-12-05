@@ -168,8 +168,8 @@ public class FurnitureCatalogueScreen extends Screen implements com.stardew.craf
                              || id.contains("frame") || id.contains("mirror")
                              || id.equals("wood_panel") || id.endsWith("log_panel");
             case CARPETS -> id.contains("carpet") || id.contains("rug") || id.startsWith("floor_divider_");
-            case WALLPAPER -> id.contains("wallpaper");
-            case FLOORING -> id.contains("flooring");
+            case WALLPAPER -> itemId.startsWith("wallpaper:") || id.contains("wallpaper");
+            case FLOORING -> itemId.startsWith("flooring:") || id.contains("flooring");
             default -> true;
         };
     }
@@ -177,7 +177,12 @@ public class FurnitureCatalogueScreen extends Screen implements com.stardew.craf
     // =========================================================================
     // Item name resolution (same pattern as ShopScreen)
     // =========================================================================
+    private static boolean isStyle(String product) {
+        return product.startsWith("wallpaper:") || product.startsWith("flooring:");
+    }
+
     private String resolveItemName(ShopItemEntry entry) {
+        if (isStyle(entry.itemId())) return ShopScreen.decorationStyleName(entry.itemId());
         ItemStack stack = resolveStack(entry.itemId());
         if (!stack.isEmpty()) {
             String name = stack.getHoverName().getString();
@@ -425,13 +430,15 @@ public class FurnitureCatalogueScreen extends Screen implements com.stardew.craf
         // Item icon
         int iconX = rowX + ui(24);
         int iconY = rowY + ui(24);
-        try {
-            ResourceLocation rl = new ResourceLocation(item.itemId());
-            Item mcItem = BuiltInRegistries.ITEM.get(rl);
-            if (mcItem != null && mcItem != Items.AIR) {
-                CommonGuiTextures.drawItem(g, new ItemStack(mcItem), iconX, iconY, s4);
-            }
-        } catch (Exception ignored) {}
+        if (isStyle(item.itemId())) {
+            g.pose().pushPose();
+            g.pose().translate(iconX, iconY, 0);
+            g.pose().scale(s4, s4, 1);
+            ShopScreen.drawDecorationStyleIcon(g, item.itemId(), 0, 0, 1);
+            g.pose().popPose();
+        } else {
+            CommonGuiTextures.drawItem(g, resolveStack(item.itemId()), iconX, iconY, s4);
+        }
 
         // Name
         int nameX = rowX + ui(104);
@@ -672,6 +679,10 @@ public class FurnitureCatalogueScreen extends Screen implements com.stardew.craf
     public void onPurchaseResult(FurnitureCatalogueResultPayload r) {
         playerMoney = r.newMoney();
         if (r.success()) {
+            if (isStyle(r.itemId())) {
+                allItems.removeIf(item -> item.itemId().equals(r.itemId()));
+                rebuildFilteredList();
+            }
             try { if (ModSounds.COIN != null) playSound(ModSounds.COIN.get()); } catch (Exception ignored) {}
         } else {
             playSound(ModSounds.CANCEL.get());

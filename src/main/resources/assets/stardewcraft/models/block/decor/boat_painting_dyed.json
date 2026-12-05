@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/boat_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/boat_painting_paint"
+  }
+}

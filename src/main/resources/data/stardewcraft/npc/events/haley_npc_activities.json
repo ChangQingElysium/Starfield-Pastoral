@@ -17,6 +17,7 @@
       "dialogue": "stardewcraft.npc.activity.haley_photo"
     },
     "desert_rest": {
+      "keep_during_dialogue": true,
       "actors": [
         "haley"
       ],

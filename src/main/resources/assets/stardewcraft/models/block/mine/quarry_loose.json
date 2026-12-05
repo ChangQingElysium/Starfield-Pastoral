@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "stardewcraft:block/mine/quarry_loose_up",
+    "north": "stardewcraft:block/mine/quarry_loose_north",
+    "down": "stardewcraft:block/mine/quarry_loose_down",
+    "west": "stardewcraft:block/mine/quarry_loose_west",
+    "south": "stardewcraft:block/mine/quarry_loose_south",
+    "east": "stardewcraft:block/mine/quarry_loose_east",
+    "particle": "stardewcraft:block/mine/quarry_loose_up"
+  }
+}

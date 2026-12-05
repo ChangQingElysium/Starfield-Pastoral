@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/cushions/retro_cushion_dyed",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.125
+      },
+      "model": "stardewcraft:item/cushions/retro_cushion"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.25
+      },
+      "model": "stardewcraft:item/cushions/dark_retro_cushion"
+    }
+  ]
+}

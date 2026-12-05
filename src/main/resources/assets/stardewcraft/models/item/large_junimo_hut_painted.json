@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/junimo_huts/large_junimo_hut/painted_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/junimo_huts/large_junimo_hut/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/large_junimo_hut_base",
+        "layer1": "stardewcraft:item/large_junimo_hut_leaf"
+      }
+    }
+  }
+}

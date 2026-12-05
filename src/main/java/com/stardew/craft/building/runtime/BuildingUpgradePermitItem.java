@@ -8,11 +8,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 
 /** Paid permission to upgrade one eligible prefab at home, not an instant shop upgrade. */
-public final class BuildingUpgradePermitItem extends com.stardew.craft.item.SimpleStardewItem {
+public final class BuildingUpgradePermitItem extends BuildingDocumentItem {
     private final ResourceLocation family;
     private final int targetTier;
     public BuildingUpgradePermitItem(ResourceLocation family, int targetTier, Properties properties) {
-        super("stardewcraft.type.building", -1, properties.stacksTo(1)); this.family = family; this.targetTier = targetTier;
+        super(properties); this.family = family; this.targetTier = targetTier;
     }
     public ResourceLocation family() { return family; }
     public int targetTier() { return targetTier; }

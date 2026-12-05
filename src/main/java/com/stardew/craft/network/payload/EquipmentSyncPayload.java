@@ -1,6 +1,7 @@
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf;
 import com.stardew.craft.port.net.minecraft.network.codec.StreamCodec;
 import com.stardew.craft.port.net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -34,6 +35,12 @@ public record EquipmentSyncPayload(ItemStack leftRing, ItemStack rightRing, Item
                     com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf), com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.decode(buf))
     );
 
+    public static EquipmentSyncPayload from(PlayerStardewData data) {
+        return new EquipmentSyncPayload(data.getEquippedLeftRingStack(), data.getEquippedRightRingStack(),
+                data.getEquippedBootsStack(), data.getEquippedTrinket(), data.getEquippedHatStack(),
+                data.getEquippedShirtStack(), data.getEquippedPantsStack());
+    }
+
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
@@ -45,9 +52,6 @@ public record EquipmentSyncPayload(ItemStack leftRing, ItemStack rightRing, Item
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedRightRingStack(payload.rightRing);
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedBootsStack(payload.boots);
             com.stardew.craft.client.ClientPlayerDataCache.setEquippedTrinket(payload.trinket);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedHatStack(payload.hat);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedShirtStack(payload.shirt);
-            com.stardew.craft.client.ClientPlayerDataCache.setEquippedPantsStack(payload.pants);
             if (context.player() != null) {
                 com.stardew.craft.client.ClientPlayerDataCache.setCosmeticAppearance(
                         context.player().getUUID(), payload.hat, payload.shirt, payload.pants);

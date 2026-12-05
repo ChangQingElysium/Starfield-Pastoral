@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/retro_radio/painted",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/retro_radio/painted"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/retro_radio_fixed",
+        "layer1": "stardewcraft:item/retro_radio_mask"
+      }
+    }
+  }
+}

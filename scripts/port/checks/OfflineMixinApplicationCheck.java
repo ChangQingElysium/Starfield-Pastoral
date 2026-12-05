@@ -151,7 +151,7 @@ public final class OfflineMixinApplicationCheck {
     private static boolean pinnedOptional(String name) {
         return name.startsWith("Sodium") || name.startsWith("TownDoorSodium") || name.startsWith("TownDoorIris")
                 || name.startsWith("TownDoorOculus") || name.startsWith("IrisMineLamp") || name.startsWith("Xaero")
-                || name.startsWith("PortJade") || name.equals("CtmModelInitializationMixin") || name.equals("Ae2FacadeItemMixin");
+                || name.startsWith("PortJade") || name.equals("JeiCanvasMouseMixin") || name.equals("CtmModelInitializationMixin") || name.equals("Ae2FacadeItemMixin");
     }
 
     private static Set<String> mergedMixins(byte[] transformed) {
@@ -220,7 +220,7 @@ public final class OfflineMixinApplicationCheck {
             }
             config.add(group, filtered);
         }
-        if (optionalMode && !townDoorMode && (!client || !included.contains("SodiumBlockEntityBoundsMixin"))) {
+        if (optionalMode && !townDoorMode && (!client || !included.containsAll(Set.of("SodiumBlockEntityBoundsMixin", "JeiCanvasMouseMixin")))) {
             throw new IllegalStateException("Optional client hooks not ready/registered (including SodiumBlockEntityBoundsMixin)");
         }
         if (townDoorMode && (!client || !included.containsAll(Set.of("TownDoorCameraMixin",

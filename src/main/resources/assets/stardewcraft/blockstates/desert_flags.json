@@ -3,7 +3,8 @@
     {
       "when": {
         "cell": "0",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_0",
@@ -13,7 +14,19 @@
     {
       "when": {
         "cell": "0",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_0",
@@ -23,7 +36,19 @@
     {
       "when": {
         "cell": "0",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_0",
@@ -33,7 +58,19 @@
     {
       "when": {
         "cell": "0",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_0",
@@ -42,8 +79,20 @@
     },
     {
       "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "cell": "1",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_1",
@@ -53,7 +102,19 @@
     {
       "when": {
         "cell": "1",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_1",
@@ -63,7 +124,19 @@
     {
       "when": {
         "cell": "1",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_1",
@@ -73,7 +146,19 @@
     {
       "when": {
         "cell": "1",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_1",
@@ -82,8 +167,20 @@
     },
     {
       "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "cell": "2",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_2",
@@ -93,7 +190,19 @@
     {
       "when": {
         "cell": "2",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_2",
@@ -103,7 +212,19 @@
     {
       "when": {
         "cell": "2",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_2",
@@ -113,7 +234,19 @@
     {
       "when": {
         "cell": "2",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_2",
@@ -122,8 +255,20 @@
     },
     {
       "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
         "cell": "3",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_3",
@@ -133,7 +278,19 @@
     {
       "when": {
         "cell": "3",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_3",
@@ -143,7 +300,19 @@
     {
       "when": {
         "cell": "3",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_3",
@@ -153,10 +322,33 @@
     {
       "when": {
         "cell": "3",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/festival/desert_flags_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/desert_flags/3",
         "y": 270
       }
     }

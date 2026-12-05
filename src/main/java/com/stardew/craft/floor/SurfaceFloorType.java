@@ -25,16 +25,60 @@ public enum SurfaceFloorType {
     SANDY_RUG("sandy_rug",1,1,9),
     DESERT_RUG("desert_rug",1,1,24),
     SPIRIT_EVE_OVAL("spirit_eve_oval",1,1,8),
-    WINTER_STAR_WOVEN_RUG("winter_star_woven_rug", 1, 1, 16);
+    WINTER_STAR_WOVEN_RUG("winter_star_woven_rug", 1, 1, 16),
+    RETRO_RUG("retro_rug", 3, 2),
+    RETRO_SQUARE_RUG("retro_square_rug", 2, 2),
+    RETRO_MAT("retro_mat", 2, 1),
+    LARGE_RETRO_RUG("large_retro_rug", 4, 3),
+    SQUARE_JUNIMO_RUG("square_junimo_rug", 2, 2),
+    JUNIMO_RUG("junimo_rug", 4, 3),
+    JUNIMO_MAT("junimo_mat", 3, 2),
+    CIRCULAR_JUNIMO_RUG("circular_junimo_rug", 3, 3),
+    SMALL_JUNIMO_MAT("small_junimo_mat", 2, 1),
+    LARGE_JOJA_RUG("large_joja_rug", 5, 3),
+    SMALL_JOJA_RUG("small_joja_rug", 2, 1),
+    SQUARE_JOJA_RUG("square_joja_rug", 2, 2),
+    JOJA_RUG("joja_rug", 3, 2),
+    RUNE_RUG("rune_rug", 2, 2),
+    SWIRL_RUG("swirl_rug", 3, 2),
+    STARRY_MOON_RUG("starry_moon_rug", 5, 3),
+    PATCHWORK_RUG("patchwork_rug", 3, 2);
 
     public final String id;
     public final int phaseX, phaseZ, masks;
+
+    public final int rugWidth, rugDepth;
+
+    // Rug variants are grouped by finish, then clockwise quarter turn, then row-major cell.
+    SurfaceFloorType(String id, int width, int depth) {
+        this.id = id;
+        phaseX = phaseZ = 1;
+        rugWidth = width;
+        rugDepth = depth;
+        masks = width * depth * 4 * (1 + com.stardew.craft.block.utility.WoodenChestColorPalette.size());
+    }
 
     SurfaceFloorType(String id, int phaseX, int phaseZ, int masks) {
         this.id = id;
         this.phaseX = phaseX;
         this.phaseZ = phaseZ;
         this.masks = masks;
+        rugWidth = rugDepth = 0;
+    }
+
+    public boolean paintableRug() { return rugWidth > 0; }
+    public boolean wholeRug() { return paintableRug() || isPrizeRug(); }
+
+    int rugCells() {
+        if (this == SANDY_RUG) return 9;
+        if (this == DESERT_RUG) return 12;
+        return rugWidth * rugDepth;
+    }
+
+    int placedWidth(int variant) {
+        if (this == SANDY_RUG) return 3;
+        if (this == DESERT_RUG) return variant < 12 ? 4 : 3;
+        return (variant / rugCells() & 1) == 0 ? rugWidth : rugDepth;
     }
 
     public boolean isPrizeRug() { return this == SANDY_RUG || this == DESERT_RUG; }
@@ -53,7 +97,7 @@ public enum SurfaceFloorType {
     public int atlasIndex(int mask, int phase, int variant) {
         if (this == WINTER_STAR_WOVEN_RUG) return variant;
         if (this == SPIRIT_EVE_OVAL) return Math.floorMod(variant, 8);
-        if (isPrizeRug()) return variant;
+        if (wholeRug()) return variant;
         if (this == DESERT_CHAIN_RUG) return Math.min(14, variant);
         if (this == STEPPING_STONE_PATH) return variant;
         if (this == EGG_FESTIVAL_QUILT && variant >= 0) return masks * phaseX * phaseZ + variant;

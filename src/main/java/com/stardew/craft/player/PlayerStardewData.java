@@ -180,6 +180,9 @@ public class PlayerStardewData {
     private int passOuts2Am;
     private int passOutsExhaustion;
     private int animalProductsCollectedTotal;
+    private UUID lastFloorPickup;
+    public UUID lastFloorPickup() { return lastFloorPickup; }
+    public void lastFloorPickup(UUID id) { lastFloorPickup = id; markDirty(); }
     private int basementShortsStolen;
     private int leaderboardDayKey = Integer.MIN_VALUE;
     private int leaderboardWeekKey = Integer.MIN_VALUE;
@@ -274,6 +277,8 @@ public class PlayerStardewData {
     private boolean toolUpgradeNotified;     // true = already notified player this morning
     // SDV parity: Farmer.trashCanLevel. This is a player capability, not an inventory item.
     private int trashCanLevel;
+    private int backpackTier;
+    @Nullable private BlockPos starterChest;
 
     // ============ 晕倒/死亡系统 ============
     // 战斗死亡标志：次日 sleep() 后压体力到 2
@@ -635,6 +640,7 @@ public class PlayerStardewData {
         data.combatDeaths = tag.contains("CombatDeaths") ? Math.max(0, tag.getInt("CombatDeaths")) : 0;
         data.passOuts2Am = tag.contains("PassOuts2Am") ? Math.max(0, tag.getInt("PassOuts2Am")) : 0;
         data.passOutsExhaustion = tag.contains("PassOutsExhaustion") ? Math.max(0, tag.getInt("PassOutsExhaustion")) : 0;
+        if (tag.hasUUID("LastFloorPickup")) data.lastFloorPickup = tag.getUUID("LastFloorPickup");
         data.animalProductsCollectedTotal = tag.contains("AnimalProductsCollectedTotal") ? Math.max(0, tag.getInt("AnimalProductsCollectedTotal")) : 0;
         data.basementShortsStolen = tag.contains("BasementShortsStolen") ? Math.max(0, tag.getInt("BasementShortsStolen")) : 0;
         if (tag.contains("LeaderboardPeriodStats", 10)) {
@@ -768,6 +774,8 @@ public class PlayerStardewData {
         data.toolBeingUpgraded = tag.contains("ToolBeingUpgraded") ? tag.getString("ToolBeingUpgraded") : "";
         data.daysLeftForToolUpgrade = tag.contains("DaysLeftForToolUpgrade") ? tag.getInt("DaysLeftForToolUpgrade") : 0;
         data.toolUpgradeNotified = tag.getBoolean("ToolUpgradeNotified");
+        data.backpackTier = com.stardew.craft.port.PortJava.clamp(tag.getInt("BackpackTier"), 0, 3);
+        if (tag.contains("StarterChestPos")) data.starterChest = BlockPos.of(tag.getLong("StarterChestPos"));
         data.trashCanLevel = com.stardew.craft.inventory.TrashCanTier.clampLevel(
                 tag.contains("TrashCanLevel") ? tag.getInt("TrashCanLevel") : 0);
 
@@ -1087,6 +1095,7 @@ public class PlayerStardewData {
         tag.putInt("CombatDeaths", combatDeaths);
         tag.putInt("PassOuts2Am", passOuts2Am);
         tag.putInt("PassOutsExhaustion", passOutsExhaustion);
+        if (lastFloorPickup != null) tag.putUUID("LastFloorPickup", lastFloorPickup);
         tag.putInt("AnimalProductsCollectedTotal", animalProductsCollectedTotal);
         tag.putInt("BasementShortsStolen", basementShortsStolen);
         CompoundTag periodStatsTag = new CompoundTag();
@@ -1234,6 +1243,8 @@ public class PlayerStardewData {
         tag.putString("ToolBeingUpgraded", toolBeingUpgraded != null ? toolBeingUpgraded : "");
         tag.putInt("DaysLeftForToolUpgrade", daysLeftForToolUpgrade);
         tag.putBoolean("ToolUpgradeNotified", toolUpgradeNotified);
+        tag.putInt("BackpackTier", backpackTier);
+        if (starterChest != null) tag.putLong("StarterChestPos", starterChest.asLong());
         tag.putInt("TrashCanLevel", trashCanLevel);
 
         // 任务系统
@@ -1858,6 +1869,12 @@ public class PlayerStardewData {
     public void addMoney(int amount) {
         if (amount > 0) {
             money += amount;
+            recordIncome(amount);
+        }
+    }
+
+    void recordIncome(int amount) {
+        if (amount > 0) {
             totalMoneyEarned = Math.max(0L, totalMoneyEarned + amount);
             markDirty();
         }
@@ -3021,6 +3038,10 @@ public class PlayerStardewData {
     public void setDaysLeftForToolUpgrade(int days) { this.daysLeftForToolUpgrade = days; markDirty(); }
     public boolean isToolUpgradeNotified() { return toolUpgradeNotified; }
     public void setToolUpgradeNotified(boolean notified) { this.toolUpgradeNotified = notified; markDirty(); }
+    public int getBackpackTier() { return backpackTier; }
+    public void upgradeBackpack() { backpackTier = Math.min(3, backpackTier + 1); markDirty(); }
+    @Nullable public BlockPos getStarterChest() { return starterChest; }
+    public void setStarterChest(BlockPos pos) { starterChest = pos.immutable(); markDirty(); }
     public int getTrashCanLevel() { return trashCanLevel; }
     public void setTrashCanLevel(int level) {
         this.trashCanLevel = com.stardew.craft.inventory.TrashCanTier.clampLevel(level);

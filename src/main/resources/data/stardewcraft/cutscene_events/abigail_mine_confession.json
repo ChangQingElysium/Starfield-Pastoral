@@ -259,7 +259,7 @@
     {
       "cmd": "navigate_actor",
       "actor": "abigail",
-      "speed": 0.235,
+      "source_speed": 8,
       "x": 5.5,
       "y": 66,
       "z": -7.5
@@ -272,7 +272,7 @@
     {
       "cmd": "navigate_actor",
       "actor": "abigail",
-      "speed": 0.235,
+      "source_speed": 8,
       "x": 7.5,
       "y": 66,
       "z": -7.5
@@ -371,7 +371,7 @@
     {
       "cmd": "navigate_actor",
       "actor": "farmer",
-      "speed": 0.235,
+      "source_speed": 8,
       "x": 6.5,
       "y": 66,
       "z": -3.5
@@ -388,7 +388,7 @@
     {
       "cmd": "navigate_actor",
       "actor": "farmer",
-      "speed": 0.235,
+      "source_speed": 8,
       "x": 6.5,
       "y": 66,
       "z": -7.5

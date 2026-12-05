@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/festival/art_photo_2_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/desert_festival/art_photo_2"
-  }
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/desert_festival/art_photo_2"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/art_photo_2_dyed"
+    }
+  ]
 }

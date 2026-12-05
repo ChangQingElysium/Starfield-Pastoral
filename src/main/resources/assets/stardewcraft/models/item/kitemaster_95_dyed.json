@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/kitemaster_95_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/kitemaster_95_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/kitemaster_95_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/kitemaster_95_fixed",
+        "layer1": "stardewcraft:item/furniture/kitemaster_95_tint"
+      }
+    }
+  }
+}

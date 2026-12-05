@@ -56,6 +56,7 @@ public class NavigateActorCommand implements EventCommand {
     private double walkSpeed;
     /** move_actor's legacy timeline is an authored travel duration, not an animation rate. */
     protected int authoredTicks = -1;
+    private double scriptedSpeed;
     private double currentSpeed;
     private double verticalVelocity;
     private int blockedTicks;
@@ -74,6 +75,13 @@ public class NavigateActorCommand implements EventCommand {
         this.relative = relative;
         this.speedBlocksPerTick = speedBlocksPerTick;
         this.anchor = anchor;
+    }
+
+    // Apply to this leg only. NPC.Halt resets the original speed at arrival.
+    NavigateActorCommand atSourceSpeed(int pixelsPerFrame) {
+        if (pixelsPerFrame < 0) throw new IllegalArgumentException("Negative event movement speed");
+        scriptedSpeed = ActorWalkPace.sourceSpeed(pixelsPerFrame);
+        return this;
     }
 
     @Override
@@ -127,7 +135,9 @@ public class NavigateActorCommand implements EventCommand {
         done = false;
         destination = new Vec3(endX, endY, endZ);
         planRoute();
-        if (authoredTicks > 0 && path.size() > 1) {
+        if (scriptedSpeed > 0) {
+            walkSpeed = scriptedSpeed;
+        } else if (authoredTicks > 0 && path.size() > 1) {
             double distance = 0;
             for (int i = 1; i < path.size(); i++) distance += path.get(i - 1).distanceTo(path.get(i));
             if (distance > 1.0E-5) walkSpeed = distance / authoredTicks;
@@ -163,7 +173,8 @@ public class NavigateActorCommand implements EventCommand {
         double yawError = 0;
         if (distance > 1.0E-5) {
             float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90;
-            float facing = Mth.approachDegrees(actor.getYRot(), yaw, ActorWalkPace.TURN_PER_TICK);
+            float facing = Mth.approachDegrees(actor.getYRot(), yaw,
+                    scriptedSpeed > 0 ? 60F : ActorWalkPace.TURN_PER_TICK);
             actor.setYRot(facing);
             actor.setYHeadRot(facing);
             actor.setYBodyRot(facing);
@@ -180,7 +191,7 @@ public class NavigateActorCommand implements EventCommand {
         // move_actor's ticks describe the authored travel timeline.  Starting it
         // with the generic acceleration ramp would make every route arrive late
         // (and changed the old 0.5.6 pacing); navigate_actor keeps the eased entry.
-        currentSpeed = authoredTicks > 0
+        currentSpeed = scriptedSpeed > 0 || authoredTicks > 0
                 ? Math.min(walkSpeed, remaining)
                 : ActorWalkPace.nextSpeed(currentSpeed, walkSpeed, remaining, yawError);
         double step = Math.min(distance, currentSpeed);

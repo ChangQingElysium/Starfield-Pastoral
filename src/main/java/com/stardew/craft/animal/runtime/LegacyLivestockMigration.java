@@ -2,6 +2,7 @@ package com.stardew.craft.animal.runtime;
 
 import com.stardew.craft.port.PortItemStacks;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.util.SavedDataCheckpoint;
 import com.stardew.craft.animal.model.*;
 import com.stardew.craft.blockentity.AnimalProduceSpotBlockEntity;
 import com.stardew.craft.building.runtime.*;
@@ -54,7 +55,13 @@ public final class LegacyLivestockMigration extends SavedData {
                 com.stardew.craft.port.PortSavedData.loader(new com.stardew.craft.port.PortSavedData.Factory<>(LegacyLivestockMigration::new, LegacyLivestockMigration::load)), com.stardew.craft.port.PortSavedData.constructor(new com.stardew.craft.port.PortSavedData.Factory<>(LegacyLivestockMigration::new, LegacyLivestockMigration::load)), DATA_NAME);
     }
 
-    @SubscribeEvent public static void started(ServerStartedEvent event) { LivestockService.recover(event.getServer()); }
+    @SubscribeEvent public static void started(ServerStartedEvent event) {
+        var server = event.getServer();
+        // Before retired identities were stored, the earnings ledger kept the last
+        // confirmed sale. Import it before recovery can overwrite that evidence.
+        LivestockWorldData.get(server).rememberRetired(com.stardew.craft.player.PlayerDataManager.get().lastAnimalSale());
+        LivestockService.recover(server);
+    }
 
     public static void ensure(MinecraftServer server) {
         var migration = get(server);
@@ -81,11 +88,11 @@ public final class LegacyLivestockMigration extends SavedData {
                 migration.initialized = true; migration.setDirty();
             }
             // Also retry an archive write that failed after in-memory initialization.
-            checkpoint(server, DATA_NAME, migration);
+            SavedDataCheckpoint.write(server, DATA_NAME, migration);
             migration.apply(server);
-            checkpoint(server, "stardew_buildings", BuildingWorldData.get(server));
-            checkpointAnimals(server);
-            checkpoint(server, DATA_NAME, migration);
+            BuildingWorldData.get(server).checkpoint(server);
+            LivestockWorldData.get(server).checkpoint(server);
+            SavedDataCheckpoint.write(server, DATA_NAME, migration);
             // Only projections are removed. Receipts survive sale, collection, rehoming and reload.
             for (var level : server.getAllLevels()) for (var entity : level.getAllEntities()) {
                 if (entity instanceof BaseCoopAnimalEntity animal && superseded(server, animal)) animal.discard();
@@ -95,24 +102,6 @@ public final class LegacyLivestockMigration extends SavedData {
             BuildingWorldData.get(server).setDirty(); LivestockWorldData.get(server).setDirty();
             throw exception;
         } finally { migration.running = false; }
-    }
-
-    /** SavedData.save queues writes and swallows I/O errors; projection retirement needs a checked barrier. */
-    private static void checkpoint(MinecraftServer server, String name, SavedData data) {
-        com.stardew.craft.port.net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();
-        if (!data.isDirty()) return;
-        var root = new CompoundTag(); root.put("data", data.save(new CompoundTag()));
-        NbtUtils.addCurrentDataVersion(root);
-        var path = server.getWorldPath(LevelResource.ROOT).resolve("data/" + name + ".dat");
-        try {
-            Files.createDirectories(path.getParent());
-            com.stardew.craft.port.net.neoforged.neoforge.common.IOUtilities.writeNbtCompressed(root, path);
-            data.setDirty(false);
-        } catch (IOException exception) { throw new IllegalStateException("Cannot checkpoint animal migration: " + name, exception); }
-    }
-
-    public static void checkpointAnimals(MinecraftServer server) {
-        checkpoint(server, "stardew_livestock", LivestockWorldData.get(server));
     }
 
     public Map<String, String> issues() { return Map.copyOf(issues); }
@@ -236,7 +225,8 @@ public final class LegacyLivestockMigration extends SavedData {
         var max = new BlockPos(Math.max(manager.getX() + 1, old.maxX() + 2), Math.max(manager.getY() + 1, old.maxY() + 2), Math.max(manager.getZ() + 1, old.maxZ() + 2));
         var bounds = new BuildingBounds(min, max);
         // Never claim somebody else's farm or synchronously load an unbounded corrupt envelope.
-        boolean inside = farm.contains(min) && farm.contains(bounds.maxInclusive());
+        boolean inside = farm.containsColumn(min) && farm.containsColumn(bounds.maxInclusive())
+                && !level.isOutsideBuildHeight(min) && !level.isOutsideBuildHeight(bounds.maxInclusive());
         boolean bounded = max.getX() - min.getX() <= 128 && max.getY() - min.getY() <= 128 && max.getZ() - min.getZ() <= 128;
         if (!bounded) throw new IllegalArgumentException("invalid_legacy_bounds");
         if (inside) LivestockHomes.load(level, bounds);
@@ -273,12 +263,13 @@ public final class LegacyLivestockMigration extends SavedData {
         if (home == null || home.phase() == BuildingRecord.Phase.MISSING) return null;
         BlockPos pos = old.hasProjectionAnchor() && home.dimension().toString().equals(old.projectionDimensionId()) ? old.projectionPos() : null;
         var level = LivestockService.level(server, home);
+        if (level == null) return null;
         if (pos == null) for (var entity : level.getAllEntities()) {
             if (entity instanceof BaseCoopAnimalEntity animal && animal.getManagedAnimalId() == old.animalId()) { pos = animal.blockPosition(); break; }
         }
         if (pos == null) return null;
         var farm = LivestockOutdoors.farm(server, home);
-        if (farm == null || !farm.contains(pos)) return null;
+        if (farm == null || !farm.containsColumn(pos) || level.isOutsideBuildHeight(pos)) return null;
         return new LivestockLocation(pos, home.anchor(), !home.claim().contains(pos), day * 144 + 36, false);
     }
 
@@ -330,7 +321,7 @@ public final class LegacyLivestockMigration extends SavedData {
                     net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), stack.getCount(),
                     relocated ? null : spot.getBlockPos(), (CompoundTag) PortItemStacks.save(stack, level.registryAccess())));
             // Retry a failed checkpoint even when its in-memory receipt already exists.
-            checkpointAnimals(level.getServer());
+            LivestockWorldData.get(level.getServer()).checkpoint(level.getServer());
             level.removeBlock(spot.getBlockPos(), false); return true;
         }
         if (!supersededProduct(level, spot)) return false;

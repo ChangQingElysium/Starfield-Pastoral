@@ -1,6 +1,18 @@
 {
-    "parent":  "stardewcraft:decor/wall_decor/common/wall_outlet",
-    "textures":  {
-                     "particle":  "stardewcraft:block/deco/misc/pierres_shop/wall_outlet"
-                 }
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/common/wall_outlet"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/deco/misc/pierres_shop/wall_plate_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/wall_outlet"
+      }
+    }
+  }
 }

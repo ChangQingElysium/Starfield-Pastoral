@@ -1,0 +1,46 @@
+{
+  "id": "cinema_build_joja",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 57.6,
+      "y": 69.1,
+      "z": -37.6,
+      "yaw": 161,
+      "pitch": 12,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 148
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

@@ -58,6 +58,97 @@ public final class AquariumGameTests {
     }
     private static ItemStack object(String id) { return FishPondQualifiedItemService.createItemStack("(O)"+id,1); }
     @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
+    public static void compactTankKeepsFinishAndFourSlots(GameTestHelper h) {
+        checkCompactTank(h, ModBlocks.SMALL_FISH_TANK.get(), 4);
+        checkCompactTank(h, ModBlocks.MODERN_FISH_TANK.get(), 6);
+        h.succeed();
+    }
+    private static void checkCompactTank(GameTestHelper h, com.stardew.craft.block.decor.PaintedFishTankBlock block, int expectedCells) {
+        var pos = prepare(h);
+        var finish = com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY;
+        var hat = BuiltInRegistries.ITEM.stream().filter(i -> i instanceof StardewHatItem).findFirst().orElseThrow();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var tank = place(h, pos, facing, block.packed(block.defaultBlockState().setValue(finish, 5)));
+            h.assertTrue(tank.getContainerSize() == 4, "Wrong compact inventory");
+            h.assertTrue(tank.insert(object("145")) == 0 && tank.insert(object("145")) < 0, "Swimmer limit");
+            h.assertTrue(tank.insert(new ItemStack(hat)) < 0, "Hat without urchin");
+            h.assertTrue(tank.insert(object("397")) == 1 && tank.insert(object("715")) < 0, "Ground limit");
+            h.assertTrue(tank.insert(new ItemStack(hat)) == 2, "Urchin hat");
+            h.assertTrue(tank.insert(object("393")) == 3 && tank.insert(object("152")) < 0, "Single decoration");
+            var placedFacing = tank.getBlockState().getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING);
+            if (block == ModBlocks.MODERN_FISH_TANK.get())
+                h.assertTrue(placedFacing == facing, "Porthole must face the player");
+            var cells = block.placementPositions(pos, placedFacing);
+            h.assertTrue(cells.size() == expectedCells, "Wrong compact footprint");
+            for (var cell : cells) h.assertTrue(h.getLevel().getBlockState(cell).getValue(finish) == 5, "Finish mismatch");
+            h.getLevel().destroyBlock(pos.above(expectedCells / 2 - 1), true);
+            var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(4),
+                    e -> e.getItem().is(block.asItem()));
+            h.assertTrue(drops.size() == 1 && com.stardew.craft.port.PortJava.getFirst(drops).getItem().getCount() == 1, "Expected one packed tank");
+            var packed = com.stardew.craft.port.PortJava.getFirst(drops).getItem().copy();
+            com.stardew.craft.port.PortJava.getFirst(drops).discard();
+            var restored = place(h, pos, facing, packed);
+            h.assertTrue(restored.getBlockState().getValue(finish) == 5, "Lost finish");
+            for (int i = 0; i < 4; i++)
+                h.assertTrue(ItemStack.matches(tank.getItem(i), restored.getItem(i)), "Lost slot " + i);
+            restored.clearContent();
+            restored.discardEmptyOnRemoval = true;
+            h.getLevel().removeBlock(pos, false);
+        }
+    }
+
+    @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
+    public static void jungleTankHasIndependentGroundAndHatRows(GameTestHelper h) {
+        var pos = prepare(h);
+        var block = ModBlocks.JUNGLE_FISH_TANK.get();
+        var hat = BuiltInRegistries.ITEM.stream().filter(i -> i instanceof StardewHatItem).findFirst().orElseThrow();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var tank = place(h, pos, facing, new ItemStack(block));
+            h.assertTrue(tank.getContainerSize() == 25, "Jungle inventory");
+            for (int i = 0; i < 3; i++) h.assertTrue(tank.insert(object("145")) == i, "Swimmer row");
+            h.assertTrue(tank.insert(object("145")) < 0, "Fourth swimmer accepted");
+            for (int i = 0; i < 4; i++) {
+                h.assertTrue(tank.insert(object("397")) == i + 3, "Ground row");
+                h.assertTrue(tank.insert(new ItemStack(hat)) == i + 7, "Hat row");
+            }
+            h.assertTrue(tank.insert(object("397")) < 0 && tank.insert(new ItemStack(hat)) < 0, "Exceeded ground or hat limit");
+            h.assertTrue(tank.insert(object("393")) == 11 && tank.insert(object("393")) < 0, "Decoration row");
+            var viewer = PortGameTests.makeMockPlayer(h, GameType.SURVIVAL);
+            var menu = tank.createMenu(1, viewer.getInventory(), viewer);
+            h.assertTrue(menu.slots.size() == 61 && menu.getSlot(10).x == 200 && menu.getSlot(11).y == 77, "Jungle menu layout");
+            h.getLevel().destroyBlock(pos.above(2), true);
+            var drops = h.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(6), e -> e.getItem().is(block.asItem()));
+            h.assertTrue(drops.size() == 1, "Expected one jungle tank");
+            var packed = com.stardew.craft.port.PortJava.getFirst(drops).getItem().copy();
+            com.stardew.craft.port.PortJava.getFirst(drops).discard();
+            var restored = place(h, pos, facing, packed);
+            for (int i = 0; i < 12; i++) h.assertTrue(!restored.getItem(i).isEmpty(), "Lost jungle slot " + i);
+            restored.clearContent();
+            restored.discardEmptyOnRemoval = true;
+            h.getLevel().removeBlock(pos, false);
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
+    public static void compactTankMotionStaysInsideGlass(GameTestHelper h) {
+        for (String kind : new String[]{"swim", "float", "eel", "frog", "crawl", "static"}) {
+            int slot = switch (kind) { case "frog", "crawl", "static" -> 1; default -> 0; };
+            for (int tick = 0; tick < 2400; tick++) {
+                var pose = AquariumMotion.sample(kind, slot, 73L, tick / 20.0, 8, 4, 3, 1);
+                double yaw = Math.toRadians(pose.yaw()), roll = Math.toRadians(pose.roll());
+                double w = 4 * Math.abs(Math.cos(roll)) + 2 * Math.abs(Math.sin(roll));
+                double y = 4 * Math.abs(Math.sin(roll)) + 2 * Math.abs(Math.cos(roll));
+                double x = w * Math.abs(Math.cos(yaw)) + 1.5 * Math.abs(Math.sin(yaw));
+                double z = w * Math.abs(Math.sin(yaw)) + 1.5 * Math.abs(Math.cos(yaw));
+                h.assertTrue(Math.abs(pose.x()) + x <= 13.56 && Math.abs(pose.z()) + z <= 5.625
+                        && pose.y() - y >= 6.999 && pose.y() + y <= 24.001, kind + " left the water");
+            }
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_aquarium",template="empty")
     public static void everySourceSpeciesAndDecorationResolves(GameTestHelper h) throws Exception {
         try(var stream=AquariumRules.class.getResourceAsStream("/data/stardewcraft/aquarium/fish.json")) {
             var data=JsonParser.parseReader(new InputStreamReader(stream,StandardCharsets.UTF_8)).getAsJsonObject();

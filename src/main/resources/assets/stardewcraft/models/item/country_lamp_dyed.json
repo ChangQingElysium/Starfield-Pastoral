@@ -1,0 +1,16 @@
+{
+  "parent": "stardewcraft:block/decor/penny/country_lamp/dyed_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/country_lamp/dyed_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/country_lamp_stand",
+        "layer1": "stardewcraft:item/country_lamp_cloth"
+      }
+    }
+  }
+}

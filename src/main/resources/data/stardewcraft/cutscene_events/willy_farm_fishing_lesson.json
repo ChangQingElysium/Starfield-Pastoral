@@ -37,6 +37,7 @@
   ],
   "commands": [
     {"cmd": "lock_player"},
+    {"cmd": "scene_farm_spawn"},
     {"cmd": "music", "track": "MUSIC_SPRING_DAY_AMBIENT"},
     {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
     {"cmd": "spawn_actor", "actor": "willy", "npc_id": "willy", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},

@@ -140,6 +140,10 @@ public final class NpcInteractionService {
             return InteractionHintProbe.NONE;
         }
         String npcId = npc.getNpcId().trim().toLowerCase(Locale.ROOT);
+        if (player.getMainHandItem().is(com.stardew.craft.item.ModItems.MOVIE_TICKET.get())) {
+            return new InteractionHintProbe(com.stardew.craft.communitycenter.CinemaInvitations.canInvite(player, npcId)
+                    ? InteractionHintKind.GIFT : InteractionHintKind.TALK, false);
+        }
         boolean talkedToday = hasTalkedToday(player, npcId);
         var activeFestival =
                 com.stardew.craft.festival.ActiveFestivalHandlers
@@ -546,7 +550,7 @@ public final class NpcInteractionService {
             if (BirdieTrades.offer(serverPlayer, npc, hand, state.points())) return InteractionResult.SUCCESS;
             var specialOrderDelivery = com.stardew.craft.specialorder.SpecialOrderManager.recordNpcDelivery(serverPlayer, npcId, held);
             if (specialOrderDelivery.delivered()) {
-                npc.facePlayerTemporarily(serverPlayer, 60, () -> {
+                faceForConversation(npc, serverPlayer, () -> {
                     if (!specialOrderDelivery.messageKey().isBlank()) {
                         sendDialoguePacket(serverPlayer, npcId, specialOrderDelivery.messageKey(), 0, false);
                     }
@@ -556,7 +560,7 @@ public final class NpcInteractionService {
             com.stardew.craft.quest.StardewQuest matchingQuest =
                 findMatchingDeliveryQuest(serverPlayer, npcId, held);
             if (matchingQuest != null) {
-                npc.facePlayerTemporarily(serverPlayer, 60, () -> {
+                faceForConversation(npc, serverPlayer, () -> {
                     String questTitleJson;
                     try {
                         questTitleJson = net.minecraft.network.chat.Component.Serializer.toJson(
@@ -663,7 +667,7 @@ public final class NpcInteractionService {
             // NPC smoothly turns to face the player, then opens gift confirm screen
             String npcDisplayName = net.minecraft.network.chat.Component.Serializer.toJson(npc.getName());
             String itemDisplayNameJson = serializeGiftItemDisplayName(held, serverLevel);
-            npc.facePlayerTemporarily(serverPlayer, 60, () -> {
+            faceForConversation(npc, serverPlayer, () -> {
                 PacketDistributor.sendToPlayer(serverPlayer,
                     new com.stardew.craft.network.payload.OpenGiftConfirmPayload(npcId, itemDisplayNameJson, npcDisplayName));
             });
@@ -775,7 +779,7 @@ public final class NpcInteractionService {
             // （SDV: 杀完怪/做完条件后回来找 NPC 复命的场景）
             com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(serverPlayer, npcId);
             if (isLewis(npcId) && !hasGiftableHeld && scheduleDialogue.isBlank()) {
-                npc.facePlayerTemporarily(serverPlayer, 60, () -> LewisCivicService.openMenu(serverPlayer));
+                faceForConversation(npc, serverPlayer, () -> LewisCivicService.openMenu(serverPlayer));
                 return InteractionResult.SUCCESS;
             }
             if (npcId.equals("krobus") && !hasGiftableHeld
@@ -981,7 +985,7 @@ public final class NpcInteractionService {
                                                         String dialogueText,
                                                         boolean canGainFriendship) {
         // A rejected/cancelled turn must not consume either the daily conversation or festival dialogue.
-        npc.facePlayerTemporarily(player, 60, () -> {
+        faceForConversation(npc, player, () -> {
             if (canGainFriendship && NpcSocialRules.canSocialize(npcId, player)
                 && state.lastTalkDayKey() != dayContext.dayKey()) {
                 grantConversationFriendship(npcId, state, dayContext, dialogueText, player);
@@ -1361,6 +1365,21 @@ public final class NpcInteractionService {
 
     private static String flowerDanceNpcDialogueKey(String npcId, String suffix) {
         return "stardewcraft.npc." + npcId + "." + suffix;
+    }
+
+    /** A visiting actor shares the town resident's daily conversation and friendship record. */
+    public static int talkToVisitingActor(ServerPlayer player, String npcId) {
+        var manager = NpcFriendshipDataManager.get(player.serverLevel());
+        var state = manager.getOrCreate(player.getUUID(), npcId);
+        var day = currentDayContext(player.serverLevel());
+        if (NpcSocialRules.canSocialize(npcId, player) && state.lastTalkDayKey() != day.dayKey()) {
+            grantDailyConversationPoints(npcId, state, day, player);
+            manager.setDirty();
+            NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
+            syncFriendshipStatus(player, npcId, state, day);
+            com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(player, npcId);
+        }
+        return state.points();
     }
 
     public static void applyScriptFriendship(ServerPlayer player, String npcId, int points) {
@@ -2344,9 +2363,10 @@ public final class NpcInteractionService {
                 var branches = sequence.getAsJsonObject("player_relationship");
                 boolean married = NpcFriendshipDataManager.get(player.serverLevel()).hasMarriedPartner(player.getUUID());
                 sequence = branches.getAsJsonObject(married ? "married" : "unmarried");
-            } else if (sequence.has("world_mail")) {
-                boolean received = com.stardew.craft.communitycenter.state.CCStoryFlags.anyPlayerHasFlag(
-                        sequence.get("world_mail").getAsString());
+            } else if (sequence.has("farm_mail") || sequence.has("world_mail")) {
+                boolean received = sequence.has("farm_mail")
+                        ? com.stardew.craft.communitycenter.state.CCStoryFlags.farmHasFlag(player, sequence.get("farm_mail").getAsString())
+                        : com.stardew.craft.communitycenter.state.CCStoryFlags.anyPlayerHasFlag(sequence.get("world_mail").getAsString());
                 sequence = sequence.getAsJsonObject(received ? "received" : "missing");
             } else if (sequence.has("event_seen_any")) {
                 boolean seen = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
@@ -2675,6 +2695,16 @@ public final class NpcInteractionService {
     public static void sendDialoguePacket(ServerPlayer player, String npcId, String translateKey, int points) {
         boolean dwarvish = "dwarf".equals(npcId) && !com.stardew.craft.shop.DwarfService.canUnderstandDwarves(player);
         sendDialoguePacket(player, npcId, translateKey, points, dwarvish);
+    }
+
+    public static String dialogueEntry(ServerPlayer player, String npcId, String key) {
+        return resolveDialogueTextByKey(dialogueSheet(player, npcId), key, StardewTimeManager.get().getAbsoluteDay());
+    }
+
+    public static void showInvitationReply(ServerPlayer player, StardewNpcEntity npc, String line) {
+        String id = npc.getNpcId();
+        int points = NpcFriendshipDataManager.get(player.serverLevel()).getPointsForNpc(player.getUUID(), id);
+        faceForConversation(npc, player, () -> sendDialoguePacket(player, id, line, points));
     }
 
     private static void showDeliveryReply(ServerPlayer player, net.minecraft.world.entity.Entity actor,

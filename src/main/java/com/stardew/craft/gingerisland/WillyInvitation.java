@@ -29,7 +29,11 @@ public final class WillyInvitation {
     }
 
     public static void onRouteCompleted(ServerPlayer player) {
-        record(player.server, player.getUUID(), PlayerDataManager.getPlayerData(player),
+        onRouteCompleted(player.server, player.getUUID());
+    }
+
+    public static void onRouteCompleted(MinecraftServer server, UUID farmer) {
+        record(server, farmer, PlayerDataManager.get().getOrCreateData(farmer),
                 StardewTimeManager.get().getAbsoluteDay() + 1);
     }
 

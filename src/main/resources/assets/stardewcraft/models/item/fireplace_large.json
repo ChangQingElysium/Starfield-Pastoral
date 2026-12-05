@@ -1,7 +1,16 @@
 {
-    "parent":  "minecraft:item/generated",
-    "textures":  {
-                     "layer0":  "stardewcraft:item/large_fireplace_1",
-                     "particle":  "stardewcraft:item/large_fireplace_1"
-                 }
+  "parent": "stardewcraft:block/decor/brick_fireplace/held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/brick_fireplace/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/large_fireplace_1",
+        "particle": "stardewcraft:block/communitycenter/cc_fireplace_particle"
+      }
+    }
+  }
 }

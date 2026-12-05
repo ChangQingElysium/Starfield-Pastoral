@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/groovy_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/groovy_painting_paint"
+  }
+}

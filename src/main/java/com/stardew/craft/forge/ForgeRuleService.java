@@ -1,6 +1,8 @@
 package com.stardew.craft.forge;
 
 import com.stardew.craft.port.PortItemData;
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.combat.ForgeEnchantmentGuard;
 import com.stardew.craft.combat.StardewWeaponSpeedRules;
@@ -352,6 +354,7 @@ public final class ForgeRuleService {
     public static int countCinderShards(Inventory inventory) {
         int count = 0;
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (FarmBackpack.locked(inventory.player, slot)) continue;
             ItemStack stack = inventory.getItem(slot);
             if (stack.is(ModItems.CINDER_SHARD.get())) {
                 count += stack.getCount();
@@ -370,6 +373,7 @@ public final class ForgeRuleService {
 
         int remaining = amount;
         for (int slot = 0; slot < inventory.getContainerSize() && remaining > 0; slot++) {
+            if (FarmBackpack.locked(inventory.player, slot)) continue;
             ItemStack stack = inventory.getItem(slot);
             if (!stack.is(ModItems.CINDER_SHARD.get())) {
                 continue;

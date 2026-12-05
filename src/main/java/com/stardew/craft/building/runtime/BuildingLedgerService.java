@@ -6,13 +6,56 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
+import com.stardew.craft.farm.SlimeHutchRoom;
 import java.util.*;
 
 /** One manager session authorizes a concrete building revision, never client-supplied facility counts. */
 public final class BuildingLedgerService {
-    private record Session(UUID token, UUID building, long revision, UUID resident, long expires) {}
+    private record Session(UUID token, UUID building, long revision, UUID resident, UUID moveDocument,
+                           boolean outdoors, boolean full, int days, Map<UUID, String> residents, Set<UUID> outside, List<ResidenceEquipment.Fault> faults, SlimeHutchRoom.Overview hutch, long expires) {}
+
+    private static Map<UUID, String> residents(LivestockWorldData livestock, BuildingRecord building) {
+        var names = new HashMap<UUID, String>();
+        for (var animal : livestock.all()) if (animal.livesIn(building)) names.put(animal.id(), animal.name());
+        return names;
+    }
+
+    private static boolean accessible(ServerPlayer player, BuildingRecord record) {
+        return record != null && record.dimension().equals(player.serverLevel().dimension().location())
+                && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(record.manager())) <= 64
+                && player.serverLevel().getBlockState(record.manager()).is(PrefabDefinitions.managerBlock(record.family()));
+    }
+
+    // Never rotate the token during a background check. A click or a child dialog may
+    // already be using it by the time the client receives the notification.
+    private static SlimeHutchRoom.Overview overview(ServerPlayer player, BuildingWorldData data, UUID id) {
+        var room = data.hutch(id);
+        return room == null ? null : room.overview(player.serverLevel());
+    }
+
+    private static void check(ServerPlayer player, UUID token) {
+        var session = sessions.get(player.getUUID());
+        if (session != null && session.token.equals(token) && session.expires >= player.server.getTickCount()) {
+            var data = BuildingWorldData.get(player.server);
+            var record = data.find(session.building);
+            var move = data.moveLift(session.building);
+            var order = data.order(session.building);
+            var livestock = LivestockWorldData.get(player.server);
+            if (accessible(player, record) && BuildingService.canManage(player, record) && record.revision() == session.revision
+                    && Objects.equals(session.moveDocument, move == null ? null : move.document())
+                    && Objects.equals(session.resident, data.cabinResident(session.building))
+                    && session.days == (order == null ? 0 : order.remainingDays())
+                    && session.full == (player.getInventory().getFreeSlot() < 0)
+                    && session.outdoors == livestock.outdoorsAllowed(session.building)
+                    && Objects.equals(session.hutch, overview(player, data, record.id()))
+                    && session.residents.equals(residents(livestock, record))
+                    && session.outside.equals(LivestockOutdoors.outsideResidents(player.serverLevel(), record))) return;
+        }
+        var tag = new CompoundTag();
+        tag.putUUID("ChangedSession", token);
+        PacketDistributor.sendToPlayer(player, new BuildingLedgerPayload(tag));
+    }
     private static final Map<UUID, Session> sessions = new HashMap<>();
     private BuildingLedgerService() {}
     public static void clear() { sessions.clear(); }
@@ -24,23 +67,52 @@ public final class BuildingLedgerService {
         boolean greenhouse = com.stardew.craft.greenhouse.GreenhouseBuildings.isGreenhouse(record.family());
         if (silo) { UtilityBuildings.refresh(level,record); record=data.find(record.id()); }
         else if (record.mode() == BuildingRecord.Mode.SELF_BUILT) { scan = BuildingResidence.refresh(level, record); record = data.find(record.id()); }
-        var session = new Session(UUID.randomUUID(), record.id(), record.revision(), data.cabinResident(record.id()), player.server.getTickCount() + 6000L); sessions.put(player.getUUID(), session);
+        var move = data.moveLift(record.id());
+        var livestock = LivestockWorldData.get(player.server);
+        var order = data.order(record.id());
+        var session = new Session(UUID.randomUUID(), record.id(), record.revision(), data.cabinResident(record.id()),
+                move == null ? null : move.document(), livestock.outdoorsAllowed(record.id()),
+                player.getInventory().getFreeSlot() < 0, order == null ? 0 : order.remainingDays(),
+                residents(livestock, record), LivestockOutdoors.outsideResidents(level, record),
+                scan == null ? List.of() : scan.faults(), overview(player, data, record.id()), player.server.getTickCount() + 6000L);
+        sessions.put(player.getUUID(), session);
         var tag = record.save(); if(reply!=null)tag.putUUID("ReplySession",reply); tag.putUUID("Session",session.token); tag.putString("Title",record.title().getString());
+        if (move != null) {
+            tag.putBoolean("Moving", true);
+            tag.putBoolean("OwnMove", move.owner().equals(player.getUUID()));
+        }
         if (session.resident != null)
             tag.putString("CabinResidentName", com.stardew.craft.player.PlayerDisplayName.get(player.server, session.resident));
-        var order = data.order(record.id()); tag.putInt("Days",order == null ? 0 : order.remainingDays());
+        tag.putInt("Days", session.days);
         if (order != null && order.remainingDays() == 0 && record.phase() == BuildingRecord.Phase.UPGRADING && data.transfer(record.id()) == null) {
             try { BuildingTransfer.upgrade(level, record); }
             catch (BuildingTransfer.Collision collision) {
-                BuildingPlacementService.flashProblems(player, java.util.List.of(collision.pos));
-                com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable(
-                        "building.stardewcraft.work_collision", collision.pos.getX(), collision.pos.getY(), collision.pos.getZ()));
+                tag.putLong("Obstruction", collision.pos.asLong());
+                tag.put("UpgradePreview", BuildingUpgradeService.preview(record));
+                tag.putString("ObstacleBlock", net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(level.getBlockState(collision.pos).getBlock()).toString());
             }
+        }
+        if (!session.faults.isEmpty()) {
+            var issues = new ListTag();
+            for (var fault : session.faults) {
+                var issue = new CompoundTag();
+                issue.putLong("Base", fault.base().asLong());
+                issue.putString("Block", net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(fault.main().getBlock()).toString());
+                issue.putString("Problem", fault.problem().name().toLowerCase(Locale.ROOT));
+                issue.putBoolean("Repairable", fault.repairable());
+                issues.add(issue);
+            }
+            tag.put("EquipmentIssues", issues);
         }
         if (scan != null) {
             tag.putBoolean("Loaded",scan.loaded()); tag.putInt("Eligible",scan.eligibleTier());
             tag.putIntArray("Counts",new int[]{scan.troughs()+scan.automaticTroughs(),scan.automaticTroughs(),scan.hoppers(),scan.incubators()});
-            int target = record.phase() == BuildingRecord.Phase.WAITING ? 1 : Math.min(PrefabDefinitions.maxTier(record.family()),record.tier()+1);
+            boolean waiting = record.phase() == BuildingRecord.Phase.WAITING;
+            boolean repair = !waiting && scan.loaded() && scan.eligibleTier() < record.tier();
+            tag.putBoolean("Repair", repair);
+            int target = waiting ? 1 : repair ? record.tier()
+                    : Math.min(PrefabDefinitions.maxTier(record.family()), record.tier() + 1);
             var needs = PrefabDefinitions.facilities(record.family(),target); tag.putInt("Target",target);
             tag.putIntArray("Needs",new int[]{needs.troughs(),needs.automaticTroughs(),needs.hoppers(),needs.incubators()});
             var facilities=new ListTag();
@@ -48,7 +120,7 @@ public final class BuildingLedgerService {
             int[] counts=tag.getIntArray("Counts"),requirements=tag.getIntArray("Needs");
             for(int i=0;i<items.length;i++)if(requirements[i]>0){var row=new CompoundTag();row.putString("Item",net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items[i].asItem()).toString());row.putInt("Have",counts[i]);row.putInt("Need",requirements[i]);facilities.add(row);}
             tag.put("Facilities",facilities);
-            tag.putBoolean("CanAccept",scan.loaded() && scan.eligibleTier()>=(record.phase()==BuildingRecord.Phase.WAITING?1:record.tier()+1) && (record.phase()==BuildingRecord.Phase.WAITING || record.tier()<PrefabDefinitions.maxTier(record.family())));
+            tag.putBoolean("CanAccept",scan.loaded() && scan.eligibleTier() >= target && (waiting || target > record.tier()));
 
         }
         if (silo) {
@@ -68,18 +140,31 @@ public final class BuildingLedgerService {
                     .findPondByManagerAnyOwner(level.dimension().location().toString(),record.manager()).orElse(null);
             if(pond!=null){tag.putString("PondFish",pond.fishTypeId());tag.putInt("PondPopulation",pond.currentPopulation());tag.putInt("PondCapacity",pond.maxPopulation());}
         }
-        var livestock = LivestockWorldData.get(player.server); var rows = new ListTag();
-        for (var animal : livestock.all()) if (animal.home().equals(record.id())) {
+        var rows = new ListTag();
+        var roster = livestock.all();
+        var namesakes = LivestockUiData.namesakes(roster, record.farmId());
+        for (var animal : roster) if (animal.livesIn(record)) {
             var row = new CompoundTag(); row.putUUID("Id",animal.id()); row.putString("Name",animal.name()); row.putString("Species",animal.species().id());
-            LivestockUiData.care(row,animal); row.putInt("Age",animal.care().age()); row.putInt("Friendship",animal.care().friendship()); row.putInt("Mood",animal.care().happiness());
-            row.putBoolean("Petted",animal.care().petted() || animal.care().autoPetted()); row.putInt("Fullness",animal.care().fullness()); rows.add(row);
+            if (namesakes.containsKey(animal.id())) row.putInt("Namesake", namesakes.get(animal.id()));
+            row.putBoolean("Newborn", livestock.newborn(animal.id()));
+            LivestockUiData.care(row, animal);
+            rows.add(row);
         }
         tag.put("Animals",rows); tag.putInt("Capacity",record.phase()==BuildingRecord.Phase.WAITING || record.phase()==BuildingRecord.Phase.CONSTRUCTING ? 0 : LivestockHomes.capacity(level,record));
         tag.putBoolean("GreenhouseOnly", greenhouse);
+        tag.putBoolean("InventoryFull", session.full);
         tag.putBoolean("CanMove",record.phase()==BuildingRecord.Phase.READY);
+        if (session.hutch != null) {
+            tag.putInt("HutchPopulation", session.hutch.population());
+            tag.putInt("HutchCapacity", SlimeHutchRoom.CAPACITY);
+            tag.putInt("HutchWater", session.hutch.watered());
+            tag.putInt("HutchBalls", session.hutch.balls());
+            tag.putBoolean("HutchClear", session.hutch.clearForRemoval());
+        }
         tag.putBoolean("CanDemolish",!greenhouse && BuildingDemolition.cabinAllowsDemolition(player, record) && (record.phase()==BuildingRecord.Phase.READY || record.phase()==BuildingRecord.Phase.WAITING));
         tag.putBoolean("CanUpgrade",!greenhouse && !UtilityBuildings.isCabin(record.family()) && record.mode()==BuildingRecord.Mode.PREFAB && record.phase()==BuildingRecord.Phase.READY && (record.phase()==BuildingRecord.Phase.WAITING || record.tier()<PrefabDefinitions.maxTier(record.family())));
-        tag.putBoolean("Outdoors",livestock.outdoorsAllowed(record.id()));
+        tag.putBoolean("Outdoors", session.outdoors);
+        tag.putInt("OutsideCount", session.outside.size());
         PacketDistributor.sendToPlayer(player,new BuildingLedgerPayload(tag));
     }
     private static void close(ServerPlayer player, UUID reply) {
@@ -89,15 +174,40 @@ public final class BuildingLedgerService {
         PacketDistributor.sendToPlayer(player, new BuildingLedgerPayload(tag));
     }
     public static void action(ServerPlayer player, UUID token, String action, String name) {
+        if (action.equals("check")) { check(player, token); return; }
         var session=sessions.get(player.getUUID()); if(session==null || !session.token.equals(token) || session.expires<player.server.getTickCount()) { BuildingPlacementService.message(player,"work_stale"); close(player,token); return; }
         var data=BuildingWorldData.get(player.server); var record=data.find(session.building);
-        if(record==null || !record.dimension().equals(player.serverLevel().dimension().location()) || player.distanceToSqr(record.manager().getX()+.5,record.manager().getY()+.5,record.manager().getZ()+.5)>64
-                || !BuildingService.canManage(player,record) || !player.serverLevel().getBlockState(record.manager()).is(PrefabDefinitions.managerBlock(record.family()))) { BuildingPlacementService.message(player,"permission"); close(player,token); return; }
-        if(record.revision()!=session.revision || !Objects.equals(session.resident,data.cabinResident(record.id())) || data.transfer(record.id())!=null || data.moveLift(record.id())!=null || BuildingRemovalJournal.get(player.server).contains(record.id())) { BuildingPlacementService.message(player,"work_stale"); open(player,record,token); return; }
+        boolean nearby = accessible(player, record);
+        if (!nearby || !BuildingService.canManage(player, record)) {
+            BuildingPlacementService.message(player, nearby ? "permission" : "work_stale");
+            close(player, token);
+            return;
+        }
+        if (action.equals("move") && HutchManagerPlacement.legacy(record)) {
+            BuildingPlacementService.message(player, "hutch_clear_front");
+            open(player, record, token);
+            return;
+        }
+        boolean outdated = record.revision() != session.revision || !Objects.equals(session.resident, data.cabinResident(record.id()));
+        var move = data.moveLift(record.id());
+        boolean transferring = data.transfer(record.id()) != null || BuildingRemovalJournal.get(player.server).contains(record.id());
+        if (move != null && !transferring && move.owner().equals(player.getUUID()) && move.document().equals(session.moveDocument)) {
+            if (action.equals("cancel_move")) {
+                if (!BuildingMoveSession.cancelFromLedger(player, move)) BuildingPlacementService.message(player, "work_stale");
+                open(player, record, token);
+                return;
+            }
+            if (action.equals("resume_move") && !outdated && BuildingMoveSession.issue(player, record)) {
+                close(player, token);
+                return;
+            }
+        }
+        if (transferring || (!action.equals("refresh") && (outdated || move != null || session.moveDocument != null))) { BuildingPlacementService.message(player,"work_stale"); open(player,record,token); return; }
         sessions.remove(player.getUUID());
         boolean ready=record.phase()==BuildingRecord.Phase.READY;
         boolean greenhouse=com.stardew.craft.greenhouse.GreenhouseBuildings.isGreenhouse(record.family());
-        if ((UtilityBuildings.STABLE.equals(record.family()) || UtilityBuildings.isCabin(record.family()))
+        if ((UtilityBuildings.STABLE.equals(record.family()) || UtilityBuildings.SLIME_HUTCH.equals(record.family())
+                || UtilityBuildings.isCabin(record.family()))
                 && !Set.of("move","rename","demolish","refresh").contains(action)) {
             open(player,record,token);
             return;
@@ -107,6 +217,15 @@ public final class BuildingLedgerService {
         }
         switch(action) {
             case "rename" -> { if(name.isBlank() || data.rename(record.id(),record.revision(),name)!=BuildingWorldData.Result.SUCCESS) BuildingPlacementService.message(player,"name_invalid"); }
+            case "repair_equipment" -> {
+                var level = player.serverLevel();
+                var fault = session.faults.stream().filter(f -> Long.toString(f.base().asLong()).equals(name)).findFirst().orElse(null);
+                if (record.mode() != BuildingRecord.Mode.SELF_BUILT || (!ready && record.phase() != BuildingRecord.Phase.WAITING)
+                        || fault == null || !level.mayInteract(player, fault.base().above())
+                        || !ResidenceEquipment.repair(level, record.claim(), fault)) {
+                    BuildingPlacementService.message(player, "work_stale");
+                }
+            }
             case "accept" -> {
                 if(record.mode()!=BuildingRecord.Mode.SELF_BUILT) { BuildingPlacementService.message(player,"upgrade_hint"); break; }
                 if(UtilityBuildings.supported(record.family())) {
@@ -116,7 +235,14 @@ public final class BuildingLedgerService {
                 var scan=BuildingResidence.scan(player.serverLevel(),record.claim(),record.family());
                 if(!scan.loaded() || data.acceptSelf(record.id(),record.revision(),scan.eligibleTier())!=BuildingWorldData.Result.SUCCESS) BuildingPlacementService.message(player,"requirements_missing");
             }
-            case "grazing" -> { if(!UtilityBuildings.supported(record.family()) && (ready || record.phase()==BuildingRecord.Phase.UPGRADING)) { var animals=LivestockWorldData.get(player.server); animals.outdoorsAllowed(record.id(),!animals.outdoorsAllowed(record.id())); } }
+            case "grazing" -> {
+                if (!UtilityBuildings.supported(record.family()) && (ready || record.phase() == BuildingRecord.Phase.UPGRADING)) {
+                    if (!LivestockOutdoors.changeDoor(player.serverLevel(), record, session.outdoors,
+                            session.outside, "confirm_close".equals(name))) {
+                        BuildingPlacementService.message(player, "work_stale");
+                    }
+                }
+            }
             case "animals" -> {
                 if(UtilityBuildings.supported(record.family())) break;
                 sessions.put(player.getUUID(),session);
@@ -128,18 +254,14 @@ public final class BuildingLedgerService {
             case "refresh" -> {}
             case "preview" -> {
                 if(record.mode()==BuildingRecord.Mode.PREFAB && record.tier()<PrefabDefinitions.maxTier(record.family())) {
-                    var preview=record.save(); var bounds=PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).tier(record.tier()+1).bounds(),record.anchor(),PrefabDefinitions.rotation(record.facing()));
-                    preview.putLong("TargetMin",bounds.min().asLong()); preview.putLong("TargetMax",bounds.maxExclusive().asLong());
-                    var tag=new CompoundTag(); tag.put("Preview",preview); tag.putUUID("ReplySession",token); PacketDistributor.sendToPlayer(player,new BuildingWorkPayload(tag)); return;
+                    var tag = new CompoundTag();
+                    tag.put("Preview", BuildingUpgradeService.preview(record));
+                    tag.putUUID("ReplySession",token); PacketDistributor.sendToPlayer(player,new BuildingWorkPayload(tag)); return;
                 }
             }
             case "move" -> {
                 if(!ready) break;
-                var stack=new ItemStack(PrefabDefinitions.blueprintItem(record.family())); BuildingBlueprintItem.bindMove(stack,record);
-                var plan=BuildingPurchasePlan.prepare(player.getInventory(),stack,List.of());
-                if(plan==null) BuildingPlacementService.message(player,"purchase_space");
-                else if(!BuildingMoveSession.begin(player,stack,record)) BuildingPlacementService.message(player,"work_stale");
-                else { plan.apply(player.getInventory()); BuildingPlacementService.message(player,"move_hint"); close(player,token); return; }
+                if (BuildingMoveSession.issue(player, record)) { close(player, token); return; }
             }
             case "demolish" -> { if(ready || record.phase()==BuildingRecord.Phase.WAITING) { if(BuildingDemolition.perform(player,record)) { close(player,token); return; } } }
             default -> { BuildingPlacementService.message(player,"work_stale"); }

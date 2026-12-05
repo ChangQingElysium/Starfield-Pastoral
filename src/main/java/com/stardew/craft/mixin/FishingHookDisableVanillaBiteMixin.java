@@ -26,6 +26,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(FishingHook.class)
 public abstract class FishingHookDisableVanillaBiteMixin {
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void stardewcraft$settleInParkBasin(CallbackInfo ci) {
+        FishingHook hook = (FishingHook) (Object) this;
+        var owner = hook.getPlayerOwner();
+        if (owner != null && owner.getMainHandItem().getItem() instanceof FishingRodItem) {
+            com.stardew.craft.fishing.TownFountainFishing.settle(hook);
+        }
+    }
+
     // Hook.tick checks the medium twice: first for buoyancy, then for gravity.
     @WrapOperation(method = "tick", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"), require = 2)

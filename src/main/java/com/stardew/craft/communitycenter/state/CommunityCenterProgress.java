@@ -28,16 +28,8 @@ public final class CommunityCenterProgress {
         CommunityCenterSavedData data = CommunityCenterSavedData.get();
         if (data.isAreaComplete(player, areaId)) return false;
 
-        int completedBundles = data.numberOfCompleteBundles(player);
-        return switch (areaId) {
-            case 1 -> true;                    // Crafts Room: always visible
-            case 0, 2 -> completedBundles > 0; // Pantry, Fish Tank: after 1st bundle
-            case 3 -> completedBundles > 1;    // Boiler Room: after 2nd bundle
-            case 5 -> completedBundles > 2;    // Bulletin Board: after 3rd bundle
-            case 4 -> completedBundles > 3;    // Vault: after 4th bundle
-            case 6 -> CCStoryFlags.farmHasFlag(player, CCStoryFlags.ABANDONED_OPEN);
-            default -> false;
-        };
+        if (areaId == 6) return CCStoryFlags.farmHasFlag(player, CCStoryFlags.ABANDONED_OPEN);
+        return com.stardew.craft.communitycenter.data.BundleAreaVisibility.unlocked(areaId, data.numberOfCompleteBundles(player));
     }
 
     /**

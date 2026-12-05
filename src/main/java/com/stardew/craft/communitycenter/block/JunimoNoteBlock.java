@@ -4,6 +4,10 @@ import com.stardew.craft.communitycenter.menu.BundleMenu;
 import com.stardew.craft.communitycenter.network.BundleSyncPayload;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.mail.MailService;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
+import com.stardew.craft.communitycenter.state.CommunityCenterProgress;
+import com.stardew.craft.player.PlayerDataManager;
+import com.stardew.craft.player.PlayerDataEventHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -83,6 +87,12 @@ public class JunimoNoteBlock extends Block implements PortBlockInteraction {
                                                Player player, BlockHitResult hit) {
         if (state.getValue(AREA) == 6 && !pos.equals(com.stardew.craft.communitycenter.AbandonedJojaMart.NOTE))
             return InteractionResult.PASS;
+        if (state.getValue(AREA) != 6 && level instanceof net.minecraft.server.level.ServerLevel server) {
+            var owner = CommunityBulletinBoardBlock.owner(server, pos);
+            if (!CommunityCenterOwnership.shares(player.getUUID(), owner)
+                    || !CommunityCenterProgress.shouldNoteAppearInArea(state.getValue(AREA), owner))
+                return InteractionResult.PASS;
+        }
         return openBundle(level, player, state.getValue(AREA));
     }
 
@@ -92,41 +102,43 @@ public class JunimoNoteBlock extends Block implements PortBlockInteraction {
 
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.CONSUME;
 
-        // SDV parity: Joja 会员不能使用 JunimoNote（社区中心已被 Joja 接管）。
-        if (CCStoryFlags.isJojaMember(serverPlayer)) {
-            return InteractionResult.SUCCESS;
-        }
-
-        // SDV JunimoNoteMenu.setUpMenu: first view removes Quest 26, records
-        // seenJunimoNote, and schedules the Wizard's letter for tomorrow.
-        if (areaId == 6) {
-            if (com.stardew.craft.communitycenter.AbandonedJojaMart.canOpenNote(serverPlayer))
-                showMenu(serverPlayer, areaId);
+        if (CCStoryFlags.farmHasFlag(serverPlayer, CCStoryFlags.JOJA_MEMBER)
+                || CCStoryFlags.isJojaMember(serverPlayer)) return InteractionResult.CONSUME;
+        if (areaId == 6 && !com.stardew.craft.communitycenter.AbandonedJojaMart.canOpenNote(serverPlayer))
             return InteractionResult.CONSUME;
-        }
-        if (!CCStoryFlags.hasSeenJunimoNote(serverPlayer)) {
-            com.stardew.craft.quest.QuestManager quests = com.stardew.craft.quest.QuestManager.of(serverPlayer);
-            if (quests != null) {
-                quests.removeQuest("26", serverPlayer);
-            }
-            CCStoryFlags.addFlag(serverPlayer, CCStoryFlags.SEEN_JUNIMO_NOTE);
-        }
-        var data = com.stardew.craft.player.PlayerDataManager.getPlayerData(serverPlayer);
-        if (!data.getMailbox().contains(CCStoryFlags.WIZARD_JUNIMO_NOTE)) {
-            MailService.addMailForTomorrow(serverPlayer, CCStoryFlags.WIZARD_JUNIMO_NOTE,
-                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
-        }
 
-        showMenu(serverPlayer, areaId);
-        return InteractionResult.CONSUME;
-    }
-
-    private static void showMenu(ServerPlayer serverPlayer, int areaId) {
-        serverPlayer.openMenu(new SimpleMenuProvider(
+        var opened = serverPlayer.openMenu(new SimpleMenuProvider(
                 (menuId, inv, p) -> new BundleMenu(menuId, inv, areaId),
                 Component.translatable("stardewcraft.menu.community_center")
         ));
+        if (opened.isPresent() && serverPlayer.containerMenu instanceof BundleMenu menu
+                && menu.containerId == opened.getAsInt() && menu.getAreaId() == areaId) {
+            recordReading(serverPlayer, areaId);
+            BundleSyncPayload.sendFullSync(serverPlayer);
+        }
+        return InteractionResult.CONSUME;
+    }
 
-        BundleSyncPayload.sendFullSync(serverPlayer);
+    // JunimoNoteMenu.setUpMenu also runs for the abandoned store. A late farmhand
+    // may encounter that scroll before ever seeing one of the six ordinary rooms.
+    private static void recordReading(ServerPlayer player, int areaId) {
+        var data = PlayerDataManager.getPlayerData(player);
+        boolean changed = false;
+        if (!MailService.hasOrWillReceiveMail(data, CCStoryFlags.SEEN_JUNIMO_NOTE)) {
+            var quests = com.stardew.craft.quest.QuestManager.of(player);
+            if (quests != null) quests.removeQuest("26", player);
+            CCStoryFlags.addFlag(player, CCStoryFlags.SEEN_JUNIMO_NOTE);
+            changed = true;
+        }
+        if (!MailService.hasOrWillReceiveMail(data, CCStoryFlags.WIZARD_JUNIMO_NOTE)) {
+            MailService.addMailForTomorrow(player, CCStoryFlags.WIZARD_JUNIMO_NOTE,
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+            changed = true;
+        }
+        if (areaId == 6 && !MailService.hasOrWillReceiveMail(data, CCStoryFlags.SEEN_ABANDONED_NOTE)) {
+            CCStoryFlags.addFlag(player, CCStoryFlags.SEEN_ABANDONED_NOTE);
+            changed = true;
+        }
+        if (changed) PlayerDataEventHandler.syncPlayerData(player, data);
     }
 }

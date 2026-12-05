@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 /** Sodium equivalent of the nested doorway frustum, adapted from Immersive Portals (Apache-2.0). */
 @Pseudo
 @Mixin(targets = "me.jellysquid.mods.sodium.client.render.viewport.Viewport", remap = false)
-public abstract class TownDoorSodiumViewportMixin {
+public abstract class TownDoorSodiumViewportMixin implements com.stardew.craft.compat.render.TownDoorRendererCompatibility.TerrainViewport {
     @WrapOperation(method = "isBoxVisible", at = @At(value = "INVOKE",
             target = "Lme/jellysquid/mods/sodium/client/render/viewport/frustum/Frustum;testAab(FFFFFF)Z"),
             require = 1, remap = false)

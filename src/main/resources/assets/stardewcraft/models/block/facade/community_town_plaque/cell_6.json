@@ -1,0 +1,116 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "surface": "stardewcraft:block/facade/community_town_plaque/surface",
+    "particle": "stardewcraft:block/facade/community_town_plaque/particle",
+    "letters": "stardewcraft:cinema_signs/town_name"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        3,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0.8125,
+            0.4375,
+            1.8125,
+            1.25
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            5.5,
+            0.4375,
+            6.5,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        5.875
+      ],
+      "to": [
+        16,
+        16,
+        5.875
+      ],
+      "faces": {
+        "north": {
+          "texture": "#letters",
+          "uv": [
+            3.25,
+            3.5,
+            7.25,
+            10.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0.9375,
+            1.75,
+            1.9375,
+            1.9375
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            5.875,
+            1.75,
+            6.875,
+            1.9375
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            10.6875,
+            1.75,
+            11.6875,
+            2.125
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            1.9375,
+            2.1875,
+            2.9375,
+            2.5625
+          ]
+        }
+      }
+    }
+  ]
+}

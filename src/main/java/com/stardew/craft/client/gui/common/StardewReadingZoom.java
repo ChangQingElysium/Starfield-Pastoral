@@ -41,11 +41,15 @@ public final class StardewReadingZoom {
 
     public static boolean supportsAdditional(Screen screen) { return enabled(screen); }
 
-    public static GuiLayoutMath.Viewport apply(Screen screen, Window window, GuiLayoutMath.Viewport base) {
+    public static GuiLayoutMath.Viewport apply(Screen screen, Window window, GuiLayoutMath.Viewport base,
+                                                int minimumWidth, int minimumHeight, boolean keepPanelsVisible) {
         if (!enabled(screen)) return base;
         var state = STATES.computeIfAbsent(screen, ignored -> new State());
-        state.zoom = ReadingZoomMath.calculate(base, window.getWidth(), window.getHeight(),
-                StardewFonts.readingScale(), state.x, state.y);
+        state.zoom = StardewGuiViewport.supportsBaseline(screen)
+                ? ReadingZoomMath.layout(base, window.getWidth(), window.getHeight(), StardewFonts.readingScale(),
+                        minimumWidth, minimumHeight, keepPanelsVisible, state.x, state.y)
+                : ReadingZoomMath.calculate(base, window.getWidth(), window.getHeight(), StardewFonts.readingScale(),
+                        state.x, state.y);
         return state.zoom.viewport();
     }
 

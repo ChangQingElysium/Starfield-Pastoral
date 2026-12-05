@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/vga_paradise",
+  "textures": {
+    "haft": "stardewcraft:block/decor/vga_paradise_paint"
+  }
+}

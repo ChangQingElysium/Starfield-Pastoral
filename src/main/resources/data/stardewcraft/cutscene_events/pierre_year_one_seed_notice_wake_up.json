@@ -14,18 +14,10 @@
     { "cmd": "lock_player" },
     { "cmd": "fade", "mode": "out", "ticks": 10 },
 
-    { "cmd": "warp", "actor": "player", "x": 0, "y": 0, "z": 0, "anchor": "farm_spawn" },
-    { "cmd": "face_actor", "actor": "player", "yaw": 90 },
-
-    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player",
-      "x": 0, "y": 0, "z": 0, "facing": 90, "anchor": "farm_spawn" },
-
-    { "cmd": "spawn_actor", "actor": "pierre", "npc_id": "pierre",
-      "x": -2, "y": 0, "z": 0, "facing": -90, "anchor": "farm_spawn" },
-
-    { "cmd": "camera", "x": -2.432, "y": 0.378, "z": 2.928,
-      "yaw": -141.4, "pitch": 13.5, "anchor": "farm_spawn" },
-
+    { "cmd": "scene_farm_spawn" },
+    { "cmd": "spawn_actor", "actor": "fake_player", "npc_id": "player", "anchor": "farm_spawn", "target_anchor": "farm_visit_guest" },
+    { "cmd": "spawn_actor", "actor": "pierre", "npc_id": "pierre", "anchor": "farm_visit_guest", "target_anchor": "farm_spawn" },
+    { "cmd": "camera", "anchor": "farm_visit_camera", "target_anchor": "farm_visit_focus" },
     { "cmd": "fade", "mode": "in", "ticks": 20 },
     { "cmd": "pause", "ticks": 30 },
 

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/dog_house/spring/full",
+  "textures": {
+    "0": "stardewcraft:block/decor/dog_house/spring/primer"
+  }
+}

@@ -4,6 +4,7 @@ import com.stardew.craft.api.v1.agriculture.StardewCropRuntime;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.GardenPotBlockEntity;
 import com.stardew.craft.blockentity.ModBlockEntities;
+import com.stardew.craft.greenhouse.GreenhouseManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -144,7 +145,7 @@ public final class GardenPotBlock extends FarmBlock implements EntityBlock, Port
         super.setPlacedBy(level, pos, state, placer, stack);
         if (!level.isClientSide
                 && state.getValue(MOISTURE) < 7
-                && level.isRainingAt(pos.above())) {
+                && level.isRainingAt(pos.above()) && !GreenhouseManager.sheltersFromRain(level, pos)) {
             level.setBlock(pos, state.setValue(MOISTURE, 7), Block.UPDATE_ALL);
         }
     }
@@ -162,7 +163,7 @@ public final class GardenPotBlock extends FarmBlock implements EntityBlock, Port
 
     @Override
     public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (level.isRainingAt(pos.above()) && state.getValue(MOISTURE) < 7) {
+        if (state.getValue(MOISTURE) < 7 && level.isRainingAt(pos.above()) && !GreenhouseManager.sheltersFromRain(level, pos)) {
             level.setBlock(pos, state.setValue(MOISTURE, 7), Block.UPDATE_ALL);
         }
     }

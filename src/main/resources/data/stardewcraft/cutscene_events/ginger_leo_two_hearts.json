@@ -59,7 +59,7 @@
     {"cmd": "shake_actor", "actor": "leo", "ticks": 20, "amplitude": 0.045},
     {"cmd": "animate", "actor": "leo", "anim": "idle", "loop": false},
     {"cmd": "camera", "x": 138, "y": 61.45, "z": 1930.1, "yaw": -143, "pitch": 16, "ticks": 10},
-    {"cmd": "navigate_actor", "actor": "leo", "x": 142.6, "y": 60, "z": 1916.5, "speed": 0.21},
+    {"cmd": "navigate_actor", "actor": "leo", "x": 142.6, "y": 60, "z": 1916.5, "source_speed": 4},
     {"cmd": "remove_actor", "actor": "leo"},
     {"cmd": "spawn_actor", "actor": "willy", "npc_id": "willy", "x": 151.5, "y": 60, "z": 1921.5, "facing": 90},
     {"cmd": "navigate_actor", "actor": "willy", "x": 143.5, "y": 60, "z": 1923.5, "speed": 0.095},

@@ -28,9 +28,9 @@ public final class EggFestivalNpcService {
     private static final List<Vec3> LEO_HUNT_FIRST = List.of(
             huntPoint(10, 7), huntPoint(10, 6), huntPoint(13, 6), huntPoint(13, 2),
             huntPoint(15, 2), huntPoint(15, 1), huntPoint(18, 1), huntPoint(18, 0),
-            huntPoint(-1, 0), huntPoint(-1, -4), huntPoint(9, -4), huntPoint(9, -6));
+            huntPoint(-1, 0), huntPoint(-1, -5), huntPoint(7, -5), huntPoint(7, -6));
     private static final List<Vec3> LEO_HUNT_SECOND = List.of(
-            huntPoint(-1, 10), huntPoint(-2, 10), huntPoint(-2, 12), huntPoint(-3, 12),
+            huntPoint(-1, 10), huntPoint(-1, 11), huntPoint(-2, 11), huntPoint(-3, 12),
             huntPoint(-3, 14), huntPoint(-6, 14), huntPoint(-6, 18), huntPoint(15, 18),
             huntPoint(15, 17), huntPoint(37, 17), huntPoint(37, 2), huntPoint(32, 2));
     private static final List<Vec3> SAM_HUNT_FIRST = List.of(

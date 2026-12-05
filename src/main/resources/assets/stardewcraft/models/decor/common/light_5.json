@@ -286,6 +286,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -300,6 +301,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -314,6 +316,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -328,6 +331,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -342,6 +346,7 @@
             1
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -356,6 +361,7 @@
             1
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -386,6 +392,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -400,6 +407,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -414,6 +422,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -428,6 +437,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -442,6 +452,7 @@
             1
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -454,7 +465,7 @@
       "name": "shell_left",
       "from": [
         6,
-        6,
+        9,
         11
       ],
       "to": [
@@ -478,9 +489,10 @@
             11.5,
             0.25,
             12.25,
-            2.5
+            1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -492,9 +504,10 @@
             12.5,
             0.25,
             13.25,
-            2.5
+            1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -506,9 +519,10 @@
             13.5,
             0.25,
             14.25,
-            2.5
+            1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -520,9 +534,10 @@
             14.5,
             0.25,
             15.25,
-            2.5
+            1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -537,6 +552,107 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            0.25,
+            8.25,
+            1.0,
+            9.0
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "shell_left_root",
+      "from": [
+        6,
+        6,
+        11
+      ],
+      "to": [
+        8,
+        9,
+        14
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 22.5,
+        "axis": "z",
+        "origin": [
+          8,
+          6,
+          12
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.75,
+            1.75,
+            12.25,
+            2.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            12.5,
+            1.75,
+            13.25,
+            2.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            13.5,
+            1.75,
+            14.0,
+            2.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            14.5,
+            1.75,
+            15.25,
+            2.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -547,10 +663,11 @@
           "uv": [
             1.25,
             2.75,
-            2,
+            1.75,
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -563,7 +680,7 @@
       "name": "shell_right",
       "from": [
         7,
-        6,
+        9,
         11
       ],
       "to": [
@@ -587,9 +704,10 @@
             2.25,
             2.75,
             3,
-            5
+            4.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -601,9 +719,10 @@
             3.25,
             2.75,
             4,
-            5
+            4.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -615,9 +734,10 @@
             4.25,
             2.75,
             5,
-            5
+            4.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -629,9 +749,10 @@
             5.25,
             2.75,
             6,
-            5
+            4.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -646,6 +767,7 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -654,12 +776,113 @@
         },
         "down": {
           "uv": [
-            7.25,
+            1.5,
+            8.25,
+            2.25,
+            9.0
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "shell_right_root",
+      "from": [
+        8,
+        6,
+        11
+      ],
+      "to": [
+        10,
+        9,
+        14
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": -22.5,
+        "axis": "z",
+        "origin": [
+          8,
+          6,
+          12
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            4.25,
+            2.75,
+            5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            3.25,
+            4.25,
+            4,
+            5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            4.5,
+            4.25,
+            5,
+            5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            5.25,
+            4.25,
+            6,
+            5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            7.5,
             2.75,
             8,
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -672,7 +895,7 @@
       "name": "shell_outer_left",
       "from": [
         6,
-        6,
+        8,
         12
       ],
       "to": [
@@ -696,9 +919,10 @@
             8.25,
             2.75,
             9,
-            4.5
+            4.0
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -710,9 +934,10 @@
             9.25,
             2.75,
             10,
-            4.5
+            4.0
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -724,9 +949,10 @@
             10.25,
             2.75,
             11,
-            4.5
+            4.0
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -738,9 +964,10 @@
             11.25,
             2.75,
             12,
-            4.5
+            4.0
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -755,6 +982,107 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            2.75,
+            8.25,
+            3.5,
+            9.0
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "shell_outer_left_root",
+      "from": [
+        6,
+        6,
+        12
+      ],
+      "to": [
+        8,
+        8,
+        15
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8,
+          6,
+          12
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            8.5,
+            4.0,
+            9,
+            4.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            9.25,
+            4.0,
+            10,
+            4.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            10.25,
+            4.0,
+            10.75,
+            4.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            11.25,
+            4.0,
+            12,
+            4.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -765,10 +1093,11 @@
           "uv": [
             13.25,
             2.75,
-            14,
+            13.75,
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -781,7 +1110,7 @@
       "name": "shell_outer_right",
       "from": [
         7,
-        6,
+        8,
         12
       ],
       "to": [
@@ -805,9 +1134,10 @@
             14.25,
             2.75,
             15,
-            4.5
+            4.0
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -819,9 +1149,10 @@
             0.25,
             5.25,
             1,
-            7
+            6.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -833,9 +1164,10 @@
             1.25,
             5.25,
             2,
-            7
+            6.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -847,9 +1179,10 @@
             2.25,
             5.25,
             3,
-            7
+            6.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -864,6 +1197,7 @@
             6
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -872,12 +1206,113 @@
         },
         "down": {
           "uv": [
-            4.25,
+            4.0,
+            8.25,
+            4.75,
+            9.0
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "shell_outer_right_root",
+      "from": [
+        8,
+        6,
+        12
+      ],
+      "to": [
+        10,
+        8,
+        15
+      ],
+      "shade": false,
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          8,
+          6,
+          12
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            14.25,
+            4.0,
+            14.75,
+            4.5
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "uv": [
+            0.25,
+            6.5,
+            1,
+            7
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "uv": [
+            1.5,
+            6.5,
+            2,
+            7
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "uv": [
+            2.25,
+            6.5,
+            3,
+            7
+          ],
+          "texture": "#1",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "uv": [
+            4.5,
             5.25,
             5,
             6
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -928,20 +1363,6 @@
             "ambient_occlusion": false
           }
         },
-        "south": {
-          "uv": [
-            1.75,
-            0.25,
-            2.25,
-            1.25
-          ],
-          "texture": "#2",
-          "forge_data": {
-            "block_light": 15,
-            "sky_light": 15,
-            "ambient_occlusion": false
-          }
-        },
         "west": {
           "uv": [
             2.5,
@@ -981,7 +1402,7 @@
       ],
       "to": [
         6.875,
-        6,
+        5.875,
         12.875
       ],
       "shade": false,
@@ -991,7 +1412,7 @@
             4,
             0.25,
             4.5625,
-            1.28125
+            1.3125
           ],
           "texture": "#2",
           "forge_data": {
@@ -1005,7 +1426,7 @@
             5,
             0.25,
             5.5625,
-            1.28125
+            1.3125
           ],
           "texture": "#2",
           "forge_data": {
@@ -1019,7 +1440,7 @@
             6,
             0.25,
             6.5625,
-            1.28125
+            1.3125
           ],
           "texture": "#2",
           "forge_data": {
@@ -1033,7 +1454,7 @@
             7,
             0.25,
             7.5625,
-            1.28125
+            1.3125
           ],
           "texture": "#2",
           "forge_data": {

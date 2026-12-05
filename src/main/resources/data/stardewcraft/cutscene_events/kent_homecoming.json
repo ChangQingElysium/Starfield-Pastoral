@@ -26,6 +26,7 @@
     {
       "cmd": "lock_player"
     },
+    {"cmd": "scene_farm_spawn"},
     {
       "cmd": "hide_npc",
       "npc_id": "kent"

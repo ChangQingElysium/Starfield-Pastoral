@@ -12,6 +12,8 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.client.model.nativebb.BlockbenchEntityRenderer;
+import com.stardew.craft.client.model.nativebb.BlockbenchFrame;
+import com.stardew.craft.client.npcnative.CinemaSnackProp;
 
 /**
  * Renderer for {@link EventActorEntity}.
@@ -27,6 +29,16 @@ public class EventActorGeoRenderer extends EntityRenderer<EventActorEntity> {
     public EventActorGeoRenderer(EntityRendererProvider.Context context) {
         super(context);
         legacy=new BlockbenchEntityRenderer<>(context,new EventActorGeoModel()) {
+            private final CinemaSnackProp snack = new CinemaSnackProp();
+            private CinemaSnackProp.Held held;
+
+            @Override protected void poseExtras(EventActorEntity actor, BlockbenchFrame frame, float partialTick) {
+                held = snack.pose(actor, frame.model(), frame.pose(), partialTick);
+            }
+            @Override protected void renderExtras(EventActorEntity actor, BlockbenchFrame frame, PoseStack stack,
+                                                   MultiBufferSource buffers, float partialTick, int light, int overlay) {
+                CinemaSnackProp.render(actor, held, stack, buffers, light);
+            }
             @Override protected String npcAnimationId(EventActorEntity entity) {
                 return (entity.getNpcId().startsWith("desert_festival_") || com.stardew.craft.festival.IceFestivalMerchant.ownsModel(entity.getNpcId())) ? null : NativeNpcAssets.legacyId(entity.getNpcId());
             }
@@ -107,10 +119,6 @@ public class EventActorGeoRenderer extends EntityRenderer<EventActorEntity> {
         }
         if (repairActors.render(entity,partialTick,stack,buffers,light)) return;
         if(useNative(entity))nativeRenderers.get(NativeNpcAssets.renderId(entity.getNpcId())).render(entity,yaw,partialTick,stack,buffers,light);
-        else {
-            legacy.render(entity,yaw,partialTick,stack,buffers,light);
-            if (!entity.cinemaSnack().isEmpty())
-                com.stardew.craft.client.npcnative.CinemaSnackProp.render(entity, null, null, entity.yBodyRot, stack, buffers, light);
-        }
+        else legacy.render(entity,yaw,partialTick,stack,buffers,light);
     }
 }

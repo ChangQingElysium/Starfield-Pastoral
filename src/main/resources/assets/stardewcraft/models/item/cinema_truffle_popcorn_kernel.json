@@ -1,0 +1,154 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/truffle_popcorn",
+    "particle": "stardewcraft:block/cinema/truffle_paper"
+  },
+  "elements": [
+    {
+      "from": [
+        3.6,
+        8,
+        8
+      ],
+      "to": [
+        6.6,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            2.25,
+            4.25,
+            3.0,
+            4.75
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            3.0,
+            4.25,
+            3.75,
+            4.75
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            3.75,
+            4.25,
+            4.5,
+            4.75
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            4.5,
+            4.25,
+            5.25,
+            4.75
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            5.25,
+            4.25,
+            6.0,
+            5.0
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            6.0,
+            4.25,
+            6.75,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4.1,
+        9.7,
+        8.4
+      ],
+      "to": [
+        6.1,
+        11.7,
+        10.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            6.75,
+            4.25,
+            7.25,
+            4.75
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            7.25,
+            4.25,
+            7.75,
+            4.75
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            7.75,
+            4.25,
+            8.25,
+            4.75
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            8.25,
+            4.25,
+            8.75,
+            4.75
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            8.75,
+            4.25,
+            9.25,
+            4.75
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            9.25,
+            4.25,
+            9.75,
+            4.75
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          5.1,
+          10,
+          9.4
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

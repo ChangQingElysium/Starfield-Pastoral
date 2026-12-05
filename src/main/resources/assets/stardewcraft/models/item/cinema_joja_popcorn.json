@@ -1,0 +1,26 @@
+{
+  "parent": "stardewcraft:block/cinema/popcorn",
+  "textures": {
+    "paper": "stardewcraft:block/cinema/joja_popcorn",
+    "particle": "stardewcraft:block/cinema/blue_folded_paper"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        210,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.98,
+        0.98,
+        0.98
+      ]
+    }
+  }
+}

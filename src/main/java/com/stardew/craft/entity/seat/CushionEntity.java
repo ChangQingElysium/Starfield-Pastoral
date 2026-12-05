@@ -3,10 +3,12 @@ package com.stardew.craft.entity.seat;
 import com.stardew.craft.port.PortItemData;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.CushionBlock;
+import com.stardew.craft.block.utility.CushionStyle;
 import com.stardew.craft.block.utility.MapUtilityStaticBlock;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.event.FarmAreaProtectionEvents;
+import com.stardew.craft.item.CushionItem;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.OpenSofaColorScreenPayload;
 import net.minecraft.core.BlockPos;
@@ -51,6 +53,8 @@ import javax.annotation.Nullable;
  */
 @SuppressWarnings("null")
 public final class CushionEntity extends Entity {
+    private static final EntityDataAccessor<String> DATA_STYLE =
+            SynchedEntityData.defineId(CushionEntity.class, EntityDataSerializers.STRING);
     private static final String TAG_COLOR = "Color";
     private static final int SUPPORT_CHECK_INTERVAL = 100;
     private static final double SUPPORT_SLICE_HEIGHT = 1.0D / 64.0D;
@@ -69,7 +73,16 @@ public final class CushionEntity extends Entity {
 
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(DATA_STYLE, CushionStyle.PLAIN.getSerializedName());
         this.entityData.define(DATA_COLOR, WoodenChestColorPalette.defaultColorIndex());
+    }
+
+    public CushionStyle getStyle() {
+        return CushionStyle.byId(entityData.get(DATA_STYLE));
+    }
+
+    public void setStyle(CushionStyle style) {
+        entityData.set(DATA_STYLE, style.getSerializedName());
     }
 
     public int getColor() {
@@ -77,8 +90,7 @@ public final class CushionEntity extends Entity {
     }
 
     public void setColor(int color) {
-        int clamped = WoodenChestColorPalette.clampIndex(color);
-        entityData.set(DATA_COLOR, clamped < 0 ? WoodenChestColorPalette.defaultColorIndex() : clamped);
+        entityData.set(DATA_COLOR, getStyle().finish(color));
     }
 
     public Direction getFacing() {
@@ -89,6 +101,7 @@ public final class CushionEntity extends Entity {
         return ModBlocks.CUSHION.get().defaultBlockState()
                 .setValue(MapUtilityStaticBlock.PART, MapUtilityStaticBlock.Part.MAIN)
                 .setValue(MapUtilityStaticBlock.FACING, getFacing())
+                .setValue(CushionBlock.STYLE, getStyle())
                 .setValue(CushionBlock.COLOR, getColor());
     }
 
@@ -267,12 +280,14 @@ public final class CushionEntity extends Entity {
 
     @Override
     public ItemStack getPickResult() {
-        return new ItemStack(ModItems.CUSHION.get());
+        ItemStack stack = CushionItem.packed(getStyle(), getColor());
+        if (hasCustomName()) PortItemData.set(stack, DataComponents.CUSTOM_NAME, getCustomName());
+        return stack;
     }
 
     @Override
     public Component getName() {
-        return hasCustomName() ? getCustomName() : ModItems.CUSHION.get().getDescription();
+        return hasCustomName() ? getCustomName() : CushionItem.packed(getStyle(), getColor()).getHoverName();
     }
 
     public boolean survives() {
@@ -356,6 +371,7 @@ public final class CushionEntity extends Entity {
         if (cushion == null) {
             return null;
         }
+        cushion.setStyle(state.getValue(CushionBlock.STYLE));
         cushion.setColor(state.hasProperty(CushionBlock.COLOR)
                 ? state.getValue(CushionBlock.COLOR)
                 : WoodenChestColorPalette.defaultColorIndex());
@@ -409,12 +425,7 @@ public final class CushionEntity extends Entity {
 
         if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DOENTITYDROPS)
                 && (!(causedBy instanceof Player player) || !player.getAbilities().instabuild)) {
-            ItemStack drop = new ItemStack(ModItems.CUSHION.get());
-            Component customName = getCustomName();
-            if (customName != null) {
-                PortItemData.set(drop, DataComponents.CUSTOM_NAME, customName);
-            }
-            spawnAtLocation(drop);
+            spawnAtLocation(getPickResult());
         }
 
         gameEvent(GameEvent.ENTITY_DIE, causedBy);
@@ -423,11 +434,13 @@ public final class CushionEntity extends Entity {
 
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
+        setStyle(CushionStyle.byId(tag.getString("CushionStyle")));
         setColor(tag.contains(TAG_COLOR) ? tag.getInt(TAG_COLOR) : WoodenChestColorPalette.defaultColorIndex());
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putString("CushionStyle", getStyle().getSerializedName());
         tag.putInt(TAG_COLOR, getColor());
     }
 }

@@ -8,9 +8,13 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Furniture type 13 admits daylight until the valley's seasonal lamp time. */
-public final class DaylightWindowBlock extends DaylightFurnitureBlock {
+public class DaylightWindowBlock extends DaylightFurnitureBlock {
     public DaylightWindowBlock(String model, int height, double x, double y, double z, double maxX, double maxY) {
-        super(Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOD)
+        this(model, height, x, y, z, maxX, maxY, SoundType.WOOD);
+    }
+
+    protected DaylightWindowBlock(String model, int height, double x, double y, double z, double maxX, double maxY, SoundType sound) {
+        super(Properties.of().noOcclusion().strength(.6F).sound(sound)
                         .lightLevel(state -> state.getValue(DAYLIGHT) && state.getValue(CELL)==0 ? 7 : 0),
                 model,height,Mount.WALL,x,y,z,maxX,maxY,16);
     }

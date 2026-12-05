@@ -15,7 +15,7 @@ import java.util.*;
 
 /**
  * Loads bundle definitions from data/stardewcraft/communitycenter/bundles.json.
- * Singleton access via {@link #get()}.
+ * Server defaults only. A farm-specific client sync must never replace these in an integrated server.
  */
 public final class BundleDataManager {
 
@@ -60,23 +60,6 @@ public final class BundleDataManager {
     /** Total number of bundles loaded. */
     public static int bundleCount() {
         return catalog.bundlesById().size();
-    }
-
-    /**
-     * 从网络同步的数据填充客户端 BundleDataManager。
-     * 专用服务器场景下，客户端无法通过 datapack ReloadListener 加载 bundle 定义，
-     * 需要服务端通过 BundleSyncPayload 将定义同步给客户端。
-     */
-    public static void applyFromNetwork(Collection<BundleDefinition> defs,
-                                         Map<Integer, String> names,
-                                         Map<Integer, String> displayKeys) {
-        Map<Integer, BundleDefinition> newById = new LinkedHashMap<>();
-        Map<Integer, List<BundleDefinition>> newByArea = new HashMap<>();
-        for (BundleDefinition def : defs) {
-            newById.put(def.bundleId(), def);
-            newByArea.computeIfAbsent(def.areaId(), k -> new ArrayList<>()).add(def);
-        }
-        publish(newById, newByArea, names, displayKeys);
     }
 
     // ── Reload Listener ──
@@ -159,39 +142,39 @@ public final class BundleDataManager {
                     applied.bundlesById().size(),
                     applied.bundlesByArea().size());
         }
+    }
 
-        private static List<BundleIngredient> parseIngredients(String raw) {
-            if (raw == null || raw.isBlank()) return Collections.emptyList();
+    static List<BundleIngredient> parseIngredients(String raw) {
+        if (raw == null || raw.isBlank()) return Collections.emptyList();
 
-            String[] tokens = raw.trim().split("\\s+");
-            List<BundleIngredient> list = new ArrayList<>();
+        String[] tokens = raw.trim().split("\\s+");
+        List<BundleIngredient> list = new ArrayList<>();
 
-            for (int i = 0; i + 2 < tokens.length; i += 3) {
-                String idToken = tokens[i];
-                int stack = Integer.parseInt(tokens[i + 1]);
-                int quality = Integer.parseInt(tokens[i + 2]);
+        for (int i = 0; i + 2 < tokens.length; i += 3) {
+            String idToken = tokens[i];
+            int stack = Integer.parseInt(tokens[i + 1]);
+            int quality = Integer.parseInt(tokens[i + 2]);
 
-                int numericId;
-                try {
-                    numericId = Integer.parseInt(idToken);
-                } catch (NumberFormatException e) {
-                    // Non-numeric ID (e.g. "DeluxeBait") — treat as named item
-                    String resolved = BundleItemResolver.resolve(idToken);
-                    list.add(new BundleIngredient(resolved, idToken, 0, stack, quality));
-                    continue;
-                }
-
-                if (numericId < 0) {
-                    // Negative = category (-1 = gold, -4 = fish, etc.)
-                    list.add(new BundleIngredient(null, idToken, numericId, stack, quality));
-                } else {
-                    // Positive = specific item by SDV numeric ID
-                    String resolved = BundleItemResolver.resolve(idToken);
-                    list.add(new BundleIngredient(resolved, idToken, 0, stack, quality));
-                }
+            int numericId;
+            try {
+                numericId = Integer.parseInt(idToken);
+            } catch (NumberFormatException e) {
+                // Non-numeric ID (e.g. "DeluxeBait") — treat as named item
+                String resolved = BundleItemResolver.resolve(idToken);
+                list.add(new BundleIngredient(resolved, idToken, 0, stack, quality));
+                continue;
             }
-            return list;
+
+            if (numericId < 0) {
+                // Negative = category (-1 = gold, -4 = fish, etc.)
+                list.add(new BundleIngredient(null, idToken, numericId, stack, quality));
+            } else {
+                // Positive = specific item by SDV numeric ID
+                String resolved = BundleItemResolver.resolve(idToken);
+                list.add(new BundleIngredient(resolved, idToken, 0, stack, quality));
+            }
         }
+        return list;
     }
 
     static Catalog catalog() {
@@ -214,14 +197,14 @@ public final class BundleDataManager {
         return next;
     }
 
-    record Catalog(
+    public record Catalog(
             long revision,
             Map<Integer, BundleDefinition> bundlesById,
             Map<Integer, List<BundleDefinition>> bundlesByArea,
             Map<Integer, String> areaNames,
             Map<Integer, String> areaDisplayNameKeys
     ) {
-        Catalog {
+        public Catalog {
             if (revision < 0) {
                 throw new IllegalArgumentException(
                         "revision must be non-negative");
@@ -246,7 +229,22 @@ public final class BundleDataManager {
                             "areaDisplayNameKeys")));
         }
 
-        private static Catalog empty() {
+        public static Catalog fromSync(Collection<BundleDefinition> definitions,
+                                       Map<Integer, String> names, Map<Integer, String> displayKeys) {
+            Map<Integer, BundleDefinition> byId = new LinkedHashMap<>();
+            Map<Integer, List<BundleDefinition>> byArea = new HashMap<>();
+            for (BundleDefinition definition : definitions) {
+                byId.put(definition.bundleId(), definition);
+                byArea.computeIfAbsent(definition.areaId(), ignored -> new ArrayList<>()).add(definition);
+            }
+            return new Catalog(0, byId, byArea, names, displayKeys);
+        }
+
+        public List<BundleDefinition> area(int areaId) {
+            return bundlesByArea.getOrDefault(areaId, List.of());
+        }
+
+        public static Catalog empty() {
             return new Catalog(
                     0,
                     Map.of(),

@@ -206,7 +206,7 @@ final class TownDoorRenderer implements AutoCloseable {
                 var link = state.connection();
                 for (int side = 0; side < 2; side++) {
                     boolean entering = side == 0;
-                    if (com.stardew.craft.interior.door.TownDoorDefinitions.isCabin(state.id())) {
+                    if (com.stardew.craft.interior.door.TownDoorDefinitions.usesRemoteView(state.id())) {
                         var destination = new net.minecraft.world.level.ChunkPos(BlockPos.containing(link.destination(entering)));
                         var chunks = Minecraft.getInstance().level.getChunkSource();
                         if (!(entering ? state.enter() : state.exit()) || chunks.getChunk(destination.x,destination.z,false)==null) continue;
@@ -744,25 +744,37 @@ final class TownDoorRenderer implements AutoCloseable {
 
         private void initialize(net.minecraft.client.renderer.LevelRenderer renderer) throws Exception {
             if (initialized) return;
-            initialized = true;
-            if (!StardewCraftMixinPlugin.hasAuditedTownDoorRenderer("embeddium")) return;
+            ClassLoader loader = renderer.getClass().getClassLoader();
+            String prefix;
+            Class<?> extension;
             try {
-                ClassLoader loader = renderer.getClass().getClassLoader();
-                Class<?> extension = Class.forName("me.jellysquid.mods.sodium.client.world.WorldRendererExtended", false, loader);
-                Class<?> sodiumRenderer = Class.forName("me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer", false, loader);
-                Class<?> manager = Class.forName("me.jellysquid.mods.sodium.client.render.chunk.RenderSectionManager", false, loader);
-                Class<?> lists = Class.forName("me.jellysquid.mods.sodium.client.render.chunk.lists.SortedRenderLists", false, loader);
-                getWorldRenderer = extension.getMethod("sodium$getWorldRenderer");
-                scheduleUpdate = sodiumRenderer.getMethod("scheduleTerrainUpdate");
-                emptyLists = lists.getMethod("empty");
-                sectionManager = sodiumRenderer.getDeclaredField("renderSectionManager");
-                renderLists = manager.getDeclaredField("renderLists");
-                sectionManager.setAccessible(true);
-                renderLists.setAccessible(true);
-                present = true;
-            } catch (ClassNotFoundException ignored) {
-                present = false;
+                prefix = "net.caffeinemc.mods.sodium.client.";
+                extension = Class.forName(prefix + "world.LevelRendererExtension", false, loader);
+            } catch (ClassNotFoundException modernAbsent) {
+                prefix = "me.jellysquid.mods.sodium.client.";
+                try {
+                    extension = Class.forName(prefix + "world.WorldRendererExtended", false, loader);
+                } catch (ClassNotFoundException absent) {
+                    initialized = true;
+                    return;
+                }
             }
+            Class<?> viewport = Class.forName(prefix + "render.viewport.Viewport", false, loader);
+            if (!com.stardew.craft.compat.render.TownDoorRendererCompatibility.TerrainViewport.class.isAssignableFrom(viewport)) {
+                throw new IllegalStateException("Sodium doorway visibility hooks unavailable for " + viewport.getName());
+            }
+            Class<?> sodiumRenderer = Class.forName(prefix + "render.SodiumWorldRenderer", false, loader);
+            Class<?> manager = Class.forName(prefix + "render.chunk.RenderSectionManager", false, loader);
+            Class<?> lists = Class.forName(prefix + "render.chunk.lists.SortedRenderLists", false, loader);
+            getWorldRenderer = extension.getMethod("sodium$getWorldRenderer");
+            scheduleUpdate = sodiumRenderer.getMethod("scheduleTerrainUpdate");
+            emptyLists = lists.getMethod("empty");
+            sectionManager = sodiumRenderer.getDeclaredField("renderSectionManager");
+            renderLists = manager.getDeclaredField("renderLists");
+            sectionManager.setAccessible(true);
+            renderLists.setAccessible(true);
+            present = true;
+            initialized = true;
         }
 
         private record Token(int doorId, Object renderer, Object manager, Object outerLists) {
@@ -839,15 +851,12 @@ final class TownDoorRenderer implements AutoCloseable {
                     "fogColor", "fogDensity", "darknessLightFactor", "tickDelta", "realTickDelta",
                     "currentRenderedBlockEntity", "currentRenderedEntity", "currentRenderedItem",
                     "currentAlphaTest", "cloudTime");
-            // Oculus delegates culling to RenderSystem; it has no Iris culling-state cache.
-            systemFields = new Field[0];
-            // Oculus 1.8 has no per-renderer overrideFrustum field.
-            rendererFields = new Field[0];
+            systemFields = TownDoorRenderSnapshot.withOptional(new Field[0], Class.forName("net.irisshaders.iris.gl.IrisRenderSystem", false, loader),
+                    "cullingState");
+            rendererFields = TownDoorRenderSnapshot.withOptional(new Field[0], renderer.getClass(), "overrideFrustum");
             getPipelineManager = Class.forName("net.irisshaders.iris.Iris", false, loader).getMethod("getPipelineManager");
             managerPipeline = Class.forName("net.irisshaders.iris.pipeline.PipelineManager", false, loader).getDeclaredField("pipeline");
             managerPipeline.setAccessible(true);
-            immediateFields = TownDoorRenderSnapshot.fields(Class.forName("net.irisshaders.iris.vertices.ImmediateState", false, loader),
-                    "isRenderingLevel", "usingTessellation", "renderWithExtendedVertexFormat");
             immediateFields = TownDoorRenderSnapshot.irisImmediateFields(
                     Class.forName("net.irisshaders.iris.vertices.ImmediateState", false, loader));
             pipeline = nextPipeline;

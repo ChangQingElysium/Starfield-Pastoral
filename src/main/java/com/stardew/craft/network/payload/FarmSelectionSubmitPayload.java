@@ -36,7 +36,8 @@ public record FarmSelectionSubmitPayload(
         String petName,
         String shirtId,
         String pantsId,
-        int skinTone
+        int skinTone,
+        boolean remixedBundles
 ) implements CustomPacketPayload {
     private static final int MAX_CONFIGURATION_FIELDS = 64;
 
@@ -77,6 +78,14 @@ public record FarmSelectionSubmitPayload(
                 petVariant, petName, shirtId, pantsId, 0);
     }
 
+    public FarmSelectionSubmitPayload(String farmTypeId, String farmName, boolean forceCancelPending,
+                                      String preferredName, String favoriteThing, boolean male,
+                                      Map<ResourceLocation, String> layoutConfiguration, String petVariant, String petName,
+                                      String shirtId, String pantsId, int skinTone) {
+        this(farmTypeId, farmName, forceCancelPending, preferredName, favoriteThing, male, layoutConfiguration,
+                petVariant, petName, shirtId, pantsId, skinTone, false);
+    }
+
     /** Source-compatible constructor for clients without typed layout options. */
     public FarmSelectionSubmitPayload(
             String farmTypeId,
@@ -110,6 +119,7 @@ public record FarmSelectionSubmitPayload(
         buffer.writeUtf(payload.shirtId(), 64);
         buffer.writeUtf(payload.pantsId(), 64);
         buffer.writeVarInt(payload.skinTone());
+        buffer.writeBoolean(payload.remixedBundles());
     }
 
     private static FarmSelectionSubmitPayload decode(
@@ -143,7 +153,8 @@ public record FarmSelectionSubmitPayload(
         String pants = hasClothing ? buffer.readUtf(64) : StartingClothing.DEFAULT_PANTS;
         return new FarmSelectionSubmitPayload(
                 farmTypeId, farmName, forceCancelPending,
-                preferredName, favoriteThing, male, configuration, petVariant, petName, shirt, pants, buffer.isReadable() ? buffer.readVarInt() : 0);
+                preferredName, favoriteThing, male, configuration, petVariant, petName, shirt, pants,
+                buffer.isReadable() ? buffer.readVarInt() : 0, buffer.isReadable() && buffer.readBoolean());
     }
 
     @Override
@@ -247,7 +258,7 @@ public record FarmSelectionSubmitPayload(
                         preferredName,
                         name,
                         layout.id(),
-                        requestedConfiguration);
+                        requestedConfiguration, payload.remixedBundles());
             } catch (IllegalArgumentException invalidConfiguration) {
                 StardewCraft.LOGGER.warn(
                         "[FARM_SELECT] {} sent invalid configuration for {}: {}",
@@ -262,6 +273,11 @@ public record FarmSelectionSubmitPayload(
             }
 
             if (farm != null) {
+                if (payload.remixedBundles() && farm.remixedBundles().isEmpty()) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "gui.stardewcraft.farm_setup.bundles.kept"));
+                }
+                com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
                 StartingClothing.equipOnce(playerData, payload.shirtId(), payload.pantsId());
                 com.stardew.craft.player.CosmeticAppearanceSync.broadcast(player, playerData);
                 com.stardew.craft.pet.PetService.selectInitial(player, farm, payload.petVariant(), payload.petName());

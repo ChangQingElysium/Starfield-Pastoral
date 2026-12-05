@@ -47,6 +47,64 @@ public final class JojaMembershipGameTests {
     private static final String PREFIX = "stardewcraft.npc.morris.";
 
     @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void tourAndDoorStayWithFarmAfterTransfer(GameTestHelper helper) {
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        try (var host = new Reader(helper, 0, false); var successor = new Reader(helper, 0, false);
+             var other = new Reader(helper, 0, false)) {
+            var first = host.player.getUUID();
+            var next = successor.player.getUUID();
+            var foreign = other.player.getUUID();
+            farms.createFarm(first, "Host", "Tour", com.stardew.craft.farm.FarmType.STANDARD);
+            farms.createFarm(foreign, "Other", "Elsewhere", com.stardew.craft.farm.FarmType.STANDARD);
+            var owner = first;
+            try {
+                com.stardew.craft.cutscene.server.EventSeenData.get(helper.getLevel()).markSeen(first, "611439");
+                helper.assertTrue(farms.transferFarm(first, next, "Successor"), "Could not transfer farm");
+                owner = next;
+                helper.assertTrue(CCStoryFlags.farmHasFlag(next, CCStoryFlags.CC_DOOR_UNLOCKED), "Transferred door locked");
+                successor.openInvitation();
+                helper.assertTrue(successor.dialogue().translateKey().endsWith("_membership"), "New owner lost the tour");
+                farms.removeMember(next, first);
+                helper.assertTrue(farms.addMember(foreign, first), "Could not change farm");
+                helper.assertTrue(!CCStoryFlags.farmHasFlag(foreign, CCStoryFlags.CC_DOOR_UNLOCKED), "Visitor unlocked another farm");
+                helper.assertTrue(!com.stardew.craft.communitycenter.state.FarmTownHistory.toured(first), "Personal event leaked to new town");
+            } finally {
+                farms.deleteFarm(owner);
+                farms.deleteFarm(foreign);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void membershipRequiresTourAndCurrentOwner(GameTestHelper helper) {
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        var seen = com.stardew.craft.cutscene.server.EventSeenData.get(helper.getLevel());
+        try (var owner = new Reader(helper, 20000); var mate = new Reader(helper, 20000, false)) {
+            var id = mate.player.getUUID();
+            mate.openInvitation();
+            helper.assertTrue(List.of(PREFIX + "first_greeting", PREFIX + "weekend_greeting").contains(mate.dialogue().translateKey()),
+                    "Before the tour Morris should only greet the farmer");
+            seen.markSeen(id, "611439");
+            mate.interact();
+            mate.answer(MorrisService.NODE_JOIN_YES);
+            farms.createFarm(owner.player.getUUID(), "Host", "Membership", com.stardew.craft.farm.FarmType.STANDARD);
+            try {
+                helper.assertTrue(farms.addMember(owner.player.getUUID(), id), "Could not join farm");
+                int balance = mate.money();
+                mate.answer(MorrisService.NODE_SIGNUP_YES);
+                helper.assertTrue(mate.money() == balance && !CCStoryFlags.farmHasOrWillHave(mate.player, CCStoryFlags.JOJA_MEMBER),
+                        "Stale confirmation enrolled the new farm");
+                mate.interact();
+                helper.assertTrue(mate.dialogue().translateKey().endsWith("second_player"), "Farmhand received an offer");
+            } finally {
+                farms.deleteFarm(owner.player.getUUID());
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
     public static void confirmationSurvivesThenMembershipOpensDevelopmentForm(GameTestHelper helper) {
         try (var reader = new Reader(helper, 20000)) {
             reader.interact();
@@ -121,6 +179,34 @@ public final class JojaMembershipGameTests {
             reader.answer(MorrisService.NODE_SIGNUP_YES);
             helper.assertTrue(reader.money() == 0 && reader.data().hasMailFlagForTomorrow(CCStoryFlags.JOJA_MEMBER),
                     "Retry with exactly 5000g failed");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void membershipAfterFiveDonationsStillInvitesCrew(GameTestHelper helper) {
+        try (var buyer = new Reader(helper, 5000); var mate = new Reader(helper, 0)) {
+            var farms = com.stardew.craft.farm.FarmInstanceRegistry.get();
+            UUID owner = buyer.player.getUUID();
+            farms.createFarm(owner, "Buyer", "Donations", com.stardew.craft.farm.FarmType.STANDARD);
+            try {
+                helper.assertTrue(farms.addMember(owner, mate.player.getUUID()), "Missing farmhand");
+                SharedMoneyService.setMoney(buyer.player, 5000);
+                for (int i = 0; i < 5; i++)
+                    CCStoryFlags.addFarmFlag(buyer.player, CCStoryFlags.jojaButtonToCcFlag(i));
+                buyer.openInvitation();
+                buyer.answer(MorrisService.NODE_JOIN_YES);
+                buyer.answer(MorrisService.NODE_SIGNUP_YES);
+                helper.assertTrue(buyer.money() == 0, "Did not sign up");
+                int today = StardewTimeManager.get().getAbsoluteDay();
+                String letter = com.stardew.craft.gingerisland.WillyInvitation.LETTER;
+                com.stardew.craft.gingerisland.WillyInvitation.deliverIfDue(mate.player, today);
+                helper.assertTrue(!mate.data().getMailbox().contains(letter), "Invitation arrived before membership");
+                com.stardew.craft.gingerisland.WillyInvitation.deliverIfDue(mate.player, today + 1);
+                helper.assertTrue(mate.data().getMailbox().contains(letter), "No invitation without a final Joja purchase");
+            } finally {
+                farms.deleteFarm(owner);
+            }
         }
         helper.succeed();
     }
@@ -215,7 +301,7 @@ public final class JojaMembershipGameTests {
             for (String language : List.of("de_de", "en_us", "es_es", "fr_fr", "hu_hu", "it_it",
                     "ja_jp", "ko_kr", "pt_br", "ru_ru", "tr_tr", "zh_cn")) {
                 var translations = translations(language);
-                for (String page : List.of("first_membership", "weekend_membership", "signup_confirm", "cd_form_offer", "theater_offer")) {
+                for (String page : List.of("first_membership", "weekend_membership", "signup_confirm", "cd_form_offer", "cd_form_offer_female", "theater_offer")) {
                     String key = PREFIX + page;
                     var choices = NpcQuestionAuthority.parse(translations.get(key).getAsString());
                     helper.assertTrue(choices.size() == 2, language + " / " + page + " must contain Yes/No");
@@ -288,6 +374,10 @@ public final class JojaMembershipGameTests {
         final List<CustomPacketPayload> packets = new ArrayList<>();
 
         Reader(GameTestHelper helper, int money) {
+            this(helper, money, true);
+        }
+
+        Reader(GameTestHelper helper, int money, boolean toured) {
             var level = helper.getLevel();
             player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "JojaReader"));
             player.connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND), player) {
@@ -296,6 +386,7 @@ public final class JojaMembershipGameTests {
                 }
             };
             SharedMoneyService.setMoney(player, money);
+            if (toured) com.stardew.craft.cutscene.server.EventSeenData.get(level).markSeen(player.getUUID(), "lewis_cc_tour");
             morris = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), level);
             morris.setNpcId("morris");
             morris.setNoAi(true);
@@ -330,6 +421,7 @@ public final class JojaMembershipGameTests {
             }
         }
         @Override public void close() {
+            com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel()).clearSeen(player.getUUID());
             NpcInteractionService.onPlayerLogout(player);
             JojaCDService.handleClose(player, false);
             PlayerDataManager.get().removePlayerData(player.getUUID());

@@ -736,7 +736,7 @@
       "variant": 2,
       "canChooseAtStart": true,
       "price": 40000,
-      "modelSha256": "5bdb90d2f55868c8af6636c10cf9d16f7439524ff9ed219f4916794e13a730dc",
+      "modelSha256": "56b874c21032901c1b273a3b78c7f1c5a583386e43203e086d3fa6c2a73e7efd",
       "textureSha256": "3d41b7c87d392ee0c472059cbe962158a3ed1cce73029785d79d027b93ee77e3",
       "clips": {
         "idle": {
@@ -1066,7 +1066,7 @@
       "variant": 0,
       "canChooseAtStart": false,
       "price": 60000,
-      "modelSha256": "7021ce384d2290971adab13dc87cd004a54fb5b50acbc8fa6415df13b9d81291",
+      "modelSha256": "20939fdbca09a34aa08b4a11b0eff61afe184b95e7ba63aa433cc8a62507c351",
       "textureSha256": "42388bd502044f7e1b66bc6f4507dad28b9b5e1069a799dfc9d8b9e59f1594d4",
       "clips": {
         "idle": {
@@ -1124,7 +1124,7 @@
       "variant": 1,
       "canChooseAtStart": false,
       "price": 500000,
-      "modelSha256": "1ce27fe1679b1042caf5612d9a9718a606882829637ff0b88ed3adbff225e9cf",
+      "modelSha256": "60825b196453f99818d44d499ded44c81b1b31e85f8c8415c9f4b964140c7474",
       "textureSha256": "c5f89ba8a349f90a717415c727ae834171e737d16b7f35ecf0187ce26f86bc20",
       "clips": {
         "idle": {

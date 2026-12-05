@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/wizard_stone_flooring_particle"
+  },
+  "elements": []
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/sleeping_junimo/13",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/sleeping_junimo/13"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/sleeping_junimo_13"
+      }
+    }
+  }
+}

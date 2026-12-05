@@ -127,7 +127,7 @@ public final class SleepInteractionHandler {
         }
 
         int currentMinute = StardewTimeManager.get().getCurrentTime();
-        BlockPos sleepAnchor = resolveSleepAnchor(player.level(), event.getPos(), state);
+        BlockPos sleepAnchor = resolveSleepAnchor(player.level(), event.getPos(), state, event.getHitVec());
         if (state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock bed
                 && !player.isSleeping() && bed.pillowInUse(player.level(), sleepAnchor)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("block.minecraft.bed.occupied"), true);
@@ -166,7 +166,8 @@ public final class SleepInteractionHandler {
         return com.stardew.craft.block.decor.BedDecorBlock.isPlayerBed(state);
     }
 
-    private static BlockPos resolveSleepAnchor(Level level, BlockPos pos, BlockState state) {
+    private static BlockPos resolveSleepAnchor(Level level, BlockPos pos, BlockState state,
+                                               net.minecraft.world.phys.BlockHitResult hit) {
         if (state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT) {
             BlockPos headPos = pos.relative(state.getValue(BedBlock.FACING));
             if (level.getBlockState(headPos).is(state.getBlock())) {
@@ -174,7 +175,7 @@ public final class SleepInteractionHandler {
             }
         }
         if (state.getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock bed) {
-            return bed.sleepAnchor(level, pos, state);
+            return bed.sleepAnchor(level, pos, state, hit.getLocation());
         }
         return pos;
     }

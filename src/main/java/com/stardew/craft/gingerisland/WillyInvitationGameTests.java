@@ -109,9 +109,18 @@ public final class WillyInvitationGameTests {
         var online = (List<ServerPlayer>)players.get(server.getPlayerList());
         Map<BlockPos,BlockState> replaced = new LinkedHashMap<>();
         try {
-            for (BlockPos pos : List.of(WillyDockRooms.DOOR, WillyDockRooms.DOOR.above(), WillyDockService.MACHINE, WillyDockService.ANCHOR, WillyDockService.HULL, new BlockPos(64,27,134)))
+            for (BlockPos pos : List.of(WillyDockRooms.INSIDE.below(), WillyDockRooms.INSIDE, WillyDockRooms.INSIDE.above(),
+                    WillyDockRooms.DOOR, WillyDockRooms.DOOR.above(), WillyDockService.MACHINE, WillyDockService.ANCHOR, WillyDockService.HULL, new BlockPos(64,27,134),
+                    new BlockPos(64,28,134), new BlockPos(64,29,134)))
                 replaced.put(pos, level.getBlockState(pos));
             int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+            // The overworld test fixture can contain terrain at the authored dock landing.
+            level.setBlock(WillyDockRooms.INSIDE.below(), Blocks.SPRUCE_PLANKS.defaultBlockState(), flags);
+            level.setBlock(WillyDockRooms.INSIDE, Blocks.AIR.defaultBlockState(), flags);
+            level.setBlock(WillyDockRooms.INSIDE.above(), Blocks.AIR.defaultBlockState(), flags);
+            level.setBlock(WillyDockService.HULL, Blocks.AIR.defaultBlockState(), flags);
+            level.setBlock(new BlockPos(64,28,134), Blocks.AIR.defaultBlockState(), flags);
+            level.setBlock(new BlockPos(64,29,134), Blocks.AIR.defaultBlockState(), flags);
             level.setBlock(new BlockPos(64,27,134), Blocks.SPRUCE_PLANKS.defaultBlockState(), flags);
             level.setBlock(WillyDockRooms.DOOR, Blocks.IRON_DOOR.defaultBlockState(), flags);
             level.setBlock(WillyDockRooms.DOOR.above(), Blocks.IRON_DOOR.defaultBlockState().setValue(
@@ -135,6 +144,7 @@ public final class WillyInvitationGameTests {
             h.assertTrue(owner.letters() == 0 && !WillyInvitation.canEnter(owner), "Incomplete route sent an invitation");
             if (joja) {
                 PlayerStardewDataAPI.setMoney(owner, JojaConstants.priceForButton(4));
+                JojaCDService.openMenu(owner);
                 JojaCDService.handlePurchase(owner, 4);
                 h.assertTrue(PlayerStardewDataAPI.getMoney(owner) == 0, "Last Joja project was not purchased");
             } else {

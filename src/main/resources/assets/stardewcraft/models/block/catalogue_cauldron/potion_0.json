@@ -1,0 +1,34 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "brew": "stardewcraft:block/catalogue_cauldron/potion",
+    "particle": "stardewcraft:block/catalogue_cauldron/original_metal"
+  },
+  "elements": [
+    {
+      "name": "potion",
+      "from": [
+        6,
+        15,
+        6
+      ],
+      "to": [
+        16,
+        15,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#brew",
+          "uv": [
+            0.0,
+            0.0,
+            8.0,
+            8.0
+          ]
+        }
+      }
+    }
+  ]
+}

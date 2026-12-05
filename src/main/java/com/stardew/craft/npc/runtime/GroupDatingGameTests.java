@@ -22,7 +22,7 @@ public final class GroupDatingGameTests {
     private static final List<String> WOMEN = List.of("abigail", "emily", "haley", "leah", "maru", "penny");
     private static final List<String> MEN = List.of("alex", "elliott", "harvey", "sam", "sebastian", "shane");
 
-    @GameTest(templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "group_dating_reconciles_both_households", templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void groupDatingReconcilesBothHouseholds(GameTestHelper helper) {
         var level = helper.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var packets = new ArrayList<CustomPacketPayload>();
@@ -48,7 +48,7 @@ public final class GroupDatingGameTests {
         helper.succeed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch = "confrontation_actors_hop_in_place", templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void confrontationActorsHopInPlace(GameTestHelper h) {
         var level = h.getLevel();
         var farmer = com.stardew.craft.entity.ModEntities.EVENT_PLAYER_ACTOR.get().create(level);

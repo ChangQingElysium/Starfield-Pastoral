@@ -190,10 +190,8 @@ public record BundleSyncPayload(
      */
     public static void handle(BundleSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            // 先填充 BundleDataManager（专用服务器客户端需要这步）
-            if (!payload.definitions.isEmpty()) {
-                BundleDataManager.applyFromNetwork(payload.definitions, payload.areaNames, payload.areaDisplayKeys);
-            }
+            BundleClientData.INSTANCE.setCatalog(BundleDataManager.Catalog.fromSync(
+                    payload.definitions, payload.areaNames, payload.areaDisplayKeys));
             BundleClientData.INSTANCE.update(payload.bundleSlots, payload.areasComplete, payload.bundleRewards, payload.canReadJunimoText);
         });
     }

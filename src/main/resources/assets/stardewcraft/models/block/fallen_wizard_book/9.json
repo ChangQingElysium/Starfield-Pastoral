@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/fallen_wizard_book/shape",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/fallen_wizard_book/9",
+    "particle": "stardewcraft:block/fallen_wizard_book/pages"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "cinema_build_junimo",
+  "trigger": {
+    "type": "manual"
+  },
+  "skippable": false,
+  "preconditions": [],
+  "commands": [
+    {
+      "cmd": "music",
+      "track": "MUSIC_NIGHT_TIME"
+    },
+    {
+      "cmd": "lock_player"
+    },
+    {
+      "cmd": "camera",
+      "x": 112.4,
+      "y": 69,
+      "z": -4.4,
+      "yaw": 162,
+      "pitch": 10,
+      "relative": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "in",
+      "ticks": 12
+    },
+    {
+      "cmd": "pause",
+      "ticks": 148
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 12
+    },
+    {
+      "cmd": "stop_music"
+    },
+    {
+      "cmd": "end"
+    }
+  ]
+}

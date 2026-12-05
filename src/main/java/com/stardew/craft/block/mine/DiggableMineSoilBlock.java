@@ -2,6 +2,7 @@ package com.stardew.craft.block.mine;
 
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.mining.MineFloorDataManager;
+import com.stardew.craft.mining.QuarryMineGround;
 import com.stardew.craft.mining.OrdinaryMineLayout;
 import com.stardew.craft.mining.OrdinaryMineRuntime;
 import com.stardew.craft.core.ModMiningDimensions;
@@ -40,11 +41,13 @@ public final class DiggableMineSoilBlock extends Block {
     }
 
     public static boolean inMine(Level level, BlockPos pos) {
-        if (level.dimension() != ModMiningDimensions.STARDEW_MINING) return false;
+        if (level.dimension() != ModMiningDimensions.STARDEW_MINING) return QuarryMineGround.contains(level, pos);
         return OrdinaryMineRuntime.floorAt(pos) > 0;
     }
 
     public static boolean canSwing(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
+        if (level.dimension() != ModMiningDimensions.STARDEW_MINING)
+            return QuarryMineGround.canSwing(level, pos, state, player);
         return inMine(level, pos)
                 && (state.getBlock() instanceof DiggableMineSoilBlock || state.getBlock() instanceof MineSoilBlock)
                 && level.isEmptyBlock(pos.above())
@@ -54,7 +57,7 @@ public final class DiggableMineSoilBlock extends Block {
     public static boolean canDig(Level level, BlockPos pos, BlockState state, @Nullable Player player) {
         if (!(state.getBlock() instanceof DiggableMineSoilBlock) || state.getValue(DUG)
                 || !canSwing(level, pos, state, player)) return false;
-        if (!(level instanceof ServerLevel server)) return true;
+        if (!(level instanceof ServerLevel server) || QuarryMineGround.contains(level, pos)) return true;
         var room = MineFloorAddress.at(pos);
         if (MineFloorDataManager.get(server).getFloorData(room) == null) return false;
         var layout = OrdinaryMineLayout.load(server, room);
@@ -65,6 +68,8 @@ public final class DiggableMineSoilBlock extends Block {
 
     /** Called after canDig has verified the room and source tile. Both tools store the same appearance. */
     public static BlockState dugState(ServerLevel level, BlockPos pos, BlockState state) {
+        if (QuarryMineGround.contains(level, pos))
+            return state.setValue(DUG, true).setValue(COLD, false).setValue(LIGHT, false);
         var room = MineFloorAddress.at(pos);
         var data = MineFloorDataManager.get(level).getFloorData(room);
         return state.setValue(DUG, true).setValue(COLD, data.usesColdHoeDirt(room.number()))

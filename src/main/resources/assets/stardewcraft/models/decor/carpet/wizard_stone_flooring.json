@@ -1,0 +1,310 @@
+{
+  "ambientocclusion": false,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        0.5,
+        0,
+        0
+      ],
+      "scale": [
+        0.2,
+        0.2,
+        0.2
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "field",
+      "from": [
+        -15.96,
+        0,
+        -15
+      ],
+      "to": [
+        31.96,
+        0.75,
+        31
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            0.25,
+            6.0,
+            11.75
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            0.25,
+            12.0,
+            11.75
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            12.0,
+            6.0,
+            12.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            12.25,
+            6.0,
+            12.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            12.5,
+            5.875,
+            12.75
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            12.75,
+            5.875,
+            13.0
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        -15,
+        0,
+        -15.96
+      ],
+      "to": [
+        31,
+        0.75,
+        -15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            0.0,
+            5.875,
+            0.25
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            6.125,
+            11.75,
+            11.875,
+            12.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            12.0,
+            5.875,
+            12.25
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            12.5,
+            0.125,
+            12.75
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            5.875,
+            12.75,
+            6.0,
+            13.0
+          ],
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "foot",
+      "from": [
+        -15,
+        0,
+        31
+      ],
+      "to": [
+        31,
+        0.75,
+        31.96
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            11.75,
+            5.875,
+            12.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            6.125,
+            0.0,
+            11.875,
+            0.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.125,
+            12.25,
+            5.875,
+            12.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            5.875,
+            12.5,
+            6.0,
+            12.75
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            12.75,
+            0.125,
+            13.0
+          ],
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "textures": {
+    "cloth": "stardewcraft:block/decor/carpet/wizard_stone_flooring",
+    "particle": "stardewcraft:block/decor/carpet/wizard_stone_flooring_particle"
+  }
+}

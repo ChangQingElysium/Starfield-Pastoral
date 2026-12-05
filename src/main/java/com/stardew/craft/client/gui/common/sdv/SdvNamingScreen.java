@@ -46,6 +46,14 @@ public abstract class SdvNamingScreen extends Screen implements com.stardew.craf
 
     protected boolean accepts(String text) { return !text.isBlank(); }
 
+    protected Component hint() { return hint; }
+    protected void draftChanged() {}
+    protected final void editing(boolean enabled) {
+        textBox.setEditable(enabled);
+        if (enabled) setFocused(textBox);
+    }
+    protected boolean submitting() { return false; }
+
     protected final Screen parent() { return parent; }
 
     public final String draft() { return draft; }
@@ -61,7 +69,11 @@ public abstract class SdvNamingScreen extends Screen implements com.stardew.craf
         textBox.setValue(draft);
         textBox.setCursorPosition(cursor < 0 ? draft.length() : Math.min(cursor, draft.length()));
         textBox.setHighlightPos(textBox.getCursorPosition());
-        textBox.setResponder(value -> draft = value);
+        textBox.setEditable(!submitting());
+        textBox.setResponder(value -> {
+            draft = value;
+            draftChanged();
+        });
         addRenderableWidget(textBox);
         setInitialFocus(textBox);
         // doneNamingButton: (textBox.X + Width + 36, H/2 - 8); TitleTextInputMenu shifts it 128 px right.
@@ -96,9 +108,10 @@ public abstract class SdvNamingScreen extends Screen implements com.stardew.craf
         int cx = width / 2, cy = height / 2;
         SdvUi.scrollTitle(g, getTitle(), cx, cy - 32, width - 32);
         super.render(g, mouseX, mouseY, partialTick);
-        SdvUi.tile(g, okX, okY, SdvUi.TILE_OK, acceptable() ? 1.0F : 0.5F);
+        SdvUi.tile(g, okX, okY, SdvUi.TILE_OK, !submitting() && acceptable() ? 1.0F : 0.5F);
         if (random != null) SdvUi.cursors(g, randomX, randomY, 381, 361, 10, 10);
         if (titleInput) SdvUi.cursors(g, pasteX, pasteY, 274, 284, 16, 16);
+        Component hint = hint();
         if (hint != null && !hint.getString().isBlank()) {
             var font = SdvUi.small();
             List<FormattedCharSequence> lines = font.split(hint, Math.min(width - 32, 200));
@@ -115,6 +128,7 @@ public abstract class SdvNamingScreen extends Screen implements com.stardew.craf
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (submitting()) return true;
         if (button == 0) {
             if (SdvUi.inside(mouseX, mouseY, okX, okY, 16, 16)) {
                 submit();
@@ -151,6 +165,7 @@ public abstract class SdvNamingScreen extends Screen implements com.stardew.craf
     }
 
     private void submit() {
+        if (submitting()) return;
         if (!acceptable()) {
             SdvUi.play(ModSounds.CANCEL.get());
             return;

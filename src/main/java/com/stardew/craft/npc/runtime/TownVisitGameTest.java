@@ -1,9 +1,12 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.farm.FarmhouseRenovation;
+import com.stardew.craft.festival.FestivalMapOverlayPhase;
+import com.stardew.craft.festival.FestivalWorldData;
 import com.stardew.craft.interior.door.TownDoorDefinitions;
 import com.stardew.craft.interior.door.TownDoorNetwork;
 import com.stardew.craft.interior.door.TownDoorRuntime;
@@ -27,7 +30,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class TownVisitGameTest {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1200)
+    @GameTest(batch="maru_town_visit",templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1200)
     public static void townVisitThroughPublicDoors(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var rooms = TownDoorDefinitions.ALL.stream().filter(d -> List.of("clinic", "leah_cottage", "elliott_cabin").contains(d.name())).toList();
@@ -36,7 +39,7 @@ public final class TownVisitGameTest {
             for (var pos : List.of(com.stardew.craft.port.PortJava.getFirst(room.insideDoors()), com.stardew.craft.port.PortJava.getFirst(room.outsideDoors())))
                 ChunkPos.rangeClosed(new ChunkPos(pos), 1).forEach(chunks::add);
         }
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks), "Load the town"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks), "Load the town"))
                 .thenExecute(() -> {
             var clock = StardewTimeManager.get();
             int day = clock.getCurrentDay(), time = clock.getCurrentTime(), season = clock.getCurrentSeason();
@@ -161,16 +164,21 @@ public final class TownVisitGameTest {
                 clock.setCurrentDay(15);
                 clock.setCurrentTime(1140);
                 var nightMarket = com.stardew.craft.festival.FestivalService.getPassiveFestivalToday("NightMarket").orElseThrow();
-                var overlay = com.stardew.craft.festival.FestivalWorldData.get(level).getOrCreateOverlayState(nightMarket.mapOverlayId());
-                h.assertTrue(overlay.phase()==com.stardew.craft.festival.FestivalMapOverlayPhase.NONE, "Isolated town before market");
-                overlay.begin(nightMarket.id(),clock.getCurrentYear(),3,15,com.stardew.craft.festival.FestivalMapOverlayPhase.APPLIED);
+                var storage = level.getServer().overworld().getDataStorage();
+                var previous = FestivalWorldData.get(level);
+                var marketVisit = new FestivalWorldData();
+                storage.set("stardew_festival_world", marketVisit);
                 try {
                     com.stardew.craft.player.PlayerDataManager.getPlayerData(visitor).addMailFlag("HasTownKey");
+                    h.assertTrue(ShopHoursService.closedPortalReason(visitor,"elliott_cabin_enter") == null,
+                            "The town key opens the beach cabin before the night market");
+                    marketVisit.getOrCreateOverlayState(nightMarket.mapOverlayId()).begin(
+                            nightMarket.id(),clock.getCurrentYear(),3,15,FestivalMapOverlayPhase.APPLIED);
                     h.assertTrue(ShopHoursService.closedPortalReason(visitor,"elliott_cabin_enter") != null
                             && ShopHoursService.closedPortalReason(visitor,"leah_cottage_enter") == null,
                             "Night market disables the town key on the beach only");
                 } finally {
-                    overlay.begin("",0,0,0,com.stardew.craft.festival.FestivalMapOverlayPhase.NONE);
+                    storage.set("stardew_festival_world", previous);
                 }
                 StardewCraft.LOGGER.info("[TOWN-VISIT] All three doorways, red engagement and marriage text, winter and night market key passed");
             } finally {

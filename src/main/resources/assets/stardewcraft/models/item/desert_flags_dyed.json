@@ -1,0 +1,24 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/desert_flags/held",
+    "textures": {
+      "cloth": "stardewcraft:block/decor/desert_flags_paint",
+      "cord": "stardewcraft:block/festival/desert_flags",
+      "particle": "stardewcraft:block/festival/desert_flags_particle"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/festival/desert_flags_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/desert_flags_cord",
+        "layer1": "stardewcraft:item/furniture/desert_flags_cloth"
+      }
+    }
+  }
+}

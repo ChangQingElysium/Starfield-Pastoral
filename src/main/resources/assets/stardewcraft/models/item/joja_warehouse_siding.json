@@ -1,0 +1,18 @@
+{
+  "parent": "stardewcraft:block/joja_warehouse_siding",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/joja_warehouse_siding"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/joja_warehouse_siding"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/building/joja_warehouse_siding_north"
+  }
+}

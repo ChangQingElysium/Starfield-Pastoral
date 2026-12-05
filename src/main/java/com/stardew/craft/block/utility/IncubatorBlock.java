@@ -195,6 +195,7 @@ public class IncubatorBlock extends Block implements EntityBlock, PortBlockInter
         if (state.getValue(PART) == Part.EXTENSION) {
             BlockPos mainPos = getMainPos(pos, state);
             BlockState mainState = level.getBlockState(mainPos);
+            if (!mainState.is(this) || mainState.getValue(PART) != Part.MAIN) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             return useItemOn(stack, mainState, level, mainPos, player, hand, hit);
         }
 
@@ -226,6 +227,7 @@ public class IncubatorBlock extends Block implements EntityBlock, PortBlockInter
         if (state.getValue(PART) == Part.EXTENSION) {
             BlockPos mainPos = getMainPos(pos, state);
             BlockState mainState = level.getBlockState(mainPos);
+            if (!mainState.is(this) || mainState.getValue(PART) != Part.MAIN) return InteractionResult.PASS;
             return useWithoutItem(mainState, level, mainPos, player, hit);
         }
 
@@ -249,7 +251,8 @@ public class IncubatorBlock extends Block implements EntityBlock, PortBlockInter
     @SuppressWarnings("null")
     @Override
     public void onRemove(@SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") BlockState newState, boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
+        // The transfer journal owns both cells and their contents, in either removal order.
+        if (!state.is(newState.getBlock()) && !com.stardew.craft.building.runtime.BuildingProtection.transferring()) {
             if (!isMoving && state.getValue(PART) == Part.MAIN) {
                 UtilityDropHelper.dropAutomationContents(level, pos);
             }
@@ -277,7 +280,9 @@ public class IncubatorBlock extends Block implements EntityBlock, PortBlockInter
     public BlockState updateShape(@SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Direction direction, @SuppressWarnings("null") BlockState neighborState, @SuppressWarnings("null") LevelAccessor level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") BlockPos neighborPos) {
         Part part = state.getValue(PART);
         BlockPos otherPos = part == Part.MAIN ? pos.above() : pos.below();
-        if (neighborPos.equals(otherPos) && !neighborState.is(this)) {
+        // onRemove handles breaking a real pair. Clearing an obstruction above a legacy
+        // base must leave its contents intact so the manager can restore the upper part.
+        if (part == Part.EXTENSION && neighborPos.equals(otherPos) && !neighborState.is(this)) {
             return Blocks.AIR.defaultBlockState();
         }
         return super.updateShape(state, direction, neighborState, level, pos, neighborPos);

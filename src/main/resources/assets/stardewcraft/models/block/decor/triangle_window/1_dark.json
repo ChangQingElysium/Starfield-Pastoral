@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/triangle_window/1",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/triangle_window_night"
+  }
+}

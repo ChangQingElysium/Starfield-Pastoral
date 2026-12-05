@@ -25,7 +25,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 import java.util.List;
 import com.stardew.craft.farm.FarmInstanceRegistry;
-import net.minecraft.world.level.block.RenderShape;
 
 /**
  * 信箱方块 — SDV 邮件系统的物理入口。
@@ -46,12 +45,6 @@ public class MailboxBlock extends MapUtilityStaticBlock implements EntityBlock {
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(HAS_MAIL, SHARED_ISLAND);
-    }
-
-    @Override
-    public RenderShape getRenderShape(BlockState state) {
-        return state.getValue(SHARED_ISLAND) && state.getValue(PART) == Part.MAIN
-                ? RenderShape.ENTITYBLOCK_ANIMATED : super.getRenderShape(state);
     }
 
     @SuppressWarnings("null")

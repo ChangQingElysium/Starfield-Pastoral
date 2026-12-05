@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/festival/sams_skateboard_1",
+ "textures": {
+  "deck": "stardewcraft:block/festival/sams_skateboard_paint"
+ }
+}

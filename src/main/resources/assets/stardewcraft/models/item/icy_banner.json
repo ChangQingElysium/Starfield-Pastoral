@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ice_festival/icy_banner/held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/ice_festival/icy_banner"
-  }
+    "particle": "stardewcraft:block/ice_festival/icy_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/ice_festival/icy_banner"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/icy_banner_dyed"
+    }
+  ]
 }

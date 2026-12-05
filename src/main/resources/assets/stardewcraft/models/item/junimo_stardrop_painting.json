@@ -1,0 +1,26 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/junimo_stardrop_painting_held"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/junimo_stardrop_painting"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/junimo_stardrop_painting_dyed"
+    }
+  ]
+}

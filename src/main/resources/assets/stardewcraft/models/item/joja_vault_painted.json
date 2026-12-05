@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/joja_vault/painted_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/joja_vault/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/joja_vault_hardware",
+        "layer1": "stardewcraft:item/joja_vault_enamel"
+      }
+    }
+  }
+}

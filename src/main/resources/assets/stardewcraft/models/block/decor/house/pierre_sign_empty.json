@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "stardewcraft:block/pierre_sign"
+    "particle": "stardewcraft:block/wood_dressers/oak/redwood_particle"
   },
   "elements": []
 }

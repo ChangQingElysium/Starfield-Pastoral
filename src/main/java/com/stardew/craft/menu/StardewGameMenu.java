@@ -2,6 +2,12 @@ package com.stardew.craft.menu;
 
 import com.stardew.craft.network.payload.EquipmentActionPayload;
 import net.minecraft.server.level.ServerPlayer;
+import com.stardew.craft.communitycenter.network.OpenBundleViewerPayload;
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.player.PlayerDataEventHandler;
+import com.stardew.craft.player.PlayerDataManager;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -21,8 +27,56 @@ public final class StardewGameMenu extends AbstractContainerMenu {
     public static final int HOTBAR_SLOT_COUNT = 9;
     public static final int PLAYER_SLOT_COUNT = MAIN_INVENTORY_SLOT_COUNT + HOTBAR_SLOT_COUNT;
 
+    public static final int VIEW_ROOM = 10;
+    public static final int JUNGLE_JUNIMO = 16;
+    public static final String JUNGLE_FLAG = "activatedJungleJunimo";
+    private final DataSlot skillsReturn = DataSlot.standalone();
+
+    // Ordered projects light up immediately, before tomorrow's mail becomes effective.
+    private final DataSlot orderedRooms = DataSlot.standalone();
+
+    public boolean orderedRoom(int area) {
+        return (orderedRooms.get() & (1 << area)) != 0;
+    }
+
+    public void returnToSkills() {
+        skillsReturn.set(1);
+        broadcastChanges();
+    }
+
+    public boolean consumeSkillsReturn() {
+        if (skillsReturn.get() == 0) return false;
+        skillsReturn.set(0);
+        return true;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if (!(player instanceof ServerPlayer sp) || !getCarried().isEmpty()) return false;
+        if (button >= VIEW_ROOM && button < VIEW_ROOM + 6) {
+            OpenBundleViewerPayload.open(sp, button - VIEW_ROOM);
+            return true;
+        }
+        if (button != JUNGLE_JUNIMO) return false;
+        var data = PlayerDataManager.getPlayerData(sp);
+        if (!CCStoryFlags.finishedCommunityCenter(data) || data.hasMailFlag(CCStoryFlags.JOJA_MEMBER)
+                || data.hasMailFlag(JUNGLE_FLAG)) return false;
+        data.addMailFlag(JUNGLE_FLAG);
+        PlayerDataEventHandler.syncPlayerData(sp, data);
+        return true;
+    }
+
     public StardewGameMenu(int containerId, Inventory playerInventory) {
         super(ModMenuTypes.STARDEW_GAME_MENU.get(), containerId);
+
+        addDataSlot(skillsReturn);
+        addDataSlot(orderedRooms);
+        if (playerInventory.player instanceof ServerPlayer sp) {
+            int rooms = 0;
+            for (int area = 0; area < 6; area++)
+                if (CCStoryFlags.farmHasOrWillHave(sp, CCStoryFlags.areaFlag(area))) rooms |= 1 << area;
+            orderedRooms.set(rooms);
+        }
 
         // The screen assigns the final visual positions after it knows its GUI scale.
         for (int row = 0; row < 3; row++) {

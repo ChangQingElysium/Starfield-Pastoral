@@ -48,7 +48,7 @@ public class AnimateCommand implements EventCommand {
             return;
         }
         if (actor instanceof com.stardew.craft.animal.runtime.LivestockEntity hen) {
-            hen.setEating("peck".equals(animName));
+            hen.scenePeck("peck".equals(animName), loop);
         } else if (actor instanceof EventActorEntity npcActor) {
             npcActor.setCustomAnimation(animName, loop);
             npcActor.presentationCycleSeconds = cycleSeconds;

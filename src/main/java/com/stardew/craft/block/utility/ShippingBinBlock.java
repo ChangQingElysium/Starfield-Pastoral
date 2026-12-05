@@ -13,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
@@ -41,23 +42,27 @@ public class ShippingBinBlock extends com.stardew.craft.block.decor.MapDecorStat
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
-    private static final VoxelShape CLOSED_SHAPE = Block.box(0, 0, 0, 32, 16, 16);
-    private static final VoxelShape OPEN_SHAPE = Shapes.or(
-            Block.box(0, 0, 0, 32, 2, 16),
-            Block.box(0, 2, 0, 2, 14, 16), Block.box(30, 2, 0, 32, 14, 16),
-            Block.box(2, 2, 0, 30, 14, 2), Block.box(2, 2, 14, 30, 14, 16));
+    public static final BooleanProperty COMPACT = BooleanProperty.create("compact");
+
+    private static final VoxelShape OPEN_BASE = Shapes.or(
+            box(0, 0, 0, 16, 2, 16), box(0, 2, 0, 16, 14, 2), box(0, 2, 14, 16, 14, 16));
+    private static final VoxelShape LEFT_WALL = box(0, 2, 2, 2, 14, 14);
+    private static final VoxelShape RIGHT_WALL = box(14, 2, 2, 16, 14, 14);
+    private static final VoxelShape OPEN_MAIN = Shapes.or(OPEN_BASE, LEFT_WALL);
+    private static final VoxelShape OPEN_EXTENSION = Shapes.or(OPEN_BASE, RIGHT_WALL);
+    private static final VoxelShape OPEN_COMPACT = Shapes.or(OPEN_MAIN, RIGHT_WALL);
 
     public ShippingBinBlock(Properties properties) {
         super(properties, "stardewcraft:block/utility/shipping_bin", 0, 0, 0, 32, 16, 16);
         registerDefaultState(defaultBlockState()
             .setValue(FACING, Direction.NORTH)
-            .setValue(OPEN, false));
+            .setValue(OPEN, false).setValue(COMPACT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(OPEN);
+        builder.add(OPEN, COMPACT);
     }
 
     @Override
@@ -72,18 +77,38 @@ public class ShippingBinBlock extends com.stardew.craft.block.decor.MapDecorStat
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        BlockPos main = findMainPos(level, pos, state);
-        if (main == null) return Shapes.empty();
-        BlockState owner = level.getBlockState(main);
-        if (!owner.is(this)) return Shapes.empty();
-        VoxelShape canonical = owner.getValue(OPEN) ? OPEN_SHAPE : CLOSED_SHAPE;
-        if (level.getBlockEntity(main) instanceof ShippingBinBlockEntity bin && !bin.hasFullFootprint() && owner.getValue(OPEN)) {
-            canonical = Shapes.or(canonical, Block.box(14, 2, 0, 16, 14, 16));
+        // Physics engines bake each state in isolation and cache its shape.
+        if (!state.getValue(OPEN)) return Shapes.block();
+        VoxelShape shape = state.getValue(PART) == Part.EXTENSION ? OPEN_EXTENSION
+                : state.getValue(COMPACT) ? OPEN_COMPACT : OPEN_MAIN;
+        return rotateShapeForFacing(shape, state.getValue(FACING));
+    }
+
+    @Override
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighbor, LevelAccessor level,
+                                     BlockPos pos, BlockPos neighborPos) {
+        Direction facing = state.getValue(FACING);
+        if (state.getValue(PART) == Part.MAIN && direction == facing.getClockWise()) {
+            boolean full = neighbor.is(this) && neighbor.getValue(PART) == Part.EXTENSION && neighbor.getValue(FACING) == facing;
+            return state.setValue(COMPACT, !full);
         }
-        VoxelShape shape = rotateShapeForFacing(canonical, owner.getValue(FACING));
-        BlockPos offset = pos.subtract(main);
-        // Keep collision local to each reserved cell.
-        return Shapes.join(shape.move(-offset.getX(), 0, -offset.getZ()), Shapes.block(), net.minecraft.world.phys.shapes.BooleanOp.AND);
+        if (state.getValue(PART) == Part.EXTENSION && direction == facing.getCounterClockWise()
+                && neighbor.is(this) && neighbor.getValue(PART) == Part.MAIN && neighbor.getValue(FACING) == facing) {
+            return state.setValue(OPEN, neighbor.getValue(OPEN));
+        }
+        return super.updateShape(state, direction, neighbor, level, pos, neighborPos);
+    }
+
+    @Override
+    public boolean placeExtensions(Level level, BlockPos pos, BlockState state) {
+        boolean placed = super.placeExtensions(level, pos, state);
+        // Also repairs loaded legacy bins, including a compact bin with a blocked second cell.
+        BlockState main = level.getBlockState(pos);
+        boolean compact = !placed;
+        if (main.is(this) && main.getValue(PART) == Part.MAIN && main.getValue(COMPACT) != compact) {
+            level.setBlock(pos, main.setValue(COMPACT, compact), Block.UPDATE_ALL);
+        }
+        return placed;
     }
 
     @Override

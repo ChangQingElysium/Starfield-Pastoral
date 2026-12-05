@@ -10,12 +10,15 @@ import com.stardew.craft.port.net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.Objects;
@@ -26,11 +29,18 @@ import com.stardew.craft.port.PortBlockInteraction;
  */
 public class MineralNodeBlock extends Block implements PortBlockInteraction {
     public static final BooleanProperty PLACED_BY_PLAYER = BooleanProperty.create("placed_by_player");
+    private final VoxelShape shape;
 
     @SuppressWarnings("null")
-    public MineralNodeBlock(Properties properties) {
+    public MineralNodeBlock(Properties properties, VoxelShape shape) {
         super(properties);
+        this.shape = shape;
         registerDefaultState(this.stateDefinition.any().setValue(PLACED_BY_PLAYER, Boolean.FALSE));
+    }
+
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape;
     }
 
     @Override

@@ -22,8 +22,6 @@ import com.stardew.craft.client.gui.ElevatorScreen;
 import com.stardew.craft.client.gui.FishPondManagerScreen;
 import com.stardew.craft.client.gui.ShippingBinScreen;
 import com.stardew.craft.client.gui.SiloManagerScreen;
-import com.stardew.craft.client.gui.common.GuiLayoutMath;
-import com.stardew.craft.client.gui.common.StardewGuiViewport;
 import com.stardew.craft.client.fishing.TreasureChestScreen;
 import com.stardew.craft.client.gui.festival.FairGrangeDisplayScreen;
 import com.stardew.craft.client.gui.menu.StardewGameMenuScreen;
@@ -114,26 +112,23 @@ public class StardewJeiPlugin implements IModPlugin {
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         IIngredientManager ingredientManager = registration.getJeiHelpers().getIngredientManager();
 
-        // Stardew screens render on a fixed design canvas and are then projected into
-        // the native window. JEI renders in native GUI coordinates, so relying on its
-        // default AbstractContainerScreen bounds makes the item list overlap the scaled UI.
+        // MinecraftForge render and mouse events already run inside the Stardew canvas.
+        // JEI needs the same slot coordinates as the screen on both paths.
         registration.addGuiScreenHandler(com.stardew.craft.client.gui.ClothingDyeScreen.class, StardewJeiPlugin::fullScreenProperties);
-        registerProjectedContainer(registration, com.stardew.craft.client.gui.DyePotsScreen.class);
         registerExtraAreas(registration, com.stardew.craft.client.gui.DyePotsScreen.class, com.stardew.craft.client.gui.DyePotsScreen::jeiGuiExtraAreas);
-        registerProjectedContainer(registration, AquariumScreen.class);
-        registerProjectedContainer(registration, CookingPotScreen.class);
-        registerProjectedContainer(registration, ElevatorScreen.class);
-        registerProjectedContainer(registration, FishPondManagerScreen.class);
-        registerProjectedContainer(registration, MiniForgeScreen.class);
-        registerProjectedContainer(registration, ShippingBinScreen.class);
-        registerProjectedContainer(registration, SiloManagerScreen.class);
-        registerProjectedContainer(registration, StoneChestScreen.class);
-        registerProjectedContainer(registration, WoodenChestScreen.class);
-        registerProjectedContainer(registration, TreasureChestScreen.class);
-        registerProjectedContainer(registration, FairGrangeDisplayScreen.class);
-        registerProjectedContainer(registration, SpecialOrderDropBoxScreen.class);
-        registerProjectedContainer(registration, BundleRewardScreen.class);
-        registerProjectedContainer(registration, BundleScreen.class);
+        registerExtraAreas(registration, com.stardew.craft.client.gui.TailoringScreen.class, com.stardew.craft.client.gui.TailoringScreen::jeiGuiExtraAreas);
+        registerContainer(registration, AquariumScreen.class);
+        registerContainer(registration, ElevatorScreen.class);
+        registerContainer(registration, FishPondManagerScreen.class);
+        registerContainer(registration, SiloManagerScreen.class);
+        registerContainer(registration, TreasureChestScreen.class);
+        registerContainer(registration, SpecialOrderDropBoxScreen.class);
+        registerContainer(registration, BundleRewardScreen.class);
+        registration.addGuiScreenHandler(BundleScreen.class, screen -> {
+            if (screen.width <= 1 || screen.height <= 1) return null;
+            if (!screen.showsDonationInventory()) return fullScreenProperties(screen);
+            return canvasProperties(screen, screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize());
+        });
 
         registerExtraAreas(registration, WoodenChestScreen.class, WoodenChestScreen::jeiGuiExtraAreas);
         registerExtraAreas(registration, StoneChestScreen.class, StoneChestScreen::jeiGuiExtraAreas);
@@ -153,13 +148,14 @@ public class StardewJeiPlugin implements IModPlugin {
             if (bounds == null) {
                 return null;
             }
-            return projectedProperties(screen, bounds.left(), bounds.top(), bounds.width(), bounds.height());
+            return occupiedProperties(screen, bounds.left(), bounds.top(), bounds.width(), bounds.height(),
+                    screen.jeiGuiExtraAreas());
         });
         registration.addGuiContainerHandler(StardewGameMenuScreen.class,
                 new IGuiContainerHandler<StardewGameMenuScreen>() {
                     @Override
                     public List<Rect2i> getGuiExtraAreas(StardewGameMenuScreen screen) {
-                        return projectedAreas(screen, screen.jeiGuiExtraAreas());
+                        return screen.jeiGuiExtraAreas();
                     }
 
                     @Override
@@ -168,11 +164,9 @@ public class StardewJeiPlugin implements IModPlugin {
                         if (!screen.shouldShowJei()) {
                             return Optional.empty();
                         }
-                        JeiProjection projection = projection(screen);
-                        StardewGameMenuScreen.ClickableItem target = screen.jeiIngredientAt(
-                                projection.canvasX(mouseX), projection.canvasY(mouseY));
+                        StardewGameMenuScreen.ClickableItem target = screen.jeiIngredientAt(mouseX, mouseY);
                         return target == null ? Optional.empty() : clickableIngredient(ingredientManager,
-                                projection, target.stack(), target.x(), target.y(), target.width(), target.height());
+                                target.stack(), target.x(), target.y(), target.width(), target.height());
                     }
                 });
 
@@ -182,37 +176,37 @@ public class StardewJeiPlugin implements IModPlugin {
             if (screen.jeiGuiWidth() <= 0 || screen.jeiGuiHeight() <= 0) {
                 return null;
             }
-            return projectedProperties(screen, screen.jeiGuiLeft(), screen.jeiGuiTop(),
+            return canvasProperties(screen, screen.jeiGuiLeft(), screen.jeiGuiTop(),
                     screen.jeiGuiWidth(), screen.jeiGuiHeight());
         });
         registration.addGlobalGuiHandler(new mezz.jei.api.gui.handlers.IGlobalGuiHandler() {
             @Override
             public Optional<IClickableIngredient<?>> getClickableIngredientUnderMouse(double mouseX, double mouseY) {
-                net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+                Minecraft minecraft = Minecraft.getInstance();
                 if (!(minecraft.screen instanceof WorkbenchScreen screen)) {
                     return Optional.empty();
                 }
-                JeiProjection projection = projection(screen);
-                WorkbenchScreen.ClickableItem target = screen.jeiIngredientAt(
-                        projection.canvasX(mouseX), projection.canvasY(mouseY));
+                WorkbenchScreen.ClickableItem target = screen.jeiIngredientAt(mouseX, mouseY);
                 return target == null ? Optional.empty() : clickableIngredient(ingredientManager,
-                        projection, target.stack(), target.x(), target.y(), target.width(), target.height());
+                        target.stack(), target.x(), target.y(), target.width(), target.height());
             }
         });
     }
 
-    private static <T extends AbstractContainerScreen<?>> void registerProjectedContainer(
+    private static <T extends AbstractContainerScreen<?>> void registerContainer(
             IGuiHandlerRegistration registration, Class<T> screenClass) {
-        registration.addGuiScreenHandler(screenClass, screen -> projectedProperties(screen,
+        registration.addGuiScreenHandler(screenClass, screen -> canvasProperties(screen,
                 screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize()));
     }
 
     private static <T extends AbstractContainerScreen<?>> void registerExtraAreas(
             IGuiHandlerRegistration registration, Class<T> screenClass, Function<T, List<Rect2i>> areas) {
+        registration.addGuiScreenHandler(screenClass, screen -> occupiedProperties(screen,
+                screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize(), areas.apply(screen)));
         registration.addGuiContainerHandler(screenClass, new IGuiContainerHandler<T>() {
             @Override
             public List<Rect2i> getGuiExtraAreas(T screen) {
-                return projectedAreas(screen, areas.apply(screen));
+                return areas.apply(screen);
             }
         });
     }
@@ -239,44 +233,32 @@ public class StardewJeiPlugin implements IModPlugin {
     }
 
     private static Optional<IClickableIngredient<?>> clickableIngredient(IIngredientManager ingredientManager,
-            JeiProjection projection, ItemStack stack, int x, int y, int width, int height) {
-        Rect2i area = projection.project(x, y, width, height);
-        return ingredientManager.createClickableIngredient(stack, area, true)
+            ItemStack stack, int x, int y, int width, int height) {
+        return ingredientManager.createClickableIngredient(stack, new Rect2i(x, y, width, height), true)
                 .map(ingredient -> (IClickableIngredient<?>) ingredient);
     }
 
-    private static IGuiProperties projectedProperties(Screen screen, int x, int y, int width, int height) {
-        JeiProjection projection = projection(screen);
-        Rect2i area = projection.project(x, y, width, height);
-        return new ScreenProperties(screen.getClass(), area.getX(), area.getY(), area.getWidth(), area.getHeight(),
-                projection.screenWidth(), projection.screenHeight());
+    private static IGuiProperties canvasProperties(Screen screen, int x, int y, int width, int height) {
+        // JEI also queries the incoming screen before Minecraft has initialized its canvas.
+        if (screen.width <= 1 || screen.height <= 1 || width <= 0 || height <= 0) return null;
+        return new ScreenProperties(screen.getClass(), x, y, width, height, screen.width, screen.height);
+    }
+
+    private static IGuiProperties occupiedProperties(Screen screen, int x, int y, int width, int height,
+                                                     List<Rect2i> controls) {
+        int left = x, right = x + width;
+        int top = y, bottom = y + height;
+        for (Rect2i control : controls) {
+            left = Math.min(left, control.getX());
+            right = Math.max(right, control.getX() + control.getWidth());
+            top = Math.min(top, control.getY());
+            bottom = Math.max(bottom, control.getY() + control.getHeight());
+        }
+        return canvasProperties(screen, left, top, right - left, bottom - top);
     }
 
     private static IGuiProperties fullScreenProperties(Screen screen) {
-        JeiProjection projection = projection(screen);
-        return new ScreenProperties(screen.getClass(), 0, 0, projection.screenWidth(), projection.screenHeight(),
-                projection.screenWidth(), projection.screenHeight());
-    }
-
-    private static List<Rect2i> projectedAreas(Screen screen, List<Rect2i> areas) {
-        if (areas.isEmpty()) {
-            return List.of();
-        }
-        JeiProjection projection = projection(screen);
-        return areas.stream()
-                .map(area -> projection.project(area.getX(), area.getY(), area.getWidth(), area.getHeight()))
-                .toList();
-    }
-
-    private static JeiProjection projection(Screen screen) {
-        GuiLayoutMath.Viewport viewport = StardewGuiViewport.forScreen(screen, Minecraft.getInstance().getWindow());
-        return projection(viewport);
-    }
-
-    static JeiProjection projection(GuiLayoutMath.Viewport viewport) {
-        return new JeiProjection(viewport.scale(), viewport.x(), viewport.y(),
-                Math.max(1, (int) Math.ceil(viewport.projectedWidth())),
-                Math.max(1, (int) Math.ceil(viewport.projectedHeight())));
+        return canvasProperties(screen, 0, 0, screen.width, screen.height);
     }
 
     private record ScreenProperties(Class<? extends Screen> screenClass, int guiLeft, int guiTop,
@@ -290,25 +272,6 @@ public class StardewJeiPlugin implements IModPlugin {
         @Override public int getGuiYSize() { return guiYSize; }
         @Override public int getScreenWidth() { return screenWidth; }
         @Override public int getScreenHeight() { return screenHeight; }
-    }
-
-    record JeiProjection(double scale, double x, double y, int screenWidth, int screenHeight) {
-        Rect2i project(int left, int top, int width, int height) {
-            int projectedLeft = (int) Math.floor(x + left * scale);
-            int projectedTop = (int) Math.floor(y + top * scale);
-            int projectedRight = (int) Math.ceil(x + (left + width) * scale);
-            int projectedBottom = (int) Math.ceil(y + (top + height) * scale);
-            return new Rect2i(projectedLeft, projectedTop,
-                    Math.max(1, projectedRight - projectedLeft), Math.max(1, projectedBottom - projectedTop));
-        }
-
-        double canvasX(double nativeX) {
-            return (nativeX - x) / scale;
-        }
-
-        double canvasY(double nativeY) {
-            return (nativeY - y) / scale;
-        }
     }
 
     @Override

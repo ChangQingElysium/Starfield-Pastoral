@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "2": "stardewcraft:block/decor/night_market/stump_torch_fire",
+    "particle": "stardewcraft:block/decor/night_market/stump_torch_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        9,
+        8
+      ],
+      "to": [
+        12,
+        20,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            5.5
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            4.5,
+            0.0,
+            8.5,
+            5.5
+          ],
+          "texture": "#2"
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        8,
+        9,
+        5
+      ],
+      "to": [
+        8,
+        20,
+        11
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            12.5,
+            0.0,
+            15.5,
+            5.5
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            9.0,
+            0.0,
+            12.0,
+            5.5
+          ],
+          "texture": "#2"
+        }
+      },
+      "shade": false,
+      "forge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

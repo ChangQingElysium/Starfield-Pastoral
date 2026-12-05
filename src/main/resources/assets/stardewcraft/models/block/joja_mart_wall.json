@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "stardewcraft:block/building/joja_mart_wall_north",
+    "east": "stardewcraft:block/building/joja_mart_wall_east",
+    "south": "stardewcraft:block/building/joja_mart_wall_south",
+    "west": "stardewcraft:block/building/joja_mart_wall_west",
+    "up": "stardewcraft:block/building/joja_mart_wall_up",
+    "down": "stardewcraft:block/building/joja_mart_wall_down",
+    "particle": "#north"
+  }
+}

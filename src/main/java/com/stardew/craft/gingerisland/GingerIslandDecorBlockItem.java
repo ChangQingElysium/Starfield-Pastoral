@@ -39,7 +39,7 @@ public class GingerIslandDecorBlockItem extends StardewBlockItem {
         var block = placementBlock(context);
         var selected = block instanceof GingerIslandStateDecorBlock decor
                 ? decor.itemState(stack) : BlockItemStateProperties.EMPTY;
-        if (block instanceof UpholsteredChairBlock) {
+        if (block instanceof UpholsteredChairBlock || block instanceof com.stardew.craft.block.decor.PaintedFurniture) {
             var finish = original.get(UpholsteredChairBlock.UPHOLSTERY);
             if (finish != null) selected = selected.with(UpholsteredChairBlock.UPHOLSTERY, finish);
         }

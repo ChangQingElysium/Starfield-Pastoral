@@ -1,7 +1,12 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.mojang.blaze3d.platform.InputConstants;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
+import com.stardew.craft.client.gui.common.StardewGuiContentSize;
+import com.stardew.craft.client.gui.common.StardewGuiViewport;
+import net.minecraftforge.fml.ModList;
 import com.stardew.craft.client.font.StardewFonts;
 import com.stardew.craft.network.payload.WorkbenchCraftPayload;
 import com.stardew.craft.network.payload.WorkbenchCraftResultPayload;
@@ -35,7 +40,13 @@ import java.util.Optional;
 
 /** Shared, original pixel workshop UI. No container inventory is moved on the client. */
 @SuppressWarnings("null")
-public class WorkbenchScreen extends Screen implements com.stardew.craft.port.PortScreen {
+public class WorkbenchScreen extends Screen implements com.stardew.craft.port.PortScreen, StardewGuiContentSize {
+    @Override public int minimumCanvasWidth() {
+        return ModList.get().isLoaded("jei") ? WorkbenchLayout.PANEL_WIDTH + 2 * StardewGuiViewport.JEI_SIDE_WIDTH : 480;
+    }
+
+    @Override public int minimumCanvasHeight() { return 270; }
+
     private final WorkbenchType type;
     private List<WorkbenchEntry> recipes = List.of();
     private final List<WorkbenchEntry> filtered = new ArrayList<>();
@@ -71,7 +82,8 @@ public class WorkbenchScreen extends Screen implements com.stardew.craft.port.Po
         recipes.forEach(e -> seen.add(e.category()));
         categories.addAll(seen);
         category = Math.min(category, categories.size() - 1);
-        layout = WorkbenchLayout.fit(width, height, StardewFonts.lineHeight(font));
+        layout = WorkbenchLayout.fit(width, height, StardewFonts.lineHeight(font),
+                ModList.get().isLoaded("jei"));
         filter(false);
         recount();
         buildWidgets();
@@ -251,6 +263,7 @@ public class WorkbenchScreen extends Screen implements com.stardew.craft.port.Po
         Item item = BuiltInRegistries.ITEM.get(new ResourceLocation(id));
         int total = 0;
         for (int i = 0; i < minecraft.player.getInventory().getContainerSize(); i++) {
+            if (FarmBackpack.locked(minecraft.player, i)) continue;
             ItemStack s = minecraft.player.getInventory().getItem(i);
             if (s.is(item)) total += s.getCount();
         }

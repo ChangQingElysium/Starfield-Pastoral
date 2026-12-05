@@ -58,7 +58,7 @@ public final class CabinChunkRenderHooks {
 
     /** Mirror Sodium's native cache hooks because the sparse path also accepts off-screen packets. */
     public static void status(ClientLevel level, ChunkPos chunk, boolean added) {
-        if (!com.stardew.craft.mixin.StardewCraftMixinPlugin.hasAuditedTownDoorRenderer("embeddium")) return;
+        if (!com.stardew.craft.mixin.StardewCraftMixinPlugin.supportsDoorHooks("TownDoorSodiumViewportMixin")) return;
         try {
             if (sodium == null) sodium = SodiumHooks.create();
             var tracker = sodium.tracker().invoke(null,level);

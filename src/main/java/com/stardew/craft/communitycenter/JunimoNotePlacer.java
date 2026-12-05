@@ -4,11 +4,13 @@ import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.communitycenter.block.JunimoNoteBlock;
 import com.stardew.craft.communitycenter.restore.CCAreaRegistry;
 import com.stardew.craft.communitycenter.state.CommunityCenterProgress;
-import com.stardew.craft.sound.ModSounds;
+import com.stardew.craft.communitycenter.cutscene.CutscenePayload;
+import com.stardew.craft.communitycenter.data.BundleAreaVisibility;
+import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
+import com.stardew.craft.interior.PlayerInteriorAllocator;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.ArrayList;
@@ -26,6 +28,24 @@ import java.util.UUID;
 public final class JunimoNotePlacer {
 
     private JunimoNotePlacer() {}
+
+    // The shared blocks must be usable even if a spectator disconnects during the reveal.
+    // Only a newly crossed threshold gets a camera cue. Loading a room is silent.
+    public static void afterDonation(ServerLevel level, UUID farmer, BlockPos origin) {
+        ensureJunimoNotes(level, farmer, origin);
+        int count = CommunityCenterSavedData.get(level).numberOfCompleteBundles(farmer);
+        var rooms = PlayerInteriorAllocator.get(level);
+        for (int area = 0; area < 6; area++) {
+            if (BundleAreaVisibility.unlocked(area, count - 1)
+                    || !CommunityCenterProgress.shouldNoteAppearInArea(area, farmer)) continue;
+            BlockPos pos = CCAreaRegistry.getArea(area).noteWorldPos(origin);
+            var cue = new CutscenePayload(CutscenePayload.TYPE_NOTE, CutscenePayload.PHASE_APPEAR, area, pos);
+            for (var viewer : level.players()) {
+                UUID owner = rooms.findCCOwner(viewer.blockPosition());
+                if (owner != null && origin.equals(rooms.getCCOrigin(owner))) PacketDistributor.sendToPlayer(viewer, cue);
+            }
+        }
+    }
 
     /**
      * 为指定玩家的 CC 实例放置/移除 JunimoNote 方块。
@@ -76,13 +96,6 @@ public final class JunimoNotePlacer {
                 if (!(existing.getBlock() instanceof JunimoNoteBlock)) {
                     level.setBlock(worldPos, noteState, 2);
                     newlyPlaced.add(areaId);
-
-                    // SDV parity: addJunimoNote() plays "reward" sound + burst particles (4 sparkles)
-                    level.playSound(null, worldPos, ModSounds.REWARD.get(),
-                            SoundSource.NEUTRAL, 1.0f, 1.0f);
-                    level.sendParticles(ParticleTypes.END_ROD,
-                            worldPos.getX() + 0.5, worldPos.getY() + 0.5, worldPos.getZ() + 0.5,
-                            8, 0.3, 0.3, 0.3, 0.05);
                 }
             } else {
                 // 已完成或未解锁：如果 note 方块还在，移除它

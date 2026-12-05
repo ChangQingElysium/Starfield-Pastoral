@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/carved_window/whole",
+    "textures": {
+      "wood": "stardewcraft:block/decor/penny/carved_window_paint"
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/carved_window_glass",
+        "layer1": "stardewcraft:item/furniture/carved_window_wood"
+      }
+    }
+  }
+}

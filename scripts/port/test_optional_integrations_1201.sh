@@ -38,6 +38,7 @@ fetch xaerominimap-forge-1.20.1-25.3.10.jar dd118045c4daa8e27614f576d515ba5b07e4
 fetch xaeroworldmap-forge-1.20.1-1.40.11.jar d41ea1366e36f79f1b38efb44920fa9354a929eee070c493bda60b0c5cc2b16a 'https://cdn.modrinth.com/data/NcUtCpym/versions/vUbAYOnm/xaeroworldmap-forge-1.20.1-1.40.11.jar'
 fetch appliedenergistics2-forge-15.4.10.jar fbfee05c6674cb6b00fe425e945ca4818d41eb34069b60dcb4a36221a0390fcc 'https://cdn.modrinth.com/data/XxWD5pD3/versions/7KVs6HMQ/appliedenergistics2-forge-15.4.10.jar'
 fetch CTM-1.20.1-1.1.10.jar 3d7ec24d1cf7f9ea4ef0714a4ebee30d7bb1268e46510d22055033cf6454f7bc 'https://cursemaven.com/curse/maven/ctm-267602/5983309/ctm-267602-5983309.jar'
+fetch jei-1.20.1-forge-15.20.0.106.jar e3d8f2c4028fa431368d42bde25b92b2210bddd2e1fb59a932d0c2cc62dd3587 'https://maven.blamejared.com/mezz/jei/jei-1.20.1-forge/15.20.0.106/jei-1.20.1-forge-15.20.0.106.jar'
 OUT="$(mktemp -d build/port-optional-test.XXXXXX)"
 CP="$TASK_OPTIONAL_MAIN_CLASSES:$(<build/port-classpath.txt):$CACHE/*"
 "$JAVAC_CMD" --release 17 -proc:none -encoding UTF-8 -cp "$CP" -d "$OUT" scripts/port/checks/OptionalIntegrationCheck.java

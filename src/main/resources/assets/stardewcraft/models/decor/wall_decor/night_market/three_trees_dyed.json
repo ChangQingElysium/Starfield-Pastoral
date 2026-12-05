@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/night_market/mounted_frame",
+  "textures": {
+    "1": "stardewcraft:block/decor/wall_decor/night_market/three_trees",
+    "frame": "stardewcraft:block/decor/wall_decor/night_market/mounted_frame_primer"
+  }
+}

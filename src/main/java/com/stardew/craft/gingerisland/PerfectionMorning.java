@@ -87,6 +87,19 @@ public final class PerfectionMorning {
                 .map(v -> v.payload().copy()).orElseGet(CompoundTag::new);
     }
 
+    // The original morning gives each participant personal mail. A member may later
+    // own another farm, where a global owner flag would incorrectly unlock perfection.
+    private static String personalReceipt(FarmInstance farm) {
+        return ETERNAL + ":" + farm.getInstanceId();
+    }
+
+    public static boolean receivedAnnouncement(ServerPlayer player) {
+        var data = PlayerDataManager.getPlayerData(player);
+        if (data.hasMailFlag(ETERNAL)) return true;
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        return farm != null && data.hasMailFlag(personalReceipt(farm));
+    }
+
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer p) nextMessage.put(p, p.tickCount + 20);
     }
@@ -104,6 +117,8 @@ public final class PerfectionMorning {
             String id = player.getStringUUID();
             int step = pending.getInt(id);
             if (step < 1 || step > 3) continue;
+            // Also repair an interrupted announcement saved by an older version at step 2 or 3.
+            PlayerDataManager.getPlayerData(player).addMailFlag(personalReceipt(farm));
             if (step == 1) {
                 player.connection.send(new ClientboundStopSoundPacket(null, SoundSource.MUSIC));
                 player.playNotifySound(ModSounds.DISCOVER_MINERAL.get(), SoundSource.PLAYERS, 1, 1);

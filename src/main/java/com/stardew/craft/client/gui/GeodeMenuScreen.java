@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.font.StardewFonts;
 
 import com.stardew.craft.client.gui.common.StardewGuiViewport;
@@ -866,6 +870,8 @@ public class GeodeMenuScreen extends Screen implements com.stardew.craft.port.Po
                 int sx = invGridX + col * (sz + gap);
                 int sy = invGridY + row * (sz + gap);
                 boolean hov = isIn(mouseX, mouseY, sx, sy, sz, sz);
+                CommonGuiTextures.drawMenuTile(g, sx, sy, sz, sz, 10);
+                if (BackpackSlotArt.draw(g, mcSlot, sx, sy, sz)) continue;
                 if (hov) hovSlot = mcSlot;
 
                 // Get the actual inventory item, adjusting for held item visual sync
@@ -882,7 +888,6 @@ public class GeodeMenuScreen extends Screen implements com.stardew.craft.port.Po
                 // SDV highlightGeodes: geodes bright when nothing held, all bright when holding
                 boolean highlight = !held.isEmpty() || isGeode(stack);
 
-                CommonGuiTextures.drawMenuTile(g, sx, sy, sz, sz, 10);
                 if (hov) {
                     g.fill(sx, sy, sx + sz, sy + sz, 0x35FFFFFF);
                 }
@@ -919,7 +924,7 @@ public class GeodeMenuScreen extends Screen implements com.stardew.craft.port.Po
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return 0;
         int c = 0;
-        for (int i = 0; i < 36; i++) if (mc.player.getInventory().getItem(i).isEmpty()) c++;
+        for (int i = 0; i < FarmBackpack.capacity(mc.player); i++) if (mc.player.getInventory().getItem(i).isEmpty()) c++;
         return c;
     }
 

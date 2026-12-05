@@ -1,6 +1,18 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/festival/chicken_decal_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/desert_festival/chicken_decal"
+    "particle": "stardewcraft:block/festival/chicken_decal_paper"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/desert_festival/chicken_decal"
+      }
+    }
   }
 }

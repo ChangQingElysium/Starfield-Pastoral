@@ -47,9 +47,18 @@ public final class SurfaceFloorItem extends Item implements IStardewItem {
     }
 
     public static boolean mayEdit(ServerPlayer player, BlockPos pos) {
+        BlockPos permissionPos = pos;
+        var room = com.stardew.craft.farm.SlimeHutchRoom.at(player.serverLevel(), pos);
+        if (room != null && pos.getY() == room.origin().getY()) {
+            // A removable path belongs to the hall cell above the protected structural floor.
+            permissionPos = pos.above();
+            if (room.fixed(permissionPos)) return false;
+        }
         return player.mayBuild() && player.serverLevel().mayInteract(player, pos)
                 && player.mayUseItemAt(pos, Direction.UP, player.getMainHandItem())
-                && FarmAreaProtectionEvents.canModifyDecorationAt(player, player.serverLevel(), pos);
+                && (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(player.serverLevel(), pos)
+                        ? player.isCreative() || FarmAreaProtectionEvents.canModifyGreenhouseAt(player, player.serverLevel(), pos)
+                        : FarmAreaProtectionEvents.canModifyDecorationAt(player, player.serverLevel(), permissionPos));
     }
 
     @Override public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
@@ -59,7 +68,7 @@ public final class SurfaceFloorItem extends Item implements IStardewItem {
             return InteractionResult.PASS;
         if (context.getPlayer() instanceof ServerPlayer player) {
             if (!mayEdit(player, pos)) return InteractionResult.FAIL;
-            if (!SurfaceFloorData.get(player.serverLevel()).place(player.serverLevel(), pos, floor, player))
+            if (!SurfaceFloorData.get(player.serverLevel()).place(player.serverLevel(), pos, floor, player, stack))
                 return InteractionResult.CONSUME;
             if (!player.isCreative()) stack.shrink(1);
         }

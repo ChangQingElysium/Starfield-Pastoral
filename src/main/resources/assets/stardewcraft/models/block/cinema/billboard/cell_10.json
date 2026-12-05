@@ -1,0 +1,116 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sign": "stardewcraft:block/cinema/billboard/sign",
+    "letters": "stardewcraft:cinema_signs/ticket_board",
+    "particle": "stardewcraft:block/cinema/billboard/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            12.75,
+            1.75,
+            13.6875,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            0.0,
+            4.75,
+            0.9375,
+            5.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        2,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            4.0625,
+            8.1875,
+            4.1875,
+            9.1875
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            4.25,
+            8.1875,
+            4.375,
+            9.1875
+          ]
+        },
+        "west": {
+          "texture": "#sign",
+          "uv": [
+            4.4375,
+            8.1875,
+            4.875,
+            9.1875
+          ]
+        },
+        "east": {
+          "texture": "#sign",
+          "uv": [
+            4.9375,
+            8.1875,
+            5.375,
+            9.1875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        9,
+        2.7
+      ],
+      "to": [
+        16,
+        16,
+        2.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#letters",
+          "uv": [
+            10.5,
+            5.0,
+            13.0,
+            8.5
+          ]
+        }
+      }
+    }
+  ]
+}

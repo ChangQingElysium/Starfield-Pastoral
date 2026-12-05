@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/metal_window/whole",
+    "textures": {
+      "steel": "stardewcraft:block/decor/metal_window/paint"
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/metal_window_glass",
+        "layer1": "stardewcraft:item/furniture/metal_window_steel"
+      }
+    }
+  }
+}

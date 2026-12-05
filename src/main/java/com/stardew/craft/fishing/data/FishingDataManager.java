@@ -188,7 +188,8 @@ public final class FishingDataManager {
 
     private Optional<FishSelection> selectFish(ServerPlayer player, ServerLevel level, BlockPos bobberPos, int waterDepth, boolean inSplash, RandomSource random, String queryLocation) {
 		int effectiveDepth = waterDepth + (inSplash ? 1 : 0);
-		if (!isStardewFishingDimension(level)) {
+		boolean boatTunnel = queryLocation == null && com.stardew.craft.gingerisland.WillyDockRooms.fishingWater(level, bobberPos);
+		if (!isStardewFishingDimension(level) && !boatTunnel) {
 			return queryLocation != null ? Optional.empty() : Optional.of(new FishSelection(getRandomJunk(random), 0, 0, 0, 0, true));
 		}
         if (queryLocation == null) {
@@ -227,7 +228,11 @@ public final class FishingDataManager {
 		boolean fairFishingGame = queryLocation == null && com.stardew.craft.festival.fair.FairFishingGameService.isFishingGameActive(player);
 		boolean iceFishingContest = queryLocation == null && com.stardew.craft.festival.FestivalOfIceService.isFishingContestActive(player);
 		boolean festivalFishingGame = fairFishingGame || iceFishingContest;
-		boolean useFarmPools = queryLocation == null && !festivalFishingGame && !com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, bobberPos);
+		boolean useFarmPools = queryLocation == null && !festivalFishingGame && !boatTunnel && !com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, bobberPos);
+		if (useFarmPools) {
+			ItemStack furniture = com.stardew.craft.fishing.FishingPaintings.roll(player, level, bobberPos, random);
+			if (!furniture.isEmpty()) return Optional.of(new FishSelection(furniture, 0, 0, 0, 0, true));
+		}
 		if (useFarmPools
 				&& isFourCornersFishingRegion(level, bobberPos)
 				&& playerData.hasMailFlag("cursed_doll")
@@ -302,6 +307,12 @@ public final class FishingDataManager {
 		String currentSeason = currentSeasonAt(level, queryLocation == null ? bobberPos : null);
 
 		String fishAreaId = festivalFishingGame ? null : resolveVanillaFishAreaId(biomeHolder);
+		// Both Calico ponds share a biome. Source Desert row 56 starts just south
+		// of the oasis bank (world Z -146); use the hook, not the angler.
+		if ("TopPond".equals(fishAreaId) && level.dimension() == ModDimensions.STARDEW_VALLEY
+				&& hasBiomeId(biomeHolder, "stardewcraft:calico_desert") && bobberPos.getZ() >= -145) {
+			fishAreaId = "BottomPond";
+		}
 		boolean farmWideLocationPool = farmLocationPool.isPresent();
 		List<CandidateRule> candidates = collectCandidatesByKeys(lookupKeys, poolOnly);
 		if (iceFishingContest) {
@@ -884,7 +895,10 @@ public final class FishingDataManager {
 			ServerLevel level,
 			Holder<Biome> biomeHolder,
 			BlockPos position) {
-		if (com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, position)) {
+		if (com.stardew.craft.gingerisland.WillyDockRooms.fishingWater(level, position)) {
+            return List.of("BoatTunnel");
+        }
+        if (com.stardew.craft.gingerisland.VolcanoPassages.calderaAt(level, position)) {
 			return position == null || com.stardew.craft.gingerisland.VolcanoPassages.floorAt(level, position) == 10
 					? List.of("Caldera") : List.of("Default");
 		}

@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/calico_falls_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/calico_falls_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/calico_falls_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/calico_falls_fixed",
+        "layer1": "stardewcraft:item/furniture/calico_falls_tint"
+      }
+    }
+  }
+}

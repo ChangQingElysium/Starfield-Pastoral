@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "surface": "stardewcraft:block/facade/cinema_ticket_plaque/surface",
+    "particle": "stardewcraft:block/facade/cinema_ticket_plaque/particle"
+  },
+  "elements": []
+}

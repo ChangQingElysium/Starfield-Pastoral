@@ -109,19 +109,30 @@ public final class CommunityFishTankBlock extends MapDecorStaticBlock implements
     }
     public static boolean repairedAt(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
         var owner = CommunityBulletinBoardBlock.owner(level, pos);
-        return repairedForOwner(level, owner);
+        return repairedForOwner(level, owner) && (owner == null ||
+                !com.stardew.craft.communitycenter.cutscene.AreaRestoreCutscene.waitingToRestoreArea(level, owner, 2));
     }
     public static boolean repairedForOwner(net.minecraft.server.level.ServerLevel level, @Nullable java.util.UUID owner) {
         return owner == null || com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(level).isAreaComplete(owner, 2);
     }
+    public static boolean fixedTank(net.minecraft.server.level.ServerLevel level, BlockPos main) {
+        var owner = CommunityBulletinBoardBlock.owner(level, main);
+        return owner != null && com.stardew.craft.interior.PlayerInteriorAllocator.get(level)
+                .getCCOrigin(owner).offset(43, 1, 9).equals(main);
+    }
+
     public void refresh(Level level, BlockPos pos, BlockState main) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
         boolean repaired = repairedAt(server, pos);
-        if (main.getValue(REPAIRED) == repaired) return;
-        for (BlockPos cell : placementPositions(pos, main.getValue(FACING))) {
-            BlockState state = level.getBlockState(cell);
-            if (state.is(this) && pos.equals(findMainPos(level, cell, state))) level.setBlock(cell, state.setValue(REPAIRED, repaired), 3);
+        if (main.getValue(REPAIRED) != repaired) {
+            for (BlockPos cell : placementPositions(pos, main.getValue(FACING))) {
+                BlockState state = level.getBlockState(cell);
+                if (state.is(this) && pos.equals(findMainPos(level, cell, state)))
+                    level.setBlock(cell, state.setValue(REPAIRED, repaired), 3);
+            }
         }
+        if (repaired && level.getBlockEntity(pos) instanceof CommunityFishTankBlockEntity tank
+                && !tank.stocked() && fixedTank(server, pos)) tank.stockOnce();
     }
     @Override public com.stardew.craft.port.net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack held, BlockState state, Level level, BlockPos pos,
             Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hit) {

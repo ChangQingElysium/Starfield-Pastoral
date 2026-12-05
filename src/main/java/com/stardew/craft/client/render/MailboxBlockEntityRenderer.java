@@ -1,5 +1,7 @@
 package com.stardew.craft.client.render;
 
+import com.stardew.craft.port.net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension;
+
 import com.stardew.craft.port.PortCamera;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -11,19 +13,34 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import com.mojang.math.Axis;
+import net.minecraft.world.phys.AABB;
 import com.stardew.craft.block.utility.MailboxBlock;
 import com.stardew.craft.client.ClientPlayerDataCache;
 
 import com.stardew.craft.port.PortVertex;
 /**
  * 信箱气泡渲染 — 有邮件时在信箱上方显示星露谷原版气泡和信封。
- * 信件由有信状态的方块模型以翻页书动画呈现。
+ * 箱体随区块绘制。送信鸟按收件人单独显示，沿用原来的六帧振翅和眨眼。
  */
 @SuppressWarnings("null")
-public class MailboxBlockEntityRenderer implements BlockEntityRenderer<MailboxBlockEntity> {
+public class MailboxBlockEntityRenderer implements BlockEntityRenderer<MailboxBlockEntity>, IBlockEntityRendererExtension<MailboxBlockEntity> {
     private static final ResourceLocation BUBBLE_TEX = new ResourceLocation(StardewCraft.MODID, "textures/gui/mailbox_bubble.png");
     private static final float PX = 1.0f / 32.0f;
-    private static final float BUBBLE_RAISE = 6 * PX;
+    private static final ModelResourceLocation[] BIRD = {bird(0), bird(1), bird(2)};
+    private static final int[] FRAMES = {0, 1, 0, 1, 2, 1};
+
+    private static ModelResourceLocation bird(int pose) {
+        return new ModelResourceLocation(new ResourceLocation(StardewCraft.MODID,
+                "block/utility/mailbox_bird_" + pose), "standalone");
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(MailboxBlockEntity box) {
+        return new AABB(box.getBlockPos()).expandTowards(0, 2, 0).inflate(.25);
+    }
 
     public MailboxBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -33,16 +50,25 @@ public class MailboxBlockEntityRenderer implements BlockEntityRenderer<MailboxBl
                        MultiBufferSource buffer, int packedLight, int packedOverlay) {
         if (be.getLevel() == null) return;
         var state = be.getBlockState();
-        boolean hasMail = be.hasMail();
-        if (state.getValue(MailboxBlock.SHARED_ISLAND)) {
-            hasMail = ClientPlayerDataCache.hasMailAtFarm(be.getOwnerUUID());
-            var personal = state.setValue(MailboxBlock.SHARED_ISLAND, false)
-                    .setValue(MailboxBlock.HAS_MAIL, hasMail);
-            Minecraft.getInstance().getBlockRenderer().renderSingleBlock(personal, poseStack, buffer, packedLight, packedOverlay);
-        }
+        boolean hasMail = state.getValue(MailboxBlock.SHARED_ISLAND)
+                ? ClientPlayerDataCache.hasMailAtFarm(be.getOwnerUUID())
+                : state.getValue(MailboxBlock.HAS_MAIL);
         if (!hasMail) return;
 
-        float bubbleY = BubbleYHelper.get(be.getBlockState(), be.getLevel(), be.getBlockPos()) + BUBBLE_RAISE;
+        // Pick one complete pose. Alternating transparent atlas sprites can lose
+        // the wings or head when a renderer skips updates for an invisible sprite.
+        int frame = Math.floorMod(be.getLevel().getGameTime() / 5, FRAMES.length);
+        var mc = Minecraft.getInstance();
+        poseStack.pushPose();
+        poseStack.translate(.5, 0, .5);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180 - state.getValue(MailboxBlock.FACING).toYRot()));
+        poseStack.translate(-.5, 0, -.5);
+        mc.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(),
+                buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS)), state,
+                mc.getModelManager().getModel(BIRD[FRAMES[frame]]), 1, 1, 1, packedLight, packedOverlay);
+        poseStack.popPose();
+
+        float bubbleY = 2.0F;
 
         poseStack.pushPose();
         poseStack.translate(0.5f, bubbleY, 0.5f);

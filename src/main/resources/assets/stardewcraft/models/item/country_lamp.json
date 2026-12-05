@@ -11,5 +11,13 @@
         "layer0": "stardewcraft:item/country_lamp"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/country_lamp_dyed"
+    }
+  ]
 }

@@ -2,6 +2,14 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "stardewcraft:item/jungle_decal_d",
-    "particle": "stardewcraft:item/jungle_decal_d"
-  }
+    "particle": "stardewcraft:block/decor/festival/jungle_decal_d_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/jungle_decal_d_dyed"
+    }
+  ]
 }

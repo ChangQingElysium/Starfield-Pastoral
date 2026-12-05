@@ -31,6 +31,10 @@ public final class AnimalToolHarvestService {
     private AnimalToolHarvestService() {
     }
 
+    public static boolean payToolCost(ServerPlayer player) {
+        return PlayerStardewDataAPI.consumeEnergyOrNotify(player, TOOL_ENERGY_COST);
+    }
+
     public static Result harvest(
             ServerLevel level,
             ServerPlayer player,
@@ -67,7 +71,7 @@ public final class AnimalToolHarvestService {
             return Result.CATCHING_UP;
         }
 
-        if (!PlayerStardewDataAPI.consumeEnergyOrNotify(player, TOOL_ENERGY_COST)) {
+        if (!payToolCost(player)) {
             return Result.INSUFFICIENT_ENERGY;
         }
         if (record.isBaby() || record.currentProduceId().isBlank()) {

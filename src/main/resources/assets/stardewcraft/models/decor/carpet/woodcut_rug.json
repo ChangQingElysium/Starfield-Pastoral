@@ -1,0 +1,1040 @@
+{
+  "ambientocclusion": false,
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "translation": [
+        2,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "binding_0",
+      "from": [
+        -4.5,
+        0,
+        10.5
+      ],
+      "to": [
+        -3.5,
+        1,
+        19.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            1.25,
+            0.25,
+            3.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            8.0,
+            3.5,
+            8.25,
+            1.25
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.25,
+            6.0,
+            0.0,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            6.25,
+            0.25,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.0,
+            3.5,
+            0.25,
+            1.25
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_1",
+      "from": [
+        -3.5,
+        0,
+        9.5
+      ],
+      "to": [
+        -2.5,
+        1,
+        21.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.25,
+            1.0,
+            0.5,
+            4.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            8.25,
+            4.0,
+            8.5,
+            1.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.5,
+            6.0,
+            0.25,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.25,
+            6.25,
+            0.5,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.25,
+            4.0,
+            0.5,
+            1.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_2",
+      "from": [
+        -2.5,
+        0,
+        8.5
+      ],
+      "to": [
+        -1.5,
+        1,
+        22.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.5,
+            0.75,
+            0.75,
+            4.25
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            8.5,
+            4.25,
+            8.75,
+            0.75
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0.75,
+            6.0,
+            0.5,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.5,
+            6.25,
+            0.75,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.5,
+            4.25,
+            0.75,
+            0.75
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_3",
+      "from": [
+        -1.5,
+        0,
+        7.5
+      ],
+      "to": [
+        -0.5,
+        1,
+        23.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            0.75,
+            0.5,
+            1.0,
+            4.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            8.75,
+            4.5,
+            9.0,
+            0.5
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            6.0,
+            0.75,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0.75,
+            6.25,
+            1.0,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            0.75,
+            4.5,
+            1.0,
+            0.5
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_4",
+      "from": [
+        -0.5,
+        0,
+        6.5
+      ],
+      "to": [
+        0.5,
+        1,
+        24.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            0.25,
+            1.25,
+            4.75
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            9.0,
+            4.75,
+            9.25,
+            0.25
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            1.25,
+            6.0,
+            1.0,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            6.25,
+            1.25,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            1.0,
+            4.75,
+            1.25,
+            0.25
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_5",
+      "from": [
+        0.5,
+        0,
+        5.5
+      ],
+      "to": [
+        1.5,
+        1,
+        24.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.25,
+            0.0,
+            1.5,
+            4.75
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            9.25,
+            4.75,
+            9.5,
+            0.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            6.0,
+            1.25,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            1.25,
+            6.25,
+            1.5,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            1.25,
+            4.75,
+            1.5,
+            0.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_6",
+      "from": [
+        1.5,
+        0,
+        5.5
+      ],
+      "to": [
+        2.5,
+        1,
+        25.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            0.0,
+            1.75,
+            5.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            9.5,
+            5.0,
+            9.75,
+            0.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            1.75,
+            6.0,
+            1.5,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            6.25,
+            1.75,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            1.5,
+            5.0,
+            1.75,
+            0.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_7",
+      "from": [
+        2.5,
+        0,
+        5.5
+      ],
+      "to": [
+        13.5,
+        1,
+        26.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            1.75,
+            0.0,
+            4.5,
+            5.25
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            9.75,
+            5.25,
+            12.5,
+            0.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            4.5,
+            6.0,
+            1.75,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            1.75,
+            6.25,
+            4.5,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "west": {
+          "texture": "#cloth",
+          "uv": [
+            1.75,
+            5.25,
+            2.0,
+            0.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            4.25,
+            0.0,
+            4.5,
+            5.25
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_8",
+      "from": [
+        13.5,
+        0,
+        5.5
+      ],
+      "to": [
+        15.5,
+        1,
+        25.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            4.5,
+            0.0,
+            5.0,
+            5.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            12.5,
+            5.0,
+            13.0,
+            0.0
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            6.0,
+            4.5,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            4.5,
+            6.25,
+            5.0,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            4.75,
+            0.0,
+            5.0,
+            5.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_9",
+      "from": [
+        15.5,
+        0,
+        6.5
+      ],
+      "to": [
+        16.5,
+        1,
+        24.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            0.25,
+            5.25,
+            4.75
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            13.0,
+            4.75,
+            13.25,
+            0.25
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            5.25,
+            6.0,
+            5.0,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            6.25,
+            5.25,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            5.0,
+            0.25,
+            5.25,
+            4.75
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_10",
+      "from": [
+        16.5,
+        0,
+        6.5
+      ],
+      "to": [
+        17.5,
+        1,
+        23.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            5.25,
+            0.25,
+            5.5,
+            4.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            13.25,
+            4.5,
+            13.5,
+            0.25
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            5.5,
+            6.0,
+            5.25,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.25,
+            6.25,
+            5.5,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            5.25,
+            0.25,
+            5.5,
+            4.5
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_11",
+      "from": [
+        17.5,
+        0,
+        7.5
+      ],
+      "to": [
+        18.5,
+        1,
+        22.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            5.5,
+            0.5,
+            5.75,
+            4.25
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            13.5,
+            4.25,
+            13.75,
+            0.5
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            5.75,
+            6.0,
+            5.5,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.5,
+            6.25,
+            5.75,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            5.5,
+            0.5,
+            5.75,
+            4.25
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_12",
+      "from": [
+        18.5,
+        0,
+        8.5
+      ],
+      "to": [
+        19.5,
+        1,
+        21.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            5.75,
+            0.75,
+            6.0,
+            4.0
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            13.75,
+            4.0,
+            14.0,
+            0.75
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            6.0,
+            5.75,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            5.75,
+            6.25,
+            6.0,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            5.75,
+            0.75,
+            6.0,
+            4.0
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    },
+    {
+      "name": "binding_13",
+      "from": [
+        19.5,
+        0,
+        10.5
+      ],
+      "to": [
+        20.5,
+        1,
+        19.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            1.25,
+            6.25,
+            3.5
+          ],
+          "tintindex": 0
+        },
+        "down": {
+          "texture": "#cloth",
+          "uv": [
+            14.0,
+            3.5,
+            14.25,
+            1.25
+          ],
+          "tintindex": 0
+        },
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            6.25,
+            6.0,
+            6.0,
+            6.25
+          ],
+          "tintindex": 0
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            6.25,
+            6.25,
+            6.5
+          ],
+          "tintindex": 0
+        },
+        "east": {
+          "texture": "#cloth",
+          "uv": [
+            6.0,
+            1.25,
+            6.25,
+            3.5
+          ],
+          "rotation": 90,
+          "tintindex": 0
+        }
+      }
+    }
+  ],
+  "textures": {
+    "cloth": "stardewcraft:block/decor/carpet/woodcut_rug",
+    "particle": "stardewcraft:block/decor/carpet/woodcut_rug_particle"
+  }
+}

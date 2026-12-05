@@ -24,7 +24,7 @@ public final class MineCleanupGameTests {
     @GameTest(templateNamespace="stardewcraft_mine_cleanup",template="ring_utilities")
     public static void existingPlayerDepthSurvivesFloorReplacement(GameTestHelper h) {
         var id=UUID.randomUUID();var other=UUID.randomUUID();
-        var player=new CompoundTag();player.putInt("currentFloor",80);player.putInt("maxFloorReached",115);player.putBoolean("receivedMineTotem",true);
+        var player=new CompoundTag();player.putInt("currentFloor",80);player.putInt("maxFloorReached",115);
         var second=new CompoundTag();second.putInt("currentFloor",121);second.putInt("maxFloorReached",187);
         var players=new CompoundTag();players.put(id.toString(),player);players.put(other.toString(),second);
         var original=new CompoundTag();original.put("players",players);
@@ -32,7 +32,7 @@ public final class MineCleanupGameTests {
         var saved=manager.save(new CompoundTag()).getCompound("players");
         var progress=MiningPlayerData.fromNBT(saved.getCompound(id.toString()));
         progress.setCurrentFloor(0);
-        h.assertTrue(progress.getMaxFloorReached()==115 && progress.hasReceivedMineTotem(),"Returning to lobby reset depth/totem");
+        h.assertTrue(progress.getMaxFloorReached()==115,"Returning to lobby reset depth");
         progress=MiningPlayerData.fromNBT(progress.save());
         h.assertTrue(progress.getMaxFloorReached()==115 && progress.getCurrentFloor()==0,"Depth lost after save/reload");
         h.assertTrue(saved.getCompound(other.toString()).getInt("maxFloorReached")==187,"Another player's Skull progress was reset");

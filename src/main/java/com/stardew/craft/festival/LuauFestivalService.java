@@ -1,6 +1,8 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
@@ -358,7 +360,7 @@ public final class LuauFestivalService {
         }
         ItemStack held = player.getItemInHand(hand);
         List<ItemStack> inventory = new ArrayList<>(36);
-        for (int slot = 0; slot < 36; slot++) {
+        for (int slot = 0; slot < FarmBackpack.capacity(player); slot++) {
             inventory.add(player.getInventory().getItem(slot).copyWithCount(1));
         }
         offers.put(player.getUUID(), new SoupOffer(hand, held.copyWithCount(1), inventory, clickedPos.immutable()));
@@ -580,7 +582,7 @@ public final class LuauFestivalService {
 
     public static void selectSoupIngredient(ServerPlayer player, UUID prompt, int slot) {
         if (ActiveFestivalConfirmState.consumePrompt(player.getUUID(), OpenFestivalConfirmPayload.Action.LUAU_ADD_SOUP, prompt) != CONFIRM_STATE) return;
-        if (slot >= 0 && slot < 36) contribute(player, slot);
+        if (slot >= 0 && slot < FarmBackpack.capacity(player)) contribute(player, slot);
         offers.remove(player.getUUID());
     }
 

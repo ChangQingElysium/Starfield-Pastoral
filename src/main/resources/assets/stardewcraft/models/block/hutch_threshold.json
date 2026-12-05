@@ -1,0 +1,88 @@
+{
+  "textures": {
+    "particle": "#0",
+    "0": "stardewcraft:block/building/hutch_threshold_south",
+    "1": "stardewcraft:block/building/hutch_threshold_east",
+    "2": "stardewcraft:block/building/hutch_threshold_north",
+    "3": "stardewcraft:block/building/hutch_threshold_west",
+    "4": "stardewcraft:block/building/hutch_threshold_up",
+    "5": "stardewcraft:block/building/hutch_threshold_down"
+  },
+  "elements": [
+    {
+      "name": "hutch_threshold",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "cullface": "south",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#1",
+          "cullface": "east",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#2",
+          "cullface": "north",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#3",
+          "cullface": "west",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#4",
+          "cullface": "up",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#5",
+          "cullface": "down",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

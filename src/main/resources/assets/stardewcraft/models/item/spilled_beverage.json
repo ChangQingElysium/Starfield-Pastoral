@@ -1,0 +1,358 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/spilled_beverage",
+    "particle": "stardewcraft:block/trash/spilled_beverage_particle"
+  },
+  "base": {
+    "parent": "minecraft:block/block",
+    "ambientocclusion": false,
+    "textures": {
+      "metal": "stardewcraft:block/trash/spilled_beverage",
+      "particle": "stardewcraft:block/trash/spilled_beverage_particle"
+    },
+    "elements": [
+      {
+        "from": [
+          7.5,
+          6,
+          3.25
+        ],
+        "to": [
+          8.0,
+          10,
+          7.25
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              0.0,
+              0.25,
+              2.0
+            ],
+            "texture": "#metal"
+          },
+          "down": {
+            "uv": [
+              1.0,
+              0.0,
+              1.25,
+              2.0
+            ],
+            "texture": "#metal"
+          },
+          "east": {
+            "uv": [
+              4.25,
+              0.0,
+              6.25,
+              2.0
+            ],
+            "texture": "#metal"
+          },
+          "west": {
+            "uv": [
+              2.0,
+              0.0,
+              4.0,
+              2.0
+            ],
+            "texture": "#metal"
+          },
+          "north": {
+            "uv": [
+              1.5,
+              0.0,
+              1.75,
+              2.0
+            ],
+            "texture": "#metal"
+          },
+          "south": {
+            "uv": [
+              0.5,
+              0.0,
+              0.75,
+              2.0
+            ],
+            "texture": "#metal"
+          }
+        },
+        "rotation": {
+          "origin": [
+            10.75,
+            6,
+            5.25
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          8.0,
+          6.25,
+          3.5
+        ],
+        "to": [
+          13.5,
+          9.75,
+          7.0
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              2.5,
+              2.75,
+              4.25
+            ],
+            "texture": "#metal"
+          },
+          "down": {
+            "uv": [
+              6.0,
+              2.5,
+              8.75,
+              4.25
+            ],
+            "texture": "#metal"
+          },
+          "north": {
+            "uv": [
+              9.0,
+              2.5,
+              11.75,
+              4.25
+            ],
+            "texture": "#metal"
+          },
+          "south": {
+            "uv": [
+              3.0,
+              2.5,
+              5.75,
+              4.25
+            ],
+            "texture": "#metal"
+          }
+        },
+        "rotation": {
+          "origin": [
+            10.75,
+            6,
+            5.25
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          13.5,
+          6,
+          3.25
+        ],
+        "to": [
+          14.0,
+          10,
+          7.25
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              5.0,
+              0.25,
+              7.0
+            ],
+            "texture": "#metal"
+          },
+          "down": {
+            "uv": [
+              1.0,
+              5.0,
+              1.25,
+              7.0
+            ],
+            "texture": "#metal"
+          },
+          "east": {
+            "uv": [
+              4.25,
+              5.0,
+              6.25,
+              7.0
+            ],
+            "texture": "#metal"
+          },
+          "west": {
+            "uv": [
+              2.0,
+              5.0,
+              4.0,
+              7.0
+            ],
+            "texture": "#metal"
+          },
+          "north": {
+            "uv": [
+              1.5,
+              5.0,
+              1.75,
+              7.0
+            ],
+            "texture": "#metal"
+          },
+          "south": {
+            "uv": [
+              0.5,
+              5.0,
+              0.75,
+              7.0
+            ],
+            "texture": "#metal"
+          }
+        },
+        "rotation": {
+          "origin": [
+            10.75,
+            6,
+            5.25
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          0,
+          6.18,
+          0
+        ],
+        "to": [
+          16,
+          6.18,
+          16
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              8.0,
+              4.0,
+              12.0
+            ],
+            "texture": "#metal"
+          },
+          "down": {
+            "uv": [
+              8.0,
+              12.0,
+              12.0,
+              8.0
+            ],
+            "texture": "#metal"
+          }
+        }
+      },
+      {
+        "from": [
+          7,
+          6.18,
+          4.75
+        ],
+        "to": [
+          7.5,
+          7.5,
+          5.75
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              6.0,
+              8.0,
+              6.25,
+              8.5
+            ],
+            "texture": "#metal"
+          },
+          "west": {
+            "uv": [
+              5.0,
+              8.0,
+              5.5,
+              8.75
+            ],
+            "texture": "#metal"
+          },
+          "north": {
+            "uv": [
+              5.5,
+              8.0,
+              5.75,
+              8.75
+            ],
+            "texture": "#metal"
+          },
+          "south": {
+            "uv": [
+              5.75,
+              8.0,
+              6.0,
+              8.75
+            ],
+            "texture": "#metal"
+          }
+        },
+        "rotation": {
+          "origin": [
+            10.75,
+            6,
+            5.25
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      }
+    ],
+    "render_type": "minecraft:translucent"
+  },
+  "perspectives": {
+    "gui": {
+      "gui_light": "front",
+      "textures": {
+        "icon": "stardewcraft:item/furniture/spilled_beverage",
+        "particle": "stardewcraft:block/trash/spilled_beverage_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            8
+          ],
+          "to": [
+            16,
+            16,
+            8
+          ],
+          "shade": false,
+          "faces": {
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "texture": "#icon"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

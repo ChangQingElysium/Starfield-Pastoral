@@ -1,0 +1,19 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ice_festival/icy_banner/held_dyed"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/ice_festival/icy_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/ice_festival/icy_banner_fixed",
+        "layer1": "stardewcraft:item/ice_festival/icy_banner_paint"
+      }
+    }
+  }
+}

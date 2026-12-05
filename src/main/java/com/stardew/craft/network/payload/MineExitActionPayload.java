@@ -48,6 +48,10 @@ public record MineExitActionPayload(Action action) implements CustomPacketPayloa
 	public static void handle(MineExitActionPayload payload, IPayloadContext context) {
 		context.enqueueWork(() -> {
 			if (!(context.player() instanceof ServerPlayer serverPlayer)) return;
+			if (com.stardew.craft.mining.QuarryMine.valley(serverPlayer.level())) {
+                if (payload.action == Action.EXIT_MINE) com.stardew.craft.mining.QuarryMine.leave(serverPlayer);
+                return;
+            }
 			if (serverPlayer.level().dimension() != ModMiningDimensions.STARDEW_MINING) return;
 			var room = MineFloorAddress.at(serverPlayer.blockPosition());
 			if (room.number() > 0 && !DangerousMines.canUseRoom(serverPlayer,room)) {

@@ -1,0 +1,574 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/joja_cola_painting",
+    "haft": "stardewcraft:block/decor/joja_cola_painting",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "rail_left",
+      "from": [
+        19,
+        -6,
+        6.5
+      ],
+      "to": [
+        21,
+        22,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            0.375,
+            0.0,
+            0.75,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.875,
+            0.0,
+            1.125,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.25,
+            0.0,
+            1.5,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            1.625,
+            0.0,
+            1.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_right",
+      "from": [
+        -5,
+        -6,
+        6.5
+      ],
+      "to": [
+        -3,
+        22,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            0.0,
+            2.25,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.375,
+            0.0,
+            2.625,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            2.75,
+            0.0,
+            3.125,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            3.25,
+            0.0,
+            3.5,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            3.625,
+            0.0,
+            3.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_top",
+      "from": [
+        -3,
+        20,
+        6.5
+      ],
+      "to": [
+        19,
+        22,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.0,
+            0.0,
+            6.75,
+            0.25
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.875,
+            0.0,
+            9.625,
+            0.25
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            9.75,
+            0.0,
+            12.5,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_bottom",
+      "from": [
+        -3,
+        -6,
+        6.5
+      ],
+      "to": [
+        19,
+        -4,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.625,
+            0.0,
+            15.375,
+            0.25
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            3.625,
+            2.75,
+            3.875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.875,
+            3.625,
+            5.625,
+            4.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_reveal_left",
+      "from": [
+        19,
+        -4,
+        6.5
+      ],
+      "to": [
+        20,
+        20,
+        7.5
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            5.75,
+            3.625,
+            5.875,
+            6.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_reveal_right",
+      "from": [
+        -4,
+        -4,
+        6.5
+      ],
+      "to": [
+        -3,
+        20,
+        7.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.0,
+            3.625,
+            6.125,
+            6.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_reveal_top",
+      "from": [
+        -3,
+        20,
+        6.5
+      ],
+      "to": [
+        19,
+        21,
+        7.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            6.25,
+            3.625,
+            9.0,
+            3.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_reveal_bottom",
+      "from": [
+        -3,
+        -5,
+        6.5
+      ],
+      "to": [
+        19,
+        -4,
+        7.5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            9.125,
+            3.625,
+            11.875,
+            3.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_lip_top",
+      "from": [
+        -3,
+        18,
+        7.5
+      ],
+      "to": [
+        19,
+        20,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.0,
+            3.625,
+            14.75,
+            3.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_lip_bottom",
+      "from": [
+        -3,
+        -4,
+        7.5
+      ],
+      "to": [
+        19,
+        -3,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            6.75,
+            2.75,
+            6.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_lip_left",
+      "from": [
+        18,
+        -3,
+        7.5
+      ],
+      "to": [
+        19,
+        18,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.875,
+            6.75,
+            3.0,
+            9.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_lip_right",
+      "from": [
+        -3,
+        -3,
+        7.5
+      ],
+      "to": [
+        -1,
+        18,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.125,
+            6.75,
+            3.375,
+            9.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "picture",
+      "from": [
+        -1,
+        -3,
+        7.5
+      ],
+      "to": [
+        18,
+        18,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            3.5,
+            6.75,
+            5.875,
+            9.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "reverse",
+      "from": [
+        -3,
+        -4,
+        8.5
+      ],
+      "to": [
+        19,
+        20,
+        9.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.0,
+            6.75,
+            8.75,
+            9.75
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.4,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.4,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.44,
+        0.44,
+        0.44
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.43,
+        0.43,
+        0.43
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "location": "BoatTunnel",
+  "fish": [
+    {
+      "id": "lifesaver",
+      "item": "stardewcraft:ginger_lifesaver",
+      "chance": 0.2,
+      "precedence": -10,
+      "difficulty": 0,
+      "canBeInherited": false,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "parent": "stardewcraft:block/crystal_ball/crystalball",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/crystal_ball/crystalball"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/crystal_ball"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.03125
+      },
+      "model": "stardewcraft:item/crystal_ball_1"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.0625
+      },
+      "model": "stardewcraft:item/crystal_ball_2"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.09375
+      },
+      "model": "stardewcraft:item/crystal_ball_3"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.125
+      },
+      "model": "stardewcraft:item/crystal_ball_4"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.15625
+      },
+      "model": "stardewcraft:item/crystal_ball_5"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.1875
+      },
+      "model": "stardewcraft:item/crystal_ball_6"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.21875
+      },
+      "model": "stardewcraft:item/crystal_ball_7"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.25
+      },
+      "model": "stardewcraft:item/crystal_ball_8"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.28125
+      },
+      "model": "stardewcraft:item/crystal_ball_9"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.3125
+      },
+      "model": "stardewcraft:item/crystal_ball_10"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.34375
+      },
+      "model": "stardewcraft:item/crystal_ball_11"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.375
+      },
+      "model": "stardewcraft:item/crystal_ball_12"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.40625
+      },
+      "model": "stardewcraft:item/crystal_ball_13"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.4375
+      },
+      "model": "stardewcraft:item/crystal_ball_14"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.46875
+      },
+      "model": "stardewcraft:item/crystal_ball_15"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.5
+      },
+      "model": "stardewcraft:item/crystal_ball_16"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.53125
+      },
+      "model": "stardewcraft:item/crystal_ball_17"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.5625
+      },
+      "model": "stardewcraft:item/crystal_ball_18"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.59375
+      },
+      "model": "stardewcraft:item/crystal_ball_19"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.625
+      },
+      "model": "stardewcraft:item/crystal_ball_20"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.65625
+      },
+      "model": "stardewcraft:item/crystal_ball_21"
+    }
+  ]
+}

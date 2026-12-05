@@ -45,15 +45,21 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
                 record.mode() == BuildingRecord.Mode.SELF_BUILT ? UtilityBuildings.moveBounds(record, anchor, facing) : PrefabDefinitions.transform(PrefabDefinitions.get(record.family()).reservation(), anchor, newRotation),
                 BuildingRecord.Phase.READY, record.tier(), record.residence(), record.revision() + 1, record.displayName());
         List<Cell> contents = new ArrayList<>();
-        for (BlockPos pos : sourcePositions(level, record)) {
+        var source = sourcePositions(level, record);
+        var bounds = contentBounds(record);
+        var blocked = BuildingTransferExtras.stationaryProducts(level, contentBounds(target), record);
+        if (!blocked.isEmpty()) throw new Collision(com.stardew.craft.port.PortJava.getFirst(blocked));
+        var scope = BuildingPlacementService.aabb(bounds).inflate(.001);
+        for (BlockPos pos : source) {
             Cell cell = capture(level, pos);
+            if (ResidenceEquipment.crossesBoundary(level, bounds, pos, cell.state())) throw new Collision(pos);
             for(var box:cell.state().getShape(level,pos).toAabbs()) {
-                var worldBox=box.move(pos);var scope=BuildingPlacementService.aabb(contentBounds(record)).inflate(.001);
+                var worldBox=box.move(pos);
                 if(!scope.contains(worldBox.minX,worldBox.minY,worldBox.minZ) || !scope.contains(worldBox.maxX,worldBox.maxY,worldBox.maxZ))throw new Collision(pos.immutable());
             }
             if (!cell.state().isAir()) contents.add(new Cell(destination.apply(pos), cell.state().rotate(deltaRotation), cell.data()));
         }
-        return new BuildingTransfer(record, target, List.copyOf(contents), sourcePositions(level, record), BuildingTransferExtras.capture(level, record, target));
+        return new BuildingTransfer(record, target, List.copyOf(contents), source, BuildingTransferExtras.capture(level, record, target));
     }
 
     public static BuildingTransfer upgrade(ServerLevel level, BuildingRecord record) {
@@ -70,6 +76,8 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
         var current = contentBounds(record);
         var retainedGround = PrefabDefinitions.retainedGround(level, record);
         var targetBounds = contentBounds(target);
+        for (var pos : BuildingTransferExtras.stationaryProducts(level, targetBounds, record))
+            if (nextNative.containsKey(pos)) throw new Collision(pos);
         for (BlockPos pos : BlockPos.betweenClosed(record.claim().min(), record.claim().maxInclusive())) {
             if (oldNative.containsKey(pos)) continue;
             var state = level.getBlockState(pos);
@@ -204,7 +212,7 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
 
     /** Hide the captured source without changing its durable building record. */
     public void lift(ServerLevel level) {
-        com.stardew.craft.animal.runtime.LivestockService.hideHome(level.getServer(), before.id());
+        com.stardew.craft.animal.runtime.LivestockService.hideHome(level.getServer(), before);
         BuildingProtection.transfer(() -> {
             BuildingTransferExtras.clear(level, extras);
             for (BlockPos pos : removed) {
@@ -216,21 +224,14 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
         });
     }
 
-    /** Restore a lifted source exactly, including air cells that may have filled while hidden. */
-    public void restoreLift(ServerLevel level) {
-        BuildingProtection.transfer(() -> {
-            var retained = before.mode() == BuildingRecord.Mode.PREFAB
-                    ? PrefabDefinitions.retainedGround(level, before) : java.util.Set.<BlockPos>of();
-            var bounds = contentBounds(before);
-            for (BlockPos pos : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) {
-                if (retained.contains(pos)) continue;
-                level.removeBlockEntity(pos);
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(),
-                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
-                                | Block.UPDATE_SUPPRESS_DROPS);
-            }
-        });
+    /** A legacy lift removed only captured cells. Never erase later additions in the old air volume. */
+    public BlockPos restoreLift(ServerLevel level) {
+        for (var cell : contents) {
+            var pos = cell.pos();
+            if (!level.isEmptyBlock(pos) && !capture(level, pos).equals(cell)) return pos;
+        }
         project(level);
+        return null;
     }
 
     public CompoundTag save() {

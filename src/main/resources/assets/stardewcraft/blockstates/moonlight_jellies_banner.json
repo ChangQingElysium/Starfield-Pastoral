@@ -1,36 +1,132 @@
 {
-  "variants": {
-    "facing=north,part=main": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "part": "extension",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
+        "y": 0
+      }
     },
-    "facing=north,part=extension": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
-      "y": 0
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
+        "y": 0
+      }
     },
-    "facing=east,part=main": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_dyed",
+        "y": 0
+      }
     },
-    "facing=east,part=extension": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
-      "y": 90
+    {
+      "when": {
+        "part": "extension",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
+        "y": 90
+      }
     },
-    "facing=south,part=main": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
+        "y": 90
+      }
     },
-    "facing=south,part=extension": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_dyed",
+        "y": 90
+      }
     },
-    "facing=west,part=main": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
-      "y": 270
+    {
+      "when": {
+        "part": "extension",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
+        "y": 180
+      }
     },
-    "facing=west,part=extension": {
-      "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/jellies/moonlight_jellies_banner_dyed",
+        "y": 270
+      }
     }
-  }
+  ]
 }

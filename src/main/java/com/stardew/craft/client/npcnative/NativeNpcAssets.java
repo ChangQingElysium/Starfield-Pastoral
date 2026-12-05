@@ -141,8 +141,10 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
             case "submarine_captain" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "operate");
             case "night_market_lupini" -> java.util.Set.of(prefix + "idle", prefix + "present");
             case "fair_barbecue_guest", "night_market_warper" -> java.util.Set.of(prefix + "idle");
+            case "cinema_foyer_attendant", "cinema_joja_attendant" -> java.util.Set.of(prefix + "counter_shift");
             case "fair_clown" -> java.util.Set.of(prefix + "perform");
-            case "fair_cheese_admirer", "fair_simon_parent", "fair_simon", "fair_strength_showman" ->
+            case "fair_simon_parent", "fair_simon" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "cinema_wait");
+            case "fair_cheese_admirer", "fair_strength_showman" ->
                 java.util.Set.of(prefix + "idle", prefix + "blink");
             case "fair_town_visitor" -> java.util.Set.of(prefix + "idle",prefix + "blink",prefix + "operate_crane");
             case "fair_prize_keeper" -> java.util.Set.of(prefix + "idle", prefix + "blink", prefix + "offer");

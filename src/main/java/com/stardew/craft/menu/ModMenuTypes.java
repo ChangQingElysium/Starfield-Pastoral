@@ -39,6 +39,11 @@ public class ModMenuTypes {
 
     public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> AQUATIC_SANCTUARY =
         MENU_TYPES.register("aquatic_sanctuary", () -> new MenuType<>(AquariumMenu::sanctuary, FeatureFlags.DEFAULT_FLAGS));
+    public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> JUNGLE_FISH_TANK =
+        MENU_TYPES.register("jungle_fish_tank", () -> new MenuType<>(AquariumMenu::jungle, FeatureFlags.DEFAULT_FLAGS));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> SMALL_FISH_TANK =
+        MENU_TYPES.register("small_fish_tank", () -> new MenuType<>(AquariumMenu::small, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<AquariumMenu>> DELUXE_FISH_TANK =
         MENU_TYPES.register("deluxe_fish_tank", () -> new MenuType<>(AquariumMenu::deluxe, FeatureFlags.DEFAULT_FLAGS));
 

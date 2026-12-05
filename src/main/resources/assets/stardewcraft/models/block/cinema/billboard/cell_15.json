@@ -1,0 +1,148 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sign": "stardewcraft:block/cinema/billboard/sign",
+    "letters": "stardewcraft:cinema_signs/ticket_board",
+    "particle": "stardewcraft:block/cinema/billboard/enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        15,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            11.75,
+            0.8125,
+            12.75,
+            1.75
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            0.9375,
+            3.8125,
+            1.9375,
+            4.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        2
+      ],
+      "to": [
+        16,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            5.9375,
+            3.8125,
+            6.9375,
+            3.9375
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            9.0,
+            3.8125,
+            10.0,
+            3.9375
+          ]
+        },
+        "up": {
+          "texture": "#sign",
+          "uv": [
+            1.0,
+            6.8125,
+            2.0,
+            7.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        3,
+        8
+      ],
+      "to": [
+        16,
+        6,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            4.6875,
+            10.125,
+            5.6875,
+            10.3125
+          ]
+        },
+        "up": {
+          "texture": "#sign",
+          "uv": [
+            8.875,
+            10.125,
+            9.875,
+            10.25
+          ]
+        },
+        "down": {
+          "texture": "#sign",
+          "uv": [
+            12.6875,
+            10.125,
+            13.6875,
+            10.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        2.7
+      ],
+      "to": [
+        16,
+        10,
+        2.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#letters",
+          "uv": [
+            6.5,
+            0.0,
+            10.5,
+            5.0
+          ]
+        }
+      }
+    }
+  ]
+}

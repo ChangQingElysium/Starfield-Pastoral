@@ -80,6 +80,29 @@ public class PlayerDataManager extends SavedData {
         }
     }
     
+    // Only one wallet sale can be outstanding. Store its acknowledgement alongside
+    // lifetime earnings so a stale wallet receipt cannot count the sale twice.
+    private UUID lastAnimalSale;
+
+    public UUID lastAnimalSale() { return lastAnimalSale; }
+
+    public void recordAnimalSale(com.stardew.craft.money.SharedMoneyData.AnimalSale sale, int balance) {
+        var seller = getOrCreateData(sale.seller());
+        if (!sale.animal().equals(lastAnimalSale)) {
+            seller.recordIncome(sale.price());
+            lastAnimalSale = sale.animal();
+            setDirty();
+        }
+        seller.setMoney(balance);
+    }
+
+    /** Individual stat setters dirty the player before the periodic manager scan runs. */
+    public void checkpointStats(net.minecraft.server.MinecraftServer server) {
+        tickAndSaveDirty();
+        setDirty();
+        com.stardew.craft.util.SavedDataCheckpoint.write(server, DATA_NAME, this);
+    }
+
     // ============ SavedData 实现 ============
     
     @SuppressWarnings("null")
@@ -87,6 +110,7 @@ public class PlayerDataManager extends SavedData {
     public CompoundTag save(@SuppressWarnings("null") CompoundTag tag) { net.minecraft.core.HolderLookup.Provider provider = com.stardew.craft.port.PortRegistries.lookup();
         // 保存玩家数量
         tag.putInt("PlayerCount", playerDataMap.size());
+        if (lastAnimalSale != null) tag.putUUID("LastAnimalSale", lastAnimalSale);
         
         // 保存每个玩家的数据
         int index = 0;
@@ -108,6 +132,7 @@ public class PlayerDataManager extends SavedData {
     public static PlayerDataManager load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider provider) {
         PlayerDataManager manager = new PlayerDataManager();
         
+        if (tag.hasUUID("LastAnimalSale")) manager.lastAnimalSale = tag.getUUID("LastAnimalSale");
         int playerCount = tag.getInt("PlayerCount");
         
         for (int i = 0; i < playerCount; i++) {

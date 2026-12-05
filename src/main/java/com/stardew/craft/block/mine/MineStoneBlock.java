@@ -77,6 +77,16 @@ public class MineStoneBlock extends Block {
         return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
     }
 
+    @Override public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos,
+                                      BlockState next, boolean moving) {
+        super.onRemove(state,level,pos,next,moving);
+        if (!state.is(next.getBlock()) && level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.mining.QuarryMineGround.contains(level,pos.below())) {
+            var floor=pos.below();
+            server.scheduleTick(floor,level.getBlockState(floor).getBlock(),1);
+        }
+    }
+
     @Override public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }

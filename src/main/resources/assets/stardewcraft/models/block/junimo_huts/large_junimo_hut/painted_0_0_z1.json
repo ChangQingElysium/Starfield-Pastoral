@@ -1,0 +1,9 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/junimo_huts/large_junimo_hut/painted",
+  "particle": "stardewcraft:block/junimo_huts/large_junimo_hut/stone"
+ },
+ "elements": []
+}

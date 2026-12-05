@@ -67,7 +67,7 @@ public final class FestivalOverlayRecoveryGameTests {
     @GameTest(templateNamespace = "stardewcraft_festival_dialogue", template = "ring_utilities")
     public static void annualQuiltLeavesTheCornerAndFurnitureFree(GameTestHelper h) {
         var definition = FestivalMapOverlayRegistry.get("Town-EggFestival").orElseThrow();
-        var northwest = new BlockPos(-2, 63, 1).subtract(definition.origin());
+        var northwest = new BlockPos(-1, 63, 1).subtract(definition.origin());
         var quilt = SurfaceFloorType.EGG_FESTIVAL_QUILT;
         for (int year : List.of(1, 2)) {
             var map = SchematicSnapshot.load(definition.festivalSchematicPath(year));
@@ -76,11 +76,11 @@ public final class FestivalOverlayRecoveryGameTests {
                 var p = northwest.offset(x, 0, z);
                 var floor = map.floor(p.getX(), p.getY(), p.getZ());
                 if (x == 0 && z == 0) {
-                    h.assertTrue(floor == null, "Northwest corner is open stone");
+                    h.assertTrue(floor == null, "Northwest corner leaves the town lamp clear");
                     crc.update(255);
                 } else {
                     h.assertTrue(floor != null && floor.type() == quilt && map.block(p.getX(), p.getY(), p.getZ())
-                            .is(Blocks.STONE_BRICKS), "Missing panel or support at " + p);
+                            .is(Blocks.STRUCTURE_VOID), "Quilt must keep the existing paving at " + p);
                     crc.update(floor.variant());
                 }
             }
@@ -165,12 +165,14 @@ public final class FestivalOverlayRecoveryGameTests {
         // Town (23,53) is immediately east of the four-cell counter.
         var passage = new BlockPos(-2, 64, -9).subtract(definition.origin());
         int x = passage.getX(), y = passage.getY(), z = passage.getZ();
-        h.assertTrue(odd.block(x, y, z).is(ModBlocks.BARREL.get()) && even.block(x, y, z).isAir(),
+        h.assertTrue(odd.block(x, y, z).is(ModBlocks.BARREL.get()) && even.block(x, y, z).is(Blocks.STRUCTURE_VOID),
                 "The two years must give different access to the back of the counter");
-        h.assertTrue(odd.block(x + 1, y, z).is(Blocks.STRIPPED_SPRUCE_LOG)
-                && even.block(x + 1, y, z).is(Blocks.STRIPPED_SPRUCE_LOG), "Missing shared lamppost");
-        h.assertTrue(even.block(x + 5, y, z).is(Blocks.MANGROVE_WOOD)
-                && odd.block(x + 5, y, z).is(Blocks.MANGROVE_WOOD), "Annual scenery displaced the plaza tree");
+        for (var venue : List.of(odd, even)) {
+            h.assertTrue(venue.block(x + 1, y, z).is(Blocks.STRUCTURE_VOID), "Festival restored the old lamp position");
+            h.assertTrue(venue.block(x + 5, y, z).is(Blocks.STRUCTURE_VOID), "Festival replaced the town tree");
+            // The festival snapshot used to include the clinic wall one block above its foundation.
+            h.assertTrue(venue.block(x + 10, y + 1, z - 5).is(Blocks.STRUCTURE_VOID), "Festival replaced the renovated facade");
+        }
         var wide = even.block(x + 7, y, z - 5);
         var end = even.block(x + 7, y, z - 6);
         h.assertTrue(wide.is(ModBlocks.FESTIVAL_BARREL_WIDE.get()) && end.is(wide.getBlock())

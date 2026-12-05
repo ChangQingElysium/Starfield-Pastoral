@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/miners_crest_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/miners_crest_paint"
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/iron_block"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/miners_crest_hardware",
+        "layer1": "stardewcraft:item/furniture/miners_crest_haft"
+      }
+    }
+  }
+}

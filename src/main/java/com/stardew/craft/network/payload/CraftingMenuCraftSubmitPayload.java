@@ -118,7 +118,7 @@ public record CraftingMenuCraftSubmitPayload(String recipeItemId, int craftCount
     }
 
     private static int[] snapshotCounts(Inventory inventory) {
-        int size = inventory.items.size();
+        int size = com.stardew.craft.inventory.FarmBackpack.capacity(inventory.player);
         int[] counts = new int[size];
         for (int i = 0; i < size; i++) {
             counts[i] = inventory.items.get(i).getCount();
@@ -138,7 +138,7 @@ public record CraftingMenuCraftSubmitPayload(String recipeItemId, int craftCount
     private static boolean tryConsumeOneCraft(int[] remain, Inventory inventory, List<Ingredient> ingredients) {
         for (Ingredient ingredient : ingredients) {
             int chosenSlot = -1;
-            for (int slot = 0; slot < inventory.items.size(); slot++) {
+            for (int slot = 0; slot < remain.length; slot++) {
                 if (remain[slot] <= 0) {
                     continue;
                 }
@@ -157,7 +157,7 @@ public record CraftingMenuCraftSubmitPayload(String recipeItemId, int craftCount
     }
 
     private static void applyConsumption(Inventory inventory, int[] before, int[] after) {
-        for (int i = 0; i < inventory.items.size(); i++) {
+        for (int i = 0; i < before.length; i++) {
             int consumed = Math.max(0, before[i] - after[i]);
             if (consumed <= 0) {
                 continue;

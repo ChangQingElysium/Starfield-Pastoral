@@ -1,0 +1,19 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/carpet_4_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/carpet_4_dyed"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/carpet_4_woven_dyed_particle"
+  },
+  "gui_light": "front"
+}

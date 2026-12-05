@@ -1,0 +1,16 @@
+{
+  "id": "golden_witch_night",
+  "trigger": {"type": "manual"},
+  "skippable": true,
+  "preconditions": [],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "camera", "x": 0, "y": 0, "z": 0, "relative": false, "anchor": "witch_camera", "target_anchor": "witch_night"},
+    {"cmd": "music", "track": "MUSIC_NIGHT_TIME"},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "pause", "ticks": 288},
+    {"cmd": "fade", "mode": "out", "ticks": 16},
+    {"cmd": "stop_music"},
+    {"cmd": "end"}
+  ]
+}

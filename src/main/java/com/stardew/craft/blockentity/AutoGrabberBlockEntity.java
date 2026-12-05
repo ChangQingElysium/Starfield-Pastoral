@@ -98,7 +98,7 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
 
         ItemStack remaining = stack.copy();
 
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; !remaining.isEmpty() && i < items.size(); i++) {
             ItemStack slot = items.get(i);
             if (slot.isEmpty() || !ItemStack.isSameItemSameTags(slot, remaining)) {
                 continue;
@@ -112,15 +112,9 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
                 slot.grow(canAdd);
             }
             remaining.shrink(canAdd);
-            if (remaining.isEmpty()) {
-                if (!simulate) {
-                    setChanged();
-                }
-                return ItemStack.EMPTY;
-            }
         }
 
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; !remaining.isEmpty() && i < items.size(); i++) {
             ItemStack slot = items.get(i);
             if (!slot.isEmpty()) {
                 continue;
@@ -132,19 +126,13 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
                 items.set(i, newStack);
             }
             remaining.shrink(toPut);
-            if (remaining.isEmpty()) {
-                if (!simulate) {
-                    setChanged();
-                }
-                return ItemStack.EMPTY;
-            }
         }
 
-        if (!simulate) {
+        if (!simulate && remaining.getCount() != stack.getCount()) {
             setChanged();
             syncToClient();
         }
-        return remaining;
+        return remaining.isEmpty() ? ItemStack.EMPTY : remaining;
     }
 
     private boolean hasAnyItem() {

@@ -1,0 +1,324 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/facade/community_town_plaque/cell_7",
+        "y": 270
+      }
+    }
+  ]
+}

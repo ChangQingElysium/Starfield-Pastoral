@@ -135,9 +135,9 @@ public record OpenAnimalPurchaseScreenPayload(
         if (minecraft.player == null) {
             return;
         }
-        if (payload.incubatorMode() && !payload.animalOptions().isEmpty()) {
-            minecraft.setScreen(new com.stardew.craft.client.gui.AnimalPurchaseBuildingScreen(
-                payload, com.stardew.craft.port.PortJava.getFirst(payload.animalOptions())));
+        if (payload.incubatorMode()) {
+            com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToServer(IncubatorClaimSubmitPayload.reopen(
+                    minecraft.player.level().dimension().location(), BlockPos.of(payload.contextBlockPos())));
         } else {
             minecraft.setScreen(new com.stardew.craft.client.gui.AnimalPurchaseScreen(payload));
         }

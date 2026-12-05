@@ -54,7 +54,14 @@ public final class PrefabDefinitions {
         public Facilities{if(troughs<0||automaticTroughs<0||hoppers<0||incubators<0)throw new IllegalArgumentException("Negative facility requirements");}
     }
     public record Tier(int level, ResourceLocation structure, BlockPos size, BlockPos anchor,
-                       BlockPos manager, BlockPos animalSpawn, BuildingBounds bounds, Facilities facilities, Upgrade upgrade) {}
+                       BlockPos manager, BlockPos animalSpawn, BuildingBounds bounds, Facilities facilities, Upgrade upgrade,
+                       BuildingBounds animalRoom, List<BlockPos> animalDoors) {
+        /** Existing add-ons without a declared room keep their original volume. */
+        public Tier(int level, ResourceLocation structure, BlockPos size, BlockPos anchor, BlockPos manager,
+                    BlockPos animalSpawn, BuildingBounds bounds, Facilities facilities, Upgrade upgrade) {
+            this(level, structure, size, anchor, manager, animalSpawn, bounds, facilities, upgrade, null, List.of());
+        }
+    }
     public record Family(ResourceLocation id, BuildingBounds reservation, List<Tier> tiers,
                          int selfRadius, int selfHeight, int managerPrice) {
         public Tier tier(int tier) { return tiers.get(tier - 1); }
@@ -137,12 +144,32 @@ public final class PrefabDefinitions {
             int number = tier.get("tier").getAsInt();
             JsonObject facilities = tier.has("facilities") ? tier.getAsJsonObject("facilities") : new JsonObject();
             JsonObject upgrade = tier.has("upgrade") ? tier.getAsJsonObject("upgrade") : new JsonObject();
+            // Room coordinates are template cells, independent of the all-tier placement anchor.
+            BuildingBounds room = null;
+            var doors = new ArrayList<BlockPos>();
+            if (tier.has("animal_room")) {
+                var local = bounds(tier.getAsJsonObject("animal_room"));
+                for (var door : tier.getAsJsonObject("entry").getAsJsonArray("doors")) {
+                    var xyz = door.getAsJsonArray();
+                    var cell = new BlockPos(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt());
+                    if (local.contains(cell)) throw new IllegalArgumentException("Entrance inside animal room: " + id);
+                    doors.add(cell);
+                }
+                var anchor = pos(tier, "anchor");
+                var spawn = pos(tier, "animal_spawn");
+                room = new BuildingBounds(local.min().subtract(anchor), local.maxExclusive().subtract(anchor));
+                var shell = bounds(tier.getAsJsonObject("bounds_from_anchor"));
+                if (!shell.contains(room.min()) || !shell.contains(room.maxInclusive())
+                        || !local.contains(spawn) || spawn.getY() != local.min().getY()
+                        || !local.contains(pos(tier.getAsJsonObject("manager"), "position")))
+                    throw new IllegalArgumentException("Invalid animal room in " + id + " tier " + number);
+            }
             tiers.add(new Tier(number, new ResourceLocation(tier.get("structure").getAsString()),
                     pos(tier, "size"), pos(tier, "anchor"), pos(tier.getAsJsonObject("manager"), "position"),
                     pos(tier, "animal_spawn"), bounds(tier.getAsJsonObject("bounds_from_anchor")),
                     new Facilities(integer(facilities, "troughs", 0), integer(facilities, "automatic_troughs", 0),
                             integer(facilities, "hoppers", 0), integer(facilities, "incubators", 0)),
-                    new Upgrade(integer(upgrade, "money", 0), integer(upgrade, "wood", 0), integer(upgrade, "stone", 0), integer(upgrade, "days", 2))));
+                    new Upgrade(integer(upgrade, "money", 0), integer(upgrade, "wood", 0), integer(upgrade, "stone", 0), integer(upgrade, "days", 2)), room, List.copyOf(doors)));
             if (number != tiers.size()) throw new IllegalArgumentException("Nonsequential prefab tiers: " + id);
         }
         if (tiers.isEmpty()) throw new IllegalArgumentException("Expected at least one prefab tier: " + id);

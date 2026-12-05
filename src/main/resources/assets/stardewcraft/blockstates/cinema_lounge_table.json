@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,joja=false": {
+      "model": "stardewcraft:block/cinema/lounge_table/community"
+    },
+    "facing=east,joja=false": {
+      "model": "stardewcraft:block/cinema/lounge_table/community",
+      "y": 90
+    },
+    "facing=south,joja=false": {
+      "model": "stardewcraft:block/cinema/lounge_table/community",
+      "y": 180
+    },
+    "facing=west,joja=false": {
+      "model": "stardewcraft:block/cinema/lounge_table/community",
+      "y": 270
+    },
+    "facing=north,joja=true": {
+      "model": "stardewcraft:block/cinema/lounge_table/joja"
+    },
+    "facing=east,joja=true": {
+      "model": "stardewcraft:block/cinema/lounge_table/joja",
+      "y": 90
+    },
+    "facing=south,joja=true": {
+      "model": "stardewcraft:block/cinema/lounge_table/joja",
+      "y": 180
+    },
+    "facing=west,joja=true": {
+      "model": "stardewcraft:block/cinema/lounge_table/joja",
+      "y": 270
+    }
+  }
+}

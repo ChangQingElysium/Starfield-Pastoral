@@ -89,7 +89,8 @@ final class CommonWeaponAppliedHitRules {
             );
         }
         if (hit.inStardewDimension()
-                && CombatTargetRules.isCombatMonster(target)) {
+                && CombatTargetRules.isCombatMonster(target)
+                && !com.stardew.craft.farm.SlimeHutchRoom.isHutchSlime(target)) {
             int experience = CombatExperienceRules.experienceForKill(target);
             // GameLocation.monsterKilled: kills on the Farm give max(1, experience / 3).
             if (com.stardew.craft.core.FarmAreaResolver.isInFarmArea(target.level(), target.blockPosition())) {

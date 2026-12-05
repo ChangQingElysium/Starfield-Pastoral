@@ -495,14 +495,15 @@ public final class PassOutService {
         if (passOutSafe) {
             return new OvernightPenalty(0, null);
         }
-        boolean communityCenterComplete =
-                com.stardew.craft.communitycenter.state.CCStoryFlags.hasFlag(
-                        player,
-                        com.stardew.craft.communitycenter.state.CCStoryFlags.CC_IS_COMPLETE);
-        // Marriage/engagement is not yet represented by project player data.
-        // Keep Harvey eligible instead of inventing a spouse from friendship.
+        // LocationContexts.Default.PassOutMail uses IS_COMMUNITY_CENTER_COMPLETE,
+        // which excludes members and checks the six room letters, even before the ceremony.
+        var data = PlayerDataManager.getPlayerData(player);
+        boolean communityCenterComplete = com.stardew.craft.communitycenter.state.CCStoryFlags.finishedCommunityCenter(data)
+                && !com.stardew.craft.communitycenter.state.CCStoryFlags.isJojaMember(player);
+        var harvey = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(player.serverLevel())
+                .get(player.getUUID(), "harvey");
         PassOutMailChoice choice = selectDefaultPassOutMail(
-                ThreadLocalRandom.current(), communityCenterComplete, true);
+                ThreadLocalRandom.current(), communityCenterComplete, harvey == null || !harvey.isMarried());
         int baseLoss = calculateOvernightMoneyLoss(
                 PlayerStardewDataAPI.getMoney(player), false);
         int adjustedLoss = choice == PassOutMailChoice.MARLON ? 0 : baseLoss;

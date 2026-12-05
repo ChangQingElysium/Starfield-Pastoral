@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/dark_leafy_wall_panel_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/dark_leafy_wall_panel_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/dark_leafy_wall_panel_leaf"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/dark_leafy_wall_panel_shadow",
+        "layer1": "stardewcraft:item/furniture/dark_leafy_wall_panel_tint"
+      }
+    }
+  }
+}

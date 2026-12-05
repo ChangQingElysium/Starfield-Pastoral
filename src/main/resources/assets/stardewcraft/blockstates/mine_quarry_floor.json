@@ -1,0 +1,103 @@
+{
+  "variants": {
+    "surface=0": {
+      "model": "stardewcraft:block/mine/quarry_floor_138"
+    },
+    "surface=1": {
+      "model": "stardewcraft:block/mine/quarry_floor_139"
+    },
+    "surface=2": {
+      "model": "stardewcraft:block/mine/quarry_floor_140"
+    },
+    "surface=3": {
+      "model": "stardewcraft:block/mine/quarry_floor_149"
+    },
+    "surface=4": {
+      "model": "stardewcraft:block/mine/quarry_floor_150"
+    },
+    "surface=5": {
+      "model": "stardewcraft:block/mine/quarry_floor_151"
+    },
+    "surface=6": {
+      "model": "stardewcraft:block/mine/quarry_floor_152"
+    },
+    "surface=7": {
+      "model": "stardewcraft:block/mine/quarry_floor_153"
+    },
+    "surface=8": {
+      "model": "stardewcraft:block/mine/quarry_floor_154"
+    },
+    "surface=9": {
+      "model": "stardewcraft:block/mine/quarry_floor_155"
+    },
+    "surface=10": {
+      "model": "stardewcraft:block/mine/quarry_floor_166"
+    },
+    "surface=11": {
+      "model": "stardewcraft:block/mine/quarry_floor_167"
+    },
+    "surface=12": {
+      "model": "stardewcraft:block/mine/quarry_floor_168"
+    },
+    "surface=13": {
+      "model": "stardewcraft:block/mine/quarry_floor_169"
+    },
+    "surface=14": {
+      "model": "stardewcraft:block/mine/quarry_floor_170"
+    },
+    "surface=15": {
+      "model": "stardewcraft:block/mine/quarry_floor_171"
+    },
+    "surface=16": {
+      "model": "stardewcraft:block/mine/quarry_floor_172"
+    },
+    "surface=17": {
+      "model": "stardewcraft:block/mine/quarry_floor_182"
+    },
+    "surface=18": {
+      "model": "stardewcraft:block/mine/quarry_floor_184"
+    },
+    "surface=19": {
+      "model": "stardewcraft:block/mine/quarry_floor_185"
+    },
+    "surface=20": {
+      "model": "stardewcraft:block/mine/quarry_floor_186"
+    },
+    "surface=21": {
+      "model": "stardewcraft:block/mine/quarry_floor_198"
+    },
+    "surface=22": {
+      "model": "stardewcraft:block/mine/quarry_floor_199"
+    },
+    "surface=23": {
+      "model": "stardewcraft:block/mine/quarry_floor_200"
+    },
+    "surface=24": {
+      "model": "stardewcraft:block/mine/quarry_floor_201"
+    },
+    "surface=25": {
+      "model": "stardewcraft:block/mine/quarry_floor_202"
+    },
+    "surface=26": {
+      "model": "stardewcraft:block/mine/quarry_floor_203"
+    },
+    "surface=27": {
+      "model": "stardewcraft:block/mine/quarry_floor_217"
+    },
+    "surface=28": {
+      "model": "stardewcraft:block/mine/quarry_floor_218"
+    },
+    "surface=29": {
+      "model": "stardewcraft:block/mine/quarry_floor_219"
+    },
+    "surface=30": {
+      "model": "stardewcraft:block/mine/quarry_floor_233"
+    },
+    "surface=31": {
+      "model": "stardewcraft:block/mine/quarry_floor_234"
+    },
+    "surface=32": {
+      "model": "stardewcraft:block/mine/quarry_floor_235"
+    }
+  }
+}

@@ -1,1 +1,28 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"stardewcraft:item/night_market/the_serpent"}}
+{
+  "loader": "forge:separate_transforms",
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/night_market/held_frame",
+    "textures": {
+      "1": "stardewcraft:block/decor/wall_decor/night_market/the_serpent"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/night_market/the_serpent"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/the_serpent_dyed"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "paint": "stardewcraft:pierre_signs/label",
+    "particle": "stardewcraft:block/fish_shop/enamel_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        2,
+        16.02
+      ],
+      "to": [
+        32,
+        14,
+        16.02
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#paint"
+        }
+      }
+    }
+  ]
+}

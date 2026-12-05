@@ -55,6 +55,9 @@ public final class MineRockClumpBlock extends MapDecorStaticBlock {
     @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder params) { return List.of(); }
 
     @Override public void onRemove(BlockState state, Level level, BlockPos pos, BlockState replacement, boolean moving) {
+        if (!replacement.is(this) && level instanceof net.minecraft.server.level.ServerLevel server
+                && com.stardew.craft.mining.QuarryMineGround.contains(level,pos.below()))
+            server.scheduleTick(pos.below(),level.getBlockState(pos.below()).getBlock(),1);
         // Generic decor cleanup would drop its placeable item when an extension disappears.
         runWithDropsSuppressed(() -> super.onRemove(state, level, pos, replacement, moving));
     }

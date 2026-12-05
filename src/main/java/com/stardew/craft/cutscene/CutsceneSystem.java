@@ -87,7 +87,9 @@ public final class CutsceneSystem {
         for (var cutscene : EventRegistry.all()) {
             String rawType = cutscene.trigger().type();
             if (rawType == null || rawType.indexOf(':') < 1) continue;
-            if (!com.stardew.craft.farm.GrandpaEvaluation.LIGHT_CANDLES.equals(cutscene.id())
+            if (com.stardew.craft.cutscene.server.HouseholdFarmVisit.COMMUNITY_TOUR.equals(cutscene.id())) {
+                if (com.stardew.craft.communitycenter.state.FarmTownHistory.toured(player.getUUID())) continue;
+            } else if (!com.stardew.craft.farm.GrandpaEvaluation.LIGHT_CANDLES.equals(cutscene.id())
                     && seen.hasSeen(player.getUUID(), cutscene.id())) continue;
             if (!com.stardew.craft.cutscene.server.ServerPreconditionEvaluator.evaluate(
                     player, player.serverLevel(), cutscene.preconditions())) continue;

@@ -416,6 +416,7 @@
             1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -430,6 +431,7 @@
             1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -444,6 +446,7 @@
             1.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -458,6 +461,7 @@
             0.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -472,6 +476,7 @@
             0.75
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -502,6 +507,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -516,6 +522,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -530,6 +537,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -544,6 +552,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -574,6 +583,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -588,6 +598,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -602,6 +613,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -616,6 +628,7 @@
             0.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -646,6 +659,7 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -660,6 +674,7 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -674,6 +689,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -688,6 +704,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -718,6 +735,7 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -732,6 +750,7 @@
             3.5
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -746,6 +765,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,
@@ -760,6 +780,7 @@
             2.25
           ],
           "texture": "#1",
+          "tintindex": 1,
           "forge_data": {
             "block_light": 15,
             "sky_light": 15,

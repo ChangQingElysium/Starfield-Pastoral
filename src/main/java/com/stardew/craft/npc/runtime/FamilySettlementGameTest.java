@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.event.SleepInteractionHandler;
@@ -43,17 +44,17 @@ import java.util.UUID;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class FamilySettlementGameTest {
-    @GameTest(timeoutTicks=1600,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch="family_shipping",timeoutTicks=1600,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void familyBeforeShippingFromBed(GameTestHelper h) {
         withNurserySite(h,(level,home) -> verify(h,level,home));
     }
 
-    @GameTest(timeoutTicks=2000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch="family_siblings",timeoutTicks=2000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void twoChildrenInEachHousehold(GameTestHelper h) {
         withNurserySite(h,(level,home) -> FamilySiblingsGameTest.run(h,level,home));
     }
 
-    @GameTest(timeoutTicks=1400,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch="family_home_picker",timeoutTicks=1400,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void residentsChooseTheirHomeAfterLogin(GameTestHelper h) {
         withNurserySite(h,(level,home) -> MarriageHomePickerGameTest.run(h,level,home));
     }
@@ -65,12 +66,12 @@ public final class FamilySettlementGameTest {
         var home = SpouseResidence.main(farm);
         var chunks = ChunkPos.rangeClosed(new ChunkPos(home.position(-15,0,-20)),new ChunkPos(home.position(61,0,29)))
                 .collect(java.util.stream.Collectors.toSet());
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Load nursery site"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Load nursery site"))
                 .thenExecute(() -> test.accept(level,home)).thenSucceed();
     }
 
     @SuppressWarnings("unchecked")
-    @GameTest(timeoutTicks=100,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    @GameTest(batch="family_paused",timeoutTicks=100,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void familyWindowWhileFarmPaused(GameTestHelper h) throws ReflectiveOperationException {
         var server = h.getLevel().getServer();
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -127,6 +128,11 @@ public final class FamilySettlementGameTest {
         var family = HouseholdChildren.get(server);
         try {
             prepareNursery(h,level,home,owner);
+            // This established parent has already watched the unrelated wake-up scenes.
+            // The client can then complete the shipping menu and sleep again on a later date.
+            com.stardew.craft.cutscene.server.EventSeenData.get(level).markSeen(id, "pierre_year_one_seed_notice_wake_up");
+            farm.finishGrandpaEvaluation();
+            PlayerStardewDataAPI.getData(owner).addMailFlag("sawQiPlane");
             var friends = NpcFriendshipDataManager.get(level);
             int wedding = clock.getAbsoluteDay();
             friends.getOrCreate(id,"leah").addPoints(3500,3500);
@@ -135,7 +141,8 @@ public final class FamilySettlementGameTest {
             int morning = wedding+7;
             UUID birth = null;
             for (boolean accept : List.of(false,true)) {
-                while (!winningRoll(level,id,morning)) morning++;
+                // Keep the deferred delivery night in winter too, clear of a competing crop fairy.
+                while (!winningRoll(level,id,morning) || (accept && (morning - 1) % 112 + 15 >= 112)) morning++;
                 date(morning-1);
                 OvernightSettlementTracker.recordShipping(owner,new ItemStack(Items.APPLE,2),50);
                 if (!accept) PlayerStardewDataAPI.addExperience(owner,SkillType.FISHING,100);
@@ -227,6 +234,13 @@ public final class FamilySettlementGameTest {
             StardewCraft.LOGGER.info("[FAMILY-ORDER] Public boulder scene on due day {}, named child on {}, then saved",due,due+1);
         } finally {
             online.remove(owner); lookup.remove(id);
+            var friendships = NpcFriendshipDataManager.get(level);
+            var couple = friendships.farmers().commitment(id);
+            if (couple != null) friendships.farmers().divorce(id,couple.other(id));
+            friendships.clearPlayer(id);
+            family.removeChildren(family.children(home.id()));
+            for (var birth : List.copyOf(family.births.values())) if (birth.parent(id)) family.remove(birth.id());
+            FarmInstanceRegistry.get(server).deleteFarm(id);
             date(originalDay); clock.setCurrentTime(originalTime);
         }
     }
@@ -258,7 +272,19 @@ public final class FamilySettlementGameTest {
         FamilyNightWindow.ready(player);
         var settlements = packets.stream().filter(OvernightSettlementPayload.class::isInstance).map(OvernightSettlementPayload.class::cast).toList();
         h.assertTrue(settlements.size()==1,"Bed confirmation sent one settlement, got "+settlements.size());
-        return com.stardew.craft.port.PortJava.getFirst(settlements);
+        var pending = OvernightSettlementTracker.peekPendingSettlement(player);
+        h.assertTrue(pending != null, "The server retains the settlement that it sends");
+        var sentBytes = new com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+        var pendingBytes = new com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+        try {
+            OvernightSettlementPayload.STREAM_CODEC.encode(sentBytes, settlements.get(0));
+            OvernightSettlementPayload.STREAM_CODEC.encode(pendingBytes, pending);
+            h.assertTrue(sentBytes.equals(pendingBytes), "All transmitted settlement fields match the pending ledger");
+        } finally {
+            sentBytes.release();
+            pendingBytes.release();
+        }
+        return pending;
     }
 
     private static void clickBed(GameTestHelper h,ServerPlayer player,net.minecraft.core.BlockPos cell,List<CustomPacketPayload> packets) {
@@ -272,7 +298,9 @@ public final class FamilySettlementGameTest {
     }
 
     private static boolean winningRoll(ServerLevel level, UUID player, int day) {
-        return StardewDeterministicRandom.createFromDoubles(day,level.getSeed()/2L,470124797,player.getLeastSignificantBits(),0).nextDouble()<.05;
+        // Winter on this farm has no crop-fairy reservation competing with the child question.
+        return (day-1)%112 >= 84 && StardewDeterministicRandom.createFromDoubles(
+                day,level.getSeed()/2L,470124797,player.getLeastSignificantBits(),0).nextDouble()<.05;
     }
 
     private static FamilyNightWindow.Window checkWindow(GameTestHelper h, List<CustomPacketPayload> packets, FamilyNightWindow.Kind kind) {

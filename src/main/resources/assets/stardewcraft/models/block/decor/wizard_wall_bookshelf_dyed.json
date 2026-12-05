@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/wizard_wall_bookshelf",
+  "textures": {
+    "haft": "stardewcraft:block/decor/wizard_wall_bookshelf_paint"
+  }
+}

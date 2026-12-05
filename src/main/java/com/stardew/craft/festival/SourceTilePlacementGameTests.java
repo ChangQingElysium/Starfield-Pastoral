@@ -13,6 +13,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.mine.MineRailBlock;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.core.Direction;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -72,15 +74,8 @@ public final class SourceTilePlacementGameTests {
     public static void spiritEveKeepsBoundaryAndShortcut(GameTestHelper h) {
         var definition = FestivalMapOverlayRegistry.get("Town-Halloween").orElseThrow();
         var resources = h.getLevel().getServer().getResourceManager();
-        var hedge = new BlockPos(-27, 64, -11).subtract(definition.origin());
         for (int year = 1; year <= 2; year++) {
             var map = SchematicSnapshot.loadFestival(definition, year, resources);
-            for (int dy = 0; dy <= 1; dy++) {
-                var state = map.block(hedge.getX(), hedge.getY() + dy, hedge.getZ());
-                h.assertTrue(state.is(ModBlocks.OAK_LEAVES.get())
-                                && !state.getCollisionShape(h.getLevel(), h.absolutePos(BlockPos.ZERO)).isEmpty(),
-                        "The west perimeter must block both feet and head");
-            }
             var hidden = (year == 1 ? new BlockPos(23, 66, -47) : new BlockPos(10, 66, -62))
                     .subtract(definition.origin());
             var leaves = map.block(hidden.getX(), hidden.getY(), hidden.getZ());
@@ -88,23 +83,35 @@ public final class SourceTilePlacementGameTests {
                             && leaves.getCollisionShape(h.getLevel(), h.absolutePos(BlockPos.ZERO)).isEmpty(),
                     "The designed hidden passage must remain passable");
 
-            var station = (year == 1 ? new BlockPos(68, 66, -60) : new BlockPos(33, 66, -59))
+            var track = SpiritEveMinecartShortcut.track(year);
+            assertStraightRails(h, map, track.boarding().subtract(definition.origin()),
+                    track.intoTunnel(), track.boardingRailCount());
+            var exit = track.exit().subtract(definition.origin());
+            assertStraightRails(h, map, exit, track.outOfTunnel(), 3);
+            var mouth = exit.relative(track.outOfTunnel().getOpposite());
+            h.assertTrue(map.block(mouth.getX(), mouth.getY(), mouth.getZ()).is(Blocks.BLACK_CONCRETE)
+                            && map.block(mouth.getX(), mouth.getY() + 1, mouth.getZ()).is(Blocks.BLACK_CONCRETE),
+                    "The new exit rails must lead out of the marked tunnel");
+            var newHedge = (year == 1 ? new BlockPos(-25, 64, -11) : new BlockPos(-26, 64, -5))
                     .subtract(definition.origin());
-            int direction = year == 1 ? -1 : 1;
-            for (int rail = 0; rail < 3; rail++) {
-                h.assertTrue(map.block(station.getX(), station.getY(), station.getZ() + rail * direction)
-                        .is(Blocks.RAIL), "The shortcut cart must sit on connected rails");
+            for (int dy = 0; dy < 5; dy++) {
+                var hedge = map.block(newHedge.getX(), newHedge.getY() + dy, newHedge.getZ());
+                h.assertTrue(hedge.is(ModBlocks.OAK_LEAVES.get())
+                                && !hedge.getCollisionShape(h.getLevel(), h.absolutePos(BlockPos.ZERO)).isEmpty(),
+                        "The edited west perimeter must be five solid hedge blocks high");
             }
+            var floatingTree = (year == 1 ? new BlockPos(18, 72, -27) : new BlockPos(39, 72, -36))
+                    .subtract(definition.origin());
+            h.assertTrue(map.block(floatingTree.getX(), floatingTree.getY(), floatingTree.getZ()).isAir(),
+                    "The overlay must clear the detached town tree");
             var plaque = (year == 1 ? new BlockPos(-3, 64, -11) : new BlockPos(-4, 64, -10))
                     .subtract(definition.origin());
             h.assertTrue(map.block(plaque.getX(), plaque.getY(), plaque.getZ()).isAir(),
                     "The obsolete text marker must not cover the painted sign");
 
             h.assertTrue(SpiritEveFestivalService.isInsideVenue(new Vec3(-38.5, 64, -8.5), year)
-                    && SpiritEveFestivalService.isInsideVenue(new Vec3(3.5, 64, -11.5), year)
-                    && SpiritEveFestivalService.isInsideVenue(new Vec3(
-                        station.getX() + definition.origin().getX() + 0.5, 66,
-                        station.getZ() + definition.origin().getZ() + 0.5), year),
+                    && SpiritEveFestivalService.isInsideVenue(Vec3.atBottomCenterOf(track.dismount()), year)
+                    && SpiritEveFestivalService.isInsideVenue(Vec3.atBottomCenterOf(track.boarding()), year),
                     "The west entrance and both ends of the cart must be inside the venue");
             h.assertFalse(SpiritEveFestivalService.isInsideVenue(new Vec3(-14.5, 69, -29.5), year)
                     || SpiritEveFestivalService.isInsideVenue(new Vec3(-18.5, 68, -28.5), year)
@@ -123,7 +130,7 @@ public final class SourceTilePlacementGameTests {
                 for (var part : cells) {
                     if (!part.equals(anchor)) {
                         h.assertTrue(map.block(part.getX(), part.getY(), part.getZ())
-                                .equals(main.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION)),
+                                .equals(decor.displayStateAt(main, part.subtract(anchor))),
                                 "Incomplete " + main + " at " + anchor.offset(definition.origin()));
                     }
                 }
@@ -222,4 +229,16 @@ public final class SourceTilePlacementGameTests {
         h.assertTrue(sandCells > 0, "Expected authored sand cells in the Desert Festival");
         h.succeed();
     }
+    private static void assertStraightRails(GameTestHelper h, SchematicSnapshot map, BlockPos start,
+                                            Direction direction, int cells) {
+        for (int i = 0; i < cells; i++) {
+            BlockPos p = start.relative(direction, i);
+            var state = map.block(p.getX(), p.getY(), p.getZ());
+            h.assertTrue(state.getBlock() instanceof BaseRailBlock rail
+                            && MineRailBlock.exits(rail.getRailDirection(state, h.getLevel(),
+                                            h.absolutePos(BlockPos.ZERO), null), direction),
+                    "Shortcut rails must follow the tunnel axis at " + p);
+        }
+    }
+
 }

@@ -53,7 +53,7 @@ import com.stardew.craft.port.PortBlockInteraction;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public class MarriageRecoveryGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=350)
+    @GameTest(batch = "former_spouse_accepts_bouquet_after_memory_shrine", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=350)
     public static void formerSpouseAcceptsBouquetAfterMemoryShrine(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var shrine = WitchAreaService.MEMORY_SHRINE;

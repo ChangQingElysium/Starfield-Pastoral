@@ -27,6 +27,10 @@ public final class StardewBuildingFamilies {
         Binding binding=REGISTERED.get(family);return Optional.ofNullable(binding==null?builtin(family):binding);
     }
     public static net.minecraft.network.chat.MutableComponent title(ResourceLocation family,int tier){
+        if (family.getNamespace().equals("stardewcraft") && (tier == 2 || tier == 3)
+                && (family.getPath().equals("coop") || family.getPath().equals("barn"))) {
+            return net.minecraft.network.chat.Component.translatable("building.stardewcraft." + family.getPath() + "_" + tier);
+        }
         var display=find(family).map(b->b.displays().get(tier)).orElse(null);
         return display!=null?net.minecraft.network.chat.Component.translatable(display.nameKey()):family.getNamespace().equals("stardewcraft")?net.minecraft.network.chat.Component.translatable("stardewcraft.manager.building."+family.getPath()):net.minecraft.network.chat.Component.literal(family.toString());
     }
@@ -56,6 +60,8 @@ public final class StardewBuildingFamilies {
             case "barn" -> new Binding(ModBlocks.BARN_MANAGER,ModItems.BARN_BLUEPRINT,Map.of(2,ModItems.BARN_UPGRADE_2_PERMIT,3,ModItems.BARN_UPGRADE_3_PERMIT),Map.of());
             case "cabin" -> new Binding(ModBlocks.CABIN_MANAGER, ModItems.CABIN_BLUEPRINT, Map.of(), Map.of(1,
                     new Display("stardewcraft.manager.building.cabin", new ResourceLocation("stardewcraft:textures/gui/robin_buildings/cabin.png"), 80, 112)));
+            case "slime_hutch" -> new Binding(ModBlocks.SLIME_HUTCH_MANAGER, ModItems.SLIME_HUTCH_BLUEPRINT, Map.of(), Map.of(1,
+                    new Display("stardewcraft.manager.building.slime_hutch", id.withPath("textures/gui/robin_buildings/slime_hutch.png"), 112, 112)));
             case "stable" -> new Binding(ModBlocks.STABLE_MANAGER, ModItems.STABLE_BLUEPRINT, Map.of(), Map.of(1,
                     new Display("stardewcraft.manager.building.stable", new ResourceLocation("stardewcraft:textures/gui/robin_buildings/stable.png"), 64, 96)));
             case "fish_pond" -> new Binding(ModBlocks.FISH_POND_MANAGER,ModItems.FISH_POND_BLUEPRINT,Map.of(),Map.of());

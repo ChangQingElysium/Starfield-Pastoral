@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/hanging_shield_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/hanging_shield_paint"
+    }
+  },
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/hanging_shield_hardware",
+        "layer1": "stardewcraft:item/furniture/hanging_shield_haft"
+      }
+    }
+  }
+}

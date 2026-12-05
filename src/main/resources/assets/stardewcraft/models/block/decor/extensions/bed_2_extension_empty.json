@@ -4,6 +4,6 @@
 
                  ],
     "textures":  {
-                     "particle":  "stardewcraft:block/decor/common/bed_2"
+                     "particle":  "stardewcraft:block/wood_dressers/oak/oak_particle"
                  }
 }

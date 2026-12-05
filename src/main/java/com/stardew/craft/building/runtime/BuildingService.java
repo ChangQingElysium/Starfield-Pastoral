@@ -1,6 +1,8 @@
 package com.stardew.craft.building.runtime;
 
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.animal.runtime.LivestockService;
+import com.stardew.craft.animal.runtime.LivestockWorldData;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.farm.FarmPermissionManager;
@@ -9,8 +11,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /** Server boundary for building identity/claims. P2 supplies validated definitions and placement checks. */
 public final class BuildingService {
@@ -18,6 +23,27 @@ public final class BuildingService {
 
     public enum Failure { NONE, WRONG_DIMENSION, NO_FARM, OUTSIDE_FARM, FORBIDDEN, OVERLAP }
     public record Registration(Failure failure, UUID buildingId) {}
+
+    /** Placement needs the new claim while the block is installed. Keep the old footprint until it succeeds. */
+    public static InteractionResult restoreManager(ServerLevel level, BuildingRecord missing, BlockPos pos,
+                                                   Direction facing, BuildingBounds claim, Supplier<InteractionResult> place) {
+        if (!level.dimension().location().equals(missing.dimension())) return InteractionResult.FAIL;
+        var server = level.getServer();
+        var buildings = BuildingWorldData.get(server);
+        if (LivestockWorldData.get(server).pending() != null) LivestockService.recover(server);
+        if (buildings.restoreSelf(missing, pos, facing, claim) != BuildingWorldData.Result.SUCCESS)
+            return InteractionResult.FAIL;
+        var restored = buildings.find(missing.id());
+        boolean placed = false;
+        try {
+            var result = place.get();
+            placed = result.consumesAction();
+            if (placed) LivestockService.managerRestored(level, missing, restored);
+            return result;
+        } finally {
+            if (!placed) buildings.cancelManagerRestore(missing, restored);
+        }
+    }
 
     /** Geometry must come from a server building definition, not unchecked packet coordinates. */
     public static Registration register(ServerPlayer player, ResourceLocation family, BuildingRecord.Mode mode,

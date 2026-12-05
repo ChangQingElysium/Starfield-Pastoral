@@ -1,7 +1,5 @@
 package com.stardew.craft.client.render;
 
-import com.stardew.craft.client.ClientPlayerDataCache;
-import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.entity.ModEntities;
@@ -74,20 +72,18 @@ public final class MinecartRepairArt {
         if (camera.distanceToSqr(CONTACT) > 48 * 48) return;
         if (!mc.level.getBlockState(MinecartRepair.POWER_UNIT).is(com.stardew.craft.block.ModBlocks.MINECART_POWER_UNIT.get())) return;
         String id = sceneId();
-        boolean repairing = MinecartRepair.isScene(id);
+        if (!MinecartRepair.isScene(id)) return;
         boolean joja = MinecartRepair.JOJA.equals(id);
         float tick = EventPlayer.get().presentationTick() + event.getPartialTick();
-        boolean powered = repairing ? tick >= POWER_ON : ClientPlayerDataCache.hasMailFlag(CCStoryFlags.CC_BOILER_ROOM);
+        boolean powered = tick >= POWER_ON;
 
         var pose = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
-        if (repairing || powered) {
-            Vec3 part = repairing ? part(tick, joja) : CONTACT;
-            MountainWorksite.drawStone(pose, buffers, Blocks.IRON_BLOCK.defaultBlockState(),
-                    part.x, part.y, part.z, 0, .28F, .21F, .34F);
-        }
+        Vec3 part = part(tick, joja);
+        MountainWorksite.drawStone(pose, buffers, Blocks.IRON_BLOCK.defaultBlockState(),
+                part.x, part.y, part.z, 0, .28F, .21F, .34F);
         var lamp = Blocks.REDSTONE_LAMP.defaultBlockState().setValue(BlockStateProperties.LIT, powered);
         MountainWorksite.drawStone(pose, buffers, lamp, 124.28, 64.65, 25.76, 0, .24F, .24F, .23F);
         if (joja) {

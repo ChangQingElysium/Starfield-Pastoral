@@ -151,6 +151,10 @@ public class MineExitBlock extends Block implements PortBlockInteraction {
     @Override
     public InteractionResult useWithoutItem(@SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, 
                                                @SuppressWarnings("null")    Player player, @SuppressWarnings("null")    BlockHitResult hitResult) {
+        if (com.stardew.craft.mining.QuarryMine.exit(level,pos)) {
+            if (player instanceof ServerPlayer farmer) com.stardew.craft.mining.QuarryMine.askToLeave(farmer);
+            return InteractionResult.SUCCESS;
+        }
         if (level.dimension() != com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING) {
             return InteractionResult.FAIL;
         }

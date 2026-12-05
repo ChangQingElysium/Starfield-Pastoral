@@ -160,7 +160,20 @@ public final class SiloRuntimeGameTests {
             var chest=origin.above();level.setBlock(chest,Blocks.CHEST.defaultBlockState(),18);
             ((net.minecraft.world.level.block.entity.ChestBlockEntity)level.getBlockEntity(chest)).setItem(0,new ItemStack(net.minecraft.world.item.Items.DIAMOND,7));
             h.assertTrue(BuildingProtection.deniesReplacement(level,record.manager(),Blocks.AIR.defaultBlockState()) && !BuildingProtection.deniesReplacement(level,chest,Blocks.AIR.defaultBlockState()),"Native protection blocks player additions");
-            var blueprint=new ItemStack(ModItems.SILO_BLUEPRINT.get());BuildingBlueprintItem.bindMove(blueprint,record);
+            var inventory = player.getInventory();
+            for (int slot = 0; slot < 9; slot++)
+                inventory.setItem(slot, new ItemStack(net.minecraft.world.item.Items.APPLE));
+            inventory.selected = 7;
+            h.assertTrue(BuildingMoveSession.issue(player, record) && inventory.selected == 7
+                    && BuildingBlueprintItem.isMove(inventory.getItem(9)), "A full hotbar must keep its items");
+            var draft = BuildingDrafts.id(inventory.getItem(9));
+            inventory.setItem(3, ItemStack.EMPTY);
+            h.assertTrue(BuildingMoveSession.issue(player, record) && inventory.selected == 3
+                    && draft.equals(BuildingDrafts.id(player.getMainHandItem())) && inventory.getItem(9).isEmpty()
+                    && inventory.countItem(ModItems.SILO_BLUEPRINT.get()) == 1, "Resume must select the same move document");
+            BuildingBlueprintItem.cancel(player, net.minecraft.world.InteractionHand.MAIN_HAND, true);
+            h.assertTrue(data.moveLift(record.id()) == null && player.getMainHandItem().isEmpty()
+                    && inventory.countItem(net.minecraft.world.item.Items.APPLE) == 8, "Cancellation lost items or left a reservation");
             h.assertTrue(level.getBlockState(record.manager()).is(ModBlocks.SILO_MANAGER.get()),"Creating move blueprint removes source");
             var target=h.absolutePos(new BlockPos(30,0,30));var transfer=BuildingTransfer.move(level,record,target,Direction.WEST);
             h.assertTrue(data.beginTransfer(transfer)==BuildingWorldData.Result.SUCCESS,"Silo transfer rejected");

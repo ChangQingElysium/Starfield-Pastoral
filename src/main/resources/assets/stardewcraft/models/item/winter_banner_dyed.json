@@ -1,0 +1,19 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/winter_star/winter_banner/held_dyed"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/winter_star/winter_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/winter_star/winter_banner_fixed",
+        "layer1": "stardewcraft:item/winter_star/winter_banner_paint"
+      }
+    }
+  }
+}

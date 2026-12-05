@@ -31,7 +31,7 @@ public final class BuildingLifecycleGameTests {
         for (int x = bounds.min().getX(); x < bounds.maxExclusive().getX(); x++) for (int z = bounds.min().getZ(); z < bounds.maxExclusive().getZ(); z++)
             level.setBlock(new BlockPos(x, manager.getY() + 5, z), Blocks.OAK_PLANKS.defaultBlockState(), 3);
         for (int i = 0; i < 8; i++) level.setBlock(bounds.min().offset(i, 0, 1), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
-        level.setBlock(manager, ModBlocks.HAY_HOPPER.get().defaultBlockState(), 3);
+        ResidenceFixtures.place(level, manager, ModBlocks.HAY_HOPPER.get());
         h.assertTrue(BuildingResidence.scan(level, bounds, PrefabDefinitions.BARN).eligibleTier() == 2, "Barn demands a coop incubator");
         h.assertTrue(BuildingResidence.scan(level, bounds, PrefabDefinitions.COOP).eligibleTier() == 1, "Coop incorrectly inherited barn facilities");
         h.succeed();
@@ -136,6 +136,13 @@ public final class BuildingLifecycleGameTests {
                     level.removeBlockEntity(conflict); level.setBlock(conflict, Blocks.AIR.defaultBlockState(), 18);
                     int paid = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);
                     ItemStack duplicate = upgradeStack.copy();
+                    UUID permitId = BuildingBlueprintItem.permit(duplicate);
+                    upgradeStack.shrink(1);
+                    BuildingPurchaseService.reissue(player, permitItem, permitId, UUID.randomUUID());
+                    upgradeStack = player.getInventory().items.stream().filter(item -> item.is(permitItem)).findFirst().orElseThrow();
+                    h.assertTrue(permitId.equals(BuildingBlueprintItem.permit(upgradeStack)), "Replacement issued another entitlement");
+                    BuildingPurchaseService.reissue(player, permitItem, permitId, UUID.randomUUID());
+                    h.assertTrue(player.getInventory().countItem(permitItem) == 1, "Reissued a carried permit");
                     h.assertTrue(BuildingUpgradeService.use(player, record.manager(), upgradeStack, permitItem), "Valid permit did not start the upgrade");
                     h.assertTrue(upgradeStack.isEmpty(), "Successful upgrade did not consume its physical permit");
                     h.assertTrue(!BuildingUpgradeService.use(player, record.manager(), duplicate, permitItem), "Copied permit started a second upgrade");
@@ -152,7 +159,10 @@ public final class BuildingLifecycleGameTests {
                     for (var cell : BuildingTransfer.nativeCells(level, record, target).values()) {
                         if (!cell.state().is(ModBlocks.FEED_TROUGH.get()) && !cell.state().is(ModBlocks.AUTOFEED_TROUGH.get())) continue;
                         var hayTag = level.getBlockEntity(cell.pos()).saveWithFullMetadata().getCompound("hay");
-                        hay += PortItemStacks.parse(level.registryAccess(), hayTag).orElse(ItemStack.EMPTY).getCount();
+                        if (hayTag.isEmpty()) continue;
+                        var stack = PortItemStacks.parse(level.registryAccess(), hayTag).orElseThrow();
+                        h.assertTrue(stack.is(com.stardew.craft.item.ModItems.HAY.get()), "Upgrade changed the stored feed item");
+                        hay += stack.getCount();
                     }
                     h.assertTrue(hay == 1, "Upgrade lost feeding inventory, including ordinary to automatic conversion");
                     h.assertTrue(record.tier() == target && record.phase() == BuildingRecord.Phase.READY, "Upgrade did not reach target");

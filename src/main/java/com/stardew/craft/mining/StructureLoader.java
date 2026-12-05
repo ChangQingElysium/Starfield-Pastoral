@@ -1,6 +1,10 @@
 package com.stardew.craft.mining;
 
+import com.stardew.craft.block.decor.DesertPrizeFurniture;
+import com.stardew.craft.block.decor.MapDecorStaticBlock;
+
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.world.StructureLighting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
@@ -13,6 +17,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -152,6 +157,7 @@ public final class StructureLoader {
                             .setIgnoreEntities(false);
             template.placeInWorld(
                     level, pos, pos, settings, level.random, 3);
+            publishLighting(level, pos, size.getX(), size.getZ());
             StardewCraft.LOGGER.info(
                     "Successfully placed structure {} at {}",
                     structurePath, pos);
@@ -269,6 +275,7 @@ public final class StructureLoader {
 
             applySchematicBlockEntities(level, origin, root, schematic, width, height, length);
 
+            if (!farmBulk) publishLighting(level, origin, width, length);
             StardewCraft.LOGGER.info("Successfully placed schematic {} at {} ({}x{}x{})", structurePath, origin, width, height, length);
             return true;
         } catch (Exception e) {
@@ -403,6 +410,11 @@ public final class StructureLoader {
             state = setPropertySafely(state, property, value);
         }
 
+        // Older schematics identify extensions by their cell index alone.
+        if (block instanceof DesertPrizeFurniture && !values.containsKey("part")
+                && state.getValue(DesertPrizeFurniture.CELL) > 0) {
+            state = state.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+        }
         return state;
     }
 
@@ -502,6 +514,12 @@ public final class StructureLoader {
         }
         updateSchematicShapes(level, origin, width, height, length,
                 paletteStates, blockIndices, fullBlocks, rotateClockwise90);
+    }
+
+    private static void publishLighting(ServerLevel level, BlockPos origin, int width, int length) {
+        var first = new ChunkPos(origin);
+        var last = new ChunkPos(origin.offset(width - 1, 0, length - 1));
+        StructureLighting.afterPlacement(level, ChunkPos.rangeClosed(first, last));
     }
 
     private static boolean isFullSchematicBlock(BlockState state) {
@@ -795,6 +813,7 @@ public final class StructureLoader {
 
             applySchematicBlockEntitiesCW90(level, origin, root, schematic, width, height, length);
 
+            publishLighting(level, origin, length, width);
             StardewCraft.LOGGER.info("Successfully placed schematic {} at {} rotated CW90 ({}x{}x{} → {}x{}x{})",
                 structurePath, origin, width, height, length, length, height, width);
             return true;

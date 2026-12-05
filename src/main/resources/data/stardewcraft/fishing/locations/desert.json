@@ -2,6 +2,19 @@
   "location": "Desert",
   "fish": [
     {
+      "id": "pyramid_decal",
+      "precedence": -10,
+      "item": "stardewcraft:pyramid_decal",
+      "chance": 0.1,
+      "fishAreaId": "BottomPond",
+      "canBeInherited": false,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "difficulty": 0,
+      "minFishSize": 0,
+      "maxFishSize": 0
+    },
+    {
       "id": "sandfish",
       "precedence": 0,
       "item": "stardewcraft:sandfish",

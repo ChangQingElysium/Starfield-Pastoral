@@ -991,6 +991,33 @@
       "variants": {},
       "artwork": "authored",
       "source": "assets-src/ginger_island/06_west_quests/gourmand_plants/gourmand_cave_plant_icon.png"
+    },
+    "ginger_lifesaver": {
+      "default": "stardewcraft:item/ginger_island/original_f_2418",
+      "states": [],
+      "variants": {},
+      "artwork": "original",
+      "source_item": "(F)2418",
+      "texture_size": [
+        32,
+        32
+      ],
+      "original": {
+        "sheet": "TileSheets/furniture.png",
+        "rect": [
+          288,
+          1200,
+          16,
+          32
+        ],
+        "pixel_sha256": "e447ea2f0b3ff5b5352b620959d19c75eb02abcab171641153dd025dbd266675"
+      },
+      "gui_scale": [
+        1.0,
+        1.0,
+        1
+      ],
+      "source_kind": "item_menu"
     }
   }
 }

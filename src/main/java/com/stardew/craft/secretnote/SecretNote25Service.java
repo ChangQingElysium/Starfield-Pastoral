@@ -51,7 +51,7 @@ public final class SecretNote25Service {
         return Optional.of(new ItemStack(ModItems.ORNATE_NECKLACE.get()));
     }
 
-    static boolean isSpaPoolHookPosition(BlockPos pos) {
+    public static boolean isSpaPoolHookPosition(BlockPos pos) {
         return pos.getX() >= SPA_POOL_MIN.getX() && pos.getX() <= SPA_POOL_MAX.getX()
                 && pos.getY() >= SPA_POOL_MIN.getY() && pos.getY() <= SPA_POOL_MAX.getY()
                 && pos.getZ() >= SPA_POOL_MIN.getZ() && pos.getZ() <= SPA_POOL_MAX.getZ();

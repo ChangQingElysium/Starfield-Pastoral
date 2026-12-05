@@ -59,11 +59,6 @@ public final class NightMarketPainterService {
 
     private static final BlockPos OLD_PAINTER = new BlockPos(81, 60, 153);
     private static final BlockPos OLD_PICTURE = new BlockPos(82, 61, 153);
-    // Source furniture IDs 1838, 1840, ..., 1854. Inventory and exhibition share this ordering.
-    private static final List<com.stardew.craft.port.net.neoforged.neoforge.registries.DeferredBlock<Block>> PAINTINGS = List.of(
-        ModBlocks.RED_EAGLE, ModBlocks.PORTRAIT_OF_A_MERMAID, ModBlocks.SOLAR_KINGDOM,
-        ModBlocks.CLOUDS, ModBlocks.THOUSAND_YEARS_FROM_NOW, ModBlocks.THREE_TREES,
-        ModBlocks.THE_SERPENT, ModBlocks.TROPICAL_FISH_173, ModBlocks.LAND_OF_CLAY);
     private static final Map<ServerPlayer, String> OFFERS = new WeakHashMap<>();
     private static final int PAINTING_PRICE = 1200;
     private static final String CHOICE_YES = "yes";
@@ -113,7 +108,7 @@ public final class NightMarketPainterService {
         FestivalInteractionBlocks.remove(level, OLD_PAINTER.above(), TARGET_ID);
         MapDecorStaticBlock.runWithDropsSuppressed(() -> {
             for (BlockPos pos : List.of(OLD_PICTURE, OLD_PICTURE.east())) {
-                if (PAINTINGS.stream().anyMatch(p -> level.getBlockState(pos).is(p.get()))) {
+                if (ModBlocks.NIGHT_MARKET_PAINTINGS.stream().anyMatch(p -> level.getBlockState(pos).is(p.get()))) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
@@ -176,7 +171,7 @@ public final class NightMarketPainterService {
             return;
         }
 
-        ItemStack painting = new ItemStack(PAINTINGS.get(currentPaintingIndex()).get());
+        ItemStack painting = new ItemStack(ModBlocks.NIGHT_MARKET_PAINTINGS.get(currentPaintingIndex()).get());
         markPaintingSoldForParty(player);
         setDisplay(player.serverLevel(), 0);
 

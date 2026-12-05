@@ -41,11 +41,17 @@ public final class FarmFeed {
         return store(level.getServer(), farm.getInstanceId(), requested);
     }
     public static int store(MinecraftServer server, UUID farm, int requested) {
-        LivestockService.recover(server); var data = LivestockWorldData.get(server); int stored = Math.max(0, Math.min(requested, capacity(server, farm) - data.hay(farm)));
+        LivestockService.recover(server);
+        var data = LivestockWorldData.get(server);
+        if (data.pendingFarm(farm)) return 0;
+        int stored = Math.max(0, Math.min(requested, capacity(server, farm) - data.hay(farm)));
         if (stored > 0) data.hay(farm, data.hay(farm) + stored); return stored;
     }
     public static int take(MinecraftServer server, UUID farm, int requested) {
-        LivestockService.recover(server); var data = LivestockWorldData.get(server); int taken = Math.max(0, Math.min(requested, data.hay(farm)));
+        LivestockService.recover(server);
+        var data = LivestockWorldData.get(server);
+        if (data.pendingFarm(farm)) return 0;
+        int taken = Math.max(0, Math.min(requested, data.hay(farm)));
         if (taken > 0) data.hay(farm, data.hay(farm) - taken); return taken;
     }
 }

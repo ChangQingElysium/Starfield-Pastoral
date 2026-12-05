@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/metal_window/1",
+  "textures": {
+    "steel": "stardewcraft:block/decor/metal_window/paint"
+  }
+}

@@ -2,6 +2,7 @@ package com.stardew.craft.communitycenter.data;
 
 import com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterVariantRegistry;
 import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
 
 import java.util.UUID;
 
@@ -29,10 +30,18 @@ public final class BundleAreaVisibility {
         CommunityCenterSavedData data = CommunityCenterSavedData.get();
         if (data.isAreaComplete(player, area)) return false;
 
-        int completeBundles = countCompleteBundles(data, player);
+        if (area == 6) return CCStoryFlags.farmHasFlag(player, CCStoryFlags.ABANDONED_OPEN);
+        return unlocked(area, countCompleteBundles(data, player));
+    }
+
+    public static boolean canView(UUID player, int area) {
+        if (area == 6 && !com.stardew.craft.player.PlayerDataManager.get().getOrCreateData(player)
+                .hasMailFlag(CCStoryFlags.SEEN_ABANDONED_NOTE)) return false;
+        return shouldNoteAppearInArea(player, area);
+    }
+
+    public static boolean unlocked(int area, int completeBundles) {
         return switch (area) {
-            case 6 -> com.stardew.craft.communitycenter.state.CCStoryFlags.farmHasFlag(player,
-                    com.stardew.craft.communitycenter.state.CCStoryFlags.ABANDONED_OPEN);
             case 1 -> true;
             case 0, 2 -> completeBundles > 0;
             case 3 -> completeBundles > 1;

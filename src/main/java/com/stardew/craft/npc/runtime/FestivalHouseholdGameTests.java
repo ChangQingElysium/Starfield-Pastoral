@@ -1,8 +1,8 @@
 package com.stardew.craft.npc.runtime;
 
-import com.mojang.authlib.GameProfile;
 import com.stardew.craft.building.runtime.BuildingWorldData;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.event.DimensionEventHandler;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.farm.FarmType;
 import com.stardew.craft.festival.*;
@@ -12,24 +12,68 @@ import com.stardew.craft.time.StardewTimeManager;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.util.FakePlayerFactory;
 
 public final class FestivalHouseholdGameTests {
     private FestivalHouseholdGameTests() {}
 
     private record Scenario(String id, String firstSpouse, String secondSpouse, ActiveFestivalConfirmState.ReplyHandler enter) {}
 
+    @SuppressWarnings("unchecked")
     public static void seasonalVisits(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         h.assertTrue(level!=null,"Run in an isolated dedicated server with the real festival maps");
         var server=level.getServer();
+        // The valley clock and venue simulation pause when no farmer is connected.
+        List<ServerPlayer> online;
+        java.util.Map<UUID,ServerPlayer> byId;
+        try {
+            var players = PlayerList.class.getDeclaredField("players");
+            var index = PlayerList.class.getDeclaredField("playersByUUID");
+            players.setAccessible(true);
+            index.setAccessible(true);
+            online = (List<ServerPlayer>) players.get(server.getPlayerList());
+            byId = (java.util.Map<UUID,ServerPlayer>) index.get(server.getPlayerList());
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not prepare the festival player list", e);
+        }
         var clock=StardewTimeManager.get();
         int year=clock.getCurrentYear(), season=clock.getCurrentSeason(), date=clock.getCurrentDay(), time=clock.getCurrentTime();
         var registry=FarmInstanceRegistry.get(server);
         var family=HouseholdChildren.get(server);
         var friends=NpcFriendshipDataManager.get(level);
+        Runnable restoreClock = () -> {
+            clock.setCurrentYear(year); clock.setCurrentSeason(season); clock.setCurrentDay(date); clock.setCurrentTime(time);
+            DimensionEventHandler.updateMCTime(clock);
+        };
+        var pending = new java.util.ArrayList<Runnable>();
+        var currentVisit = new java.util.concurrent.atomic.AtomicReference<String>();
+        MarriageHouseholdGameTests.restoreAfterFailure(h, () -> {
+            String festival = currentVisit.get();
+            if (festival != null) FestivalService.endFestival(level, festival);
+            restoreClock.run();
+            pending.forEach(Runnable::run);
+            if (festival != null) {
+                // The empty GameTest server will pause after its last mock visitor disconnects.
+                var definition = FestivalRegistry.get(festival).orElseThrow();
+                var overlay = FestivalWorldData.get(level).getOverlayState(definition.mapOverlayId()).orElse(null);
+                if (overlay != null) {
+                    int previousCursor;
+                    do {
+                        previousCursor = overlay.cursor();
+                        if (overlay.phase() != FestivalMapOverlayPhase.RESTORING) break;
+                        FestivalMapOverlayManager.tick(level);
+                    } while (overlay.cursor() != previousCursor);
+                }
+                FestivalService.advancePreparingSessions(level);
+                var handler = ActiveFestivalHandlers.get(festival).orElseThrow();
+                handler.tick(level);
+                handler.tickNpcActors(level);
+            }
+        });
         var sequence=h.startSequence();
         var scenarios=List.of(new Scenario("spring13","maru","alex",EggFestivalService::onPlayerConfirmed),
                 new Scenario("spring24","harvey","haley",FlowerDanceService::onPlayerConfirmed),
@@ -43,7 +87,7 @@ public final class FestivalHouseholdGameTests {
         for (int festivalYear : List.of(1,2)) for (var visit : scenarios) {
             var spouseId = festivalYear==1 ? visit.firstSpouse : visit.secondSpouse;
             var definition=FestivalRegistry.get(visit.id).orElseThrow();
-            var farmer=FakePlayerFactory.get(level,new GameProfile(UUID.randomUUID(),"FestivalParent"));
+            var farmer=MarriageHouseholdGameTests.recordingPlayer(level,UUID.randomUUID(),"FestivalParent",packet -> {});
             var farm=registry.createFarm(UUID.randomUUID(),"Host","Festival family",FarmType.STANDARD);
             var cabin=MarriageHouseholdGameTests.deliveryCabin(h,level,farm,farmer.getUUID(),farm.getOrigin().above(64),0);
             boolean crowdedTable = festivalYear==1 && "fall16".equals(visit.id);
@@ -51,11 +95,35 @@ public final class FestivalHouseholdGameTests {
             var tableFarm = crowdedTable ? registry.createFarm(UUID.randomUUID(),"Host","Dining family",FarmType.STANDARD) : null;
             var tableCabin = crowdedTable ? MarriageHouseholdGameTests.deliveryCabin(h,level,tableFarm,tableFarmer,
                     tableFarm.getOrigin().above(64),0) : null;
+            Runnable leaveHome = () -> {
+                if (online.remove(farmer)) {
+                    byId.remove(farmer.getUUID());
+                    level.removePlayerImmediately(farmer, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+                }
+                family.removeChildren(family.children(cabin));
+                friends.clearPlayer(farmer.getUUID());
+                BuildingWorldData.get(server).demolish(cabin);
+                registry.deleteFarm(farm.getOwnerUUID());
+            };
+            pending.add(leaveHome);
+            Runnable leaveTable = () -> {
+                family.removeChildren(family.children(tableCabin));
+                friends.clearPlayer(tableFarmer);
+                BuildingWorldData.get(server).demolish(tableCabin);
+                registry.deleteFarm(tableFarm.getOwnerUUID());
+            };
+            if (crowdedTable) pending.add(leaveTable);
             java.util.function.Supplier<List<CribInfant>> children=()->level.getEntitiesOfClass(CribInfant.class,venue,
                     actor->actor.festivalVisit!=null && family.children(cabin).stream().anyMatch(c->actor.festivalVisit.child.equals(c.id())));
             sequence.thenExecute(()->{
+                currentVisit.set(visit.id);
+                farmer.setPos(0.5, 68, 0.5);
+                online.add(farmer);
+                byId.put(farmer.getUUID(),farmer);
+                level.addNewPlayer(farmer);
                 clock.setCurrentYear(festivalYear); clock.setCurrentSeason(definition.season()); clock.setCurrentDay(definition.startDay());
                 clock.setCurrentTime(definition.startTime()/100*60+definition.startTime()%100+10);
+                DimensionEventHandler.updateMCTime(clock);
                 var state=friends.getOrCreate(farmer.getUUID(),spouseId);
                 state.addPoints(3500,3500);
                 h.assertTrue(friends.engage(farmer.getUUID(),spouseId,1,farm.getInstanceId()) && friends.finishWedding(farmer.getUUID(),1),
@@ -101,8 +169,8 @@ public final class FestivalHouseholdGameTests {
                                 && level.getEntitiesOfClass(CribInfant.class,venue,
                                     c->c.festivalVisit!=null && elder.id().equals(c.festivalVisit.child)).isEmpty(),
                                 "The first-year fair's dining area has no clear spawn within five tiles of Elliott");
-                        family.removeChildren(List.of(elder)); friends.clearPlayer(tableFarmer);
-                        BuildingWorldData.get(server).demolish(tableCabin); registry.deleteFarm(tableFarm.getOwnerUUID());
+                        leaveTable.run();
+                        pending.remove(leaveTable);
                     });
             if ("spring13".equals(visit.id)) sequence.thenExecute(()->EggFestivalNpcService.startMainEventStage(level))
                     .thenWaitUntil(()->h.assertTrue(children.get().isEmpty(),"The hunt replaces the setup actors"));
@@ -112,12 +180,13 @@ public final class FestivalHouseholdGameTests {
                         var kids=family.children(cabin);
                         h.assertTrue(children.get().isEmpty() && kids.size()==1 && family.hat(com.stardew.craft.port.PortJava.getFirst(kids).id()).is(ModItems.STRAW_HAT.get()),
                                 "Only the festival copy leaves");
-                        family.removeChildren(kids); friends.clearPlayer(farmer.getUUID());
-                        BuildingWorldData.get(server).demolish(cabin); registry.deleteFarm(farm.getOwnerUUID());
+                        leaveHome.run();
+                        pending.remove(leaveHome);
+                        currentVisit.set(null);
                     });
         }
         sequence.thenExecute(()->{
-            clock.setCurrentYear(year); clock.setCurrentSeason(season); clock.setCurrentDay(date); clock.setCurrentTime(time);
+            restoreClock.run();
             com.stardew.craft.StardewCraft.LOGGER.info("[FAMILY-FESTIVAL] Both years and all eight maps restored; households retained their children");
         }).thenSucceed();
     }

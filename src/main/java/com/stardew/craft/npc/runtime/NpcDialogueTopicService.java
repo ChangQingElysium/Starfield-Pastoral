@@ -37,6 +37,10 @@ public final class NpcDialogueTopicService {
         }
     }
 
+    public static void onCinemaBuilt(ServerPlayer player) {
+        activate(player, "movieTheater", 3);
+    }
+
     public static void onQuarryBridgeRepaired(ServerPlayer player) {
         activate(player, "cc_Bridge", 7);
     }

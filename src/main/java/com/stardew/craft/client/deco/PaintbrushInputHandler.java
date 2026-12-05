@@ -7,7 +7,7 @@ import com.stardew.craft.item.tool.PaintbrushItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Block;
+import com.stardew.craft.block.utility.FlooringBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -73,7 +73,7 @@ public final class PaintbrushInputHandler {
 
         BlockPos clickPos = bhr.getBlockPos();
         BlockState clicked = mc.level.getBlockState(clickPos);
-        if (!isDecoBlock(clicked.getBlock())) return;
+        if (!isDecoBlock(clicked)) return;
 
         // Shift+right-click: clear selection
         if (player.isShiftKeyDown()) {
@@ -133,9 +133,9 @@ public final class PaintbrushInputHandler {
             || player.getOffhandItem().getItem() instanceof PaintbrushItem;
     }
 
-    private static boolean isDecoBlock(Block block) {
-        return block instanceof com.stardew.craft.block.utility.WallpaperBlock
-            || block == ModBlocks.WALLPAPER_BLOCK.get()
-            || block == ModBlocks.FLOORING_BLOCK.get();
+    private static boolean isDecoBlock(BlockState state) {
+        return state.getBlock() instanceof com.stardew.craft.block.utility.WallpaperBlock
+            || state.is(ModBlocks.WALLPAPER_BLOCK.get())
+            || FlooringBlock.isDecoratable(state);
     }
 }

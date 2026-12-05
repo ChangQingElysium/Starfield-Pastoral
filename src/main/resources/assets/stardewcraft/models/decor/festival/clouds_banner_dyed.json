@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/festival/clouds_banner",
+  "textures": {
+    "haft": "stardewcraft:block/decor/night_market/clouds_banner_paint"
+  }
+}

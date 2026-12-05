@@ -4,7 +4,7 @@ import com.stardew.craft.animal.runtime.LivestockShop;
 import com.stardew.craft.building.BuildingCatalogService;
 import com.stardew.craft.building.runtime.BuildingWorldData;
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.cutscene.server.EventSeenData;
+import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.farm.FarmhouseUpgrades;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
@@ -78,7 +78,7 @@ final class ShopPhoneCalls {
         var dish = number == Number.GUS ? SaloonService.dailyDish(player) : null;
         var greeting = greeting(number, ShopHoursService.storesClosedForFestival(),
                 state == null ? "" : state.activeScheduleKey(), time.getCurrentTime(), days,
-                number == Number.PIERRE && EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), "191393"),
+                number == Number.PIERRE && CommunityCenterOwnership.hasReopened(player),
                 (time.getCurrentDay()-1)%7 == 2, dish != null, player.getRandom().nextDouble() < .01);
         String key = "stardewcraft.telephone." + number.npc() + "_" + greeting.line();
         var line = dish != null ? Component.translatable(key, dish.item().getHoverName()) : Component.translatable(key, days);

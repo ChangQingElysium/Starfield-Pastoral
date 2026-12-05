@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_little_buddies/2",
+  "textures": {
+    "haft": "stardewcraft:block/decor/junimo_little_buddies_paint"
+  }
+}

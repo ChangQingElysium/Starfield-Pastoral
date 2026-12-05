@@ -8,6 +8,7 @@ import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.farm.SpouseResidence;
+import com.stardew.craft.farm.GrandpaEvaluation;
 import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
@@ -248,26 +249,50 @@ public final class FarmArrivalScene {
                 anchor(player, "spouse_exterior_door", net.minecraft.world.phys.Vec3.atBottomCenterOf(home.porch().relative(direction.getOpposite())));
             anchor(player, "spouse_porch", door);
             anchor(player, "spouse_meeting", meeting);
-            frameVisit(player, "spouse_visit_", door, Vec3.atLowerCornerOf(direction.getNormal()), far, 2.8);
+            frameVisit(player.serverLevel(), player, door, Vec3.atLowerCornerOf(direction.getNormal()), far, 2.8, "spouse_visit_");
             return true;
         }
-        boolean ownerVisit = OWNER_TYPE.toString().equals(triggerType);
-        if (!ownerVisit && !TYPE.toString().equals(triggerType)) return true;
-        FarmInstance farm = farmOf(player);
-        if (farm == null) return false;
-        if (ownerVisit) {
-            anchor(player, "farm_spawn", Vec3.atBottomCenterOf(farm.getSpawnPoint()));
-        } else {
-            sendPorchAnchors(player, farm, "farm_visit_");
+        if (!TYPE.toString().equals(triggerType) && !OWNER_TYPE.toString().equals(triggerType)
+                && !"pierre_year_one_seed_notice_wake_up".equals(eventId)) return true;
+        if (GrandpaEvaluation.LIGHT_CANDLES.equals(eventId)) return true;
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        var level = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (farm == null || level == null) return false;
+        var porch = visitPorch(level, player, farm);
+        anchor(player, "farm_spawn", porch.farmer());
+        anchor(player, "farm_door_farmer", porch.farmer());
+        var outward = Vec3.directionFromRotation(0, porch.yaw());
+        if (com.stardew.craft.farm.MarlonSlimeVisit.EVENT.equals(eventId)) {
+            // Original farmer steps left and forward. Rotate the blocking with the farmhouse porch.
+            var side = new Vec3(outward.z, 0, -outward.x);
+            var turn = standingAt(player, BlockPos.containing(porch.farmer().subtract(side)));
+            var end = standingAt(player, BlockPos.containing(turn.add(outward.scale(2))));
+            var guest = standingAt(player, BlockPos.containing(porch.farmer().add(side.scale(2)).add(outward.scale(2))));
+            if (!canStand(level, BlockPos.containing(turn)) || !canStand(level, BlockPos.containing(end))
+                    || !canStand(level, BlockPos.containing(guest))) {
+                turn = porch.farmer();
+                end = porch.farmer();
+                guest = porch.guest();
+            }
+            anchor(player, "marlon_turn", turn);
+            anchor(player, "marlon_meeting", end);
+            frameVisit(level, player, end, outward, guest, 2.8, "farm_visit_");
+            var middle = end.lerp(guest, .5);
+            anchor(player, "marlon_audience", end.add(outward));
+            // See the front of Marlon's face and his free hand. Fall back toward the
+            // straight-on view when a player has furnished the space beside the porch.
+            for (double offset : new double[]{2.4, 1.2, 0}) {
+                var camera = middle.add(outward.scale(4.3)).subtract(side.scale(offset)).add(0, 2.3, 0);
+                if (!level.noCollision(new net.minecraft.world.phys.AABB(camera, camera).inflate(.15))
+                        || visibleActorPoints(level, player, camera, end, guest) != 6) continue;
+                anchor(player, "farm_visit_camera", camera);
+                break;
+            }
+            return true;
         }
-        BlockPos door = farm.farmhouseFrontDoor();
-        boolean builtIn = door != null && player.serverLevel().getBlockState(door).is(net.minecraft.tags.BlockTags.DOORS);
-        var direction = farm.westFacingHouse() ? net.minecraft.core.Direction.WEST : net.minecraft.core.Direction.SOUTH;
-        Vec3 farmer = builtIn ? standingAt(player, door.relative(direction)) : Vec3.atBottomCenterOf(farm.getSpawnPoint());
-        Vec3 outward = builtIn ? Vec3.atLowerCornerOf(direction.getNormal()) : Vec3.directionFromRotation(0, farm.getSpawnYaw());
-        Vec3 guest = builtIn ? standingAt(player, door.relative(direction, 3)) : farmer.add(outward.scale(2));
-        anchor(player, "farm_door_farmer", farmer);
-        frameVisit(player, "farm_door_", farmer, outward, guest, builtIn ? 2.8 : 0.35);
+        String[] prefixes = HouseholdFarmVisit.KENT.equals(eventId)
+                ? new String[]{"farm_visit_", "farm_door_", "kent_visit_"} : new String[]{"farm_visit_", "farm_door_"};
+        frameVisit(level, player, porch.farmer(), outward, porch.guest(), 2.8, prefixes);
         return true;
     }
 
@@ -511,8 +536,9 @@ public final class FarmArrivalScene {
         // Check the original fireplace position first, then other fireplaces in this residence.
         var candidates = new java.util.LinkedHashMap<BlockPos,net.minecraft.core.Direction>();
         for (var pos : BlockPos.spiralAround(home.position(14,1,1), 22, right, south)) {
-            if (!home.contains(pos) || !level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.FIREPLACE_LARGE.get())) continue;
+            if (!home.contains(pos)) continue;
             var state = level.getBlockState(pos);
+            if (state.getBlock().asItem() != com.stardew.craft.item.ModItems.FIREPLACE_LARGE.get()) continue;
             var facing = state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
             for (int step = 1; step <= 2; step++) candidates.putIfAbsent(pos.relative(facing,step),facing);
         }
@@ -571,33 +597,59 @@ public final class FarmArrivalScene {
                         feet.getX() + .82, feet.getY() + 1.9, feet.getZ() + .82));
     }
 
-    /** The visitor stands two tiles outside the farmhouse door facing the farmer. */
-    static void sendPorchAnchors(ServerPlayer viewer, FarmInstance farm, String prefix) {
-        Vec3 door = Vec3.atBottomCenterOf(farm.getSpawnPoint());
-        Vec3 outward = Vec3.directionFromRotation(0, farm.getSpawnYaw());
-        anchor(viewer, "farm_spawn", door);
-        frameVisit(viewer, prefix, door, outward, door.add(outward.scale(2)), 0.35);
+    private record Porch(Vec3 farmer, Vec3 guest, float yaw) {}
+
+    private static Porch visitPorch(ServerLevel level, ServerPlayer viewer, FarmInstance farm) {
+        var door = farm.farmhouseFrontDoor();
+        if (door != null) {
+            // The rebuilt houses face the yard. Their spawn yaw looks back at the house.
+            var facing = SpouseResidence.main(farm).porchFacing();
+            var farmer = standingAt(level, viewer, door.relative(facing, 2));
+            var guest = standingAt(level, viewer, door.relative(facing, 4));
+            return new Porch(farmer, guest, facing.toYRot());
+        }
+        // Layout extensions without a bound house supply their own landing and orientation.
+        var farmer = net.minecraft.world.phys.Vec3.atBottomCenterOf(farm.getSpawnPoint());
+        var yaw = farm.getSpawnYaw();
+        var guest = farmer.add(Vec3.directionFromRotation(0, yaw).scale(2));
+        return new Porch(farmer, guest, yaw);
     }
 
     private static Vec3 standingAt(ServerPlayer viewer, BlockPos pos) {
+        return standingAt(viewer.serverLevel(), viewer, pos);
+    }
+
+    private static Vec3 standingAt(ServerLevel level, ServerPlayer viewer, BlockPos pos) {
         Vec3 feet = Vec3.atBottomCenterOf(pos);
-        var hit = viewer.level().clip(new ClipContext(feet.add(0, 0.75, 0), feet.add(0, -2, 0),
+        var hit = level.clip(new ClipContext(feet.add(0, 0.75, 0), feet.add(0, -2, 0),
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
         return hit.getType() == HitResult.Type.BLOCK ? hit.getLocation() : feet;
     }
 
-    private static void frameVisit(ServerPlayer viewer, String prefix, Vec3 door, Vec3 outward, Vec3 guest, double setback) {
+    private static void frameVisit(ServerLevel level, ServerPlayer viewer, Vec3 farmer, Vec3 outward,
+                                   Vec3 guest, double setback, String... prefixes) {
+        Vec3 focus = farmer.lerp(guest, 0.5).add(0, 1.13, 0);
         Vec3 side = new Vec3(outward.z, 0, -outward.x);
-        anchor(viewer, prefix + "guest", guest);
-        anchor(viewer, prefix + "focus", door.lerp(guest, 0.5).add(0, 1.13, 0));
-        Vec3 center = door.add(outward.scale(setback)).add(0, 1.9, 0);
+        Vec3 center = farmer.add(outward.scale(setback)).add(0, 1.9, 0);
         Vec3 camera = center.add(side.scale(3.6));
-        int visible = visibleActorPoints(viewer, camera, door, guest);
-        if (visible < 6) {
-            Vec3 reverse = center.subtract(side.scale(3.6));
-            if (visibleActorPoints(viewer, reverse, door, guest) > visible) camera = reverse;
+        int best = -1;
+        for (double depth : new double[]{0, 1.5, 3}) {
+            for (double lateral : new double[]{3.6, -3.6}) {
+                Vec3 lens = center.add(outward.scale(depth)).add(side.scale(lateral));
+                if (!level.noCollision(new net.minecraft.world.phys.AABB(lens, lens).inflate(.15))) continue;
+                int visible = visibleActorPoints(level, viewer, lens, farmer, guest);
+                if (visible > best) {
+                    camera = lens;
+                    best = visible;
+                }
+            }
+            if (best == 6) break;
         }
-        anchor(viewer, prefix + "camera", camera);
+        for (String prefix : prefixes) {
+            anchor(viewer, prefix + "guest", guest);
+            anchor(viewer, prefix + "focus", focus);
+            anchor(viewer, prefix + "camera", camera);
+        }
     }
 
     private static boolean prepareQuiltReveal(ServerPlayer viewer, SpouseResidence home,
@@ -659,18 +711,26 @@ public final class FarmArrivalScene {
     }
 
     private static int visibleActorPoints(ServerPlayer viewer, Vec3 camera, Vec3 door, Vec3 guest) {
+        return visibleActorPoints(viewer.serverLevel(), viewer, camera, door, guest);
+    }
+
+    private static int visibleActorPoints(ServerLevel level, ServerPlayer viewer, Vec3 camera, Vec3 door, Vec3 guest) {
         int visible = 0;
         for (Vec3 actor : java.util.List.of(door, guest)) {
             for (double height : new double[]{0.25, 0.95, 1.55}) {
-                if (hasSightLine(viewer,camera,actor.add(0,height,0))) visible++;
+                if (hasSightLine(level,viewer,camera,actor.add(0,height,0))) visible++;
             }
         }
         return visible;
     }
 
     private static boolean hasSightLine(ServerPlayer viewer, Vec3 camera, Vec3 target) {
+        return hasSightLine(viewer.serverLevel(), viewer, camera, target);
+    }
+
+    private static boolean hasSightLine(ServerLevel level, ServerPlayer viewer, Vec3 camera, Vec3 target) {
         var ray = new ClipContext(camera,target,ClipContext.Block.OUTLINE,ClipContext.Fluid.NONE,viewer);
-        return viewer.level().clip(ray).getType() == HitResult.Type.MISS;
+        return level.clip(ray).getType() == HitResult.Type.MISS;
     }
 
     private static void anchor(ServerPlayer viewer, String name, Vec3 pos) {
@@ -688,13 +748,14 @@ public final class FarmArrivalScene {
     }
 
     public static void visitPorch(ServerPlayer player) {
-        FarmInstance farm = farmOf(player);
-        if (farm == null) {
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        var level = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (farm == null || level == null) {
             ServerCutsceneTracker.failActiveEvent(player, "No home farm for visit");
             return;
         }
-        BlockPos pos = farm.getSpawnPoint();
-        ModTeleport.to(player, player.serverLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                player.getYRot(), player.getXRot());
+        var porch = visitPorch(level, player, farm);
+        var feet = porch.farmer();
+        ModTeleport.to(player, level, feet.x, feet.y, feet.z, porch.yaw(), 0);
     }
 }

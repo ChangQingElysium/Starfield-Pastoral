@@ -1,0 +1,182 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/junimo_community_center",
+    "haft": "stardewcraft:block/decor/junimo_community_center",
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "elements": [
+    {
+      "name": "rim_north_11_28",
+      "from": [
+        0,
+        1.0,
+        13.0
+      ],
+      "to": [
+        16,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.125,
+            0.0,
+            10.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "art_north_9_5",
+      "from": [
+        0,
+        5.0,
+        14.0
+      ],
+      "to": [
+        16,
+        16,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.75,
+            4.0,
+            7.75,
+            5.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "art_north_11_27",
+      "from": [
+        0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        16,
+        5.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            2.625,
+            5.5,
+            4.625,
+            5.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_8_2",
+      "from": [
+        0,
+        2.0,
+        15.0
+      ],
+      "to": [
+        16,
+        16,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.625,
+            7.25,
+            8.625,
+            9.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_10_30",
+      "from": [
+        0,
+        1.0,
+        15.0
+      ],
+      "to": [
+        16,
+        2.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.125,
+            9.125,
+            8.125,
+            9.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "lip_up_11_28",
+      "from": [
+        0,
+        3.0,
+        13.0
+      ],
+      "to": [
+        16,
+        4.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.25,
+            14.375,
+            3.25,
+            14.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_10_30",
+      "from": [
+        0,
+        1.0,
+        13.0
+      ],
+      "to": [
+        16,
+        2.0,
+        16.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            7.875,
+            14.375,
+            9.875,
+            14.75
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

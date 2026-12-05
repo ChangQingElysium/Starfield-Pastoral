@@ -1,0 +1,208 @@
+{
+  "textures": {
+    "board": "stardewcraft:block/cinema/menu_board",
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        13,
+        13
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#board",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.375
+          ]
+        },
+        "south": {
+          "texture": "#board",
+          "uv": [
+            6.125,
+            0.0,
+            8.125,
+            0.375
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            8.75,
+            0.0,
+            9.125,
+            0.375
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            11.25,
+            0.0,
+            13.25,
+            0.375
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            2.0,
+            0.5,
+            4.0,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#board",
+          "uv": [
+            4.125,
+            0.5,
+            6.125,
+            0.75
+          ]
+        },
+        "south": {
+          "texture": "#board",
+          "uv": [
+            10.25,
+            0.5,
+            12.25,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            12.75,
+            0.5,
+            13.0,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#board",
+          "uv": [
+            2.0,
+            1.0,
+            4.0,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#board",
+          "uv": [
+            6.125,
+            1.0,
+            8.125,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        2,
+        14
+      ],
+      "to": [
+        16,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#board",
+          "uv": [
+            8.25,
+            1.0,
+            8.5,
+            2.375
+          ]
+        },
+        "south": {
+          "texture": "#board",
+          "uv": [
+            8.625,
+            1.0,
+            8.875,
+            2.375
+          ]
+        },
+        "west": {
+          "texture": "#board",
+          "uv": [
+            9.0,
+            1.0,
+            9.25,
+            2.375
+          ]
+        },
+        "east": {
+          "texture": "#board",
+          "uv": [
+            9.375,
+            1.0,
+            9.625,
+            2.375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        15
+      ],
+      "to": [
+        14,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#board",
+          "uv": [
+            11.25,
+            1.0,
+            13.0,
+            2.375
+          ]
+        },
+        "south": {
+          "texture": "#board",
+          "uv": [
+            1.75,
+            2.5,
+            3.5,
+            3.875
+          ]
+        }
+      }
+    }
+  ]
+}

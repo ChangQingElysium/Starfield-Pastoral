@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/pig_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/pig_painting_paint"
+  }
+}

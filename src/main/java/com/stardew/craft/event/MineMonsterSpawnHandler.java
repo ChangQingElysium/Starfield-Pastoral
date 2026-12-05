@@ -27,8 +27,7 @@ import java.util.function.Consumer;
 @EventBusSubscriber(modid=StardewCraft.MODID)
 @SuppressWarnings("null")
 public final class MineMonsterSpawnHandler {
-    private static final List<String> IDS=List.of("green_slime","tiger_slime","frost_jelly","sludge","magma_sprite","magma_sparker","bat","frost_bat","lava_bat","iridium_bat","haunted_skull","rock_crab","lava_crab","iridium_crab","false_magma_cap","stick_bug","bug","armored_bug","mummy","pepper_rex","serpent",RoyalSerpentEntity.ID,"big_slime","grub","fly","duggy","magma_duggy","dust_sprite","ghost","carbon_ghost","putrid_ghost","skeleton","skeleton_mage","rock_golem","wilderness_golem","iridium_golem","metal_head","hot_head","lava_lurk","dwarvish_sentry","spiker","shadow_brute","shadow_sniper","shadow_shaman","squid_kid","blue_squid","leaper");
-    private static final Set<String> prismaticSlimeFloors=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final List<String> IDS=List.of("green_slime","tiger_slime","frost_jelly","sludge","magma_sprite","magma_sparker","bat","frost_bat","lava_bat","iridium_bat","haunted_skull","rock_crab","lava_crab","iridium_crab","truffle_crab","false_magma_cap","stick_bug","bug","armored_bug","mummy","pepper_rex","serpent",RoyalSerpentEntity.ID,"big_slime","grub","fly","duggy","magma_duggy","dust_sprite","ghost","carbon_ghost","putrid_ghost","skeleton","skeleton_mage","rock_golem","wilderness_golem","iridium_golem","metal_head","hot_head","lava_lurk","dwarvish_sentry","spiker","shadow_brute","shadow_sniper","shadow_shaman","squid_kid","blue_squid","leaper");
     private static boolean profilesRegistered;
     private MineMonsterSpawnHandler() {}
     public static List<String> getSummonableMonsterIds() { return IDS; }
@@ -81,6 +80,7 @@ public final class MineMonsterSpawnHandler {
             case "bat"->ModEntities.BAT.get();case "frost_bat"->ModEntities.FROST_BAT.get();case "lava_bat"->ModEntities.LAVA_BAT.get();case "iridium_bat"->ModEntities.IRIDIUM_BAT.get();
             case "false_magma_cap"->ModEntities.FALSE_MAGMA_CAP.get();
             case "stick_bug"->ModEntities.STICK_BUG.get();
+            case "truffle_crab"->ModEntities.TRUFFLE_CRAB.get();
             case "rock_crab"->ModEntities.ROCK_CRAB.get();case "lava_crab"->ModEntities.LAVA_CRAB.get();case "iridium_crab"->ModEntities.IRIDIUM_CRAB.get();case "bug"->ModEntities.BUG.get();case "armored_bug"->ModEntities.ARMORED_BUG.get();
             case "blue_squid"->ModEntities.BLUE_SQUID.get();
             case "leaper"->ModEntities.LEAPER.get();
@@ -120,7 +120,6 @@ public final class MineMonsterSpawnHandler {
         }
         if(beforeInitialize!=null)beforeInitialize.accept(mob);
         mob.initialize(context);
-        if(mob instanceof GreenSlimeEntity)tryMakePrismaticSlime(mob,context.floor());
         if(configure!=null)configure.accept(mob);
         // Bugs resolve their 1.3-block patrol hull after the complete floor population is
         // installed; every other physical species must be clear before insertion.
@@ -158,33 +157,9 @@ public final class MineMonsterSpawnHandler {
         }
     }
 
-    private static void tryMakePrismaticSlime(Mob mob, int floor) {
-        if (!(mob.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        String key = serverLevel.dimension().location() + ":" + com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay() + ":" + floor;
-        if (prismaticSlimeFloors.contains(key)) {
-            return;
-        }
-        if (!com.stardew.craft.specialorder.SpecialOrderManager.hasActiveIncompleteOrder(serverLevel, "Wizard2")) {
-            return;
-        }
-        // Wizard2 replaces a MineShaft slime during population. VolcanoDungeon
-        // creates its own tiger slimes even while that order is active.
-        if (com.stardew.craft.gingerisland.VolcanoPassages.floorAt(serverLevel, mob.blockPosition()) >= 0) return;
-        double chance = prismaticSlimeChance(averageDailyLuckForMineArea(serverLevel, floor));
-        if (mob.getRandom().nextDouble() > chance) {
-            return;
-        }
-        prismaticSlimeFloors.add(key);
-        mob.addTag("sd_mob_prismatic_slime");
-        var slime=(StardewMonsterEntity)mob;
-        mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);
-        mob.setHealth(1000);
-        var stats=slime.monsterState().stats();
-        slime.replaceCombatStats(com.stardew.craft.combat.MonsterStats.builder().damage(35)
-                .resilience(stats.getResilience()).missChance(stats.getMissChance()).experience(stats.getExperience())
-                .isDangerous(stats.isDangerous()).build());
+    public static boolean rollPrismaticSlime(ServerLevel level, int floor, GreenSlimeEntity slime) {
+        return com.stardew.craft.specialorder.SpecialOrderManager.hasActiveIncompleteOrder(level, "Wizard2")
+                && slime.getRandom().nextDouble() <= prismaticSlimeChance(averageDailyLuckForMineArea(level, floor));
     }
 
     static double prismaticSlimeChance(double averageDailyLuck) {

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/dark_leafy_wall_panel",
+  "textures": {
+    "haft": "stardewcraft:block/decor/dark_leafy_wall_panel_paint"
+  }
+}

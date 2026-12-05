@@ -77,11 +77,30 @@ public final class BuildingObstaclesScreen extends SdvFarmMenuScreen {
                 relayout();
             });
         }
+        var entries = data.getList("Obstacles", 10);
+        for (int i = page * rows(); i < Math.min(entries.size(), (page + 1) * rows()); i++) {
+            var row = entries.getCompound(i);
+            int ry = listY() + (i - page * rows()) * rowH();
+            tile(Component.translatable("building.stardewcraft.locate"), x + 14, ry, w - 28, rowH() - 2,
+                    () -> BuildingPlacementPreview.locate(data.getCompound("Building"), row),
+                    (g, button) -> {
+                        if (button.isHoveredOrFocused()) setHover(button.getMessage());
+                    });
+        }
         Component preview = Component.translatable("building.stardewcraft.preview_upgrade");
         int pw = Math.min(150, buttonWidth(preview)), back = 80;
         textButton(Component.translatable("gui.back"), x + w - 14 - pw - 6 - back, by, back, 16, this::onClose);
         textButton(preview, x + w - 14 - pw, by, pw, 16,
-                () -> BuildingPlacementPreview.showUpgrade(data.getCompound("Building")));
+                () -> BuildingPlacementPreview.inspectUpgrade(data.getCompound("Building")));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mx, double my, double dy) {
+        double dx = 0.0D; // PORT(1.20.1): no horizontal scroll before 1.20.2
+        if (dy == 0 || data.getList("Obstacles", 10).size() <= rows()) return super.mouseScrolled(mx, my, dy);
+        page += dy < 0 ? 1 : -1;
+        relayout();
+        return true;
     }
 
     @Override
@@ -103,8 +122,11 @@ public final class BuildingObstaclesScreen extends SdvFarmMenuScreen {
             Component count = Component.literal("× " + row.getInt("Count"));
             int cw = font.width(count);
             label(g, block.getName(), rx + 28, ty, rw - 44 - cw, TEXT);
+            Component locate = Component.translatable("building.stardewcraft.locate");
+            int lw = Math.min(120, font.width(locate));
+            label(g, locate, rx + rw - 12 - cw - lw, ty + lineHeight(), lw, MUTED);
             label(g, Component.literal(row.getInt("X") + ", " + row.getInt("Y") + ", " + row.getInt("Z")),
-                    rx + 28, ty + lineHeight(), rw - 44 - cw, MUTED);
+                    rx + 28, ty + lineHeight(), rw - 48 - cw - lw, MUTED);
             SdvFarmArt.text(g, count, rx + rw - 8 - cw, ry + (rh - lineHeight()) / 2 + 1, TEXT);
         }
         int pages = Math.max(1, (rows.size() + rows() - 1) / rows());

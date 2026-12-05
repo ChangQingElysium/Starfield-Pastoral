@@ -1,0 +1,884 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/10",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/11",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/11",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "12"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/12",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "12"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/12",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "12"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/12",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "12"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/12",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "13"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/13",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "13"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/13",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "13"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/13",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "13"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/13",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "14"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/14",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "14"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/14",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "14"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/14",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "14"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/14",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "15"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/15",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "15"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/15",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "15"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/15",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "15"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/15",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "16"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/16",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "16"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/16",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "16"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/16",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "16"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/16",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "17"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/17",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "17"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/17",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "17"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/17",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "17"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/17",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "18"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/18",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "18"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/18",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "18"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/18",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "18"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/18",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "19"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/19",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "19"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/19",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "19"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/19",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "19"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/19",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/20",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/20",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/20",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "20"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/20",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/21",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/21",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/21",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/fallen_wizard_book/21",
+        "y": 270
+      }
+    }
+  ]
+}

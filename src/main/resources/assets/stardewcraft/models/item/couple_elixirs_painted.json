@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/couple_elixirs/painted",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/couple_elixirs/painted"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/couple_elixirs_fixed",
+        "layer1": "stardewcraft:item/couple_elixirs_mask"
+      }
+    }
+  }
+}

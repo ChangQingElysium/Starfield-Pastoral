@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "minecraft:block/birch_planks"
+    "particle": "stardewcraft:block/wizard_catalogue_particle"
   },
   "elements": []
 }

@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/wall_cactus/painted_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wall_cactus/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/wall_cactus_base",
+        "layer1": "stardewcraft:item/wall_cactus_lacquer"
+      }
+    }
+  }
+}

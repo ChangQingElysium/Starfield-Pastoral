@@ -146,6 +146,8 @@ public final class FarmhouseWalls {
         var farm = FarmhouseInterior.farmAt(level, pos);
         if (farm == null) return null;
         var buildings = com.stardew.craft.building.runtime.BuildingWorldData.get(player.server);
+        var hutch = buildings.hutchAt(pos);
+        if (hutch != null && floor) return hutch.refinish(player, pos, styleId);
         var cabin = buildings.cabinRoomAt(pos);
         if (cabin == null && !FarmhouseInterior.contains(farm,pos)) return null;
         var homes = FarmhouseUpgrades.get(player.server);

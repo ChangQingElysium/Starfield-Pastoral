@@ -1,7 +1,7 @@
 package com.stardew.craft.client.gui;
 
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
-import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
+import com.stardew.craft.client.font.StardewFonts;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -9,49 +9,79 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.function.BiConsumer;
 
-/**
- * AnimalPage list: dialogue-box frame, 28-unit rows separated by small horizontal partitions,
- * two vertical partitions (name | hearts | care), and the page's scroll arrows and runner.
- * The name column is wider than the original and carries a second, muted line (home / bowl).
- */
+/** Row bounds are shared by painting, hover and the management screen's buttons. */
 public final class SdvAnimalPageList {
-    public static final int WIDTH = 264, ROW_H = 28, VISIBLE = 5, TOP = 14,
-            HEIGHT = TOP + VISIBLE * ROW_H + 14, NAME_X = 48, NAME_W = 92, SPLIT1 = 144, HEARTS_X = 152,
-            SPLIT2 = 198, CARE_X = 206;
+    public static final int WIDTH = 292, ROW_H = 30, VISIBLE = 5, TOP = 10,
+            HEIGHT = TOP * 2 + VISIBLE * ROW_H;
+    private static final int NAME_X = 49, NAME_W = 114, HEARTS_X = 169, PET_X = 221, FOOD_X = 253;
 
     private SdvAnimalPageList() {}
 
     public record Row(BiConsumer<GuiGraphics, int[]> sprite, Component name, Component sub, int friendship,
-                      boolean petted, Boolean fed) {}
+                      int petStatus, boolean fed) {}
+
+    public static Component petLabel(int status) {
+        return SdvFarmMenuScreen.ui(switch (status) {
+            case 2 -> "petted";
+            case 1 -> "auto_petted";
+            default -> "unpetted";
+        });
+    }
 
     public static int rowY(int by, int visibleIndex) {
         return by + TOP + visibleIndex * ROW_H;
     }
 
+    public static void title(GuiGraphics g, Component title, int center, int y) {
+        var font = SdvFarmArt.font();
+        var shown = StardewFonts.bannerTitle(title);
+        int width = font.width(shown);
+        CommonGuiTextures.drawScrollBanner(g, center - width / 2, y, width, 1);
+        g.drawString(font, shown, center - width / 2, y + 2, 0xFFFFFFFF, false);
+    }
+
     public static void paintFrame(GuiGraphics g, int bx, int by, int shown) {
-        SdvFarmArt.dialogueBox(g, bx, by, WIDTH, HEIGHT);
-        for (int i = 1; i < Math.max(1, shown); i++)
-            StardewGuiUtil.drawHorizontalPartitionSmall(g, bx, rowY(by, i) - 8, WIDTH, 0.25F);
-        if (shown > 0) {
-            int end = rowY(by, shown);
-            StardewGuiUtil.drawVerticalPartitionSmallSpan(g, bx + SPLIT1 - 8, by + 8, end, 0.25F);
-            StardewGuiUtil.drawVerticalPartitionSmallSpan(g, bx + SPLIT2 - 8, by + 8, end, 0.25F);
+        int height = TOP * 2 + Math.max(1, shown) * ROW_H;
+        // The bottom corner tiles contain a stray strip beyond the visible wooden rim.
+        g.enableScissor(bx, by, bx + WIDTH, by + height - 4);
+        try {
+            SdvFarmArt.box(g, bx + 8, by + 8, WIDTH - 16, height - 16);
+        } finally {
+            g.disableScissor();
+        }
+        for (int i = 1; i < shown; i++) {
+            int y = rowY(by, i);
+            g.fill(bx + 12, y, bx + WIDTH - 12, y + 1, 0x48884A25);
         }
     }
 
+    private static void line(GuiGraphics g, SdvFarmMenuScreen screen, Component value, int x, int y, int hitTop, int color) {
+        Component shown = SdvFarmArt.ellipsize(value, NAME_W);
+        g.drawString(SdvFarmArt.font(), shown, x, y, color, false);
+        if (shown != value && screen.inside(x, hitTop, NAME_W, ROW_H / 2)) screen.setHover(value);
+    }
+
     public static void paintRow(GuiGraphics g, SdvFarmMenuScreen screen, Row row, int bx, int ry, boolean selected) {
-        if (selected) SdvFarmArt.highlight(g, bx + 8, ry, WIDTH - 16, ROW_H - 4);
-        row.sprite().accept(g, new int[] {bx + 10, ry - 2, 34, 28});
-        SdvFarmArt.text(g, SdvFarmArt.ellipsize(row.name(), NAME_W), bx + NAME_X, ry + 3, SdvFarmArt.TEXT);
-        if (row.sub() != null)
-            g.drawString(SdvFarmArt.font(), SdvFarmArt.ellipsize(row.sub(), NAME_W), bx + NAME_X, ry + 13, SdvFarmArt.MUTED, false);
-        SdvFarmArt.hearts(g, bx + HEARTS_X, ry + 9, row.friendship());
-        CommonGuiTextures.drawAnimalPagePetIcon(g, bx + CARE_X, ry + 2, 1, 0.8F);
-        CommonGuiTextures.drawAnimalPagePetStatus(g, bx + CARE_X + 1, ry + 13, row.petted() ? 2 : 0, 1, 0.8F);
-        if (row.fed() != null) {
-            g.renderItem(new ItemStack(com.stardew.craft.item.ModItems.HAY.get()), bx + CARE_X + 16, ry + 1);
-            (row.fed() ? SdvFarmArt.CHECKBOX_ON : SdvFarmArt.CHECKBOX_OFF).draw(g, bx + CARE_X + 36, ry + 5);
-        }
+        int cy = ry + ROW_H / 2;
+        if (selected) SdvFarmArt.highlight(g, bx + 8, ry + 1, WIDTH - 16, ROW_H - 1);
+        row.sprite().accept(g, new int[] {bx + 11, cy - 14, 32, 28});
+        int lh = SdvFarmArt.lineHeight();
+        line(g, screen, row.name(), bx + NAME_X, cy - lh - 1, ry, SdvFarmArt.TEXT);
+        line(g, screen, row.sub(), bx + NAME_X, cy + 1, cy, SdvFarmArt.MUTED);
+        SdvFarmArt.hearts(g, bx + HEARTS_X, cy - 3, row.friendship());
+        int pet = bx + PET_X, food = bx + FOOD_X;
+        CommonGuiTextures.drawAnimalPagePetIcon(g, pet, cy - 5, 1, 1);
+        CommonGuiTextures.drawAnimalPagePetStatus(g, pet + 14, cy - 4, row.petStatus(), 1, 1);
+        if (screen.inside(pet - 3, ry, 30, ROW_H)) screen.setHover(petLabel(row.petStatus()));
+        g.pose().pushPose();
+        g.pose().translate(food - 1, cy - 6, 0);
+        g.pose().scale(0.75F, 0.75F, 1);
+        g.renderItem(new ItemStack(com.stardew.craft.item.ModItems.HAY.get()), 0, 0);
+        g.pose().popPose();
+        // Both care columns use the same empty / partially filled / complete indicators.
+        CommonGuiTextures.drawAnimalPagePetStatus(g, food + 14, cy - 4, row.fed() ? 2 : 0, 1, 1);
+        if (screen.inside(food - 3, ry, 30, ROW_H))
+            screen.setHover(SdvFarmMenuScreen.ui(row.fed() ? "fed" : "hungry"));
     }
 
     /** AnimalPage scroll arrows / runner to the right of the frame. */
@@ -59,19 +89,37 @@ public final class SdvAnimalPageList {
         return bx + WIDTH + 4;
     }
 
+    /** Drag by the thumb centre, using exactly the track drawn below. */
+    public static int runnerIndex(int by, double mouseY, int total) {
+        int max = Math.max(0, total - VISIBLE);
+        double fraction = (mouseY - runnerTop(by) - 5) / runnerTravel();
+        return com.stardew.craft.port.PortJava.clamp((int) Math.round(fraction * max), 0, max);
+    }
+
+    public static int runnerTop(int by) {
+        return by + 23;
+    }
+
+    private static int runnerTravel() {
+        return downY(0) - 2 - runnerTop(0) - 10;
+    }
+
+    public static int thumbY(int by, int scroll, int total) {
+        return runnerTop(by) + runnerTravel() * scroll / Math.max(1, total - VISIBLE);
+    }
+
     public static void paintRunner(GuiGraphics g, int bx, int by, int scroll, int total) {
         if (total <= VISIBLE) return;
-        int rx = arrowsX(bx) + 3, top = by + 14 + 14, bottom = by + HEIGHT - 14 - 2;
+        int rx = arrowsX(bx) + 3, top = runnerTop(by), bottom = top + runnerTravel() + 10;
         CommonGuiTextures.drawScrollTrackBox(g, rx, top, 6, bottom - top, 1);
-        int max = total - VISIBLE, thumbY = top + (bottom - top - 10) * scroll / Math.max(1, max);
-        CommonGuiTextures.drawScrollBarThumb(g, rx, thumbY, 1);
+        CommonGuiTextures.drawScrollBarThumb(g, rx, thumbY(by, scroll, total), 1);
     }
 
     public static int upY(int by) {
-        return by + 14;
+        return by + 9;
     }
 
     public static int downY(int by) {
-        return by + HEIGHT - 14;
+        return by + HEIGHT - 21;
     }
 }

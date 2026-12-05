@@ -1,0 +1,708 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "cell": "0",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "0",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "0",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "0",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "0",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "0",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "0",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "0",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/0_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "1",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "1",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "1",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "1",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "1",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "1",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "1",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "1",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/1_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "2",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "2",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "2",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "2",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "2",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "2",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "2",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "2",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/2_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "3",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "3",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "3",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "3",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "3",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "3",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "3",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "3",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/3_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "4",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "4",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "4",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "4",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "4",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "4",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "4",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "4",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/4_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "5",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "5",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "5",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "5",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "5",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "5",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "5",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "5",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/5_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "6",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "6",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "6",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "6",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "6",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "6",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "6",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "6",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/6_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "7",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "7",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "7",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "7",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "7",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "7",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "7",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "7",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/jade_hills_extended/7_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

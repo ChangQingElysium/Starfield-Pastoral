@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/decorative_door_4_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/decorative_door_4_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wood_square_table/oak_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/decorative_door_4_hardware",
+        "layer1": "stardewcraft:item/furniture/decorative_door_4_haft"
+      }
+    }
+  }
+}

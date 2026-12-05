@@ -30,6 +30,8 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
 @EventBusSubscriber(modid = "stardewcraft")
 public final class CinemaAuditorium {
+    // The cushion starts at z + 2/16. Leave room for the standing actor's 0.6-block body.
+    public static final double GUEST_STANDING_Z = -3.0 / 16;
     private static final String VISIT = "stardewcraft:cinema_admission";
     private CinemaAuditorium() {}
 
@@ -93,14 +95,10 @@ public final class CinemaAuditorium {
 
     static boolean prepare(ServerLevel level, CinemaAdmission venue) {
         var from = origin(venue);
-        if (level.isLoaded(from) && level.getBlockState(from).is(Blocks.WAXED_CUT_COPPER)) return true;
+        if (level.isLoaded(from) && level.getBlockState(from).is(Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB)) return true;
         var last = from.offset(17,7,17);
         if (!level.hasChunksAt(from,last)) return false;
         var marker = level.getBlockState(from);
-        if (marker.is(Blocks.WAXED_OXIDIZED_CUT_COPPER)) {
-            installCarpet(level, venue);
-            return true;
-        }
         if (marker.is(Blocks.WAXED_CUT_COPPER)) {
             var table = projector(venue).below();
             if (level.isEmptyBlock(table) && level.isEmptyBlock(table.above())) {
@@ -118,7 +116,36 @@ public final class CinemaAuditorium {
         if (marker.is(Blocks.WAXED_CUT_COPPER) || marker.is(Blocks.WAXED_EXPOSED_CUT_COPPER)
                 || marker.is(Blocks.WAXED_WEATHERED_CUT_COPPER)) {
             installSeating(level, venue);
+        }
+        if (marker.is(Blocks.WAXED_CUT_COPPER) || marker.is(Blocks.WAXED_EXPOSED_CUT_COPPER)
+                || marker.is(Blocks.WAXED_WEATHERED_CUT_COPPER) || marker.is(Blocks.WAXED_OXIDIZED_CUT_COPPER)) {
             installCarpet(level, venue);
+            marker = level.getBlockState(from);
+        }
+        if (marker.is(Blocks.WAXED_COPPER_BLOCK)) {
+            installCurtain(level, venue, false);
+            installCurtain(level, venue, true);
+            marker = Blocks.WAXED_EXPOSED_COPPER.defaultBlockState();
+            level.setBlock(from, marker, 2);
+        }
+        if (marker.is(Blocks.WAXED_EXPOSED_COPPER)) {
+            installLintel(level, venue);
+            marker = Blocks.WAXED_WEATHERED_COPPER.defaultBlockState();
+            level.setBlock(from, marker, 2);
+        }
+        if (marker.is(Blocks.WAXED_WEATHERED_COPPER)) {
+            installScreen(level, venue);
+            marker = Blocks.WAXED_OXIDIZED_COPPER.defaultBlockState();
+            level.setBlock(from, marker, 2);
+        }
+        if (marker.is(Blocks.WAXED_OXIDIZED_COPPER)) {
+            var lining = venue == CinemaAdmission.STORE ? Blocks.CYAN_TERRACOTTA : Blocks.BROWN_TERRACOTTA;
+            for (int x = 8; x <= 9; x++) {
+                var header = from.offset(x, 4, 17);
+                if (level.getBlockState(header).is(lining)) level.setBlock(header, Blocks.AIR.defaultBlockState(), 2);
+            }
+            level.setBlock(from, Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.SlabBlock.TYPE, net.minecraft.world.level.block.state.properties.SlabType.DOUBLE), 2);
             return true;
         }
         var name = venue == CinemaAdmission.STORE ? "arcade_auditorium" : "timber_auditorium";
@@ -130,6 +157,64 @@ public final class CinemaAuditorium {
             if (state != fill && state != TerrainWorldUpgrade.varied(fill,level.getSeed(),pos)) return false;
         }
         return room.placeInWorld(level, from, from, new StructurePlaceSettings().setKnownShape(true), level.random, 2);
+    }
+
+    private static void installScreen(ServerLevel level, CinemaAdmission venue) {
+        var mount = origin(venue).offset(3, 3, 1);
+        // Keep a customized wall intact, including the space used by the lip of the rail.
+        for (var pos : BlockPos.betweenClosed(mount, mount.offset(11, 3, 0)))
+            if (!level.getBlockState(pos).is(Blocks.LIGHT_GRAY_CONCRETE)) return;
+        for (int x = 2; x <= 9; x++)
+            if (!level.isEmptyBlock(mount.offset(x, 0, 1))) return;
+        var screen = ModBlocks.CINEMA_SCREEN.get();
+        for (int part = 0; part < 48; part++)
+            level.setBlock(mount.offset(part % 12, part / 12, 0), screen.section(part), 2);
+    }
+
+    private static void installLintel(ServerLevel level, CinemaAdmission venue) {
+        var from = origin(venue);
+        boolean stone = venue == CinemaAdmission.STORE;
+        var top = net.minecraft.world.level.block.SlabBlock.TYPE;
+        var upper = net.minecraft.world.level.block.state.properties.SlabType.TOP;
+        var oldBeam = stone ? Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(top, upper)
+                : Blocks.STRIPPED_DARK_OAK_WOOD.defaultBlockState();
+        var oldCeiling = stone ? Blocks.GRAY_TERRACOTTA : Blocks.SPRUCE_PLANKS;
+        var soffit = (stone ? Blocks.POLISHED_ANDESITE_SLAB : Blocks.SPRUCE_SLAB).defaultBlockState().setValue(top, upper);
+        // Fit the entire span or preserve the existing installation, including any custom ceiling.
+        for (int x = 1; x <= 16; x++) {
+            if (level.getBlockState(from.offset(x,6,4)) != oldBeam) return;
+            for (int z = 4; z <= 6; z++)
+                if (!level.getBlockState(from.offset(x,7,z)).is(oldCeiling)) return;
+        }
+        if (!level.isEmptyBlock(from.offset(1,6,3)) || !level.isEmptyBlock(from.offset(16,6,3))) return;
+        var lintel = ModBlocks.CINEMA_LINTEL.get();
+        for (int x = 1; x <= 16; x++) {
+            for (int row = 0; row < 2; row++)
+                level.setBlock(from.offset(x,6+row,4), lintel.section(16*row+x-1), 2);
+            for (int z = 5; z <= 6; z++) level.setBlock(from.offset(x,7,z), soffit, 2);
+        }
+        level.setBlock(from.offset(1,6,3), lintel.section(32), 2);
+        level.setBlock(from.offset(16,6,3), lintel.section(33), 2);
+    }
+
+    private static void installCurtain(ServerLevel level, CinemaAdmission venue, boolean right) {
+        var origin = origin(venue);
+        var wool = venue == CinemaAdmission.STORE ? Blocks.BLUE_WOOL : Blocks.RED_WOOL;
+        int outer = right ? 16 : 1;
+        int inner = right ? 15 : 2;
+        // Each wing moves as one piece. Keep a customized wing and its surroundings intact.
+        for (int y = 2; y <= 6; y++) {
+            if (!level.getBlockState(origin.offset(outer, y, 3)).is(wool)
+                    || !level.getBlockState(origin.offset(inner, y, 2)).is(wool)
+                    || !level.isEmptyBlock(origin.offset(outer, y, 2))) return;
+        }
+        for (int row = 0; row < 5; row++) {
+            level.setBlock(origin.offset(outer, row + 2, 3), Blocks.AIR.defaultBlockState(), 2);
+            for (int col = 0; col < 2; col++) {
+                level.setBlock(origin.offset(Math.min(inner, outer) + col, row + 2, 2),
+                        ModBlocks.CINEMA_CURTAIN.get().section(right, row, col), 2);
+            }
+        }
     }
 
     private static void installCarpet(ServerLevel level, CinemaAdmission venue) {
@@ -149,7 +234,7 @@ public final class CinemaAuditorium {
                     level.setBlock(pos.above(), Blocks.AIR.defaultBlockState(), 2);
             }
         }
-        level.setBlock(from, Blocks.WAXED_CUT_COPPER.defaultBlockState(), 2);
+        level.setBlock(from, Blocks.WAXED_COPPER_BLOCK.defaultBlockState(), 2);
     }
 
     private static void installSeating(ServerLevel level, CinemaAdmission venue) {
@@ -176,23 +261,36 @@ public final class CinemaAuditorium {
     static void installDoors(ServerLevel level, CinemaAdmission venue) {
         var base = venue.origin().offset(8,1,0);
         var wool = venue == CinemaAdmission.STORE ? Blocks.BLUE_WOOL : Blocks.RED_WOOL;
+        var oldDoor = venue == CinemaAdmission.STORE ? Blocks.BIRCH_DOOR : Blocks.DARK_OAK_DOOR;
+        var door = ModBlocks.CINEMA_FOYER_DOOR.get();
+        var previous = level.getBlockState(base).getBlock();
+        if (previous != wool && previous != oldDoor) return;
         for (var pos : BlockPos.betweenClosed(base,base.offset(1,1,0))) {
-            if (!level.getBlockState(pos).is(wool)) return;
+            var state = level.getBlockState(pos);
+            if (!state.is(previous)) return;
+            if (previous == oldDoor && (state.getValue(DoorBlock.FACING) != Direction.NORTH
+                    || state.getValue(DoorBlock.HALF) != (pos.getY()==base.getY() ? DoubleBlockHalf.LOWER : DoubleBlockHalf.UPPER)
+                    || state.getValue(DoorBlock.HINGE) != (pos.getX()==base.getX() ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT))) return;
         }
-        var door = venue == CinemaAdmission.STORE ? Blocks.BIRCH_DOOR : Blocks.DARK_OAK_DOOR;
+        int flags = net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE | net.minecraft.world.level.block.Block.UPDATE_CLIENTS;
         for (int x=0; x<2; x++) {
+            var pos = base.east(x);
             var state = door.defaultBlockState().setValue(DoorBlock.FACING,Direction.NORTH)
                     .setValue(DoorBlock.HINGE,x==0 ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT);
-            var pos = base.east(x);
-            level.setBlock(pos,state,2);
-            level.setBlock(pos.above(),state.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),2);
+            if (previous == oldDoor) {
+                var old = level.getBlockState(pos);
+                state = state.setValue(DoorBlock.OPEN,old.getValue(DoorBlock.OPEN))
+                        .setValue(DoorBlock.POWERED,old.getValue(DoorBlock.POWERED));
+            }
+            level.setBlock(pos,state,flags);
+            level.setBlock(pos.above(),state.setValue(DoorBlock.HALF,DoubleBlockHalf.UPPER),flags);
         }
     }
 
     private static void doorway(ServerPlayer p, CinemaAdmission venue, BlockPos clicked) {
         var level = p.serverLevel();
         var base = venue.origin().offset(8,1,0);
-        var door = (DoorBlock)(venue == CinemaAdmission.STORE ? Blocks.BIRCH_DOOR : Blocks.DARK_OAK_DOOR);
+        var door = ModBlocks.CINEMA_FOYER_DOOR.get();
         installDoors(level,venue);
         // A player saved inside a furnished foyer before admissions were persisted already paid at its exterior door.
         if (!p.getPersistentData().contains(VISIT) && venue.inside(p) && CinemaBoxOfficeView.openSite(p)==venue.site()
@@ -210,7 +308,7 @@ public final class CinemaAuditorium {
             return;
         }
         var before = level.getBlockState(clicked);
-        boolean open = !before.is(door) || !before.getValue(DoorBlock.OPEN);
+        boolean open = !before.getValue(DoorBlock.OPEN);
         for (int x=0; x<2; x++) {
             var pos = base.east(x);
             door.setOpen(p,level,level.getBlockState(pos),pos,open);

@@ -1,5 +1,6 @@
 package com.stardew.craft.festival.trout;
 
+import com.stardew.craft.inventory.FarmBackpack;
 import com.stardew.craft.festival.FestivalService;
 import com.stardew.craft.festival.FishingFestivalBooths;
 import com.stardew.craft.item.ModItems;
@@ -139,8 +140,9 @@ public final class TroutDerbyService {
     private static void tryClaimReward(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         int tagSlot = -1;
-        for (int i = 0; i < inventory.items.size(); i++) {
-            if (inventory.items.get(i).is(ModItems.GOLDEN_TAG.get())) {
+        var slots = FarmBackpack.availableItems(inventory);
+        for (int i = 0; i < slots.size(); i++) {
+            if (slots.get(i).is(ModItems.GOLDEN_TAG.get())) {
                 tagSlot = i;
                 break;
             }
@@ -208,8 +210,9 @@ public final class TroutDerbyService {
     private static boolean fitsAfterTrade(Inventory inventory, ItemStack stack, int tagSlot) {
         int remaining = stack.getCount();
         int inventoryMax = inventory.getMaxStackSize();
-        for (int slot = 0; slot < inventory.items.size(); slot++) {
-            ItemStack existing = inventory.getItem(slot);
+        var slots = FarmBackpack.availableItems(inventory);
+        for (int slot = 0; slot < slots.size(); slot++) {
+            ItemStack existing = slots.get(slot);
             if (existing.isEmpty() || (slot == tagSlot && existing.getCount() == 1)) {
                 remaining -= Math.min(stack.getMaxStackSize(), inventoryMax);
             } else if (ItemStack.isSameItemSameTags(existing, stack)) {

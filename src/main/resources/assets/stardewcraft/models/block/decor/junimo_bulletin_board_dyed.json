@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_bulletin_board",
+  "textures": {
+    "haft": "stardewcraft:block/decor/junimo_bulletin_board_paint"
+  }
+}

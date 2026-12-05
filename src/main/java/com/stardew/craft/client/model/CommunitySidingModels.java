@@ -29,12 +29,14 @@ import net.minecraftforge.client.model.IDynamicBakedModel;
 import net.minecraftforge.client.model.data.ModelData;
 import net.minecraftforge.client.model.data.ModelProperty;
 
-/** Four 12-texel clapboards span three blocks. Existing walls need no saved orientation or block entity. */
+/** World-aligned siding sheets repeat every four blocks horizontally and three vertically. Existing walls need no saved orientation or block entity. */
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class CommunitySidingModels {
     private static final ModelProperty<Integer> CELL = new ModelProperty<>();
     private static final ModelResourceLocation OLD = sheet("old_community_center_siding");
     private static final ModelResourceLocation RESTORED = sheet("lavender_siding");
+    private static final ModelResourceLocation WAREHOUSE = sheet("joja_warehouse_siding");
+    private static final ModelResourceLocation MART = sheet("joja_mart_wall");
 
     private CommunitySidingModels() {}
 
@@ -47,12 +49,16 @@ public final class CommunitySidingModels {
     public static void register(ModelEvent.RegisterAdditional event) {
         event.register(OLD);
         event.register(RESTORED);
+        event.register(WAREHOUSE);
+        event.register(MART);
     }
 
     @SubscribeEvent
     public static void bake(ModelEvent.ModifyBakingResult event) {
         wrap(event.getModels(), ModBlocks.OLD_COMMUNITY_CENTER_SIDING.get(), OLD);
         wrap(event.getModels(), ModBlocks.LAVENDER_SIDING.get(), RESTORED);
+        wrap(event.getModels(), ModBlocks.JOJA_WAREHOUSE_SIDING.get(), WAREHOUSE);
+        wrap(event.getModels(), ModBlocks.JOJA_MART_WALL.get(), MART);
     }
 
     private static void wrap(Map<net.minecraft.resources.ResourceLocation, BakedModel> models, Block block, ModelResourceLocation sheet) {

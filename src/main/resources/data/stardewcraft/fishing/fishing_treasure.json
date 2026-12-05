@@ -2026,6 +2026,30 @@
                                                             "equipment_luck": 0.01
                                                           }
                                                         }
+                                                      },
+                                                      {
+                                                        "type": "stardewcraft:conditional",
+                                                        "data": {
+                                                          "query": {
+                                                            "type": "stardewcraft:item",
+                                                            "data": {
+                                                              "item": "stardewcraft:golden_egg",
+                                                              "count": 1
+                                                            }
+                                                          },
+                                                          "when": [
+                                                            {
+                                                              "type": "stardewcraft:farm_owner_flag",
+                                                              "data": {
+                                                                "id": "Farm_Eternal"
+                                                              }
+                                                            }
+                                                          ],
+                                                          "chance": 0,
+                                                          "chance_add": {
+                                                            "unbuffed_equipment_luck": 0.01
+                                                          }
+                                                        }
                                                       }
                                                     ]
                                                   }
@@ -4103,6 +4127,30 @@
                                                           "chance": 0,
                                                           "chance_add": {
                                                             "equipment_luck": 0.01
+                                                          }
+                                                        }
+                                                      },
+                                                      {
+                                                        "type": "stardewcraft:conditional",
+                                                        "data": {
+                                                          "query": {
+                                                            "type": "stardewcraft:item",
+                                                            "data": {
+                                                              "item": "stardewcraft:golden_egg",
+                                                              "count": 1
+                                                            }
+                                                          },
+                                                          "when": [
+                                                            {
+                                                              "type": "stardewcraft:farm_owner_flag",
+                                                              "data": {
+                                                                "id": "Farm_Eternal"
+                                                              }
+                                                            }
+                                                          ],
+                                                          "chance": 0,
+                                                          "chance_add": {
+                                                            "unbuffed_equipment_luck": 0.01
                                                           }
                                                         }
                                                       }

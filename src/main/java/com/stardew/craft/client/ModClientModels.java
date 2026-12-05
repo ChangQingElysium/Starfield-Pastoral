@@ -25,6 +25,7 @@ public final class ModClientModels {
 
     @SubscribeEvent
     public static void onRegisterAdditional(ModelEvent.RegisterAdditional event) {
+        event.register(PierreBackpackDisplay.LETTERING);
         @SuppressWarnings("null")
         ModelResourceLocation model = new ModelResourceLocation(
             new ResourceLocation(StardewCraft.MODID, "entity/special_effect/ice_spine"),
@@ -54,6 +55,23 @@ public final class ModClientModels {
         registerStandalone(event, "event/abigail/wood_flute");
         registerStandalone(event, "event/abigail/mini_harp");
         registerStandalone(event, "event/abigail/console_pad");
+        registerStandalone(event, "item/cinema_hummus_tray");
+        registerStandalone(event, "item/cinema_hummus_stick");
+        registerStandalone(event, "item/cinema_stardrop_sorbet_cup");
+        registerStandalone(event, "item/cinema_stardrop_sorbet_spoon");
+        registerStandalone(event, "item/cinema_stardrop_sorbet_bite");
+        registerStandalone(event, "item/cinema_mousse_cake_plate");
+        registerStandalone(event, "item/cinema_mousse_cake_fork");
+        registerStandalone(event, "item/cinema_mousse_cake_bite");
+        registerStandalone(event, "item/cinema_panzanella_bowl");
+        registerStandalone(event, "item/cinema_panzanella_fork");
+        registerStandalone(event, "item/cinema_panzanella_bread");
+        registerStandalone(event, "item/cinema_black_licorice_pair");
+        registerStandalone(event, "item/cinema_black_licorice_tip");
+        registerStandalone(event, "item/cinema_sour_slimes_bag");
+        registerStandalone(event, "item/cinema_sour_slimes_berry");
+        registerStandalone(event, "item/cinema_truffle_popcorn_carton");
+        registerStandalone(event, "item/cinema_truffle_popcorn_kernel");
         registerStandalone(event, "event/maru/wrench");
         registerStandalone(event, "cutscene/sebastian_motorcycle");
         registerStandalone(event, "cutscene/solarion_card");
@@ -170,6 +188,7 @@ public final class ModClientModels {
         registerStandalone(event, "block/ginger_island/construction_chunk_3d");
         registerStandalone(event, "block/ginger_island/construction_chip_3d");
         registerStandalone(event, "block/ginger_island/construction_wood_3d");
+        for (int pose = 0; pose < 3; pose++) registerStandalone(event, "block/utility/mailbox_bird_" + pose);
         registerStandalone(event, "entity/minecart/empty");
         registerStandalone(event, "entity/minecart/loaded");
 

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/j_light_case",
+    "layer1": "stardewcraft:item/furniture/j_light_lens"
+  }
+}

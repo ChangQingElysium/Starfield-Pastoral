@@ -1,5 +1,6 @@
 package com.stardew.craft.client.monsternative;
 
+import com.stardew.craft.port.PortCamera;
 import com.google.gson.Gson;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -22,6 +23,7 @@ import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import com.stardew.craft.port.PortVertex;
@@ -31,12 +33,13 @@ import com.stardew.craft.port.PortVertex;
 public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> {
     private static final ResourceLocation MODEL = new ResourceLocation(StardewCraft.MODID, "monster_native/green_slime.json");
     private static final ResourceLocation TEXTURE = new ResourceLocation(StardewCraft.MODID, "textures/entity/monster_native/green_slime.png");
-    private static volatile NativeNpcModel loaded;
+    private record Skin(NativeNpcModel model, SlimeSignals signals) {}
+    private record Motion(Skin skin, NativeSlimeMotion animation) {}
+    private static volatile Skin loaded;
     private static final ResourceLocation TIGER_MODEL = new ResourceLocation(StardewCraft.MODID,"monster_native/tiger_slime.json");
     private static final ResourceLocation TIGER_TEXTURE = new ResourceLocation(StardewCraft.MODID,"textures/entity/monster_native/tiger_slime.png");
-    private static volatile NativeNpcModel tiger;
-    private NativeNpcModel posedModel;
-    private final java.util.Map<GreenSlimeEntity, NativeSlimeMotion> motions = new java.util.WeakHashMap<>();
+    private static volatile Skin tiger;
+    private final java.util.Map<GreenSlimeEntity, Motion> motions = new java.util.WeakHashMap<>();
     private final Vector3f vertex = new Vector3f(), normal = new Vector3f();
     private final Matrix3f normalMatrix = new Matrix3f();
 
@@ -45,6 +48,7 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
         shadowRadius = .35F;
     }
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.DETACHED_SLIME.get(), DetachedSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.TIGER_SLIME.get(), NativeSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.GREEN_SLIME.get(), NativeSlimeRenderer::new);
         event.registerEntityRenderer(ModEntities.FROST_JELLY.get(), NativeSlimeRenderer::new);
@@ -55,8 +59,9 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
     }
     private static void load(ResourceManager resources) {
         var standard = load(resources,MODEL,TEXTURE);
-        tiger = load(resources,TIGER_MODEL,TIGER_TEXTURE);
-        loaded = standard;
+        var striped = load(resources,TIGER_MODEL,TIGER_TEXTURE);
+        tiger = new Skin(striped, new SlimeSignals(striped));
+        loaded = new Skin(standard, new SlimeSignals(standard));
     }
     private static NativeNpcModel load(ResourceManager resources, ResourceLocation modelId, ResourceLocation texture) {
         try (var reader = resources.getResourceOrThrow(modelId).openAsReader()) {
@@ -109,62 +114,138 @@ public final class NativeSlimeRenderer extends EntityRenderer<GreenSlimeEntity> 
                                  MultiBufferSource buffers, int light) {
         var texture = getTextureLocation(entity);
         boolean striped = texture == TIGER_TEXTURE;
-        var model = striped ? tiger : loaded;
-        if (model == null || entity.isInvisible()) return;
-        if (posedModel != model) { posedModel = model; motions.clear(); }
-        var motion = motions.computeIfAbsent(entity, key -> new NativeSlimeMotion(model));
+        var skin = striped ? tiger : loaded;
+        if (skin == null || entity.isInvisible() || entity.isDeadOrDying()) return;
+        var model = skin.model();
+        var cached = motions.get(entity);
+        if (cached == null || cached.skin() != skin) {
+            cached = new Motion(skin, new NativeSlimeMotion(model));
+            motions.put(entity, cached);
+        }
+        var motion = cached.animation();
         motion.sample(entity.phase(), entity.actionSequence(), entity.animationTime(partialTick),
                 (entity.tickCount + partialTick) / 20.0,
                 Mth.lerp(partialTick, entity.xOld, entity.getX()), Mth.lerp(partialTick, entity.zOld, entity.getZ()),
-                entity.growth(), entity.deathTime > 0);
+                entity.growth(), false);
         var matrices = motion.pose().matrices();
+        int signal = entity.courtshipSignal();
+        var camera = PortCamera.cameraOrientation(entityRenderDispatcher);
+        Matrix4f projection = signal == 0 ? null : new Matrix4f().rotate(new org.joml.Quaternionf(camera).conjugate())
+                .mul(new Matrix4f(stack.last().pose()).invert());
+        float top = 0;
         stack.pushPose();
         stack.mulPose(Axis.YP.rotationDegrees(180 - Mth.rotLerp(partialTick, entity.yRotO, entity.getYRot())));
         // SDV yOffset is visual elevation: keep the one ground AABB stable while the gel hops.
         double lift = motion.lift();
         float growthScale = entity.growth() / 16F;
         float scale = growthScale * entity.getScale();
-        var death = NativeMonsterPresentation.deathTransform(entity.deathTime > 0 ? entity.deathTime + partialTick : 0, 4);
-        stack.translate(0, (lift + NativeMonsterPresentation.groundLift(model, matrices, death, growthScale, entity.antenna())) * entity.getScale(), 0);
-        stack.scale(scale, scale, scale);
-        PortVertex.mulPose(stack, death);
-        int bodyColor = NativeMonsterPresentation.slimeTint(entity.color(), false);
-        int outlineColor = NativeMonsterPresentation.slimeTint(entity.color(), true);
-        if (entity.frostRush()) {
-            float glow = entity.frostGlow(partialTick);
-            bodyColor = Math.round((bodyColor >> 16 & 255) * (1 - glow)) << 16
-                    | Math.round(Mth.lerp(glow, bodyColor >> 8 & 255, 255)) << 8
-                    | Math.round(Mth.lerp(glow, bodyColor & 255, 255));
+        var body = new Matrix4f();
+        stack.translate(0, (lift + NativeMonsterPresentation.groundLift(model, matrices, body, growthScale, entity.antenna())) * entity.getScale(), 0);
+        int layers = entity.extraLayers();
+        var spacing = layers == 0 ? Spacing.SINGLE : spacing(entity, model, matrices, scale, partialTick);
+        stack.scale(scale, scale * spacing.vertical(), scale);
+
+        // Tiger fur already contains its palette. White preserves it, other source colors multiply it.
+        int bodyColor = striped ? entity.color() : NativeMonsterPresentation.slimeTint(entity.color(), false);
+        int outlineColor = striped ? entity.color() : NativeMonsterPresentation.slimeTint(entity.color(), true);
+        int gelColor = bodyColor;
+        int gelOutline = outlineColor;
+        if (entity.prismNumber() >= 0) {
+            int display = com.stardew.craft.client.render.PrismaticClothingColor.slime(
+                    entity.level().getGameTime(), partialTick, entity.prismNumber());
+            gelColor = NativeMonsterPresentation.slimeTint(display, false);
+            gelOutline = NativeMonsterPresentation.slimeTint(display, true);
         }
-        int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0 || entity.deathTime > 0));
-        for (int pass = 0; pass < 2; pass++) {
-            boolean translucent = pass == 1;
-            var consumer = buffers.getBuffer(translucent ? RenderType.entityTranslucentCull(texture) : RenderType.entityCutout(texture));
-            for (var quad : model.quads()) {
-                if (quad.translucent() != translucent) continue;
-                String part = quad.sourcePart();
-                if (!NativeMonsterPresentation.slimePartVisible(part, entity.antenna())) continue;
-                boolean tint = part.startsWith("gel_") || part.startsWith("male_")
-                        || part.startsWith("antenna_") && entity.antenna() == 1;
-                int c = striped ? 0xffffff : part.endsWith("_outline") ? outlineColor : bodyColor;
-                normal.set(quad.normal());
-                // The visible inner hull normal already faces the viewer. Negating it lights
-                // the hidden outward side and makes the rim darker than the matching body face.
-                int partLight = part.endsWith("_outline")
-                        ? net.minecraft.client.renderer.LightTexture.pack(Math.max(10,
-                            net.minecraft.client.renderer.LightTexture.block(light)),
-                            net.minecraft.client.renderer.LightTexture.sky(light)) : light;
-                matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
-                for (var v : quad.vertices()) {
-                    matrices[quad.bone()].transformPosition(vertex.set(v[0], v[1], v[2]));
-                    PortVertex.of(consumer).addVertex(stack.last().pose(), vertex.x, vertex.y, vertex.z)
-                            .setColor(tint ? c >> 16 & 255 : 255, tint ? c >> 8 & 255 : 255, tint ? c & 255 : 255, 255)
-                            .setUv(v[3], v[4]).setOverlay(overlay).setLight(partLight)
-                            .setNormal(stack.last(), normal.x, normal.y, normal.z).endVertex();
+        gelColor = NativeMonsterPresentation.frostTint(gelColor, entity.frostGlow(partialTick));
+        int overlay = OverlayTexture.pack(0, OverlayTexture.v(entity.hurtTime > 0));
+        double phase = (entity.getUUID().hashCode() & 0xffff) * (100.0 / 65536)
+                + (entity.level().getGameTime() % 20 + partialTick) * Math.PI / 10;
+        for (int layer = 0; layer <= layers; layer++) {
+            stack.pushPose();
+            stack.translate(spacing.swing() * Math.sin(phase + 30 * layer), spacing.pitch() * layer, 0);
+            int tip = layer == layers ? entity.antenna() : 0;
+            Matrix4f layerProjection = projection == null ? null : new Matrix4f(projection).mul(stack.last().pose());
+            for (int pass = 0; pass < 2; pass++) {
+                boolean translucent = pass == 1;
+                var consumer = buffers.getBuffer(translucent ? RenderType.entityTranslucentCull(texture) : RenderType.entityCutout(texture));
+                for (var quad : model.quads()) {
+                    if (quad.translucent() != translucent) continue;
+                    String part = quad.sourcePart();
+                    if (part.equals("eye_left") || part.equals("eye_right")
+                            || !NativeMonsterPresentation.slimePartVisible(part, tip)) continue;
+                    int c = NativeMonsterPresentation.slimePartColor(part, entity.antenna(), gelColor, bodyColor,
+                            part.startsWith("gel_") ? gelOutline : outlineColor);
+                    normal.set(quad.normal());
+                    // The visible inner hull normal already faces the viewer. Negating it lights
+                    // the hidden outward side and makes the rim darker than the matching body face.
+                    int partLight = part.endsWith("_outline")
+                            ? net.minecraft.client.renderer.LightTexture.pack(Math.max(10,
+                                net.minecraft.client.renderer.LightTexture.block(light)),
+                                net.minecraft.client.renderer.LightTexture.sky(light)) : light;
+                    matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
+                    for (var v : quad.vertices()) {
+                        matrices[quad.bone()].transformPosition(vertex.set(v[0], v[1], v[2]));
+                        if (layerProjection != null) top = Math.max(top,
+                                layerProjection.m01() * vertex.x + layerProjection.m11() * vertex.y + layerProjection.m21() * vertex.z + layerProjection.m31());
+                        PortVertex.of(consumer).addVertex(stack.last().pose(), vertex.x, vertex.y, vertex.z)
+                                .setColor(c >> 16 & 255, c >> 8 & 255, c & 255, 255)
+                                .setUv(v[3], v[4]).setOverlay(overlay).setLight(partLight)
+                                .setNormal(stack.last(), normal.x, normal.y, normal.z).endVertex();
+                    }
+                }
+            }
+            if (entity.faceFrame() >= 0) skin.signals().face(stack, buffers, matrices, entity.faceFrame(), striped, light, overlay);
+            stack.popPose();
+        }
+        stack.popPose();
+        if (signal != 0) SlimeSignals.mark(stack, buffers, camera, signal, top);
+        super.render(entity, yaw, partialTick, stack, buffers, light);
+    }
+
+    private record Spacing(double pitch, double swing, float vertical) {
+        static final Spacing SINGLE = new Spacing(0, 0, 1);
+    }
+
+    // Measure the animated hull once per stack. Reserve headroom for the single top ornament.
+    private Spacing spacing(GreenSlimeEntity entity, NativeNpcModel model, Matrix4f[] matrices,
+                            float scale, float partial) {
+        float low = Float.POSITIVE_INFINITY, high = Float.NEGATIVE_INFINITY, tip = 0;
+        double radiusX = 0, radiusZ = 0;
+        double yaw = Math.toRadians(Mth.rotLerp(partial, entity.yRotO, entity.getYRot()));
+        double cos = Math.cos(yaw), sin = Math.sin(yaw);
+        for (var quad : model.quads()) {
+            if (!NativeMonsterPresentation.slimePartVisible(quad.sourcePart(), entity.antenna())) continue;
+            for (var v : quad.vertices()) {
+                matrices[quad.bone()].transformPosition(vertex.set(v[0], v[1], v[2]));
+                if (quad.sourcePart().equals("gel_outline")) {
+                    low = Math.min(low, vertex.y);
+                    high = Math.max(high, vertex.y);
+                }
+                tip = Math.max(tip, vertex.y);
+                radiusX = Math.max(radiusX, Math.abs(vertex.x * cos - vertex.z * sin) * scale);
+                radiusZ = Math.max(radiusZ, Math.abs(vertex.x * sin + vertex.z * cos) * scale);
+            }
+        }
+        double pitch = high - low + .0625;
+        double height = (tip - low + entity.extraLayers() * pitch) * scale;
+        double swing = 2;
+        float vertical = .93f;
+        var feet = entity.getPosition(partial);
+        var column = new net.minecraft.world.phys.AABB(feet, feet).inflate(radiusX, 0, radiusZ)
+                .expandTowards(0, height + .02, 0);
+        for (var shape : entity.level().getBlockCollisions(entity, column.inflate(2.125 * scale, 0, 2.125 * scale))) {
+            for (var wall : shape.toAabbs()) {
+                if (wall.maxY <= feet.y + .001) continue;
+                double dx = Math.max(wall.minX - column.maxX, column.minX - wall.maxX);
+                double dz = Math.max(wall.minZ - column.maxZ, column.minZ - wall.maxZ);
+                if (dx < 0 && dz < 0 && wall.minY > feet.y + .5) {
+                    vertical = Math.min(vertical, (float) ((wall.minY - feet.y - .02) / height));
+                } else {
+                    double gap = Math.max(dx / Math.max(.001, Math.abs(cos)), dz / Math.max(.001, Math.abs(sin)));
+                    swing = Math.min(swing, Math.max(0, gap / scale - .125));
                 }
             }
         }
-        stack.popPose();
-        super.render(entity, yaw, partialTick, stack, buffers, light);
+        return new Spacing(pitch, swing, vertical);
     }
 }

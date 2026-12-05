@@ -38,7 +38,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 public final class HaleyCakewalkGameTests {
     private static final String BOOKS = "haley_schoolbooks", INVITE = "haley_cakewalk_invitation", WALK = "haley_charity_cakewalk";
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1200)
+    @GameTest(batch = "schoolbooks_to_charity_cakewalk", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1200)
     public static void schoolbooksToCharityCakewalk(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

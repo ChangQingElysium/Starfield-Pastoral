@@ -77,6 +77,8 @@ public class JojaCDScreen extends Screen implements com.stardew.craft.port.PortS
                 Minecraft.getInstance().getSoundManager().play(
                     net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
                         com.stardew.craft.sound.ModSounds.REWARD.get(), 1.0F));
+            } else if (resultCode == JojaConstants.RESULT_FORM_CLOSED) {
+                screen.onClose();
             } else if (resultCode == JojaConstants.RESULT_NOT_ENOUGH_MONEY) {
                 StardewTimeHud.triggerMoneyShake(JojaConstants.MONEY_SHAKE_MS);
             }

@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/hummus",
+    "particle": "stardewcraft:block/cinema/hummus_tray"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        8
+      ],
+      "to": [
+        6,
+        11,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            12.5,
+            4.75,
+            13.0,
+            6.5
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            13.0,
+            4.75,
+            13.5,
+            6.5
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            13.5,
+            4.75,
+            14.0,
+            6.5
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            14.0,
+            4.75,
+            14.5,
+            6.5
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            14.5,
+            4.75,
+            15.0,
+            5.25
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            15.0,
+            4.75,
+            15.5,
+            5.25
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          4,
+          9
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

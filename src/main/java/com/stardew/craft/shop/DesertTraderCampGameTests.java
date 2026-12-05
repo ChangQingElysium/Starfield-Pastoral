@@ -3,6 +3,9 @@ package com.stardew.craft.shop;
 import com.mojang.authlib.GameProfile;
 import com.stardew.craft.festival.FestivalMapOverlayPhase;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.item.ModItems;
+import com.stardew.craft.player.PlayerDataManager;
+import com.stardew.craft.player.SkillType;
 import com.stardew.craft.entity.npc.CamelMerchantEntity;
 import com.stardew.craft.entity.npc.DesertTraderCamel;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
@@ -13,6 +16,10 @@ import net.minecraft.nbt.TagParser;
 import net.minecraft.world.level.block.Block;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.GameType;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.nbt.CompoundTag;
 import java.util.ArrayList;
@@ -168,7 +175,79 @@ public final class DesertTraderCampGameTests {
             time.setCurrentDay(day);
             time.setCurrentTime(minute);
         }
+        checkSpotHarvest(h, level);
         h.succeed();
+    }
+
+    private static void checkSpotHarvest(GameTestHelper h, ServerLevel level) {
+        var farmer = visitor(level, new ArrayList<>());
+        var second = visitor(level, new ArrayList<>());
+        var hand = InteractionHand.MAIN_HAND;
+        for (var player : List.of(farmer, second)) {
+            player.gameMode.changeGameModeForPlayer(GameType.SURVIVAL);
+            player.setItemInHand(hand, new ItemStack(ModItems.HOE.get()));
+        }
+        var ground = CamelMerchantEvents.POS.offset(-8, 24, 0);
+        var spot = ground.above();
+        var area = new AABB(spot).inflate(1);
+        var oldGround = level.getBlockState(ground);
+        var oldSpot = level.getBlockState(spot);
+        h.assertTrue(CamelMerchantEvents.isMerchantZone(spot) && oldSpot.isAir() && oldGround.isAir(),
+                "Expected empty fixture cells in the desert merchant's no-placement zone");
+        var data = PlayerDataManager.getPlayerData(farmer);
+        try {
+            level.setBlockAndUpdate(ground, ModBlocks.SAND.get().defaultBlockState());
+            for (var marker : List.of(ModBlocks.ARTIFACT_SPOT.get(), ModBlocks.SEED_SPOT.get())) {
+                level.setBlockAndUpdate(spot, marker.defaultBlockState());
+                var target = marker == ModBlocks.SEED_SPOT.get() ? ground : spot;
+                var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+                var tool = farmer.getItemInHand(hand);
+                farmer.getCooldowns().removeCooldown(tool.getItem());
+                int dug = data.getStat("ArtifactSpotsDug");
+                int xp = data.getSkillExperience(SkillType.FORAGING);
+                // Direct ItemStack.useOn runs inside the loader's rollback-capable placement capture.
+                tool.useOn(new UseOnContext(farmer, hand, hit));
+                h.assertTrue(level.getBlockState(spot).is(marker) && data.getStat("ArtifactSpotsDug") == dug
+                        && data.getSkillExperience(SkillType.FORAGING) == xp && level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(),
+                        "Uncommitted dig changed rewards or consumed the marker");
+                h.assertTrue(farmer.gameMode.useItemOn(farmer, level, tool, hand, hit).consumesAction()
+                        && level.isEmptyBlock(spot) && level.getBlockState(ground).is(ModBlocks.SAND.get())
+                        && data.getStat("ArtifactSpotsDug") == dug + 1 && data.getSkillExperience(SkillType.FORAGING) > xp,
+                        "Survival hoe failed to settle exactly once in the merchant zone");
+                var drops = level.getEntitiesOfClass(ItemEntity.class, area);
+                if (marker == ModBlocks.SEED_SPOT.get()) h.assertTrue(!drops.isEmpty(), "The seed reward was lost");
+                var otherData = PlayerDataManager.getPlayerData(second);
+                int otherDug = otherData.getStat("ArtifactSpotsDug");
+                int otherTilled = otherData.getStat("dirtHoed");
+                second.gameMode.useItemOn(second, level, second.getItemInHand(hand), hand, hit);
+                h.assertTrue(otherData.getStat("ArtifactSpotsDug") == otherDug && otherData.getStat("dirtHoed") == otherTilled
+                        && level.getBlockState(ground).is(ModBlocks.SAND.get()) && level.getEntitiesOfClass(ItemEntity.class, area).equals(drops),
+                        "A second farmer claimed the same marker or tilled the protected sand underneath");
+                for (var drop : drops) drop.discard();
+            }
+            farmer.setPos(Vec3.atBottomCenterOf(spot.above()));
+            farmer.setXRot(90);
+            var hit = new BlockHitResult(Vec3.atCenterOf(spot), Direction.UP, spot, false);
+            for (var item : List.of(ModItems.COPPER_HOE.get(), Items.IRON_HOE)) {
+                level.setBlockAndUpdate(spot, ModBlocks.SEED_SPOT.get().defaultBlockState());
+                var tool = new ItemStack(item);
+                farmer.setItemInHand(hand, tool);
+                int dug = data.getStat("ArtifactSpotsDug");
+                farmer.gameMode.useItemOn(farmer, level, tool, hand, hit);
+                if (item == ModItems.COPPER_HOE.get()) {
+                    h.assertTrue(farmer.isUsingItem() && level.getBlockState(spot).is(ModBlocks.SEED_SPOT.get()),
+                            "Upgraded hoe must wait for release");
+                    farmer.releaseUsingItem();
+                }
+                var drops = level.getEntitiesOfClass(ItemEntity.class, area);
+                h.assertTrue(level.isEmptyBlock(spot) && data.getStat("ArtifactSpotsDug") == dug + 1 && !drops.isEmpty(),
+                        "Missing or repeated harvest for " + item);
+                for (var drop : drops) drop.discard();
+            }
+        } finally {
+            level.setBlockAndUpdate(spot, oldSpot);
+            level.setBlockAndUpdate(ground, oldGround);
+        }
     }
 
     private static ServerPlayer visitor(ServerLevel level,List<OpenShopScreenPayload> frames) {

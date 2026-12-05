@@ -1,6 +1,10 @@
 package com.stardew.craft.client.interior;
 
+import com.stardew.craft.client.gui.common.StardewConfirmDialogScreen;
+import com.stardew.craft.client.gui.common.StardewQuestionDialogSpec;
+import com.stardew.craft.communitycenter.CinemaAdmission;
 import com.stardew.craft.core.ModDimensions;
+import net.minecraft.network.chat.Component;
 import com.stardew.craft.interior.door.TownDoorDefinitions;
 import com.stardew.craft.interior.door.TownDoorNetwork;
 import net.minecraft.client.Camera;
@@ -45,6 +49,11 @@ public final class TownDoorClient {
         bus.addListener(TownDoorComposite::registerReloadListener);
         // A slow frame can span several movement ticks, including the entire door threshold.
         MinecraftForge.EVENT_BUS.addListener((com.stardew.craft.port.net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> checkCrossing());
+        TownDoorNetwork.receiveCinemaExit = question -> Minecraft.getInstance().setScreen(
+                StardewConfirmDialogScreen.createQuestionDialog(StardewQuestionDialogSpec.of(
+                        Component.translatable("stardewcraft.cinema.exit.question"),
+                        List.of(Component.translatable("gui.yes"), Component.translatable("gui.no")),
+                        answer -> PacketDistributor.sendToServer(new TownDoorNetwork.CinemaExitAnswer(question.sequence(), answer == 0)), -1)));
         TownDoorNetwork.receiveState = state -> {
             ClientLevel current = Minecraft.getInstance().level;
             if (current != level) resetLevel(current);
@@ -63,7 +72,7 @@ public final class TownDoorClient {
 
             for (TownDoorNetwork.DoorState old : doors) {
                 TownDoorNetwork.DoorState next = incoming.get(old.id());
-                if (next == null && TownDoorDefinitions.isFarmhouse(old.id())) LAST_REVISIONS.remove(old.id());
+                if (next == null && TownDoorDefinitions.isFarmDoor(old.id())) LAST_REVISIONS.remove(old.id());
                 if (next == null || !old.equals(next)) RENDERER.invalidateDoor(old.id());
             }
             for (TownDoorNetwork.DoorState door : state.doors()) {
@@ -77,7 +86,7 @@ public final class TownDoorClient {
                 applyDoorBlockState(current, door);
             }
             doors = state.doors();
-            if (doors.stream().noneMatch(door -> door.open() && TownDoorDefinitions.isCabin(door.id())))
+            if (doors.stream().noneMatch(door -> door.open() && TownDoorDefinitions.usesRemoteView(door.id())))
                 CabinChunkRenderHooks.release();
             if (doors.stream().noneMatch(TownDoorNetwork.DoorState::open)) previousFeet = null;
         };
@@ -114,6 +123,15 @@ public final class TownDoorClient {
     /** Applies the authoritative pair state immediately, closing the gap before block packets arrive. */
     private static void applyDoorBlockState(ClientLevel current, TownDoorNetwork.DoorState door) {
         if (current == null) return;
+        var cinema = CinemaAdmission.forPortal(door.id());
+        if (cinema != null) {
+            var left = cinema.lobbyDoor();
+            if (current.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY && current.hasChunkAt(left)) {
+                applyDoorHalf(current, left, door.open());
+                applyDoorHalf(current, left.east(), door.open());
+            }
+            return;
+        }
         TownDoorDefinitions.Definition definition = TownDoorDefinitions.forConnection(door.id(), door.connection());
         if (definition == null) return;
         if (current.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION)
@@ -123,6 +141,16 @@ public final class TownDoorClient {
         for (net.minecraft.core.BlockPos pos : definition.insideDoors()) applyDoorHalf(current, pos, door.open());
     }
 
+    public static BlockState cinemaDoorCorrection(ClientLevel current, net.minecraft.core.BlockPos pos, BlockState state) {
+        if (current != level || current.dimension() != ModDimensions.STARDEW_VALLEY || pos.getY() >= 0
+                || !state.is(com.stardew.craft.block.ModBlocks.SHOP_GLASS_DOOR.get())) return state;
+        for (var door : doors) {
+            var cinema = CinemaAdmission.forPortal(door.id());
+            if (cinema != null && cinema.lobbyDoorCell(pos)) return state.setValue(DoorBlock.OPEN, door.open());
+        }
+        return state;
+    }
+
     private static void applyDoorHalf(ClientLevel level, net.minecraft.core.BlockPos lowerPos, boolean open) {
         applyDoorState(level, lowerPos, open);
         applyDoorState(level, lowerPos.above(), open);
@@ -130,7 +158,7 @@ public final class TownDoorClient {
 
     private static void applyDoorState(ClientLevel level, net.minecraft.core.BlockPos pos, boolean open) {
         BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof DoorBlock)) return;
+        if (!(state.getBlock() instanceof DoorBlock || state.getBlock() instanceof com.stardew.craft.block.decor.JojaEntryBlock)) return;
         BlockState updated = state.setValue(DoorBlock.OPEN, open);
         if (updated != state) level.setBlock(pos, updated, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
     }
@@ -172,7 +200,8 @@ public final class TownDoorClient {
                     if (!door.connection().crosses(previousFeet, physical,
                             player.getBbWidth(), player.getBbHeight(), entering)) continue;
                     var target = new net.minecraft.world.level.ChunkPos(net.minecraft.core.BlockPos.containing(door.connection().destination(entering)));
-                    boolean needsSync = TownDoorDefinitions.isCabin(door.id())
+                    boolean needsSync = !entering && CinemaAdmission.forPortal(door.id()) != null
+                            || TownDoorDefinitions.usesRemoteView(door.id())
                             && mc.level.getChunkSource().getChunk(target.x,target.z,false)==null;
                     Vec3 destination = needsSync ? null : door.connection().movementDestination(mc.level, player, physical, entering);
                     if (destination == null && !needsSync) continue;

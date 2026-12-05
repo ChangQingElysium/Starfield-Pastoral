@@ -21,8 +21,15 @@ public final class SdvAnimalQueryPanel {
         }
     }
 
+    public static Component careStatus(boolean fed, Component pet) {
+        var food = SdvFarmMenuScreen.ui(fed ? "fed" : "hungry");
+        var combined = food.copy().append(" · ").append(pet);
+        return SdvFarmArt.font().width(combined) <= WIDTH - 24 ? combined : food.copy().append("\n").append(pet);
+    }
+
     public static int height(Content content) {
-        int moodEnd = 92 + SdvFarmMenuScreen.wrappedHeight(content.mood(), WIDTH - 24);
+        int moodEnd = 83 + SdvFarmMenuScreen.wrappedHeight(content.status(), WIDTH - 24)
+                + SdvFarmMenuScreen.wrappedHeight(content.mood(), WIDTH - 24);
         if (content.extra() != null) moodEnd += 3 + SdvFarmMenuScreen.wrappedHeight(content.extra(), WIDTH - 24);
         return Math.max(MIN_HEIGHT, moodEnd + 10);
     }
@@ -62,19 +69,24 @@ public final class SdvAnimalQueryPanel {
         var font = SdvFarmArt.font();
         SdvFarmArt.text(g, SdvFarmArt.ellipsize(content.age(), WIDTH - 24), x + 12, y + 58, SdvFarmArt.TEXT);
         SdvFarmArt.hearts(g, x + 24, y + 71, content.friendship());
-        SdvFarmArt.text(g, SdvFarmArt.ellipsize(content.status(), WIDTH - 24), x + 12, y + 80, SdvFarmArt.TEXT);
-        int ty = y + 92;
-        for (var line : font.split(content.mood(), WIDTH - 24)) {
-            g.drawString(font, line, x + 11, ty + 1, SdvFarmArt.SHADOW, false);
-            g.drawString(font, line, x + 12, ty, SdvFarmArt.TEXT, false);
-            ty += SdvFarmArt.lineHeight();
-        }
+        int ty = drawLines(g, content.status(), x, y + 80);
+        ty = drawLines(g, content.mood(), x, ty + 3);
         if (content.extra() == null) return;
         ty += 3;
         for (var line : font.split(content.extra(), WIDTH - 24)) {
             g.drawString(font, line, x + 12, ty, SdvFarmArt.MUTED, false);
             ty += SdvFarmArt.lineHeight();
         }
+    }
+
+    private static int drawLines(GuiGraphics g, Component text, int x, int ty) {
+        var font = SdvFarmArt.font();
+        for (var line : font.split(text, WIDTH - 24)) {
+            g.drawString(font, line, x + 11, ty + 1, SdvFarmArt.SHADOW, false);
+            g.drawString(font, line, x + 12, ty, SdvFarmArt.TEXT, false);
+            ty += SdvFarmArt.lineHeight();
+        }
+        return ty;
     }
 
     /** AnimalQueryMenu sell confirmation: centred dialogue box, question, price, OK / cancel inside. */

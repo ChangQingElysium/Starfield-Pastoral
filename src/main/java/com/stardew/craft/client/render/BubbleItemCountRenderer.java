@@ -3,7 +3,6 @@ package com.stardew.craft.client.render;
 import com.stardew.craft.client.font.StardewFonts;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemStack;
@@ -41,17 +40,18 @@ public final class BubbleItemCountRenderer {
 	private static void renderCountInternal(PoseStack poseStack, MultiBufferSource buffer, int packedLight, int count, float iconLeft, float iconTop, float px) {
 		Font font = StardewFonts.tiny();
 		@Nonnull String label = String.valueOf(count);
-		int textWidth = font.width(label);
+		int width = Math.max(1, font.width(label));
+		int height = StardewFonts.lineHeight(font);
+		float scale = Math.min(6f / height, 12f / width);
 
+		// The billboard grows upward, while font glyphs grow downward. Keep the
+		// count facing the camera and aligned with the lower right of the item.
 		poseStack.pushPose();
-		poseStack.translate(iconLeft, iconTop - (14 * px), 0.002f);
-		poseStack.scale(px, px, 0.001f);
-
-		float textX = Math.max(0, 14 - textWidth);
-		float textY = 14 - 7;
-
-		font.drawInBatch(label, textX + 1, textY + 1, 0x000000, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
-		font.drawInBatch(label, textX, textY, 0xFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+		poseStack.translate(iconLeft + (14 - width * scale) * px, iconTop - (14 - height * scale) * px, .01f);
+		poseStack.scale(px * scale, -px * scale, .001f);
+		font.drawInBatch(label, 1, 1, 0xFF000000, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
+		poseStack.translate(0, 0, 1);
+		font.drawInBatch(label, 0, 0, 0xFFFFFFFF, false, poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, packedLight);
 
 		poseStack.popPose();
 	}

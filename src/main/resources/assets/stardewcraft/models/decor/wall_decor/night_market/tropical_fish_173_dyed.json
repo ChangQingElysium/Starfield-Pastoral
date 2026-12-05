@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/night_market/mounted_frame",
+  "textures": {
+    "1": "stardewcraft:block/decor/wall_decor/night_market/tropical_fish_173",
+    "frame": "stardewcraft:block/decor/wall_decor/night_market/mounted_frame_primer"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/junimo_hut_painting_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/junimo_hut_painting_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/junimo_hut_painting_hardware",
+        "layer1": "stardewcraft:item/furniture/junimo_hut_painting_haft"
+      }
+    }
+  }
+}

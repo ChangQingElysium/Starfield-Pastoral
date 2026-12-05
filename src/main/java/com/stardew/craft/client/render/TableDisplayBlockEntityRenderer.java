@@ -210,6 +210,18 @@ public class TableDisplayBlockEntityRenderer implements BlockEntityRenderer<Tabl
             poseStack.translate(centerX, y, centerZ);
             poseStack.mulPose(Axis.YP.rotationDegrees(-yawDegrees));
             poseStack.translate(-.5, 0, -.5);
+            if (tall instanceof com.stardew.craft.block.decor.PaintedBookcaseBlock
+                    && com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(display) > 0) {
+                // Two-cell display items store both halves at half scale. The item override
+                // applies the saved tint only to the paintable faces.
+                poseStack.translate(.5, 1, .5);
+                poseStack.scale(2, 2, 2);
+                var renderer = Minecraft.getInstance().getItemRenderer();
+                renderer.render(display, ItemDisplayContext.NONE, false, poseStack, buffer, packedLight,
+                        packedOverlay, renderer.getModel(display, be.getLevel(), null, 0));
+                poseStack.popPose();
+                return;
+            }
             blocks.renderSingleBlock(tall.defaultBlockState(), poseStack, buffer, packedLight, packedOverlay);
             poseStack.translate(0, 1, 0);
             blocks.renderSingleBlock(tall.upperDisplayState(), poseStack, buffer, packedLight, packedOverlay);
@@ -230,7 +242,11 @@ public class TableDisplayBlockEntityRenderer implements BlockEntityRenderer<Tabl
             }
         }
         if (displayState != null) {
-            var displayModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(displayState);
+            // The item renderer queries quads without a block state. Resolve the saved finish
+            // through the ornament's item override so multipart models keep their painted parts.
+            var displayModel = displayState.getBlock() instanceof com.stardew.craft.block.decor.PaintedFloorClutterBlock
+                    ? Minecraft.getInstance().getItemRenderer().getModel(display, be.getLevel(), null, 0)
+                    : Minecraft.getInstance().getBlockRenderer().getBlockModel(displayState);
             poseStack.pushPose();
             poseStack.translate(centerX, y + 0.5F, centerZ);
             poseStack.mulPose(Axis.YP.rotationDegrees(-yawDegrees));

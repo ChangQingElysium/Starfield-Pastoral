@@ -91,6 +91,17 @@ public final class BuiltinApiTypes {
             return playerData.hasMailFlag(data.id()) == data.present();
         });
 
+        StardewConditions.register(id("farm_owner_flag"), FlagCondition.CODEC, (context, data) -> {
+            if (context.player() == null) return false;
+            var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(context.level().getServer())
+                    .getFarmForPlayer(context.player().getUUID());
+            return farm != null && PlayerDataManager.getPlayerData(farm.getOwnerUUID()).hasMailFlag(data.id()) == data.present();
+        });
+
+        StardewConditions.register(id("received_perfection_announcement"), Codec.unit(net.minecraft.util.Unit.INSTANCE),
+                (context, unused) -> context.player() != null
+                        && com.stardew.craft.gingerisland.PerfectionMorning.receivedAnnouncement(context.player()));
+
         StardewConditions.register(id("achievement"), Codec.intRange(0, 44), (context, number) ->
                 context.player() != null && com.stardew.craft.player.HatShopAchievements.earned(
                         PlayerDataManager.getPlayerData(context.player()), number));
@@ -302,6 +313,8 @@ public final class BuiltinApiTypes {
         StardewActions.register(id("set_flag"), SetFlagAction.CODEC, (context, data) -> {
             PlayerStardewData playerData = PlayerDataManager.getPlayerData(context.player());
             playerData.addMailFlag(data.id());
+            if (com.stardew.craft.communitycenter.state.CCStoryFlags.CC_DOOR_UNLOCKED.equals(data.id()))
+                com.stardew.craft.communitycenter.state.FarmTownHistory.unlockDoor(context.player().getUUID());
             if ("wizardFirstMet".equals(data.id())) {
                 playerData.setWizardFirstMet(true);
             }

@@ -24,6 +24,7 @@ public final class FarmMaterialCosts {
         if(player==null || stack.isEmpty())return 0;
         int count=0;
         for(int slot=0;slot<player.getInventory().getContainerSize();slot++) {
+            if (com.stardew.craft.inventory.FarmBackpack.locked(player, slot)) continue;
             var current=player.getInventory().getItem(slot);
             if(current.is(stack.getItem()))count+=current.getCount();
         }

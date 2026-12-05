@@ -1,7 +1,8 @@
 package com.stardew.craft.mining;
 
 /** Presentation rules of the selected MineShaft room, independent of Minecraft light propagation. */
-public record MineAtmosphere(int floor, boolean dark, boolean dangerous) {
+public record MineAtmosphere(int floor, boolean dark, boolean dangerous, boolean quarry) {
+    public MineAtmosphere(int floor,boolean dark,boolean dangerous) { this(floor,dark,dangerous,false); }
     public enum Fog {
         NONE(0), BLACK(0x111019), FOREST(0x0050FF),
         GREEN(0x00BF00), KHAKI(0xF0E68C), CYAN(0x00BFBF), AMBER(0xFF9600),
@@ -31,6 +32,7 @@ public record MineAtmosphere(int floor, boolean dark, boolean dangerous) {
     }
 
     public Fog ambientFog() {
+        if (quarry) return Fog.NONE;
         if (dark && (floor <= 10 || floor >= 30 && floor < 40)) return Fog.BLACK;
         return dangerous && floor >= 50 && floor < 80 ? Fog.FOREST : Fog.NONE;
     }
@@ -44,7 +46,7 @@ public record MineAtmosphere(int floor, boolean dark, boolean dangerous) {
     }
 
     public boolean jungleAmbience() {
-        return dangerous && floor >= 40 && floor < 70;
+        return !quarry && dangerous && floor >= 40 && floor < 70;
     }
 
     public boolean offersMusic(int elapsedTicks) {

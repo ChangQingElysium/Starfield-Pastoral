@@ -3,7 +3,8 @@
  "render_type": "minecraft:cutout",
  "textures": {
   "art": "stardewcraft:block/festival/sams_skateboard",
-  "particle": "stardewcraft:block/festival/sams_skateboard_grip"
+  "particle": "stardewcraft:block/festival/sams_skateboard_grip",
+  "deck": "stardewcraft:block/festival/sams_skateboard"
  },
  "elements": [
   {
@@ -26,7 +27,8 @@
       0.75,
       1.75
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "east": {
      "uv": [
@@ -44,7 +46,8 @@
       1.875,
       1.75
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "west": {
      "uv": [
@@ -86,7 +89,8 @@
       10.625,
       0.25
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "east": {
      "uv": [
@@ -104,7 +108,8 @@
       11.625,
       0.25
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "west": {
      "uv": [
@@ -164,7 +169,8 @@
       13.875,
       0.125
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "east": {
      "uv": [
@@ -182,7 +188,8 @@
       14.625,
       0.125
      ],
-     "texture": "#art"
+     "texture": "#deck",
+     "tintindex": 1
     },
     "west": {
      "uv": [

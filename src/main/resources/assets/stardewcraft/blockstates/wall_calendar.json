@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "part=main,facing=north": {
+      "model": "stardewcraft:decor/common/wall_calendar"
+    },
+    "part=main,facing=east": {
+      "model": "stardewcraft:decor/common/wall_calendar",
+      "y": 90
+    },
+    "part=main,facing=south": {
+      "model": "stardewcraft:decor/common/wall_calendar",
+      "y": 180
+    },
+    "part=main,facing=west": {
+      "model": "stardewcraft:decor/common/wall_calendar",
+      "y": 270
+    },
+    "part=extension,facing=north": {
+      "model": "stardewcraft:decor/common/wall_calendar_extension"
+    },
+    "part=extension,facing=east": {
+      "model": "stardewcraft:decor/common/wall_calendar_extension"
+    },
+    "part=extension,facing=south": {
+      "model": "stardewcraft:decor/common/wall_calendar_extension"
+    },
+    "part=extension,facing=west": {
+      "model": "stardewcraft:decor/common/wall_calendar_extension"
+    }
+  }
+}

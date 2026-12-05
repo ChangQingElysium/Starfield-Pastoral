@@ -33,7 +33,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class ElliottTourGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=800)
+    @GameTest(batch = "elliott_leaves_writes_and_returns", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=800)
     public static void elliottLeavesWritesAndReturns(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();
@@ -112,7 +112,7 @@ public final class ElliottTourGameTests {
         h.succeed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1500)
+    @GameTest(batch = "elliott_meets_farmer_on_his_monday_walk", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1500)
     public static void elliottMeetsFarmerOnHisMondayWalk(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

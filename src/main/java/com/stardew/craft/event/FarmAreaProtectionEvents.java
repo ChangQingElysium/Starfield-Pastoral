@@ -97,6 +97,11 @@ public class FarmAreaProtectionEvents {
             if (!SandDuggy.canUse(player)) { event.setCanceled(true); denyBuilding(player); }
             return;
         }
+        if (com.stardew.craft.mining.QuarryMine.mineRock(level,event.getPos())
+                || com.stardew.craft.mining.QuarryMine.node(player.serverLevel(),event.getPos())) {
+            if (!com.stardew.craft.communitycenter.quarry.QuarryBridge.open(player)) event.setCanceled(true);
+            return;
+        }
         if (ProfessorCaveForage.mushroom(level, event.getPos(), event.getState())) {
             if (!ProfessorCaveForage.mayPick(player)) {
                 event.setCanceled(true);
@@ -178,6 +183,7 @@ public class FarmAreaProtectionEvents {
             denyBuilding(player);
             return;
         }
+        if (allowedGreenhouseTilling(event, level, event.getBlockSnapshot())) return;
         if (com.stardew.craft.building.runtime.BuildingProtection.protects(level,event.getPos())) {
             event.setCanceled(true);
             if(event.getEntity() instanceof ServerPlayer player) denyBuilding(player);
@@ -225,6 +231,9 @@ public class FarmAreaProtectionEvents {
      * 可被外部调用（镰刀、作物交互、工具等自定义逻辑需要统一权限检查）。
      */
     public static boolean canModifyAt(ServerPlayer player, BlockPos pos) {
+        if (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(player.serverLevel(), pos))
+            return !isOriginalGreenhouseStructureBlock(player.serverLevel(), pos)
+                    && (player.isCreative() || canModifyGreenhouseAt(player, player.serverLevel(), pos));
         if (IslandInstanceSlots.deniesModification(player,pos)) return false;
         if (com.stardew.craft.mining.MountainLandslide.occupies(player.level(), pos)) return false;
         if (player.serverLevel().dimension()==ModDimensions.STARDEW_VALLEY) {
@@ -281,6 +290,7 @@ public class FarmAreaProtectionEvents {
 
     /** Permission gate for entity-backed decorations which do not emit BlockEvent placement/break events. */
     public static boolean canModifyDecorationAt(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        if (isOriginalGreenhouseStructureBlock(level, pos)) return false;
         var buildings=com.stardew.craft.building.runtime.BuildingWorldData.peek(level.getServer());
         if(buildings!=null){var id=buildings.occupying(level.dimension().location(),pos);var building=id==null?null:buildings.find(id);
             if(building!=null && (buildings.transfer(id)!=null || building.phase()==com.stardew.craft.building.runtime.BuildingRecord.Phase.CONSTRUCTING
@@ -304,7 +314,7 @@ public class FarmAreaProtectionEvents {
             return false;
         }
         if (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos)) {
-            return false;
+            return isOriginalGreenhouseStructureBlock(level, pos);
         }
         if (com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isInQuarryArea(pos)) {
             return false;
@@ -349,6 +359,11 @@ public class FarmAreaProtectionEvents {
     public static void onBlockToolModification(BlockEvent.BlockToolModificationEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) return;
+        if (isOriginalGreenhouseStructureBlock(level, event.getPos())
+                && !(event.getToolAction() == ToolActions.HOE_TILL && PlayerInteriorAllocator.isGreenhouseBedSurface(event.getPos()))) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getToolAction() != ToolActions.HOE_TILL) return;
         if (event.getPlayer() instanceof ServerPlayer sp && sp.isCreative()) return;
 
@@ -391,6 +406,15 @@ public class FarmAreaProtectionEvents {
         }
     }
 
+    private static boolean allowedGreenhouseTilling(BlockEvent.EntityPlaceEvent event, ServerLevel level,
+                                                    net.minecraftforge.common.util.BlockSnapshot snapshot) {
+        var pos = snapshot.getPos();
+        return PlayerInteriorAllocator.isGreenhouseBedSurface(pos)
+                && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos)
+                && GreenhouseInteriorCache.bedTransition(snapshot.getReplacedBlock(), level.getBlockState(pos))
+                && event.getEntity() instanceof ServerPlayer player && (player.isCreative() || canModifyGreenhouseAt(player, level, pos));
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockMultiPlace(BlockEvent.EntityMultiPlaceEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)) {
@@ -404,7 +428,8 @@ public class FarmAreaProtectionEvents {
             denyBuilding(player);
             return;
         }
-        for(var snapshot:event.getReplacedBlockSnapshots()) if(com.stardew.craft.building.runtime.BuildingProtection.protects(level,snapshot.getPos())) {
+        for(var snapshot:event.getReplacedBlockSnapshots()) if(!allowedGreenhouseTilling(event, level, snapshot)
+                && com.stardew.craft.building.runtime.BuildingProtection.protects(level,snapshot.getPos())) {
             event.setCanceled(true);if(event.getEntity() instanceof ServerPlayer player)denyBuilding(player);return;
         }
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) {
@@ -415,6 +440,7 @@ public class FarmAreaProtectionEvents {
         }
 
         for (var snapshot : event.getReplacedBlockSnapshots()) {
+            if (allowedGreenhouseTilling(event, level, snapshot)) continue;
             ServerPlayer player = event.getEntity() instanceof ServerPlayer serverPlayer
                     ? serverPlayer
                     : null;
@@ -522,6 +548,14 @@ public class FarmAreaProtectionEvents {
         BlockPos targetPos = event.getPos();
         if (event.getEntity() instanceof ServerPlayer visitor
                 && event.getLevel().getBlockState(targetPos).getBlock() instanceof net.minecraft.world.level.block.DoorBlock) {
+            if (event.getLevel().getBlockState(targetPos).is(ModBlocks.BROWN_GLASS_DOOR.get())) {
+                var greenhouse = com.stardew.craft.greenhouse.GreenhouseBuildings.doorway(visitor);
+                if (greenhouse != null && greenhouse.containsDoor(targetPos)) return;
+            }
+            // Let the door runtime check entry permission and allow visitors to leave.
+            if (event.getLevel().getBlockState(targetPos).is(ModBlocks.HUTCH_DOOR_LARGE.get())
+                    && com.stardew.craft.farm.SlimeHutchRoom.nearby(visitor).stream()
+                            .anyMatch(door -> door.containsDoor(targetPos))) return;
             var doorway = com.stardew.craft.farm.FarmhouseInterior.doorway(visitor);
             if (doorway != null && doorway.containsDoor(targetPos)) return; // Door runtime checks visit permission.
         }
@@ -529,6 +563,11 @@ public class FarmAreaProtectionEvents {
                 ? targetPos
                 : targetPos.relative(event.getFace());
         net.minecraft.world.item.ItemStack heldItem = event.getItemStack();
+        if (heldItem.getItem() instanceof BlockItem soil && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(event.getLevel(), placePos)
+                && GreenhouseInteriorCache.isSoil(soil.getBlock().defaultBlockState())) {
+            event.setUseItem(TriState.FALSE.toResult());
+            return;
+        }
         if (event.getEntity() instanceof ServerPlayer painter
                 && heldItem.getItem() instanceof com.stardew.craft.item.WallpaperBlockItem roll
                 && com.stardew.craft.farm.FarmhouseWalls.isAuthoredWall(painter.serverLevel(), targetPos)) {
@@ -622,6 +661,15 @@ public class FarmAreaProtectionEvents {
             com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,
                     Component.translatable("stardewcraft.farm.build_farm_only"));
         }
+    }
+
+    /** Ordinary hoeing replaces terrain and must pass the same map protection before it can award buried items. */
+    public static boolean canTillGround(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        if (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos))
+            return PlayerInteriorAllocator.isGreenhouseBedSurface(pos) && (player.isCreative() || canModifyGreenhouseAt(player, level, pos));
+        return level.dimension() != ModDimensions.STARDEW_VALLEY || player.isCreative()
+                || mayCompletePlacement(level, player, pos, level.getBlockState(pos));
     }
 
     private static boolean mayCompletePlacement(
@@ -724,7 +772,7 @@ public class FarmAreaProtectionEvents {
         int rx = pos.getX() - origin.getX();
         int ry = pos.getY() - origin.getY();
         int rz = pos.getZ() - origin.getZ();
-        return GreenhouseInteriorCache.get().isOriginalStructureBlock(rx, ry, rz);
+        return GreenhouseInteriorCache.get().isOriginalStructureBlock(rx, ry, rz, level.getBlockState(pos));
     }
 
     private static boolean isPublicWaterCrabPot(ServerLevel level, BlockPos pos) {

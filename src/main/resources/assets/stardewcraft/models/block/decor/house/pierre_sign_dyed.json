@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/house/pierre_sign",
+  "textures": {
+    "rim": "stardewcraft:block/pierre_sign_primer"
+  }
+}

@@ -1,9 +1,6 @@
 package com.stardew.craft.interior;
 
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.blockentity.WoodenChestBlockEntity;
-import com.stardew.craft.network.payload.StarterChestHintPayload;
 import com.stardew.craft.network.payload.NpcVisibilityPayload;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.item.ModItems;
@@ -12,15 +9,12 @@ import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Set;
@@ -294,43 +288,12 @@ public final class CrossDimensionTeleporter {
 
     public static void giveStarterToolsIfNeeded(ServerPlayer player, boolean directToInventory) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (data.isStarterToolsGiven()) return;
-
-        ItemStack[] starterTools = createStarterTools();
-
-        if (directToInventory) {
-            giveStarterItemsToInventory(player, starterTools);
-            data.setStarterToolsGiven(true);
-            StardewCraft.LOGGER.info("[WIZARD] Granted starter items directly to {}'s inventory", player.getName().getString());
-            sendStarterArrivalNotifications(player);
+        if (data.isStarterToolsGiven()) {
+            com.stardew.craft.inventory.FarmBackpack.storeOverflow(player);
             return;
         }
-
-        ServerLevel level = player.serverLevel();
-
-        // 玩家传送时面朝南（yaw=180），面前一格 = +Z
-        BlockPos chestPos = player.blockPosition().relative(Direction.SOUTH);
-
-        // 放置木箱，面朝玩家（即面朝北）
-        BlockState chestState = ModBlocks.WOODEN_CHEST.get().defaultBlockState()
-                .setValue(com.stardew.craft.block.utility.WoodenChestBlock.FACING, Direction.NORTH);
-        level.setBlock(chestPos, chestState, 3);
-
-        // 填充初始物资
-        BlockEntity be = level.getBlockEntity(chestPos);
-        if (be instanceof WoodenChestBlockEntity chest) {
-            for (int i = 0; i < starterTools.length && i < chest.getContainerSize(); i++) {
-                chest.setItem(i, starterTools[i]);
-            }
-            chest.setChanged();
-        }
-
-        // 发送 hint 到客户端
-        PacketDistributor.sendToPlayer(player, new StarterChestHintPayload(chestPos, true));
-
+        if (!com.stardew.craft.inventory.FarmBackpack.deliverStarter(player, createStarterTools(), directToInventory)) return;
         data.setStarterToolsGiven(true);
-        StardewCraft.LOGGER.info("[WIZARD] Placed starter chest for {} at {}", player.getName().getString(), chestPos);
-
         sendStarterArrivalNotifications(player);
     }
 
@@ -343,25 +306,12 @@ public final class CrossDimensionTeleporter {
         starterItems.add(new ItemStack(ModItems.SCYTHE.get()));
         starterItems.add(new ItemStack(ModItems.PARSNIP_SEEDS.get(), 15));
         starterItems.add(new ItemStack(ModItems.MAILBOX.get()));
-        starterItems.add(new ItemStack(ModItems.SHIPPING_BIN.get()));
-        starterItems.add(new ItemStack(ModItems.BED_1.get()));
 
         boolean isWinter = com.stardew.craft.time.StardewTimeManager.get().getCurrentSeason() == 3;
         if (isWinter) {
             starterItems.add(new ItemStack(ModItems.JUNIMO_GREENHOUSE_RUNE.get()));
         }
         return starterItems.toArray(ItemStack[]::new);
-    }
-
-    private static void giveStarterItemsToInventory(ServerPlayer player, ItemStack[] starterTools) {
-        for (ItemStack starterTool : starterTools) {
-            ItemStack remaining = starterTool.copy();
-            boolean added = player.getInventory().add(remaining);
-            if (!added && !remaining.isEmpty()) {
-                player.drop(remaining, false);
-            }
-        }
-        player.inventoryMenu.broadcastChanges();
     }
 
     private static void sendStarterArrivalNotifications(ServerPlayer player) {

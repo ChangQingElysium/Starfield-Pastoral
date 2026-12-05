@@ -59,6 +59,16 @@ public class WardrobeBlockEntity extends net.minecraft.world.level.block.entity.
         return items.get(index).copy();
     }
 
+    public void removeCount(int index, int count) {
+        if (count <= 0 || index < 0 || index >= items.size()) return;
+        ItemStack stored = items.get(index);
+        if (count >= stored.getCount()) removeAt(index);
+        else {
+            stored.shrink(count);
+            setChanged();
+        }
+    }
+
     public ItemStack removeAt(int index) {
         if (index < 0 || index >= items.size()) {
             return ItemStack.EMPTY;

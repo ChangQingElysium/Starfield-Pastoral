@@ -164,7 +164,8 @@ public final class ServerCutsceneTracker {
     private static boolean beginAuthorized(ServerPlayer player, EventData event) {
         if (HouseholdFarmVisit.KENT.equals(event.id()) || HouseholdFarmVisit.GUNTHER.equals(event.id())
                 || com.stardew.craft.farm.GrandpaEvaluation.isFamilyEvent(event.id())
-                || (com.stardew.craft.npc.runtime.TownCeremonyAwards.isCeremony(event.id())
+                || ((HouseholdFarmVisit.COMMUNITY_TOUR.equals(event.id())
+                    || com.stardew.craft.npc.runtime.TownCeremonyAwards.isCeremony(event.id()))
                     && com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID()) != null)) {
             var visit = HouseholdFarmVisit.invitation(player, event.id());
             if (visit == null || !beginAuthorized(player, event, visit)) return false;
@@ -303,6 +304,8 @@ public final class ServerCutsceneTracker {
         State state = validState(player, sessionId, eventId);
         if (state == null || !state.gates.finished()
                 || !com.stardew.craft.festival.WinterStarFestivalService.canFinishReturnGift(player, eventId)) return false;
+        if (com.stardew.craft.farm.MarlonSlimeVisit.EVENT.equals(eventId))
+            return com.stardew.craft.farm.MarlonSlimeVisit.received(player);
         if (com.stardew.craft.item.cosmetic.EmilyClothingGift.EVENT.equals(eventId))
             return com.stardew.craft.item.cosmetic.EmilyClothingGift.received(player);
         return !"marnie_cave_carrot_delivery".equals(eventId)
@@ -381,6 +384,8 @@ public final class ServerCutsceneTracker {
         if (com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(state.eventId)) WeddingProcession.released(player);
         protectPlayer(player);
         if (state.restoreOriginalPosition) {
+            if (HouseholdFarmVisit.COMMUNITY_TOUR.equals(state.eventId))
+                com.stardew.craft.event.InteriorPortalInteractionEvents.clearInteriorState(player);
             net.minecraft.server.level.ServerLevel originalLevel = player.server.getLevel(state.originalDimension);
             if (originalLevel != null) {
                 ModTeleport.to(player, originalLevel, state.x, state.y, state.z, state.yaw, state.pitch);

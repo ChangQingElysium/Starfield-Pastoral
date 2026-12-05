@@ -405,6 +405,7 @@ public final class FishingSessionManager {
 			if (caughtStack.getItem() instanceof com.stardew.craft.gingerisland.CalderaPaintingItem painting) {
 				painting.receiveFromLake(player, caughtStack);
 			} else {
+				com.stardew.craft.fishing.FishingPaintings.received(player, caughtStack);
 				giveOrDrop(player, caughtStack);
 			}
 		}
@@ -958,7 +959,7 @@ public final class FishingSessionManager {
 		int fishingLevel = StardewEnchantments.effectiveFishingLevel(player, getRodFromPlayer(player));
 		double dailyLuck = PlayerStardewDataAPI.getDailyLuck(player);
 		int luckBuffLevel = Math.max(0, PlayerStardewDataAPI.getLuckBuffLevel(player));
-		dailyLuck += 0.01D * luckBuffLevel;
+		double adjustedLuck = dailyLuck + 0.01D * luckBuffLevel;
 
 		java.util.List<ItemStack> loot;
 		if (com.stardew.craft.festival.desert.DesertFestivalWillyFishingService.shouldForceGoldenBobberTreasure(player)) {
@@ -970,6 +971,7 @@ public final class FishingSessionManager {
 					session.isGoldenTreasure(),
 					player.getRandom(),
 					session.waterDepth(),
+					adjustedLuck,
 					dailyLuck,
 					player
 			);

@@ -26,10 +26,38 @@ public final class PirateCoveParty {
                 && !WeatherManager.isRaining(level, TABLE);
     }
 
+    private static void repairCove(ServerLevel level) {
+        var key = new net.minecraft.resources.ResourceLocation("stardewcraft", "ginger_island/cove_floor_and_falls");
+        var storage = level.getServer().getCommandStorage();
+        if (storage.get(key).getBoolean("installed")) return;
+        var gap = new BlockPos(263, 50, 1890);
+        var lip = new BlockPos(250, 50, 1891);
+        if (!level.isPositionEntityTicking(gap) || !level.isPositionEntityTicking(lip)) return;
+        var soil = level.getBlockState(gap.west());
+        if (level.isEmptyBlock(gap) && soil.is(ModBlocks.MINE_EARTH_SOIL.get())
+                && level.getBlockState(gap.below()).is(soil.getBlock())
+                && level.getBlockState(gap.above()).is(GingerIslandBlocks.get("ginger_pirate_treasure_table")))
+            level.setBlockAndUpdate(gap, soil);
+
+        // Seed the missing first flowing step above the lower pool. The upper
+        // sources alone do not restart this fall in an installed region.
+        var water = net.minecraft.world.level.material.Fluids.WATER;
+        for (int dz = 0; dz < 3; dz++) {
+            var source = lip.south(dz);
+            if (level.getFluidState(source).is(water) && level.isEmptyBlock(source.east())
+                    && level.getFluidState(source.east().below()).is(water))
+                level.setBlockAndUpdate(source.east(), water.getFlowing(7, false).createLegacyBlock());
+        }
+        var record = new net.minecraft.nbt.CompoundTag();
+        record.putBoolean("installed", true);
+        storage.set(key, record);
+    }
+
     @SubscribeEvent
     public static void updateRoom(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
                 || level.getGameTime() % 20 != 0 || !level.isPositionEntityTicking(TABLE)) return;
+        repairCove(level);
         CoveBarrelMigration.update(level);
         CoveMoonlightJellies.update(level);
         boolean show = isPirateNight(level);

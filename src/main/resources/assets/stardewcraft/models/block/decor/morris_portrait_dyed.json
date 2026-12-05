@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/morris_portrait",
+  "textures": {
+    "haft": "stardewcraft:block/decor/morris_portrait_paint"
+  }
+}

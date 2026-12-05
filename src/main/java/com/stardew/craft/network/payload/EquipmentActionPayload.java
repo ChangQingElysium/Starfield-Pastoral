@@ -1,7 +1,6 @@
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.item.cosmetic.StardewCosmeticItem;
 import com.stardew.craft.item.cosmetic.StardewCosmeticSlot;
 import com.stardew.craft.item.tool.PanItem;
 import com.stardew.craft.item.trinket.StardewTrinketItem;
@@ -14,6 +13,7 @@ import com.stardew.craft.port.net.minecraft.network.protocol.common.custom.Custo
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadContext;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -58,9 +58,9 @@ public record EquipmentActionPayload(int slotType) implements CustomPacketPayloa
                 case SLOT_RIGHT_RING -> handleRingSlot(player, data, carried, false);
                 case SLOT_BOOTS -> handleBootsSlot(player, data, carried);
                 case SLOT_TRINKET -> handleTrinketSlot(player, data, carried);
-                case SLOT_HAT -> handleCosmeticSlot(player, data, carried, StardewCosmeticSlot.HAT);
-                case SLOT_SHIRT -> handleCosmeticSlot(player, data, carried, StardewCosmeticSlot.SHIRT);
-                case SLOT_PANTS -> handleCosmeticSlot(player, data, carried, StardewCosmeticSlot.PANTS);
+                case SLOT_HAT -> handleCosmeticSlot(player.containerMenu, data, carried, StardewCosmeticSlot.HAT);
+                case SLOT_SHIRT -> handleCosmeticSlot(player.containerMenu, data, carried, StardewCosmeticSlot.SHIRT);
+                case SLOT_PANTS -> handleCosmeticSlot(player.containerMenu, data, carried, StardewCosmeticSlot.PANTS);
             }
 
             // sync back to client
@@ -98,14 +98,12 @@ public record EquipmentActionPayload(int slotType) implements CustomPacketPayloa
             }
             StardewTrinketItem.ensureGenerated(equipped, data.getTotalMoneyEarned(), player.getRandom());
             data.setEquippedTrinket(equipped);
-        } else if (equipped.getItem() instanceof StardewCosmeticItem cosmetic) {
-            StardewCosmeticSlot slot = cosmetic.getCosmeticSlot();
-            if (!slot.equipped(data).isEmpty()) {
+        } else {
+            StardewCosmeticSlot slot = StardewCosmeticSlot.forEquipment(equipped);
+            if (slot == null || !slot.equipped(data).isEmpty()) {
                 return false;
             }
             slot.equip(data, equipped);
-        } else {
-            return false;
         }
 
         source.shrink(1);
@@ -114,15 +112,7 @@ public record EquipmentActionPayload(int slotType) implements CustomPacketPayloa
     }
 
     public static void syncEquipment(ServerPlayer player, PlayerStardewData data) {
-        PacketDistributor.sendToPlayer(player, new EquipmentSyncPayload(
-                    data.getEquippedLeftRingStack(),
-                    data.getEquippedRightRingStack(),
-                    data.getEquippedBootsStack(),
-                    data.getEquippedTrinket(),
-                    data.getEquippedHatStack(),
-                    data.getEquippedShirtStack(),
-                    data.getEquippedPantsStack()
-            ));
+        PacketDistributor.sendToPlayer(player, EquipmentSyncPayload.from(data));
         CosmeticAppearanceSync.broadcast(player, data);
     }
 
@@ -194,19 +184,19 @@ public record EquipmentActionPayload(int slotType) implements CustomPacketPayloa
         }
     }
 
-    private static void handleCosmeticSlot(ServerPlayer player, PlayerStardewData data, ItemStack carried,
+    static void handleCosmeticSlot(AbstractContainerMenu menu, PlayerStardewData data, ItemStack carried,
                                            StardewCosmeticSlot slot) {
         ItemStack current = PanItem.forInventory(slot.equipped(data));
         if (carried.isEmpty()) {
-            player.containerMenu.setCarried(current);
+            menu.setCarried(current);
             slot.equip(data, ItemStack.EMPTY);
             return;
         }
         ItemStack worn = PanItem.forEquipment(carried);
-        if (!(worn.getItem() instanceof StardewCosmeticItem cosmetic) || cosmetic.getCosmeticSlot() != slot
+        if (StardewCosmeticSlot.forEquipment(worn) != slot
                 || (!current.isEmpty() && carried.getCount() > 1)) return;
         slot.equip(data, worn);
         carried.shrink(1);
-        player.containerMenu.setCarried(current.isEmpty() ? carried : current);
+        menu.setCarried(current.isEmpty() ? carried : current);
     }
 }

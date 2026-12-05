@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/common/cushion",
+  "textures": {
+    "1": "stardewcraft:block/cushions/junimo_cushion_dyed",
+    "particle": "stardewcraft:block/decor/common/sofa_cloth_particle"
+  }
+}

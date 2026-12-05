@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/kitemaster_95",
+  "textures": {
+    "haft": "stardewcraft:block/decor/kitemaster_95_paint"
+  }
+}

@@ -1,0 +1,676 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "2",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "4",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_4",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "4",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_4",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "4",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_4",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "4",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_4",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_6",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_6",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_6",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_6",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "north",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "east",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "south",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "flame": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_0_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "flame": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_1_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "flame": "3"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_2_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "facing": "west",
+    "flame": "4"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/penny/elegant_fireplace/fire_3_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_3",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_3",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_3",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "3",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_3",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "5",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_5",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "5",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_5",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "5",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_5",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "5",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_5",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_7",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_7",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_7",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/stone_fireplace/body_7",
+    "y": 270
+   }
+  }
+ ]
+}

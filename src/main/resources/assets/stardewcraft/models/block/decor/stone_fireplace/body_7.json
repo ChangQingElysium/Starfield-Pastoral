@@ -1,0 +1,7 @@
+{
+ "parent": "stardewcraft:block/decor/brick_fireplace/body_7",
+ "textures": {
+  "0": "stardewcraft:block/decor/stone_fireplace/body",
+  "particle": "stardewcraft:block/decor/stone_fireplace/particle"
+ }
+}

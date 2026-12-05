@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/hanging_shield",
+  "textures": {
+    "haft": "stardewcraft:block/decor/hanging_shield_paint"
+  }
+}

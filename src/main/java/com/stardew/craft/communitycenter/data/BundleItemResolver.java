@@ -1,5 +1,6 @@
 package com.stardew.craft.communitycenter.data;
 
+import com.stardew.craft.port.PortItemData;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
@@ -93,6 +94,24 @@ public final class BundleItemResolver {
         }
 
         return ItemStack.EMPTY;
+    }
+
+    /** JunimoNoteMenu uses the first object of the category, labelled with the category name. */
+    public static ItemStack displayStack(BundleIngredient ingredient) {
+        int category = ingredient.category();
+        String path = switch (category) {
+            case -5 -> "egg_white";
+            case -6 -> "milk";
+            default -> ingredient.itemId();
+        };
+        if (path == null) return ItemStack.EMPTY;
+        ItemStack stack = resolveItemStack(path);
+        if (!stack.isEmpty() && (category == -5 || category == -6)) {
+            PortItemData.set(stack, com.stardew.craft.port.net.minecraft.core.component.DataComponents.ITEM_NAME,
+                    net.minecraft.network.chat.Component.translatable(category == -5
+                            ? "stardewcraft.cc.any_egg" : "stardewcraft.cc.any_milk"));
+        }
+        return stack;
     }
 
     /** Get the full mapping (unmodifiable). */

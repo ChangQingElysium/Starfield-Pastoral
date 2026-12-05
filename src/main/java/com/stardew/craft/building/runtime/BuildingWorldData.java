@@ -2,6 +2,7 @@ package com.stardew.craft.building.runtime;
 
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.CabinRoom;
+import com.stardew.craft.farm.SlimeHutchRoom;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -27,11 +28,18 @@ import java.util.stream.Collectors;
 /** New building storage. Use BuildingService for player requests and importLegacy for saved residences. */
 public final class BuildingWorldData extends SavedData {
     private static final String DATA_NAME = "stardew_buildings";
+
+    public void checkpoint(MinecraftServer server) {
+        com.stardew.craft.util.SavedDataCheckpoint.write(server, DATA_NAME, this);
+    }
+
     private static final int FORMAT = 1;
     private static final Map<MinecraftServer, BuildingWorldData> LIVE = new java.util.WeakHashMap<>();
     public static BuildingWorldData peek(MinecraftServer server) { return LIVE.get(server); }
     public static void unload(MinecraftServer server) { LIVE.remove(server); }
     private FarmhouseUpgrades farmhouses;
+    private com.stardew.craft.animal.runtime.LivestockWorldData livestock;
+    public boolean pendingLivestock(UUID home) { return livestock != null && livestock.pendingHome(home); }
     private final Map<UUID, MainFarmhouse> mainHouses = new HashMap<>();
 
     private final Map<UUID, BuildingRecord> buildings = new LinkedHashMap<>();
@@ -42,6 +50,43 @@ public final class BuildingWorldData extends SavedData {
     }
     private final Map<UUID, CabinRoom> cabinRooms = new LinkedHashMap<>();
     private final Set<UUID> unfinishedCabins = new java.util.HashSet<>();
+    private final Map<UUID, SlimeHutchRoom> hutches = new LinkedHashMap<>();
+    private int nextHutchSlot;
+
+    public SlimeHutchRoom hutch(UUID id) { return hutches.get(id); }
+
+    public SlimeHutchRoom hutchAt(BlockPos pos) {
+        if (pos.getY() > -16) return null;
+        for (var room : hutches.values()) if (room.bounds().contains(pos)) return room;
+        return null;
+    }
+
+    public List<SlimeHutchRoom> hutches(UUID farm) {
+        return hutches.values().stream().filter(room -> buildings.get(room.id()).farmId().equals(farm)).toList();
+    }
+
+    public SlimeHutchRoom reserveHutch(UUID id, BlockPos origin) {
+        if (hutches.containsKey(id)) throw new IllegalStateException("Duplicate hutch room");
+        var room = new SlimeHutchRoom(id, nextHutchSlot++, origin, 0, com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(), 0);
+        hutches.put(id, room);
+        setDirty();
+        return room;
+    }
+
+    public List<SlimeHutchRoom> hutches() { return List.copyOf(hutches.values()); }
+
+    public void updateHutchDay(UUID id, int day, int matings) {
+        var room = hutches.get(id);
+        hutches.put(id, new SlimeHutchRoom(id, room.slot(), room.origin(), room.version(), day, matings));
+        setDirty();
+    }
+
+    public void finishHutch(UUID id) {
+        var room = hutches.get(id);
+        hutches.put(id, new SlimeHutchRoom(id, room.slot(), room.origin(), SlimeHutchRoom.CURRENT_VERSION, room.lastDay(), room.matings()));
+        setDirty();
+    }
+
     private int nextCabinSlot;
     public boolean cabinUnfinished(UUID id) { return unfinishedCabins.contains(id); }
     public void finishCabinRoom(UUID id) { if (unfinishedCabins.remove(id)) setDirty(); }
@@ -178,6 +223,10 @@ public final class BuildingWorldData extends SavedData {
     public synchronized BuildingTransfer transfer(UUID id) { return transfers.get(id); }
     private final Map<UUID, BuildingMoveLift> moveLifts = new HashMap<>();
     public synchronized BuildingMoveLift moveLift(UUID id) { return moveLifts.get(id); }
+    public synchronized boolean hiddenForMove(UUID id) {
+        var move = moveLifts.get(id);
+        return move != null && move.hidden();
+    }
     public synchronized List<BuildingMoveLift> moveLifts() { return List.copyOf(moveLifts.values()); }
     private final Map<UUID, ConstructionOrder> orders = new HashMap<>();
     private final Map<UUID, UUID> permits = new HashMap<>();
@@ -194,6 +243,7 @@ public final class BuildingWorldData extends SavedData {
         BuildingWorldData data = server.overworld().getDataStorage().computeIfAbsent(
                 com.stardew.craft.port.PortSavedData.loader(new com.stardew.craft.port.PortSavedData.Factory<>(BuildingWorldData::new, BuildingWorldData::load)), com.stardew.craft.port.PortSavedData.constructor(new com.stardew.craft.port.PortSavedData.Factory<>(BuildingWorldData::new, BuildingWorldData::load)), DATA_NAME);
         data.farmhouses = FarmhouseUpgrades.get(server);
+        data.livestock = com.stardew.craft.animal.runtime.LivestockWorldData.get(server);
         // Reconcile deletion even if a shutdown saved farms before the building file.
         Set<UUID> liveFarms = FarmInstanceRegistry.get(server).getAllFarms().stream()
                 .map(farm -> farm.getInstanceId()).collect(Collectors.toSet());
@@ -245,6 +295,8 @@ public final class BuildingWorldData extends SavedData {
         for (var transfer : transfers.values()) if (!transfer.after().id().equals(ignored) && transfer.after().dimension().equals(dimension)
                 && transfer.after().claim().intersects(bounds)) return transfer.after().id();
         if (dimension.equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.location())) {
+            for (var room : hutches.values())
+                if (!room.id().equals(ignored) && room.bounds().intersects(bounds)) return room.id();
             for (var entry : cabinRooms.entrySet()) {
                 if (entry.getKey().equals(ignored)) continue;
                 var room = entry.getValue();
@@ -413,7 +465,10 @@ public final class BuildingWorldData extends SavedData {
                 && permitTiers.getOrDefault(permit, 0) == tier;
     }
     public synchronized boolean hasUpgradePermit(UUID farm, ResourceLocation family, int tier) {
-        return permits.keySet().stream().anyMatch(id -> permitsUpgrade(id, farm, family, tier));
+        return upgradePermit(farm, family, tier) != null;
+    }
+    public synchronized UUID upgradePermit(UUID farm, ResourceLocation family, int tier) {
+        return permits.keySet().stream().filter(id -> permitsUpgrade(id, farm, family, tier)).findFirst().orElse(null);
     }
     public synchronized Result beginPermittedUpgrade(UUID id, long revision, UUID permit, int tier, int day) {
         var record = buildings.get(id);
@@ -469,6 +524,7 @@ public final class BuildingWorldData extends SavedData {
     }
 
     public synchronized Result beginUpgrade(UUID id, long revision, int absoluteDay) {
+        if (pendingLivestock(id)) return Result.INVALID_STATE;
         var record = buildings.get(id);
         if (record == null || transfers.containsKey(id) || moveLifts.containsKey(id) || orders.containsKey(id)) return Result.INVALID_STATE;
         if (hasActiveConstruction(record.farmId())) return Result.INVALID_STATE;
@@ -482,6 +538,7 @@ public final class BuildingWorldData extends SavedData {
         return result;
     }
     public synchronized Result beginTransfer(BuildingTransfer transfer) {
+        if (pendingLivestock(transfer.before().id())) return Result.INVALID_STATE;
         var before = buildings.get(transfer.before().id());
         if (before == null || !before.equals(transfer.before()) || transfers.containsKey(before.id())
                 || moveLifts.containsKey(before.id())) return Result.STALE_REVISION;
@@ -492,14 +549,21 @@ public final class BuildingWorldData extends SavedData {
     }
 
     public synchronized Result beginMoveLift(BuildingMoveLift lift) {
-        var before = buildings.get(lift.snapshot().before().id());
-        if (before == null || !before.equals(lift.snapshot().before())
+        if (pendingLivestock(lift.before().id())) return Result.INVALID_STATE;
+        var before = buildings.get(lift.before().id());
+        if (before == null || !before.equals(lift.before())
                 || transfers.containsKey(before.id()) || moveLifts.containsKey(before.id())) {
             return Result.STALE_REVISION;
         }
         moveLifts.put(before.id(), lift);
         setDirty();
         return Result.SUCCESS;
+    }
+
+    synchronized void markSourceRestored(BuildingMoveLift old) {
+        var current = new BuildingMoveLift(old.owner(), old.document(), old.before(), old.preview(), null);
+        if (!moveLifts.replace(old.before().id(), old, current)) throw new IllegalStateException("Move changed during recovery");
+        setDirty();
     }
 
     public synchronized Result promoteMoveLift(UUID id, UUID owner, BuildingTransfer transfer) {
@@ -604,8 +668,23 @@ public final class BuildingWorldData extends SavedData {
                 record.anchor(),record.manager(),record.facing(),column,BuildingRecord.Phase.READY,1,BuildingRecord.Residence.VALID,revision+1,record.displayName());
         remove(id); insert(accepted); setDirty(); return Result.SUCCESS;
     }
+    synchronized boolean advanceHutchManager(BuildingRecord home, BlockPos target) {
+        if (!HutchManagerPlacement.legacy(home) || !target.equals(home.manager().relative(home.facing()))) return false;
+        return update(home.id(), home.revision(), b -> new BuildingRecord(b.id(), b.farmId(), b.farmSlot(),
+                b.family(), b.mode(), b.dimension(), b.anchor(), target, b.facing(), b.claim(), b.phase(),
+                b.tier(), b.residence(), b.revision() + 1, b.displayName())) == Result.SUCCESS;
+    }
+
     public synchronized Result rename(UUID id, long revision, String name) {
         return update(id, revision, record -> record.rename(name));
+    }
+    synchronized void cancelManagerRestore(BuildingRecord missing, BuildingRecord restored) {
+        if (!restored.equals(buildings.get(missing.id()))) return;
+        remove(missing.id());
+        insert(new BuildingRecord(missing.id(), missing.farmId(), missing.farmSlot(), missing.family(), missing.mode(),
+                missing.dimension(), missing.anchor(), missing.manager(), missing.facing(), missing.claim(),
+                missing.phase(), missing.tier(), missing.residence(), restored.revision() + 1, missing.displayName()));
+        setDirty();
     }
     public synchronized void detachSelf(UUID id) {
         var record = buildings.get(id);
@@ -619,7 +698,7 @@ public final class BuildingWorldData extends SavedData {
                 old.residence() == BuildingRecord.Residence.UNCHECKED || UtilityBuildings.supported(old.family()) ? BuildingRecord.Phase.WAITING : BuildingRecord.Phase.READY, old.tier(), BuildingRecord.Residence.INVALID, old.revision() + 1, old.displayName());
         remove(old.id()); insert(restored); setDirty(); return Result.SUCCESS;
     }
-    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { unfinishedCabins.remove(id); oldNurseryBeds.remove(id); oldDiningFixtures.remove(id); cabinUpgrades.remove(id); var room=cabinRooms.remove(id); if (room!=null) cabinDecor.remove(room.slot()); cabinResidents.remove(id); remove(id); setDirty(); } }
+    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { hutches.remove(id); unfinishedCabins.remove(id); oldNurseryBeds.remove(id); oldDiningFixtures.remove(id); cabinUpgrades.remove(id); var room=cabinRooms.remove(id); if (room!=null) cabinDecor.remove(room.slot()); cabinResidents.remove(id); remove(id); setDirty(); } }
 
     private Result update(UUID id, long expectedRevision, UnaryOperator<BuildingRecord> update) {
         BuildingRecord before = buildings.get(id);
@@ -630,6 +709,11 @@ public final class BuildingWorldData extends SavedData {
             after = update.apply(before);
         } catch (IllegalArgumentException | IllegalStateException exception) {
             return Result.INVALID_STATE;
+        }
+        var move = moveLifts.get(id);
+        if (move != null && !before.equals(after)) {
+            if (move.hidden()) return Result.INVALID_STATE;
+            moveLifts.remove(id);
         }
         buildings.put(id, after);
         setDirty();
@@ -699,11 +783,20 @@ public final class BuildingWorldData extends SavedData {
     @Override
     public synchronized CompoundTag save(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
         tag.putInt("Format", FORMAT);
+        tag.putInt("NextHutchSlot", nextHutchSlot);
         tag.putInt("NextCabinSlot", nextCabinSlot);
         var imported = new CompoundTag(); legacyImports.forEach(imported::putUUID); tag.put("LegacyImports", imported);
         ListTag list = new ListTag();
         buildings.values().forEach(record -> {
             var row = record.save();
+            var hutch = hutches.get(record.id());
+            if (hutch != null) {
+                row.putInt("HutchSlot", hutch.slot());
+                row.putLong("HutchOrigin", hutch.origin().asLong());
+                row.putInt("HutchVersion", hutch.version());
+                row.putInt("HutchDay", hutch.lastDay());
+                row.putInt("HutchMatings", hutch.matings());
+            }
             var room = cabinRooms.get(record.id());
             if (room != null) {
                 if (unfinishedCabins.contains(record.id())) row.putBoolean("CabinUnfinished", true);
@@ -772,6 +865,22 @@ public final class BuildingWorldData extends SavedData {
             if (UtilityBuildings.isCabin(record.family()) && list.getCompound(i).hasUUID("CabinResident"))
                 data.cabinResidents.put(record.id(), list.getCompound(i).getUUID("CabinResident"));
         }
+        data.nextHutchSlot = tag.getInt("NextHutchSlot");
+        var hutchSlots = new java.util.HashSet<Integer>();
+        for (int i = 0; i < list.size(); i++) {
+            var row = list.getCompound(i);
+            if (!row.contains("HutchOrigin", Tag.TAG_LONG)) continue;
+            var id = row.getUUID("Id");
+            var record = data.find(id);
+            int version = row.contains("HutchVersion") ? row.getInt("HutchVersion") : row.getBoolean("HutchReady") ? 1 : 0;
+            var room = new SlimeHutchRoom(id, row.getInt("HutchSlot"), BlockPos.of(row.getLong("HutchOrigin")), version,
+                    row.getInt("HutchDay"), row.getInt("HutchMatings"));
+            if (!UtilityBuildings.SLIME_HUTCH.equals(record.family()) || !hutchSlots.add(room.slot())
+                    || data.conflicting(record.dimension(), room.bounds()) != null)
+                throw new IllegalArgumentException("Invalid or overlapping hutch room " + id);
+            data.hutches.put(id, room);
+            data.nextHutchSlot = Math.max(data.nextHutchSlot, room.slot() + 1);
+        }
         data.nextCabinSlot = tag.getInt("NextCabinSlot");
         var slots = new java.util.HashSet<Integer>();
         for (int i = 0; i < list.size(); i++) {
@@ -809,8 +918,10 @@ public final class BuildingWorldData extends SavedData {
         }
         for (var entry : tag.getList("MoveLifts", Tag.TAG_COMPOUND)) {
             BuildingMoveLift lift = BuildingMoveLift.load((CompoundTag) entry, registries);
-            UUID id = lift.snapshot().before().id();
-            if (!lift.snapshot().before().equals(data.find(id)) || data.transfers.containsKey(id)
+            UUID id = lift.before().id();
+            // A superseded in-place preview has no world changes to recover.
+            if (!lift.hidden() && !lift.before().equals(data.find(id))) continue;
+            if (!lift.before().equals(data.find(id)) || data.transfers.containsKey(id)
                     || data.moveLifts.put(id, lift) != null) {
                 throw new IllegalArgumentException("Invalid saved building move lift");
             }

@@ -37,7 +37,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 @EventBusSubscriber(modid = "stardewcraft")
 public final class Birdie extends Entity {
-    private static final Vec3 SEAT = new Vec3(78.45,60,1897.5);
+    private static final Vec3 SEAT = new Vec3(79.16,60,1897.5);
     private static final BlockPos FIRE = new BlockPos(87,60,1897);
     public static final String INTRO = "ginger_birdie_intro";
     public static final String ENDING = "ginger_birdie_ending";
@@ -69,15 +69,21 @@ public final class Birdie extends Entity {
             }
         }
         if (!nearSeat) return;
-        var actors = level.getEntitiesOfClass(Birdie.class, AABB.ofSize(SEAT,2,3,2));
-        boolean present = host.isPresent() && !IslandWeather.forecast(level,host.get()).rain();
+        var actors = level.getEntitiesOfClass(Birdie.class, AABB.ofSize(SEAT,4,3,2));
+        boolean present = level.getBlockState(seat).is(com.stardew.craft.block.ModBlocks.STOOL.get())
+                && host.isPresent() && !IslandWeather.forecast(level,host.get()).rain();
         if (!present) {
             actors.forEach(Entity::discard);
         } else if (actors.isEmpty()) {
             var actor = ModEntities.BIRDIE.get().create(level);
             if (actor == null) return;
             actor.moveTo(SEAT.x,SEAT.y,SEAT.z,90,0);
-            if (level.noCollision(actor) && !level.getBlockState(seat.below()).isAir()) level.addFreshEntity(actor);
+            // The fishing pose folds the legs over the stool. Its standing box overlaps the seat.
+            level.addFreshEntity(actor);
+        } else {
+            var actor = com.stardew.craft.port.PortJava.getFirst(actors);
+            if (actor.position().distanceToSqr(SEAT) > .0001) actor.moveTo(SEAT.x,SEAT.y,SEAT.z,90,0);
+            for (int i=1;i<actors.size();i++) actors.get(i).discard();
         }
     }
 

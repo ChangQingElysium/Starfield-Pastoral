@@ -3,8 +3,6 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.client.ClientPlayerDataCache;
-import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.desert.DesertBusRepair;
@@ -23,16 +21,14 @@ import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import com.stardew.craft.port.net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 
-/** The authored wheel group is shared by the detached, fitted and rolling states. */
+/** BusStop draws the same parked vehicle before and after the vault repair. */
 @EventBusSubscriber(modid = "stardewcraft", value = Dist.CLIENT)
 public final class DesertBusArt {
     private static final Vec3 HUB = new Vec3(-61.5, 64.5, -63.15625);
-    private static final String ROADSIDE_WHEEL = "轮组-40-43";
+    private static final Vec3 REAR_HUB = HUB.add(4, 0, 0);
     private static final BlockPos WORK_LIGHT = new BlockPos(-61, 65, -61);
     private static final BlockState WORK_LIGHT_STATE = Blocks.LIGHT.defaultBlockState();
     private static ClientLevel workLightLevel;
-    private static final int SEATED = 100;
-    private static final int TEST = 145;
     private static ClientLevel departureLevel;
     private static int remaining;
     private static int departureLength;
@@ -60,38 +56,20 @@ public final class DesertBusArt {
     }
 
     static float travel(float partial) {
-        if (departing()) return 5F * ease(departureTick(partial), 29, 54);
-        return DesertBusRepair.isScene(sceneId()) ? 1.6F * ease(age(partial), TEST, 196) : 0;
+        return departing() ? 5F * ease(departureTick(partial), 29, 54) : 0;
     }
 
-    static void wheel(PoseStack pose, String group, float partial, float travel) {
-        float spin = travel / .42F * Mth.RAD_TO_DEG;
-        if (ROADSIDE_WHEEL.equals(group)) {
-            String scene = sceneId();
-            Vec3 offset = wheelOffset(age(partial), scene);
-            pose.translate(offset.x, offset.y, offset.z);
-            if (DesertBusRepair.isScene(scene)) spin += (float)((1.65 - offset.x) / .42 * Mth.RAD_TO_DEG);
-        }
-        if (spin == 0) return;
-        // Both wheels on each axle share its center in the plane of rotation.
-        double x = group.startsWith("轮组-40-") ? 40 / 16.0 : 104 / 16.0;
-        pose.translate(x, .5, 0);
-        pose.mulPose(Axis.ZP.rotationDegrees(spin));
-        pose.translate(-x, -.5, 0);
-    }
-
-    private static Vec3 wheelOffset(float t, String scene) {
-        if (!DesertBusRepair.isScene(scene)) {
-            boolean ready = departing() || "sam_concert".equals(scene) || "shane_gridball_game".equals(scene)
-                    || !ClientPlayerDataCache.isSynced()
-                    || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.CC_VAULT);
-            return ready ? Vec3.ZERO : new Vec3(1.65, 0, 1.13);
-        }
-        if (t >= SEATED) return Vec3.ZERO;
-        double along = ease(t, 16, 63);
-        double inward = ease(t, 66, SEATED);
-        double lift = DesertBusRepair.JUNIMO.equals(scene) ? .45 : .15;
-        return new Vec3(1.65 * (1 - along), lift * Math.sin(inward * Math.PI), 1.13 * (1 - inward));
+    static void rollWheel(PoseStack pose, double axleX, float travel) {
+        // The three tread bands are 16x8 in the middle and 10x4 above and below.
+        // Fit their rotating silhouette to the one-block opening and keep the sole on the road.
+        float angle = travel / .5F;
+        float c = Math.abs(Mth.cos(angle)), s = Math.abs(Mth.sin(angle));
+        float extentX = Math.max(8 * c + 4 * s, 5 * c + 8 * s);
+        float extentY = Math.max(8 * s + 4 * c, 5 * s + 8 * c);
+        pose.translate(axleX / 16, .5, 0);
+        pose.scale(8 / extentX, 8 / extentY, 1);
+        pose.mulPose(Axis.ZP.rotation(angle));
+        pose.translate(-axleX / 16, -.5, 0);
     }
 
     private static float ease(float t, int start, int end) {
@@ -116,27 +94,15 @@ public final class DesertBusArt {
         var camera = event.getCamera().getPosition();
         if (camera.distanceToSqr(HUB) > 32 * 32) return;
         String id = sceneId();
+        if (!DesertBusRepair.JOJA.equals(id)) return;
         float t = age(event.getPartialTick());
-        Vec3 offset = wheelOffset(t, id);
         var pose = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
         pose.pushPose();
         pose.translate(-camera.x, -camera.y, -camera.z);
-        if (offset.lengthSqr() > 0) {
-            MountainWorksite.drawStone(pose, buffers, Blocks.ANVIL.defaultBlockState(),
-                    HUB.x + .36, 64, HUB.z - .24, 90, .72F, .57F, .63F);
-        }
-        if (DesertBusRepair.JOJA.equals(id)) {
-            double retreat = ease(t, 67, 109);
-            double grip = -.76 * (1 - ease(t, 61, 76));
-            double step = t < 63 ? 1 - ease(t, 53, 63) : Math.sin(Math.PI * retreat);
-            MountainWorksite.drawBusCrew(pose, buffers, HUB.x + .85 + offset.x + retreat * 1.9,
-                    -62.02 + retreat * 1.45, 90 - 180 * ease(t, 66, 82),
-                    t / 20, Mth.clamp((t - 87) / 20, 0, 1.13F),
-                    grip, step, ease(t, 64, 86) * (1 - ease(t, 103, 117)), ease(t, 118, 143));
-            MountainWorksite.drawStone(pose, buffers, Blocks.LANTERN.defaultBlockState(),
-                    -59.5, 64, -62.6, 0, 1, 1, 1);
-        }
+        MountainWorksite.drawBusCrew(pose, buffers, HUB, REAR_HUB, t / 20);
+        MountainWorksite.drawStone(pose, buffers, Blocks.LANTERN.defaultBlockState(),
+                -59.5, 64, -62.6, 0, 1, 1, 1);
         pose.popPose();
     }
 
@@ -156,20 +122,23 @@ public final class DesertBusArt {
         if (DesertBusRepair.JUNIMO.equals(id)) {
             int[] colors = {0x62ae4e, 0xee8ebe, 0xf0c953, 0x68b9da};
             for (int i = 0; i < colors.length; i++) {
-                double x = HUB.x - .8 + i * .85;
+                double x = HUB.x - .5 + i * 1.65;
+                Vec3 target = new Vec3(x, HUB.y, HUB.z + .28);
                 MinecartRepairArt.moveHelper("bus_helper_" + i, colors[i], new Vec3(x, 64, -60.0),
-                        new Vec3(x, 64, -62.35 + (i % 2) * .42), t, 4 + i * 5, HUB);
+                        new Vec3(x, 64, -62.1 + (i % 2) * .3), t, 4 + i * 5, target);
+                if (t >= 24 && t < 194 && (t + i * 3) % 11 == 0)
+                    mc.level.addParticle(ParticleTypes.END_ROD, x, 64.6, -62.3, 0, .027, -.035);
             }
-            if (t > 25 && t < SEATED && t % 4 == 0) {
-                Vec3 rim = HUB.add(wheelOffset(t, id));
-                mc.level.addParticle(ParticleTypes.END_ROD, rim.x, rim.y + .24, rim.z + .23, 0, .035, 0);
-            }
+            if (t % 10 == 0) MountainWorksite.sound(ModSounds.JUNIMO_MEEP1.get(), HUB, .55F);
+        } else {
+            // Night-work contacts at 0.59 s in the 1.13 s loop. Offset the two crews.
+            if (t >= 12 && (t - 11.8) % 22.6 < 1)
+                MountainWorksite.sound(ModSounds.CLANK.get(), HUB, .65F);
+            if (t >= 5 && (t - 4.8) % 22.6 < 1)
+                MountainWorksite.sound(ModSounds.CLANK.get(), REAR_HUB, .50F);
         }
-        if (t == 99) MountainWorksite.sound((DesertBusRepair.JOJA.equals(id) ? ModSounds.CLANK : ModSounds.JUNIMO_MEEP1).get(), HUB, .75F);
-        if (t == TEST) MountainWorksite.sound(ModSounds.STADIUM_BUS_DRIVE_OFF.get(), HUB, .55F);
-        if (t >= TEST - 8 && t < 180 && t % 5 == 0)
-            mc.level.addParticle(ParticleTypes.SMOKE, -55.97 - travel(0), 64.42, -63.95, .045, .035, 0);
     }
+
     private static void syncWorkLight(ClientLevel level, boolean repair) {
         if (workLightLevel != null && (!repair || level != workLightLevel)) {
             if (workLightLevel.hasChunkAt(WORK_LIGHT) && workLightLevel.getBlockState(WORK_LIGHT) == WORK_LIGHT_STATE)

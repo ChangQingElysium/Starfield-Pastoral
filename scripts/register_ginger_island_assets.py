@@ -15,7 +15,7 @@ import sys
 
 from import_block_model import import_bbmodel, output_path, write_json, rotate
 from ginger_island_catalog import FAMILIES, MODEL_ONLY, ASSEMBLIES, STATE_VALUES, STATE_ROLES, LEGACY_ALIASES, PASSABLE_PLANTS, item_type
-from ginger_island_item_icons import write_item_model
+from ginger_island_item_icons import picture_frame_primer, write_item_model
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets-src/ginger_island'
@@ -249,6 +249,35 @@ def simplified_collision(path, project, model):
     Source geometry and the existing cabin blueprint determine the coarse regions.
     """
     name = path.stem
+    if name == 'farm_return_obelisk':
+        # The carved shaft below the cap is made of face planes down to floor level.
+        return [box((3.2574, 0, 3.2574), (28.7426, 63, 29.5))], 'aabb'
+    if name == 'tropical_bed':
+        return [box((0, 4, 2), (32, 13, 45)), box((0, 0, 0), (32, 16, 3)),
+                box((5, 16, 1), (27, 19, 3)), box((0, 0, 45), (32, 24, 48)),
+                box((9, 13, 38), (23, 15, 45))], 'compound_bed'
+    if name in ('stove_fireplace', 'stove_fireplace_lit'):
+        return [box((2, 0, 2), (30, 28, 15)), box((1, 4, 0), (31, 7, 16)),
+                box((3, 28, 1), (29, 31, 16)), box((12, 31, 6), (20, 53, 14)),
+                box((9, 51, 7), (15, 63, 13)), box((3, 60, 6), (14, 66, 14))], 'compound_stove'
+    if name in ('farm_thatch_slope', 'farm_thatch_eave'):
+        # A roof module fits one building cell. Straw fringes are visual overhangs;
+        # four broad strips follow the sloped shell without reserving adjacent air.
+        return [box([0, max(0, z - 4), z], [16, min(16, z + 5), z + 4])
+                for z in (0, 4, 8, 12)], 'compound_roof_shell'
+    if name == 'farm_thatch_corner':
+        return [box([n, n, n], [16, n + 4, 16]) for n in (0, 4, 8, 12)], 'compound_roof_shell'
+    if name == 'farm_thatch_ridge':
+        return [box([0, 0, 0], [16, 6, 4]), box([0, 3, 4], [16, 11, 12]),
+                box([0, 0, 12], [16, 6, 16])], 'compound_roof_shell'
+    if name == 'resort_beach_chair':
+        return [box([1, 0, 1], [15, 11, 15]),
+                box([0, 11, 1], [2, 16, 15]), box([14, 11, 1], [16, 16, 15]),
+                box([1, 11, 14], [15, 18, 19]), box([1, 18, 17], [15, 23, 21]),
+                box([1, 23, 19], [15, 27, 23])], 'compound_seat_back'
+    if name in ('crystal_cave_statue', 'crystal_cave_statue_active'):
+        # Tiny decorative side overhangs cannot reserve the two source-adjacent brazier cells.
+        return [box([0, 0, -2], [16, 32, 23.5])], 'aabb'
     if path == MUSIC_CRYSTAL:
         points = [quad['vertices'][start:start + 3] for quad in model['quads'] for start in (0, 5, 10, 15)]
         return [box([min(p[a] for p in points) for a in range(3)],
@@ -545,6 +574,20 @@ def export_static(path, project, identifier):
         if 'coordinates must be between' not in str(error):
             raise
         model, files = native_composite(project, identifier, metadata)
+    if path.parent.name == 'basic_window' and path.stem in ('basic_window', 'basic_window_night'):
+        # Keep the wood finish from the source. Glass, valance and brass retain their own material.
+        for cube, source in zip(model['elements'], project['elements']):
+            if cube['from'] != source['from'] or cube['to'] != source['to']:
+                raise ValueError('Basic window geometry differs from its authoring order')
+            for direction, face in cube['faces'].items():
+                tint = source['faces'][direction].get('tint', -1)
+                if tint >= 0:
+                    face['tintindex'] = tint
+    if path.stem == 'farm_return_obelisk':
+        # These faces span four cells. Root-cell AO extrapolates past the face corners.
+        model['ambientocclusion'] = False
+        for child in model.get('children', {}).values():
+            child['ambientocclusion'] = False
     if path == MUSIC_CRYSTAL:
         # The authored mesh is centered on zero; an MC block anchor is at (8,8).
         # Keep the shape/UVs intact and reserve only the one-cell crystal foot,
@@ -679,6 +722,89 @@ def assemble_models(exported, export, names=None):
     return result
 
 
+def write_tropical_chair_upholstery(identifier, model):
+    """Reuse the authored seat's UVs and luminance for the paintbrush material."""
+    from PIL import Image, ImageOps
+
+    base = copy.deepcopy(model)
+    cushion, = [part for part in base['elements']
+                if part['from'] == [2, 10, 2] and part['to'] == [14, 12, 13]]
+    atlas_id = base['textures']['0']
+    with Image.open(output_path(atlas_id, 'textures', '.png')) as source:
+        atlas = source.convert('RGBA')
+    mask_atlas = Image.new('RGBA', atlas.size)
+    for face in cushion['faces'].values():
+        u0, v0, u1, v1 = face['uv']
+        box = (round(min(u0,u1)*atlas.width/16), round(min(v0,v1)*atlas.height/16),
+               round(max(u0,u1)*atlas.width/16), round(max(v0,v1)*atlas.height/16))
+        fabric = atlas.crop(box)
+        # Lighten the green weave for the project's standard neutral upholstery base.
+        grey = ImageOps.grayscale(fabric).point(lambda value: min(255, round(value * 1.65)))
+        mask_atlas.paste(Image.merge('RGBA', (grey, grey, grey, fabric.getchannel('A'))), box)
+        face.update(texture='#cushion', tintindex=1)
+    base['textures']['cushion'] = atlas_id
+    write_json(output_path(identifier, 'models'), base)
+    mask_atlas.save(output_path(atlas_id + '_cushion', 'textures', '.png'))
+    write_json(output_path(identifier + '_dyed', 'models'), {
+        'parent': identifier, 'textures': {'cushion': atlas_id + '_cushion'}})
+
+def write_island_picture_frame(identifier, source):
+    model = copy.deepcopy(source)
+    # The rails and inner lip stand proud of the back and have real depth.
+    rails = [e for e in model['elements'] if e['from'][2] < 14 and e['to'][2] > e['from'][2]]
+    foliage = identifier.endswith('/foliage_print')
+    assert len(rails) == (8 if foliage else 4)
+    colors = {'71501f':'655b66', 'a87828':'92858b', 'c89c35':'b8acac',
+              'd6b353':'cec4bf', 'ead077':'e3dcd3', 'f2df95':'f5efe1'}
+    if foliage:
+        colors = {'472b29': '594c58', '664139': '766b76', '875547': '978992',
+                  '955f4c': 'aca0a4', 'a36d55': 'bdaeb0', 'bd8a6b': 'd9cdca',
+                  'c59a7c': 'e8ded8', '4c2d32': '625362', '60363a': '736270',
+                  '713e3c': '867582', '854a42': '998892', '995d4c': 'b0a0a4',
+                  'ad7359': 'c4b6b7', 'c18c6d': 'ddd0cc'}
+    elif identifier.endswith('/physics_101'):
+        colors = {'714431': '655863', '815039': '786c76', '925b3c': '93858d',
+                  'a56943': 'a99da0', 'b8794d': 'bdb1b2', 'c78b5b': 'd1c6c2',
+                  'd59c6b': 'e4dbd3'}
+    shift = (7.5, 7.5 if identifier.endswith('/physics_101') else 8, 6.5)
+    write_painted_wall_models(identifier, model, rails, 'frame', colors, shift)
+
+def write_lifesaver(identifier, source):
+    model = copy.deepcopy(source)
+    # Only the diagonal segments expose the coloured float. The four straight sections are linen.
+    tube = [e for e in model['elements'] if e.get('rotation', {}).get('angle', 0)]
+    assert len(tube) == 4
+    colors = {'8d4136':'766974', 'a94e39':'897c85', 'c46243':'a09199', 'd9784f':'b6aaad',
+              'e68c60':'cabfc0', 'f0a077':'ded1cd', 'f6b591':'eee3dc'}
+    write_painted_wall_models(identifier, model, tube, 'tube', colors, (0, 8, 6.375))
+
+def write_painted_wall_models(identifier, model, painted, slot, colors, shift):
+    from PIL import Image
+    atlas = model['textures']['0']
+    model['textures'][slot] = atlas
+    for part in painted:
+        for face in part['faces'].values():
+            face.update(texture='#' + slot, tintindex=1)
+    write_json(output_path(identifier, 'models'), model)
+    finish = atlas + '_primer'
+    with Image.open(output_path(atlas, 'textures', '.png')) as image:
+        picture_frame_primer(image, colors).save(output_path(finish, 'textures', '.png'))
+    write_json(output_path(identifier + '_dyed', 'models'),
+               {'parent': identifier, 'textures': {slot: finish}})
+    for part in model['elements']:
+        for bound in ('from', 'to'):
+            part[bound] = [v - delta for v, delta in zip(part[bound], shift)]
+        if 'rotation' in part:
+            rot = part['rotation']
+            rot['origin'] = [v - delta for v, delta in zip(rot['origin'], shift)]
+    model['display'] = {}
+    for hand in ('lefthand', 'righthand'):
+        for view, scale, pos in [('firstperson', .36, [-1.5, 3.6, 0]), ('thirdperson', .38, [0, 2, 1])]:
+            model['display'][view+'_'+hand] = {'rotation':[0,155,0], 'scale':[scale]*3, 'translation':pos}
+    model['display']['ground'] = {'scale':[.34]*3, 'translation':[0,3,0]}
+    model['display']['fixed'] = {'scale':[.47]*3, 'rotation':[0,180,0]}
+    write_json(output_path(identifier + '_held', 'models'), model)
+
 def write_registration(definition, exported_model, export):
     if not export: return
     name = definition['id'].removeprefix('ginger_')
@@ -706,7 +832,23 @@ def write_registration(definition, exported_model, export):
             suffix = ',' + prop + '=' + state if prop else ''
             variants[f'facing={direction},part=main{suffix}'] = {'model': model, 'y': i * 90}
             variants[f'facing={direction},part=extension{suffix}'] = {'model': empty}
-    write_json(ASSETS / 'blockstates' / (runtime + '.json'), {'variants': variants})
+    if name in ('tropical_chair', 'volcano_photo', 'foliage_print', 'physics_101', 'lifesaver'):
+        if name in ('volcano_photo', 'foliage_print', 'physics_101'):
+            write_island_picture_frame(identifier, exported_model)
+        elif name == 'lifesaver':
+            write_lifesaver(identifier, exported_model)
+        else:
+            write_tropical_chair_upholstery(identifier, exported_model)
+        # The extension is invisible. Both halves still retain the upholstery in block state.
+        parts = [{'when': {'part': 'extension'}, 'apply': {'model': empty}}]
+        for i, direction in enumerate(('north', 'east', 'south', 'west')):
+            for finish, model in [('0', identifier), ('|'.join(map(str, range(1,22))), identifier + '_dyed')]:
+                parts.append({'when': {'part': 'main', 'facing': direction, 'upholstery': finish},
+                              'apply': {'model': model, 'y': i * 90}})
+        blockstate = {'multipart': parts}
+    else:
+        blockstate = {'variants': variants}
+    write_json(ASSETS / 'blockstates' / (runtime + '.json'), blockstate)
     write_item_model(runtime, identifier, definition)
     loot_item = {'type': 'minecraft:item', 'name': 'stardewcraft:' + runtime}
     if definition.get('catalog_owner'):
@@ -1325,7 +1467,7 @@ def main():
         definition['type'] = item_type(name, definition['kind'])
         if name in PASSABLE_PLANTS:
             definition['passable'] = True
-        if name == 'field_office_canvas_floor':
+        if name in ('field_office_canvas_floor', 'volcano_photo', 'foliage_print', 'physics_101', 'lifesaver', 'tropical_chair'):
             write_registration(definition, exported[name], args.export)
         prop, choices = state_models(name, assembled.get(name, {}))
         if prop:

@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "facing=north,part=main,dyed=false": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed",
+      "y": 0
+    },
+    "facing=north,part=main,dyed=true": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_dyed",
+      "y": 0
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_extension"
+    },
+    "facing=east,part=main,dyed=false": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed",
+      "y": 90
+    },
+    "facing=east,part=main,dyed=true": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_dyed",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_extension"
+    },
+    "facing=south,part=main,dyed=false": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed",
+      "y": 180
+    },
+    "facing=south,part=main,dyed=true": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_dyed",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_extension"
+    },
+    "facing=west,part=main,dyed=false": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed",
+      "y": 270
+    },
+    "facing=west,part=main,dyed=true": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_dyed",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/decor/midnight_beach_double_bed_extension"
+    }
+  }
+}

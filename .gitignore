@@ -325,6 +325,12 @@ tools/npc/*
 !/assets-src/ginger_island/08_southeast/pirate_cove/cast/stupor/motion.json
 !/assets-src/ginger_island/08_southeast/pirate_cove/cast/red/motion.json
 !/assets-src/npc/
+!/assets-src/npc/cinema_foyer_attendant/
+!/assets-src/npc/cinema_foyer_attendant/cinema_foyer_attendant.bbmodel
+!/assets-src/npc/cinema_foyer_attendant/motion.json
+!/assets-src/npc/cinema_joja_attendant/
+!/assets-src/npc/cinema_joja_attendant/cinema_joja_attendant.bbmodel
+!/assets-src/npc/cinema_joja_attendant/motion.json
 !/assets-src/npc/night_market_warper/
 !/assets-src/npc/night_market_warper/night_market_warper.bbmodel
 !/assets-src/npc/night_market_warper/motion.json
@@ -931,7 +937,6 @@ run-data/
 
 !/docs/porting/fabric-1.21.1.md
 !/docs/porting/fabric-mixin-audit.md
-!/libs/Jade-1.21.1-NeoForge-15.10.4.jar
 /scripts/read_ginger_island_reference_world.py
 /scripts/render_ginger_island_reference_world.py
 /scripts/study_ginger_island_terrain_reference.py

@@ -31,15 +31,28 @@ public final class CommunityCenterOwnership {
         return farm == null ? player : farm.getInstanceId();
     }
 
+    /** The physical hall uses the registry key, while its saved progress follows the farm instance. */
+    public record Hall(UUID owner, UUID progress) {
+        public static Hall capture(UUID farmer) {
+            return farmer == null ? new Hall(null, null) : new Hall(key(farmer), progressKey(farmer));
+        }
+
+        public boolean current() {
+            return equals(capture(owner));
+        }
+
+        public boolean belongsTo(UUID candidate) {
+            return Objects.equals(owner, candidate) && current();
+        }
+    }
+
     /** Town.showDestroyedJoja and Pierre's Wednesday hours use any farmer in the same town. */
     public static boolean hasReopened(net.minecraft.server.level.ServerPlayer player) {
         // An operating cinema on the former store site also proves the store closed,
         // including after a transfer where none of today's members attended the ceremony.
-        if (FarmCinema.site(CommunityCenterSavedData.get(player.serverLevel()), player.getUUID(),
-                com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(), false) == FarmCinema.Site.FORMER_STORE) return true;
-        var seen = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel());
-        return farmers(player.getUUID()).stream().anyMatch(id ->
-                seen.hasSeen(id, com.stardew.craft.npc.runtime.TownCeremonyAwards.COMMUNITY));
+        var data = CommunityCenterSavedData.get(player.serverLevel());
+        return FarmCinema.site(data, player.getUUID(), com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay(),
+                false) == FarmCinema.Site.FORMER_STORE || FarmTownHistory.effective(data, player.getUUID(), FarmTownHistory.REOPENED);
     }
 
     /** 两位玩家是否共用同一座社区中心。 */

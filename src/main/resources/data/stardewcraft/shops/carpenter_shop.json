@@ -4,6 +4,18 @@
   "owner_dialogue": "stardewcraft.shop.carpenter.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:ginger_basic_window",
+      "price": 300
+    },
+    {
+      "item": "stardewcraft:small_window",
+      "price": 300
+    },
+    {
+      "item": "stardewcraft:wall_calendar",
+      "price": 2000
+    },
+    {
       "item": "stardewcraft:telephone",
       "price": 2000
     },
@@ -30,6 +42,10 @@
     {
       "item": "stardewcraft:flooring_block",
       "price": 2
+    },
+    {
+      "item": "stardewcraft:cinema_traffic_cone",
+      "price": 250
     },
     {
       "item": "stardewcraft:bed_1",
@@ -83,6 +99,10 @@
       "item": "stardewcraft:oak_table",
       "price": 750,
       "day_of_week": 0
+    },
+    {
+      "item": "stardewcraft:budget_tv",
+      "price": 750
     },
     {
       "item": "stardewcraft:tv_1",
@@ -176,6 +196,14 @@
       "item": "stardewcraft:walnut_table",
       "price": 750,
       "day_of_week": 1
+    },
+    {
+      "item": "stardewcraft:stone_fireplace",
+      "price": 1500
+    },
+    {
+      "item": "stardewcraft:fireplace_large",
+      "price": 1000
     },
     {
       "item": "stardewcraft:ginger_stove_fireplace",

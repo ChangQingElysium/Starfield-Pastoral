@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/spouse_portraits/frame",
+  "textures": {
+    "portrait": "stardewcraft:block/decor/spouse_portraits/harvey",
+    "haft": "stardewcraft:block/decor/spouse_portraits/paint"
+  }
+}

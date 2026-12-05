@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/calico_falls",
+  "textures": {
+    "haft": "stardewcraft:block/decor/calico_falls_paint"
+  }
+}

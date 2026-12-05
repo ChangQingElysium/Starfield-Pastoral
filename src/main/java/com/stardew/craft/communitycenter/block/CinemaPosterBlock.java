@@ -5,10 +5,10 @@ import com.stardew.craft.blockentity.ModBlockEntities;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
 import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.network.payload.CinemaWallPrintPayload;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -38,6 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.level.ChunkWatchEvent;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
 import java.util.List;
@@ -96,16 +98,21 @@ public final class CinemaPosterBlock extends Block implements EntityBlock, PortB
     }
 
     public static int movie(ServerPlayer viewer, boolean upcoming) {
-        var data = CommunityCenterSavedData.get();
+        var data = CommunityCenterSavedData.get(viewer.serverLevel());
         var id = viewer.getUUID();
         var record = data.getAddonData(id, CCStoryFlags.CINEMA_RECORD);
         int today = StardewTimeManager.get().getAbsoluteDay();
-        if (record == null || record.getInt("BuildDay") < 1) {
-            if (record == null) record = new CompoundTag();
-            record.putInt("BuildDay", today);
-            data.putAddonData(id, CCStoryFlags.CINEMA_RECORD, record);
-        }
-        return movie(today, record.getInt("BuildDay"), upcoming);
+        // An unbuilt theatre can preview the calendar without claiming a cinema for the farm.
+        int built = record == null ? 0 : record.getInt("BuildDay");
+        return movie(today, built > 0 ? built : 1, upcoming);
+    }
+
+    public static void showProgramme(ServerPlayer viewer, boolean upcoming) {
+        String film = TEXT + movie(viewer, upcoming);
+        var title = Component.translatable(film + ".title");
+        if (upcoming) ObjectDialogueService.show(viewer, TEXT + "coming", title);
+        else ObjectDialogueService.show(viewer, List.of(Component.translatable(TEXT + "now", title),
+                Component.translatable(TEXT + "synopsis", Component.translatable(film + ".description"))));
     }
 
     // PORT(1.20.1): replay the 1.21 useItemOn/useWithoutItem dispatch.
@@ -116,14 +123,8 @@ public final class CinemaPosterBlock extends Block implements EntityBlock, PortB
     }
 
     @Override public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer viewer && CCStoryFlags.farmHasFlag(viewer, CCStoryFlags.CC_MOVIE_THEATER)) {
-            boolean upcoming = state.getValue(UPCOMING);
-            String film = TEXT + movie(viewer, upcoming);
-            var title = Component.translatable(film + ".title");
-            if (upcoming) ObjectDialogueService.show(viewer, TEXT + "coming", title);
-            else ObjectDialogueService.show(viewer, List.of(Component.translatable(TEXT + "now", title),
-                    Component.translatable(TEXT + "synopsis", Component.translatable(film + ".description"))));
-        }
+        if (player instanceof ServerPlayer viewer && CCStoryFlags.farmHasFlag(viewer, CCStoryFlags.CC_MOVIE_THEATER))
+            showProgramme(viewer, state.getValue(UPCOMING));
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
@@ -132,6 +133,10 @@ public final class CinemaPosterBlock extends Block implements EntityBlock, PortB
     }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return displayTicker(level, type);
+    }
+
+    static <T extends BlockEntity> BlockEntityTicker<T> displayTicker(Level level, BlockEntityType<T> type) {
         if (level.isClientSide || type != ModBlockEntities.CINEMA_POSTER.get()) return null;
         return (world, pos, block, entity) -> {
             if (world.getGameTime() % 20 == 0 && entity instanceof Display display)
@@ -140,7 +145,12 @@ public final class CinemaPosterBlock extends Block implements EntityBlock, PortB
     }
 
     @SubscribeEvent public static void watch(ChunkWatchEvent.Watch event) {
-        for (var entity : event.getChunk().getBlockEntities().values()) {
+        var chunk = event.getChunk();
+        // Older builder cases were plain blocks. Materialize their display on the first chunk send.
+        chunk.findBlocks(state -> state.getBlock() instanceof CinemaWallPosterBlock
+                        && state.getValue(CinemaWallPosterBlock.PART) == CinemaWallPosterBlock.Part.MAIN,
+                (pos, state) -> chunk.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE));
+        for (var entity : chunk.getBlockEntities().values()) {
             if (entity instanceof Display display) display.show(event.getPlayer(), true);
         }
     }
@@ -160,6 +170,14 @@ public final class CinemaPosterBlock extends Block implements EntityBlock, PortB
 
         private void show(ServerPlayer viewer, boolean initial) {
             var state = getBlockState();
+            if (state.getBlock() instanceof CinemaWallPosterBlock wall) {
+                boolean upcoming = wall.upcoming(viewer.serverLevel(), worldPosition, state);
+                int film = movie(viewer, upcoming);
+                Integer old = shown.put(viewer.getUUID(), film);
+                if (initial || old == null || old != film)
+                    PacketDistributor.sendToPlayer(viewer, new CinemaWallPrintPayload(worldPosition, film));
+                return;
+            }
             int print = state.getValue(PRINT);
             if (CCStoryFlags.farmHasFlag(viewer, CCStoryFlags.CC_MOVIE_THEATER)) {
                 print = movie(viewer, state.getValue(UPCOMING));

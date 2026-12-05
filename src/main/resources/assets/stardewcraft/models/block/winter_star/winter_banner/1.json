@@ -1,1 +1,213 @@
-{"parent":"minecraft:block/block","render_type":"minecraft:cutout","ambientocclusion":false,"textures":{"art":"stardewcraft:block/winter_star/winter_banner","particle":"minecraft:block/red_wool"},"elements":[{"from":[12.85308,-3.0,13.0186],"to":[14.85308,10.0,13.3886],"faces":{"north":{"texture":"#art","uv":[0.25,3.5000000000000004,0.75,6.750000000000001]},"south":{"texture":"#art","uv":[1.25,3.5000000000000004,1.75,6.750000000000001]}},"rotation":{"axis":"y","angle":-22.5,"origin":[13.85308,3.5,13.2036]}},{"from":[4.0,-3.0,12.65],"to":[13.0,10.0,13.02],"faces":{"north":{"texture":"#art","uv":[2.25,3.5000000000000004,4.5,6.750000000000001]},"south":{"texture":"#art","uv":[5.0,3.5000000000000004,7.25,6.750000000000001]}}},{"from":[1.18498,-3.0,13.20994],"to":[4.18498,10.0,13.57994],"faces":{"north":{"texture":"#art","uv":[7.75,3.5000000000000004,8.5,6.750000000000001]},"south":{"texture":"#art","uv":[9.0,3.5000000000000004,9.75,6.750000000000001]}},"rotation":{"axis":"y","angle":22.5,"origin":[2.68498,3.5,13.39494]}}]}
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/winter_star/winter_banner",
+    "paint": "stardewcraft:block/winter_star/winter_banner_paint",
+    "particle": "stardewcraft:block/winter_star/winter_banner_particle"
+  },
+  "elements": [
+    {
+      "name": "cloth_0",
+      "from": [
+        12.619398,
+        0,
+        14.12
+      ],
+      "to": [
+        14.619398,
+        16,
+        14.12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            0.75,
+            0.25,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            0.375,
+            0.75,
+            0.625,
+            2.75
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.619398,
+          23,
+          14.12
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "cloth_1",
+      "from": [
+        9.771639,
+        0,
+        13.354633
+      ],
+      "to": [
+        12.771639,
+        16,
+        13.354633
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.75,
+            0.625,
+            1.125,
+            2.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            1.25,
+            0.625,
+            1.625,
+            2.625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.771639,
+          23,
+          13.354633
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "cloth_2",
+      "from": [
+        6.0,
+        0,
+        14.502683
+      ],
+      "to": [
+        10.0,
+        16,
+        14.502683
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.0,
+            1.0,
+            5.5,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            1.0,
+            6.125,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "cloth_3",
+      "from": [
+        3.0,
+        0,
+        14.502683
+      ],
+      "to": [
+        6.0,
+        16,
+        14.502683
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            0.625,
+            3.375,
+            2.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            3.5,
+            0.625,
+            3.875,
+            2.625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          6.0,
+          23,
+          14.502683
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "cloth_4",
+      "from": [
+        1.228361,
+        0,
+        13.354633
+      ],
+      "to": [
+        3.228361,
+        16,
+        13.354633
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            0.75,
+            4.25,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.375,
+            0.75,
+            4.625,
+            2.75
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.228361,
+          23,
+          13.354633
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    }
+  ]
+}

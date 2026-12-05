@@ -34,6 +34,7 @@
       "exit_ticks": 20
     },
     "lift_weights": {
+      "keep_during_dialogue": true,
       "actors": ["alex"],
       "aliases": ["alex_lift_weights"],
       "asset": "alex_training",

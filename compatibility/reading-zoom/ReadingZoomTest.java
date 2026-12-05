@@ -19,6 +19,35 @@ class ReadingZoomTest {
     private static final int[][] SIZES = {{640, 360}, {853, 479}, {1281, 721}, {1920, 1080},
             {1931, 1079}, {2560, 1440}, {3840, 2160}, {800, 1200}, {3440, 1440}};
 
+    @Test void itemScreensKeepSidebarAndSearchInViewAtEverySupportedScale() {
+        for (var size : SIZES) for (int gui = 1; gui <= 8; gui++) {
+            var base = GuiLayoutMath.viewport(size[0], size[1], gui);
+            for (int percent = 75; percent <= 200; percent += 25) {
+                var zoom = ReadingZoomMath.layout(base, size[0], size[1], percent / 100f, 640, 270, true, 1, 1);
+                var v = zoom.viewport();
+                assertNull(zoom.horizontal());
+                assertNull(zoom.vertical());
+                var bench = com.stardew.craft.client.gui.WorkbenchLayout.fit(v.width(), v.height(), 10, true);
+                assertEquals(480, bench.width());
+                assertTrue(bench.x() >= 80 && v.width() - bench.x() - bench.width() >= 80);
+                for (int x : new int[]{bench.x(), bench.x() + bench.width(), v.width() - 8}) {
+                    double raw = (v.x() + x * v.scale()) * v.windowScale();
+                    assertTrue(raw >= 0 && raw <= size[0]);
+                    assertEquals(x, v.rawMouseX(raw, size[0]), 1e-8);
+                }
+            }
+        }
+    }
+
+    @Test void largePagesCanStillScrollAfterUnusedSpaceHasBeenReflowed() {
+        var base = GuiLayoutMath.viewport(1280, 720, 3, 750, 400);
+        var zoom = ReadingZoomMath.layout(base, 1280, 720, 2, 750, 400, false, 1, 1);
+        assertEquals(750, zoom.viewport().width());
+        assertNotNull(zoom.horizontal());
+        assertNotNull(zoom.vertical());
+        assertEquals(750, zoom.viewport().rawMouseX(zoom.viewWidth(), 1280), 1e-6);
+    }
+
     @Test void everySizeAndZoomKeepsHoverClickAndDragAlignedAfterPanning() {
         for (int percent = 75; percent <= 200; percent += 25) {
             for (var size : SIZES) for (int gui = 1; gui <= 8; gui++) {
@@ -156,7 +185,10 @@ class ReadingZoomTest {
     }
 
     @Test void clientMixinTargetsExistInTheActualMinecraftArtifact() throws Exception {
-        assertEquals(1, verifyWrapOperations("StardewReadingHudTextMixin", "net/minecraft/client/gui/Gui"));
+        // Forge draws the action-bar backdrop and text in separate calls.
+        var clientMixins = resource("stardewcraft.mixins.json").getAsJsonArray("client");
+        assertTrue(clientMixins.asList().stream().anyMatch(name -> name.getAsString().equals("StardewReadingOverlayMessageMixin")));
+        assertEquals(2, verifyWrapOperations("StardewReadingOverlayMessageMixin", "net/minecraftforge/client/gui/overlay/ForgeGui"));
         assertEquals(2, verifyWrapOperations("StardewGuiScissorMixin", "net/minecraft/client/gui/GuiGraphics"));
     }
 
@@ -174,7 +206,7 @@ class ReadingZoomTest {
                 checked++;
                 Object atValue = annotationValue(annotation, "at");
                 var at = atValue instanceof AnnotationNode single ? single :
-                        (AnnotationNode) ((java.util.List<?>) atValue).getFirst();
+                        (AnnotationNode) ((java.util.List<?>) atValue).get(0);
                 String target = (String) annotationValue(at, "target");
                 String descriptor = target.substring(target.indexOf('('));
                 assertEquals(Type.getReturnType(descriptor), Type.getReturnType(wrapper.desc),

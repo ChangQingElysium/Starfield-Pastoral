@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/primal_motion",
+  "textures": {
+    "haft": "stardewcraft:block/decor/primal_motion_paint"
+  }
+}

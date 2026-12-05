@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
@@ -37,7 +38,7 @@ public final class SpouseArrivalsGameTests {
             new Appointment("penny","desert_festival_visit_penny",600),
             new Appointment("maru","desert_festival_visit_maru",600));
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=24000)
+    @GameTest(batch = "spouses_reach_desert_appointments", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=24000)
     public static void spousesReachDesertAppointments(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock=StardewTimeManager.get();
@@ -51,6 +52,7 @@ public final class SpouseArrivalsGameTests {
         for (var center : new BlockPos[]{home.position(16,1,8),farm.getOrigin().offset(199,26,88)})
             ChunkPos.rangeClosed(new ChunkPos(center.offset(-35,0,-30)),new ChunkPos(center.offset(46,0,27))).forEach(chunks::add);
         Runnable restore=() -> {
+            PlayerDataManager.getPlayerData(owner).removeMailFlag("ccVault");
             friends.clearPlayer(owner.getUUID()); registry.deleteFarm(owner.getUUID());
             FamilySettlementGameTest.date(date); clock.setCurrentTime(time); NpcScheduleRuntimeService.invalidateCache();
         };
@@ -135,7 +137,7 @@ public final class SpouseArrivalsGameTests {
             }
         }
 
-        h.startSequence().thenWaitUntil(()->h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Load farm site"))
+        h.startSequence().thenWaitUntil(()->FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Load farm site"))
                 .thenExecute(()->{
             try {
                 clock.setCurrentSeason(0); clock.setCurrentYear(2); clock.setCurrentDay(1);

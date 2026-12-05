@@ -1,0 +1,3519 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/wall_basket",
+    "haft": "stardewcraft:block/decor/wall_basket",
+    "particle": "stardewcraft:block/decor/wall_basket_particle"
+  },
+  "elements": [
+    {
+      "name": "weave_north_12_10_6",
+      "from": [
+        10,
+        6,
+        12
+      ],
+      "to": [
+        11,
+        7,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0625,
+            8.125,
+            0.125,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_12_21_6",
+      "from": [
+        21,
+        6,
+        12
+      ],
+      "to": [
+        22,
+        7,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.25,
+            8.125,
+            0.3125,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_10_12_6",
+      "from": [
+        10,
+        6,
+        12
+      ],
+      "to": [
+        11,
+        7,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            0.4375,
+            8.125,
+            0.6875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_10_8_7",
+      "from": [
+        10,
+        7,
+        8
+      ],
+      "to": [
+        11,
+        10,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            0.8125,
+            8.125,
+            0.875,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_6_12_10",
+      "from": [
+        12,
+        6,
+        10
+      ],
+      "to": [
+        20,
+        7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            1.0,
+            8.125,
+            1.5,
+            8.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_6_11_11",
+      "from": [
+        11,
+        6,
+        11
+      ],
+      "to": [
+        12,
+        7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            1.625,
+            8.125,
+            1.6875,
+            8.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_6_20_11",
+      "from": [
+        20,
+        6,
+        11
+      ],
+      "to": [
+        21,
+        7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            1.8125,
+            8.125,
+            1.875,
+            8.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_6_10_12",
+      "from": [
+        10,
+        6,
+        12
+      ],
+      "to": [
+        11,
+        7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            8.125,
+            2.0625,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_6_21_12",
+      "from": [
+        21,
+        6,
+        12
+      ],
+      "to": [
+        22,
+        7,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.1875,
+            8.125,
+            2.25,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_south_16_10_6",
+      "from": [
+        10,
+        6,
+        15
+      ],
+      "to": [
+        22,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.375,
+            8.125,
+            3.125,
+            8.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_south_16_8_7",
+      "from": [
+        8,
+        7,
+        15
+      ],
+      "to": [
+        10,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.25,
+            8.125,
+            3.375,
+            8.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_south_16_22_7",
+      "from": [
+        22,
+        7,
+        15
+      ],
+      "to": [
+        24,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.5,
+            8.125,
+            3.625,
+            8.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_south_16_7_10",
+      "from": [
+        7,
+        10,
+        15
+      ],
+      "to": [
+        8,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.75,
+            8.125,
+            3.8125,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_south_16_24_10",
+      "from": [
+        24,
+        10,
+        15
+      ],
+      "to": [
+        25,
+        14,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.9375,
+            8.125,
+            4.0,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_11_11_6",
+      "from": [
+        11,
+        6,
+        11
+      ],
+      "to": [
+        12,
+        7,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            8.125,
+            4.1875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_11_20_6",
+      "from": [
+        20,
+        6,
+        11
+      ],
+      "to": [
+        21,
+        7,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.3125,
+            8.125,
+            4.375,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_11_11_6",
+      "from": [
+        11,
+        6,
+        11
+      ],
+      "to": [
+        12,
+        7,
+        12
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            8.125,
+            4.5625,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_10_12_6",
+      "from": [
+        12,
+        6,
+        10
+      ],
+      "to": [
+        20,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.6875,
+            8.125,
+            5.1875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_10_8_7",
+      "from": [
+        8,
+        7,
+        10
+      ],
+      "to": [
+        9,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.3125,
+            8.125,
+            5.375,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_10_23_7",
+      "from": [
+        23,
+        7,
+        10
+      ],
+      "to": [
+        24,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            8.125,
+            5.5625,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_12_10_6",
+      "from": [
+        12,
+        6,
+        10
+      ],
+      "to": [
+        13,
+        7,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            5.6875,
+            8.125,
+            5.75,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_20_10_6",
+      "from": [
+        19,
+        6,
+        10
+      ],
+      "to": [
+        20,
+        7,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            5.875,
+            8.125,
+            5.9375,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_21_11_6",
+      "from": [
+        20,
+        6,
+        11
+      ],
+      "to": [
+        21,
+        7,
+        12
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.0625,
+            8.125,
+            6.125,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_22_12_6",
+      "from": [
+        21,
+        6,
+        12
+      ],
+      "to": [
+        22,
+        7,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.25,
+            8.125,
+            6.5,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_22_8_7",
+      "from": [
+        21,
+        7,
+        8
+      ],
+      "to": [
+        22,
+        10,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.625,
+            8.125,
+            6.6875,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_8_10_7",
+      "from": [
+        8,
+        7,
+        10
+      ],
+      "to": [
+        9,
+        10,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            6.8125,
+            8.125,
+            7.1875,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_8_8_10",
+      "from": [
+        8,
+        10,
+        8
+      ],
+      "to": [
+        9,
+        14,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.3125,
+            8.125,
+            7.375,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_10_8",
+      "from": [
+        10,
+        7,
+        8
+      ],
+      "to": [
+        22,
+        8,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            7.5,
+            8.125,
+            8.25,
+            8.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_9_9",
+      "from": [
+        9,
+        7,
+        9
+      ],
+      "to": [
+        10,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.375,
+            8.125,
+            8.4375,
+            8.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_22_9",
+      "from": [
+        22,
+        7,
+        9
+      ],
+      "to": [
+        23,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.5625,
+            8.125,
+            8.625,
+            8.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_8_10",
+      "from": [
+        8,
+        7,
+        10
+      ],
+      "to": [
+        9,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.75,
+            8.125,
+            8.8125,
+            8.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_10_10",
+      "from": [
+        10,
+        7,
+        10
+      ],
+      "to": [
+        12,
+        8,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.9375,
+            8.125,
+            9.0625,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_20_10",
+      "from": [
+        20,
+        7,
+        10
+      ],
+      "to": [
+        22,
+        8,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.1875,
+            8.125,
+            9.3125,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_23_10",
+      "from": [
+        23,
+        7,
+        10
+      ],
+      "to": [
+        24,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.4375,
+            8.125,
+            9.5,
+            8.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_10_11",
+      "from": [
+        10,
+        7,
+        11
+      ],
+      "to": [
+        11,
+        8,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.625,
+            8.125,
+            9.6875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_7_21_11",
+      "from": [
+        21,
+        7,
+        11
+      ],
+      "to": [
+        22,
+        8,
+        12
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.8125,
+            8.125,
+            9.875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_9_9_7",
+      "from": [
+        9,
+        7,
+        9
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.0,
+            8.125,
+            10.0625,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_9_22_7",
+      "from": [
+        22,
+        7,
+        9
+      ],
+      "to": [
+        23,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.1875,
+            8.125,
+            10.25,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_9_7_10",
+      "from": [
+        7,
+        10,
+        9
+      ],
+      "to": [
+        8,
+        14,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.375,
+            8.125,
+            10.4375,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_9_24_10",
+      "from": [
+        24,
+        10,
+        9
+      ],
+      "to": [
+        25,
+        14,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.5625,
+            8.125,
+            10.625,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_9_9_7",
+      "from": [
+        9,
+        7,
+        9
+      ],
+      "to": [
+        10,
+        10,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            10.75,
+            8.125,
+            10.8125,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_9_7_10",
+      "from": [
+        9,
+        10,
+        7
+      ],
+      "to": [
+        10,
+        14,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            10.9375,
+            8.125,
+            11.0,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_8_10_7",
+      "from": [
+        10,
+        7,
+        8
+      ],
+      "to": [
+        22,
+        10,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.125,
+            8.125,
+            11.875,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_8_8_10",
+      "from": [
+        8,
+        10,
+        8
+      ],
+      "to": [
+        9,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.0,
+            8.125,
+            12.0625,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_8_23_10",
+      "from": [
+        23,
+        10,
+        8
+      ],
+      "to": [
+        24,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.1875,
+            8.125,
+            12.25,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_23_9_7",
+      "from": [
+        22,
+        7,
+        9
+      ],
+      "to": [
+        23,
+        10,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            12.375,
+            8.125,
+            12.4375,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_23_7_10",
+      "from": [
+        22,
+        10,
+        7
+      ],
+      "to": [
+        23,
+        14,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            12.5625,
+            8.125,
+            12.625,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_24_10_7",
+      "from": [
+        23,
+        7,
+        10
+      ],
+      "to": [
+        24,
+        10,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            12.75,
+            8.125,
+            13.125,
+            8.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_24_8_10",
+      "from": [
+        23,
+        10,
+        8
+      ],
+      "to": [
+        24,
+        14,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            13.25,
+            8.125,
+            13.3125,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_west_7_9_10",
+      "from": [
+        7,
+        10,
+        9
+      ],
+      "to": [
+        8,
+        14,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            13.4375,
+            8.125,
+            13.875,
+            8.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_9_7",
+      "from": [
+        9,
+        10,
+        7
+      ],
+      "to": [
+        23,
+        11,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            14.0,
+            8.125,
+            14.875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_8_8",
+      "from": [
+        8,
+        10,
+        8
+      ],
+      "to": [
+        10,
+        11,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            15.0,
+            8.125,
+            15.125,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_22_8",
+      "from": [
+        22,
+        10,
+        8
+      ],
+      "to": [
+        24,
+        11,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            15.25,
+            8.125,
+            15.375,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_7_9",
+      "from": [
+        7,
+        10,
+        9
+      ],
+      "to": [
+        9,
+        11,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            15.5,
+            8.125,
+            15.625,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_23_9",
+      "from": [
+        23,
+        10,
+        9
+      ],
+      "to": [
+        25,
+        11,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            15.75,
+            8.125,
+            15.875,
+            8.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_7_10",
+      "from": [
+        7,
+        10,
+        10
+      ],
+      "to": [
+        8,
+        11,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            0.0625,
+            8.75,
+            0.125,
+            9.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_down_10_24_10",
+      "from": [
+        24,
+        10,
+        10
+      ],
+      "to": [
+        25,
+        11,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            0.25,
+            8.75,
+            0.3125,
+            9.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_north_7_9_10",
+      "from": [
+        9,
+        10,
+        7
+      ],
+      "to": [
+        23,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.4375,
+            8.75,
+            1.3125,
+            9.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "weave_east_25_9_10",
+      "from": [
+        24,
+        10,
+        9
+      ],
+      "to": [
+        25,
+        14,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            1.4375,
+            8.75,
+            1.875,
+            9.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_8_6_14",
+      "from": [
+        6,
+        14,
+        8
+      ],
+      "to": [
+        7,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            8.75,
+            2.0625,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_8_25_14",
+      "from": [
+        25,
+        14,
+        8
+      ],
+      "to": [
+        26,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.1875,
+            8.75,
+            2.25,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_6_8_14",
+      "from": [
+        6,
+        14,
+        8
+      ],
+      "to": [
+        7,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            2.375,
+            8.75,
+            2.875,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_8_6",
+      "from": [
+        8,
+        14,
+        6
+      ],
+      "to": [
+        24,
+        15,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            8.75,
+            4.0,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_7_7",
+      "from": [
+        7,
+        14,
+        7
+      ],
+      "to": [
+        9,
+        15,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            8.75,
+            4.25,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_23_7",
+      "from": [
+        23,
+        14,
+        7
+      ],
+      "to": [
+        25,
+        15,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.375,
+            8.75,
+            4.5,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_6_8",
+      "from": [
+        6,
+        14,
+        8
+      ],
+      "to": [
+        8,
+        15,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.625,
+            8.75,
+            4.75,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_24_8",
+      "from": [
+        24,
+        14,
+        8
+      ],
+      "to": [
+        26,
+        15,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.875,
+            8.75,
+            5.0,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_6_9",
+      "from": [
+        6,
+        14,
+        9
+      ],
+      "to": [
+        7,
+        15,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            5.125,
+            8.75,
+            5.1875,
+            9.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_14_25_9",
+      "from": [
+        25,
+        14,
+        9
+      ],
+      "to": [
+        26,
+        15,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            5.3125,
+            8.75,
+            5.375,
+            9.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_south_16_6_14",
+      "from": [
+        6,
+        14,
+        15
+      ],
+      "to": [
+        26,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            8.75,
+            6.75,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_7_7_14",
+      "from": [
+        7,
+        14,
+        7
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            6.875,
+            8.75,
+            6.9375,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_7_24_14",
+      "from": [
+        24,
+        14,
+        7
+      ],
+      "to": [
+        25,
+        16,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            7.0625,
+            8.75,
+            7.125,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_7_7_14",
+      "from": [
+        7,
+        14,
+        7
+      ],
+      "to": [
+        8,
+        16,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.25,
+            8.75,
+            7.3125,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_6_8_14",
+      "from": [
+        8,
+        14,
+        6
+      ],
+      "to": [
+        24,
+        16,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            7.4375,
+            8.75,
+            8.4375,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_8_6_14",
+      "from": [
+        8,
+        14,
+        6
+      ],
+      "to": [
+        9,
+        16,
+        7
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.5625,
+            8.75,
+            8.625,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "soil_up_15_8_8",
+      "from": [
+        8,
+        14,
+        8
+      ],
+      "to": [
+        24,
+        15,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            8.75,
+            8.75,
+            9.75,
+            9.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "rim_east_24_6_14",
+      "from": [
+        23,
+        14,
+        6
+      ],
+      "to": [
+        24,
+        16,
+        7
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            9.875,
+            8.75,
+            9.9375,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_25_7_14",
+      "from": [
+        24,
+        14,
+        7
+      ],
+      "to": [
+        25,
+        16,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            10.0625,
+            8.75,
+            10.125,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_26_8_14",
+      "from": [
+        25,
+        14,
+        8
+      ],
+      "to": [
+        26,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            10.25,
+            8.75,
+            10.75,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_8_6",
+      "from": [
+        8,
+        15,
+        6
+      ],
+      "to": [
+        24,
+        16,
+        8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            10.875,
+            8.75,
+            11.875,
+            8.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_7_7",
+      "from": [
+        7,
+        15,
+        7
+      ],
+      "to": [
+        8,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.0,
+            8.75,
+            12.0625,
+            9.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_24_7",
+      "from": [
+        24,
+        15,
+        7
+      ],
+      "to": [
+        25,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.1875,
+            8.75,
+            12.25,
+            9.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_6_8",
+      "from": [
+        6,
+        15,
+        8
+      ],
+      "to": [
+        7,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.375,
+            8.75,
+            12.4375,
+            9.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_25_8",
+      "from": [
+        25,
+        15,
+        8
+      ],
+      "to": [
+        26,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.5625,
+            8.75,
+            12.625,
+            9.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_16_8_15",
+      "from": [
+        8,
+        15,
+        15
+      ],
+      "to": [
+        24,
+        16,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.75,
+            8.75,
+            13.75,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_8_8_15",
+      "from": [
+        7,
+        15,
+        8
+      ],
+      "to": [
+        8,
+        16,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            13.875,
+            8.75,
+            14.3125,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_south_8_8_15",
+      "from": [
+        8,
+        15,
+        7
+      ],
+      "to": [
+        24,
+        16,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            14.4375,
+            8.75,
+            15.4375,
+            8.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_north_15_8_15",
+      "from": [
+        8,
+        15,
+        15
+      ],
+      "to": [
+        24,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0625,
+            9.4375,
+            1.0625,
+            9.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_24_8_15",
+      "from": [
+        24,
+        15,
+        8
+      ],
+      "to": [
+        25,
+        16,
+        15
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            1.1875,
+            9.4375,
+            1.625,
+            9.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "west sheathing stems",
+      "from": [
+        8.65,
+        14.838,
+        8.65
+      ],
+      "to": [
+        11.35,
+        18.888,
+        11.35
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            2.5625,
+            0.75,
+            2.6875,
+            0.9375
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.75,
+            0.75,
+            2.875,
+            0.9375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            2.9375,
+            0.75,
+            3.0625,
+            0.9375
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            3.125,
+            0.75,
+            3.25,
+            0.9375
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            3.3125,
+            0.75,
+            3.4375,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "west high curl",
+      "from": [
+        7.3,
+        16.35,
+        10.0
+      ],
+      "to": [
+        15.4,
+        29.85,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            3.5,
+            0.75,
+            3.875,
+            1.375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            3.9375,
+            0.75,
+            4.3125,
+            1.375
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.0,
+          16.35,
+          10.0
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "west left spear",
+      "from": [
+        3.25,
+        16.35,
+        10.54
+      ],
+      "to": [
+        11.35,
+        25.8,
+        10.54
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.375,
+            0.75,
+            4.75,
+            1.1875
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            4.8125,
+            0.75,
+            5.1875,
+            1.1875
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.0,
+          16.35,
+          10.54
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "west outward arch",
+      "from": [
+        1.225,
+        14.325,
+        9.46
+      ],
+      "to": [
+        10.675,
+        22.425,
+        9.46
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.25,
+            0.75,
+            5.6875,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            5.75,
+            0.75,
+            6.1875,
+            1.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.0,
+          17.7,
+          9.46
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "west right arch",
+      "from": [
+        9.325,
+        14.46,
+        8.65
+      ],
+      "to": [
+        18.775,
+        22.56,
+        8.65
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.25,
+            0.75,
+            6.6875,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.75,
+            0.75,
+            7.1875,
+            1.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.0,
+          17.7,
+          8.65
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "west rear spear",
+      "from": [
+        10.405,
+        16.35,
+        7.3
+      ],
+      "to": [
+        10.405,
+        27.15,
+        14.05
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            7.25,
+            0.75,
+            7.5625,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            7.625,
+            0.75,
+            7.9375,
+            1.25
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.405,
+          16.35,
+          10.0
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "west front blade",
+      "from": [
+        9.73,
+        16.35,
+        4.87
+      ],
+      "to": [
+        9.73,
+        24.45,
+        11.62
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            1.4375,
+            0.3125,
+            1.8125
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            0.375,
+            1.4375,
+            0.6875,
+            1.8125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          9.73,
+          16.35,
+          10.0
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "east sheathing stems",
+      "from": [
+        19.52,
+        14.8224,
+        9.12
+      ],
+      "to": [
+        22.48,
+        19.2624,
+        12.08
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            2.5625,
+            0.75,
+            2.6875,
+            0.9375
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.75,
+            0.75,
+            2.875,
+            0.9375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            2.9375,
+            0.75,
+            3.0625,
+            0.9375
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            3.125,
+            0.75,
+            3.25,
+            0.9375
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            3.3125,
+            0.75,
+            3.4375,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "east left spear",
+      "from": [
+        13.6,
+        16.48,
+        11.192
+      ],
+      "to": [
+        22.48,
+        26.84,
+        11.192
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.375,
+            0.75,
+            4.75,
+            1.1875
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            4.8125,
+            0.75,
+            5.1875,
+            1.1875
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          21.0,
+          16.48,
+          11.192
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "east outward arch",
+      "from": [
+        11.38,
+        14.26,
+        10.008
+      ],
+      "to": [
+        21.74,
+        23.14,
+        10.008
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.25,
+            0.75,
+            5.6875,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            5.75,
+            0.75,
+            6.1875,
+            1.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          21.0,
+          17.96,
+          10.008
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "east right arch",
+      "from": [
+        20.26,
+        14.408,
+        9.12
+      ],
+      "to": [
+        30.62,
+        23.288,
+        9.12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.25,
+            0.75,
+            6.6875,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.75,
+            0.75,
+            7.1875,
+            1.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          21.0,
+          17.96,
+          9.12
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "east rear spear",
+      "from": [
+        21.444,
+        16.48,
+        7.64
+      ],
+      "to": [
+        21.444,
+        28.32,
+        15.04
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            7.25,
+            0.75,
+            7.5625,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            7.625,
+            0.75,
+            7.9375,
+            1.25
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          21.444,
+          16.48,
+          10.6
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "east front blade",
+      "from": [
+        20.704,
+        16.48,
+        4.976
+      ],
+      "to": [
+        20.704,
+        25.36,
+        12.376
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            1.4375,
+            0.3125,
+            1.8125
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            0.375,
+            1.4375,
+            0.6875,
+            1.8125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          20.704,
+          16.48,
+          10.6
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "heart sheathing stems",
+      "from": [
+        14.95,
+        14.874,
+        7.95
+      ],
+      "to": [
+        17.05,
+        18.024,
+        10.05
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            2.5625,
+            0.75,
+            2.6875,
+            0.9375
+          ]
+        },
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.75,
+            0.75,
+            2.875,
+            0.9375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            2.9375,
+            0.75,
+            3.0625,
+            0.9375
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            3.125,
+            0.75,
+            3.25,
+            0.9375
+          ]
+        },
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            3.3125,
+            0.75,
+            3.4375,
+            0.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "heart high curl",
+      "from": [
+        13.9,
+        16.05,
+        9.0
+      ],
+      "to": [
+        20.2,
+        26.55,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            3.5,
+            0.75,
+            3.875,
+            1.375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            3.9375,
+            0.75,
+            4.3125,
+            1.375
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.0,
+          16.05,
+          9.0
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "heart left spear",
+      "from": [
+        10.75,
+        16.05,
+        9.42
+      ],
+      "to": [
+        17.05,
+        23.4,
+        9.42
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.375,
+            0.75,
+            4.75,
+            1.1875
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            4.8125,
+            0.75,
+            5.1875,
+            1.1875
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.0,
+          16.05,
+          9.42
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "heart right arch",
+      "from": [
+        15.475,
+        14.58,
+        7.95
+      ],
+      "to": [
+        22.825,
+        20.88,
+        7.95
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.25,
+            0.75,
+            6.6875,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            6.75,
+            0.75,
+            7.1875,
+            1.125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.0,
+          17.1,
+          7.95
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "heart front blade",
+      "from": [
+        15.79,
+        16.05,
+        5.01
+      ],
+      "to": [
+        15.79,
+        22.35,
+        10.26
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            1.4375,
+            0.3125,
+            1.8125
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            0.375,
+            1.4375,
+            0.6875,
+            1.8125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          15.79,
+          16.05,
+          9.0
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fan 中轴新叶",
+      "from": [
+        14.725,
+        15.0,
+        10.98
+      ],
+      "to": [
+        19.825,
+        28.6,
+        10.98
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            8.875,
+            1.4375,
+            9.25,
+            2.4375
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            9.3125,
+            1.4375,
+            9.6875,
+            2.4375
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.425,
+          16.7,
+          10.98
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fan 左上卷叶",
+      "from": [
+        9.71,
+        15.0,
+        9.96
+      ],
+      "to": [
+        15.66,
+        26.9,
+        9.96
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            9.75,
+            1.4375,
+            10.1875,
+            2.3125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            10.25,
+            1.4375,
+            10.6875,
+            2.3125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          15.235,
+          15.0,
+          9.96
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fan 右折芯叶",
+      "from": [
+        16.0,
+        15.425,
+        10.64
+      ],
+      "to": [
+        21.95,
+        27.325,
+        10.64
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10.75,
+            1.4375,
+            11.1875,
+            2.3125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            11.25,
+            1.4375,
+            11.6875,
+            2.3125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          16.255,
+          15.85,
+          10.64
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "side 右后肩",
+      "from": [
+        10.328,
+        17.824,
+        5.956
+      ],
+      "to": [
+        10.328,
+        24.544,
+        10.996
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            12.5,
+            2.5,
+            12.875,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            12.9375,
+            2.5,
+            13.3125,
+            3.0
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.328,
+          18.16,
+          6.46
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "side 右外叶",
+      "from": [
+        10.076,
+        11.02,
+        7.468
+      ],
+      "to": [
+        15.116,
+        21.94,
+        7.468
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            13.375,
+            2.5,
+            13.75,
+            3.3125
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            13.8125,
+            2.5,
+            14.1875,
+            3.3125
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          11.42,
+          19.0,
+          7.468
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "fall 前肩",
+      "from": [
+        17.092,
+        19.02000084,
+        5.15869165
+      ],
+      "to": [
+        21.412,
+        19.02000084,
+        10.91869165
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            9.875,
+            2.5,
+            10.25,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            10.3125,
+            2.5,
+            10.6875,
+            3.0
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          18.532,
+          19.02000084,
+          9.47869165
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fall 前垂叶身",
+      "from": [
+        17.092,
+        14.248,
+        5.212
+      ],
+      "to": [
+        21.412,
+        20.728,
+        5.212
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            10.75,
+            2.5,
+            11.125,
+            3.0625
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            11.1875,
+            2.5,
+            11.5625,
+            3.0625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          18.676,
+          20.008,
+          5.212
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "fall 前叶垂尖",
+      "from": [
+        17.812,
+        8.20645389,
+        3.00774343
+      ],
+      "to": [
+        22.132,
+        14.68645389,
+        3.00774343
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            11.625,
+            2.5,
+            12.0,
+            3.0625
+          ]
+        },
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            12.0625,
+            2.5,
+            12.4375,
+            3.0625
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          19.54,
+          14.68645389,
+          3.00774343
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          10,
+          6,
+          10
+        ],
+        "to": [
+          22,
+          7,
+          16
+        ]
+      },
+      {
+        "from": [
+          8,
+          7,
+          8
+        ],
+        "to": [
+          24,
+          10,
+          16
+        ]
+      },
+      {
+        "from": [
+          7,
+          10,
+          7
+        ],
+        "to": [
+          25,
+          14,
+          16
+        ]
+      },
+      {
+        "from": [
+          6,
+          14,
+          6
+        ],
+        "to": [
+          26,
+          16,
+          16
+        ]
+      },
+      {
+        "from": [
+          17,
+          9,
+          3
+        ],
+        "to": [
+          21,
+          19,
+          7
+        ]
+      },
+      {
+        "from": [
+          9,
+          13,
+          5
+        ],
+        "to": [
+          14,
+          19,
+          7
+        ]
+      },
+      {
+        "from": [
+          6,
+          16,
+          6
+        ],
+        "to": [
+          26,
+          23,
+          14
+        ]
+      },
+      {
+        "from": [
+          2,
+          15,
+          8
+        ],
+        "to": [
+          6,
+          20,
+          14
+        ]
+      },
+      {
+        "from": [
+          26,
+          15,
+          8
+        ],
+        "to": [
+          30,
+          20,
+          14
+        ]
+      },
+      {
+        "from": [
+          8,
+          23,
+          8
+        ],
+        "to": [
+          24,
+          25,
+          15
+        ]
+      },
+      {
+        "from": [
+          9,
+          25,
+          9
+        ],
+        "to": [
+          17,
+          30,
+          15
+        ]
+      }
+    ]
+  }
+}

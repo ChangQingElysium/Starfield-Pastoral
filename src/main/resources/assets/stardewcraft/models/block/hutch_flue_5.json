@@ -1,0 +1,159 @@
+{
+  "render_type": "minecraft:solid",
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_flue",
+    "particle": "stardewcraft:block/building/hutch_flue_particle"
+  },
+  "elements": [
+    {
+      "name": "rear",
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        6,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            6.125,
+            0.75,
+            6.875,
+            2.75
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            7.75,
+            0.75,
+            8.25,
+            2.75
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            9.125,
+            0.75,
+            9.875,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "right",
+      "from": [
+        6,
+        0,
+        10
+      ],
+      "to": [
+        10,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            2.25,
+            5.625,
+            2.75,
+            7.625
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            3.625,
+            5.625,
+            4.375,
+            7.625
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            5.125,
+            5.625,
+            5.875,
+            7.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "ne",
+      "from": [
+        3,
+        0,
+        10
+      ],
+      "to": [
+        6,
+        16,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            10.5,
+            5.625,
+            10.875,
+            7.625
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            11.0,
+            5.625,
+            11.375,
+            7.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "NE",
+      "from": [
+        6,
+        0,
+        8
+      ],
+      "to": [
+        8,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            10.5,
+            0.25,
+            12.5
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0.375,
+            10.5,
+            0.625,
+            12.5
+          ]
+        }
+      }
+    }
+  ]
+}

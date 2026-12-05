@@ -2,7 +2,11 @@ package com.stardew.craft.farm;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.building.runtime.BuildingProtection;
+import com.stardew.craft.block.decor.DaylightWindow;
+import com.stardew.craft.block.decor.ShopWindowBlock;
+import com.stardew.craft.templates.SmartRoofTemplateBlock;
 import com.stardew.craft.templates.TemplateBlockEntity;
+import com.stardew.craft.world.StructureLighting;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +22,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -36,6 +41,10 @@ public final class FarmhouseExterior {
             if (actual.getBlock() != state.getBlock()) return false;
             // Auto-joined trim and glass can change their connection mask on chunk load.
             for (var property : state.getProperties()) {
+                if (state.getBlock() instanceof SmartRoofTemplateBlock
+                        && property == SmartRoofTemplateBlock.ROOF_SHAPE) continue;
+                if (state.getBlock() instanceof ShopWindowBlock
+                        && property == DaylightWindow.NIGHT) continue;
                 if (switch (property.getName()) {
                     case "connections", "east", "west", "north", "south", "solid", "propagates_skylight" -> false;
                     default -> true;
@@ -89,21 +98,44 @@ public final class FarmhouseExterior {
         });
     }
 
-    /** Called by the building protection system only in the farm dimension. */
-    public static boolean protects(ServerLevel level, BlockPos pos) {
-        if (!FarmInstanceAllocator.isInFarmInstanceRegion(pos)) return false;
+    private record Site(Finish[] finishes, int tier) {
+        Finish current() { return finishes[tier]; }
+
+        boolean reserved() {
+            for (int i = tier; i < finishes.length; i++)
+                if (!finishes[i].state().isAir()) return true;
+            return false;
+        }
+    }
+
+    private static Site site(ServerLevel level, BlockPos pos) {
+        if (!FarmInstanceAllocator.isInFarmInstanceRegion(pos)) return null;
         var farms = FarmInstanceRegistry.get(level.getServer());
         var owner = farms.getOwnerAt(pos);
         var farm = owner == null ? null : farms.getFarm(owner);
-        if (farm == null || !farm.isInitialized() || !FarmhousePlans.supported(farm)) return false;
+        if (farm == null || !farm.isInitialized() || !FarmhousePlans.supported(farm)) return null;
         var door = FarmhousePlans.frontDoor(farm);
         int x = pos.getX() - door.getX(), y = pos.getY() - door.getY(), z = pos.getZ() - door.getZ();
-        if (x < -13 || x > 11 || y < -1 || y > 14 || z < -11 || z > 7) return false;
+        if (x < -13 || x > 11 || y < -1 || y > 14 || z < -11 || z > 7) return null;
         var finishes = plan(level, farm).get(new BlockPos(x, y, z));
-        if (finishes == null) return false;
-        var expected = finishes[FarmhouseUpgrades.get(level.getServer()).exteriorTier(farm.getInstanceId())];
-        // Historical player substitutions can still be removed. Doors retain hinge/open state.
-        return !expected.state().isAir() && level.getBlockState(pos).is(expected.state().getBlock());
+        if (finishes == null) return null;
+        return new Site(finishes, FarmhouseUpgrades.get(level.getServer()).exteriorTier(farm.getInstanceId()));
+    }
+
+    public static boolean protects(ServerLevel level, BlockPos pos, @javax.annotation.Nullable BlockState replacement) {
+        var site = site(level, pos);
+        if (site == null || !site.reserved()) return false;
+        var actual = level.getBlockState(pos);
+        // An older save may have a chest in a future eave. Its owner can take it out;
+        // new blocks cannot be placed in the reserved cell, even while it is empty.
+        if (actual.isAir() || actual.is(site.current().state().getBlock())) return true;
+        return replacement != null && !replacement.isAir() && replacement != actual.getFluidState().createLegacyBlock();
+    }
+
+    public static void restoreClearedShell(ServerLevel level, BlockPos pos) {
+        var site = site(level, pos);
+        if (site != null && !site.current().state().isAir() && (level.isEmptyBlock(pos) || level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock))
+            BuildingProtection.internal(() -> site.current().place(level, pos));
     }
 
     private record Change(BlockPos pos, Finish finish) {}
@@ -114,10 +146,6 @@ public final class FarmhouseExterior {
         int minZ=(door.getZ()-11)>>4, maxZ=(door.getZ()+(farm.westFacingHouse()?7:3))>>4;
         return net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(minX,minZ),
                 new net.minecraft.world.level.ChunkPos(maxX,maxZ)).toList();
-    }
-
-    static void loadSite(ServerLevel level, FarmInstance farm) {
-        for (var chunk : siteChunks(farm)) level.getChunk(chunk.x,chunk.z);
     }
 
     static boolean update(ServerLevel level, FarmInstance farm, int from, int target, boolean write) {
@@ -134,7 +162,9 @@ public final class FarmhouseExterior {
             var pos = door.offset(cell.getKey());
             if (!level.hasChunkAt(pos) || write && !FarmhouseFloorPlan.entitiesReady(level,pos)) return false;
             if (after.matches(level, pos)) continue;
-            if (!before.matches(level, pos)) return false;
+            // Preserve legacy possessions. A fluid left by a removed waterlogged block can be built over.
+            if (!before.matches(level, pos) && !(before.state().isAir()
+                    && level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) continue;
             if (!after.state().isAir() && !level.getEntities((Entity)null, new AABB(pos),
                     entity -> !entity.isSpectator()).isEmpty()) return false;
             changes.add(new Change(pos, after));
@@ -149,6 +179,7 @@ public final class FarmhouseExterior {
                 }
             }
         });
+        StructureLighting.afterPlacement(level, changes.stream().map(change -> new ChunkPos(change.pos())));
         return completed[0];
     }
 }

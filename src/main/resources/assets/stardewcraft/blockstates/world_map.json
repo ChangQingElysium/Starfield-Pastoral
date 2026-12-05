@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/decor/world_map"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/decor/world_map_extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/decor/world_map",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/decor/world_map_extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/decor/world_map",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/decor/world_map_extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/decor/world_map",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/decor/world_map_extension"
+    }
+  }
+}

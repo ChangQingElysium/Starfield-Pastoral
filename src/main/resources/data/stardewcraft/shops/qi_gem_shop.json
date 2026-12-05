@@ -155,7 +155,9 @@
     {
       "item": "stardewcraft:golden_egg",
       "price": 100,
-      "mail_flag": "Farm_Eternal"
+      "available_when": [
+        { "type": "stardewcraft:received_perfection_announcement", "data": {} }
+      ]
     }
   ],
   "accepted_sell_types": []

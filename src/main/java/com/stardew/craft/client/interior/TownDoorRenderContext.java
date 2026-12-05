@@ -115,7 +115,7 @@ public final class TownDoorRenderContext {
     /** Coarse CPU-side version of the shader front clip, eliminating whole sections behind the door. */
     private record ClipPlane(Vec3 normal, double constant) {
         static ClipPlane create(Vec3 camera, Vec3 point, Vec3 normal) {
-            Vec3 relativePoint = point.add(normal.scale(.01)).subtract(camera);
+            Vec3 relativePoint = point.subtract(camera);
             return new ClipPlane(normal, -normal.dot(relativePoint));
         }
 

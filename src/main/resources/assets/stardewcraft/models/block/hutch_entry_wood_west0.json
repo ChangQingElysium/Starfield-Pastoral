@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_entry_wood_west0",
+    "particle": "stardewcraft:block/decor/house/red_brown_door_particle"
+  },
+  "elements": [
+    {
+      "name": "trim",
+      "from": [
+        11,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        4
+      ],
+      "faces": {
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            0.0,
+            1.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            1.25,
+            0.0,
+            2.5,
+            4.0
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            2.75,
+            0.0,
+            4.0,
+            1.0
+          ]
+        }
+      }
+    }
+  ]
+}

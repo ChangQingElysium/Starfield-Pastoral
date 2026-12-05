@@ -1,0 +1,126 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "art": "stardewcraft:block/joja_vault/painted",
+  "particle": "stardewcraft:block/joja_vault/steel",
+  "fixed": "stardewcraft:block/joja_vault/original"
+ },
+ "elements": [
+  {
+   "from": [
+    4,
+    0,
+    2
+   ],
+   "to": [
+    16,
+    2,
+    16
+   ],
+   "faces": {
+    "north": {
+     "texture": "#art",
+     "uv": [
+      7.1875,
+      0.0,
+      7.9375,
+      0.125
+     ],
+     "tintindex": 1
+    },
+    "south": {
+     "texture": "#art",
+     "uv": [
+      8.0,
+      0.0,
+      8.75,
+      0.125
+     ],
+     "tintindex": 1,
+     "cullface": "south"
+    },
+    "west": {
+     "texture": "#art",
+     "uv": [
+      9.5625,
+      0.0,
+      10.4375,
+      0.125
+     ],
+     "tintindex": 1
+    },
+    "up": {
+     "texture": "#art",
+     "uv": [
+      11.4375,
+      0.0,
+      12.1875,
+      0.875
+     ],
+     "tintindex": 1
+    },
+    "down": {
+     "texture": "#art",
+     "uv": [
+      13.0,
+      0.0,
+      13.75,
+      0.875
+     ],
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "from": [
+    6,
+    2,
+    3
+   ],
+   "to": [
+    16,
+    3,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#fixed",
+     "uv": [
+      15.1875,
+      0.0,
+      15.8125,
+      0.0625
+     ]
+    },
+    "south": {
+     "texture": "#fixed",
+     "uv": [
+      0.0,
+      1.0625,
+      0.625,
+      1.125
+     ]
+    },
+    "west": {
+     "texture": "#fixed",
+     "uv": [
+      1.3125,
+      1.0625,
+      2.0625,
+      1.125
+     ]
+    },
+    "up": {
+     "texture": "#fixed",
+     "uv": [
+      2.9375,
+      1.0625,
+      3.5625,
+      1.8125
+     ]
+    }
+   }
+  }
+ ]
+}

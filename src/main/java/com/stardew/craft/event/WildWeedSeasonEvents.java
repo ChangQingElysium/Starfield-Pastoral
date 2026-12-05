@@ -159,6 +159,7 @@ public final class WildWeedSeasonEvents {
         int season = StardewTimeManager.get().getCurrentSeason();
         for (LevelChunk chunk : batch.values()) {
             if (level.getChunkSource().getChunkNow(chunk.getPos().x, chunk.getPos().z) == chunk) {
+                TownInteriorRepairs.loaded(level, chunk);
                 com.stardew.craft.weather.ecology.GreenRainVegetation.loaded(level, chunk);
                 com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(level).refreshMossChunk(level, chunk.getPos().toLong());
                 com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(level).reconcileTreeSeason(level, season, chunk.getPos());
@@ -166,6 +167,7 @@ public final class WildWeedSeasonEvents {
                         "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(level))
                                 ? StardewTimeManager.get().getAbsoluteDay() : 0, chunk.getPos());
                 WildWeedsBlock.refreshChunkWeedsForSeason(level, chunk, season);
+                com.stardew.craft.manager.SpringOnionBeds.refreshChunk(level, chunk, season);
             }
         }
     }

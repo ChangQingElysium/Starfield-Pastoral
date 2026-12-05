@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Coerce;
 /** Shadow casters outside the aperture still illuminate the destination world. */
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.pipeline.IrisRenderingPipeline", remap = false)
-public abstract class TownDoorIrisShadowMixin {
+public abstract class TownDoorIrisShadowMixin implements com.stardew.craft.compat.render.TownDoorRendererCompatibility.ShaderPipeline {
     @WrapOperation(method = "renderShadows", at = @At(value = "INVOKE",
             target = "Lnet/irisshaders/iris/shadows/ShadowRenderer;renderShadows(Lnet/irisshaders/iris/mixin/LevelRendererAccessor;Lnet/minecraft/client/Camera;)V"))
     private void stardewcraft$unclippedShadows(@Coerce Object shadows, @Coerce Object renderer, Camera camera, Operation<Void> original) {

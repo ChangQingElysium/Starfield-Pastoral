@@ -1,5 +1,7 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.stardew.craft.api.v1.production.StardewCookingIngredient;
 import com.stardew.craft.client.ClientPlayerDataCache;
@@ -85,7 +87,7 @@ public class CookingPotScreen extends AbstractContainerScreen<CookingPotMenu> im
     private int countMatching(StardewCookingIngredient ingredient) {
         int count = CookingIngredientAvailabilityCache.getFridgeTokenCount(ingredient.matcherKey());
         // Match the server's consumable inventory, which excludes armour and off-hand slots.
-        for (ItemStack stack : minecraft.player.getInventory().items)
+        for (ItemStack stack : FarmBackpack.availableItems(minecraft.player.getInventory()))
             if (!stack.isEmpty() && VanillaCookingRecipeData.matches(stack, ingredient)) count += stack.getCount();
         return count;
     }

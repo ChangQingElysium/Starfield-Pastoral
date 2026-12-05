@@ -52,23 +52,28 @@ public final class RaccoonStump {
     }
 
     public static void onNewDay(ServerLevel valley, int day) {
+        for (var farm : FarmInstanceRegistry.get(valley.getServer()).getAllFarms())
+            settleNight(valley, farm, day);
+    }
+
+    /** A previously fallen tree only occupies its original night, including on a retry. */
+    public static boolean settleNight(ServerLevel valley, com.stardew.craft.farm.FarmInstance farm, int day) {
         var server = valley.getServer();
         var farms = FarmInstanceRegistry.get(server);
-        for (var farm : farms.getAllFarms()) {
-            var key = farms.getRegistryKey(farm);
-            if (key == null) continue;
-            var tag = family(server, key);
-            if (tag.contains("FallenDay")) continue;
-            var owner = PlayerDataManager.get().getData(farm.getOwnerUUID());
-            if (owner == null || !owner.hasMailFlag(CCStoryFlags.CC_PANTRY)
-                    || !treeFalls(server.overworld().getSeed(), day)) continue;
-            tag.putInt("FallenDay", day);
-            StardewFarmPersistentData.write(server, key, FAMILY, tag);
-            for (var player : server.getPlayerList().getPlayers()) {
-                if (key.equals(farms.getOwnerForPlayer(player.getUUID())))
-                    player.sendSystemMessage(Component.translatable("stardewcraft.raccoon.windstorm"));
-            }
+        var key = farms.getRegistryKey(farm);
+        if (key == null) return false;
+        var tag = family(server, key);
+        if (tag.contains("FallenDay")) return tag.getInt("FallenDay") == day;
+        var owner = PlayerDataManager.get().getData(farm.getOwnerUUID());
+        if (owner == null || !owner.hasMailFlag(CCStoryFlags.CC_PANTRY)
+                || !treeFalls(server.overworld().getSeed(), day)) return false;
+        tag.putInt("FallenDay", day);
+        StardewFarmPersistentData.write(server, key, FAMILY, tag);
+        for (var player : server.getPlayerList().getPlayers()) {
+            if (key.equals(farms.getOwnerForPlayer(player.getUUID())))
+                player.sendSystemMessage(Component.translatable("stardewcraft.raccoon.windstorm"));
         }
+        return true;
     }
 
     static boolean reachable(ServerPlayer player, BlockPos pos) {

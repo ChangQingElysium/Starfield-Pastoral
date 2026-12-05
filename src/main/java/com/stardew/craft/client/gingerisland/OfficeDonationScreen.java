@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gingerisland;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.gui.common.sdv.SdvUi;
 import com.stardew.craft.menu.SdvItemGrabLayout;
 import com.stardew.craft.client.gui.common.*;
@@ -179,6 +183,7 @@ public final class OfficeDonationScreen extends Screen implements StardewGuiCont
         for(int cell=0;cell<36;cell++){
             int i=inventorySlot(cell);
             int sx=x+LAYOUT.playerSlotX(cell),sy=y+LAYOUT.playerSlotY(cell);
+            if (BackpackSlotArt.draw(g, i, sx, sy, 16)) continue;
             var stack=minecraft.player.getInventory().getItem(i);
             if(i==selected) continue; // lifted onto the cursor, like MenuWithInventory.heldItem
             drawStack(g,stack,sx,sy,!wanted(stack));
@@ -199,7 +204,7 @@ public final class OfficeDonationScreen extends Screen implements StardewGuiCont
         if(hit(mx,my,x+LAYOUT.okX(),y+LAYOUT.okY(),16)){onClose();return true;}
         for(int cell=0;cell<36;cell++)if(hit(mx,my,x+LAYOUT.playerSlotX(cell),y+LAYOUT.playerSlotY(cell),16)){
             int i=inventorySlot(cell);
-            selected=wanted(minecraft.player.getInventory().getItem(i))?i:-1;
+            selected=!FarmBackpack.locked(minecraft.player,i) && wanted(minecraft.player.getInventory().getItem(i))?i:-1;
             return true;
         }
         for(int i=0;i<11;i++)if(selected>=0 && hit(mx,my,x+ART_X+X[i],y+ART_Y+Y[i],16)){

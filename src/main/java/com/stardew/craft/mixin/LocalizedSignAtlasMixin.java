@@ -2,6 +2,8 @@ package com.stardew.craft.mixin;
 
 import com.google.common.collect.BiMap;
 import com.stardew.craft.client.texture.LocalizedSignSprite;
+import com.stardew.craft.client.texture.CinemaFloorTiles;
+import com.stardew.craft.client.texture.GreenhouseGlazing;
 import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
 import net.minecraft.client.renderer.texture.atlas.SpriteSources;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +20,8 @@ abstract class LocalizedSignAtlasMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void stardewcraft$registerSignSprite(CallbackInfo ci) {
+        TYPES.put(GreenhouseGlazing.ID, GreenhouseGlazing.TYPE);
+        TYPES.put(CinemaFloorTiles.ID, CinemaFloorTiles.TYPE);
         TYPES.put(LocalizedSignSprite.ID, LocalizedSignSprite.TYPE);
     }
 }

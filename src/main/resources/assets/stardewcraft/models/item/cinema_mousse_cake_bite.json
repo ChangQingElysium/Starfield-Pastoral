@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/mousse_cake",
+    "particle": "stardewcraft:block/cinema/mousse_glaze"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        4.5,
+        1.7
+      ],
+      "to": [
+        7,
+        7.5,
+        3.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            9.0,
+            9.25,
+            9.5,
+            10.0
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            9.5,
+            9.25,
+            10.0,
+            10.0
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            10.0,
+            9.25,
+            10.5,
+            10.0
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            10.5,
+            9.25,
+            11.0,
+            10.0
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            11.0,
+            9.25,
+            11.5,
+            9.75
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            11.5,
+            9.25,
+            12.0,
+            9.75
+          ]
+        }
+      }
+    }
+  ]
+}

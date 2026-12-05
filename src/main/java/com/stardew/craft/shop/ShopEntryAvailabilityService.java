@@ -160,8 +160,8 @@ public final class ShopEntryAvailabilityService {
                 && "stardewcraft:auto_petter".equals(
                         entry.itemId())) {
             // SDV Data/Shops Joja (BC)272: PLAYER_HAS_SEEN_EVENT Host 502261（Joja 路线结局庆典）
-            boolean eligible = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel()).hasSeen(
-                    com.stardew.craft.communitycenter.state.CommunityCenterOwnership.key(player.getUUID()), "502261");
+            boolean eligible = com.stardew.craft.communitycenter.state.FarmTownHistory.warehouseStockUnlocked(
+                    player.serverLevel(), player.getUUID());
             requirements.add(requirement(
                     StardewRequirementTypes
                             .SHOP_STORY_ELIGIBLE,

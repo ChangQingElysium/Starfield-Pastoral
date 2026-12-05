@@ -20,6 +20,7 @@ final class FieldOfficeFurniture {
     }
 
     static boolean fit(ServerLevel level) {
+        openCanvasEntrance(level);
         var storage = level.getServer().getCommandStorage();
         if (storage.get(FURNISHED).getBoolean("installed")) return dressInterior(level);
         var original = level.getStructureManager().get(ORIGINAL);
@@ -65,6 +66,30 @@ final class FieldOfficeFurniture {
             for (var watcher : watchers) watcher.connection.send(packet);
         }, level.getServer());
         return true;
+    }
+
+    // The exterior already has parted canvas flaps. Retire only the matching
+    // builder door behind the seam, keeping its timber jambs and the threshold.
+    private static void openCanvasEntrance(ServerLevel level) {
+        var key = id("field_office_canvas_entrance");
+        var store = level.getServer().getCommandStorage();
+        if (store.get(key).getBoolean("installed")) return;
+        var foot = ORIGIN.offset(5, 0, 10);
+        if (!level.hasChunkAt(foot)) return;
+        var lower = level.getBlockState(foot);
+        var door = com.stardew.craft.block.ModBlocks.GREEN_PANEL_DOOR.get();
+        if (lower.is(door) && lower.getValue(net.minecraft.world.level.block.DoorBlock.FACING) == net.minecraft.core.Direction.SOUTH
+                && lower.getValue(net.minecraft.world.level.block.DoorBlock.HINGE) == net.minecraft.world.level.block.state.properties.DoorHingeSide.RIGHT
+                && lower.getValue(net.minecraft.world.level.block.DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                && level.getBlockState(foot.above()) == lower.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                        net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER)) {
+            var air = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
+            level.setBlock(foot.above(), air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            level.setBlock(foot, air, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        var record = new net.minecraft.nbt.CompoundTag();
+        record.putBoolean("installed", true);
+        store.set(key, record);
     }
 
     private static boolean dressInterior(ServerLevel level) {

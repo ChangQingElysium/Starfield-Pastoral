@@ -135,8 +135,10 @@ public final class MineRockClumpMining {
         var main = clump.findMainPos(player.level(), event.getPos(), event.getState());
         if (!canMine(clump.sourceId(), player.getMainHandItem()) || main == null
                 || (player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                && (!FarmAreaProtectionEvents.canModifyAt(player, main)
-                || !FarmAreaProtectionEvents.canModifyAt(player, event.getPos())))) {
+                && (QuarryMine.mineRock(player.level(),event.getPos())
+                    ? !com.stardew.craft.communitycenter.quarry.QuarryBridge.open(player)
+                    : (!FarmAreaProtectionEvents.canModifyAt(player, main)
+                || !FarmAreaProtectionEvents.canModifyAt(player, event.getPos()))))) {
             event.setCanceled(true);
             String hint = failureHint(clump.sourceId(), player.getMainHandItem());
             if (hint != null) com.stardew.craft.network.payload.HudHintPayload.send(player, hint);

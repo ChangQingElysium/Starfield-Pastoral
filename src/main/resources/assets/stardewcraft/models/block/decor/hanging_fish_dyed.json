@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/hanging_fish",
+  "textures": {
+    "haft": "stardewcraft:block/decor/hanging_fish_paint"
+  }
+}

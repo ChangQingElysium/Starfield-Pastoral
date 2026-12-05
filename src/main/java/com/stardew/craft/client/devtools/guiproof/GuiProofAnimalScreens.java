@@ -76,6 +76,18 @@ final class GuiProofAnimalScreens {
                     hoverCanvas(s, bx + 10 + 32 + 16, y + 29 + 8);
                 });
 
+        r.add("animals_livestock_choose_breed_home", "BuildingChoiceScreen", () -> {
+            var blocked = withPos(home(HOME_COOP_2, "coop", 2, "building.stardewcraft.coop_2", 2, 8), 112, 64, -38);
+            blocked.putBoolean("Selectable", false);
+            blocked.putBoolean("NoFloor", true);
+            var available = withPos(home(UUID.fromString("11111111-0000-4000-8000-000000000004"),
+                    "coop", 1, "building.stardewcraft.coop_1", 3, 4), 143, 64, -19);
+            var full = withPos(home(UUID.fromString("11111111-0000-4000-8000-000000000005"),
+                    "coop", 1, "building.stardewcraft.coop_1", 4, 4), 164, 64, -21);
+            return BuildingChoiceScreen.purchase(null, List.of(blocked, full, available),
+                    Component.translatable("entity.stardewcraft.blue_chicken"), null, ignored -> {});
+        });
+
         r.add("animals_livestock_naming", "LivestockPurchaseScreen", () -> {
             CompoundTag offer = shopOffer();
             var shop = new LivestockShopScreen(offer);
@@ -90,7 +102,7 @@ final class GuiProofAnimalScreens {
         r.add("animals_livestock_management", "LivestockManagementScreen", () -> new LivestockManagementScreen(managementOffer()))
                 .then(2, s -> {
                     int x = (int) GuiProofKit.get(s, "x"), y = (int) GuiProofKit.get(s, "y");
-                    hoverCanvas(s, x + 60, SdvAnimalPageList.rowY(y + 40, 1) + 10);
+                    hoverCanvas(s, x + 60, SdvAnimalPageList.rowY(y + 42, 1) + 10);
                 });
 
         r.add("animals_pet_adopt", "PetScreen", () -> new PetScreen(petOffer()))

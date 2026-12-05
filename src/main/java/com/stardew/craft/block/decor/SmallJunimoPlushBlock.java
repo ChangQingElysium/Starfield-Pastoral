@@ -5,10 +5,17 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import com.stardew.craft.port.net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.phys.BlockHitResult;
+import com.stardew.craft.item.ModItems;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,6 +38,17 @@ public final class SmallJunimoPlushBlock extends MapDecorStaticBlock {
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(STYLE);
+    }
+
+    @Override
+    public ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                                              Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!stack.is(ModItems.PAINTBRUSH.get())) return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        if (player instanceof ServerPlayer painter) {
+            if (!canPaintFurniture(painter, pos)) return ItemInteractionResult.FAIL;
+            level.setBlock(pos, state.cycle(STYLE), Block.UPDATE_CLIENTS);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     public static int style(ItemStack stack) {

@@ -1,0 +1,22 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/decorative_retro_door_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/decorative_retro_door_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/retro_tables/retro_table/particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/decorative_retro_door_hardware",
+        "layer1": "stardewcraft:item/furniture/decorative_retro_door_haft"
+      }
+    }
+  }
+}

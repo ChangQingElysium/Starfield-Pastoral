@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/radio_1",
+  "textures": {
+    "particle": "stardewcraft:block/retro_radio/case"
+  }
+}

@@ -2,6 +2,7 @@
   "event_id": "demetrius:npc_activities",
   "activities": {
     "hazmat": {
+      "keep_during_dialogue": true,
       "actors": ["demetrius"],
       "aliases": ["demetrius_hazmat"],
       "asset": "demetrius_hazmat",

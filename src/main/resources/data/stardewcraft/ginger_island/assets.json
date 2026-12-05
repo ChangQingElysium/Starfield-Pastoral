@@ -852,6 +852,13 @@
       "placement_mode": "wall"
     },
     {
+      "id": "ginger_lifesaver",
+      "model": "stardewcraft:block/ginger_island/lifesaver",
+      "kind": "decor",
+      "type": "furniture_painting",
+      "placement_mode": "wall"
+    },
+    {
       "id": "ginger_tropical_chair",
       "model": "stardewcraft:block/ginger_island/tropical_chair",
       "kind": "chair",

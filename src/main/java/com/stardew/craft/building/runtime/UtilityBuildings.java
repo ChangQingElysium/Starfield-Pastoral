@@ -11,10 +11,11 @@ import net.minecraft.world.level.block.Rotation;
 public final class UtilityBuildings {
     public static final ResourceLocation SILO = new ResourceLocation("stardewcraft:silo");
     public static final int SILO_CAPACITY = 240;
+    public static final ResourceLocation SLIME_HUTCH = new ResourceLocation("stardewcraft:slime_hutch");
     public static final ResourceLocation STABLE = new ResourceLocation("stardewcraft:stable");
 
     public static boolean prefabOnly(ResourceLocation family) {
-        return FishPondPrefabs.isPond(family) || STABLE.equals(family) || isCabin(family);
+        return FishPondPrefabs.isPond(family) || STABLE.equals(family) || SLIME_HUTCH.equals(family) || isCabin(family);
     }
 
     public static final ResourceLocation CABIN = new ResourceLocation("stardewcraft:cabin");

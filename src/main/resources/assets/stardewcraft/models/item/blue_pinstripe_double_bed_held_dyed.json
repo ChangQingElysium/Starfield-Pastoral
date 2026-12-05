@@ -1,0 +1,10 @@
+{
+  "parent": "stardewcraft:block/decor/blue_pinstripe_double_bed_dyed",
+  "transform": {
+    "translation": [
+      0,
+      0,
+      0
+    ]
+  }
+}

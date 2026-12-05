@@ -1,5 +1,10 @@
 package com.stardew.craft.floor;
 
+import com.stardew.craft.port.PortItemData;
+import com.stardew.craft.block.utility.UpholsteredChairBlock;
+import com.stardew.craft.block.utility.WoodenChestColorPalette;
+import com.stardew.craft.port.net.minecraft.core.component.DataComponents;
+import com.stardew.craft.port.net.minecraft.world.item.component.BlockItemStateProperties;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -27,7 +32,23 @@ public final class SurfaceFloorData extends SavedData {
     public record Cover(SurfaceFloorType type, int variant) {
         // Unspecified quilt pieces connect freely; the annual layout can also request one of 16 sewn panels.
         public Cover {
-            if (type != SurfaceFloorType.EGG_FESTIVAL_QUILT || variant != -1) variant = Math.floorMod(variant, type.isPrizeRug() ? type.atlasCells() : 16);
+            if (type != SurfaceFloorType.EGG_FESTIVAL_QUILT || variant != -1) variant = Math.floorMod(variant, type.wholeRug() ? type.atlasCells() : 16);
+        }
+
+        public int rugFinish() {
+            return type.paintableRug() ? variant / (4 * type.rugCells()) : 0;
+        }
+
+        private BlockPos rugOrigin(BlockPos pos) {
+            int cell = variant % type.rugCells(), width = type.placedWidth(variant);
+            return pos.offset(-(cell % width), 0, -(cell / width));
+        }
+
+        private ItemStack packedRug() {
+            ItemStack stack = new ItemStack(type.item());
+            if (rugFinish() != 0) PortItemData.set(stack, DataComponents.BLOCK_STATE,
+                    BlockItemStateProperties.EMPTY.with(UpholsteredChairBlock.UPHOLSTERY, rugFinish()));
+            return stack;
         }
 
         public CompoundTag save() {
@@ -41,7 +62,7 @@ public final class SurfaceFloorData extends SavedData {
             var type = SurfaceFloorType.byId(tag.getString("Type"));
             int variant = tag.getInt("Variant");
             if (type == null || !tag.contains("Variant", Tag.TAG_INT)
-                    || variant < (type == SurfaceFloorType.EGG_FESTIVAL_QUILT ? -1 : 0) || variant >= (type.isPrizeRug() ? type.atlasCells() : 16)) {
+                    || variant < (type == SurfaceFloorType.EGG_FESTIVAL_QUILT ? -1 : 0) || variant >= (type.wholeRug() ? type.atlasCells() : 16)) {
                 throw new IllegalArgumentException("Invalid saved surface floor " + tag);
             }
             return new Cover(type, variant);
@@ -104,7 +125,7 @@ public final class SurfaceFloorData extends SavedData {
         int count = 0;
         for (var entry : covers.entrySet()) {
             var type = entry.getValue().type();
-            if (type.hasItem() && !type.isPrizeRug() && area.test(BlockPos.of(entry.getKey()))) count++;
+            if (type.hasItem() && !type.wholeRug() && area.test(BlockPos.of(entry.getKey()))) count++;
         }
         return count;
     }
@@ -115,9 +136,13 @@ public final class SurfaceFloorData extends SavedData {
     }
 
     public boolean place(ServerLevel level, BlockPos pos, SurfaceFloorType type, ServerPlayer player) {
-        if (type.isPrizeRug()) return placeRug(level, pos, type, player);
+        return place(level, pos, type, player, ItemStack.EMPTY);
+    }
+
+    boolean place(ServerLevel level, BlockPos pos, SurfaceFloorType type, ServerPlayer player, ItemStack stack) {
+        if (type.wholeRug()) return placeRug(level, pos, type, player, stack);
         Cover previous = at(pos);
-        if (previous != null && previous.type().isPrizeRug()) return false;
+        if (previous != null && previous.type().wholeRug()) return false;
         if (!type.hasItem() || (previous != null && (!previous.type().hasItem() || previous.type() == type))) return false;
         int variant = type == SurfaceFloorType.STEPPING_STONE_PATH ? level.random.nextInt(16) : 0;
         var cover = new Cover(type, variant);
@@ -129,10 +154,19 @@ public final class SurfaceFloorData extends SavedData {
         return true;
     }
 
-    private boolean placeRug(ServerLevel level, BlockPos origin, SurfaceFloorType type, ServerPlayer player) {
-        boolean tall = type == SurfaceFloorType.DESERT_RUG && player.getDirection().getAxis() == Direction.Axis.X;
-        int width = type == SurfaceFloorType.DESERT_RUG && !tall ? 4 : 3;
-        int count = type.atlasCells() == 9 ? 9 : 12;
+    private boolean placeRug(ServerLevel level, BlockPos origin, SurfaceFloorType type, ServerPlayer player, ItemStack stack) {
+        int turn = switch (player.getDirection()) {
+            case EAST -> 1;
+            case SOUTH -> 2;
+            case WEST -> 3;
+            default -> 0;
+        };
+        int count = type.rugCells();
+        int finish = UpholsteredChairBlock.itemFinish(stack);
+        if (finish > WoodenChestColorPalette.size()) return false;
+        int base = type.paintableRug() ? (finish * 4 + turn) * count
+                : type == SurfaceFloorType.DESERT_RUG ? (turn & 1) * count : 0;
+        int width = type.placedWidth(base);
         for (int i = 0; i < count; i++) {
             var pos = origin.offset(i % width, 0, i / width);
             if (!level.hasChunkAt(pos) || at(pos) != null || !SurfaceFloorItem.mayEdit(player,pos)
@@ -140,7 +174,7 @@ public final class SurfaceFloorData extends SavedData {
         }
         batchSync(level, () -> {
             for (int i = 0; i < count; i++) restore(level, origin.offset(i % width, 0, i / width),
-                    new Cover(type, (tall ? 12 : 0) + i));
+                    new Cover(type, base + i));
         });
         level.playSound(null, origin, net.minecraft.sounds.SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, .7f, 1f);
         return true;
@@ -148,22 +182,43 @@ public final class SurfaceFloorData extends SavedData {
 
     public boolean remove(ServerLevel level, BlockPos pos, boolean drop) {
         Cover rug = at(pos);
-        if (rug != null && rug.type().isPrizeRug()) {
-            int base = rug.variant() >= 12 ? 12 : 0;
-            int width = rug.type() == SurfaceFloorType.DESERT_RUG && base == 0 ? 4 : 3;
-            int count = rug.type() == SurfaceFloorType.SANDY_RUG ? 9 : 12;
-            int index = rug.variant() - base;
-            var origin = pos.offset(-(index % width), 0, -(index / width));
+        if (rug != null && rug.type().wholeRug()) {
+            int count = rug.type().rugCells();
+            int base = rug.variant() - rug.variant() % count;
+            int width = rug.type().placedWidth(base);
+            var origin = rug.rugOrigin(pos);
             batchSync(level, () -> {
                 for (int i = 0; i < count; i++) {
                     var part = origin.offset(i % width, 0, i / width);
                     if (new Cover(rug.type(), base + i).equals(at(part))) removeCell(level,part,false);
                 }
             });
-            if (drop) Block.popResource(level,pos.above(),new ItemStack(rug.type().item()));
+            if (drop) Block.popResource(level,pos.above(),rug.packedRug());
             return true;
         }
         return removeCell(level,pos,drop);
+    }
+
+    public void paintRug(ServerPlayer player, BlockPos pos, int selection) {
+        Cover rug = at(pos);
+        if (rug == null || !rug.type().paintableRug() || selection < -1 || selection >= WoodenChestColorPalette.size()) return;
+        ServerLevel level = player.serverLevel();
+        SurfaceFloorType type = rug.type();
+        int count = type.rugCells(), width = type.placedWidth(rug.variant());
+        int base = rug.variant() - rug.variant() % count;
+        int next = base % (4 * count) + (selection + 1) * 4 * count;
+        if (base == next) return;
+        BlockPos origin = rug.rugOrigin(pos);
+        List<BlockPos> cells = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            BlockPos cell = origin.offset(i % width, 0, i / width);
+            if (!level.hasChunkAt(cell) || !new Cover(type, base + i).equals(at(cell))
+                    || !SurfaceFloorItem.mayEdit(player, cell)) return;
+            cells.add(cell);
+        }
+        batchSync(level, () -> {
+            for (int i = 0; i < count; i++) restore(level, cells.get(i), new Cover(type, next + i));
+        });
     }
 
     private boolean removeCell(ServerLevel level, BlockPos pos, boolean drop) {

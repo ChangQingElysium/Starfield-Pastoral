@@ -87,12 +87,7 @@ public final class MountainWorksite {
 
         void draw(PoseStack stack, MultiBufferSource buffers, double x, double y, double z,
                   float yaw, double seconds, boolean night) {
-            draw(stack, buffers, x, y, z, yaw, seconds, night, false);
-        }
-
-        void draw(PoseStack stack, MultiBufferSource buffers, double x, double y, double z,
-                  float yaw, double seconds, boolean night, boolean carrying) {
-            draw(stack, buffers, x, y, z, yaw, seconds, night, carrying, carrying, 1, 1, 0);
+            draw(stack, buffers, x, y, z, yaw, seconds, night, false, false, 0, 0, 0);
         }
 
         void draw(PoseStack stack, MultiBufferSource buffers, double x, double y, double z,
@@ -108,11 +103,17 @@ public final class MountainWorksite {
             pose.reset();
             if (carrying) {
                 double stride = Math.sin(seconds * 9) * step;
-                pose.setOpacity("hammer_grip", 0);
-                pose.addRotation("arm_left", -48 * grip, 0, -8 * grip);
-                pose.addRotation("arm_right", -48 * grip, 0, 8 * grip);
-                pose.addRotation("forearm_left", -28 * grip, 0, 0);
-                pose.addRotation("forearm_right", -28 * grip, 0, 0);
+                if (pose.hasBone("hammer_tool")) {
+                    pose.setOpacity("hammer_tool", 0);
+                    pose.addRotation("hammer_grip", 110, 0, 0);
+                } else if (pose.hasBone("hammer_grip")) {
+                    pose.setOpacity("hammer_grip", 0);
+                }
+                double reach = plank ? grip : -grip;
+                pose.addRotation("arm_left", 48 * reach, 0, -8 * grip);
+                pose.addRotation("arm_right", 48 * reach, 0, 8 * grip);
+                pose.addRotation("forearm_left", 28 * reach, 0, 0);
+                pose.addRotation("forearm_right", 28 * reach, 0, 0);
                 pose.addRotation("leg_left", 23 * stride, 0, 0);
                 pose.addRotation("leg_right", -23 * stride, 0, 0);
                 pose.addPosition("root", 0, Math.abs(stride) * .55, 0);
@@ -124,9 +125,9 @@ public final class MountainWorksite {
                 pose.addRotation("body", -45 * crouch, 0, 0);
                 pose.addPosition("root", 0, -2.9 * crouch, 0);
                 for (String side : new String[]{"left", "right"}) {
-                    pose.blendRotation("leg_" + side, -50, 0, 0, crouch);
-                    pose.blendRotation("shin_" + side, 98, 0, 0, crouch);
-                    pose.blendRotation("foot_" + side, -48, 0, 0, crouch);
+                    pose.blendRotation("leg_" + side, 50, 0, 0, crouch);
+                    pose.blendRotation("shin_" + side, -98, 0, 0, crouch);
+                    pose.blendRotation("foot_" + side, 48, 0, 0, crouch);
                 }
             }
             stack.pushPose();
@@ -141,7 +142,9 @@ public final class MountainWorksite {
             renderer.renderGeometry(stack, buffers, light, night ? nightUniform : model, pose);
             if (plank) {
                 stack.pushPose();
-                stack.translate(-18.5, 14.5 + Math.abs(Math.sin(seconds * 9)) * .55, -8);
+                var palm = pose.boneMatrix("forearm_left").transformPosition(5.39F, 12.4F, -.15F,
+                        new org.joml.Vector3f());
+                stack.translate(-18.5, palm.y + 1.4, palm.z - 2.5);
                 stack.scale(37, 3, 5);
                 drawBlock(stack, buffers, Blocks.OAK_PLANKS.defaultBlockState(), light);
                 stack.popPose();
@@ -248,27 +251,27 @@ public final class MountainWorksite {
         }
     }
 
-    static void drawBusCrew(PoseStack stack, MultiBufferSource buffers, double rollerX, double rollerZ,
-                            float rollerYaw, double time, double grip, double step, double work, double crouch, double fitterExit) {
-        STRIKER.draw(stack, buffers, rollerX, 64, rollerZ, rollerYaw, time, true,
-                true, false, grip, step, 0);
-        double fitterZ = -62.15 + fitterExit * 1.3;
-        if (fitterExit > 0) {
-            float yaw = 180 * (1 - (float)Math.min(fitterExit * 4, 1));
-            STRIKER.draw(stack, buffers, -61.02, 64, fitterZ, yaw, time, true,
-                    true, false, 0, Math.sin(fitterExit * Math.PI), 0);
-        } else {
-            STRIKER.draw(stack, buffers, -61.02, 64, fitterZ, 180, work, true,
-                    false, false, 0, 0, crouch);
-        }
-        drawMorris(stack, buffers, time, -57.48, 64, -61.65, 118);
+    static void drawCinemaCrew(PoseStack stack, MultiBufferSource buffers, Vec3 left, Vec3 right, double time) {
+        STRIKER.draw(stack, buffers, left.x, left.y, left.z, 180, time, true);
+        STRIKER.draw(stack, buffers, right.x, right.y, right.z, 180, time + .565, true);
+        drawMorris(stack, buffers, time, 54.35, 66, -45.65, 160);
+    }
+
+    static void drawBusCrew(PoseStack stack, MultiBufferSource buffers, Vec3 frontHub, Vec3 rearHub, double time) {
+        // At impact the right-hand hammer reaches 0.48 blocks left and 1.04 forward.
+        STRIKER.draw(stack, buffers, frontHub.x + .48, frontHub.y - .5, frontHub.z + 1.24,
+                180, time, true, false, false, 0, 0, 1);
+        STRIKER.draw(stack, buffers, rearHub.x + .48, rearHub.y - .5, rearHub.z + 1.24,
+                180, time + .35, true, false, false, 0, 0, 1);
+        drawMorris(stack, buffers, time, -64.15, 64, -62.95, -94);
     }
 
     static void drawBridgeCrew(PoseStack stack, MultiBufferSource buffers, double time) {
         STRIKER.draw(stack, buffers, 133.4, 81, -117.55, -90, time, true);
         STRIKER.draw(stack, buffers, 142.65, 81, -117.35, 90, time + .3, true);
         double x = 129.6 + Math.min(2.6, time * .67);
-        STRIKER.draw(stack, buffers, x, 81, -115.8, -90, time, true, true);
+        double step = 1 - streamEase((float) time * 20, 64, 78);
+        STRIKER.draw(stack, buffers, x, 81, -115.8, -90, time, true, true, true, 1, step, 0);
         drawMorris(stack, buffers, time, 131.75, 81, -118.6, -140);
         drawStone(stack, buffers, Blocks.BARREL.defaultBlockState(), 144.75, 81, -118.55, 12, .72f, .76f, .72f);
         drawStone(stack, buffers, Blocks.OAK_PLANKS.defaultBlockState(), 144.85, 81, -116.1, -9, 1.8f, .18f, .58f);

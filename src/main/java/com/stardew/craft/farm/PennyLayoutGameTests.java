@@ -79,7 +79,7 @@ public final class PennyLayoutGameTests {
         } finally { farms.deleteFarm(owner); }
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1200)
+    @GameTest(batch = "starter_plants_follow_farm_type", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1200)
     public static void starterPlantsFollowFarmType(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var registry = FarmInstanceRegistry.get(level.getServer());
@@ -663,7 +663,7 @@ public final class PennyLayoutGameTests {
         } finally { hosts.forEach(registry::deleteFarm); }
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
+    @GameTest(batch = "penny_windows_follow_daylight", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
     public static void pennyWindowsFollowDaylight(GameTestHelper h) {
         var level = h.getLevel();
         var clock = com.stardew.craft.time.StardewTimeManager.get();
@@ -684,8 +684,14 @@ public final class PennyLayoutGameTests {
                     var hit = new net.minecraft.world.phys.BlockHitResult(wall.getCenter(),facing,wall,false);
                     var use = new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,hit);
                     if (cells.size()>1) {
+                        // The click may anchor either pane; leave only one backing block for the rejection case.
+                        var lowerBacking = level.getBlockState(wall.below());
+                        level.removeBlock(wall.below(),false);
                         level.removeBlock(wall.above(),false);
-                        h.assertTrue(!stack.useOn(use).consumesAction() && stack.getCount()==2,"Missing upper backing preserves the item");
+                        var attempt = stack.useOn(use);
+                        h.assertTrue(!attempt.consumesAction() && stack.getCount()==2,
+                                "A lone wall block cannot support "+block+" "+facing+": "+attempt+", count="+stack.getCount()+", cells="+cells);
+                        level.setBlockAndUpdate(wall.below(), lowerBacking);
                         level.setBlockAndUpdate(wall.above(),Blocks.OAK_PLANKS.defaultBlockState());
                     }
                     h.assertTrue(stack.useOn(use).consumesAction() && stack.getCount()==1 && cells.stream().allMatch(cell ->
@@ -878,17 +884,22 @@ public final class PennyLayoutGameTests {
             var dinerState = diner.defaultBlockState().setValue(DyeableChairBlock.COLOR,3);
             level.setBlockAndUpdate(npcSeat,dinerState);
             h.assertTrue(diner.placeExtensions(level,npcSeat,dinerState),"Install dining chair");
+            // The occupant can be any villager. Give this guest a separate identity
+            // so the town's real Penny stays in her scheduled or unloaded home.
             var npc = com.stardew.craft.entity.ModEntities.STARDEW_NPC.get().create(level);
-            npc.setNpcId("penny");
-            npc.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(npcSeat).add(0,9.0/16,0));
-            h.assertTrue(level.addFreshEntity(npc),"NPC at dining chair seat height");
+            npc.setNpcId("dining_guest_" + resident);
             var data = PlayerDataManager.getPlayerData(player);
-            data.addMailFlag("pennyQuilt0");
-            PennyBedroom.onHomeVisit(player,farm);
-            h.assertTrue(data.hasMailFlag("pennyRefurbished") && visitor.getVehicle()==vehicle
-                    && level.getBlockState(back).is(desert) && level.getBlockState(npcSeat).equals(dinerState)
-                    && npc.blockPosition().equals(npcSeat),"Renovation leaves visitor and NPC on their own chairs");
-            npc.discard();
+            try {
+                npc.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(npcSeat).add(0,9.0/16,0));
+                h.assertTrue(level.addFreshEntity(npc), "NPC at dining chair seat height");
+                data.addMailFlag("pennyQuilt0");
+                PennyBedroom.onHomeVisit(player,farm);
+                h.assertTrue(data.hasMailFlag("pennyRefurbished") && visitor.getVehicle()==vehicle
+                        && level.getBlockState(back).is(desert) && level.getBlockState(npcSeat).equals(dinerState)
+                        && npc.blockPosition().equals(npcSeat),"Renovation leaves visitor and NPC on their own chairs");
+            } finally {
+                npc.discard();
+            }
             var stacks = chestItems(level,home).toList();
             h.assertTrue(stacks.stream().filter(stack -> ItemStack.isSameItemSameTags(stack,keepsake))
                     .mapToInt(ItemStack::getCount).sum()==cells.size()
@@ -970,6 +981,8 @@ public final class PennyLayoutGameTests {
                 h.assertTrue(machine.tryInsert(new ItemStack(com.stardew.craft.item.ModItems.HOPS.get()),player),"Load hops into the keg");
             ready.advanceDays(10);
             long deadline = active.stardewReadyAtAbsoluteMinute();
+            ((com.stardew.craft.block.decor.ClassicLampBlock) lamp).paint(player, lampRoot.above(),
+                    level.getBlockState(lampRoot.above()), 8);
             for (var pos : java.util.List.of(lampRoot,radioRoot)) {
                 PortBlockInteraction.stateUseWithoutItem(level.getBlockState(pos), level,player,new net.minecraft.world.phys.BlockHitResult(pos.getCenter(),Direction.SOUTH,pos,false));
             }
@@ -992,6 +1005,9 @@ public final class PennyLayoutGameTests {
                     && !level.getBlockState(lampRoot.above()).is(lamp) && !level.getBlockState(radioRoot).is(radio),
                     "Single-cell oil maker, lit lamp and playing radio are returned without leaving sources");
             var newLocation = home.position(18,1,6);
+            h.assertTrue(chestItems(level,home).anyMatch(stack -> stack.is(lamp.asItem())
+                    && com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) == 9),
+                    "Penny returns the painted glass finish on the packed classic lamp");
             var restored = chestItems(level,home).filter(stack -> stack.is(jar.asItem())).findFirst().orElseThrow().split(1);
             player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,restored);
             var use = new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,

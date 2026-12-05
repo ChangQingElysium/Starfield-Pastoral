@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/foliage_print",
+  "textures": {
+    "frame": "stardewcraft:block/ginger_island/foliage_print_primer"
+  }
+}

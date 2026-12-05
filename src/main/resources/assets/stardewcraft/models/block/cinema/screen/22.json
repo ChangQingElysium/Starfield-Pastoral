@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"particle":"stardewcraft:block/cinema/screen/particle","surface":"stardewcraft:block/cinema/screen/screen"},"elements":[{"from":[0,0,0],"to":[16,16,0],"faces":{"north":{"texture":"#surface","uv":[0.5,3.53125,1.0,4.03125]}}},{"from":[0,0,14],"to":[16,16,14],"faces":{"south":{"texture":"#surface","uv":[6.46875,5.53125,6.96875,6.03125]}}}]}

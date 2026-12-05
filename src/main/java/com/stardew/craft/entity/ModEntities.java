@@ -1,5 +1,11 @@
 package com.stardew.craft.entity;
 
+import com.stardew.craft.entity.passive.GroundBirdEntity;
+import com.stardew.craft.entity.passive.WoodpeckerEntity;
+import com.stardew.craft.entity.passive.NightOwl;
+import com.stardew.craft.entity.passive.WildRabbit;
+import com.stardew.craft.entity.passive.CoastalGull;
+import com.stardew.craft.communitycenter.CinemaBird;
 import com.stardew.craft.shop.HatMouseEntity;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.cutscene.runtime.ConcertActorEntity;
@@ -63,6 +69,10 @@ public final class ModEntities {
             "blue_squid_bubble", () -> EntityType.Builder.of(com.stardew.craft.entity.projectile.BlueSquidBubbleEntity::new, MobCategory.MISC)
                     .sized(21F/64,21F/64).clientTrackingRange(8).updateInterval(1).build("blue_squid_bubble"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.RexBreathEntity>> REX_BREATH = ENTITY_TYPES.register("rex_breath", () -> EntityType.Builder.<com.stardew.craft.entity.projectile.RexBreathEntity>of(com.stardew.craft.entity.projectile.RexBreathEntity::new, MobCategory.MISC).sized(29F/64,29F/64).clientTrackingRange(8).updateInterval(1).build("rex_breath"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.DetachedSlimeEntity>> DETACHED_SLIME =
+            ENTITY_TYPES.register("detached_slime", () -> EntityType.Builder.of(
+                    com.stardew.craft.entity.projectile.DetachedSlimeEntity::new, MobCategory.MISC)
+                    .sized(21F / 64, 21F / 64).clientTrackingRange(8).updateInterval(1).build("detached_slime"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.projectile.SquidFireballEntity>> SQUID_FIREBALL = ENTITY_TYPES.register("squid_fireball", () -> EntityType.Builder.<com.stardew.craft.entity.projectile.SquidFireballEntity>of(com.stardew.craft.entity.projectile.SquidFireballEntity::new, MobCategory.MISC).sized(21F/64,21F/64).clientTrackingRange(8).updateInterval(1).build("squid_fireball"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.MineShadowShamanEntity>> SHADOW_SHAMAN = ENTITY_TYPES.register(
             "shadow_shaman", () -> EntityType.Builder.<com.stardew.craft.entity.monster.MineShadowShamanEntity>of(
@@ -229,6 +239,10 @@ public final class ModEntities {
             "iridium_crab", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
                     (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "iridium_crab"), MobCategory.MONSTER)
                     .sized(1.0F, 1.2F).clientTrackingRange(8).updateInterval(1).build("iridium_crab"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.RockCrabEntity>> TRUFFLE_CRAB = ENTITY_TYPES.register(
+            "truffle_crab", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
+                    (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "truffle_crab"), MobCategory.MONSTER)
+                    .sized(.875F, .76F).clientTrackingRange(8).updateInterval(1).build("truffle_crab"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.monster.RockCrabEntity>> FALSE_MAGMA_CAP = ENTITY_TYPES.register(
             "false_magma_cap", () -> EntityType.Builder.<com.stardew.craft.entity.monster.RockCrabEntity>of(
                     (type, level) -> new com.stardew.craft.entity.monster.RockCrabEntity(type, level, "false_magma_cap"), MobCategory.MONSTER)
@@ -761,6 +775,30 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
 					.build("minecart_station")
 	);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<WildRabbit>> WILD_RABBIT = ENTITY_TYPES.register(
+            "wild_rabbit", () -> EntityType.Builder.of(WildRabbit::new, MobCategory.AMBIENT)
+                    .sized(.48F,.82F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("wild_rabbit"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CoastalGull>> COASTAL_GULL = ENTITY_TYPES.register(
+            "coastal_gull", () -> EntityType.Builder.of(CoastalGull::new, MobCategory.AMBIENT)
+                    .sized(.5F,.77F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build("coastal_gull"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<NightOwl>> NIGHT_OWL = ENTITY_TYPES.register(
+            "night_owl", () -> EntityType.Builder.of(NightOwl::new, MobCategory.AMBIENT)
+                    .sized(.45F,.48F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().build("night_owl"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WoodpeckerEntity>> WOODPECKER = ENTITY_TYPES.register(
+            "woodpecker", () -> EntityType.Builder.of(WoodpeckerEntity::new, MobCategory.AMBIENT)
+                    .sized(.31F,.75F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("woodpecker"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CinemaBird>> CINEMA_BIRD = ENTITY_TYPES.register(
+            "cinema_bird", () -> EntityType.Builder.of(CinemaBird::new, MobCategory.MISC)
+                    .sized(.40F,.52F).clientTrackingRange(4).updateInterval(2).noSave().noSummon().build("cinema_bird"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<GroundBirdEntity>> GROUND_BIRD = ENTITY_TYPES.register(
+            "ground_bird", () -> EntityType.Builder.of(GroundBirdEntity::new, MobCategory.AMBIENT)
+                    .sized(.36F, .52F).clientTrackingRange(6).updateInterval(2).noSave().build("ground_bird"));
+
 	public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.entity.passive.CrowEntity>> CROW = ENTITY_TYPES.register(
 			"crow",
 			() -> EntityType.Builder.<com.stardew.craft.entity.passive.CrowEntity>of(com.stardew.craft.entity.passive.CrowEntity::new, MobCategory.CREATURE)
@@ -811,6 +849,7 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
         event.put(ARMORED_BUG.get(), com.stardew.craft.entity.monster.MineBugEntity.createAttributes().build());
         event.put(BUG.get(), com.stardew.craft.entity.monster.MineBugEntity.createAttributes().build());
         event.put(LAVA_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
+        event.put(TRUFFLE_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
         event.put(FALSE_MAGMA_CAP.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
         event.put(STICK_BUG.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
         event.put(IRIDIUM_CRAB.get(), com.stardew.craft.entity.monster.RockCrabEntity.createAttributes().build());
@@ -854,6 +893,11 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
 		event.put(DESERT_TRADER_CAMEL.get(), net.minecraft.world.entity.animal.camel.Camel.createAttributes().build());
 		event.put(CAMEL_MERCHANT.get(), com.stardew.craft.entity.npc.CamelMerchantEntity.createAttributes().build());
 		event.put(TRAVELING_CART.get(), com.stardew.craft.entity.npc.TravelingCartEntity.createAttributes().build());
+		event.put(WILD_RABBIT.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(COASTAL_GULL.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(NIGHT_OWL.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(WOODPECKER.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(GROUND_BIRD.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
 		event.put(CROW.get(), com.stardew.craft.entity.passive.CrowEntity.createAttributes().build());
 		event.put(LUCKY_PURPLE_SHORTS_MONSTER.get(), LuckyPurpleShortsMonsterEntity.createAttributes().build());
 	}

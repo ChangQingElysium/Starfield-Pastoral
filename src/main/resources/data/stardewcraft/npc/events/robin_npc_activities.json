@@ -2,6 +2,7 @@
   "event_id": "robin:npc_activities",
   "activities": {
     "exercise": {
+      "keep_during_dialogue": true,
       "actors": ["robin"],
       "aliases": ["robin_exercise"],
       "asset": "robin",
@@ -44,6 +45,7 @@
       "exit_ticks": 88
     },
     "farmhouse_hammer": {
+      "keep_during_dialogue": true,
       "actors": ["robin"],
       "aliases": ["robin_farmhouse_hammer"],
       "bind_asset_name": false,

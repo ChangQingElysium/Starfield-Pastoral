@@ -102,7 +102,7 @@
     {"cmd": "face_actor", "actor": "emily", "yaw": -90},
     {"cmd": "face_actor", "actor": "caroline", "yaw": 90},
     {"cmd": "camera", "x": -30.85, "y": 64.78, "z": 47.9, "yaw": -176.0, "pitch": 15.1},
-    {"cmd": "navigate_actor", "actor": "clint", "x": -34.3, "y": 64, "z": 42.48, "speed": 0.195},
+    {"cmd": "navigate_actor", "actor": "clint", "x": -34.3, "y": 64, "z": 42.48, "source_speed": 4},
     {"cmd": "face_actor", "actor": "clint", "yaw": 0},
     {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
     {"cmd": "camera", "x": -31.0, "y": 64.36, "z": 43.12, "yaw": 91.0, "pitch": 14.9},

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "stardewcraft:block/violet_coping_slab"
+      },
+      {
+        "model": "stardewcraft:block/violet_coping_slab_1"
+      }
+    ],
+    "type=top": [
+      {
+        "model": "stardewcraft:block/violet_coping_slab_top"
+      },
+      {
+        "model": "stardewcraft:block/violet_coping_slab_top_1"
+      }
+    ],
+    "type=double": [
+      {
+        "model": "stardewcraft:block/violet_coping"
+      },
+      {
+        "model": "stardewcraft:block/violet_coping_1"
+      }
+    ]
+  }
+}

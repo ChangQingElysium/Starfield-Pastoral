@@ -43,7 +43,7 @@ public final class IslandFarmhouse {
     private static final BlockPos[] ROOM_LIGHTS = {ROOM.offset(4,4,11), ROOM.offset(14,4,12), ROOM.offset(24,4,13)};
 
     private static final BlockPos[] DAYLIGHT_BAYS = {ROOM.offset(6,4,6), ROOM.offset(14,4,8), ROOM.offset(22,5,6)};
-    private static final int ROOM_REVISION = 8;
+    private static final int ROOM_REVISION = 9;
 
     private IslandFarmhouse() {}
 

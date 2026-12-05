@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/sun_dunes/held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/desert_festival/sun_dunes"
-  }
+    "particle": "stardewcraft:block/festival/sun_dunes_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/sun_dunes"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/sun_dunes_dyed"
+    }
+  ]
 }

@@ -62,5 +62,592 @@
     "linus",
     "leah",
     "elliott"
+  ],
+  "readings": [
+    {
+      "start": 80,
+      "resume": 140,
+      "text": "JourneyOfThePrairieKing_Scene1"
+    },
+    {
+      "start": 150,
+      "resume": 210,
+      "text": "JourneyOfThePrairieKing_Scene2"
+    },
+    {
+      "start": 220,
+      "resume": 280,
+      "text": "JourneyOfThePrairieKing_Scene3"
+    },
+    {
+      "start": 290,
+      "resume": 350,
+      "text": "JourneyOfThePrairieKing_Scene4"
+    },
+    {
+      "start": 368,
+      "resume": 428,
+      "text": "JourneyOfThePrairieKing_Scene5"
+    },
+    {
+      "start": 438,
+      "resume": 498,
+      "text": "JourneyOfThePrairieKing_Scene6"
+    },
+    {
+      "start": 528,
+      "resume": 588,
+      "text": "JourneyOfThePrairieKing_Scene7"
+    },
+    {
+      "start": 652,
+      "resume": 712,
+      "text": "JourneyOfThePrairieKing_Scene8"
+    },
+    {
+      "start": 764,
+      "resume": 824,
+      "text": "JourneyOfThePrairieKing_Scene9"
+    },
+    {
+      "start": 834,
+      "resume": 894,
+      "text": "JourneyOfThePrairieKing_Scene10"
+    },
+    {
+      "start": 904,
+      "resume": 964,
+      "text": "JourneyOfThePrairieKing_Scene11"
+    }
+  ],
+  "audio": [
+    {
+      "tick": -10,
+      "music": true,
+      "sound": "stardewcraft:cowboy_overworld"
+    },
+    {
+      "tick": 280,
+      "music": true,
+      "sound": "stardewcraft:cowboy_outlawsong"
+    },
+    {
+      "tick": 368,
+      "music": false,
+      "sound": "stardewcraft:thunder_small"
+    },
+    {
+      "tick": 598,
+      "music": false,
+      "sound": "stardewcraft:cowboy_gunload"
+    },
+    {
+      "tick": 608,
+      "music": false,
+      "sound": "stardewcraft:cowboy_monsterdie"
+    },
+    {
+      "tick": 632,
+      "music": false,
+      "sound": "stardewcraft:cowboy_explosion"
+    },
+    {
+      "tick": 712,
+      "music": true,
+      "sound": "minecraft:intentionally_empty"
+    },
+    {
+      "tick": 732,
+      "music": false,
+      "sound": "stardewcraft:slime_hit"
+    },
+    {
+      "tick": 740,
+      "music": false,
+      "sound": "stardewcraft:slime_hit"
+    },
+    {
+      "tick": 748,
+      "music": false,
+      "sound": "stardewcraft:slime_hit"
+    },
+    {
+      "tick": 756,
+      "music": false,
+      "sound": "stardewcraft:slime_hit"
+    },
+    {
+      "tick": 824,
+      "music": false,
+      "sound": "stardewcraft:cowboy_secret"
+    },
+    {
+      "tick": 894,
+      "music": true,
+      "sound": "stardewcraft:cowboy_singing",
+      "loop": false
+    }
+  ],
+  "lead_ticks": 10,
+  "title": "JourneyOfThePrairieKing_Title",
+  "guest_dialogue": {
+    "penny": [
+      {
+        "before": "Penny_*_BeforeMovie",
+        "after": "Penny_*_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Penny_*_DuringMovie"
+              }
+            ]
+          }
+        ],
+        "with": [
+          "pam"
+        ]
+      },
+      {
+        "before": "Penny_like_BeforeMovie",
+        "after": "Penny_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "pam": [
+      {
+        "before": "Pam_*_BeforeMovie",
+        "after": "Pam_*_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "krobus": [
+      {
+        "before": "Krobus_*_BeforeMovie",
+        "after": "Krobus_*_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "wizard": [
+      {
+        "before": "Wizard_*_BeforeMovie",
+        "after": "Wizard_*_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "george": [
+      {
+        "before": "George_dislike_BeforeMovie",
+        "after": "George_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "alex": [
+      {
+        "before": "Alex_like_BeforeMovie",
+        "after": "Alex_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "evelyn": [
+      {
+        "before": "Evelyn_like_BeforeMovie",
+        "after": "Evelyn_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "pierre": [
+      {
+        "before": "Pierre_like_BeforeMovie",
+        "after": "Pierre_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "abigail": [
+      {
+        "before": "Abigail_summer_movie_0_BeforeMovie",
+        "after": "Abigail_summer_movie_0_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "speak",
+                "key": "Abigail_summer_movie_0_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "caroline": [
+      {
+        "before": "Caroline_summer_movie_0_BeforeMovie",
+        "after": "Caroline_summer_movie_0_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "speak",
+                "key": "Caroline_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "harvey": [
+      {
+        "before": "Harvey_dislike_BeforeMovie",
+        "after": "Harvey_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "message",
+                "key": "Harvey_dislike_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Harvey_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gus": [
+      {
+        "before": "Gus_like_BeforeMovie",
+        "after": "Gus_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "lewis": [
+      {
+        "before": "Lewis_summer_movie_0_BeforeMovie",
+        "after": "Lewis_summer_movie_0_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "point": "PK_villain",
+            "actions": [
+              {
+                "op": "message",
+                "key": "Lewis_summer_movie_0_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Lewis_summer_movie_0_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jodi": [
+      {
+        "before": "Jodi_like_BeforeMovie",
+        "after": "Jodi_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sam": [
+      {
+        "before": "Sam_like_BeforeMovie",
+        "after": "Sam_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "vincent": [
+      {
+        "before": "Vincent_love_BeforeMovie",
+        "after": "Vincent_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "jump"
+              },
+              {
+                "op": "pause",
+                "value": 8
+              },
+              {
+                "op": "sound",
+                "key": "stardewcraft:reward"
+              },
+              {
+                "op": "message",
+                "key": "Vincent_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "kent": [
+      {
+        "before": "Kent_like_BeforeMovie",
+        "after": "Kent_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "message",
+                "key": "Kent_like_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Kent_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "clint": [
+      {
+        "before": "Clint_like_BeforeMovie",
+        "after": "Clint_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Clint_like_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Clint_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "emily": [
+      {
+        "before": "Emily_like_BeforeMovie",
+        "after": "Emily_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "haley": [
+      {
+        "before": "Haley_dislike_BeforeMovie",
+        "after": "Haley_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "maru": [
+      {
+        "before": "Maru_like_BeforeMovie",
+        "after": "Maru_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sebastian": [
+      {
+        "before": "Sebastian_like_BeforeMovie",
+        "after": "Sebastian_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "robin": [
+      {
+        "before": "Robin_love_BeforeMovie",
+        "after": "Robin_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "demetrius": [
+      {
+        "before": "Demetrius_like_BeforeMovie",
+        "after": "Demetrius_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "linus": [
+      {
+        "before": "Linus_dislike_BeforeMovie",
+        "after": "Linus_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Linus_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "dwarf": [
+      {
+        "before": "Dwarf_love_BeforeMovie",
+        "after": "Dwarf_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Dwarf_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "marnie": [
+      {
+        "before": "Marnie_like_BeforeMovie",
+        "after": "Marnie_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "shane": [
+      {
+        "before": "Shane_summer_movie_0_BeforeMovie",
+        "after": "Shane_summer_movie_0_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "point": "PK_villain",
+            "actions": [
+              {
+                "op": "speak",
+                "key": "Shane_summer_movie_0_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "jas": [
+      {
+        "before": "Jas_love_BeforeMovie",
+        "after": "Jas_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "jump"
+              },
+              {
+                "op": "pause",
+                "value": 8
+              },
+              {
+                "op": "sound",
+                "key": "stardewcraft:reward"
+              },
+              {
+                "op": "message",
+                "key": "Jas_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "leah": [
+      {
+        "before": "Leah_dislike_BeforeMovie",
+        "after": "Leah_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "sandy": [
+      {
+        "before": "Sandy_love_BeforeMovie",
+        "after": "Sandy_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "elliott": [
+      {
+        "before": "Elliott_dislike_BeforeMovie",
+        "after": "Elliott_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "willy": [
+      {
+        "before": "Willy_like_BeforeMovie",
+        "after": "Willy_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "leo": [
+      {
+        "before": "Leo_like_BeforeMovie",
+        "after": "Leo_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "message",
+                "key": "Leo_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "reaction_points": [
+    {
+      "tick": 350,
+      "name": "PK_villain"
+    },
+    {
+      "tick": 498,
+      "name": ""
+    },
+    {
+      "tick": 824,
+      "name": ""
+    },
+    {
+      "tick": 964,
+      "name": ""
+    }
   ]
 }

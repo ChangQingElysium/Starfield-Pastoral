@@ -1,0 +1,2589 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/decor/retro_lamp/on",
+    "particle": "stardewcraft:block/decor/retro_lamp/glass_on"
+  },
+  "elements": [
+    {
+      "name": "柱上",
+      "from": [
+        6.5,
+        -2,
+        6.5
+      ],
+      "to": [
+        9.5,
+        6,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.875,
+            1.375,
+            11.25,
+            2.375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.375,
+            1.375,
+            11.75,
+            2.375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            11.875,
+            1.375,
+            12.25,
+            2.375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            12.375,
+            1.375,
+            12.75,
+            2.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "灯座",
+      "from": [
+        6,
+        6,
+        6
+      ],
+      "to": [
+        10,
+        8,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.875,
+            1.375,
+            13.375,
+            1.625
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            1.375,
+            14.0,
+            1.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            14.125,
+            1.375,
+            14.625,
+            1.625
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            14.75,
+            1.375,
+            15.25,
+            1.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            15.375,
+            1.375,
+            15.875,
+            1.875
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            2.5,
+            0.5,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "乳白灯芯",
+      "from": [
+        6.5,
+        8,
+        6.5
+      ],
+      "to": [
+        9.5,
+        11,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.625,
+            2.5,
+            1.0,
+            2.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.125,
+            2.5,
+            1.5,
+            2.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            1.625,
+            2.5,
+            2.0,
+            2.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.125,
+            2.5,
+            2.5,
+            2.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.625,
+            2.5,
+            3.0,
+            2.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩面0",
+      "from": [
+        3,
+        12,
+        1
+      ],
+      "to": [
+        13,
+        12,
+        3
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.125,
+            2.5,
+            4.375,
+            2.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            2.5,
+            5.75,
+            2.75
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩西0",
+      "from": [
+        3,
+        6,
+        1
+      ],
+      "to": [
+        3,
+        12,
+        3
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.875,
+            2.5,
+            6.125,
+            3.25
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            6.25,
+            2.5,
+            6.5,
+            3.25
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩东0",
+      "from": [
+        13,
+        6,
+        1
+      ],
+      "to": [
+        13,
+        12,
+        3
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.625,
+            2.5,
+            6.875,
+            3.25
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            2.5,
+            7.25,
+            3.25
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩前0",
+      "from": [
+        3,
+        6,
+        1
+      ],
+      "to": [
+        13,
+        12,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.375,
+            2.5,
+            8.625,
+            3.25
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.75,
+            2.5,
+            10.0,
+            3.25
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩面1",
+      "from": [
+        1,
+        12,
+        3
+      ],
+      "to": [
+        15,
+        12,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            10.125,
+            2.5,
+            11.875,
+            3.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.0,
+            2.5,
+            13.75,
+            3.75
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩西1",
+      "from": [
+        1,
+        6,
+        3
+      ],
+      "to": [
+        1,
+        12,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.875,
+            2.5,
+            15.125,
+            3.25
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            3.875,
+            1.25,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩东1",
+      "from": [
+        15,
+        6,
+        3
+      ],
+      "to": [
+        15,
+        12,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.375,
+            3.875,
+            2.625,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.75,
+            3.875,
+            4.0,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩前左1",
+      "from": [
+        1,
+        6,
+        3
+      ],
+      "to": [
+        3,
+        12,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.125,
+            3.875,
+            4.375,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            3.875,
+            4.75,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩前右1",
+      "from": [
+        13,
+        6,
+        3
+      ],
+      "to": [
+        15,
+        12,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.875,
+            3.875,
+            5.125,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            3.875,
+            5.5,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩后左1",
+      "from": [
+        1,
+        6,
+        13
+      ],
+      "to": [
+        3,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            3.875,
+            5.875,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            3.875,
+            6.25,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩后右1",
+      "from": [
+        13,
+        6,
+        13
+      ],
+      "to": [
+        15,
+        12,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.375,
+            3.875,
+            6.625,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            6.75,
+            3.875,
+            7.0,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩面2",
+      "from": [
+        3,
+        12,
+        13
+      ],
+      "to": [
+        13,
+        12,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.125,
+            3.875,
+            8.375,
+            4.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            3.875,
+            9.75,
+            4.125
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩西2",
+      "from": [
+        3,
+        6,
+        13
+      ],
+      "to": [
+        3,
+        12,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            9.875,
+            3.875,
+            10.125,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            3.875,
+            10.5,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩东2",
+      "from": [
+        13,
+        6,
+        13
+      ],
+      "to": [
+        13,
+        12,
+        15
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            10.625,
+            3.875,
+            10.875,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.0,
+            3.875,
+            11.25,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩后2",
+      "from": [
+        3,
+        6,
+        15
+      ],
+      "to": [
+        13,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            11.375,
+            3.875,
+            12.625,
+            4.625
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            12.75,
+            3.875,
+            14.0,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "罩角西前",
+      "from": [
+        1.5,
+        5.9375,
+        1.5
+      ],
+      "to": [
+        4.5,
+        11.9375,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            14.125,
+            3.875,
+            14.5,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            14.625,
+            3.875,
+            15.0,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            15.125,
+            3.875,
+            15.5,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            15.625,
+            3.875,
+            16.0,
+            4.625
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            4.75,
+            0.375,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.5,
+            4.75,
+            0.875,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          3,
+          6,
+          3
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false
+    },
+    {
+      "name": "罩角东前",
+      "from": [
+        11.5,
+        5.9375,
+        1.5
+      ],
+      "to": [
+        14.5,
+        11.9375,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            4.75,
+            1.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.5,
+            4.75,
+            1.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            4.75,
+            2.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.5,
+            4.75,
+            2.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            4.75,
+            3.375,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            3.5,
+            4.75,
+            3.875,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13,
+          6,
+          3
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "name": "罩角西后",
+      "from": [
+        1.5,
+        5.9375,
+        11.5
+      ],
+      "to": [
+        4.5,
+        11.9375,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            4.75,
+            4.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            4.75,
+            4.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.0,
+            4.75,
+            5.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.5,
+            4.75,
+            5.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            4.75,
+            6.375,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            6.5,
+            4.75,
+            6.875,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          3,
+          6,
+          13
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "name": "罩角东后",
+      "from": [
+        11.5,
+        5.9375,
+        11.5
+      ],
+      "to": [
+        14.5,
+        11.9375,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            4.75,
+            7.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            7.5,
+            4.75,
+            7.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            4.75,
+            8.375,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            4.75,
+            8.875,
+            5.5
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.0,
+            4.75,
+            9.375,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.5,
+            4.75,
+            9.875,
+            5.125
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          13,
+          6,
+          13
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false
+    },
+    {
+      "name": "冠面0",
+      "from": [
+        5,
+        14,
+        3
+      ],
+      "to": [
+        11,
+        14,
+        5
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            10.0,
+            4.75,
+            10.75,
+            5.0
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            10.875,
+            4.75,
+            11.625,
+            5.0
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠西0",
+      "from": [
+        5,
+        12,
+        3
+      ],
+      "to": [
+        5,
+        14,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.75,
+            4.75,
+            12.0,
+            5.0
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            12.125,
+            4.75,
+            12.375,
+            5.0
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠东0",
+      "from": [
+        11,
+        12,
+        3
+      ],
+      "to": [
+        11,
+        14,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            12.5,
+            4.75,
+            12.75,
+            5.0
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            12.875,
+            4.75,
+            13.125,
+            5.0
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠前0",
+      "from": [
+        5,
+        12,
+        3
+      ],
+      "to": [
+        11,
+        14,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.25,
+            4.75,
+            14.0,
+            5.0
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            14.125,
+            4.75,
+            14.875,
+            5.0
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠面1",
+      "from": [
+        3,
+        14,
+        5
+      ],
+      "to": [
+        13,
+        14,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            5.625,
+            1.25,
+            6.375
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            1.375,
+            5.625,
+            2.625,
+            6.375
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠西1",
+      "from": [
+        3,
+        12,
+        5
+      ],
+      "to": [
+        3,
+        14,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            2.75,
+            5.625,
+            3.5,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.625,
+            5.625,
+            4.375,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠东1",
+      "from": [
+        13,
+        12,
+        5
+      ],
+      "to": [
+        13,
+        14,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            5.625,
+            5.25,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.375,
+            5.625,
+            6.125,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠前左1",
+      "from": [
+        3,
+        12,
+        5
+      ],
+      "to": [
+        5,
+        14,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            6.25,
+            5.625,
+            6.5,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            6.625,
+            5.625,
+            6.875,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠前右1",
+      "from": [
+        11,
+        12,
+        5
+      ],
+      "to": [
+        13,
+        14,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            5.625,
+            7.25,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.375,
+            5.625,
+            7.625,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠后左1",
+      "from": [
+        3,
+        12,
+        11
+      ],
+      "to": [
+        5,
+        14,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.75,
+            5.625,
+            8.0,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.125,
+            5.625,
+            8.375,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠后右1",
+      "from": [
+        11,
+        12,
+        11
+      ],
+      "to": [
+        13,
+        14,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            5.625,
+            8.75,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.875,
+            5.625,
+            9.125,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠面2",
+      "from": [
+        5,
+        14,
+        11
+      ],
+      "to": [
+        11,
+        14,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.25,
+            5.625,
+            10.0,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            10.125,
+            5.625,
+            10.875,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠西2",
+      "from": [
+        5,
+        12,
+        11
+      ],
+      "to": [
+        5,
+        14,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.0,
+            5.625,
+            11.25,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            11.375,
+            5.625,
+            11.625,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠东2",
+      "from": [
+        11,
+        12,
+        11
+      ],
+      "to": [
+        11,
+        14,
+        13
+      ],
+      "faces": {
+        "east": {
+          "texture": "#art",
+          "uv": [
+            11.75,
+            5.625,
+            12.0,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            12.125,
+            5.625,
+            12.375,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠后2",
+      "from": [
+        5,
+        12,
+        13
+      ],
+      "to": [
+        11,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.5,
+            5.625,
+            13.25,
+            5.875
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.375,
+            5.625,
+            14.125,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "name": "冠角西前",
+      "from": [
+        3.5,
+        11.9375,
+        3.5
+      ],
+      "to": [
+        6.5,
+        13.9375,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            14.25,
+            5.625,
+            14.625,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            14.75,
+            5.625,
+            15.125,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            15.25,
+            5.625,
+            15.625,
+            5.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            6.5,
+            0.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.5,
+            6.5,
+            0.875,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            6.5,
+            1.375,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          12,
+          5
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false
+    },
+    {
+      "name": "冠角东前",
+      "from": [
+        9.5,
+        11.9375,
+        3.5
+      ],
+      "to": [
+        12.5,
+        13.9375,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.5,
+            6.5,
+            1.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            2.0,
+            6.5,
+            2.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.5,
+            6.5,
+            2.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.0,
+            6.5,
+            3.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.5,
+            6.5,
+            3.875,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            6.5,
+            4.375,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          12,
+          5
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "name": "冠角西后",
+      "from": [
+        3.5,
+        11.9375,
+        9.5
+      ],
+      "to": [
+        6.5,
+        13.9375,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            6.5,
+            4.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.0,
+            6.5,
+            5.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.5,
+            6.5,
+            5.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            6.5,
+            6.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            6.5,
+            6.5,
+            6.875,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.0,
+            6.5,
+            7.375,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          12,
+          11
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "name": "冠角东后",
+      "from": [
+        9.5,
+        11.9375,
+        9.5
+      ],
+      "to": [
+        12.5,
+        13.9375,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.5,
+            6.5,
+            7.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            8.0,
+            6.5,
+            8.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            8.5,
+            6.5,
+            8.875,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.0,
+            6.5,
+            9.375,
+            6.75
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.5,
+            6.5,
+            9.875,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            10.0,
+            6.5,
+            10.375,
+            6.875
+          ],
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          12,
+          11
+        ],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false
+    },
+    {
+      "name": "西托臂",
+      "from": [
+        1,
+        6.5,
+        7.5
+      ],
+      "to": [
+        6,
+        7.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.5,
+            6.5,
+            11.125,
+            6.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            11.25,
+            6.5,
+            11.875,
+            6.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            12.0,
+            6.5,
+            12.625,
+            6.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            12.75,
+            6.5,
+            13.375,
+            6.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "东托臂",
+      "from": [
+        10,
+        6.5,
+        7.5
+      ],
+      "to": [
+        15,
+        7.5,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            6.5,
+            14.125,
+            6.625
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            14.25,
+            6.5,
+            14.875,
+            6.625
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            15.0,
+            6.5,
+            15.625,
+            6.625
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            7.0,
+            0.625,
+            7.125
+          ]
+        }
+      }
+    }
+  ]
+}

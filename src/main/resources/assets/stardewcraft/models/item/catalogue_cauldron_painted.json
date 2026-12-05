@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/catalogue_cauldron/painted_held",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/catalogue_cauldron/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/catalogue_cauldron_fixed",
+        "layer1": "stardewcraft:item/catalogue_cauldron_mask"
+      }
+    }
+  }
+}

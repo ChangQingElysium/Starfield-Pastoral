@@ -1,0 +1,84 @@
+{
+  "variants": {
+    "facing=south,part=west": {
+      "model": "stardewcraft:block/hutch_hood_west",
+      "y": 0
+    },
+    "facing=west,part=west": {
+      "model": "stardewcraft:block/hutch_hood_west",
+      "y": 90
+    },
+    "facing=north,part=west": {
+      "model": "stardewcraft:block/hutch_hood_west",
+      "y": 180
+    },
+    "facing=east,part=west": {
+      "model": "stardewcraft:block/hutch_hood_west",
+      "y": 270
+    },
+    "facing=south,part=left": {
+      "model": "stardewcraft:block/hutch_hood_left",
+      "y": 0
+    },
+    "facing=west,part=left": {
+      "model": "stardewcraft:block/hutch_hood_left",
+      "y": 90
+    },
+    "facing=north,part=left": {
+      "model": "stardewcraft:block/hutch_hood_left",
+      "y": 180
+    },
+    "facing=east,part=left": {
+      "model": "stardewcraft:block/hutch_hood_left",
+      "y": 270
+    },
+    "facing=south,part=center": {
+      "model": "stardewcraft:block/hutch_hood_center",
+      "y": 0
+    },
+    "facing=west,part=center": {
+      "model": "stardewcraft:block/hutch_hood_center",
+      "y": 90
+    },
+    "facing=north,part=center": {
+      "model": "stardewcraft:block/hutch_hood_center",
+      "y": 180
+    },
+    "facing=east,part=center": {
+      "model": "stardewcraft:block/hutch_hood_center",
+      "y": 270
+    },
+    "facing=south,part=right": {
+      "model": "stardewcraft:block/hutch_hood_right",
+      "y": 0
+    },
+    "facing=west,part=right": {
+      "model": "stardewcraft:block/hutch_hood_right",
+      "y": 90
+    },
+    "facing=north,part=right": {
+      "model": "stardewcraft:block/hutch_hood_right",
+      "y": 180
+    },
+    "facing=east,part=right": {
+      "model": "stardewcraft:block/hutch_hood_right",
+      "y": 270
+    },
+    "facing=south,part=east": {
+      "model": "stardewcraft:block/hutch_hood_east",
+      "y": 0
+    },
+    "facing=west,part=east": {
+      "model": "stardewcraft:block/hutch_hood_east",
+      "y": 90
+    },
+    "facing=north,part=east": {
+      "model": "stardewcraft:block/hutch_hood_east",
+      "y": 180
+    },
+    "facing=east,part=east": {
+      "model": "stardewcraft:block/hutch_hood_east",
+      "y": 270
+    }
+  }
+}

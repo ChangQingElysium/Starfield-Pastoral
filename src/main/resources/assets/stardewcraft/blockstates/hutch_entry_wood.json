@@ -1,0 +1,724 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_west3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "west3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_west3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_jamb_east3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "east3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_east3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "lower"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_lower",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "lower"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_lower",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "lower"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_lower",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "lower"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_lower",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "upper"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_upper",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "upper"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_upper",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "upper"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_upper",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "upper"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_entry_wood_upper",
+        "y": 270
+      }
+    }
+  ]
+}

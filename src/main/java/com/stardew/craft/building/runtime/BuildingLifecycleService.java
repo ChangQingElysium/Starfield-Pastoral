@@ -15,7 +15,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -41,13 +40,9 @@ public final class BuildingLifecycleService {
         ServerLevel level = player.server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, record.dimension()));
         if (level == null) { rejectWork(player, requestId, "unloaded"); return; }
         if (action.equals("move")) {
-            ItemStack blueprint = new ItemStack(PrefabDefinitions.blueprintItem(family));
-            BuildingBlueprintItem.bindMove(blueprint, record);
-            var plan=BuildingPurchasePlan.prepare(player.getInventory(),blueprint,java.util.List.of());
-            if(plan==null){BuildingPlacementService.message(player,"purchase_space");return;}
-            if(!BuildingMoveSession.begin(player,blueprint,record)){BuildingPlacementService.message(player,"work_stale");return;}
-            plan.apply(player.getInventory());
-            BuildingPlacementService.message(player, "move_hint");sendWork(player,listData(player,family,catalog),requestId);return;
+            BuildingMoveSession.issue(player, record);
+            sendWork(player, listData(player, family, catalog), requestId);
+            return;
         }
         if (record.tier() >= PrefabDefinitions.maxTier(record.family())) {
             BuildingPlacementService.message(player, "work_stale"); sendWork(player, listData(player, family, catalog), requestId); return;
@@ -145,6 +140,7 @@ public final class BuildingLifecycleService {
         return record != null && move(player, record, anchor, record.facing());
     }
     public static boolean move(ServerPlayer player, BuildingRecord record, BlockPos anchor, Direction facing) {
+        if (HutchManagerPlacement.legacy(record)) { BuildingPlacementService.message(player, "hutch_clear_front"); return false; }
         if (record == null || record.phase() != BuildingRecord.Phase.READY
                 || !BuildingService.canManage(player, record) || !record.dimension().equals(player.serverLevel().dimension().location())) return false;
         var level = player.serverLevel(); var data = BuildingWorldData.get(level.getServer());
@@ -158,16 +154,31 @@ public final class BuildingLifecycleService {
         var lift=data.moveLift(record.id());
         if(lift!=null && !lift.owner().equals(player.getUUID()))return false;
         if (lift != null) {
-            BuildingMoveSession.restoreForAttempt(level, lift);
+            if (!BuildingMoveSession.prepareSource(player, lift)) return false;
         } else if (!level.hasChunksAt(record.claim().min(), record.claim().maxInclusive())) {
             BuildingPlacementService.message(player, "unloaded");
             return false;
         }
         BuildingTransfer transfer;
-        try {transfer=BuildingTransfer.move(level,record,anchor,facing);}
-        catch(BuildingTransfer.Collision collision){if(lift!=null)BuildingMoveSession.hideAfterFailedAttempt(level,lift);com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,net.minecraft.network.chat.Component.translatable("building.stardewcraft.work_collision",collision.pos.getX(),collision.pos.getY(),collision.pos.getZ()));return false;}
-        var result=lift==null?data.beginTransfer(transfer):data.promoteMoveLift(record.id(),player.getUUID(),transfer);
-        if(result!=BuildingWorldData.Result.SUCCESS){if(lift!=null)BuildingMoveSession.hideAfterFailedAttempt(level,lift);return false;}
+        try {
+            transfer = BuildingTransfer.move(level, record, anchor, facing);
+        } catch (BuildingTransfer.Collision collision) {
+            com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable(
+                    "building.stardewcraft.work_collision", collision.pos.getX(), collision.pos.getY(), collision.pos.getZ()));
+            return false;
+        }
+        // Someone may still be standing on the source floor, even when the target is empty.
+        for (var occupant : level.players()) {
+            if (occupant.isSpectator() || !transfer.removed().contains(occupant.getOnPos())) continue;
+            BuildingPlacementService.flashProblems(player, java.util.List.of(occupant.getOnPos()));
+            BuildingPlacementService.message(player, "occupied");
+            return false;
+        }
+        var result = lift == null ? data.beginTransfer(transfer) : data.promoteMoveLift(record.id(), player.getUUID(), transfer);
+        if (result != BuildingWorldData.Result.SUCCESS) {
+            BuildingPlacementService.message(player, "work_stale");
+            return false;
+        }
         level.getServer().overworld().getDataStorage().save();
         completeTransfer(level, transfer); return true;
     }
@@ -190,6 +201,8 @@ public final class BuildingLifecycleService {
         // On a crash before metadata commit, replaying the pending snapshot is still safe.
         level.getChunkSource().save(true);
         BuildingWorldData.get(level.getServer()).finishTransfer(after.id());
+        if (!transfer.extras().getList("Products", 10).isEmpty())
+            com.stardew.craft.animal.runtime.LivestockService.refreshTransferredProducts(level, after);
         BuildingPlacementService.publishManager(level, after);
         if(greenhouse)com.stardew.craft.greenhouse.GreenhouseBuildings.ensurePortal(level,after);
         level.getServer().overworld().getDataStorage().save();

@@ -44,12 +44,23 @@ public final class CommunityCenterSystem {
     }
 
     @SubscribeEvent
+    public static void protectHallTank(net.minecraftforge.event.level.BlockEvent.BreakEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !(event.getState().getBlock() instanceof com.stardew.craft.communitycenter.block.CommunityFishTankBlock tank)) return;
+        var main = tank.findMainPos(level, event.getPos(), event.getState());
+        if (main != null && com.stardew.craft.communitycenter.block.CommunityFishTankBlock.fixedTank(level, main))
+            event.setCanceled(true);
+    }
+
+    @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         AreaRestoreCutscene.tick();
         GoodbyeDanceCutscene.tick();
     }
 
-    @SubscribeEvent
+    // Restore farm flags before PlayerDataEventHandler sends the first player
+    // and bundle snapshots. A first login has no previous farm to trigger a resend.
+    @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGH)
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             PacketDistributor.sendToPlayer(player,
@@ -85,7 +96,14 @@ public final class CommunityCenterSystem {
         if (farm.equals(previous)) return;
         playersInsideCC.remove(id);
         com.stardew.craft.communitycenter.state.FarmCinema.syncMail(id);
-        if (previous != null) com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
+        if (previous != null) {
+            var seen = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel()).getSeenEvents(id);
+            com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                    new com.stardew.craft.cutscene.network.SyncEventSeenPayload(new java.util.ArrayList<>(seen)));
+            com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player,
+                    com.stardew.craft.player.PlayerDataManager.getPlayerData(player));
+            com.stardew.craft.communitycenter.network.BundleSyncPayload.sendFullSync(player);
+        }
     }
 
     /**
@@ -129,8 +147,14 @@ public final class CommunityCenterSystem {
             if (CCStoryFlags.isJojaMember(sp)) {
                 return;
             }
-            boolean friendly = CCStoryFlags.canReadJunimoText(sp);
-            JunimoSpawner.spawnIdleJunimos(serverLevel, friendly, sp.getUUID(), ccOrigin);
+            if (com.stardew.craft.communitycenter.state.CommunityCenterOwnership.shares(sp.getUUID(), owner)) {
+                com.stardew.craft.communitycenter.state.RoomRestoration.resume(serverLevel, owner, ccOrigin);
+                GoodbyeDanceCutscene.resumeIfInterrupted(serverLevel, owner, ccOrigin);
+            }
+            // resetSharedState runs for the first visitor. A second farmer must not reset fleeing or friendly actors.
+            boolean occupied = serverLevel.players().stream().anyMatch(other -> other != sp
+                    && playersInsideCC.contains(other.getUUID()) && owner.equals(alloc.findCCOwner(other.blockPosition())));
+            if (!occupied) JunimoSpawner.spawnIdleJunimos(serverLevel, owner, ccOrigin);
             // Also ensure JunimoNotes are placed for this player's CC
             JunimoNotePlacer.ensureJunimoNotes(serverLevel, sp.getUUID(), ccOrigin);
         } else if (!insideNow && wasInside) {

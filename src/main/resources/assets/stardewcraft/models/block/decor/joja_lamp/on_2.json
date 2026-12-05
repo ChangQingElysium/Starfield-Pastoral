@@ -1,0 +1,1383 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/decor/joja_lamp/on",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "Fluted shade north",
+      "from": [
+        4.0,
+        0,
+        0.0
+      ],
+      "to": [
+        12.0,
+        3,
+        0.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            5.0,
+            11.25,
+            5.375
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade south",
+      "from": [
+        4.0,
+        0,
+        16.0
+      ],
+      "to": [
+        12.0,
+        3,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            11.375,
+            5.0,
+            12.375,
+            5.375
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade east",
+      "from": [
+        16.0,
+        0,
+        4.0
+      ],
+      "to": [
+        16.0,
+        3,
+        12.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            12.5,
+            5.0,
+            13.5,
+            5.375
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade west",
+      "from": [
+        0.0,
+        0,
+        4.0
+      ],
+      "to": [
+        0.0,
+        3,
+        12.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            13.625,
+            5.0,
+            14.625,
+            5.375
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Fluted shade NW",
+      "from": [
+        -0.8284271247461898,
+        0,
+        2.0
+      ],
+      "to": [
+        4.82842712474619,
+        3,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.75,
+            5.0,
+            15.457106781186548,
+            5.375
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          -4,
+          2.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade return NW up",
+      "from": [
+        -0.8284271247461898,
+        2.875,
+        2.0
+      ],
+      "to": [
+        4.82842712474619,
+        2.875,
+        3.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.875,
+            6.875,
+            1.5821067811865475,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          2.875,
+          2.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade NE",
+      "from": [
+        11.17157287525381,
+        0,
+        2.0
+      ],
+      "to": [
+        16.82842712474619,
+        3,
+        2.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.75,
+            6.875,
+            2.457106781186548,
+            7.25
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          -4,
+          2.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade return NE up",
+      "from": [
+        11.17157287525381,
+        2.875,
+        2.0
+      ],
+      "to": [
+        16.82842712474619,
+        2.875,
+        3.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            3.5,
+            6.875,
+            4.207106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          2.875,
+          2.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade SW",
+      "from": [
+        -0.8284271247461898,
+        0,
+        14.0
+      ],
+      "to": [
+        4.82842712474619,
+        3,
+        14.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.375,
+            6.875,
+            5.082106781186548,
+            7.25
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          -4,
+          14.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade return SW up",
+      "from": [
+        -0.8284271247461898,
+        2.875,
+        13.0
+      ],
+      "to": [
+        4.82842712474619,
+        2.875,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.125,
+            6.875,
+            6.832106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.0,
+          2.875,
+          14.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Fluted shade SE",
+      "from": [
+        11.17157287525381,
+        0,
+        14.0
+      ],
+      "to": [
+        16.82842712474619,
+        3,
+        14.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.0,
+            6.875,
+            7.707106781186548,
+            7.25
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          -4,
+          14.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade return SE up",
+      "from": [
+        11.17157287525381,
+        2.875,
+        13.0
+      ],
+      "to": [
+        16.82842712474619,
+        2.875,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.75,
+            6.875,
+            9.457106781186548,
+            7.0
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "rotation": {
+        "origin": [
+          14.0,
+          2.875,
+          14.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Fluted shade up",
+      "from": [
+        0.0,
+        3,
+        0.0
+      ],
+      "to": [
+        16.0,
+        3,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.75,
+            6.875,
+            13.75,
+            8.875
+          ],
+          "texture": "#art",
+          "tintindex": 1,
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Shoulder north",
+      "from": [
+        4.0,
+        3,
+        1.0
+      ],
+      "to": [
+        12.0,
+        6,
+        1.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.875,
+            6.875,
+            14.875,
+            7.25
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Shoulder south",
+      "from": [
+        4.0,
+        3,
+        15.0
+      ],
+      "to": [
+        12.0,
+        6,
+        15.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.0,
+            6.875,
+            16.0,
+            7.25
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Shoulder east",
+      "from": [
+        15.0,
+        3,
+        4.0
+      ],
+      "to": [
+        15.0,
+        6,
+        12.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            9.0,
+            1.0,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Shoulder west",
+      "from": [
+        1.0,
+        3,
+        4.0
+      ],
+      "to": [
+        1.0,
+        6,
+        12.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.125,
+            9.0,
+            2.125,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Shoulder NW",
+      "from": [
+        0.3786796564403576,
+        3,
+        2.5
+      ],
+      "to": [
+        4.621320343559642,
+        6,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.25,
+            9.0,
+            2.7803300858899105,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          3,
+          2.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Shoulder return NW up",
+      "from": [
+        0.3786796564403576,
+        5.875,
+        2.5
+      ],
+      "to": [
+        4.621320343559642,
+        5.875,
+        3.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            2.875,
+            9.0,
+            3.4053300858899105,
+            9.125
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          5.875,
+          2.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Shoulder NE",
+      "from": [
+        11.378679656440358,
+        3,
+        2.5
+      ],
+      "to": [
+        15.621320343559642,
+        6,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.5,
+            9.0,
+            4.0303300858899105,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          3,
+          2.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Shoulder return NE up",
+      "from": [
+        11.378679656440358,
+        5.875,
+        2.5
+      ],
+      "to": [
+        15.621320343559642,
+        5.875,
+        3.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4.125,
+            9.0,
+            4.6553300858899105,
+            9.125
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          5.875,
+          2.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Shoulder SW",
+      "from": [
+        0.3786796564403576,
+        3,
+        13.5
+      ],
+      "to": [
+        4.621320343559642,
+        6,
+        13.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4.75,
+            9.0,
+            5.2803300858899105,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          3,
+          13.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Shoulder return SW up",
+      "from": [
+        0.3786796564403576,
+        5.875,
+        12.5
+      ],
+      "to": [
+        4.621320343559642,
+        5.875,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.375,
+            9.0,
+            5.9053300858899105,
+            9.125
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2.5,
+          5.875,
+          13.5
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Shoulder SE",
+      "from": [
+        11.378679656440358,
+        3,
+        13.5
+      ],
+      "to": [
+        15.621320343559642,
+        6,
+        13.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6.0,
+            9.0,
+            6.5303300858899105,
+            9.375
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          3,
+          13.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Shoulder return SE up",
+      "from": [
+        11.378679656440358,
+        5.875,
+        12.5
+      ],
+      "to": [
+        15.621320343559642,
+        5.875,
+        13.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6.625,
+            9.0,
+            7.1553300858899105,
+            9.125
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          13.5,
+          5.875,
+          13.5
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Shoulder up",
+      "from": [
+        1.0,
+        6,
+        1.0
+      ],
+      "to": [
+        15.0,
+        6,
+        15.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            7.25,
+            9.0,
+            9.0,
+            10.75
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Top bezel north",
+      "from": [
+        5.0,
+        6,
+        3.0
+      ],
+      "to": [
+        11.0,
+        7,
+        3.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.125,
+            9.0,
+            9.875,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Top bezel south",
+      "from": [
+        5.0,
+        6,
+        13.0
+      ],
+      "to": [
+        11.0,
+        7,
+        13.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            10.0,
+            9.0,
+            10.75,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Top bezel east",
+      "from": [
+        13.0,
+        6,
+        5.0
+      ],
+      "to": [
+        13.0,
+        7,
+        11.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            10.875,
+            9.0,
+            11.625,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Top bezel west",
+      "from": [
+        3.0,
+        6,
+        5.0
+      ],
+      "to": [
+        3.0,
+        7,
+        11.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            11.75,
+            9.0,
+            12.5,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      }
+    },
+    {
+      "name": "Top bezel NW",
+      "from": [
+        2.585786437626905,
+        6,
+        4.0
+      ],
+      "to": [
+        5.414213562373095,
+        7,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.625,
+            9.0,
+            12.978553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.0,
+          6,
+          4.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Top bezel return NW up",
+      "from": [
+        2.585786437626905,
+        6.875,
+        4.0
+      ],
+      "to": [
+        5.414213562373095,
+        6.875,
+        5.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.125,
+            9.0,
+            13.478553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.0,
+          6.875,
+          4.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Top bezel NE",
+      "from": [
+        10.585786437626904,
+        6,
+        4.0
+      ],
+      "to": [
+        13.414213562373096,
+        7,
+        4.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.625,
+            9.0,
+            13.978553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.0,
+          6,
+          4.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Top bezel return NE up",
+      "from": [
+        10.585786437626904,
+        6.875,
+        4.0
+      ],
+      "to": [
+        13.414213562373096,
+        6.875,
+        5.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.125,
+            9.0,
+            14.478553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.0,
+          6.875,
+          4.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Top bezel SW",
+      "from": [
+        2.585786437626905,
+        6,
+        12.0
+      ],
+      "to": [
+        5.414213562373095,
+        7,
+        12.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.625,
+            9.0,
+            14.978553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.0,
+          6,
+          12.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Top bezel return SW up",
+      "from": [
+        2.585786437626905,
+        6.875,
+        11.0
+      ],
+      "to": [
+        5.414213562373095,
+        6.875,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            15.125,
+            9.0,
+            15.478553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4.0,
+          6.875,
+          12.0
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Top bezel SE",
+      "from": [
+        10.585786437626904,
+        6,
+        12.0
+      ],
+      "to": [
+        13.414213562373096,
+        7,
+        12.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.625,
+            9.0,
+            15.978553390593273,
+            9.125
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.0,
+          6,
+          12.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Top bezel return SE up",
+      "from": [
+        10.585786437626904,
+        6.875,
+        11.0
+      ],
+      "to": [
+        13.414213562373096,
+        6.875,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            10.875,
+            0.35355339059327395,
+            11.0
+          ],
+          "texture": "#art"
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.0,
+          6.875,
+          12.0
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "name": "Top bezel up",
+      "from": [
+        3.0,
+        7,
+        3.0
+      ],
+      "to": [
+        13.0,
+        7,
+        13.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.5,
+            10.875,
+            1.75,
+            12.125
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "Front clasp",
+      "from": [
+        13.5,
+        0,
+        1.5
+      ],
+      "to": [
+        14.5,
+        2.5,
+        2.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            10.875,
+            5.625,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            5.75,
+            10.875,
+            5.875,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            6.0,
+            10.875,
+            6.125,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            6.25,
+            10.875,
+            6.375,
+            11.0
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          14,
+          -3.5,
+          2
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "name": "Rear clasp",
+      "from": [
+        1.5,
+        0,
+        13.5
+      ],
+      "to": [
+        2.5,
+        2.5,
+        14.5
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            6.75,
+            10.875,
+            6.875,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            7.0,
+            10.875,
+            7.125,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            7.25,
+            10.875,
+            7.375,
+            11.1875
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            7.5,
+            10.875,
+            7.625,
+            11.0
+          ],
+          "texture": "#art",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          2,
+          -3.5,
+          14
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    }
+  ]
+}

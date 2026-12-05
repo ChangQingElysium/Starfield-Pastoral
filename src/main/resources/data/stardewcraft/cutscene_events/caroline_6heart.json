@@ -332,7 +332,7 @@
       "x": 50.5,
       "y": 36,
       "z": -26.5,
-      "speed": 0.22,
+      "source_speed": 4,
       "relative": false
     },
     {
@@ -349,7 +349,7 @@
           "x": 45.5,
           "y": 36,
           "z": -26.5,
-          "speed": 0.22,
+          "source_speed": 4,
           "relative": false
         },
         {

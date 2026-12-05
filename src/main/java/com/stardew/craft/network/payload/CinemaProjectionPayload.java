@@ -16,11 +16,11 @@ public record CinemaProjectionPayload(int portal, Shot shot, int elapsed, int fi
                 if (p.portal==0) return;
                 buf.writeResourceLocation(p.shot.texture());
                 buf.writeVarInt(p.shot.columns()); buf.writeVarInt(p.shot.rows()); buf.writeVarInt(p.shot.frames());
-                buf.writeVarInt(p.shot.ticks()); buf.writeVarInt(p.elapsed); buf.writeVarInt(p.filmTick); buf.writeBoolean(p.paused);
+                buf.writeVarInt(p.shot.ticks()); buf.writeBoolean(p.shot.shake()); buf.writeVarInt(p.elapsed); buf.writeVarInt(p.filmTick); buf.writeBoolean(p.paused);
             }, buf -> {
                 int portal=buf.readVarInt();
                 if (portal==0) return off();
-                var shot=new Shot(buf.readResourceLocation(),buf.readVarInt(),buf.readVarInt(),buf.readVarInt(),buf.readVarInt());
+                var shot=new Shot(buf.readResourceLocation(),buf.readVarInt(),buf.readVarInt(),buf.readVarInt(),buf.readVarInt(),buf.readBoolean());
                 return new CinemaProjectionPayload(portal,shot,buf.readVarInt(),buf.readVarInt(),buf.readBoolean());
             });
     public static CinemaProjectionPayload off() { return new CinemaProjectionPayload(0,null,0,0,false); }

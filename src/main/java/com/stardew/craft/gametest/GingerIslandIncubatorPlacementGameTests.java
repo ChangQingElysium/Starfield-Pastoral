@@ -359,7 +359,9 @@ public final class GingerIslandIncubatorPlacementGameTests {
             put(h, placed, manager.east(offset), ModBlocks.FEED_TROUGH.get().defaultBlockState());
             if (tier == 2) put(h, placed, manager.west(offset), ModBlocks.FEED_TROUGH.get().defaultBlockState());
         }
-        put(h, placed, manager.north(2), ModBlocks.HAY_HOPPER.get().defaultBlockState());
+        placed.add(manager.north(2));
+        placed.add(manager.north(2).above());
+        ResidenceFixtures.place(h.getLevel(), manager.north(2), ModBlocks.HAY_HOPPER.get());
         if (tier == 2) {
             BlockPos ordinaryPos = manager.west(4).north();
             var ordinary = (IncubatorBlock) ModBlocks.INCUBATOR.get();

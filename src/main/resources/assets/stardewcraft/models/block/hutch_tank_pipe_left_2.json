@@ -1,0 +1,101 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_tank_pipe_left",
+    "particle": "stardewcraft:block/building/hutch_tank_pipe_particle"
+  },
+  "elements": [
+    {
+      "name": "neck",
+      "from": [
+        12,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        7,
+        4
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            4.5,
+            0.0,
+            5.5,
+            1.75
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            7.75,
+            0.0,
+            8.75,
+            1.75
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            9.0,
+            0.0,
+            10.0,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "bend",
+      "from": [
+        11,
+        7,
+        0
+      ],
+      "to": [
+        16,
+        15,
+        5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            2.75,
+            2.25,
+            4.0,
+            4.25
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            6.75,
+            2.25,
+            8.0,
+            4.25
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            8.25,
+            3.5,
+            9.5,
+            4.75
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            11.0,
+            2.25,
+            12.25,
+            3.5
+          ]
+        }
+      }
+    }
+  ]
+}

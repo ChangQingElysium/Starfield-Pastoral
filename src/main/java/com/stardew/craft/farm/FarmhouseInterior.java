@@ -1,5 +1,8 @@
 package com.stardew.craft.farm;
 
+import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
+import com.stardew.craft.entity.decor.CarpetEntity;
+import com.stardew.craft.entity.decor.CarpetPlacementService;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.decor.BedDecorBlock;
@@ -187,8 +190,31 @@ public final class FarmhouseInterior {
         if (before >= 2) data.repairOldFixtures(level, farm, before);
         if (before>=tier) return true;
         if (!FarmhouseFloorPlan.apply(level,farm,before,tier,true)) return false;
+        if (before < 0 && tier == 0) {
+            var layout = farm.getFarmLayoutId();
+            if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS))) {
+                // Source (1,5), just south of the two-cell dresser.
+                placeStarterRug(level, position(farm, 8, 1, 3), ModBlocks.CARPET_5.get());
+            } else if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.RIVERLAND))) {
+                // Source (6,8), centered just inside the front door.
+                placeStarterRug(level, position(farm, 9, 1, 6), ModBlocks.CARPET_7.get());
+            } else if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.FOREST))) {
+                // Source (6,5), aligned with the string lights on the north wall.
+                placeStarterRug(level, position(farm, 12, 1, 5), ModBlocks.WOODCUT_RUG.get());
+            }
+        }
         data.setLayout(id,tier);
         return true;
+    }
+
+    private static void placeStarterRug(ServerLevel level, BlockPos anchor, net.minecraft.world.level.block.Block block) {
+        var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.NORTH);
+        var rug = CarpetPlacementService.create(level, anchor, state);
+        if (rug == null || !level.getEntitiesOfClass(CarpetEntity.class, rug.getBoundingBox()).isEmpty()) return;
+        for (BlockPos cell : BlockPos.betweenClosed(anchor.west(), anchor.east().south())) {
+            if (!level.isEmptyBlock(cell) || !level.getBlockState(cell.below()).isFaceSturdy(level, cell.below(), Direction.UP)) return;
+        }
+        level.addFreshEntity(rug);
     }
 
     private static boolean thresholdClear(ServerLevel level, SpouseResidence home, boolean opening) {
@@ -260,7 +286,8 @@ public final class FarmhouseInterior {
             if (!ownsBedCell(level,root,first,bed,facing) || !ownsBedCell(level,root,second,bed,facing)
                     || !ownsBedCell(level,root,body,bed,facing)) continue;
             var side=Direction.getNearest(second.getX()-first.getX(),0,second.getZ()-first.getZ());
-            var origin=net.minecraft.world.phys.Vec3.atBottomCenterOf(body).add(0,bed.sleepYOffset()-BedDecorBlock.SLEEP_Y_OFFSET,0);
+            var origin=bed.sleepPosition(level, second, level.getBlockState(second))
+                    .relative(facing, 1).add(0, -BedDecorBlock.SLEEP_Y_OFFSET, 0);
             return new NpcSupportTarget(root,origin,net.minecraft.world.phys.Vec3.atBottomCenterOf(body.relative(side)),facing.toYRot(),facing.toYRot()+(side==facing.getClockWise() ? 90 : -90));
         }
         return null;

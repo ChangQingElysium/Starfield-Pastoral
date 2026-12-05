@@ -1,0 +1,69 @@
+{
+  "render_type": "minecraft:solid",
+  "textures": {
+    "0": "stardewcraft:block/building/slime_incubator_empty",
+    "particle": "stardewcraft:block/building/slime_incubator_particle"
+  },
+  "elements": [
+    {
+      "name": "bath",
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        3,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            13.5,
+            4.0,
+            14.75,
+            4.375
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            5.625,
+            1.25,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            1.375,
+            5.625,
+            2.625,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            2.75,
+            5.625,
+            4.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            4.125,
+            5.625,
+            5.375,
+            6.875
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/miners_crest",
+  "textures": {
+    "haft": "stardewcraft:block/decor/miners_crest_paint"
+  }
+}

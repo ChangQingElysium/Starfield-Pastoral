@@ -56,7 +56,7 @@ public record CabinRoom(int slot, BlockPos origin, int tier, int flags, int paid
     public static boolean doorAvailable(BuildingWorldData data, BuildingRecord cabin) {
         var lift = data.moveLift(cabin.id());
         return cabin.phase() == BuildingRecord.Phase.READY && data.transfer(cabin.id()) == null
-                && (lift == null || lift.snapshot().extras().getBoolean("KeepCabinDoor"));
+                && (lift == null || !lift.hidden());
     }
 
     public static List<TownDoorDefinitions.Definition> nearby(ServerPlayer player) {
@@ -105,7 +105,7 @@ public record CabinRoom(int slot, BlockPos origin, int tier, int flags, int paid
                     if (FarmInstanceAllocator.getSlotIndexAt(bounds.min()) != farm.getSlotIndex()
                             || FarmInstanceAllocator.getSlotIndexAt(bounds.maxInclusive()) != farm.getSlotIndex()
                             || data.conflicting(cabin.dimension(), bounds) != null) continue;
-                    if (!room.empty(level)) continue;
+                    if (!empty(level, bounds)) continue;
                     data.registerCabinRoom(cabin.id(), room);
                     level.getServer().overworld().getDataStorage().save();
                     return finish(level, data, cabin, farm, room);
@@ -120,8 +120,7 @@ public record CabinRoom(int slot, BlockPos origin, int tier, int flags, int paid
         return new BuildingBounds(origin.offset(-15,-9,-20), origin.offset(62,12,30));
     }
 
-    private boolean empty(ServerLevel level) {
-        var b = reservation();
+    static boolean empty(ServerLevel level, BuildingBounds b) {
         var min = b.min();
         var max = b.maxInclusive();
         // Old rooms can outlive their building record. Check future wings and cellar as well as the entry room.

@@ -101,7 +101,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 return InstallResult.FAILED;
             }
 
-            boolean manifestMatches = manifestHash.equals(markerState.manifestHash());
+            boolean manifestMatches = compatibleInstalledManifest(manifestHash, markerState.manifestHash());
             if (hasMarker
                     && installedVersion >= CURRENT_PREGEN_VERSION
                     && manifestMatches
@@ -255,7 +255,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
             MarkerState state = readMarker(marker);
             return !entries.isEmpty()
                 && state.version() >= CURRENT_PREGEN_VERSION
-                && manifestFingerprint(entries).equals(state.manifestHash())
+                && compatibleInstalledManifest(manifestFingerprint(entries), state.manifestHash())
                 && installedCopyFilesPresent(targetRegionDir, entries);
         } catch (Exception e) {
             StardewCraft.LOGGER.warn("[VALLEY_PREGEN] Failed checking prebuilt state: {}", e.getMessage());
@@ -490,6 +490,14 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 && (entry.size() <= 0L || !SHA256_PATTERN.matcher(entry.sha256()).matches())) {
             throw new IOException("COPY entry requires positive size and SHA-256 at manifest line " + lineNumber);
         }
+    }
+
+    // These two v19 manifests differ only in the starting town facades. Existing farms
+    // already receive their own facade view, so leave their saved town edits in place.
+    private static boolean compatibleInstalledManifest(String bundled, String installed) {
+        return bundled.equals(installed)
+                || (bundled.equals("424fd2b7fae6355b1a7f9fafebc5580e9c431c87592a68af6ec9d9339f1bf03a")
+                    && installed.equals("3a1ae8556f7cf340f8f2b47f06a354ed25dfcbc6887e5e95eb67337d36b99a27"));
     }
 
     static String manifestFingerprint(List<ManifestEntry> entries) throws Exception {

@@ -159,6 +159,15 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
     }
 
     @Override
+    public boolean triggerEvent(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, int id, int value) {
+        if (id == BushBlockEntity.RUSTLE && level.getBlockEntity(pos) instanceof BushBlockEntity bush) {
+            bush.startPresentationShake(level.getGameTime());
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, value);
+    }
+
+    @Override
     @Nullable
     public BlockEntity newBlockEntity(@Nonnull BlockPos pos, @Nonnull BlockState state) {
         return state.getValue(PART) == Part.MAIN ? new BushBlockEntity(pos, state) : null;
@@ -252,22 +261,22 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
         if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        StardewTimeManager time = StardewTimeManager.get();
-        BerryKind berry = getBloomBerry(IslandClimate.seasonAt(level, mainPos, time.getCurrentSeason()), time.getCurrentDay());
-        if (berry == BerryKind.NONE) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.PASS;
         }
-        BlockEntity blockEntity = level.getBlockEntity(mainPos);
-        if (!(blockEntity instanceof BushBlockEntity bush) || bush.getLastHarvestAbsoluteDay() == time.getAbsoluteDay()) {
-            return InteractionResult.PASS;
-        }
-        if (!hasBerriesToday(mainPos, berry, time.getAbsoluteDay())) {
-            return InteractionResult.PASS;
-        }
-        if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
-            harvest(serverLevel, mainPos, serverPlayer, bush, berry, time.getAbsoluteDay());
-        }
-        return InteractionResult.CONSUME;
+        return harvestIfRipe(serverLevel, mainPos, serverPlayer, false) ? InteractionResult.CONSUME : InteractionResult.PASS;
+    }
+
+    public boolean harvestIfRipe(ServerLevel level, BlockPos root, ServerPlayer observer, boolean dropOnGround) {
+        var time = StardewTimeManager.get();
+        int today = time.getAbsoluteDay();
+        var berry = getBloomBerry(IslandClimate.seasonAt(level, root, time.getCurrentSeason()), time.getCurrentDay());
+        if (berry == BerryKind.NONE || !(level.getBlockEntity(root) instanceof BushBlockEntity bush)
+                || bush.getLastHarvestAbsoluteDay() == today || !hasBerriesToday(root, berry, today)) return false;
+        Item item = berryItem(berry);
+        if (item == null) return false;
+        harvest(level, root, observer, bush, item, today, dropOnGround);
+        return true;
     }
 
     public static boolean hasBerriesToday(BlockPos mainPos, BerryKind berry, int absoluteDay) {
@@ -277,11 +286,7 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
         return net.minecraft.util.RandomSource.create(seed).nextDouble() < BERRY_BLOOM_CHANCE;
     }
 
-    private void harvest(ServerLevel level, BlockPos mainPos, ServerPlayer player, BushBlockEntity bush, BerryKind berry, int absoluteDay) {
-        Item item = berryItem(berry);
-        if (item == null) {
-            return;
-        }
+    private void harvest(ServerLevel level, BlockPos mainPos, ServerPlayer player, BushBlockEntity bush, Item item, int absoluteDay, boolean dropOnGround) {
         // Bush.cs: berry quantity is 1 + ForagingLevel / 4. Gatherer (13) is not
         // consulted for bush berries; Botanist (16) still controls their quality.
         int count = 1 + PlayerStardewDataAPI.getSkillLevel(player, SkillType.FORAGING) / 4;
@@ -289,10 +294,11 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
         QualityHelper.setQuality(stack, PlayerStardewDataAPI.hasProfession(player, ProfessionType.BOTANIST)
             ? QualityHelper.IRIDIUM
             : QualityHelper.NORMAL);
-        ItemStack remaining = stack.copy();
-        player.addItem(remaining);
-        if (!remaining.isEmpty()) {
-            player.drop(remaining, false);
+        if (dropOnGround) {
+            popResource(level, mainPos, stack);
+        } else {
+            player.addItem(stack);
+            if (!stack.isEmpty()) player.drop(stack, false);
         }
         PlayerStardewDataAPI.addExperience(player, SkillType.FORAGING, count);
         bush.setLastHarvestAbsoluteDay(absoluteDay);

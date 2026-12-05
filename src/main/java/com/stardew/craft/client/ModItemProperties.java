@@ -21,9 +21,29 @@ public final class ModItemProperties {
 
 	@SuppressWarnings("null")
 	public static void register() {
+        // Keep all 22 crystal finishes distinct inside the clamped item property range.
+        ItemProperties.register(ModItems.CRYSTAL_BALL.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) / 32.0F);
+        ItemProperties.register(ModItems.WIZARD_BOOK.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) / 32.0F);
+        ItemProperties.register(ModItems.FALLEN_WIZARD_BOOK.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) / 32.0F);
+        ItemProperties.register(ModItems.SLEEPING_JUNIMO.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) / 32.0F);
+        ItemProperties.register(ModItems.DISCARDED_BOTTLE.get(), new ResourceLocation(StardewCraft.MODID, "bottle_finish"),
+                (stack, level, entity, seed) -> com.stardew.craft.block.decor.DiscardedBottleBlock.itemModel(stack));
+        for (var style : com.stardew.craft.block.utility.CushionStyle.values())
+            ItemProperties.register(style.item(), new ResourceLocation(StardewCraft.MODID, "cushion_finish"),
+                (stack, level, entity, seed) -> Math.max(0, com.stardew.craft.item.CushionItem.color(stack)
+                        - com.stardew.craft.block.utility.CushionBlock.ORIGINAL + 1) / 8.0F);
+        for (var painting : com.stardew.craft.block.ModBlocks.NIGHT_MARKET_PAINTINGS) {
+            ItemProperties.register(painting.get().asItem(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                    (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) > 0 ? 1 : 0);
+        }
         for (var bed : java.util.List.of(ModItems.BED_1, ModItems.BED_2, ModItems.CHILD_BED,
                 ModItems.STARRY_DOUBLE_BED, ModItems.STRAWBERRY_DOUBLE_BED, ModItems.PIRATE_DOUBLE_BED,
-                ModItems.DELUXE_RED_DOUBLE_BED, ModItems.BIRCH_DOUBLE_BED, ModItems.FISHER_DOUBLE_BED, ModItems.WILD_DOUBLE_BED, ModItems.MODERN_DOUBLE_BED, ModItems.TROPICAL_SINGLE_BED, ModItems.GINGER_ISLAND.get("ginger_tropical_bed"))) {
+                ModItems.MIDNIGHT_BEACH_BED, ModItems.MIDNIGHT_BEACH_DOUBLE_BED, ModItems.BLUE_PINSTRIPE_BED, ModItems.BLUE_PINSTRIPE_DOUBLE_BED,
+                ModItems.DELUXE_RED_DOUBLE_BED, ModItems.BIRCH_DOUBLE_BED, ModItems.FISHER_DOUBLE_BED, ModItems.WIZARD_BED, ModItems.RETRO_BED, ModItems.JUNIMO_BED, ModItems.JOJA_BED, ModItems.WILD_DOUBLE_BED, ModItems.MODERN_DOUBLE_BED, ModItems.TROPICAL_SINGLE_BED, ModItems.GINGER_ISLAND.get("ginger_tropical_bed"))) {
             ItemProperties.register(bed.get(), new ResourceLocation(StardewCraft.MODID, "dyed_bedding"),
                     (stack, level, entity, seed) -> com.stardew.craft.block.decor.BedDecorBlock.itemColorIndex(stack) >= 0 ? 1 : 0);
         }
@@ -34,7 +54,8 @@ public final class ModItemProperties {
         ItemProperties.register(ModItems.SMALL_JUNIMO_PLUSH.get(), new ResourceLocation(StardewCraft.MODID, "plush_style"),
                 (stack, level, entity, seed) -> com.stardew.craft.block.decor.SmallJunimoPlushBlock.style(stack) / 4f);
         ItemProperties.register(ModItems.FRAMED_MOVIE_POSTER.get(), new ResourceLocation(StardewCraft.MODID, "poster_film"),
-                (stack, level, entity, seed) -> com.stardew.craft.block.decor.FramedMoviePosterBlock.film(stack) / 8f);
+                (stack, level, entity, seed) -> com.stardew.craft.block.decor.FramedMoviePosterBlock.film(stack)
+                        / (float) com.stardew.craft.block.decor.FramedMoviePosterBlock.FILMS);
         ItemProperties.register(ModItems.SOFA.get(), new ResourceLocation(StardewCraft.MODID, "armchair_icon"),
                 (stack, level, entity, seed) -> switch (com.stardew.craft.item.UpholsteredSeatItem.color(stack)) {
                     case com.stardew.craft.item.UpholsteredSeatItem.BLUE -> 1;
@@ -48,16 +69,36 @@ public final class ModItemProperties {
             ItemProperties.register(table.get(), new ResourceLocation(StardewCraft.MODID, "table_finish"),
                     (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack));
         }
+        for (var rug : java.util.List.of(ModItems.CARPET_4, ModItems.CARPET_5, ModItems.CARPET_7, ModItems.CARPET_14, ModItems.CARPET_15, ModItems.CARPET_16, ModItems.CARPET_17, ModItems.CARPET_18, ModItems.CARPET_19, ModItems.CARPET_20, ModItems.WIZARD_STONE_FLOORING, ModItems.WOODCUT_RUG)) {
+            ItemProperties.register(rug.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                    (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) > 0 ? 1 : 0);
+        }
+        ItemProperties.register(ModItems.CAT_TREE.get(), new ResourceLocation(StardewCraft.MODID, "perch_finish"),
+                (stack, level, entity, seed) -> {
+                    int finish = com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack);
+                    return finish == 0 ? 0 : finish == 18 ? 1 : 0.5F;
+                });
+        ItemProperties.register(ModItems.CARPET_2.get(), new ResourceLocation(StardewCraft.MODID, "rug_finish"),
+                (stack, level, entity, seed) -> {
+                    int finish = com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack);
+                    return finish == 0 ? 0 : finish == 5 ? 1 : 0.5F;
+                });
+        for (var type : com.stardew.craft.floor.SurfaceFloorType.values()) {
+            if (type.paintableRug()) ItemProperties.register(type.item(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
+                    (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) > 0 ? 1 : 0);
+        }
         ItemProperties.register(ModItems.MOLDY_COUCH.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
                 (stack, level, entity, seed) -> com.stardew.craft.item.UpholsteredSeatItem.color(stack)
                         == com.stardew.craft.block.utility.WoodenChestColorPalette.SOFA_BROWN ? 0 : 1);
-        for (var item : java.util.List.of(ModItems.WINTER_CHAIR, ModItems.GROOVY_CHAIR, ModItems.CUTE_CHAIR, ModItems.METAL_CHAIR, ModItems.KING_CHAIR, ModItems.MAHOGANY_BENCH, ModItems.MODERN_BENCH, ModItems.WIZARD_COUCH, ModItems.DESERT_CHAIR, ModItems.BOOKSHELF_TALL_1, ModItems.ARTIST_BOOKCASE, ModItems.MODERN_BOOKCASE, ModItems.DARK_BOOKCASE, ModItems.SHORT_BOOKCASE, ModItems.COFFEE_TABLE, ModItems.STONE_SLAB_TABLE, ModItems.DARK_TABLE, ModItems.LUAU_TABLE, ModItems.CANDY_TABLE, ModItems.PUZZLE_TABLE, ModItems.NEOLITHIC_TABLE, ModItems.WINTER_END_TABLE, ModItems.GRANDMOTHER_END_TABLE, ModItems.JOJA_TABLE, ModItems.JOJA_DRESSER, ModItems.LARGE_WIZARD_BOOKCASE, ModItems.WIZARD_BOOKCASE, ModItems.SHORT_WIZARD_BOOKCASE, ModItems.SMALL_WIZARD_BOOKCASE, ModItems.WIZARD_DRESSER, ModItems.JUNIMO_BOOKCASE, ModItems.JUNIMO_DRESSER, ModItems.RETRO_DRESSER, ModItems.RETRO_BOOKCASE, ModItems.JOJA_BOOKCASE, ModItems.JOJA_COFFEE_TABLE, ModItems.JOJA_END_TABLE, ModItems.WIZARD_TABLE, ModItems.WIZARD_END_TABLE, ModItems.JUNIMO_TABLE, ModItems.JUNIMO_END_TABLE, ModItems.RETRO_TABLE, ModItems.RETRO_END_TABLE, ModItems.DESERT_END_TABLE, ModItems.DESERT_TABLE, ModItems.LUXURY_TABLE, ModItems.PUB_TABLE, ModItems.MODERN_END_TABLE, ModItems.MODERN_TEA_TABLE, ModItems.MODERN_TABLE, ModItems.MOON_TABLE, ModItems.SUN_TABLE, ModItems.BOUNTIFUL_DINING_TABLE, ModItems.MODERN_DINING_TABLE, ModItems.MAHOGANY_DINING_TABLE, ModItems.COUNTRY_CHAIR, ModItems.BREAKFAST_CHAIR, ModItems.DARK_THRONE, ModItems.CARVED_DINING_CHAIR, ModItems.PLUSH_SEAT)) {
+        for (var item : java.util.List.of(ModItems.MODERN_FISH_TANK, ModItems.JUNGLE_FISH_TANK, ModItems.SMALL_FISH_TANK, ModItems.MESSY_SHIRT, ModItems.MESSY_SHORTS, ModItems.PLASTIC_BAG, ModItems.TIRE, ModItems.BURIED_TIRE, ModItems.BROKEN_TELEVISION, ModItems.DECORATIVE_TRASH_CAN, ModItems.DISCARDED_WRAPPER, ModItems.CLASSIC_LAMP, ModItems.ORNATE_LAMP, ModItems.COUNTRY_LAMP, ModItems.WINTER_CHAIR, ModItems.GROOVY_CHAIR, ModItems.CUTE_CHAIR, ModItems.METAL_CHAIR, ModItems.KING_CHAIR, ModItems.MAHOGANY_BENCH, ModItems.MODERN_BENCH, ModItems.WIZARD_COUCH, ModItems.DESERT_CHAIR, ModItems.BOOKSHELF_TALL_1, ModItems.INDUSTRIAL_PIPE, ModItems.TOPIARY_TREE, ModItems.OBSIDIAN_VASE, ModItems.SINGING_STONE, ModItems.SLOTH_SKELETON_LEFT, ModItems.SLOTH_SKELETON_MIDDLE, ModItems.SLOTH_SKELETON_RIGHT, ModItems.SKELETON_DISPLAY, ModItems.JOJA_CRATE, ModItems.STACKED_JOJA_CRATES, ModItems.JOJA_VAULT, ModItems.JOJA_COLA_TEA_TABLE, ModItems.LARGE_JOJA_CRATE, ModItems.JOJA_SHOPPING_CART, ModItems.CASH_REGISTER, ModItems.JOJA_COLA_CANS, ModItems.JOJA_COLA_FRIDGE, ModItems.CATALOGUE_CAULDRON, ModItems.WIZARD_STUDY, ModItems.WIZARD_TEA_TABLE, ModItems.SMALL_BOOK_STACK, ModItems.BOOK_STACK, ModItems.LARGE_BOOK_STACK, ModItems.SMALL_BOOK_PILE, ModItems.BOOK_PILE, ModItems.LARGE_BOOK_PILE, ModItems.COUPLE_ELIXIRS, ModItems.ELIXIR_BUNDLE, ModItems.ELIXIR_TABLE, ModItems.LONG_ELIXIR_TABLE, ModItems.JUNIMO_POT, ModItems.SMALL_JUNIMO_POT, ModItems.JUNIMO_BAG, ModItems.JUNIMO_BUNDLE_DECOR, ModItems.JUNIMO_TEA_TABLE, ModItems.JUNIMO_PLAQUE, ModItems.RETRO_TEA_TABLE, ModItems.DECORATIVE_HATCH, ModItems.IRIDIUM_KROBUS, ModItems.WUMBUS_STATUE, ModItems.BOBO_STATUE, ModItems.BEAR_STATUE, ModItems.CHICKEN_DISPLAY, ModItems.SMALL_PLANT, ModItems.BIRD_HOUSE, ModItems.UPRIGHT_PIANO, ModItems.DARK_PIANO, ModItems.FOOD_PET_BOWL, ModItems.WATER_PET_BOWL, ModItems.DECORATIVE_BOWL, ModItems.BUDGET_TV, ModItems.AMBER_LEAF_PLANT, ModItems.ORANGE_BUD_PLANT, ModItems.WALL_CATALOGUE, ModItems.CLOTHESLINE, ModItems.DECORATIVE_SWORD, ModItems.WINE_TABLE, ModItems.SPIRITS_TABLE, ModItems.PLASTIC_LAWN_END_TABLE, ModItems.WALL_CACTUS, ModItems.TREE_COLUMN, ModItems.ELEGANT_VASE, ModItems.COAT_STAND, ModItems.STANDING_GEODE, ModItems.CERAMIC_PILLAR, ModItems.PILLAR, ModItems.BUTTERFLY_HUTCH, ModItems.BROCHURE_CABINET, ModItems.RADIO, ModItems.RETRO_CABINET, ModItems.CHINA_CABINET, ModItems.ARTIST_BOOKCASE, ModItems.MODERN_BOOKCASE, ModItems.DARK_BOOKCASE, ModItems.SHORT_BOOKCASE, ModItems.COFFEE_TABLE, ModItems.STONE_SLAB_TABLE, ModItems.DARK_TABLE, ModItems.LUAU_TABLE, ModItems.CANDY_TABLE, ModItems.PUZZLE_TABLE, ModItems.NEOLITHIC_TABLE, ModItems.WINTER_END_TABLE, ModItems.GRANDMOTHER_END_TABLE, ModItems.JOJA_TABLE, ModItems.JOJA_DRESSER, ModItems.LARGE_JUNIMO_HUT, ModItems.SMALL_JUNIMO_HUT, ModItems.LARGE_WIZARD_BOOKCASE, ModItems.WIZARD_BOOKCASE, ModItems.SHORT_WIZARD_BOOKCASE, ModItems.SMALL_WIZARD_BOOKCASE, ModItems.WIZARD_DRESSER, ModItems.JUNIMO_BOOKCASE, ModItems.JUNIMO_DRESSER, ModItems.RETRO_DRESSER, ModItems.RETRO_BOOKCASE, ModItems.JOJA_BOOKCASE, ModItems.JOJA_COFFEE_TABLE, ModItems.JOJA_END_TABLE, ModItems.WIZARD_TABLE, ModItems.WIZARD_END_TABLE, ModItems.WIZARD_CATALOGUE, ModItems.JUNIMO_TABLE, ModItems.JUNIMO_END_TABLE, ModItems.RETRO_TABLE, ModItems.RETRO_END_TABLE, ModItems.DESERT_END_TABLE, ModItems.DESERT_TABLE, ModItems.LUXURY_TABLE, ModItems.PUB_TABLE, ModItems.MODERN_END_TABLE, ModItems.MODERN_TEA_TABLE, ModItems.MODERN_TABLE, ModItems.MOON_TABLE, ModItems.SUN_TABLE, ModItems.BOUNTIFUL_DINING_TABLE, ModItems.MODERN_DINING_TABLE, ModItems.MAHOGANY_DINING_TABLE, ModItems.COUNTRY_CHAIR, ModItems.BREAKFAST_CHAIR, ModItems.ORNATE_WINDOW, ModItems.TRIANGLE_WINDOW, ModItems.CARVED_WINDOW, ModItems.METAL_WINDOW, ModItems.NEEDLEPOINT_FLOWER, ModItems.LITTLE_PHOTOS, ModItems.EXOTIC_PALACE, ModItems.DESERT_FLAGS, ModItems.SUN_DUNES, ModItems.MOUNTED_TROUT, ModItems.SQUID_KID_PAINTING, ModItems.A_NIGHT_ON_ECO_HILL, ModItems.JADE_HILLS, ModItems.BURNT_OFFERING, ModItems.PRIMAL_MOTION, ModItems.HIGHWAY_89, ModItems.SPIRES, ModItems.SUN_44, ModItems.SUN_45, ModItems.LITTLE_TREE, ModItems.THE_MUZZAMAROO, ModItems.PATHWAYS, ModItems.VANILLA_VILLA, ModItems.KITEMASTER_95, ModItems.DANCING_GRASS, ModItems.VGA_PARADISE, ModItems.WALLFLOWER_PAL, ModItems.CALICO_FALLS, ModItems.SKULL_POSTER, ModItems.JOJA_COLA_LIGHT, ModItems.BOAT_PAINTING, ModItems.VISTA_PAINTING, ModItems.WALL_BASKET, ModItems.JUNGLE_DECAL_A, ModItems.JUNGLE_DECAL_B, ModItems.JUNGLE_DECAL_C, ModItems.JUNGLE_DECAL_D, ModItems.CLOUDS_BANNER, ModItems.WINTER_BANNER, ModItems.MOONLIGHT_JELLIES_BANNER, ModItems.ICY_BANNER, ModItems.PASTEL_BANNER, ModItems.WALL_FLOWER, ModItems.SMALL_WALL_FLOWER, ModItems.CEILING_LEAVES_C, ModItems.CEILING_LEAVES_D, ModItems.CEILING_LEAVES_E, ModItems.CEILING_LEAVES_A, ModItems.CEILING_LEAVES_B, ModItems.PYRAMID_DECAL, ModItems.JADE_HILLS_EXTENDED, ModItems.PIG_PAINTING, ModItems.WITCH_BROOM, ModItems.HANGING_FISH, ModItems.BLUEBERRIES_PAINTING, ModItems.ART_PHOTO, ModItems.ART_PHOTO_2, ModItems.PIERRE_SIGN, ModItems.SAMS_SKATEBOARD, ModItems.JOJA_COLA_PAINTING, ModItems.MORRIS_PORTRAIT, ModItems.JOJA_HQ_PAINTING, ModItems.SMALL_ELIXIR_SHELF, ModItems.ELIXIR_SHELF, ModItems.SMALL_STACKED_ELIXIR_SHELF, ModItems.STACKED_ELIXIR_SHELF, ModItems.RUNES_PAINTING, ModItems.WIZARD_TOWER_PAINTING, ModItems.VOID_SWIRLS, ModItems.WIZARD_WALL_BOOKSHELF, ModItems.WIZARD_GLYPH, ModItems.JUNIMO_HUT_PAINTING, ModItems.JUNIMO_STARDROP_PAINTING, ModItems.JUNIMO_LITTLE_BUDDIES, ModItems.JUNIMO_COMMUNITY_CENTER, ModItems.JUNIMO_WALL_PLAQUE, ModItems.ABIGAIL_PORTRAIT, ModItems.EMILY_PORTRAIT, ModItems.HALEY_PORTRAIT, ModItems.LEAH_PORTRAIT, ModItems.MARU_PORTRAIT, ModItems.PENNY_PORTRAIT, ModItems.ALEX_PORTRAIT, ModItems.ELLIOTT_PORTRAIT, ModItems.HARVEY_PORTRAIT, ModItems.SAM_PORTRAIT, ModItems.SEBASTIAN_PORTRAIT, ModItems.SHANE_PORTRAIT, ModItems.KROBUS_PORTRAIT, ModItems.JUNIMO_WALL_STAR, ModItems.JUNIMO_BULLETIN_BOARD, ModItems.LEAFY_WALL_PANEL, ModItems.LIGHT_LEAFY_WALL_PANEL, ModItems.DARK_LEAFY_WALL_PANEL, ModItems.RETRO_BANNER, ModItems.GROOVY_PAINTING, ModItems.ABSTRACT_PAINTING, ModItems.STARSHIP_PAINTING, ModItems.BINARY_PAINTING, ModItems.CHECKERS_PAINTING, ModItems.UFO_PAINTING, ModItems.JOJA_J_PAINTING, ModItems.JOJA_COLA_ORNAMENT, ModItems.DECORATIVE_WIZARD_DOOR, ModItems.DECORATIVE_JUNIMO_DOOR, ModItems.DECORATIVE_RETRO_DOOR, ModItems.DECORATIVE_DOOR_1, ModItems.DECORATIVE_DOOR_2, ModItems.DECORATIVE_DOOR_3, ModItems.DECORATIVE_DOOR_4, ModItems.DECORATIVE_DOOR_5, ModItems.DECORATIVE_DOOR_6, ModItems.WALL_CLOCK, ModItems.DECORATIVE_SHOVEL, ModItems.DECORATIVE_JOJA_DOOR, ModItems.JOJA_WALL_J, ModItems.CEILING_FLAGS, ModItems.MONSTER_DANGLERS, ModItems.HANGING_SHIELD, ModItems.MINERS_CREST, ModItems.LARGE_LIGHT_STRING, ModItems.DECORATIVE_AXE, ModItems.FIRST_PAINTING, ModItems.DARK_THRONE, ModItems.CARVED_DINING_CHAIR, ModItems.PLUSH_SEAT)) {
             ItemProperties.register(item.get(), new ResourceLocation(StardewCraft.MODID, "upholstery"),
                     (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) > 0 ? 1 : 0);
         }
         for (var asset : com.stardew.craft.gingerisland.GingerIslandAssets.blocks()) {
             var item = com.stardew.craft.gingerisland.GingerIslandBlocks.get(asset.id()).asItem();
-            if (asset.id().equals("ginger_tropical_chair")) {
+            if (asset.id().equals("ginger_tropical_chair") || asset.id().equals("ginger_volcano_photo")
+                    || asset.id().equals("ginger_foliage_print") || asset.id().equals("ginger_physics_101")
+                    || asset.id().equals("ginger_lifesaver")) {
                 ItemProperties.register(item, new ResourceLocation(StardewCraft.MODID, "upholstery"),
                         (stack, level, entity, seed) -> com.stardew.craft.block.utility.UpholsteredChairBlock.itemFinish(stack) > 0 ? 1 : 0);
             }
@@ -66,7 +107,7 @@ public final class ModItemProperties {
                     com.stardew.craft.gingerisland.GingerIslandVariantStacks.MODEL_PROPERTY),
                     (stack, level, entity, seed) -> com.stardew.craft.gingerisland.GingerIslandVariantStacks.modelValue(stack));
         }
-        for (var item : java.util.List.of(ModItems.KITCHEN_COUNTER.get(), ModItems.WALL_KITCHEN_CABINET.get(), ModItems.CARVED_DINING_CHAIR.get(), ModItems.PLUSH_SEAT.get(), ModItems.WALNUT_BENCH.get(), ModItems.OAK_END_TABLE.get(), ModItems.WALNUT_END_TABLE.get(), ModItems.BIRCH_END_TABLE.get(), ModItems.OAK_TEA_TABLE.get(), ModItems.WALNUT_TABLE.get(), ModItems.OAK_DRESSER.get(), ModItems.WALNUT_DRESSER.get(), ModItems.DRESSER_2.get(), ModItems.REDWOOD_DRESSER.get())) {
+        for (var item : java.util.List.of(ModItems.KITCHEN_COUNTER.get(), ModItems.WALL_KITCHEN_CABINET.get(), ModItems.CARVED_DINING_CHAIR.get(), ModItems.PLUSH_SEAT.get(), ModItems.DECORATIVE_LADDER.get(), ModItems.WALNUT_BENCH.get(), ModItems.OAK_END_TABLE.get(), ModItems.WALNUT_END_TABLE.get(), ModItems.BIRCH_END_TABLE.get(), ModItems.OAK_TEA_TABLE.get(), ModItems.WALNUT_TABLE.get(), ModItems.OAK_DRESSER.get(), ModItems.WALNUT_DRESSER.get(), ModItems.DRESSER_2.get(), ModItems.REDWOOD_DRESSER.get())) {
             ItemProperties.register(item, new ResourceLocation(StardewCraft.MODID, "furniture_style"),
                     (stack, level, entity, seed) -> com.stardew.craft.block.decor.FurnitureStyle.of(stack));
         }

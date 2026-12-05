@@ -1,0 +1,23 @@
+{
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/spouse_portraits/held",
+    "textures": {
+      "portrait": "stardewcraft:block/decor/spouse_portraits/maru",
+      "haft": "stardewcraft:block/decor/spouse_portraits/paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/spouse_portraits/wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/maru_portrait_print",
+        "layer1": "stardewcraft:item/furniture/spouse_portrait_frame"
+      }
+    }
+  }
+}

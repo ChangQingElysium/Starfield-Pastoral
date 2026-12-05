@@ -28,7 +28,8 @@ final class CinemaCranePatron {
     private static final int PERIOD=200, TURN=30, PRESS=58;
     private record Visit(UUID farm,CinemaAdmission venue,int day) {}
     private static final java.util.Set<Visit> afterShows=new java.util.HashSet<>();
-    private record Daily(int day,boolean occupied) {}
+    record Guests(boolean family, boolean routeGuests) {}
+    private record Daily(Visit visit, boolean occupied, Guests guests) {}
     private static final Map<UUID,Daily> schedules=new HashMap<>();
     private static final Map<UUID,Patron> actors=new HashMap<>();
 
@@ -53,18 +54,28 @@ final class CinemaCranePatron {
     static boolean scheduled(ServerPlayer viewer,CinemaAdmission venue) {
         var visit=visit(viewer,venue);
         if (CinemaAuditorium.afterShow(viewer) || afterShows.contains(visit)) return true;
-        var cached=schedules.get(visit.farm);
-        if (cached==null || cached.day!=visit.day) {
-            var data=CommunityCenterSavedData.get(viewer.serverLevel());
-            var row=data.getAddonData(viewer.getUUID(),VISITS);
-            if (row==null) {
-                entered(viewer);
-                row=data.getAddonData(viewer.getUUID(),VISITS);
-            }
-            cached=new Daily(visit.day,row.getInt("FirstDay")==visit.day || daily(viewer,visit).nextDouble()<.25);
-            schedules.put(visit.farm,cached);
-        }
-        return cached.occupied;
+        return dailyPatrons(viewer, visit).occupied;
+    }
+
+    static Guests waitingGuests(ServerPlayer viewer, CinemaAdmission venue) {
+        var visit = visit(viewer, venue);
+        return CinemaAuditorium.afterShow(viewer) || afterShows.contains(visit) ? null : dailyPatrons(viewer, visit).guests;
+    }
+
+    private static Daily dailyPatrons(ServerPlayer viewer, Visit visit) {
+        var cached = schedules.get(visit.farm);
+        if (cached != null && cached.visit.equals(visit)) return cached;
+        entered(viewer);
+        var row = CommunityCenterSavedData.get(viewer.serverLevel()).getAddonData(viewer.getUUID(), VISITS);
+        var random = daily(viewer, visit);
+        boolean occupied = row.getInt("FirstDay") == visit.day || random.nextDouble() < .25;
+        // The route-specific attraction and the paired visitors draw before the seasonal group.
+        boolean routeGuests = random.nextDouble() < (visit.venue == CinemaAdmission.STORE ? .28 : .33);
+        random.nextDouble();
+        boolean family = StardewTimeManager.get().getCurrentSeason() == 0 && random.nextDouble() < .5;
+        var result = new Daily(visit, occupied, new Guests(family, routeGuests));
+        schedules.put(visit.farm, result);
+        return result;
     }
 
     private static StardewDeterministicRandom daily(ServerPlayer viewer,Visit visit) {
@@ -108,7 +119,7 @@ final class CinemaCranePatron {
     }
     @SubscribeEvent public static void stop(ServerStoppedEvent e) { actors.clear(); afterShows.clear(); schedules.clear(); }
 
-    private static final class Patron extends EventActorEntity {
+    private static final class Patron extends EventActorEntity implements CinemaInteractionTarget {
         private final UUID viewerId;
         private final Visit visit;
         Patron(ServerPlayer viewer,Visit visit) {
@@ -116,20 +127,24 @@ final class CinemaCranePatron {
             this.viewerId=viewer.getUUID();
             this.visit=visit;
             setNpcId("fair_town_visitor");
-            var root=visit.venue.craneOrigin();
+            var root=visit.venue.craneOrigin(viewer.level());
             moveTo(root.getX()+1.05,root.getY(),root.getZ()-.38,0,0);
-            setYHeadRot(0);
-            setYBodyRot(0);
+            if (visit.venue.serviceLayout(viewer.level())) moveTo(root.getX()-.05,root.getY(),root.getZ()+1.38,180,0);
+            setYHeadRot(getYRot());
+            setYBodyRot(getYRot());
             long now=level().getGameTime();
             setCustomAnimation("operate_crane",true,now-Math.floorMod(now,PERIOD));
         }
         @Override public boolean broadcastToPlayer(ServerPlayer p) {
             return viewerId.equals(p.getUUID()) && super.broadcastToPlayer(p);
         }
+        @Override public boolean canInteract(ServerPlayer p) {
+            return viewerId.equals(p.getUUID()) && distanceToSqr(p) <= 25 && visit.venue.inside(p)
+                    && visit.equals(visit(p,visit.venue)) && CinemaAuditorium.admitted(p,visit.venue);
+        }
+
         @Override public InteractionResult mobInteract(Player player,InteractionHand hand) {
-            if (player instanceof ServerPlayer p && hand==InteractionHand.MAIN_HAND && viewerId.equals(p.getUUID())
-                    && distanceToSqr(p)<=25 && visit.venue.inside(p) && visit.equals(visit(p,visit.venue))
-                    && CinemaAuditorium.admitted(p,visit.venue)) {
+            if (player instanceof ServerPlayer p && hand == net.minecraft.world.InteractionHand.MAIN_HAND && canInteract(p)) {
                 String line=daily(p,visit).nextInt(2)==0 ? "line_up" : "one_more";
                 ObjectDialogueService.show(p,"stardewcraft.cinema.crane."+line);
             }

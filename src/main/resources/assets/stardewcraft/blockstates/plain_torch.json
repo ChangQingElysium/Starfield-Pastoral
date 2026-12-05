@@ -1,0 +1,61 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/plain_torch/holder",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/plain_torch/holder",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/plain_torch/holder",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/plain_torch/holder",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/jungle_torch_extension"
+      }
+    },
+    {
+      "when": {
+        "part": "extension",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/plain_torch/flame"
+      }
+    }
+  ]
+}

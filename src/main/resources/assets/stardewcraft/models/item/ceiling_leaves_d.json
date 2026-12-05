@@ -1,7 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/ceiling_leaves_d_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/ceiling_leaves_d",
-    "particle": "stardewcraft:item/ceiling_leaves_d"
-  }
+    "particle": "stardewcraft:block/decor/festival/ceiling_leaves_d_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/ceiling_leaves_d"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/ceiling_leaves_d_dyed"
+    }
+  ]
 }

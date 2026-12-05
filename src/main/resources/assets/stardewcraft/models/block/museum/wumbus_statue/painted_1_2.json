@@ -1,0 +1,313 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/museum/wumbus_statue/painted",
+    "particle": "stardewcraft:block/museum/wumbus_statue/particle"
+  },
+  "elements": [
+    {
+      "name": "head",
+      "from": [
+        -3.5,
+        4,
+        3
+      ],
+      "to": [
+        6.5,
+        6,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            2.6875,
+            5.875,
+            2.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        -3.5,
+        -2,
+        3
+      ],
+      "to": [
+        6.5,
+        2,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            2.9375,
+            5.875,
+            3.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        5.5,
+        2,
+        3
+      ],
+      "to": [
+        6.5,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            2.8125,
+            5.3125,
+            2.9375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        3.5,
+        2,
+        3
+      ],
+      "to": [
+        5.5,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.3125,
+            2.8125,
+            5.4375,
+            2.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        0.5,
+        2,
+        3
+      ],
+      "to": [
+        3.5,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.4375,
+            2.8125,
+            5.625,
+            2.9375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        -1.5,
+        2,
+        3
+      ],
+      "to": [
+        0.5,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            2.8125,
+            5.75,
+            2.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        -3.5,
+        2,
+        3
+      ],
+      "to": [
+        -1.5,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.75,
+            2.8125,
+            5.875,
+            2.9375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "head",
+      "from": [
+        -3.5,
+        -2,
+        3
+      ],
+      "to": [
+        6.5,
+        6,
+        12
+      ],
+      "faces": {
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.9375,
+            2.6875,
+            6.5625,
+            3.1875
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.625,
+            2.6875,
+            7.1875,
+            3.1875
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            7.25,
+            2.6875,
+            7.8125,
+            3.1875
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.875,
+            2.6875,
+            8.5,
+            3.25
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            8.5625,
+            2.6875,
+            9.1875,
+            3.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "crown",
+      "from": [
+        -2,
+        6,
+        4
+      ],
+      "to": [
+        5,
+        7,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            9.25,
+            2.6875,
+            9.6875,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.75,
+            2.6875,
+            10.1875,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            2.6875,
+            10.6875,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            10.75,
+            2.6875,
+            11.1875,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            11.25,
+            2.6875,
+            11.6875,
+            3.125
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

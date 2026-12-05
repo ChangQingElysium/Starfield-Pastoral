@@ -74,6 +74,26 @@ public final class FarmChoreTiles {
                 || block instanceof WildTreeSaplingBlock || block instanceof MushroomTreeSaplingBlock || block instanceof FruitTreeBlock;
     }
 
+    /** Terrain features represented by blocks, counted in a loaded map without acquiring chunk tickets. */
+    public static int countLoadedTerrain(LevelChunk chunk, java.util.function.Predicate<BlockPos> area) {
+        int count = 0;
+        var pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < chunk.getSectionsCount(); i++) {
+            var section = chunk.getSection(i);
+            if (section.hasOnlyAir() || !section.maybeHas(FarmChoreTiles::terrain)) continue;
+            int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) {
+                        if (terrain(section.getBlockState(x, y, z)) && area.test(pos.set(
+                                chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z))) count++;
+                    }
+                }
+            }
+        }
+        return count;
+    }
+
     private static boolean object(BlockState state) {
         return FarmDebrisDailyService.isSpreadSource(state) || state.getBlock() instanceof FenceBlock || state.hasBlockEntity();
     }

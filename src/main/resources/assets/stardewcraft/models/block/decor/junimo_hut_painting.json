@@ -1,0 +1,380 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/junimo_hut_painting",
+    "haft": "stardewcraft:block/decor/junimo_hut_painting",
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "elements": [
+    {
+      "name": "rail_left",
+      "from": [
+        13,
+        2,
+        13
+      ],
+      "to": [
+        16,
+        27,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            0.0,
+            0.375,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            0.5,
+            0.0,
+            0.875,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.0,
+            0.0,
+            1.375,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            0.0,
+            1.875,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            0.0,
+            2.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_right",
+      "from": [
+        0,
+        2,
+        13
+      ],
+      "to": [
+        3,
+        27,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.5,
+            0.0,
+            2.875,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            0.0,
+            3.375,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            3.5,
+            0.0,
+            3.875,
+            3.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            4.0,
+            0.0,
+            4.375,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            0.0,
+            4.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_top",
+      "from": [
+        3,
+        24,
+        13
+      ],
+      "to": [
+        13,
+        27,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.0,
+            0.0,
+            6.25,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.375,
+            0.0,
+            7.625,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            7.75,
+            0.0,
+            9.0,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_bottom",
+      "from": [
+        3,
+        2,
+        13
+      ],
+      "to": [
+        13,
+        5,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            9.125,
+            0.0,
+            10.375,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            10.5,
+            0.0,
+            11.75,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            11.875,
+            0.0,
+            13.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_inner_left",
+      "from": [
+        13,
+        5,
+        13
+      ],
+      "to": [
+        14,
+        24,
+        14
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            13.25,
+            0.0,
+            13.375,
+            2.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_inner_right",
+      "from": [
+        2,
+        5,
+        13
+      ],
+      "to": [
+        3,
+        24,
+        14
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            13.5,
+            0.0,
+            13.625,
+            2.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_inner_top",
+      "from": [
+        3,
+        24,
+        13
+      ],
+      "to": [
+        13,
+        25,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            13.75,
+            0.0,
+            15.0,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rail_inner_bottom",
+      "from": [
+        3,
+        4,
+        13
+      ],
+      "to": [
+        13,
+        5,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            3.25,
+            1.25,
+            3.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "picture",
+      "from": [
+        3,
+        5,
+        14
+      ],
+      "to": [
+        13,
+        24,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            1.375,
+            3.25,
+            2.625,
+            5.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "reverse",
+      "from": [
+        3,
+        5,
+        15
+      ],
+      "to": [
+        13,
+        24,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            2.75,
+            3.25,
+            4.0,
+            5.625
+          ]
+        }
+      }
+    }
+  ]
+}
